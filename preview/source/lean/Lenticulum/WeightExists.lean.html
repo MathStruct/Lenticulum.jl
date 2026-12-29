@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WeightExists.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="WeightExists.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/WeightExists.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/WeightExists.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">WeightExists.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/WeightExists.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/WeightExists.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Complex.Polynomial.Basic</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Convex.Caratheodory</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.JointEigenspace</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Analysis.LocallyConvex.Separation</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional</span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D"># An inequality at all frequencies gives a weight</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">For `WideDamping.lean`. Two linear maps `h` and `y` go from a space `E` to a Hilbert space `H` of finite dimension, and `q` is a form on `E`. If `q` is positive at every vector `v` with `y v = i ω h v` for a real `ω`, or with</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">`h v = 0`, then there is a symmetric operator `L` on `H` such that `Re ⟪L (h v), y v⟫ + Re q v v` is not negative at any `v` (`exists_weight`). This is the lemma of Kalman, Yakubovich and Popov, in the form that the</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">proof needs. The operator is not given by a formula.</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `compact_hull`: in a real space of finite dimension the convex hull of a compact set is compact.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `eigen_basis`: a linear isometry has an orthonormal basis of eigenvectors.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `rotate`: vectors `z j` and `y j` for which `∑ Re ⟪L (z j), y j⟫` is zero for every symmetric `L` can be mixed by a unitary matrix so that each `y` is an imaginary multiple of its `z`, or `z` is zero.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> Module Filter Topology</span>
+<span data-line id="l20"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">namespace</b> Lenticulum.WeightExists</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">compact_hull</b> {X : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] {s : Set X} (hs : IsCompact s) : IsCompact (convexHull ℝ s) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l25">  obtain ⟨D, hD⟩ : ∃ D, D = finrank ℝ X + <b class="s005CC579B8FF">1</b> := ⟨_, rfl⟩</span>
+<span data-line id="l26">  <b class="sD73A49F97583">have</b> h0 : IsCompact {w : Fin D → ℝ | (∀ i, <b class="s005CC579B8FF">0</b> ≤ w i) ∧ ∑ i, w i = <b class="s005CC579B8FF">1</b>} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l27">    refine (isCompact_Icc (a := (<b class="s005CC579B8FF">0</b> : Fin D → ℝ)) (b := <b class="s005CC579B8FF">1</b>)).of_isClosed_subset ?_ <b class="sD73A49F97583">fun</b> w hw =&gt; ⟨hw.<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩</span>
+<span data-line id="l28">    · exact (isClosed_le continuous_const continuous_id).inter (isClosed_eq (<b class="sD73A49F97583">by</b> fun_prop) continuous_const)</span>
+<span data-line id="l29">    · exact (Finset.single_le_sum (<b class="sD73A49F97583">fun</b> j _ =&gt; hw.<b class="s005CC579B8FF">1</b> j) (Finset.mem_univ i)).trans_eq hw.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l30">  <b class="sD73A49F97583">have</b> h1 : IsCompact ({w : Fin D → ℝ | (∀ i, <b class="s005CC579B8FF">0</b> ≤ w i) ∧ ∑ i, w i = <b class="s005CC579B8FF">1</b>} ×ˢ (Set.univ.pi <b class="sD73A49F97583">fun</b> _ : Fin D =&gt; s)) := h0.prod (isCompact_univ_pi <b class="sD73A49F97583">fun</b> _ =&gt; hs)</span>
+<span data-line id="l31">  <b class="sD73A49F97583">have</b> h2 : Continuous <b class="sD73A49F97583">fun</b> p : (Fin D → ℝ) × (Fin D → X) =&gt; ∑ i, p.<b class="s005CC579B8FF">1</b> i • p.<b class="s005CC579B8FF">2</b> i := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l32">  <b class="sD73A49F97583">have</b> h3 := h1.image h2</span>
+<span data-line id="l33">  convert h3 using <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l34">  refine Set.Subset.antisymm (<b class="sD73A49F97583">fun</b> x hx =&gt; ?_) ?_</span>
+<span data-line id="l35">  · obtain ⟨ι, _, z, w, a1, a2, a3, a4, a5⟩ := eq_pos_convex_span_of_mem_convexHull hx</span>
+<span data-line id="l36">    <b class="sD73A49F97583">have</b> c1 : Fintype.card ι ≤ Fintype.card (Fin D) := <b class="sD73A49F97583">by</b> rw [Fintype.card_fin, hD]; exact (AffineIndependent.card_le_finrank_succ a2).trans (Nat.succ_le_succ (Submodule.finrank_le _))</span>
+<span data-line id="l37">    obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le c1</span>
+<span data-line id="l38">    <b class="sD73A49F97583">have</b> i0 : Nonempty ι := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l39">      by_contra h</span>
+<span data-line id="l40">      rw [not_nonempty_iff] at h</span>
+<span data-line id="l41">      simp at a4</span>
+<span data-line id="l42">    obtain ⟨i0⟩ := i0</span>
+<span data-line id="l43">    refine ⟨(Function.extend e w <b class="s005CC579B8FF">0</b>, Function.extend e z <b class="sD73A49F97583">fun</b> _ =&gt; z i0), ⟨⟨<b class="sD73A49F97583">fun</b> i =&gt; ?_, ?_⟩, <b class="sD73A49F97583">fun</b> i _ =&gt; ?_⟩, ?_⟩</span>
+<span data-line id="l44">    · by_cases h : ∃ a, e a = i</span>
+<span data-line id="l45">      · obtain ⟨a, rfl⟩ := h; simp only [e.injective.extend_apply]; exact (a3 a).le</span>
+<span data-line id="l46">      · simp only [Function.extend_apply&#039; _ _ _ h]; exact le_rfl</span>
+<span data-line id="l47">    · rw [← a4]</span>
+<span data-line id="l48">      refine (Finset.sum_of_injOn e e.injective.injOn (<b class="sD73A49F97583">fun</b> _ _ =&gt; Finset.mem_coe.<b class="s005CC579B8FF">2</b> (Finset.mem_univ _)) (<b class="sD73A49F97583">fun</b> i _ h =&gt; ?_) <b class="sD73A49F97583">fun</b> a _ =&gt; (e.injective.extend_apply w <b class="s005CC579B8FF">0</b> a).symm).symm</span>
+<span data-line id="l49">      exact Function.extend_apply&#039; _ _ _ <b class="sD73A49F97583">fun</b> ⟨a, ha⟩ =&gt; h ⟨a, Finset.mem_coe.<b class="s005CC579B8FF">2</b> (Finset.mem_univ _), ha⟩</span>
+<span data-line id="l50">    · by_cases h : ∃ a, e a = i</span>
+<span data-line id="l51">      · obtain ⟨a, rfl⟩ := h; simp only [e.injective.extend_apply]; exact a1 ⟨a, rfl⟩</span>
+<span data-line id="l52">      · simp only [Function.extend_apply&#039; _ _ _ h]; exact a1 ⟨i0, rfl⟩</span>
+<span data-line id="l53">    · rw [← a5]</span>
+<span data-line id="l54">      refine (Finset.sum_of_injOn e e.injective.injOn (<b class="sD73A49F97583">fun</b> _ _ =&gt; Finset.mem_coe.<b class="s005CC579B8FF">2</b> (Finset.mem_univ _)) (<b class="sD73A49F97583">fun</b> i _ h =&gt; ?_) <b class="sD73A49F97583">fun</b> a _ =&gt; ?_).symm</span>
+<span data-line id="l55">      · <b class="sD73A49F97583">have</b> : ¬ ∃ a, e a = i := <b class="sD73A49F97583">fun</b> ⟨a, ha⟩ =&gt; h ⟨a, Finset.mem_coe.<b class="s005CC579B8FF">2</b> (Finset.mem_univ _), ha⟩</span>
+<span data-line id="l56">        simp only [Function.extend_apply&#039; _ _ _ this, Pi.zero_apply, zero_smul]</span>
+<span data-line id="l57">      · simp only [e.injective.extend_apply]</span>
+<span data-line id="l58">  · rintro x ⟨⟨w, z⟩, ⟨⟨w0, w1⟩, hz⟩, rfl⟩</span>
+<span data-line id="l59">    exact mem_convexHull_of_exists_fintype w z w0 w1 (<b class="sD73A49F97583">fun</b> i =&gt; hz i (Set.mem_univ i)) rfl</span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="s6A737D6A737D">/-- A linear isometry of a space of finite dimension has an orthonormal basis of eigenvectors. -/</b></span>
+<span data-line id="l62"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eigen_basis</b> {K : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K] (W : K →ₗᵢ[ℂ] K) : ∃ (b : OrthonormalBasis (Fin (finrank ℂ K)) ℂ K) (w : Fin (finrank ℂ K) → ℂ), ∀ i, W (b i) = w i • b i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l63">  obtain ⟨f, hf⟩ : ∃ f : End ℂ K, f = W.toLinearMap := ⟨_, rfl⟩</span>
+<span data-line id="l64">  <b class="sD73A49F97583">have</b> fW : ∀ x, f x = W x := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> rw [hf]; rfl</span>
+<span data-line id="l65">  <b class="sD73A49F97583">have</b> hin : ∀ x y, ⟪f x, f y⟫_ℂ = ⟪x, y⟫_ℂ := <b class="sD73A49F97583">fun</b> x y =&gt; <b class="sD73A49F97583">by</b> rw [fW, fW]; exact W.inner_map_map x y</span>
+<span data-line id="l66">  <b class="sD73A49F97583">have</b> ne : ∀ {a : ℂ} {x : K}, f x = a • x → x ≠ <b class="s005CC579B8FF">0</b> → (starRingEnd ℂ) a * a = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> {a x} h hx =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l67">    <b class="sD73A49F97583">have</b> h1 := hin x x</span>
+<span data-line id="l68">    rw [h, inner_smul_left, inner_smul_right, ← mul_assoc] at h1</span>
+<span data-line id="l69">    exact mul_right_cancel₀ (inner_self_ne_zero.<b class="s005CC579B8FF">2</b> hx) (h1.trans (one_mul _).symm)</span>
+<span data-line id="l70">  <b class="sD73A49F97583">have</b> orth : ∀ {a b : ℂ} {x y : K}, a ≠ b → f x = a • x → f y = b • y → ⟪x, y⟫_ℂ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> {a b x y} hab hx hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">    by_cases h0 : x = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l72">    · rw [h0, inner_zero_left]</span>
+<span data-line id="l73">    <b class="sD73A49F97583">have</b> h1 := hin x y</span>
+<span data-line id="l74">    rw [hx, hy, inner_smul_left, inner_smul_right, ← mul_assoc] at h1</span>
+<span data-line id="l75">    by_contra h2</span>
+<span data-line id="l76">    <b class="sD73A49F97583">have</b> h3 : (starRingEnd ℂ) a * b = <b class="s005CC579B8FF">1</b> := mul_right_cancel₀ h2 (h1.trans (one_mul _).symm)</span>
+<span data-line id="l77">    <b class="sD73A49F97583">have</b> h4 := ne hx h0</span>
+<span data-line id="l78">    <b class="sD73A49F97583">have</b> h5 : (starRingEnd ℂ) a ≠ <b class="s005CC579B8FF">0</b> := left_ne_zero_of_mul_eq_one h4</span>
+<span data-line id="l79">    exact hab (mul_left_cancel₀ h5 (h4.trans h3.symm))</span>
+<span data-line id="l80">  <b class="sD73A49F97583">have</b> hO : OrthogonalFamily ℂ (<b class="sD73A49F97583">fun</b> a : f.Eigenvalues =&gt; f.eigenspace a) <b class="sD73A49F97583">fun</b> a =&gt; (f.eigenspace a).subtypeₗᵢ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l81">    refine OrthogonalFamily.of_pairwise <b class="sD73A49F97583">fun</b> a b hab =&gt; ?_</span>
+<span data-line id="l82">    refine Submodule.isOrtho_iff_inner_eq.<b class="s005CC579B8FF">2</b> ?_</span>
+<span data-line id="l83">    exact <b class="sD73A49F97583">fun</b> x hx y hy =&gt; orth (<b class="sD73A49F97583">fun</b> h =&gt; hab (Subtype.ext h)) (End.mem_eigenspace_iff.<b class="s005CC579B8FF">1</b> hx) (End.mem_eigenspace_iff.<b class="s005CC579B8FF">1</b> hy)</span>
+<span data-line id="l84">  <b class="sD73A49F97583">have</b> hI : DirectSum.IsInternal <b class="sD73A49F97583">fun</b> a : f.Eigenvalues =&gt; f.eigenspace a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l85">    rw [hO.isInternal_iff]</span>
+<span data-line id="l86">    obtain ⟨S, hS⟩ : ∃ S, S = (⨆ a : f.Eigenvalues, f.eigenspace (a : ℂ))ᗮ := ⟨_, rfl⟩</span>
+<span data-line id="l87">    rw [← hS]</span>
+<span data-line id="l88">    <b class="sD73A49F97583">have</b> mem : ∀ x, x ∈ S ↔ ∀ (a : f.Eigenvalues) u, f u = (a : ℂ) • u → ⟪u, x⟫_ℂ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l89">      rw [hS, ← Submodule.iInf_orthogonal, Submodule.mem_iInf]</span>
+<span data-line id="l90">      exact forall_congr&#039; <b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">by</b> rw [Submodule.mem_orthogonal]; exact forall_congr&#039; <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b> rw [End.mem_eigenspace_iff]</span>
+<span data-line id="l91">    <b class="sD73A49F97583">have</b> inv : ∀ x ∈ S, f x ∈ S := <b class="sD73A49F97583">fun</b> x hx =&gt; (mem _).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> a u hu =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l92">      by_cases h0 : u = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l93">      · rw [h0, inner_zero_left]</span>
+<span data-line id="l94">      <b class="sD73A49F97583">have</b> h1 := hin u x</span>
+<span data-line id="l95">      rw [(mem x).<b class="s005CC579B8FF">1</b> hx a u hu, hu, inner_smul_left] at h1</span>
+<span data-line id="l96">      exact (mul_eq_zero.<b class="s005CC579B8FF">1</b> h1).resolve_left (left_ne_zero_of_mul_eq_one (ne hu h0))</span>
+<span data-line id="l97">    by_contra hb</span>
+<span data-line id="l98">    <b class="sD73A49F97583">have</b> : Nontrivial S := Submodule.nontrivial_iff_ne_bot.<b class="s005CC579B8FF">2</b> hb</span>
+<span data-line id="l99">    obtain ⟨a, ha⟩ := End.exists_eigenvalue (f.restrict inv)</span>
+<span data-line id="l100">    obtain ⟨v, hv⟩ := ha.exists_hasEigenvector</span>
+<span data-line id="l101">    <b class="sD73A49F97583">have</b> h1 : f v = a • (v : K) := <b class="sD73A49F97583">by have</b> := congrArg Subtype.val hv.apply_eq_smul; simpa using this</span>
+<span data-line id="l102">    <b class="sD73A49F97583">have</b> h2 : (v : K) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt; hv.<b class="s005CC579B8FF">2</b> (Subtype.ext h)</span>
+<span data-line id="l103">    <b class="sD73A49F97583">have</b> h3 : f.HasEigenvalue a := End.hasEigenvalue_of_hasEigenvector ⟨End.mem_eigenspace_iff.<b class="s005CC579B8FF">2</b> h1, h2⟩</span>
+<span data-line id="l104">    exact inner_self_ne_zero.<b class="s005CC579B8FF">2</b> h2 ((mem _).<b class="s005CC579B8FF">1</b> v.<b class="s005CC579B8FF">2</b> ⟨a, h3⟩ v h1)</span>
+<span data-line id="l105">  refine ⟨hI.subordinateOrthonormalBasis rfl hO, <b class="sD73A49F97583">fun</b> i =&gt; (hI.subordinateOrthonormalBasisIndex rfl i hO).val, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩</span>
+<span data-line id="l106">  rw [← fW]; exact End.mem_eigenspace_iff.<b class="s005CC579B8FF">1</b> (hI.subordinateOrthonormalBasis_subordinate rfl i hO)</span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="sD73A49F97583">section</b> Weight</span>
+<span data-line id="l109"></span>
+<span data-line id="l110"><b class="sD73A49F97583">variable</b> {E H : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] [NormedAddCommGroup H] [InnerProductSpace ℂ H] {J : <b class="sD73A49F97583">Type</b>*} [Fintype J]</span>
+<span data-line id="l111"></span>
+<span data-line id="l112"><b class="s6A737D6A737D">/-- The products of a vector with the vectors `x j`. -/</b></span>
+<span data-line id="l113"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">products</b> (x : J → H) : H →ₗ[ℂ] EuclideanSpace ℂ J <b class="sD73A49F97583">where</b></span>
+<span data-line id="l114">  toFun u := WithLp.toLp <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> j =&gt; ⟪x j, u⟫_ℂ</span>
+<span data-line id="l115">  map_add&#039; u v := <b class="sD73A49F97583">by</b> ext j; simp [inner_add_right]</span>
+<span data-line id="l116">  map_smul&#039; a u := <b class="sD73A49F97583">by</b> ext j; simp [inner_smul_right]</span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s6A737D6A737D">/-- **Mixing.** If `∑ Re ⟪L (z j), y j⟫` is zero for every symmetric `L`, then there is an orthonormal basis `b` whose coordinates mix the vectors so that `y` is an imaginary multiple of `z`, or `z` is zero. -/</b></span>
+<span data-line id="l119"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">rotate</b> (z y : J → H) (hS : ∀ L : H →ₗ[ℂ] H, L.IsSymmetric → ∑ j, (⟪L (z j), y j⟫_ℂ).re = <b class="s005CC579B8FF">0</b>) : ∃ b : OrthonormalBasis (Fin (finrank ℂ (EuclideanSpace ℂ J))) ℂ (EuclideanSpace ℂ J),</span>
+<span data-line id="l120">    ∀ i, ∑ j, b i j • z j = <b class="s005CC579B8FF">0</b> ∨ ∃ ω : ℝ, ∑ j, b i j • y j = (ω * Complex.I) • ∑ j, b i j • z j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l121">  obtain ⟨P, hP⟩ : ∃ P, P = products <b class="sD73A49F97583">fun</b> j =&gt; z j + y j := ⟨_, rfl⟩</span>
+<span data-line id="l122">  obtain ⟨N, hN⟩ : ∃ N, N = products <b class="sD73A49F97583">fun</b> j =&gt; z j - y j := ⟨_, rfl⟩</span>
+<span data-line id="l123">  <b class="sD73A49F97583">have</b> nn : ∀ u, ‖P u‖ = ‖N u‖ := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">    <b class="sD73A49F97583">have</b> h1 := hS ((innerSL ℂ u).toLinearMap.smulRight u) <b class="sD73A49F97583">fun</b> a b =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l125">      simp only [LinearMap.smulRight_apply, ContinuousLinearMap.coe_coe, innerSL_apply_apply, inner_smul_left, inner_smul_right, inner_conj_symm]; ring</span>
+<span data-line id="l126">    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, ← sub_eq_zero, ← Finset.sum_sub_distrib, ← mul_zero <b class="s005CC579B8FF">4</b>, ← h1, Finset.mul_sum]</span>
+<span data-line id="l127">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l128">    <b class="sD73A49F97583">have</b> e : ∀ a b : ℂ, ‖a + b‖ ^ <b class="s005CC579B8FF">2</b> - ‖a - b‖ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">4</b> * (a * (starRingEnd ℂ) b).re := <b class="sD73A49F97583">fun</b> a b =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l129">      rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq, Complex.normSq_add, Complex.normSq_sub]; ring</span>
+<span data-line id="l130">    <b class="sD73A49F97583">have</b> e1 : ‖P u j‖ ^ <b class="s005CC579B8FF">2</b> - ‖N u j‖ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">4</b> * (⟪z j, u⟫_ℂ * (starRingEnd ℂ) ⟪y j, u⟫_ℂ).re := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">      rw [← e, hP, hN]; simp only [products, LinearMap.coe_mk, AddHom.coe_mk, inner_add_left, inner_sub_left]</span>
+<span data-line id="l132">    rw [e1]</span>
+<span data-line id="l133">    simp only [LinearMap.smulRight_apply, ContinuousLinearMap.coe_coe, innerSL_apply_apply, inner_smul_left, inner_conj_symm]</span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> hk : LinearMap.ker N ≤ LinearMap.ker P := <b class="sD73A49F97583">fun</b> u hu =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l135">    rw [LinearMap.mem_ker] at hu ⊢; rw [← norm_eq_zero, nn, hu, norm_zero]</span>
+<span data-line id="l136">  obtain ⟨L, hL⟩ : ∃ L : LinearMap.range N →ₗᵢ[ℂ] EuclideanSpace ℂ J, ∀ u, L ⟨N u, u, rfl⟩ = P u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">    obtain ⟨L, hL⟩ : ∃ L, L = ((LinearMap.ker N).liftQ P hk).comp N.quotKerEquivRange.symm.toLinearMap := ⟨_, rfl⟩</span>
+<span data-line id="l138">    <b class="sD73A49F97583">have</b> h1 : ∀ u, L ⟨N u, u, rfl⟩ = P u := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l139">      rw [hL, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]</span>
+<span data-line id="l140">      <b class="sD73A49F97583">have</b> : N.quotKerEquivRange.symm ⟨N u, u, rfl⟩ = (LinearMap.ker N).mkQ u := N.quotKerEquivRange_symm_apply_image u ⟨u, rfl⟩</span>
+<span data-line id="l141">      rw [this]; exact Submodule.liftQ_apply _ _ _</span>
+<span data-line id="l142">    exact ⟨⟨L, <b class="sD73A49F97583">fun</b> ⟨_, u, hu⟩ =&gt; <b class="sD73A49F97583">by</b> subst hu; rw [h1, nn]; rfl⟩, h1⟩</span>
+<span data-line id="l143">  obtain ⟨b, w, hb⟩ := eigen_basis L.extend</span>
+<span data-line id="l144">  refine ⟨b, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩</span>
+<span data-line id="l145">  obtain ⟨Z, hZ⟩ : ∃ Z, Z = ∑ j, b i j • z j := ⟨_, rfl⟩</span>
+<span data-line id="l146">  obtain ⟨Y, hY⟩ : ∃ Y, Y = ∑ j, b i j • y j := ⟨_, rfl⟩</span>
+<span data-line id="l147">  rw [← hZ, ← hY]</span>
+<span data-line id="l148">  <b class="sD73A49F97583">have</b> ip : ∀ (x : J → H) u, ⟪b i, products x u⟫_ℂ = ⟪∑ j, b i j • x j, u⟫_ℂ := <b class="sD73A49F97583">fun</b> x u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l149">    rw [sum_inner, PiLp.inner_apply]</span>
+<span data-line id="l150">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> rw [inner_smul_left]; simp [products, mul_comm]</span>
+<span data-line id="l151">  <b class="sD73A49F97583">have</b> wn : (starRingEnd ℂ) (w i) * w i = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l152">    <b class="sD73A49F97583">have</b> h1 := L.extend.inner_map_map (b i) (b i)</span>
+<span data-line id="l153">    rw [hb, inner_smul_left, inner_smul_right, inner_self_eq_norm_sq_to_K, b.norm_eq_one] at h1</span>
+<span data-line id="l154">    simpa using h1</span>
+<span data-line id="l155">  obtain ⟨c, hc⟩ : ∃ c, c = (starRingEnd ℂ) (w i) := ⟨_, rfl⟩</span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> hw : w i = (starRingEnd ℂ) c := <b class="sD73A49F97583">by</b> rw [hc, Complex.conj_conj]</span>
+<span data-line id="l157">  rw [hw, Complex.conj_conj] at wn</span>
+<span data-line id="l158">  <b class="sD73A49F97583">have</b> h1 : Z + Y = c • (Z - Y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l159">    refine ext_inner_right ℂ <b class="sD73A49F97583">fun</b> u =&gt; ?_</span>
+<span data-line id="l160">    <b class="sD73A49F97583">have</b> a1 : ⟪Z + Y, u⟫_ℂ = ⟪b i, P u⟫_ℂ := <b class="sD73A49F97583">by</b> rw [hP, ip]; simp only [smul_add, Finset.sum_add_distrib, hZ, hY]</span>
+<span data-line id="l161">    <b class="sD73A49F97583">have</b> a2 : ⟪Z - Y, u⟫_ℂ = ⟪b i, N u⟫_ℂ := <b class="sD73A49F97583">by</b> rw [hN, ip]; simp only [smul_sub, Finset.sum_sub_distrib, hZ, hY]</span>
+<span data-line id="l162">    <b class="sD73A49F97583">have</b> a3 : L.extend (N u) = P u := <b class="sD73A49F97583">by</b> rw [← hL u]; exact L.extend_apply ⟨N u, u, rfl⟩</span>
+<span data-line id="l163">    <b class="sD73A49F97583">have</b> a4 := L.extend.inner_map_map (b i) (N u)</span>
+<span data-line id="l164">    rw [a3, hb, inner_smul_left, hw, Complex.conj_conj] at a4</span>
+<span data-line id="l165">    rw [a1, inner_smul_left, a2, ← a4, ← mul_assoc, mul_comm _ c, wn, one_mul]</span>
+<span data-line id="l166">  <b class="sD73A49F97583">have</b> h2 : (c + <b class="s005CC579B8FF">1</b>) • Y = (c - <b class="s005CC579B8FF">1</b>) • Z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l167">    <b class="sD73A49F97583">have</b> : (c + <b class="s005CC579B8FF">1</b>) • Y - (c - <b class="s005CC579B8FF">1</b>) • Z = Z + Y - c • (Z - Y) := <b class="sD73A49F97583">by</b> module</span>
+<span data-line id="l168">    rw [← sub_eq_zero, this, h1, sub_self]</span>
+<span data-line id="l169">  by_cases h3 : c + <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l170">  · left</span>
+<span data-line id="l171">    <b class="sD73A49F97583">have</b> h4 : c - <b class="s005CC579B8FF">1</b> ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l172">      <b class="sD73A49F97583">have</b> : (<b class="s005CC579B8FF">2</b> : ℂ) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> linear_combination h3 - h</span>
+<span data-line id="l173">      norm_num at this</span>
+<span data-line id="l174">    rw [h3, zero_smul] at h2</span>
+<span data-line id="l175">    exact (smul_eq_zero.<b class="s005CC579B8FF">1</b> h2.symm).resolve_left h4</span>
+<span data-line id="l176">  · right</span>
+<span data-line id="l177">    obtain ⟨r, hr⟩ : ∃ r, r = (c - <b class="s005CC579B8FF">1</b>) / (c + <b class="s005CC579B8FF">1</b>) := ⟨_, rfl⟩</span>
+<span data-line id="l178">    <b class="sD73A49F97583">have</b> h4 : Y = r • Z := <b class="sD73A49F97583">by</b> rw [hr, div_eq_inv_mul, mul_smul, ← h2, smul_smul, inv_mul_cancel₀ h3, one_smul]</span>
+<span data-line id="l179">    <b class="sD73A49F97583">have</b> h5 : (starRingEnd ℂ) r = -r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l180">      <b class="sD73A49F97583">have</b> h6 : (starRingEnd ℂ) c + <b class="s005CC579B8FF">1</b> ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt; h3 (<b class="sD73A49F97583">by have</b> := congrArg (starRingEnd ℂ) h; simpa using this)</span>
+<span data-line id="l181">      rw [hr, map_div₀, map_sub, map_add, map_one, ← neg_div, div_eq_div_iff h6 h3]</span>
+<span data-line id="l182">      linear_combination <b class="s005CC579B8FF">2</b> * wn</span>
+<span data-line id="l183">    refine ⟨r.im, h4.trans ?_⟩</span>
+<span data-line id="l184">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l185">    <b class="sD73A49F97583">have</b> h7 := congrArg Complex.re h5</span>
+<span data-line id="l186">    rw [Complex.conj_re, Complex.neg_re] at h7</span>
+<span data-line id="l187">    apply Complex.ext &lt;;&gt; simp</span>
+<span data-line id="l188">    linarith</span>
+<span data-line id="l189"></span>
+<span data-line id="l190">omit [FiniteDimensional ℂ E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l191"><b class="s6A737D6A737D">/-- A form is summed over the mixed vectors as over the old ones. -/</b></span>
+<span data-line id="l192"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mixed_sum</b> (C : E →ₗ[ℂ] E) (v : J → E) {n : ℕ} (b : OrthonormalBasis (Fin n) ℂ (EuclideanSpace ℂ J)) : ∑ i, ⟪∑ j, b i j • v j, C (∑ j, b i j • v j)⟫_ℂ = ∑ j, ⟪v j, C (v j)⟫_ℂ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l193">  classical</span>
+<span data-line id="l194">  <b class="sD73A49F97583">have</b> h1 : ∀ j l, ∑ i, (starRingEnd ℂ) (b i j) * b i l = <b class="sD73A49F97583">if</b> j = l <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> j l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l195">    <b class="sD73A49F97583">have</b> := b.sum_inner_mul_inner (EuclideanSpace.single l <b class="s005CC579B8FF">1</b>) (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l196">    simp only [EuclideanSpace.inner_single_left, EuclideanSpace.inner_single_right, map_one, one_mul] at this</span>
+<span data-line id="l197">    rw [← Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; mul_comm (b i l) _, this]</span>
+<span data-line id="l198">    simp</span>
+<span data-line id="l199">  simp only [map_sum, map_smul, sum_inner, inner_sum, inner_smul_left, inner_smul_right]</span>
+<span data-line id="l200">  rw [Finset.sum_comm]</span>
+<span data-line id="l201">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> l _ =&gt; ?_</span>
+<span data-line id="l202">  simp only [Finset.mul_sum]</span>
+<span data-line id="l203">  rw [Finset.sum_comm]</span>
+<span data-line id="l204">  <b class="sD73A49F97583">have</b> h2 : ∀ j, ∑ i, b i l * ((starRingEnd ℂ) (b i j) * ⟪v j, C (v l)⟫_ℂ) = <b class="sD73A49F97583">if</b> j = l <b class="sD73A49F97583">then</b> ⟪v j, C (v l)⟫_ℂ <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l205">    rw [Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">show</b> b i l * ((starRingEnd ℂ) (b i j) * ⟪v j, C (v l)⟫_ℂ) = (starRingEnd ℂ) (b i j) * b i l * ⟪v j, C (v l)⟫_ℂ <b class="sD73A49F97583">by</b> ring, ← Finset.sum_mul, h1]</span>
+<span data-line id="l206">    split_ifs &lt;;&gt; simp</span>
+<span data-line id="l207">  simp only [h2, Finset.sum_ite_eq&#039;, Finset.mem_univ, ite_true]</span>
+<span data-line id="l208"></span>
+<span data-line id="l209"><b class="s6A737D6A737D">/-- **An inequality at all frequencies gives a weight** (Kalman, Yakubovich, Popov). -/</b></span>
+<span data-line id="l210"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_weight</b> [FiniteDimensional ℂ H] (h y : E →ₗ[ℂ] H) (C : E →ₗ[ℂ] E) (hq : ∀ v, v ≠ <b class="s005CC579B8FF">0</b> → (h v = <b class="s005CC579B8FF">0</b> ∨ ∃ ω : ℝ, y v = (ω * Complex.I) • h v) → <b class="s005CC579B8FF">0</b> &lt; (⟪v, C v⟫_ℂ).re) :</span>
+<span data-line id="l211">    ∃ L : H →ₗ[ℂ] H, L.IsSymmetric ∧ ∀ v, <b class="s005CC579B8FF">0</b> ≤ (⟪L (h v), y v⟫_ℂ).re + (⟪v, C v⟫_ℂ).re := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> : FiniteDimensional ℝ (H →ₗ[ℂ] H) := Module.Finite.trans ℂ _</span>
+<span data-line id="l213">  -- the symmetric operators</span>
+<span data-line id="l214">  obtain ⟨S, hS⟩ : ∃ S : Submodule ℝ (H →ₗ[ℂ] H), ∀ L, L ∈ S ↔ L.IsSymmetric := ⟨{</span>
+<span data-line id="l215">    carrier := {L | L.IsSymmetric}</span>
+<span data-line id="l216">    add_mem&#039; := <b class="sD73A49F97583">fun</b> ha hb =&gt; ha.add hb</span>
+<span data-line id="l217">    zero_mem&#039; := LinearMap.IsSymmetric.zero</span>
+<span data-line id="l218">    smul_mem&#039; := <b class="sD73A49F97583">fun</b> r L hL a b =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l219">      change ⟪(r : ℂ) • L a, b⟫_ℂ = ⟪a, (r : ℂ) • L b⟫_ℂ</span>
+<span data-line id="l220">      rw [inner_smul_left, inner_smul_right, Complex.conj_ofReal, hL a b] }, <b class="sD73A49F97583">fun</b> _ =&gt; Iff.rfl⟩</span>
+<span data-line id="l221">  obtain ⟨n, B, hB⟩ : ∃ (n : ℕ) (B : Fin n → H →ₗ[ℂ] H), (∀ k, (B k).IsSymmetric) ∧ ∀ L : H →ₗ[ℂ] H, L.IsSymmetric → ∃ g : Fin n → ℝ, L = ∑ k, (g k : ℂ) • B k :=</span>
+<span data-line id="l222">    ⟨_, <b class="sD73A49F97583">fun</b> k =&gt; finBasis ℝ S k, <b class="sD73A49F97583">fun</b> k =&gt; (hS _).<b class="s005CC579B8FF">1</b> (finBasis ℝ S k).<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">fun</b> L hL =&gt; ⟨(finBasis ℝ S).repr ⟨L, (hS _).<b class="s005CC579B8FF">2</b> hL⟩, <b class="sD73A49F97583">by</b></span>
+<span data-line id="l223">      <b class="sD73A49F97583">have</b> := congrArg Subtype.val ((finBasis ℝ S).sum_repr ⟨L, (hS _).<b class="s005CC579B8FF">2</b> hL⟩)</span>
+<span data-line id="l224">      refine Eq.trans this.symm ?_</span>
+<span data-line id="l225">      simp only [Submodule.coe_sum, Submodule.coe_smul]; rfl⟩⟩</span>
+<span data-line id="l226">  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : E → (Fin n → ℝ) × ℝ, Ψ = <b class="sD73A49F97583">fun</b> v =&gt; (<b class="sD73A49F97583">fun</b> k =&gt; (⟪B k (h v), y v⟫_ℂ).re, (⟪v, C v⟫_ℂ).re) := ⟨_, rfl⟩</span>
+<span data-line id="l227">  <b class="sD73A49F97583">have</b> hc : Continuous Ψ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l228">    rw [hΨ]</span>
+<span data-line id="l229">    exact (continuous_pi <b class="sD73A49F97583">fun</b> k =&gt;</span>
+<span data-line id="l230">      Complex.continuous_re.comp (((B k).comp h).continuous_of_finiteDimensional.inner y.continuous_of_finiteDimensional)).prodMk (Complex.continuous_re.comp (continuous_id.inner C.continuous_of_finiteDimensional))</span>
+<span data-line id="l231">  <b class="sD73A49F97583">have</b> : ProperSpace E := FiniteDimensional.proper ℂ E</span>
+<span data-line id="l232">  <b class="sD73A49F97583">have</b> hK := (isCompact_sphere (<b class="s005CC579B8FF">0</b> : E) <b class="s005CC579B8FF">1</b>).image hc</span>
+<span data-line id="l233">  <b class="sD73A49F97583">have</b> disj : Disjoint (convexHull ℝ (Ψ &#039;&#039; Metric.sphere <b class="s005CC579B8FF">0 1</b>)) ({<b class="s005CC579B8FF">0</b>} ×ˢ Set.Iic (<b class="s005CC579B8FF">0</b> : ℝ)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l234">    rw [Set.disjoint_left]</span>
+<span data-line id="l235">    rintro ⟨φ, r⟩ h1 ⟨h2, h3⟩</span>
+<span data-line id="l236">    obtain ⟨J, _, w, p, w0, w1, hp, hx⟩ := mem_convexHull_iff_exists_fintype.<b class="s005CC579B8FF">1</b> h1</span>
+<span data-line id="l237">    choose v hv hv&#039; using hp</span>
+<span data-line id="l238">    obtain ⟨v&#039;, hv2⟩ : ∃ v&#039; : J → E, v&#039; = <b class="sD73A49F97583">fun</b> j =&gt; (Real.sqrt (w j) : ℂ) • v j := ⟨_, rfl⟩</span>
+<span data-line id="l239">    <b class="sD73A49F97583">have</b> sH : ∀ (f g : E →ₗ[ℂ] H) j, (⟪f (v&#039; j), g (v&#039; j)⟫_ℂ).re = w j * (⟪f (v j), g (v j)⟫_ℂ).re := <b class="sD73A49F97583">fun</b> f g j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l240">      rw [hv2, map_smul, map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal, ← mul_assoc, ← Complex.ofReal_mul, Real.mul_self_sqrt (w0 j), Complex.re_ofReal_mul]</span>
+<span data-line id="l241">    <b class="sD73A49F97583">have</b> sE : ∀ (g : E →ₗ[ℂ] E) j, (⟪v&#039; j, g (v&#039; j)⟫_ℂ).re = w j * (⟪v j, g (v j)⟫_ℂ).re := <b class="sD73A49F97583">fun</b> g j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l242">      rw [hv2, map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal, ← mul_assoc, ← Complex.ofReal_mul, Real.mul_self_sqrt (w0 j), Complex.re_ofReal_mul]</span>
+<span data-line id="l243">    <b class="sD73A49F97583">have</b> x1 : ∀ k, ∑ j, w j * (⟪B k (h (v j)), y (v j)⟫_ℂ).re = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l244">      <b class="sD73A49F97583">have</b> := congrFun (congrArg Prod.fst hx) k</span>
+<span data-line id="l245">      rw [Set.mem_singleton_iff.<b class="s005CC579B8FF">1</b> h2, Prod.fst_sum, Finset.sum_apply] at this</span>
+<span data-line id="l246">      rw [← Pi.zero_apply (M := <b class="sD73A49F97583">fun</b> _ =&gt; ℝ) k, ← this]</span>
+<span data-line id="l247">      exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> rw [← hv&#039; j, hΨ]; rfl</span>
+<span data-line id="l248">    <b class="sD73A49F97583">have</b> x2 : ∑ j, w j * (⟪v j, C (v j)⟫_ℂ).re ≤ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l249">      <b class="sD73A49F97583">have</b> := congrArg Prod.snd hx</span>
+<span data-line id="l250">      rw [Prod.snd_sum] at this</span>
+<span data-line id="l251">      refine le_of_eq_of_le ?_ (this.le.trans h3)</span>
+<span data-line id="l252">      exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> rw [← hv&#039; j, hΨ]; rfl</span>
+<span data-line id="l253">    obtain ⟨b, hb⟩ := rotate (<b class="sD73A49F97583">fun</b> j =&gt; h (v&#039; j)) (<b class="sD73A49F97583">fun</b> j =&gt; y (v&#039; j)) <b class="sD73A49F97583">fun</b> L hL =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l254">      obtain ⟨g, hg⟩ := hB.<b class="s005CC579B8FF">2</b> L hL</span>
+<span data-line id="l255">      <b class="sD73A49F97583">have</b> e : ∀ j, (⟪L (h (v&#039; j)), y (v&#039; j)⟫_ℂ).re = ∑ k, g k * (w j * (⟪B k (h (v j)), y (v j)⟫_ℂ).re) := <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l256">        rw [hg, LinearMap.sum_apply, sum_inner, Complex.re_sum]</span>
+<span data-line id="l257">        refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; ?_</span>
+<span data-line id="l258">        rw [LinearMap.smul_apply, inner_smul_left, Complex.conj_ofReal, Complex.re_ofReal_mul]</span>
+<span data-line id="l259">        exact congrArg (g k * ·) (sH ((B k).comp h) y j)</span>
+<span data-line id="l260">      simp only [e]</span>
+<span data-line id="l261">      rw [Finset.sum_comm]</span>
+<span data-line id="l262">      exact Finset.sum_eq_zero <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> rw [← Finset.mul_sum, x1, mul_zero]</span>
+<span data-line id="l263">    obtain ⟨u, hu⟩ : ∃ u, u = <b class="sD73A49F97583">fun</b> i =&gt; ∑ j, b i j • v&#039; j := ⟨_, rfl⟩</span>
+<span data-line id="l264">    <b class="sD73A49F97583">have</b> pos : ∀ i, u i ≠ <b class="s005CC579B8FF">0</b> → <b class="s005CC579B8FF">0</b> &lt; (⟪u i, C (u i)⟫_ℂ).re := <b class="sD73A49F97583">fun</b> i hi =&gt; hq _ hi (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l265">      <b class="sD73A49F97583">have</b> e : ∀ f : E →ₗ[ℂ] H, f (u i) = ∑ j, b i j • f (v&#039; j) := <b class="sD73A49F97583">fun</b> f =&gt; <b class="sD73A49F97583">by</b> rw [hu]; simp only [map_sum, map_smul]</span>
+<span data-line id="l266">      rw [e, e]; exact hb i)</span>
+<span data-line id="l267">    <b class="sD73A49F97583">have</b> s1 := congrArg Complex.re (mixed_sum C v&#039; b)</span>
+<span data-line id="l268">    <b class="sD73A49F97583">have</b> s2 := congrArg Complex.re (mixed_sum LinearMap.id v&#039; b)</span>
+<span data-line id="l269">    rw [Complex.re_sum, Complex.re_sum, Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; sE C j] at s1</span>
+<span data-line id="l270">    rw [Complex.re_sum, Complex.re_sum, Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; sE LinearMap.id j] at s2</span>
+<span data-line id="l271">    <b class="sD73A49F97583">have</b> s3 : ∑ j, w j * (⟪v j, (LinearMap.id : E →ₗ[ℂ] E) (v j)⟫_ℂ).re = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l272">      rw [← w1]</span>
+<span data-line id="l273">      refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l274">      <b class="sD73A49F97583">have</b> : ‖v j‖ = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> simpa using hv j</span>
+<span data-line id="l275">      rw [LinearMap.id_apply, inner_self_eq_norm_sq_to_K, this]; simp</span>
+<span data-line id="l276">    <b class="sD73A49F97583">have</b> s4 : ∀ i, u i = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l277">      by_contra h4</span>
+<span data-line id="l278">      <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">0</b> &lt; ∑ i, (⟪u i, C (u i)⟫_ℂ).re := Finset.sum_pos&#039; (<b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l279">        by_cases h5 : u i = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l280">        · rw [h5, inner_zero_left]; simp</span>
+<span data-line id="l281">        · exact (pos i h5).le) ⟨i, Finset.mem_univ i, pos i h4⟩</span>
+<span data-line id="l282">      rw [hu] at this</span>
+<span data-line id="l283">      linarith</span>
+<span data-line id="l284">    <b class="sD73A49F97583">have</b> s5 : ∀ i, ∑ j, b i j • v&#039; j = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> i =&gt; (congrFun hu i).symm.trans (s4 i)</span>
+<span data-line id="l285">    simp only [s5, s3, inner_zero_left, Complex.zero_re, Finset.sum_const_zero] at s2</span>
+<span data-line id="l286">    exact zero_ne_one s2</span>
+<span data-line id="l287">  -- the hyperplane between them</span>
+<span data-line id="l288">  obtain ⟨f, a, a&#039;, h1, h2, h3⟩ := geometric_hahn_banach_compact_closed (convex_convexHull ℝ _) (compact_hull hK) ((convex_singleton _).prod (convex_Iic _)) (isClosed_singleton.prod isClosed_Iic) disj</span>
+<span data-line id="l289">  obtain ⟨g, hg⟩ : ∃ g : Fin n → ℝ, g = <b class="sD73A49F97583">fun</b> k =&gt; -f (Pi.single k <b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>) := ⟨_, rfl⟩</span>
+<span data-line id="l290">  obtain ⟨r, hr⟩ : ∃ r, r = -f (<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>) := ⟨_, rfl⟩</span>
+<span data-line id="l291">  <b class="sD73A49F97583">have</b> fe : ∀ φ t, f (φ, t) = -∑ k, g k * φ k - r * t := <b class="sD73A49F97583">fun</b> φ t =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l292">    <b class="sD73A49F97583">have</b> e : (φ, t) = ∑ k, φ k • ((Pi.single k <b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>) : (Fin n → ℝ) × ℝ) + t • ((<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>) : (Fin n → ℝ) × ℝ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l293">      refine Prod.ext (funext <b class="sD73A49F97583">fun</b> l =&gt; ?_) ?_</span>
+<span data-line id="l294">      · simp [Prod.fst_sum, Finset.sum_apply, Pi.single_apply]</span>
+<span data-line id="l295">      · simp [Prod.snd_sum]</span>
+<span data-line id="l296">    rw [e, map_add, map_sum, map_smul, hr, hg]</span>
+<span data-line id="l297">    simp only [map_smul, smul_eq_mul, neg_mul, Finset.sum_neg_distrib, neg_neg]</span>
+<span data-line id="l298">    rw [Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; mul_comm (φ k) _]; ring</span>
+<span data-line id="l299">  <b class="sD73A49F97583">have</b> a0 : a&#039; &lt; <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by have</b> := h3 (<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>) ⟨rfl, Set.mem_Iic.<b class="s005CC579B8FF">2</b> le_rfl⟩; rw [fe] at this; simpa using this</span>
+<span data-line id="l300">  <b class="sD73A49F97583">have</b> r0 : <b class="s005CC579B8FF">0</b> ≤ r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l301">    by_contra h4</span>
+<span data-line id="l302">    <b class="sD73A49F97583">have</b> h5 := h3 (<b class="s005CC579B8FF">0</b>, (a&#039; - <b class="s005CC579B8FF">1</b>) / (-r)) ⟨rfl, Set.mem_Iic.<b class="s005CC579B8FF">2</b> (div_nonpos_of_nonpos_of_nonneg (<b class="sD73A49F97583">by</b> linarith) (<b class="sD73A49F97583">by</b> linarith))⟩</span>
+<span data-line id="l303">    rw [fe] at h5</span>
+<span data-line id="l304">    <b class="sD73A49F97583">have</b> h6 : r * ((a&#039; - <b class="s005CC579B8FF">1</b>) / -r) = <b class="s005CC579B8FF">1</b> - a&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l305">      rw [div_neg, mul_neg, mul_div_cancel₀ _ (<b class="sD73A49F97583">by</b> linarith : r ≠ <b class="s005CC579B8FF">0</b>)]; ring</span>
+<span data-line id="l306">    rw [h6] at h5</span>
+<span data-line id="l307">    simp only [Pi.zero_apply, mul_zero, Finset.sum_const_zero, neg_zero] at h5</span>
+<span data-line id="l308">    linarith</span>
+<span data-line id="l309">  obtain ⟨L, hL⟩ : ∃ L : H →ₗ[ℂ] H, L = ∑ k, (g k : ℂ) • B k := ⟨_, rfl⟩</span>
+<span data-line id="l310">  <b class="sD73A49F97583">have</b> Ls : L.IsSymmetric := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l311">    rw [hL]; exact LinearMap.isSymmetric_sum _ <b class="sD73A49F97583">fun</b> k _ =&gt; (hB.<b class="s005CC579B8FF">1</b> k).smul (Complex.conj_ofReal _)</span>
+<span data-line id="l312">  <b class="sD73A49F97583">have</b> base : ∀ v ∈ Metric.sphere (<b class="s005CC579B8FF">0</b> : E) <b class="s005CC579B8FF">1</b>, -a &lt; (⟪L (h v), y v⟫_ℂ).re + r * (⟪v, C v⟫_ℂ).re := <b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l313">    <b class="sD73A49F97583">have</b> h4 := h1 _ (subset_convexHull ℝ _ ⟨v, hv, rfl⟩)</span>
+<span data-line id="l314">    <b class="sD73A49F97583">have</b> e : (⟪L (h v), y v⟫_ℂ).re = ∑ k, g k * (⟪B k (h v), y v⟫_ℂ).re := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l315">      rw [hL, LinearMap.sum_apply, sum_inner, Complex.re_sum]</span>
+<span data-line id="l316">      exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> rw [LinearMap.smul_apply, inner_smul_left, Complex.conj_ofReal, Complex.re_ofReal_mul]</span>
+<span data-line id="l317">    rw [hΨ] at h4</span>
+<span data-line id="l318">    simp only [fe] at h4</span>
+<span data-line id="l319">    rw [e]; linarith</span>
+<span data-line id="l320">  <b class="sD73A49F97583">have</b> low : ∀ (t : ℝ), ((t : ℂ) • L).IsSymmetric ∧ ∀ v, (⟪((t : ℂ) • L) (h v), y v⟫_ℂ).re = t * (⟪L (h v), y v⟫_ℂ).re := <b class="sD73A49F97583">fun</b> t =&gt;</span>
+<span data-line id="l321">    ⟨Ls.smul (Complex.conj_ofReal _), <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b> rw [LinearMap.smul_apply, inner_smul_left, Complex.conj_ofReal, Complex.re_ofReal_mul]⟩</span>
+<span data-line id="l322">  obtain ⟨t, ht⟩ : ∃ t : ℝ, ∀ v ∈ Metric.sphere (<b class="s005CC579B8FF">0</b> : E) <b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b> ≤ t * (⟪L (h v), y v⟫_ℂ).re + (⟪v, C v⟫_ℂ).re := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l323">    rcases r0.eq_or_lt <b class="sD73A49F97583">with</b> h4 | h4</span>
+<span data-line id="l324">    · obtain ⟨M, hM⟩ := (isCompact_sphere (<b class="s005CC579B8FF">0</b> : E) <b class="s005CC579B8FF">1</b>).exists_bound_of_continuousOn (f := <b class="sD73A49F97583">fun</b> v =&gt; (⟪v, C v⟫_ℂ).re) (Complex.continuous_re.comp (continuous_id.inner C.continuous_of_finiteDimensional)).continuousOn</span>
+<span data-line id="l325">      refine ⟨|M| / (-a), <b class="sD73A49F97583">fun</b> v hv =&gt; ?_⟩</span>
+<span data-line id="l326">      <b class="sD73A49F97583">have</b> h5 := base v hv</span>
+<span data-line id="l327">      rw [← h4, zero_mul, add_zero] at h5</span>
+<span data-line id="l328">      <b class="sD73A49F97583">have</b> h6 := (abs_le.<b class="s005CC579B8FF">1</b> ((hM v hv).trans (le_abs_self M))).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l329">      <b class="sD73A49F97583">have</b> h7 := mul_le_mul_of_nonneg_left h5.le (div_nonneg (abs_nonneg M) (<b class="sD73A49F97583">by</b> linarith : <b class="s005CC579B8FF">0</b> ≤ -a))</span>
+<span data-line id="l330">      rw [div_mul_cancel₀ _ (<b class="sD73A49F97583">by</b> linarith : -a ≠ <b class="s005CC579B8FF">0</b>)] at h7</span>
+<span data-line id="l331">      linarith</span>
+<span data-line id="l332">    · refine ⟨<b class="s005CC579B8FF">1</b> / r, <b class="sD73A49F97583">fun</b> v hv =&gt; ?_⟩</span>
+<span data-line id="l333">      <b class="sD73A49F97583">have</b> h5 := mul_le_mul_of_nonneg_left (base v hv).le (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> / r)</span>
+<span data-line id="l334">      <b class="sD73A49F97583">have</b> h6 : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> / r * -a := mul_nonneg (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l335">      <b class="sD73A49F97583">have</b> h7 : <b class="s005CC579B8FF">1</b> / r * (r * (⟪v, C v⟫_ℂ).re) = (⟪v, C v⟫_ℂ).re := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l336">      linarith</span>
+<span data-line id="l337">  refine ⟨(t : ℂ) • L, (low t).<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> v =&gt; ?_⟩</span>
+<span data-line id="l338">  rw [(low t).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l339">  by_cases h0 : v = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l340">  · rw [h0]; simp</span>
+<span data-line id="l341">  obtain ⟨w, hw⟩ : ∃ w, w = ((‖v‖⁻¹ : ℝ) : ℂ) • v := ⟨_, rfl⟩</span>
+<span data-line id="l342">  <b class="sD73A49F97583">have</b> n0 := norm_pos_iff.<b class="s005CC579B8FF">2</b> h0</span>
+<span data-line id="l343">  <b class="sD73A49F97583">have</b> h4 := ht w (<b class="sD73A49F97583">by</b> rw [hw, mem_sphere_zero_iff_norm, norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ n0.ne&#039;])</span>
+<span data-line id="l344">  rw [hw] at h4</span>
+<span data-line id="l345">  simp only [map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal, Complex.re_ofReal_mul] at h4</span>
+<span data-line id="l346">  <b class="sD73A49F97583">have</b> h5 : <b class="s005CC579B8FF">0</b> ≤ ‖v‖⁻¹ * ‖v‖⁻¹ * (t * (⟪L (h v), y v⟫_ℂ).re + (⟪v, C v⟫_ℂ).re) := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l347">  exact nonneg_of_mul_nonneg_right h5 (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l348"></span>
+<span data-line id="l349"><b class="s6A737D6A737D">/-- **A weight for one operator, with a bound.** The inequality is for `B z + e = i ω z` with `ω ≠ 0`, and an extra term `e` that costs `M * ‖e‖ ^ 2`. That `e` is arbitrary bounds the weight `L`. -/</b></span>
+<span data-line id="l350"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bounded_weight</b> [FiniteDimensional ℂ H] (B T : H →ₗ[ℂ] H) {a a&#039; M : ℝ} (hM : <b class="s005CC579B8FF">0</b> &lt; M) (ha : a&#039; &lt; a) (hq : ∀ (ω : ℝ) (z e : H), ω ≠ <b class="s005CC579B8FF">0</b> → B z + e = (ω * Complex.I) • z → a * ‖z‖ ^ <b class="s005CC579B8FF">2</b> ≤ (⟪z, T z⟫_ℂ).re + M * ‖e‖ ^ <b class="s005CC579B8FF">2</b>) :</span>
+<span data-line id="l351">    ∃ L : H →ₗ[ℂ] H, L.IsSymmetric ∧ ∀ z, ‖L z‖ ^ <b class="s005CC579B8FF">2</b> ≤ <b class="s005CC579B8FF">4</b> * M * ((⟪L z, B z⟫_ℂ).re + (⟪z, T z⟫_ℂ).re - a&#039; * ‖z‖ ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l352">  -- the frequency zero is a limit</span>
+<span data-line id="l353">  <b class="sD73A49F97583">have</b> h0 : ∀ (ω : ℝ) (z e : H), B z + e = (ω * Complex.I) • z → a * ‖z‖ ^ <b class="s005CC579B8FF">2</b> ≤ (⟪z, T z⟫_ℂ).re + M * ‖e‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> ω z e he =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l354">    by_cases h : ω = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l355">    · <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; (⟪z, T z⟫_ℂ).re + M * ‖e + ((t : ℂ) * Complex.I) • z‖ ^ <b class="s005CC579B8FF">2</b>) (𝓝[≠] <b class="s005CC579B8FF">0</b>) (𝓝 ((⟪z, T z⟫_ℂ).re + M * ‖e‖ ^ <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l356">        <b class="sD73A49F97583">have</b> h2 : Continuous <b class="sD73A49F97583">fun</b> t : ℝ =&gt; (⟪z, T z⟫_ℂ).re + M * ‖e + ((t : ℂ) * Complex.I) • z‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l357">        <b class="sD73A49F97583">have</b> h3 := (h2.tendsto <b class="s005CC579B8FF">0</b>).mono_left (nhdsWithin_le_nhds (s := {<b class="s005CC579B8FF">0</b>}ᶜ))</span>
+<span data-line id="l358">        simpa using h3</span>
+<span data-line id="l359">      refine ge_of_tendsto h1 (eventually_nhdsWithin_of_forall <b class="sD73A49F97583">fun</b> t ht =&gt; hq t z _ ht ?_)</span>
+<span data-line id="l360">      rw [← add_assoc, he, h]; simp</span>
+<span data-line id="l361">    · exact hq ω z e h he</span>
+<span data-line id="l362">  obtain ⟨h, hh⟩ : ∃ h : WithLp <b class="s005CC579B8FF">2</b> (H × H) →ₗ[ℂ] H, ∀ v, h v = v.fst := ⟨WithLp.fstₗ <b class="s005CC579B8FF">2</b> ℂ H H, <b class="sD73A49F97583">fun</b> _ =&gt; rfl⟩</span>
+<span data-line id="l363">  obtain ⟨g, hg⟩ : ∃ g : WithLp <b class="s005CC579B8FF">2</b> (H × H) →ₗ[ℂ] H, ∀ v, g v = v.snd := ⟨WithLp.sndₗ <b class="s005CC579B8FF">2</b> ℂ H H, <b class="sD73A49F97583">fun</b> _ =&gt; rfl⟩</span>
+<span data-line id="l364">  obtain ⟨C, hC⟩ : ∃ C : WithLp <b class="s005CC579B8FF">2</b> (H × H) →ₗ[ℂ] WithLp <b class="s005CC579B8FF">2</b> (H × H), ∀ v, C v = WithLp.toLp <b class="s005CC579B8FF">2</b> (T v.fst - (a&#039; : ℂ) • v.fst, (M : ℂ) • v.snd) :=</span>
+<span data-line id="l365">    ⟨(WithLp.linearEquiv <b class="s005CC579B8FF">2</b> ℂ (H × H)).symm.toLinearMap.comp ((T.comp h - (a&#039; : ℂ) • h).prod ((M : ℂ) • g)), <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b> rw [← hh, ← hg]; rfl⟩</span>
+<span data-line id="l366">  <b class="sD73A49F97583">have</b> sq : ∀ z : H, (⟪z, z⟫_ℂ).re = ‖z‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> rw [inner_self_eq_norm_sq_to_K]; norm_cast</span>
+<span data-line id="l367">  <b class="sD73A49F97583">have</b> hF : ∀ v, (⟪v, C v⟫_ℂ).re = (⟪v.fst, T v.fst⟫_ℂ).re - a&#039; * ‖v.fst‖ ^ <b class="s005CC579B8FF">2</b> + M * ‖v.snd‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l368">    rw [hC, WithLp.prod_inner_apply]</span>
+<span data-line id="l369">    change (⟪v.fst, T v.fst - (a&#039; : ℂ) • v.fst⟫_ℂ + ⟪v.snd, (M : ℂ) • v.snd⟫_ℂ).re = _</span>
+<span data-line id="l370">    rw [Complex.add_re, inner_sub_right, inner_smul_right, inner_smul_right, Complex.sub_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul, sq, sq]</span>
+<span data-line id="l371">  obtain ⟨L, hL, hw⟩ := exists_weight h (B.comp h + g) C <b class="sD73A49F97583">fun</b> v hv hω =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l372">    rw [hF]</span>
+<span data-line id="l373">    by_cases hz : v.fst = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l374">    · <b class="sD73A49F97583">have</b> : v.snd ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h1 =&gt; hv (WithLp.ofLp_injective <b class="s005CC579B8FF">2</b> (Prod.ext hz h1))</span>
+<span data-line id="l375">      rw [hz]; simp only [inner_zero_left, Complex.zero_re, norm_zero]; <b class="sD73A49F97583">have</b> := norm_pos_iff.<b class="s005CC579B8FF">2</b> this; simp; positivity</span>
+<span data-line id="l376">    · obtain hω | ⟨ω, hω⟩ := hω</span>
+<span data-line id="l377">      · exact absurd ((hh v).symm.trans hω) hz</span>
+<span data-line id="l378">      · <b class="sD73A49F97583">have</b> h1 := h0 ω v.fst v.snd (<b class="sD73A49F97583">by</b> rw [← hh, ← hω, LinearMap.add_apply, LinearMap.comp_apply, hg])</span>
+<span data-line id="l379">        <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; ‖v.fst‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by have</b> := norm_pos_iff.<b class="s005CC579B8FF">2</b> hz; positivity</span>
+<span data-line id="l380">        <b class="sD73A49F97583">have</b> := mul_lt_mul_of_pos_right ha h2</span>
+<span data-line id="l381">        linarith</span>
+<span data-line id="l382">  refine ⟨L, hL, <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l383">  <b class="sD73A49F97583">have</b> h1 := hw (WithLp.toLp <b class="s005CC579B8FF">2</b> (z, ((-(<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">2</b> * M)) : ℝ) : ℂ) • L z))</span>
+<span data-line id="l384">  rw [hF, LinearMap.add_apply, LinearMap.comp_apply, hh, hg] at h1</span>
+<span data-line id="l385">  change <b class="s005CC579B8FF">0</b> ≤ (⟪L z, B z + ((-(<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">2</b> * M)) : ℝ) : ℂ) • L z⟫_ℂ).re + ((⟪z, T z⟫_ℂ).re - a&#039; * ‖z‖ ^ <b class="s005CC579B8FF">2</b> + M * ‖((-(<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">2</b> * M)) : ℝ) : ℂ) • L z‖ ^ <b class="s005CC579B8FF">2</b>) at h1</span>
+<span data-line id="l386">  rw [inner_add_right, inner_smul_right, Complex.add_re, Complex.re_ofReal_mul, sq, norm_smul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs] at h1</span>
+<span data-line id="l387">  <b class="sD73A49F97583">have</b> h2 := mul_nonneg (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">4</b> * M) h1</span>
+<span data-line id="l388">  <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">4</b> * M * (-(<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">2</b> * M)) * ‖L z‖ ^ <b class="s005CC579B8FF">2</b>) = -<b class="s005CC579B8FF">2</b> * ‖L z‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l389">  <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">4</b> * M * (M * ((-(<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">2</b> * M))) ^ <b class="s005CC579B8FF">2</b> * ‖L z‖ ^ <b class="s005CC579B8FF">2</b>)) = ‖L z‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l390">  linarith</span>
+<span data-line id="l391"></span>
+<span data-line id="l392"><b class="s6A737D6A737D">/-- The same for a form that is the inner product of two linear maps, in coordinates `Φ`. -/</b></span>
+<span data-line id="l393"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">weight_image</b> {V : <b class="sD73A49F97583">Type</b>*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ H] {Φ : V →ₗ[ℂ] H} (hΦ : Function.Bijective Φ) (f S Q : Module.End ℂ V) {a a&#039; M : ℝ} (hM : <b class="s005CC579B8FF">0</b> &lt; M) (ha : a&#039; &lt; a)</span>
+<span data-line id="l394">    (hq : ∀ (ω : ℝ) (z e : V), ω ≠ <b class="s005CC579B8FF">0</b> → z - f z + e = (ω * Complex.I) • z → a * ‖Φ z‖ ^ <b class="s005CC579B8FF">2</b> ≤ (⟪Φ (S z), Φ (Q z)⟫_ℂ).re + M * ‖Φ e‖ ^ <b class="s005CC579B8FF">2</b>) :</span>
+<span data-line id="l395">    ∃ L : H →ₗ[ℂ] H, L.IsSymmetric ∧ ∀ z, ‖L (Φ z)‖ ^ <b class="s005CC579B8FF">2</b> ≤ <b class="s005CC579B8FF">4</b> * M * ((⟪L (Φ z), Φ (z - f z)⟫_ℂ).re + (⟪Φ (S z), Φ (Q z)⟫_ℂ).re - a&#039; * ‖Φ z‖ ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l396">  obtain ⟨e, he⟩ : ∃ e : V ≃ₗ[ℂ] H, ∀ v, e v = Φ v := ⟨LinearEquiv.ofBijective Φ hΦ, <b class="sD73A49F97583">fun</b> _ =&gt; rfl⟩</span>
+<span data-line id="l397">  <b class="sD73A49F97583">have</b> back : ∀ z, Φ (e.symm z) = z := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> rw [← he, e.apply_symm_apply]</span>
+<span data-line id="l398">  obtain ⟨B, hB⟩ : ∃ B : H →ₗ[ℂ] H, ∀ z, B z = Φ (e.symm z - f (e.symm z)) := ⟨Φ.comp ((LinearMap.id - f).comp e.symm.toLinearMap), <b class="sD73A49F97583">fun</b> _ =&gt; rfl⟩</span>
+<span data-line id="l399">  obtain ⟨T, hT⟩ : ∃ T : H →ₗ[ℂ] H, ∀ z, ⟪z, T z⟫_ℂ = ⟪Φ (S (e.symm z)), Φ (Q (e.symm z))⟫_ℂ :=</span>
+<span data-line id="l400">    ⟨(LinearMap.adjoint (Φ.comp (S.comp e.symm.toLinearMap))).comp (Φ.comp (Q.comp e.symm.toLinearMap)), <b class="sD73A49F97583">fun</b> z =&gt; LinearMap.adjoint_inner_right _ _ _⟩</span>
+<span data-line id="l401">  obtain ⟨L, hL, hw⟩ := bounded_weight B T hM ha <b class="sD73A49F97583">fun</b> ω z d hω hz =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l402">    <b class="sD73A49F97583">have</b> h1 := hq ω (e.symm z) (e.symm d) hω (e.injective (<b class="sD73A49F97583">by</b> rw [he, map_add, back, ← hB, hz, map_smul, e.apply_symm_apply]))</span>
+<span data-line id="l403">    rwa [back, back, ← hT] at h1</span>
+<span data-line id="l404">  refine ⟨L, hL, <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l405">  <b class="sD73A49F97583">have</b> h1 := hw (Φ z)</span>
+<span data-line id="l406">  rwa [hT, hB, <b class="sD73A49F97583">show</b> e.symm (Φ z) = z <b class="sD73A49F97583">by</b> rw [← he, e.symm_apply_apply]] at h1</span>
+<span data-line id="l407"></span>
+<span data-line id="l408"><b class="sD73A49F97583">end</b> Weight</span>
+<span data-line id="l409"></span>
+<span data-line id="l410"><b class="sD73A49F97583">end</b> Lenticulum.WeightExists</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

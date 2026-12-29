@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GaussianFeedback.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="GaussianFeedback.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/GaussianFeedback.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/GaussianFeedback.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">GaussianFeedback.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/GaussianFeedback.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/GaussianFeedback.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.AncestralSteps</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.FeedbackSchedules</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># Block clocks of a Gaussian law, chosen with feedback</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">Vault note: `Relation and Clock Experiments`, §8 (F26), for the Gaussian laws of §6. The clocks of a run are the decays of the coordinates, see `Lenticulum.AncestralSteps`; the next ones may</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">depend on everything known so far (`IsRun`).</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `exact_feedback`: with exact reverse steps the end has the exact law given the start.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `ancestral_feedback`: with ancestral steps and the exact denoiser the end has the exact conditional mean.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Matrix</span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>} [Fintype ι] [DecidableEq ι] (m₀ : EuclideanSpace ℝ ι) (S₀ : Matrix ι ι ℝ)</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s6A737D6A737D">/-! ### Measurability in the clocks -/</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">section</b> Measurability</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">variable</b> {Y : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace Y]</span>
+<span data-line id="l25"></span>
+<span data-line id="l26">omit [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_diagonal</b> {d : Y → ι → ℝ} (hd : Measurable d) : Measurable <b class="sD73A49F97583">fun</b> y =&gt; diagonal (d y) :=</span>
+<span data-line id="l28">  measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l29">    by_cases h : i = j</span>
+<span data-line id="l30">    · subst h; simp only [diagonal_apply_eq]; exact (measurable_pi_apply i).comp hd</span>
+<span data-line id="l31">    · simp [h]</span>
+<span data-line id="l32"></span>
+<span data-line id="l33">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l34"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_mul_matrix</b> {M N : Y → Matrix ι ι ℝ} (hM : Measurable M) (hN : Measurable N) : Measurable <b class="sD73A49F97583">fun</b> y =&gt; M y * N y :=</span>
+<span data-line id="l35">  measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l36">    simp only [Matrix.mul_apply]</span>
+<span data-line id="l37">    exact Finset.measurable_sum _ <b class="sD73A49F97583">fun</b> k _ =&gt; ((measurable_pi_apply k).comp ((measurable_pi_apply i).comp hM)).mul</span>
+<span data-line id="l38">      ((measurable_pi_apply j).comp ((measurable_pi_apply k).comp hN))</span>
+<span data-line id="l39"></span>
+<span data-line id="l40">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l41"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_add_matrix</b> {M N : Y → Matrix ι ι ℝ} (hM : Measurable M) (hN : Measurable N) : Measurable <b class="sD73A49F97583">fun</b> y =&gt; M y + N y :=</span>
+<span data-line id="l42">  measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> j =&gt;</span>
+<span data-line id="l43">    ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hM)).add ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hN))</span>
+<span data-line id="l44"></span>
+<span data-line id="l45">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_sub_matrix</b> {M N : Y → Matrix ι ι ℝ} (hM : Measurable M) (hN : Measurable N) : Measurable <b class="sD73A49F97583">fun</b> y =&gt; M y - N y :=</span>
+<span data-line id="l47">  measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> j =&gt;</span>
+<span data-line id="l48">    ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hM)).sub ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hN))</span>
+<span data-line id="l49"></span>
+<span data-line id="l50">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_transpose</b> {M : Y → Matrix ι ι ℝ} (hM : Measurable M) : Measurable <b class="sD73A49F97583">fun</b> y =&gt; (M y)ᵀ :=</span>
+<span data-line id="l52">  measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> j =&gt; (measurable_pi_apply i).comp ((measurable_pi_apply j).comp hM)</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_inv_matrix</b> {M : Y → Matrix ι ι ℝ} (hM : Measurable M) : Measurable <b class="sD73A49F97583">fun</b> y =&gt; (M y)⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l55">  <b class="sD73A49F97583">have</b> h1 : Measurable <b class="sD73A49F97583">fun</b> A : ι → ι → ℝ =&gt; (Matrix.of A).det := (Continuous.matrix_det (continuous_id : Continuous <b class="sD73A49F97583">fun</b> A : Matrix ι ι ℝ =&gt; A)).measurable</span>
+<span data-line id="l56">  refine measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> j =&gt; ?_</span>
+<span data-line id="l57">  <b class="sD73A49F97583">have</b> h2 : Measurable <b class="sD73A49F97583">fun</b> A : ι → ι → ℝ =&gt; (Matrix.of A).adjugate i j :=</span>
+<span data-line id="l58">    ((Continuous.matrix_adjugate (continuous_id : Continuous <b class="sD73A49F97583">fun</b> A : Matrix ι ι ℝ =&gt; A)).matrix_elem i j).measurable</span>
+<span data-line id="l59">  simp only [Matrix.inv_def, Ring.inverse_eq_inv&#039;, Matrix.smul_apply, smul_eq_mul]</span>
+<span data-line id="l60">  exact (h1.comp hM).inv.mul (h2.comp hM)</span>
+<span data-line id="l61"></span>
+<span data-line id="l62"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_gaussian</b> {m : Y → EuclideanSpace ℝ ι} {S : Y → Matrix ι ι ℝ} (hm : Measurable m) (hS : Measurable S) :</span>
+<span data-line id="l63">    Measurable <b class="sD73A49F97583">fun</b> y =&gt; multivariateGaussian (m y) (S y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l64">  fun_prop</span>
+<span data-line id="l65"></span>
+<span data-line id="l66">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l67"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_matMap_apply</b> {M : Y → Matrix ι ι ℝ} (hM : Measurable M) {x : Y → EuclideanSpace ℝ ι} (hx : Measurable x) :</span>
+<span data-line id="l68">    Measurable <b class="sD73A49F97583">fun</b> y =&gt; matMap (M y) (x y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l69">  refine (WithLp.measurable_toLp <b class="s005CC579B8FF">2</b> (ι → ℝ)).comp (measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; ?_)</span>
+<span data-line id="l70">  simp only [Matrix.mulVec, dotProduct]</span>
+<span data-line id="l71">  exact Finset.measurable_sum _ <b class="sD73A49F97583">fun</b> k _ =&gt; ((measurable_pi_apply k).comp ((measurable_pi_apply i).comp hM)).mul</span>
+<span data-line id="l72">    ((measurable_pi_apply k).comp ((WithLp.measurable_ofLp <b class="s005CC579B8FF">2</b> (ι → ℝ)).comp hx))</span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="sD73A49F97583">variable</b> {α a : Y → ι → ℝ} (hα : Measurable α) (ha : Measurable a)</span>
+<span data-line id="l75">include hα</span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_noisyCov</b> : Measurable <b class="sD73A49F97583">fun</b> y =&gt; noisyCov S₀ (α y) :=</span>
+<span data-line id="l78">  measurable_add_matrix (measurable_mul_matrix (measurable_mul_matrix (measurable_diagonal hα) measurable_const) (measurable_diagonal hα))</span>
+<span data-line id="l79">    (measurable_diagonal (measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; measurable_const.sub (((measurable_pi_apply i).comp hα).pow_const <b class="s005CC579B8FF">2</b>)))</span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_denoiseGain</b> : Measurable <b class="sD73A49F97583">fun</b> y =&gt; denoiseGain S₀ (α y) :=</span>
+<span data-line id="l82">  measurable_mul_matrix (measurable_mul_matrix measurable_const (measurable_diagonal hα)) (measurable_inv_matrix (measurable_noisyCov S₀ hα))</span>
+<span data-line id="l83"></span>
+<span data-line id="l84">include ha</span>
+<span data-line id="l85"></span>
+<span data-line id="l86">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l87"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_ratio</b> (i : ι) : Measurable <b class="sD73A49F97583">fun</b> y =&gt; ratio (α y) (a y) i := ((measurable_pi_apply i).comp hα).div ((measurable_pi_apply i).comp ha)</span>
+<span data-line id="l88"></span>
+<span data-line id="l89">omit [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l90"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_bridge</b> : (Measurable <b class="sD73A49F97583">fun</b> y =&gt; bridgeNoisy (α y) (a y)) ∧ (Measurable <b class="sD73A49F97583">fun</b> y =&gt; bridgeClean (α y) (a y)) ∧</span>
+<span data-line id="l91">    Measurable <b class="sD73A49F97583">fun</b> y =&gt; bridgeCov (α y) (a y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l92">  <b class="sD73A49F97583">have</b> h1 : ∀ i, Measurable <b class="sD73A49F97583">fun</b> y =&gt; α y i := <b class="sD73A49F97583">fun</b> i =&gt; (measurable_pi_apply i).comp hα</span>
+<span data-line id="l93">  <b class="sD73A49F97583">have</b> h2 : ∀ i, Measurable <b class="sD73A49F97583">fun</b> y =&gt; a y i := <b class="sD73A49F97583">fun</b> i =&gt; (measurable_pi_apply i).comp ha</span>
+<span data-line id="l94">  <b class="sD73A49F97583">have</b> h3 := measurable_ratio hα ha</span>
+<span data-line id="l95">  refine ⟨measurable_diagonal (measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; ?_), measurable_diagonal (measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; ?_),</span>
+<span data-line id="l96">    measurable_diagonal (measurable_pi_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; ?_)⟩</span>
+<span data-line id="l97">  · exact ((h3 i).mul (measurable_const.sub ((h2 i).pow_const <b class="s005CC579B8FF">2</b>))).div (measurable_const.sub ((h1 i).pow_const <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l98">  · exact ((h2 i).mul (measurable_const.sub ((h3 i).pow_const <b class="s005CC579B8FF">2</b>))).div (measurable_const.sub ((h1 i).pow_const <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l99">  · exact ((measurable_const.sub ((h2 i).pow_const <b class="s005CC579B8FF">2</b>)).mul (measurable_const.sub ((h3 i).pow_const <b class="s005CC579B8FF">2</b>))).div (measurable_const.sub ((h1 i).pow_const <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l100"></span>
+<span data-line id="l101"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_stepGain</b> : Measurable <b class="sD73A49F97583">fun</b> y =&gt; stepGain S₀ (α y) (a y) :=</span>
+<span data-line id="l102">  measurable_add_matrix (measurable_bridge hα ha).<b class="s005CC579B8FF">1</b> (measurable_mul_matrix (measurable_bridge hα ha).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> (measurable_denoiseGain S₀ hα))</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_stepShift</b> : Measurable <b class="sD73A49F97583">fun</b> y =&gt; stepShift m₀ S₀ (α y) (a y) :=</span>
+<span data-line id="l105">  measurable_matMap_apply (measurable_bridge hα ha).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l106">    (measurable_const.sub (measurable_matMap_apply (measurable_mul_matrix (measurable_denoiseGain S₀ hα) (measurable_diagonal hα)) measurable_const))</span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_exactCov</b> : Measurable <b class="sD73A49F97583">fun</b> y =&gt; exactCov S₀ (α y) (a y) :=</span>
+<span data-line id="l109">  measurable_add_matrix (measurable_bridge hα ha).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> (measurable_mul_matrix (measurable_mul_matrix (measurable_bridge hα ha).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l110">    (measurable_sub_matrix measurable_const (measurable_mul_matrix (measurable_mul_matrix (measurable_denoiseGain S₀ hα) (measurable_noisyCov S₀ hα))</span>
+<span data-line id="l111">      (measurable_transpose (measurable_denoiseGain S₀ hα))))) (measurable_bridge hα ha).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="sD73A49F97583">end</b> Measurability</span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s6A737D6A737D">/-! ### The steps as kernels of clocks and state -/</b></span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s6A737D6A737D">/-- The mean of a reverse step from the clocks `z.1.1` to `z.1.2`, at the state `z.2`. -/</b></span>
+<span data-line id="l118"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">stepMean</b> (z : ((ι → ℝ) × (ι → ℝ)) × EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι := matMap (stepGain S₀ z.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> z.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) z.<b class="s005CC579B8FF">2</b> + stepShift m₀ S₀ z.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> z.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l119"></span>
+<span data-line id="l120"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_stepMean</b> : Measurable (stepMean m₀ S₀) :=</span>
+<span data-line id="l121">  (measurable_matMap_apply (measurable_stepGain S₀ (measurable_fst.comp measurable_fst) (measurable_snd.comp measurable_fst)) measurable_snd).add</span>
+<span data-line id="l122">    (measurable_stepShift m₀ S₀ (measurable_fst.comp measurable_fst) (measurable_snd.comp measurable_fst))</span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="s6A737D6A737D">/-- `exactStep` as a kernel of the clocks and the state. -/</b></span>
+<span data-line id="l125"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">exactKernel</b> : Kernel (((ι → ℝ) × (ι → ℝ)) × EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l126">  toFun z := exactStep m₀ S₀ z.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> z.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> z.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l127">  measurable&#039; := measurable_gaussian (measurable_stepMean m₀ S₀)</span>
+<span data-line id="l128">    (measurable_exactCov S₀ (measurable_fst.comp measurable_fst) (measurable_snd.comp measurable_fst))</span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="s6A737D6A737D">/-- `ancestralStep` as a kernel of the clocks and the state. -/</b></span>
+<span data-line id="l131"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">ancestralKernel</b> : Kernel (((ι → ℝ) × (ι → ℝ)) × EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l132">  toFun z := ancestralStep m₀ S₀ z.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> z.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> z.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l133">  measurable&#039; := measurable_gaussian (measurable_stepMean m₀ S₀)</span>
+<span data-line id="l134">    (measurable_bridge (measurable_fst.comp measurable_fst) (measurable_snd.comp measurable_fst)).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l135"></span>
+<span data-line id="l136"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exactKernel_apply</b> (α a : ι → ℝ) (x : EuclideanSpace ℝ ι) : exactKernel m₀ S₀ ((α, a), x) = exactStep m₀ S₀ α a x := rfl</span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ancestralKernel_apply</b> (α a : ι → ℝ) (x : EuclideanSpace ℝ ι) : ancestralKernel m₀ S₀ ((α, a), x) = ancestralStep m₀ S₀ α a x := rfl</span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="sD73A49F97583">instance</b> : IsMarkovKernel (exactKernel m₀ S₀) := ⟨<b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> change IsProbabilityMeasure (affineGaussian _ _ _ _); infer_instance⟩</span>
+<span data-line id="l141"></span>
+<span data-line id="l142"><b class="sD73A49F97583">instance</b> : IsMarkovKernel (ancestralKernel m₀ S₀) := ⟨<b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> change IsProbabilityMeasure (affineGaussian _ _ _ _); infer_instance⟩</span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="s6A737D6A737D">/-! ### Feedback -/</b></span>
+<span data-line id="l145"></span>
+<span data-line id="l146"><b class="sD73A49F97583">variable</b> {m₀ S₀} {Ω : <b class="sD73A49F97583">Type</b>*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] {ℱ : Filtration ℕ mΩ} {u : ℕ → Ω → ι → ℝ} {x : ℕ → Ω → EuclideanSpace ℝ ι} {n : ℕ}</span>
+<span data-line id="l147">  {e : ι → ℝ}</span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="s6A737D6A737D">/-- **Exact reverse steps, chosen with feedback.** Whatever the choices of the clocks, on every event known at the start the end has the law of the one exact step from the</b></span>
+<span data-line id="l150"><b class="s6A737D6A737D">clocks of the start to the clocks `e` of the end. -/</b></span>
+<span data-line id="l151"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exact_feedback</b> (hS : S₀.PosSemidef) (h : IsRun (exactKernel m₀ S₀) IsStep P ℱ u x (n + <b class="s005CC579B8FF">1</b>)) (he : ∀ᵐ ω ∂P, u (n + <b class="s005CC579B8FF">1</b>) ω = e) {A : Set Ω} (hA : MeasurableSet[ℱ <b class="s005CC579B8FF">0</b>] A)</span>
+<span data-line id="l152">    {s : Set (EuclideanSpace ℝ ι)} (hs : MeasurableSet s) : P (A ∩ x (n + <b class="s005CC579B8FF">1</b>) ⁻¹&#039; s) = ∫⁻ ω <b class="sD73A49F97583">in</b> A, exactStep m₀ S₀ (u <b class="s005CC579B8FF">0</b> ω) e (x <b class="s005CC579B8FF">0</b> ω) s ∂P := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l153">  refine h.law_end (<b class="sD73A49F97583">fun</b> _ _ _ =&gt; IsStep.trans) rfl he (<b class="sD73A49F97583">fun</b> α a y t h1 h2 ht =&gt; ?_) hA hs</span>
+<span data-line id="l154">  simp only [exactKernel_apply]</span>
+<span data-line id="l155">  rw [← exactStep_comp h1 h2 hS, Kernel.comp_apply&#039; _ _ _ ht]</span>
+<span data-line id="l156"></span>
+<span data-line id="l157"><b class="s6A737D6A737D">/-- The mean of an affine Gaussian kernel after a Gaussian state. -/</b></span>
+<span data-line id="l158"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_matMap_add</b> (G : Matrix ι ι ℝ) (c m : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ) :</span>
+<span data-line id="l159">    ∫ z, (matMap G z + c) ∂multivariateGaussian m S = matMap G m + c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l160">  <b class="sD73A49F97583">let</b> L : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι := LinearMap.toContinuousLinearMap</span>
+<span data-line id="l161">    { toFun := matMap G, map_add&#039; := matMap_add G, map_smul&#039; := <b class="sD73A49F97583">fun</b> r x =&gt; <b class="sD73A49F97583">by</b> simp [matMap, Matrix.mulVec_smul] }</span>
+<span data-line id="l162">  <b class="sD73A49F97583">have</b> hi : Integrable (<b class="sD73A49F97583">fun</b> z : EuclideanSpace ℝ ι =&gt; z) (multivariateGaussian m S) := IsGaussian.integrable_id</span>
+<span data-line id="l163">  <b class="sD73A49F97583">have</b> h1 : ∫ z, matMap G z ∂multivariateGaussian m S = matMap G m := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l164">    <b class="sD73A49F97583">have</b> := L.integral_comp_comm hi</span>
+<span data-line id="l165">    rw [<b class="sD73A49F97583">show</b> ∫ z, z ∂multivariateGaussian m S = m <b class="sD73A49F97583">from</b> integral_id_multivariateGaussian] at this</span>
+<span data-line id="l166">    exact this</span>
+<span data-line id="l167">  <b class="sD73A49F97583">have</b> h2 : Integrable (<b class="sD73A49F97583">fun</b> z =&gt; matMap G z) (multivariateGaussian m S) := L.integrable_comp hi</span>
+<span data-line id="l168">  rw [integral_add h2 (integrable_const c), h1]</span>
+<span data-line id="l169">  simp</span>
+<span data-line id="l170"></span>
+<span data-line id="l171"><b class="s6A737D6A737D">/-- **Ancestral steps, chosen with feedback.** With the exact denoiser the end has, given everything known at the start, the exact conditional mean, whatever the choices of the clocks.</b></span>
+<span data-line id="l172"><b class="s6A737D6A737D">The integrals along the run are assumed to exist. -/</b></span>
+<span data-line id="l173"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ancestral_feedback</b> (hS : S₀.PosSemidef) (h : IsRun (ancestralKernel m₀ S₀) IsStep P ℱ u x (n + <b class="s005CC579B8FF">1</b>)) (he : ∀ᵐ ω ∂P, u (n + <b class="s005CC579B8FF">1</b>) ω = e) (hi : Integrable (x (n + <b class="s005CC579B8FF">1</b>)) P)</span>
+<span data-line id="l174">    (hi&#039; : ∀ k ≤ n, Integrable (<b class="sD73A49F97583">fun</b> ω =&gt; matMap (stepGain S₀ (u k ω) e) (x k ω) + stepShift m₀ S₀ (u k ω) e) P) :</span>
+<span data-line id="l175">    P[x (n + <b class="s005CC579B8FF">1</b>) | ℱ <b class="s005CC579B8FF">0</b>] =ᵐ[P] <b class="sD73A49F97583">fun</b> ω =&gt; ∫ z, z ∂exactStep m₀ S₀ (u <b class="s005CC579B8FF">0</b> ω) e (x <b class="s005CC579B8FF">0</b> ω) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">  <b class="sD73A49F97583">have</b> hmean : ∀ α y, ∫ z, z ∂exactStep m₀ S₀ α e y = matMap (stepGain S₀ α e) y + stepShift m₀ S₀ α e := <b class="sD73A49F97583">fun</b> α y =&gt; integral_id_multivariateGaussian</span>
+<span data-line id="l177">  simp only [hmean]</span>
+<span data-line id="l178">  refine h.condExp_eq (<b class="sD73A49F97583">fun</b> _ _ _ =&gt; IsStep.trans) rfl he (f := <b class="sD73A49F97583">fun</b> y =&gt; y) (v := <b class="sD73A49F97583">fun</b> α y =&gt; matMap (stepGain S₀ α e) y + stepShift m₀ S₀ α e) stronglyMeasurable_id</span>
+<span data-line id="l179">    ((measurable_stepMean m₀ S₀).comp (<b class="sD73A49F97583">by</b> fun_prop : Measurable <b class="sD73A49F97583">fun</b> z : (ι → ℝ) × EuclideanSpace ℝ ι =&gt; ((z.<b class="s005CC579B8FF">1</b>, e), z.<b class="s005CC579B8FF">2</b>))).stronglyMeasurable</span>
+<span data-line id="l180">    (<b class="sD73A49F97583">fun</b> α y _ =&gt; integral_id_multivariateGaussian) (<b class="sD73A49F97583">fun</b> α a y h1 h2 =&gt; ?_) hi hi&#039;</span>
+<span data-line id="l181">  refine (integral_matMap_add _ _ _ _).trans ?_</span>
+<span data-line id="l182">  rw [matMap_add, matMap_matMap, stepGain_trans h1 h2 hS, add_assoc, stepShift_trans h1 h2 hS]</span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

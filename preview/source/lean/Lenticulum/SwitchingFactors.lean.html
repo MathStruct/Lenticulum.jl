@@ -1,0 +1,542 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SwitchingFactors.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="SwitchingFactors.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/SwitchingFactors.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/SwitchingFactors.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">SwitchingFactors.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/SwitchingFactors.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/SwitchingFactors.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GaussianSites</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Switching constraint factors</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Structure and Regimes/Switching Constraint Factors.md`, §1, §4 and §5. The factor has continuous</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">channels, together the vector `x`, a discrete channel `k`, and the potential `w k · N(A k x - b k; 0, Q k)`.</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `isGaussianMixture_graph`: a graph of such factors has a finite Gaussian mixture as joint, one component for</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">  each configuration of the outcomes; `gaussianMixture_eq_switching`: every mixture of Gaussians with</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">  nonsingular covariances is one factor.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `isSiteSum_message`, `isSiteSum_forall_message_iff`: when the messages stay finite sums of sites.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `freeEnergy_switching`: the local free energy in closed form; `freeEnergy_eq_kl`: when it is a divergence.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `switching_normalisable_iff`: the potential has finite mass exactly when `A` is injective on **all** continuous</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">  channels together.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Matrix</span>
+<span data-line id="l19"><b class="sD73A49F97583">open scoped</b> ENNReal MatrixOrder</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-! ### The factor -/</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">section</b> Factor</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>} [Fintype ι] [DecidableEq ι]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- The density of `N(0, Q)` at `r`. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">normalDensity</b> (Q : Matrix ι ι ℝ) (r : ι → ℝ) : ℝ :=</span>
+<span data-line id="l31">  (√((<b class="s005CC579B8FF">2</b> * Real.pi) • Q).det)⁻¹ * Real.exp (-(r ⬝ᵥ Q⁻¹ *ᵥ r) / <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">det_two_pi_smul_pos</b> {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) : <b class="s005CC579B8FF">0</b> &lt; ((<b class="s005CC579B8FF">2</b> * Real.pi) • Q).det := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l34">  rw [det_smul]; exact mul_pos (<b class="sD73A49F97583">by</b> positivity) hQ.det_pos</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">normalDensity_pos</b> {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) (r : ι → ℝ) : <b class="s005CC579B8FF">0</b> &lt; normalDensity Q r :=</span>
+<span data-line id="l37">  mul_pos (inv_pos.<b class="s005CC579B8FF">2</b> (Real.sqrt_pos.<b class="s005CC579B8FF">2</b> (det_two_pi_smul_pos hQ))) (Real.exp_pos _)</span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">log_normalDensity</b> {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) (r : ι → ℝ) :</span>
+<span data-line id="l40">    Real.log (normalDensity Q r) = -(r ⬝ᵥ Q⁻¹ *ᵥ r) / <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * Real.log ((<b class="s005CC579B8FF">2</b> * Real.pi) • Q).det := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l41">  <b class="sD73A49F97583">have</b> h := Real.sqrt_pos.<b class="s005CC579B8FF">2</b> (det_two_pi_smul_pos hQ)</span>
+<span data-line id="l42">  rw [normalDensity, Real.log_mul (inv_pos.<b class="s005CC579B8FF">2</b> h).ne&#039; (Real.exp_pos _).ne&#039;, Real.log_exp, Real.log_inv,</span>
+<span data-line id="l43">    Real.log_sqrt (det_two_pi_smul_pos hQ).le]</span>
+<span data-line id="l44">  ring</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="s6A737D6A737D">/-- The density of `N(m, A Aᵀ)` in the two forms used here. -/</b></span>
+<span data-line id="l47"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussianPdf_eq_normalDensity</b> (m : EuclideanSpace ℝ ι) {A : Matrix ι ι ℝ} (hA : A.det ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l48">    (x : EuclideanSpace ℝ ι) : gaussianPdf m A x = normalDensity (A * Aᵀ) (x - m).ofLp := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l49">  <b class="sD73A49F97583">have</b> hu : IsUnit A := (Matrix.isUnit_iff_isUnit_det A).<b class="s005CC579B8FF">2</b> (isUnit_iff_ne_zero.<b class="s005CC579B8FF">2</b> hA)</span>
+<span data-line id="l50">  <b class="sD73A49F97583">have</b> hP : (A * Aᵀ).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l51">    <b class="sD73A49F97583">have</b> := Matrix.PosDef.mul_conjTranspose_self A (Matrix.vecMul_injective_of_isUnit hu)</span>
+<span data-line id="l52">    simpa using this</span>
+<span data-line id="l53">  <b class="sD73A49F97583">have</b> h1 : ‖toEuclideanCLM (𝕜 := ℝ) A⁻¹ (x - m)‖ ^ <b class="s005CC579B8FF">2</b> = (x - m).ofLp ⬝ᵥ (A * Aᵀ)⁻¹ *ᵥ (x - m).ofLp := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l54">    rw [EuclideanSpace.real_norm_sq_eq, Matrix.mul_inv_rev, ← Matrix.mulVec_mulVec, ← Matrix.transpose_nonsing_inv,</span>
+<span data-line id="l55">      Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]</span>
+<span data-line id="l56">    simp [dotProduct, sq, Matrix.ofLp_toEuclideanCLM, Matrix.mulVec_sub]</span>
+<span data-line id="l57">  <b class="sD73A49F97583">have</b> h2 : Real.log ((<b class="s005CC579B8FF">2</b> * Real.pi) • (A * Aᵀ)).det =</span>
+<span data-line id="l58">      Fintype.card ι * Real.log (<b class="s005CC579B8FF">2</b> * Real.pi) + <b class="s005CC579B8FF">2</b> * Real.log |A.det| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l59">    rw [det_smul, det_mul, det_transpose, ← abs_mul_abs_self A.det,</span>
+<span data-line id="l60">      Real.log_mul (<b class="sD73A49F97583">by</b> positivity) (mul_self_ne_zero.<b class="s005CC579B8FF">2</b> (abs_ne_zero.<b class="s005CC579B8FF">2</b> hA)), Real.log_pow,</span>
+<span data-line id="l61">      Real.log_mul (abs_ne_zero.<b class="s005CC579B8FF">2</b> hA) (abs_ne_zero.<b class="s005CC579B8FF">2</b> hA)]</span>
+<span data-line id="l62">    ring</span>
+<span data-line id="l63">  rw [← Real.exp_log (gaussianPdf_pos hA x), ← Real.exp_log (normalDensity_pos hP _), log_gaussianPdf hA,</span>
+<span data-line id="l64">    log_normalDensity hP, h1, h2]</span>
+<span data-line id="l65">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l66">  ring</span>
+<span data-line id="l67"></span>
+<span data-line id="l68"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [NormedSpace ℝ E]</span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="s6A737D6A737D">/-- The potential of a switching constraint factor (general form) at the outcome `k`, with `x` all continuous</b></span>
+<span data-line id="l71"><b class="s6A737D6A737D">channels together: `w k · N(A k x - b k; 0, Q k)`. For one outcome it is the linear constraint. -/</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">switchingFactor</b> {κ : <b class="sD73A49F97583">Type</b>*} (w : κ → ℝ) (A : κ → E →ₗ[ℝ] ι → ℝ) (b : κ → ι → ℝ)</span>
+<span data-line id="l73">    (Q : κ → Matrix ι ι ℝ) (k : κ) (x : E) : ℝ≥<b class="s005CC579B8FF">0</b>∞ :=</span>
+<span data-line id="l74">  ENNReal.ofReal (w k * normalDensity (Q k) (A k x - b k))</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_switchingFactor_eq_site</b> {κ : <b class="sD73A49F97583">Type</b>*} {w : κ → ℝ} (A : κ → E →ₗ[ℝ] ι → ℝ) (b : κ → ι → ℝ)</span>
+<span data-line id="l77">    (Q : κ → Matrix ι ι ℝ) {k : κ} (hw : <b class="s005CC579B8FF">0</b> &lt; w k) (hQ : (Q k).PosDef) :</span>
+<span data-line id="l78">    ∃ (q : QuadraticForm ℝ (ι → ℝ)) (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ), q.PosDef ∧</span>
+<span data-line id="l79">      switchingFactor w A b Q k = site (q.comp (A k)) ℓ c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l80">  <b class="sD73A49F97583">let</b> q : QuadraticForm ℝ (ι → ℝ) := </span>
+<span data-line id="l81">    (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • LinearMap.BilinMap.toQuadraticMap (Matrix.toLinearMap₂&#039; ℝ (Q k)⁻¹)</span>
+<span data-line id="l82">  <b class="sD73A49F97583">have</b> hq : ∀ r, q r = (r ⬝ᵥ (Q k)⁻¹ *ᵥ r) / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> r =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l83">    simp [q, Matrix.toLinearMap₂&#039;_apply&#039;]</span>
+<span data-line id="l84">    ring</span>
+<span data-line id="l85">  <b class="sD73A49F97583">let</b> a : E →ᵃ[ℝ] ι → ℝ := (A k).toAffineMap + AffineMap.const ℝ E (-b k)</span>
+<span data-line id="l86">  obtain ⟨ℓ, c, h⟩ := exists_site_comp_affine q <b class="s005CC579B8FF">0</b> (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * Real.log ((<b class="s005CC579B8FF">2</b> * Real.pi) • Q k).det - Real.log (w k)) a</span>
+<span data-line id="l87">  refine ⟨q, ℓ, c, <b class="sD73A49F97583">fun</b> r hr =&gt; ?_, ?_⟩</span>
+<span data-line id="l88">  · rw [hq]</span>
+<span data-line id="l89">    <b class="sD73A49F97583">have</b> := hQ.inv.dotProduct_mulVec_pos hr</span>
+<span data-line id="l90">    simp at this</span>
+<span data-line id="l91">    linarith</span>
+<span data-line id="l92">  · <b class="sD73A49F97583">have</b> ha : (A k : E →ₗ[ℝ] ι → ℝ) = a.linear := <b class="sD73A49F97583">by</b> simp [a]</span>
+<span data-line id="l93">    rw [ha, ← h]</span>
+<span data-line id="l94">    funext x</span>
+<span data-line id="l95">    <b class="sD73A49F97583">have</b> hx : a x = A k x - b k := <b class="sD73A49F97583">by</b> simp [a, sub_eq_add_neg]</span>
+<span data-line id="l96">    rw [switchingFactor, site, hx, hq, ← Real.exp_log (mul_pos hw (normalDensity_pos hQ _)),</span>
+<span data-line id="l97">      Real.log_mul hw.ne&#039; (normalDensity_pos hQ _).ne&#039;, log_normalDensity hQ]</span>
+<span data-line id="l98">    congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l99">    simp</span>
+<span data-line id="l100">    ring</span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isSite_switchingFactor</b> {κ : <b class="sD73A49F97583">Type</b>*} {w : κ → ℝ} (A : κ → E →ₗ[ℝ] ι → ℝ) (b : κ → ι → ℝ)</span>
+<span data-line id="l103">    (Q : κ → Matrix ι ι ℝ) {k : κ} (hw : <b class="s005CC579B8FF">0</b> &lt; w k) (hQ : (Q k).PosDef) : IsSite (switchingFactor w A b Q k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l104">  obtain ⟨q, ℓ, c, -, h⟩ := exists_switchingFactor_eq_site A b Q hw hQ</span>
+<span data-line id="l105">  exact ⟨_, _, _, h⟩</span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="sD73A49F97583">variable</b> [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]</span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="s6A737D6A737D">/-- **When the potential is normalisable**: exactly when no direction of the joint space of the continuous</b></span>
+<span data-line id="l110"><b class="s6A737D6A737D">channels is invisible to the constraint. With two or more channels as wide as the constraint this never holds,</b></span>
+<span data-line id="l111"><b class="s6A737D6A737D">even if the matrix of every single channel is invertible. -/</b></span>
+<span data-line id="l112"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">switching_normalisable_iff</b> (μ : Measure E) [μ.IsAddHaarMeasure] {κ : <b class="sD73A49F97583">Type</b>*} {w : κ → ℝ}</span>
+<span data-line id="l113">    (A : κ → E →ₗ[ℝ] ι → ℝ) (b : κ → ι → ℝ) (Q : κ → Matrix ι ι ℝ) {k : κ} (hw : <b class="s005CC579B8FF">0</b> &lt; w k) (hQ : (Q k).PosDef) :</span>
+<span data-line id="l114">    ∫⁻ x, switchingFactor w A b Q k x ∂μ ≠ ⊤ ↔ Function.Injective (A k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l115">  obtain ⟨q, ℓ, c, hq, h⟩ := exists_switchingFactor_eq_site A b Q hw hQ</span>
+<span data-line id="l116">  rw [h, lintegral_site_ne_top_iff, ← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot&#039;]</span>
+<span data-line id="l117">  constructor</span>
+<span data-line id="l118">  · intro hp x hx</span>
+<span data-line id="l119">    by_contra h0</span>
+<span data-line id="l120">    <b class="sD73A49F97583">have</b> := hp x h0</span>
+<span data-line id="l121">    rw [QuadraticMap.comp_apply, hx, QuadraticMap.map_zero] at this</span>
+<span data-line id="l122">    exact lt_irrefl _ this</span>
+<span data-line id="l123">  · intro hA x hx</span>
+<span data-line id="l124">    exact hq _ <b class="sD73A49F97583">fun</b> h0 =&gt; hx (hA x h0)</span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="sD73A49F97583">end</b> Factor</span>
+<span data-line id="l127"></span>
+<span data-line id="l128"><b class="s6A737D6A737D">/-! ### Composition gives finite mixtures -/</b></span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="sD73A49F97583">section</b> Mixtures</span>
+<span data-line id="l131"></span>
+<span data-line id="l132"><b class="sD73A49F97583">variable</b> {E S : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]</span>
+<span data-line id="l133">  [NormedAddCommGroup S] [NormedSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S] [BorelSpace S]</span>
+<span data-line id="l134"></span>
+<span data-line id="l135"><b class="s6A737D6A737D">/-- `ν` is a mixture of Gaussian laws, possibly degenerate, with one component for each `c : C`; weights may be</b></span>
+<span data-line id="l136"><b class="s6A737D6A737D">`0`, so it has at most as many components as `C` has elements. -/</b></span>
+<span data-line id="l137"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsGaussianMixture</b> (C : <b class="sD73A49F97583">Type</b>*) [Fintype C] (ν : Measure E) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l138">  ∃ (w : C → ℝ≥<b class="s005CC579B8FF">0</b>∞) (γ : C → Measure E), ∑ c, w c = <b class="s005CC579B8FF">1</b> ∧ (∀ c, IsGaussian (γ c)) ∧ ν = ∑ c, w c • γ c</span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">jointMeasure_weighted_sum</b> [FiniteDimensional ℝ E] (μ : Measure S) (a : S →ᵃ[ℝ] E) {C : <b class="sD73A49F97583">Type</b>*} [Fintype C]</span>
+<span data-line id="l141">    (W : C → ℝ≥<b class="s005CC579B8FF">0</b>∞) {g : C → E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hg : ∀ c, Measurable (g c)) :</span>
+<span data-line id="l142">    jointMeasure μ a (<b class="sD73A49F97583">fun</b> x =&gt; ∑ c, W c * g c x) = ∑ c, W c • jointMeasure μ a (g c) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">  <b class="sD73A49F97583">have</b> ham : Measurable a := measurable_affineMap a</span>
+<span data-line id="l144">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> φ hφ =&gt; ?_</span>
+<span data-line id="l145">  <b class="sD73A49F97583">have</b> hm : ∀ c, Measurable <b class="sD73A49F97583">fun</b> s =&gt; g c (a s) := <b class="sD73A49F97583">fun</b> c =&gt; (hg c).comp ham</span>
+<span data-line id="l146">  <b class="sD73A49F97583">have</b> h1 : ∀ f : E → ℝ≥<b class="s005CC579B8FF">0</b>∞, Measurable f → ∫⁻ x, φ x ∂jointMeasure μ a f = ∫⁻ s, f (a s) * φ (a s) ∂μ := <b class="sD73A49F97583">fun</b> f hf =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l147">    rw [jointMeasure, lintegral_map hφ ham]</span>
+<span data-line id="l148">    exact lintegral_withDensity_eq_lintegral_mul μ (hf.comp ham) (hφ.comp ham)</span>
+<span data-line id="l149">  rw [h1 _ (Finset.measurable_fun_sum _ <b class="sD73A49F97583">fun</b> c _ =&gt; (hg c).const_mul _), lintegral_finsetSum_measure]</span>
+<span data-line id="l150">  simp only [lintegral_smul_measure, h1 _ (hg _), Finset.sum_mul, smul_eq_mul]</span>
+<span data-line id="l151">  <b class="sD73A49F97583">have</b> h2 := lintegral_finsetSum (μ := μ) Finset.univ (f := <b class="sD73A49F97583">fun</b> c s =&gt; W c * g c (a s) * φ (a s)) <b class="sD73A49F97583">fun</b> c _ =&gt;</span>
+<span data-line id="l152">    ((hm c).const_mul _).mul (hφ.comp ham)</span>
+<span data-line id="l153">  rw [h2]</span>
+<span data-line id="l154">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> c _ =&gt; ?_</span>
+<span data-line id="l155">  refine (lintegral_congr <b class="sD73A49F97583">fun</b> s =&gt; mul_assoc _ _ _).trans ?_</span>
+<span data-line id="l156">  exact lintegral_const_mul (W c) ((hm c).mul (hφ.comp ham))</span>
+<span data-line id="l157"></span>
+<span data-line id="l158"><b class="s6A737D6A737D">/-- **A graph of switching factors is a finite Gaussian mixture.** The factor `l` has the outcomes `κ l` and, at the</b></span>
+<span data-line id="l159"><b class="s6A737D6A737D">outcome `k`, the site `φ l k` in the joint variable; `χ` are the linear-Gaussian factors and priors. `W` is any</b></span>
+<span data-line id="l160"><b class="s6A737D6A737D">table of weights for the configurations of outcomes, so the outcomes may have priors and discrete</b></span>
+<span data-line id="l161"><b class="s6A737D6A737D">factors among them. If the total mass is finite and not zero, the joint of the continuous variables is a mixture</b></span>
+<span data-line id="l162"><b class="s6A737D6A737D">with at most one component for each configuration, `∏ l, card (κ l)` of them. -/</b></span>
+<span data-line id="l163"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isGaussianMixture_graph</b> [FiniteDimensional ℝ E] (μ : Measure S) [μ.IsAddHaarMeasure] (a : S →ᵃ[ℝ] E)</span>
+<span data-line id="l164">    {Λ α : <b class="sD73A49F97583">Type</b>*} [Fintype Λ] [DecidableEq Λ] [Fintype α] {κ : Λ → <b class="sD73A49F97583">Type</b>*} [∀ l, Fintype (κ l)]</span>
+<span data-line id="l165">    {φ : ∀ l, κ l → E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hφ : ∀ l k, IsSite (φ l k)) {χ : α → E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hχ : ∀ j, IsSite (χ j))</span>
+<span data-line id="l166">    {W : (∀ l, κ l) → ℝ≥<b class="s005CC579B8FF">0</b>∞}</span>
+<span data-line id="l167">    (h0 : jointMeasure μ a (<b class="sD73A49F97583">fun</b> x =&gt; ∑ k, W k * ((∏ l, φ l (k l) x) * ∏ j, χ j x)) Set.univ ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l168">    (ht : jointMeasure μ a (<b class="sD73A49F97583">fun</b> x =&gt; ∑ k, W k * ((∏ l, φ l (k l) x) * ∏ j, χ j x)) Set.univ ≠ ⊤) :</span>
+<span data-line id="l169">    IsGaussianMixture (∀ l, κ l)</span>
+<span data-line id="l170">      (normalise (jointMeasure μ a <b class="sD73A49F97583">fun</b> x =&gt; ∑ k, W k * ((∏ l, φ l (k l) x) * ∏ j, χ j x))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l171">  <b class="sD73A49F97583">have</b> hs : ∀ k : ∀ l, κ l, IsSite <b class="sD73A49F97583">fun</b> x =&gt; (∏ l, φ l (k l) x) * ∏ j, χ j x := <b class="sD73A49F97583">fun</b> k =&gt;</span>
+<span data-line id="l172">    (isSite_prod _ <b class="sD73A49F97583">fun</b> l =&gt; hφ l (k l)).mul (isSite_prod _ hχ)</span>
+<span data-line id="l173">  rw [jointMeasure_weighted_sum μ a W <b class="sD73A49F97583">fun</b> k =&gt; (hs k).measurable] at h0 ht ⊢</span>
+<span data-line id="l174">  set J := <b class="sD73A49F97583">fun</b> k : ∀ l, κ l =&gt; jointMeasure μ a <b class="sD73A49F97583">fun</b> x =&gt; (∏ l, φ l (k l) x) * ∏ j, χ j x</span>
+<span data-line id="l175">  <b class="sD73A49F97583">have</b> hc : ∀ k, ∃ (r : ℝ≥<b class="s005CC579B8FF">0</b>∞) (γ : Measure E), IsGaussian γ ∧ W k • J k = r • γ := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">    by_cases hk : W k = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l177">    · exact ⟨<b class="s005CC579B8FF">0</b>, Measure.dirac <b class="s005CC579B8FF">0</b>, inferInstance, <b class="sD73A49F97583">by</b> simp [hk]⟩</span>
+<span data-line id="l178">    <b class="sD73A49F97583">have</b> hfin : J k Set.univ ≠ ⊤ := <b class="sD73A49F97583">fun</b> htop =&gt; ht &lt;| <b class="sD73A49F97583">by</b></span>
+<span data-line id="l179">      rw [sum_apply]</span>
+<span data-line id="l180">      refine ENNReal.sum_eq_top.<b class="s005CC579B8FF">2</b> ⟨k, Finset.mem_univ k, ?_⟩</span>
+<span data-line id="l181">      change W k * J k Set.univ = ⊤</span>
+<span data-line id="l182">      rw [htop, ENNReal.mul_top hk]</span>
+<span data-line id="l183">    obtain ⟨r, γ, -, -, hγ, h⟩ := exists_isGaussian_jointMeasure μ a (hs k) hfin</span>
+<span data-line id="l184">    exact ⟨W k * r, γ, hγ, <b class="sD73A49F97583">by</b> rw [← smul_smul]; exact congrArg _ h⟩</span>
+<span data-line id="l185">  choose r γ hγ hr using hc</span>
+<span data-line id="l186">  <b class="sD73A49F97583">have</b> hsum : ∑ k, W k • J k = ∑ k, r k • γ k := Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; hr k</span>
+<span data-line id="l187">  rw [hsum] at h0 ht ⊢</span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> hmass : (∑ k, r k • γ k) Set.univ = ∑ k, r k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l189">    rw [sum_apply]</span>
+<span data-line id="l190">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l191">  rw [hmass] at h0 ht</span>
+<span data-line id="l192">  refine ⟨<b class="sD73A49F97583">fun</b> k =&gt; (∑ k, r k)⁻¹ * r k, γ, ?_, hγ, ?_⟩</span>
+<span data-line id="l193">  · rw [← Finset.mul_sum, ENNReal.inv_mul_cancel h0 ht]</span>
+<span data-line id="l194">  · rw [normalise, hmass, Finset.smul_sum]</span>
+<span data-line id="l195">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; smul_smul _ _ _</span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="s6A737D6A737D">/-- **Every finite mixture of Gaussians with nonsingular covariances is one switching factor** (general form):</b></span>
+<span data-line id="l198"><b class="s6A737D6A737D">the constraint `x = m k` with the covariance `S k`. A component on a proper subspace has no density and is not</b></span>
+<span data-line id="l199"><b class="s6A737D6A737D">of this form. -/</b></span>
+<span data-line id="l200"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussianMixture_eq_switching</b> {ι : <b class="sD73A49F97583">Type</b>} [Fintype ι] [DecidableEq ι] {κ : <b class="sD73A49F97583">Type</b>*} [Fintype κ] {w : κ → ℝ}</span>
+<span data-line id="l201">    (hw : ∀ k, <b class="s005CC579B8FF">0</b> ≤ w k) (m : κ → EuclideanSpace ℝ ι) {S : κ → Matrix ι ι ℝ} (hS : ∀ k, (S k).PosDef) :</span>
+<span data-line id="l202">    ∑ k, ENNReal.ofReal (w k) • multivariateGaussian (m k) (S k) =</span>
+<span data-line id="l203">      (volume : Measure (EuclideanSpace ℝ ι)).withDensity <b class="sD73A49F97583">fun</b> x =&gt;</span>
+<span data-line id="l204">        ∑ k, switchingFactor w (<b class="sD73A49F97583">fun</b> _ =&gt; (WithLp.linearEquiv <b class="s005CC579B8FF">2</b> ℝ (ι → ℝ)).toLinearMap) (<b class="sD73A49F97583">fun</b> k =&gt; (m k).ofLp) S k x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l205">  <b class="sD73A49F97583">have</b> hd : ∀ k, (CFC.sqrt (S k)).det ≠ <b class="s005CC579B8FF">0</b> ∧ CFC.sqrt (S k) * (CFC.sqrt (S k))ᵀ = S k := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l206">    <b class="sD73A49F97583">have</b> h0 : <b class="s005CC579B8FF">0</b> ≤ S k := Matrix.nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> (hS k).posSemidef</span>
+<span data-line id="l207">    <b class="sD73A49F97583">have</b> h1 : CFC.sqrt (S k) * CFC.sqrt (S k) = S k := CFC.sqrt_mul_sqrt_self _ h0</span>
+<span data-line id="l208">    <b class="sD73A49F97583">have</b> h2 : (CFC.sqrt (S k))ᵀ = CFC.sqrt (S k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l209">      <b class="sD73A49F97583">have</b> := (Matrix.nonneg_iff_posSemidef.<b class="s005CC579B8FF">1</b> (CFC.sqrt_nonneg (S k))).isHermitian</span>
+<span data-line id="l210">      simpa [Matrix.IsHermitian] using this</span>
+<span data-line id="l211">    refine ⟨<b class="sD73A49F97583">fun</b> h =&gt; (hS k).det_pos.ne&#039; ?_, <b class="sD73A49F97583">by</b> rw [h2, h1]⟩</span>
+<span data-line id="l212">    rw [← h1, det_mul, h, zero_mul]</span>
+<span data-line id="l213">  <b class="sD73A49F97583">have</b> hc : ∀ k, multivariateGaussian (m k) (S k) =</span>
+<span data-line id="l214">      volume.withDensity <b class="sD73A49F97583">fun</b> x =&gt; ENNReal.ofReal (normalDensity (S k) (x - m k).ofLp) := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l215">    rw [multivariateGaussian, map_affine_eq_withDensity (hd k).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l216">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l217">    funext x</span>
+<span data-line id="l218">    rw [gaussianPdf_eq_normalDensity _ (hd k).<b class="s005CC579B8FF">1</b>, (hd k).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l219">  <b class="sD73A49F97583">have</b> hm : ∀ k, Measurable <b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; ENNReal.ofReal (normalDensity (S k) (x - m k).ofLp) :=</span>
+<span data-line id="l220">    <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l221">      <b class="sD73A49F97583">have</b> h := (continuous_gaussianPdf (m := m k) (A := CFC.sqrt (S k))).measurable.ennreal_ofReal</span>
+<span data-line id="l222">      <b class="sD73A49F97583">have</b> e : (<b class="sD73A49F97583">fun</b> x =&gt; ENNReal.ofReal (gaussianPdf (m k) (CFC.sqrt (S k)) x)) =</span>
+<span data-line id="l223">          <b class="sD73A49F97583">fun</b> x =&gt; ENNReal.ofReal (normalDensity (S k) (x - m k).ofLp) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l224">        funext x</span>
+<span data-line id="l225">        rw [gaussianPdf_eq_normalDensity _ (hd k).<b class="s005CC579B8FF">1</b>, (hd k).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l226">      rwa [e] at h</span>
+<span data-line id="l227">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> φ hφ =&gt; ?_</span>
+<span data-line id="l228">  <b class="sD73A49F97583">have</b> hsw : ∀ k x, switchingFactor w (<b class="sD73A49F97583">fun</b> _ =&gt; (WithLp.linearEquiv <b class="s005CC579B8FF">2</b> ℝ (ι → ℝ)).toLinearMap) (<b class="sD73A49F97583">fun</b> k =&gt; (m k).ofLp) S k x =</span>
+<span data-line id="l229">      ENNReal.ofReal (w k) * ENNReal.ofReal (normalDensity (S k) (x - m k).ofLp) := <b class="sD73A49F97583">fun</b> k x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l230">    rw [switchingFactor, ENNReal.ofReal_mul (hw k)]; rfl</span>
+<span data-line id="l231">  simp only [hsw]</span>
+<span data-line id="l232">  rw [lintegral_finsetSum_measure, lintegral_withDensity_eq_lintegral_mul _</span>
+<span data-line id="l233">    (Finset.measurable_fun_sum _ <b class="sD73A49F97583">fun</b> k _ =&gt; (hm k).const_mul _) hφ]</span>
+<span data-line id="l234">  simp only [Pi.mul_apply, Finset.sum_mul]</span>
+<span data-line id="l235">  <b class="sD73A49F97583">have</b> h2 := lintegral_finsetSum (μ := (volume : Measure (EuclideanSpace ℝ ι))) Finset.univ</span>
+<span data-line id="l236">    (f := <b class="sD73A49F97583">fun</b> k x =&gt; ENNReal.ofReal (w k) * ENNReal.ofReal (normalDensity (S k) (x - m k).ofLp) * φ x) <b class="sD73A49F97583">fun</b> k _ =&gt;</span>
+<span data-line id="l237">    ((hm k).const_mul _).mul hφ</span>
+<span data-line id="l238">  rw [h2]</span>
+<span data-line id="l239">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; ?_</span>
+<span data-line id="l240">  rw [lintegral_smul_measure, hc, lintegral_withDensity_eq_lintegral_mul _ (hm k) hφ, smul_eq_mul,</span>
+<span data-line id="l241">    ← lintegral_const_mul _ ((hm k).mul hφ)]</span>
+<span data-line id="l242">  exact lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; (mul_assoc _ _ _).symm</span>
+<span data-line id="l243"></span>
+<span data-line id="l244"><b class="sD73A49F97583">end</b> Mixtures</span>
+<span data-line id="l245"></span>
+<span data-line id="l246"><b class="s6A737D6A737D">/-! ### Which potentials keep the messages in the family -/</b></span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="sD73A49F97583">section</b> Closure</span>
+<span data-line id="l249"></span>
+<span data-line id="l250"><b class="sD73A49F97583">variable</b> {E F : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]</span>
+<span data-line id="l251">  {κ : <b class="sD73A49F97583">Type</b>*} [Fintype κ]</span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="s6A737D6A737D">/-- A finite sum of sites whose quadratic forms are nonnegative: an unnormalised mixture of possibly improper</b></span>
+<span data-line id="l254"><b class="s6A737D6A737D">Gaussians. -/</b></span>
+<span data-line id="l255"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsSiteSum</b> (f : E → ℝ≥<b class="s005CC579B8FF">0</b>∞) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l256">  f ∈ AddSubmonoid.closure {g : E → ℝ≥<b class="s005CC579B8FF">0</b>∞ | ∃ Q ℓ c, (∀ x, <b class="s005CC579B8FF">0</b> ≤ Q x) ∧ g = site Q ℓ c}</span>
+<span data-line id="l257"></span>
+<span data-line id="l258"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isSiteSum_zero</b> : IsSiteSum <b class="sD73A49F97583">fun</b> _ : E =&gt; <b class="s005CC579B8FF">0</b> := AddSubmonoid.zero_mem _</span>
+<span data-line id="l259"></span>
+<span data-line id="l260"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsSiteSum.add</b> {f g : E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : IsSiteSum f) (hg : IsSiteSum g) : IsSiteSum <b class="sD73A49F97583">fun</b> x =&gt; f x + g x :=</span>
+<span data-line id="l261">  AddSubmonoid.add_mem _ hf hg</span>
+<span data-line id="l262"></span>
+<span data-line id="l263"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsSiteSum.const_mul</b> {f : E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : IsSiteSum f) {r : ℝ≥<b class="s005CC579B8FF">0</b>∞} (hr : r ≠ ⊤) :</span>
+<span data-line id="l264">    IsSiteSum <b class="sD73A49F97583">fun</b> x =&gt; r * f x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l265">  by_cases h0 : r = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l266">  · simpa [h0] using isSiteSum_zero</span>
+<span data-line id="l267">  induction hf using AddSubmonoid.closure_induction <b class="sD73A49F97583">with</b></span>
+<span data-line id="l268">  | mem g hg =&gt;</span>
+<span data-line id="l269">    obtain ⟨Q, ℓ, c, hQ, rfl⟩ := hg</span>
+<span data-line id="l270">    exact AddSubmonoid.subset_closure ⟨Q, ℓ, _, hQ, funext <b class="sD73A49F97583">fun</b> x =&gt; mul_site h0 hr Q ℓ c x⟩</span>
+<span data-line id="l271">  | zero =&gt; simpa using isSiteSum_zero</span>
+<span data-line id="l272">  | add f g _ _ hf hg =&gt; simpa only [Pi.add_apply, mul_add] using IsSiteSum.add hf hg</span>
+<span data-line id="l273"></span>
+<span data-line id="l274"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isSiteSum_sum</b> {f : κ → E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : ∀ k, IsSiteSum (f k)) : IsSiteSum <b class="sD73A49F97583">fun</b> x =&gt; ∑ k, f k x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l275">  <b class="sD73A49F97583">have</b> h : (<b class="sD73A49F97583">fun</b> x =&gt; ∑ k, f k x) = ∑ k, f k := <b class="sD73A49F97583">by</b> ext x; simp</span>
+<span data-line id="l276">  rw [h]</span>
+<span data-line id="l277">  exact AddSubmonoid.sum_mem _ <b class="sD73A49F97583">fun</b> k _ =&gt; hf k</span>
+<span data-line id="l278"></span>
+<span data-line id="l279"><b class="s6A737D6A737D">/-- **Messages stay in the family.** `x` is the target channel and `y` all other continuous channels. If every</b></span>
+<span data-line id="l280"><b class="s6A737D6A737D">`ψ k` is a finite sum of sites, then for every message `p` on the outcome and every proper Gaussian message</b></span>
+<span data-line id="l281"><b class="s6A737D6A737D">`g` on `y` (a positive definite site) the message to `x` is a finite sum of sites. -/</b></span>
+<span data-line id="l282"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isSiteSum_message</b> [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]</span>
+<span data-line id="l283">    (ν : Measure F) [ν.IsAddHaarMeasure] {ψ : κ → E × F → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hψ : ∀ k, IsSiteSum (ψ k)) {p : κ → ℝ≥<b class="s005CC579B8FF">0</b>∞}</span>
+<span data-line id="l284">    (hp : ∀ k, p k ≠ ⊤) {R : QuadraticForm ℝ F} (hR : R.PosDef) (m : F →ₗ[ℝ] ℝ) (d : ℝ) :</span>
+<span data-line id="l285">    IsSiteSum <b class="sD73A49F97583">fun</b> x =&gt; ∑ k, p k * ∫⁻ y, ψ k (x, y) * site R m d y ∂ν := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l286">  borelize E</span>
+<span data-line id="l287">  <b class="sD73A49F97583">have</b> hint : ∀ f : E × F → ℝ≥<b class="s005CC579B8FF">0</b>∞, IsSiteSum f →</span>
+<span data-line id="l288">      Measurable f ∧ IsSiteSum <b class="sD73A49F97583">fun</b> x =&gt; ∫⁻ y, f (x, y) * site R m d y ∂ν := <b class="sD73A49F97583">fun</b> f hf =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l289">    induction hf using AddSubmonoid.closure_induction <b class="sD73A49F97583">with</b></span>
+<span data-line id="l290">    | mem g hg =&gt;</span>
+<span data-line id="l291">      obtain ⟨Q, ℓ, c, hQ, rfl⟩ := hg</span>
+<span data-line id="l292">      refine ⟨measurable_site Q ℓ c, ?_⟩</span>
+<span data-line id="l293">      set R&#039; := R.comp (LinearMap.snd ℝ E F)</span>
+<span data-line id="l294">      <b class="sD73A49F97583">have</b> h1 : ∀ x y, site Q ℓ c (x, y) * site R m d y =</span>
+<span data-line id="l295">          site (Q + R&#039;) (ℓ + m ∘ₗ LinearMap.snd ℝ E F) (c + d) (x, y) := <b class="sD73A49F97583">fun</b> x y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l296">        rw [← site_mul]; rfl</span>
+<span data-line id="l297">      <b class="sD73A49F97583">have</b> h2 : ((Q + R&#039;).comp (LinearMap.inr ℝ E F)).PosDef := <b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l298">        <b class="sD73A49F97583">have</b> h3 := hR y hy</span>
+<span data-line id="l299">        <b class="sD73A49F97583">have</b> h4 := hQ (<b class="s005CC579B8FF">0</b>, y)</span>
+<span data-line id="l300">        change <b class="s005CC579B8FF">0</b> &lt; Q (<b class="s005CC579B8FF">0</b>, y) + R y</span>
+<span data-line id="l301">        linarith</span>
+<span data-line id="l302">      obtain ⟨Q&#039;, ℓ&#039;, c&#039;, h, hmin⟩ := exists_marginal_site ν h2 (ℓ + m ∘ₗ LinearMap.snd ℝ E F) (c + d)</span>
+<span data-line id="l303">      refine AddSubmonoid.subset_closure ⟨Q&#039;, ℓ&#039;, c&#039;, <b class="sD73A49F97583">fun</b> x =&gt; ?_, funext <b class="sD73A49F97583">fun</b> x =&gt; ?_⟩</span>
+<span data-line id="l304">      · obtain ⟨y, hy⟩ := hmin x</span>
+<span data-line id="l305">        <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">0</b> ≤ R y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l306">          by_cases h0 : y = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l307">          · simp [h0]</span>
+<span data-line id="l308">          · exact (hR y h0).le</span>
+<span data-line id="l309">        rw [hy]</span>
+<span data-line id="l310">        exact add_nonneg (hQ _) h3</span>
+<span data-line id="l311">      · simp only [h1, h]</span>
+<span data-line id="l312">    | zero =&gt; exact ⟨measurable_zero, <b class="sD73A49F97583">by</b> simpa using isSiteSum_zero⟩</span>
+<span data-line id="l313">    | add f g _ _ hf hg =&gt;</span>
+<span data-line id="l314">      refine ⟨hf.<b class="s005CC579B8FF">1</b>.add hg.<b class="s005CC579B8FF">1</b>, ?_⟩</span>
+<span data-line id="l315">      <b class="sD73A49F97583">have</b> h : (<b class="sD73A49F97583">fun</b> x =&gt; ∫⁻ y, (f + g) (x, y) * site R m d y ∂ν) =</span>
+<span data-line id="l316">          (<b class="sD73A49F97583">fun</b> x =&gt; ∫⁻ y, f (x, y) * site R m d y ∂ν) + <b class="sD73A49F97583">fun</b> x =&gt; ∫⁻ y, g (x, y) * site R m d y ∂ν := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l317">        funext x</span>
+<span data-line id="l318">        simp only [Pi.add_apply, add_mul]</span>
+<span data-line id="l319">        exact lintegral_add_left ((hf.<b class="s005CC579B8FF">1</b>.comp measurable_prodMk_left).mul (measurable_site R m d)) _</span>
+<span data-line id="l320">      rw [h]</span>
+<span data-line id="l321">      exact AddSubmonoid.add_mem _ hf.<b class="s005CC579B8FF">2</b> hg.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l322">  exact isSiteSum_sum <b class="sD73A49F97583">fun</b> k =&gt; (hint _ (hψ k)).<b class="s005CC579B8FF">2</b>.const_mul (hp k)</span>
+<span data-line id="l323"></span>
+<span data-line id="l324"><b class="s6A737D6A737D">/-- **And only then**, for a factor with one continuous channel: its message is `∑ k, p k · ψ k`, and it is a finite sum</b></span>
+<span data-line id="l325"><b class="s6A737D6A737D">of sites for every message `p` exactly when every `ψ k` is one. -/</b></span>
+<span data-line id="l326"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isSiteSum_forall_message_iff</b> (ψ : κ → E → ℝ≥<b class="s005CC579B8FF">0</b>∞) :</span>
+<span data-line id="l327">    (∀ p : κ → ℝ≥<b class="s005CC579B8FF">0</b>∞, (∀ k, p k ≠ ⊤) → IsSiteSum <b class="sD73A49F97583">fun</b> x =&gt; ∑ k, p k * ψ k x) ↔ ∀ k, IsSiteSum (ψ k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l328">  classical</span>
+<span data-line id="l329">  refine ⟨<b class="sD73A49F97583">fun</b> h k =&gt; ?_, <b class="sD73A49F97583">fun</b> h p hp =&gt; isSiteSum_sum <b class="sD73A49F97583">fun</b> k =&gt; (h k).const_mul (hp k)⟩</span>
+<span data-line id="l330">  <b class="sD73A49F97583">have</b> h1 := h (Pi.single k <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b> by_cases hj : j = k &lt;;&gt; simp [hj]</span>
+<span data-line id="l331">  simpa [Pi.single_apply] using h1</span>
+<span data-line id="l332"></span>
+<span data-line id="l333"><b class="sD73A49F97583">end</b> Closure</span>
+<span data-line id="l334"></span>
+<span data-line id="l335"><b class="s6A737D6A737D">/-! ### The local free energy -/</b></span>
+<span data-line id="l336"></span>
+<span data-line id="l337"><b class="sD73A49F97583">section</b> FreeEnergy</span>
+<span data-line id="l338"></span>
+<span data-line id="l339"><b class="sD73A49F97583">variable</b> {Z : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace Z] {ν : Measure Z} {κ : <b class="sD73A49F97583">Type</b>*} [Fintype κ]</span>
+<span data-line id="l340"></span>
+<span data-line id="l341"><b class="s6A737D6A737D">/-- The entropy of a belief on `Z × κ` with the density `β k z` (Lebesgue or any `ν` on `Z`, counting on `κ`). -/</b></span>
+<span data-line id="l342"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">mixedEntropy</b> (ν : Measure Z) (β : κ → Z → ℝ) : ℝ := -∑ k, ∫ z, β k z * Real.log (β k z) ∂ν</span>
+<span data-line id="l343"></span>
+<span data-line id="l344"><b class="s6A737D6A737D">/-- The local functional `E_b[-log f] - H(b)`. -/</b></span>
+<span data-line id="l345"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">localFreeEnergy</b> (ν : Measure Z) (β f : κ → Z → ℝ) : ℝ :=</span>
+<span data-line id="l346">  ∑ k, ∫ z, β k z * -Real.log (f k z) ∂ν - mixedEntropy ν β</span>
+<span data-line id="l347"></span>
+<span data-line id="l348"><b class="s6A737D6A737D">/-- The entropy of the density `ρ`. -/</b></span>
+<span data-line id="l349"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">densityEntropy</b> (ν : Measure Z) (ρ : Z → ℝ) : ℝ := -∫ z, ρ z * Real.log (ρ z) ∂ν</span>
+<span data-line id="l350"></span>
+<span data-line id="l351"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_add_three</b> {f g h : Z → ℝ} (hf : Integrable f ν) (hg : Integrable g ν) (hh : Integrable h ν) :</span>
+<span data-line id="l352">    ∫ z, f z + g z + h z ∂ν = ∫ z, f z ∂ν + ∫ z, g z ∂ν + ∫ z, h z ∂ν :=</span>
+<span data-line id="l353">  (integral_add (hf.add hg) hh).trans (congrArg (· + ∫ z, h z ∂ν) (integral_add hf hg))</span>
+<span data-line id="l354"></span>
+<span data-line id="l355"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mul_mul_log</b> (q r : ℝ) : q * r * Real.log (q * r) = r * (q * Real.log q) + q * (r * Real.log r) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l356">  rcases eq_or_ne q <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> rfl | hq</span>
+<span data-line id="l357">  · simp</span>
+<span data-line id="l358">  rcases eq_or_ne r <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> rfl | hr</span>
+<span data-line id="l359">  · simp</span>
+<span data-line id="l360">  rw [Real.log_mul hq hr]; ring</span>
+<span data-line id="l361"></span>
+<span data-line id="l362"><b class="s6A737D6A737D">/-- **The entropy splits**: `H(b) = H(q) + H(x | k)` for the belief `q k · ρ k`. -/</b></span>
+<span data-line id="l363"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mixedEntropy_eq</b> {q : κ → ℝ} {ρ : κ → Z → ℝ} (h1 : ∀ k, ∫ z, ρ k z ∂ν = <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l364">    (hi : ∀ k, Integrable (ρ k) ν) (hl : ∀ k, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; ρ k z * Real.log (ρ k z)) ν) :</span>
+<span data-line id="l365">    mixedEntropy ν (<b class="sD73A49F97583">fun</b> k z =&gt; q k * ρ k z) =</span>
+<span data-line id="l366">      -∑ k, q k * Real.log (q k) + ∑ k, q k * densityEntropy ν (ρ k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l367">  <b class="sD73A49F97583">have</b> h : ∀ k, ∫ z, q k * ρ k z * Real.log (q k * ρ k z) ∂ν =</span>
+<span data-line id="l368">      q k * Real.log (q k) - q k * densityEntropy ν (ρ k) := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l369">    simp only [mul_mul_log]</span>
+<span data-line id="l370">    rw [integral_add ((hi k).mul_const _) ((hl k).const_mul _), integral_mul_const, integral_const_mul, h1,</span>
+<span data-line id="l371">      densityEntropy]</span>
+<span data-line id="l372">    ring</span>
+<span data-line id="l373">  simp only [mixedEntropy, h, Finset.sum_sub_distrib]</span>
+<span data-line id="l374">  ring</span>
+<span data-line id="l375"></span>
+<span data-line id="l376"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>} [Fintype ι] [DecidableEq ι]</span>
+<span data-line id="l377"></span>
+<span data-line id="l378"><b class="s6A737D6A737D">/-- The mean of the residual `r` under the density `ρ`. -/</b></span>
+<span data-line id="l379"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">meanResidual</b> (ν : Measure Z) (ρ : Z → ℝ) (r : Z → ι → ℝ) (i : ι) : ℝ := ∫ z, ρ z * r z i ∂ν</span>
+<span data-line id="l380"></span>
+<span data-line id="l381"><b class="s6A737D6A737D">/-- The covariance matrix of the residual `r` under the density `ρ`. -/</b></span>
+<span data-line id="l382"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">covResidual</b> (ν : Measure Z) (ρ : Z → ℝ) (r : Z → ι → ℝ) : Matrix ι ι ℝ :=</span>
+<span data-line id="l383">  .of <b class="sD73A49F97583">fun</b> i j =&gt; ∫ z, ρ z * ((r z i - meanResidual ν ρ r i) * (r z j - meanResidual ν ρ r j)) ∂ν</span>
+<span data-line id="l384"></span>
+<span data-line id="l385">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l386"><b class="s6A737D6A737D">/-- The mean of a quadratic form: the form of the mean plus a trace. -/</b></span>
+<span data-line id="l387"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_quadratic</b> (P : Matrix ι ι ℝ) {ρ : Z → ℝ} {r : Z → ι → ℝ} (h1 : ∫ z, ρ z ∂ν = <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l388">    (hi : Integrable ρ ν) (hr : ∀ i, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; ρ z * r z i) ν)</span>
+<span data-line id="l389">    (hrr : ∀ i j, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; ρ z * (r z i * r z j)) ν) :</span>
+<span data-line id="l390">    Integrable (<b class="sD73A49F97583">fun</b> z =&gt; ρ z * (r z ⬝ᵥ P *ᵥ r z)) ν ∧</span>
+<span data-line id="l391">    ∫ z, ρ z * (r z ⬝ᵥ P *ᵥ r z) ∂ν =</span>
+<span data-line id="l392">      meanResidual ν ρ r ⬝ᵥ P *ᵥ meanResidual ν ρ r + (P * covResidual ν ρ r).trace := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l393">  set m := meanResidual ν ρ r <b class="sD73A49F97583">with</b> hm</span>
+<span data-line id="l394">  <b class="sD73A49F97583">have</b> hcov : ∀ i j, covResidual ν ρ r i j = ∫ z, ρ z * (r z i * r z j) ∂ν - m i * m j := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l395">    <b class="sD73A49F97583">have</b> e : ∀ z, ρ z * ((r z i - m i) * (r z j - m j)) =</span>
+<span data-line id="l396">        ρ z * (r z i * r z j) + -m j * (ρ z * r z i) + (-m i * (ρ z * r z j) + m i * m j * ρ z) := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l397">    simp only [covResidual, of_apply, ← hm, e]</span>
+<span data-line id="l398">    <b class="sD73A49F97583">have</b> h2 : ∫ z, (-m i * (ρ z * r z j) + m i * m j * ρ z) ∂ν =</span>
+<span data-line id="l399">        ∫ z, -m i * (ρ z * r z j) ∂ν + ∫ z, m i * m j * ρ z ∂ν :=</span>
+<span data-line id="l400">      integral_add ((hr j).const_mul _) (hi.const_mul _)</span>
+<span data-line id="l401">    <b class="sD73A49F97583">have</b> h3 := integral_add_three (h := <b class="sD73A49F97583">fun</b> z =&gt; -m i * (ρ z * r z j) + m i * m j * ρ z) (hrr i j)</span>
+<span data-line id="l402">      ((hr i).const_mul (-m j)) (((hr j).const_mul _).add (hi.const_mul _))</span>
+<span data-line id="l403">    rw [h3, h2, integral_const_mul, integral_const_mul, integral_const_mul, h1]</span>
+<span data-line id="l404">    simp only [hm, meanResidual]</span>
+<span data-line id="l405">    ring</span>
+<span data-line id="l406">  <b class="sD73A49F97583">have</b> e : ∀ z, ρ z * (r z ⬝ᵥ P *ᵥ r z) = ∑ i, ∑ j, P i j * (ρ z * (r z i * r z j)) := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l407">    simp only [dotProduct, mulVec, Finset.mul_sum]</span>
+<span data-line id="l408">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l409">  <b class="sD73A49F97583">have</b> hint : ∀ i, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; ∑ j, P i j * (ρ z * (r z i * r z j))) ν := <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l410">    integrable_finsetSum _ <b class="sD73A49F97583">fun</b> j _ =&gt; (hrr i j).const_mul _</span>
+<span data-line id="l411">  simp only [e]</span>
+<span data-line id="l412">  refine ⟨integrable_finsetSum _ <b class="sD73A49F97583">fun</b> i _ =&gt; hint i, ?_⟩</span>
+<span data-line id="l413">  rw [integral_finsetSum _ <b class="sD73A49F97583">fun</b> i _ =&gt; hint i]</span>
+<span data-line id="l414">  <b class="sD73A49F97583">have</b> hsymm : ∀ i j, covResidual ν ρ r j i = covResidual ν ρ r i j := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l415">    rw [hcov, hcov]; simp only [mul_comm]</span>
+<span data-line id="l416">  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, dotProduct, mulVec, ← Finset.sum_add_distrib,</span>
+<span data-line id="l417">    Finset.mul_sum]</span>
+<span data-line id="l418">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l419">  rw [integral_finsetSum _ <b class="sD73A49F97583">fun</b> j _ =&gt; (hrr i j).const_mul _]</span>
+<span data-line id="l420">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l421">  rw [integral_const_mul, hsymm, hcov]</span>
+<span data-line id="l422">  ring</span>
+<span data-line id="l423"></span>
+<span data-line id="l424"><b class="s6A737D6A737D">/-- **The local free energy in closed form** (general form of the factor, one covariance `Q k` for each outcome):</b></span>
+<span data-line id="l425"><b class="s6A737D6A737D">fit plus complexity minus the two entropies. The belief is `q k` times a density `ρ k` with second moments</b></span>
+<span data-line id="l426"><b class="s6A737D6A737D">of the residual and an integrable `ρ k log ρ k`; it need</b></span>
+<span data-line id="l427"><b class="s6A737D6A737D">not be Gaussian, and the residual `r k` need not be linear. -/</b></span>
+<span data-line id="l428"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">freeEnergy_switching</b> {q w : κ → ℝ} {ρ : κ → Z → ℝ} {r : κ → Z → ι → ℝ} {Q : κ → Matrix ι ι ℝ}</span>
+<span data-line id="l429">    (hw : ∀ k, <b class="s005CC579B8FF">0</b> &lt; w k) (hQ : ∀ k, (Q k).PosDef) (h1 : ∀ k, ∫ z, ρ k z ∂ν = <b class="s005CC579B8FF">1</b>) (hi : ∀ k, Integrable (ρ k) ν)</span>
+<span data-line id="l430">    (hl : ∀ k, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; ρ k z * Real.log (ρ k z)) ν)</span>
+<span data-line id="l431">    (hr : ∀ k i, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; ρ k z * r k z i) ν)</span>
+<span data-line id="l432">    (hrr : ∀ k i j, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; ρ k z * (r k z i * r k z j)) ν) :</span>
+<span data-line id="l433">    localFreeEnergy ν (<b class="sD73A49F97583">fun</b> k z =&gt; q k * ρ k z) (<b class="sD73A49F97583">fun</b> k z =&gt; w k * normalDensity (Q k) (r k z)) =</span>
+<span data-line id="l434">      ∑ k, q k * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * (meanResidual ν (ρ k) (r k) ⬝ᵥ (Q k)⁻¹ *ᵥ meanResidual ν (ρ k) (r k) +</span>
+<span data-line id="l435">        ((Q k)⁻¹ * covResidual ν (ρ k) (r k)).trace)) +</span>
+<span data-line id="l436">      (∑ k, q k * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * Real.log ((<b class="s005CC579B8FF">2</b> * Real.pi) • Q k).det) - ∑ k, q k * Real.log (w k)) -</span>
+<span data-line id="l437">      -∑ k, q k * Real.log (q k) - ∑ k, q k * densityEntropy ν (ρ k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l438">  <b class="sD73A49F97583">have</b> h : ∀ k, ∫ z, q k * ρ k z * -Real.log (w k * normalDensity (Q k) (r k z)) ∂ν =</span>
+<span data-line id="l439">      q k * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * (meanResidual ν (ρ k) (r k) ⬝ᵥ (Q k)⁻¹ *ᵥ meanResidual ν (ρ k) (r k) +</span>
+<span data-line id="l440">        ((Q k)⁻¹ * covResidual ν (ρ k) (r k)).trace)) +</span>
+<span data-line id="l441">      (q k * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * Real.log ((<b class="s005CC579B8FF">2</b> * Real.pi) • Q k).det) - q k * Real.log (w k)) := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l442">    obtain ⟨hint, hval⟩ := integral_quadratic (Q k)⁻¹ (h1 k) (hi k) (hr k) (hrr k)</span>
+<span data-line id="l443">    <b class="sD73A49F97583">have</b> e : ∀ z, q k * ρ k z * -Real.log (w k * normalDensity (Q k) (r k z)) =</span>
+<span data-line id="l444">        q k / <b class="s005CC579B8FF">2</b> * (ρ k z * (r k z ⬝ᵥ (Q k)⁻¹ *ᵥ r k z)) +</span>
+<span data-line id="l445">          q k * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * Real.log ((<b class="s005CC579B8FF">2</b> * Real.pi) • Q k).det - Real.log (w k)) * ρ k z := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l446">      rw [Real.log_mul (hw k).ne&#039; (normalDensity_pos (hQ k) _).ne&#039;, log_normalDensity (hQ k)]; ring</span>
+<span data-line id="l447">    simp only [e]</span>
+<span data-line id="l448">    rw [integral_add (hint.const_mul _) ((hi k).const_mul _), integral_const_mul, integral_const_mul, hval, h1]</span>
+<span data-line id="l449">    ring</span>
+<span data-line id="l450">  rw [localFreeEnergy, mixedEntropy_eq h1 hi hl]</span>
+<span data-line id="l451">  simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib]</span>
+<span data-line id="l452">  ring</span>
+<span data-line id="l453"></span>
+<span data-line id="l454"><b class="s6A737D6A737D">/-- The free energy relative to `f / Zf`, for **any** positive number `Zf`: an algebraic identity. The sum is a</b></span>
+<span data-line id="l455"><b class="s6A737D6A737D">divergence only if `Zf` is the mass of `f`, see `freeEnergy_eq_kl`. -/</b></span>
+<span data-line id="l456"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">freeEnergy_eq_shift</b> {β f : κ → Z → ℝ} {Zf : ℝ} (hZ : <b class="s005CC579B8FF">0</b> &lt; Zf) (hf : ∀ k z, <b class="s005CC579B8FF">0</b> &lt; f k z)</span>
+<span data-line id="l457">    (hβ : ∑ k, ∫ z, β k z ∂ν = <b class="s005CC579B8FF">1</b>) (hi : ∀ k, Integrable (β k) ν)</span>
+<span data-line id="l458">    (hl : ∀ k, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; β k z * Real.log (β k z)) ν)</span>
+<span data-line id="l459">    (he : ∀ k, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; β k z * -Real.log (f k z)) ν) :</span>
+<span data-line id="l460">    localFreeEnergy ν β f = ∑ k, ∫ z, β k z * Real.log (β k z / (f k z / Zf)) ∂ν - Real.log Zf := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l461">  <b class="sD73A49F97583">have</b> e : ∀ k z, β k z * Real.log (β k z / (f k z / Zf)) =</span>
+<span data-line id="l462">      β k z * Real.log (β k z) + β k z * -Real.log (f k z) + β k z * Real.log Zf := <b class="sD73A49F97583">fun</b> k z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l463">    rcases eq_or_ne (β k z) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> h0 | h0</span>
+<span data-line id="l464">    · simp [h0]</span>
+<span data-line id="l465">    rw [Real.log_div h0 (div_pos (hf k z) hZ).ne&#039;, Real.log_div (hf k z).ne&#039; hZ.ne&#039;]</span>
+<span data-line id="l466">    ring</span>
+<span data-line id="l467">  <b class="sD73A49F97583">have</b> h : ∀ k, ∫ z, β k z * Real.log (β k z / (f k z / Zf)) ∂ν = ∫ z, β k z * Real.log (β k z) ∂ν +</span>
+<span data-line id="l468">      ∫ z, β k z * -Real.log (f k z) ∂ν + (∫ z, β k z ∂ν) * Real.log Zf := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l469">    simp only [e]</span>
+<span data-line id="l470">    rw [integral_add_three (hl k) (he k) ((hi k).mul_const _), integral_mul_const]</span>
+<span data-line id="l471">  simp only [h, Finset.sum_add_distrib, ← Finset.sum_mul, hβ, localFreeEnergy, mixedEntropy]</span>
+<span data-line id="l472">  ring</span>
+<span data-line id="l473"></span>
+<span data-line id="l474"><b class="s6A737D6A737D">/-- Gibbs&#039; inequality for it: the free energy is at least `-log Zf`. -/</b></span>
+<span data-line id="l475"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">neg_log_le_freeEnergy</b> {β f : κ → Z → ℝ} {Zf : ℝ} (hZ : <b class="s005CC579B8FF">0</b> &lt; Zf) (hf : ∀ k z, <b class="s005CC579B8FF">0</b> &lt; f k z)</span>
+<span data-line id="l476">    (hfi : ∀ k, Integrable (f k) ν) (hfZ : ∑ k, ∫ z, f k z ∂ν = Zf) (hβ0 : ∀ k z, <b class="s005CC579B8FF">0</b> ≤ β k z)</span>
+<span data-line id="l477">    (hβ : ∑ k, ∫ z, β k z ∂ν = <b class="s005CC579B8FF">1</b>) (hi : ∀ k, Integrable (β k) ν)</span>
+<span data-line id="l478">    (hl : ∀ k, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; β k z * Real.log (β k z)) ν)</span>
+<span data-line id="l479">    (he : ∀ k, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; β k z * -Real.log (f k z)) ν) :</span>
+<span data-line id="l480">    -Real.log Zf ≤ localFreeEnergy ν β f := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l481">  <b class="sD73A49F97583">have</b> hpt : ∀ k z, β k z - f k z / Zf ≤ β k z * Real.log (β k z) + β k z * -Real.log (f k z) + β k z * Real.log Zf :=</span>
+<span data-line id="l482">    <b class="sD73A49F97583">fun</b> k z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l483">      <b class="sD73A49F97583">have</b> hg := div_pos (hf k z) hZ</span>
+<span data-line id="l484">      rcases (hβ0 k z).eq_or_lt <b class="sD73A49F97583">with</b> h0 | h0</span>
+<span data-line id="l485">      · simp [← h0]; positivity</span>
+<span data-line id="l486">      <b class="sD73A49F97583">have</b> h1 := Real.log_le_sub_one_of_pos (div_pos hg h0)</span>
+<span data-line id="l487">      rw [Real.log_div hg.ne&#039; h0.ne&#039;, Real.log_div (hf k z).ne&#039; hZ.ne&#039;] at h1</span>
+<span data-line id="l488">      <b class="sD73A49F97583">have</b> h2 := mul_le_mul_of_nonneg_left h1 h0.le</span>
+<span data-line id="l489">      <b class="sD73A49F97583">have</b> h3 : β k z * (f k z / Zf / β k z - <b class="s005CC579B8FF">1</b>) = f k z / Zf - β k z := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l490">      rw [h3] at h2</span>
+<span data-line id="l491">      linarith</span>
+<span data-line id="l492">  <b class="sD73A49F97583">have</b> h : ∀ k, ∫ z, β k z ∂ν - (∫ z, f k z ∂ν) / Zf ≤ ∫ z, β k z * Real.log (β k z) ∂ν +</span>
+<span data-line id="l493">      ∫ z, β k z * -Real.log (f k z) ∂ν + (∫ z, β k z ∂ν) * Real.log Zf := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l494">    rw [← integral_mul_const, ← integral_add_three (hl k) (he k) ((hi k).mul_const _),</span>
+<span data-line id="l495">      ← integral_div, ← integral_sub (hi k) ((hfi k).div_const _)]</span>
+<span data-line id="l496">    exact integral_mono ((hi k).sub ((hfi k).div_const _)) (((hl k).add (he k)).add ((hi k).mul_const _)) (hpt k)</span>
+<span data-line id="l497">  <b class="sD73A49F97583">have</b> hs := Finset.sum_le_sum <b class="sD73A49F97583">fun</b> k (_ : k ∈ Finset.univ) =&gt; h k</span>
+<span data-line id="l498">  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_div, hβ, hfZ,</span>
+<span data-line id="l499">    div_self hZ.ne&#039;] at hs</span>
+<span data-line id="l500">  rw [localFreeEnergy, mixedEntropy]</span>
+<span data-line id="l501">  linarith</span>
+<span data-line id="l502"></span>
+<span data-line id="l503"><b class="s6A737D6A737D">/-- **The free energy as a divergence.** If `f` has the finite mass `Zf` and `β` is a probability density, the</b></span>
+<span data-line id="l504"><b class="s6A737D6A737D">functional is `KL(b ‖ f / Zf) - log Zf`: the divergence of two probability densities, which is nonnegative, and a</b></span>
+<span data-line id="l505"><b class="s6A737D6A737D">shift. The free energy itself can be negative. -/</b></span>
+<span data-line id="l506"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">freeEnergy_eq_kl</b> {β f : κ → Z → ℝ} {Zf : ℝ} (hZ : <b class="s005CC579B8FF">0</b> &lt; Zf) (hf : ∀ k z, <b class="s005CC579B8FF">0</b> &lt; f k z)</span>
+<span data-line id="l507">    (hfi : ∀ k, Integrable (f k) ν) (hfZ : ∑ k, ∫ z, f k z ∂ν = Zf) (hβ0 : ∀ k z, <b class="s005CC579B8FF">0</b> ≤ β k z)</span>
+<span data-line id="l508">    (hβ : ∑ k, ∫ z, β k z ∂ν = <b class="s005CC579B8FF">1</b>) (hi : ∀ k, Integrable (β k) ν)</span>
+<span data-line id="l509">    (hl : ∀ k, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; β k z * Real.log (β k z)) ν)</span>
+<span data-line id="l510">    (he : ∀ k, Integrable (<b class="sD73A49F97583">fun</b> z =&gt; β k z * -Real.log (f k z)) ν) :</span>
+<span data-line id="l511">    localFreeEnergy ν β f = ∑ k, ∫ z, β k z * Real.log (β k z / (f k z / Zf)) ∂ν - Real.log Zf ∧</span>
+<span data-line id="l512">      <b class="s005CC579B8FF">0</b> ≤ ∑ k, ∫ z, β k z * Real.log (β k z / (f k z / Zf)) ∂ν ∧ ∑ k, ∫ z, f k z / Zf ∂ν = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l513">  <b class="sD73A49F97583">have</b> h1 := freeEnergy_eq_shift hZ hf hβ hi hl he</span>
+<span data-line id="l514">  refine ⟨h1, <b class="sD73A49F97583">by</b> linarith [neg_log_le_freeEnergy hZ hf hfi hfZ hβ0 hβ hi hl he], ?_⟩</span>
+<span data-line id="l515">  simp only [integral_div]</span>
+<span data-line id="l516">  rw [← Finset.sum_div, hfZ, div_self hZ.ne&#039;]</span>
+<span data-line id="l517"></span>
+<span data-line id="l518"><b class="sD73A49F97583">end</b> FreeEnergy</span>
+<span data-line id="l519"></span>
+<span data-line id="l520"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

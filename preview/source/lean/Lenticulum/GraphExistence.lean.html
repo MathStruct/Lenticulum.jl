@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GraphExistence.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="GraphExistence.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/GraphExistence.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/GraphExistence.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">GraphExistence.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/GraphExistence.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/GraphExistence.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GraphWords</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.VectorLoopFixed</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Matrix.Order</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># When Gaussian belief propagation on a graph has a fixed point</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `GraphWords.lean`. Matrices are compared in the Loewner order: `X ≤ Y` if `Y - X` is positive semidefinite.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `next_mono`: larger messages give larger messages, if the larger ones are positive semidefinite and leave positive beliefs.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `Upper`: a certificate, messages that one step does not make larger and that leave positive beliefs.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `messages_converge`: with a certificate, the messages that start at zero increase to a fixed point, the least one.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `exists_fixed_iff`: there is a fixed point if and only if there is a certificate.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `upper_of_pairs`: a certificate, if the joint precision is a sum of positive semidefinite terms of the edges and positive definite terms of the variables.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">open</b> Matrix Filter Topology</span>
+<span data-line id="l18"><b class="sD73A49F97583">open scoped</b> ComplexOrder MatrixOrder</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">namespace</b> Lenticulum.GraphExistence</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">open</b> SeveralLoops LoopWords GraphWords</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">variable</b> {I : <b class="sD73A49F97583">Type</b>*} [Fintype I] [DecidableEq I] {m : I → <b class="sD73A49F97583">Type</b>*} [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [DecidableEq ι] {s t : ι → I}</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s6A737D6A737D">/-- The messages of all edges: into the start `s i`, and into the end `t i`. A message is what the edge takes from the precision. -/</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">abbrev </b><b class="s6F42C1B392F0">Messages</b> (m : I → <b class="sD73A49F97583">Type</b>*) (s t : ι → I) := (∀ i, Matrix (m (s i)) (m (s i)) ℂ) × (∀ i, Matrix (m (t i)) (m (t i)) ℂ)</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- The sum of all messages into each variable. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">load</b> (x : Messages m s t) : ∀ v, Matrix (m v) (m v) ℂ := ∑ i, (Pi.single (s i) (x.<b class="s005CC579B8FF">1</b> i) + Pi.single (t i) (x.<b class="s005CC579B8FF">2</b> i))</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- The cavity precision at the start of an edge. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">atStart</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (x : Messages m s t) (i : ι) : Matrix (m (s i)) (m (s i)) ℂ := S (s i) - load x (s i) + x.<b class="s005CC579B8FF">1</b> i</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- The cavity precision at the end of an edge. -/</b></span>
+<span data-line id="l36"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">atEnd</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (x : Messages m s t) (i : ι) : Matrix (m (t i)) (m (t i)) ℂ := S (t i) - load x (t i) + x.<b class="s005CC579B8FF">2</b> i</span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="s6A737D6A737D">/-- One step of belief propagation, for all messages at once. -/</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">next</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (x : Messages m s t) : Messages m s t :=</span>
+<span data-line id="l40">  (<b class="sD73A49F97583">fun</b> i =&gt; R i * (atEnd S x i)⁻¹ * (R i)ᴴ, <b class="sD73A49F97583">fun</b> i =&gt; (R i)ᴴ * (atStart S x i)⁻¹ * R i)</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="s6A737D6A737D">/-- **A certificate**: messages that leave positive beliefs, and that one step does not make larger. -/</b></span>
+<span data-line id="l43"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">Upper</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (y : Messages m s t) : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l44">  nonneg : <b class="s005CC579B8FF">0</b> ≤ y</span>
+<span data-line id="l45">  pos : ∀ v, (S v - load y v).PosDef</span>
+<span data-line id="l46">  next_le : next S R y ≤ y</span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="sD73A49F97583">variable</b> {S : ∀ v, Matrix (m v) (m v) ℂ} {R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ} {x y : Messages m s t}</span>
+<span data-line id="l49"></span>
+<span data-line id="l50">omit [∀ v, DecidableEq (m v)] [∀ v, Fintype (m v)] [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">load_sub</b> (x y : Messages m s t) : load (y - x) = load y - load x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">  simp only [load, ← Finset.sum_sub_distrib]</span>
+<span data-line id="l53">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l54">  rw [Prod.fst_sub, Prod.snd_sub, Pi.sub_apply, Pi.sub_apply, Pi.single_sub, Pi.single_sub]; abel</span>
+<span data-line id="l55"></span>
+<span data-line id="l56">omit [∀ v, DecidableEq (m v)] [∀ v, Fintype (m v)] [Fintype I] [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l57"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">single_nonneg</b> {v : I} {M : Matrix (m v) (m v) ℂ} (h : <b class="s005CC579B8FF">0</b> ≤ M) (u : I) : <b class="s005CC579B8FF">0</b> ≤ (Pi.single v M : ∀ v, Matrix (m v) (m v) ℂ) u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l58">  by_cases hu : u = v</span>
+<span data-line id="l59">  · subst hu; rwa [Pi.single_eq_same]</span>
+<span data-line id="l60">  · rw [Pi.single_eq_of_ne hu]</span>
+<span data-line id="l61"></span>
+<span data-line id="l62"><b class="s6A737D6A737D">/-- The messages of one edge into a variable. -/</b></span>
+<span data-line id="l63"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">part</b> (x : Messages m s t) (i : ι) (v : I) : Matrix (m v) (m v) ℂ := (Pi.single (s i) (x.<b class="s005CC579B8FF">1</b> i) : ∀ v, Matrix (m v) (m v) ℂ) v + (Pi.single (t i) (x.<b class="s005CC579B8FF">2</b> i) : ∀ v, Matrix (m v) (m v) ℂ) v</span>
+<span data-line id="l64"></span>
+<span data-line id="l65">omit [∀ v, DecidableEq (m v)] [∀ v, Fintype (m v)] [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l66"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">load_eq</b> (x : Messages m s t) (v : I) : load x v = ∑ i, part x i v := <b class="sD73A49F97583">by</b> rw [load, Finset.sum_apply]; rfl</span>
+<span data-line id="l67"></span>
+<span data-line id="l68">omit [∀ v, DecidableEq (m v)] [∀ v, Fintype (m v)] [Fintype I] [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l69"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">part_nonneg</b> (h : <b class="s005CC579B8FF">0</b> ≤ x) (i : ι) (v : I) : <b class="s005CC579B8FF">0</b> ≤ part x i v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l70">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> ≤ x.<b class="s005CC579B8FF">1</b> i := h.<b class="s005CC579B8FF">1</b> i</span>
+<span data-line id="l71">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> ≤ x.<b class="s005CC579B8FF">2</b> i := h.<b class="s005CC579B8FF">2</b> i</span>
+<span data-line id="l72">  exact add_nonneg (single_nonneg h1 v) (single_nonneg h2 v)</span>
+<span data-line id="l73"></span>
+<span data-line id="l74">omit [∀ v, DecidableEq (m v)] [∀ v, Fintype (m v)] [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l75"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">load_nonneg</b> (h : <b class="s005CC579B8FF">0</b> ≤ x) (v : I) : <b class="s005CC579B8FF">0</b> ≤ load x v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l76">  rw [load_eq]; exact Finset.sum_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; part_nonneg h i v</span>
+<span data-line id="l77"></span>
+<span data-line id="l78">omit [∀ v, DecidableEq (m v)] [∀ v, Fintype (m v)] [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l79"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">part_le</b> (h : <b class="s005CC579B8FF">0</b> ≤ x) (i : ι) (v : I) : part x i v ≤ load x v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l80">  rw [load_eq]; exact Finset.single_le_sum (f := <b class="sD73A49F97583">fun</b> j =&gt; part x j v) (<b class="sD73A49F97583">fun</b> j _ =&gt; part_nonneg h j v) (Finset.mem_univ i)</span>
+<span data-line id="l81"></span>
+<span data-line id="l82">omit [∀ v, DecidableEq (m v)] [∀ v, Fintype (m v)] [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l83"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">le_load</b> (h : <b class="s005CC579B8FF">0</b> ≤ x) (i : ι) : x.<b class="s005CC579B8FF">1</b> i ≤ load x (s i) ∧ x.<b class="s005CC579B8FF">2</b> i ≤ load x (t i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> ≤ x.<b class="s005CC579B8FF">1</b> i := h.<b class="s005CC579B8FF">1</b> i</span>
+<span data-line id="l85">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> ≤ x.<b class="s005CC579B8FF">2</b> i := h.<b class="s005CC579B8FF">2</b> i</span>
+<span data-line id="l86">  constructor</span>
+<span data-line id="l87">  · refine le_trans ?_ (part_le h i (s i))</span>
+<span data-line id="l88">    rw [part, Pi.single_eq_same]</span>
+<span data-line id="l89">    exact le_add_of_nonneg_right (single_nonneg h2 (s i))</span>
+<span data-line id="l90">  · refine le_trans ?_ (part_le h i (t i))</span>
+<span data-line id="l91">    rw [part, Pi.single_eq_same (t i)]</span>
+<span data-line id="l92">    exact le_add_of_nonneg_left (single_nonneg h1 (t i))</span>
+<span data-line id="l93"></span>
+<span data-line id="l94">omit [∀ v, DecidableEq (m v)] [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l95"><b class="s6A737D6A737D">/-- Larger messages leave less precision. -/</b></span>
+<span data-line id="l96"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cavity_anti</b> (h : x ≤ y) (i : ι) : atStart S y i ≤ atStart S x i ∧ atEnd S y i ≤ atEnd S x i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l97">  <b class="sD73A49F97583">have</b> h1 := le_load (sub_nonneg.<b class="s005CC579B8FF">2</b> h) i</span>
+<span data-line id="l98">  rw [load_sub] at h1</span>
+<span data-line id="l99">  constructor</span>
+<span data-line id="l100">  · rw [← sub_nonneg]</span>
+<span data-line id="l101">    <b class="sD73A49F97583">have</b> e : atStart S x i - atStart S y i = (load y - load x) (s i) - (y - x).<b class="s005CC579B8FF">1</b> i := <b class="sD73A49F97583">by</b> simp only [atStart, Pi.sub_apply, Prod.fst_sub]; abel</span>
+<span data-line id="l102">    rw [e]; exact sub_nonneg.<b class="s005CC579B8FF">2</b> h1.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l103">  · rw [← sub_nonneg]</span>
+<span data-line id="l104">    <b class="sD73A49F97583">have</b> e : atEnd S x i - atEnd S y i = (load y - load x) (t i) - (y - x).<b class="s005CC579B8FF">2</b> i := <b class="sD73A49F97583">by</b> simp only [atEnd, Pi.sub_apply, Prod.snd_sub]; abel</span>
+<span data-line id="l105">    rw [e]; exact sub_nonneg.<b class="s005CC579B8FF">2</b> h1.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posDef_of_le</b> {n : <b class="sD73A49F97583">Type</b>*} [Fintype n] {X Y : Matrix n n ℂ} (hX : X.PosDef) (h : X ≤ Y) : Y.PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l108">  <b class="sD73A49F97583">have</b> := hX.add_posSemidef (le_iff.<b class="s005CC579B8FF">1</b> h); rwa [add_sub_cancel] at this</span>
+<span data-line id="l109"></span>
+<span data-line id="l110"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">conj_inv_le</b> {n k : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] [Fintype k] {X Y : Matrix n n ℂ} (hX : X.PosDef) (h : X ≤ Y) (A : Matrix k n ℂ) : A * Y⁻¹ * Aᴴ ≤ A * X⁻¹ * Aᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l111">  <b class="sD73A49F97583">have</b> h1 := (VectorLoop.inv_antitone hX (posDef_of_le hX h) (le_iff.<b class="s005CC579B8FF">1</b> h)).mul_mul_conjTranspose_same A</span>
+<span data-line id="l112">  rwa [Matrix.mul_sub, Matrix.sub_mul, ← le_iff] at h1</span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">conj_inv_nonneg</b> {n k : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] [Fintype k] {X : Matrix n n ℂ} (hX : X.PosDef) (A : Matrix k n ℂ) : <b class="s005CC579B8FF">0</b> ≤ A * X⁻¹ * Aᴴ :=</span>
+<span data-line id="l115">  nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> (hX.inv.posSemidef.mul_mul_conjTranspose_same A)</span>
+<span data-line id="l116"></span>
+<span data-line id="l117">omit [Fintype I] [DecidableEq ι] [∀ v, DecidableEq (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l118"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cavity_pos</b> (h : <b class="s005CC579B8FF">0</b> ≤ y) (hp : ∀ v, (S v - load y v).PosDef) (i : ι) : (atStart S y i).PosDef ∧ (atEnd S y i).PosDef :=</span>
+<span data-line id="l119">  ⟨posDef_of_le (hp _) (le_add_of_nonneg_right (h.<b class="s005CC579B8FF">1</b> i)), posDef_of_le (hp _) (le_add_of_nonneg_right (h.<b class="s005CC579B8FF">2</b> i))⟩</span>
+<span data-line id="l120"></span>
+<span data-line id="l121">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l122"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">next_nonneg</b> (h : <b class="s005CC579B8FF">0</b> ≤ y) (hp : ∀ v, (S v - load y v).PosDef) : <b class="s005CC579B8FF">0</b> ≤ next S R y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l123">  refine ⟨<b class="sD73A49F97583">fun</b> i =&gt; conj_inv_nonneg (cavity_pos h hp i).<b class="s005CC579B8FF">2</b> _, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩</span>
+<span data-line id="l124">  <b class="sD73A49F97583">have</b> := conj_inv_nonneg (cavity_pos h hp i).<b class="s005CC579B8FF">1</b> (R i)ᴴ</span>
+<span data-line id="l125">  rwa [conjTranspose_conjTranspose] at this</span>
+<span data-line id="l126"></span>
+<span data-line id="l127">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l128"><b class="s6A737D6A737D">/-- **Larger messages give larger messages**, if the larger ones `y` are positive semidefinite and leave positive beliefs. Without `0 ≤ y` a cavity precision can fail to be positive although the beliefs are, and then it is false. -/</b></span>
+<span data-line id="l129"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">next_mono</b> (h0 : <b class="s005CC579B8FF">0</b> ≤ y) (hp : ∀ v, (S v - load y v).PosDef) (h : x ≤ y) : next S R x ≤ next S R y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l130">  refine ⟨<b class="sD73A49F97583">fun</b> i =&gt; conj_inv_le (cavity_pos h0 hp i).<b class="s005CC579B8FF">2</b> (cavity_anti h i).<b class="s005CC579B8FF">2</b> _, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩</span>
+<span data-line id="l131">  <b class="sD73A49F97583">have</b> := conj_inv_le (cavity_pos h0 hp i).<b class="s005CC579B8FF">1</b> (cavity_anti (S := S) h i).<b class="s005CC579B8FF">1</b> (R i)ᴴ</span>
+<span data-line id="l132">  rwa [conjTranspose_conjTranspose] at this</span>
+<span data-line id="l133"></span>
+<span data-line id="l134">omit [Fintype I] [DecidableEq ι] [∀ v, DecidableEq (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l135"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">belief_pos</b> (hp : ∀ v, (S v - load y v).PosDef) (h : x ≤ y) (v : I) : (S v - load x v).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l136">  refine posDef_of_le (hp v) (sub_le_sub_left ?_ _)</span>
+<span data-line id="l137">  <b class="sD73A49F97583">have</b> := load_nonneg (sub_nonneg.<b class="s005CC579B8FF">2</b> h) v</span>
+<span data-line id="l138">  rw [load_sub] at this</span>
+<span data-line id="l139">  exact sub_nonneg.<b class="s005CC579B8FF">1</b> this</span>
+<span data-line id="l140"></span>
+<span data-line id="l141">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l142"><b class="s6A737D6A737D">/-- The messages that start at zero increase, and stay below every certificate. -/</b></span>
+<span data-line id="l143"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">iterate_bounds</b> (h : Upper S R y) : ∀ k, <b class="s005CC579B8FF">0</b> ≤ (next S R)^[k] <b class="s005CC579B8FF">0</b> ∧ (next S R)^[k] <b class="s005CC579B8FF">0</b> ≤ (next S R)^[k + <b class="s005CC579B8FF">1</b>] <b class="s005CC579B8FF">0</b> ∧ (next S R)^[k] <b class="s005CC579B8FF">0</b> ≤ y</span>
+<span data-line id="l144">  | <b class="s005CC579B8FF">0</b> =&gt; ⟨le_rfl, <b class="sD73A49F97583">by</b> simpa using next_nonneg le_rfl (belief_pos h.pos h.nonneg), h.nonneg⟩</span>
+<span data-line id="l145">  | k + <b class="s005CC579B8FF">1</b> =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l146">    obtain ⟨h1, h2, h3⟩ := iterate_bounds h k</span>
+<span data-line id="l147">    rw [Function.iterate_succ_apply&#039; (next S R) (k + <b class="s005CC579B8FF">1</b>), Function.iterate_succ_apply&#039; (next S R) k] at *</span>
+<span data-line id="l148">    <b class="sD73A49F97583">have</b> h4 : next S R ((next S R)^[k] <b class="s005CC579B8FF">0</b>) ≤ y := (next_mono h.nonneg h.pos h3).trans h.next_le</span>
+<span data-line id="l149">    exact ⟨h1.trans h2, next_mono (h1.trans h2) (belief_pos h.pos h4) h2, h4⟩</span>
+<span data-line id="l150"></span>
+<span data-line id="l151"><b class="s6A737D6A737D">/-- An increasing sequence of matrices with a bound converges. -/</b></span>
+<span data-line id="l152"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_limit</b> {n : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] {M : ℕ → Matrix n n ℂ} {N : Matrix n n ℂ} (h0 : ∀ k, <b class="s005CC579B8FF">0</b> ≤ M k) (h1 : ∀ k, M k ≤ M (k + <b class="s005CC579B8FF">1</b>)) (h2 : ∀ k, M k ≤ N) : ∃ K, Tendsto M atTop (𝓝 K) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> key : ∀ {X Y : Matrix n n ℂ}, X ≤ Y → ∀ x, (VectorLoop.form X x x).re ≤ (VectorLoop.form Y x x).re := <b class="sD73A49F97583">fun</b> {X Y} h x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l154">    <b class="sD73A49F97583">have</b> h3 := (le_iff.<b class="s005CC579B8FF">1</b> h).re_dotProduct_nonneg x</span>
+<span data-line id="l155">    change <b class="s005CC579B8FF">0</b> ≤ (VectorLoop.form (Y - X) x x).re at h3</span>
+<span data-line id="l156">    rw [VectorLoop.form_sub, Complex.sub_re] at h3; linarith</span>
+<span data-line id="l157">  refine VectorLoop.tendsto_of_forms (<b class="sD73A49F97583">fun</b> k =&gt; (nonneg_iff_posSemidef.<b class="s005CC579B8FF">1</b> (h0 k)).<b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">fun</b> x =&gt; ⟨_, tendsto_atTop_ciSup (monotone_nat_of_le_succ <b class="sD73A49F97583">fun</b> k =&gt; key (h1 k) x) ?_⟩</span>
+<span data-line id="l158">  exact ⟨_, <b class="sD73A49F97583">by</b> rintro _ ⟨k, rfl⟩; exact key (h2 k) x⟩</span>
+<span data-line id="l159"></span>
+<span data-line id="l160">omit [Fintype I] [DecidableEq ι] [∀ v, DecidableEq (m v)] [∀ v, Fintype (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l161"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_load</b> (v : I) : Continuous <b class="sD73A49F97583">fun</b> x : Messages m s t =&gt; load x v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l162">  simp only [load, Finset.sum_apply, Pi.add_apply]</span>
+<span data-line id="l163">  refine continuous_finsetSum _ <b class="sD73A49F97583">fun</b> i _ =&gt; Continuous.add ?_ ?_</span>
+<span data-line id="l164">  · by_cases h : v = s i</span>
+<span data-line id="l165">    · subst h; simp only [Pi.single_eq_same]; fun_prop</span>
+<span data-line id="l166">    · simp only [Pi.single_eq_of_ne h]; fun_prop</span>
+<span data-line id="l167">  · by_cases h : v = t i</span>
+<span data-line id="l168">    · subst h; simp only [Pi.single_eq_same]; fun_prop</span>
+<span data-line id="l169">    · simp only [Pi.single_eq_of_ne h]; fun_prop</span>
+<span data-line id="l170"></span>
+<span data-line id="l171"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_conj</b> {n k : <b class="sD73A49F97583">Type</b>*} [Fintype n] (A : Matrix k n ℂ) (B : Matrix n k ℂ) : Continuous <b class="sD73A49F97583">fun</b> X : Matrix n n ℂ =&gt; A * X * B :=</span>
+<span data-line id="l172">  (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const</span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inv_continuousAt</b> {n : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] {X : Matrix n n ℂ} (hX : X.PosDef) : ContinuousAt (<b class="sD73A49F97583">fun</b> Y : Matrix n n ℂ =&gt; Y⁻¹) X := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l175">  refine continuousAt_matrix_inv X ?_</span>
+<span data-line id="l176">  rw [Ring.inverse_eq_inv&#039;]</span>
+<span data-line id="l177">  exact continuousAt_inv₀ (VectorLoop.det_unit hX).ne_zero</span>
+<span data-line id="l178"></span>
+<span data-line id="l179">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l180"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuousAt_next</b> (h0 : <b class="s005CC579B8FF">0</b> ≤ x) (hp : ∀ v, (S v - load x v).PosDef) : ContinuousAt (next S R) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l181">  <b class="sD73A49F97583">have</b> hs : ∀ i, Continuous <b class="sD73A49F97583">fun</b> x : Messages m s t =&gt; atStart S x i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l182">    unfold atStart; exact (continuous_const.sub (continuous_load (s i))).add (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l183">  <b class="sD73A49F97583">have</b> ht : ∀ i, Continuous <b class="sD73A49F97583">fun</b> x : Messages m s t =&gt; atEnd S x i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l184">    unfold atEnd; exact (continuous_const.sub (continuous_load (t i))).add (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l185">  refine ContinuousAt.prodMk (continuousAt_pi.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; ?_) (continuousAt_pi.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; ?_)</span>
+<span data-line id="l186">  · <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> x : Messages m s t =&gt; (atEnd S x i)⁻¹) (𝓝 x) (𝓝 (atEnd S x i)⁻¹) := (inv_continuousAt (cavity_pos h0 hp i).<b class="s005CC579B8FF">2</b>).tendsto.comp ((ht i).tendsto x)</span>
+<span data-line id="l187">    exact ((continuous_conj (R i) (R i)ᴴ).tendsto _).comp h1</span>
+<span data-line id="l188">  · <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> x : Messages m s t =&gt; (atStart S x i)⁻¹) (𝓝 x) (𝓝 (atStart S x i)⁻¹) := (inv_continuousAt (cavity_pos h0 hp i).<b class="s005CC579B8FF">1</b>).tendsto.comp ((hs i).tendsto x)</span>
+<span data-line id="l189">    exact ((continuous_conj (R i)ᴴ (R i)).tendsto _).comp h1</span>
+<span data-line id="l190"></span>
+<span data-line id="l191">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l192"><b class="s6A737D6A737D">/-- **With a certificate, belief propagation converges**: the messages that start at zero increase to a fixed point with positive beliefs, and it lies below every certificate. -/</b></span>
+<span data-line id="l193"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">messages_converge</b> (h : Upper S R y) :</span>
+<span data-line id="l194">    ∃ x, Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; (next S R)^[k] <b class="s005CC579B8FF">0</b>) atTop (𝓝 x) ∧ next S R x = x ∧ <b class="s005CC579B8FF">0</b> ≤ x ∧ (∀ v, (S v - load x v).PosDef) ∧ ∀ z, Upper S R z → x ≤ z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l195">  <b class="sD73A49F97583">have</b> hb := iterate_bounds h</span>
+<span data-line id="l196">  <b class="sD73A49F97583">have</b> h1 : ∀ i, ∃ K, Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; ((next S R)^[k] <b class="s005CC579B8FF">0</b>).<b class="s005CC579B8FF">1</b> i) atTop (𝓝 K) := <b class="sD73A49F97583">fun</b> i =&gt; exists_limit (<b class="sD73A49F97583">fun</b> k =&gt; (hb k).<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> i) (<b class="sD73A49F97583">fun</b> k =&gt; (hb k).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> i) <b class="sD73A49F97583">fun</b> k =&gt; (hb k).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> i</span>
+<span data-line id="l197">  <b class="sD73A49F97583">have</b> h2 : ∀ i, ∃ K, Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; ((next S R)^[k] <b class="s005CC579B8FF">0</b>).<b class="s005CC579B8FF">2</b> i) atTop (𝓝 K) := <b class="sD73A49F97583">fun</b> i =&gt; exists_limit (<b class="sD73A49F97583">fun</b> k =&gt; (hb k).<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i) (<b class="sD73A49F97583">fun</b> k =&gt; (hb k).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i) <b class="sD73A49F97583">fun</b> k =&gt; (hb k).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> i</span>
+<span data-line id="l198">  choose a ha using h1</span>
+<span data-line id="l199">  choose b hb&#039; using h2</span>
+<span data-line id="l200">  <b class="sD73A49F97583">have</b> hl : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; (next S R)^[k] <b class="s005CC579B8FF">0</b>) atTop (𝓝 (a, b)) := (tendsto_pi_nhds.<b class="s005CC579B8FF">2</b> ha).prodMk_nhds (tendsto_pi_nhds.<b class="s005CC579B8FF">2</b> hb&#039;)</span>
+<span data-line id="l201">  <b class="sD73A49F97583">have</b> hle : ∀ z, Upper S R z → (a, b) ≤ z := <b class="sD73A49F97583">fun</b> z hz =&gt;</span>
+<span data-line id="l202">    ⟨<b class="sD73A49F97583">fun</b> i =&gt; le_of_tendsto&#039; (ha i) <b class="sD73A49F97583">fun</b> k =&gt; (iterate_bounds hz k).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> i, <b class="sD73A49F97583">fun</b> i =&gt; le_of_tendsto&#039; (hb&#039; i) <b class="sD73A49F97583">fun</b> k =&gt; (iterate_bounds hz k).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> i⟩</span>
+<span data-line id="l203">  <b class="sD73A49F97583">have</b> h0 : (<b class="s005CC579B8FF">0</b> : Messages m s t) ≤ (a, b) := ⟨<b class="sD73A49F97583">fun</b> i =&gt; ge_of_tendsto&#039; (ha i) <b class="sD73A49F97583">fun</b> k =&gt; (hb k).<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> i, <b class="sD73A49F97583">fun</b> i =&gt; ge_of_tendsto&#039; (hb&#039; i) <b class="sD73A49F97583">fun</b> k =&gt; (hb k).<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> i⟩</span>
+<span data-line id="l204">  <b class="sD73A49F97583">have</b> hp := belief_pos h.pos (hle y h)</span>
+<span data-line id="l205">  refine ⟨(a, b), hl, ?_, h0, hp, hle⟩</span>
+<span data-line id="l206">  <b class="sD73A49F97583">have</b> h3 := (continuousAt_next (R := R) h0 hp).tendsto.comp hl</span>
+<span data-line id="l207">  <b class="sD73A49F97583">have</b> h4 := hl.comp (tendsto_add_atTop_nat <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l208">  refine tendsto_nhds_unique h3 (h4.congr <b class="sD73A49F97583">fun</b> k =&gt; ?_)</span>
+<span data-line id="l209">  exact Function.iterate_succ_apply&#039; (next S R) k <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l210"></span>
+<span data-line id="l211">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l212"><b class="s6A737D6A737D">/-- A fixed point of the messages is a fixed point of belief propagation on the graph. -/</b></span>
+<span data-line id="l213"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fixed_of_messages</b> (hx : next S R x = x) (h0 : <b class="s005CC579B8FF">0</b> ≤ x) (hp : ∀ v, (S v - load x v).PosDef) : GraphFixed S s t R (atEnd S x) (atStart S x) (S - load x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l214">  <b class="sD73A49F97583">have</b> h1 : ∀ i, R i * (atEnd S x i)⁻¹ * (R i)ᴴ = x.<b class="s005CC579B8FF">1</b> i := <b class="sD73A49F97583">fun</b> i =&gt; congrFun (congrArg Prod.fst hx) i</span>
+<span data-line id="l215">  <b class="sD73A49F97583">have</b> h2 : ∀ i, (R i)ᴴ * (atStart S x i)⁻¹ * R i = x.<b class="s005CC579B8FF">2</b> i := <b class="sD73A49F97583">fun</b> i =&gt; congrFun (congrArg Prod.snd hx) i</span>
+<span data-line id="l216">  refine ⟨?_, <b class="sD73A49F97583">fun</b> i =&gt; ?_, <b class="sD73A49F97583">fun</b> i =&gt; ?_, hp, <b class="sD73A49F97583">fun</b> i =&gt; (cavity_pos h0 hp i).<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">fun</b> i =&gt; (cavity_pos h0 hp i).<b class="s005CC579B8FF">1</b>⟩</span>
+<span data-line id="l217">  · simp only [h1, h2, load]</span>
+<span data-line id="l218">  · rw [h2]; rfl</span>
+<span data-line id="l219">  · rw [h1]; rfl</span>
+<span data-line id="l220"></span>
+<span data-line id="l221">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l222"><b class="s6A737D6A737D">/-- **There is a fixed point with positive precisions if and only if there is a certificate.** -/</b></span>
+<span data-line id="l223"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_fixed_iff</b> : (∃ V V&#039; B, GraphFixed S s t R V V&#039; B) ↔ ∃ y : Messages m s t, Upper S R y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l224">  constructor</span>
+<span data-line id="l225">  · rintro ⟨V, V&#039;, B, h⟩</span>
+<span data-line id="l226">    obtain ⟨y, hy⟩ : ∃ y : Messages m s t, y = (<b class="sD73A49F97583">fun</b> i =&gt; R i * (V i)⁻¹ * (R i)ᴴ, <b class="sD73A49F97583">fun</b> i =&gt; (R i)ᴴ * (V&#039; i)⁻¹ * R i) := ⟨_, rfl⟩</span>
+<span data-line id="l227">    <b class="sD73A49F97583">have</b> hB : B = S - load y := <b class="sD73A49F97583">by</b> rw [hy]; exact h.belief</span>
+<span data-line id="l228">    <b class="sD73A49F97583">have</b> h1 : ∀ i, atEnd S y i = V i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> rw [h.cavity i, hB, hy]; rfl</span>
+<span data-line id="l229">    <b class="sD73A49F97583">have</b> h2 : ∀ i, atStart S y i = V&#039; i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> rw [h.cavity&#039; i, hB, hy]; rfl</span>
+<span data-line id="l230">    refine ⟨y, ⟨?_, <b class="sD73A49F97583">fun</b> v =&gt; ?_, le_of_eq ?_⟩⟩</span>
+<span data-line id="l231">    · rw [hy]</span>
+<span data-line id="l232">      refine ⟨<b class="sD73A49F97583">fun</b> i =&gt; conj_inv_nonneg (h.posV i) _, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩</span>
+<span data-line id="l233">      <b class="sD73A49F97583">have</b> := conj_inv_nonneg (h.posV&#039; i) (R i)ᴴ</span>
+<span data-line id="l234">      rwa [conjTranspose_conjTranspose] at this</span>
+<span data-line id="l235">    · <b class="sD73A49F97583">have</b> := h.pos v; rw [hB] at this; exact this</span>
+<span data-line id="l236">    · simp only [next, h1, h2]; exact hy.symm</span>
+<span data-line id="l237">  · rintro ⟨y, h⟩</span>
+<span data-line id="l238">    obtain ⟨x, _, h1, h2, h3, _⟩ := messages_converge h</span>
+<span data-line id="l239">    exact ⟨_, _, _, fixed_of_messages h1 h2 h3⟩</span>
+<span data-line id="l240"></span>
+<span data-line id="l241">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l242"><b class="s6A737D6A737D">/-- **A certificate from a sum of edge terms.** Each edge has a positive semidefinite matrix with the coupling in its corner, and what is left on the diagonal is positive definite.</b></span>
+<span data-line id="l243"><b class="s6A737D6A737D">The matrix has one block for each end, also for an edge from a variable to itself. -/</b></span>
+<span data-line id="l244"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">upper_of_pairs</b> (h1 : ∀ i, (y.<b class="s005CC579B8FF">1</b> i).PosDef) (h2 : ∀ i, (y.<b class="s005CC579B8FF">2</b> i).PosDef) (h : ∀ i, (fromBlocks (y.<b class="s005CC579B8FF">1</b> i) (R i) (R i)ᴴ (y.<b class="s005CC579B8FF">2</b> i)).PosSemidef) (hp : ∀ v, (S v - load y v).PosDef) : Upper S R y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l245">  refine ⟨⟨<b class="sD73A49F97583">fun</b> i =&gt; nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> (h1 i).posSemidef, <b class="sD73A49F97583">fun</b> i =&gt; nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> (h2 i).posSemidef⟩, hp, <b class="sD73A49F97583">fun</b> i =&gt; ?_, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩</span>
+<span data-line id="l246">  · refine (conj_inv_le (h2 i) (le_add_of_nonneg_left (nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> (hp _).posSemidef)) (R i)).trans ?_</span>
+<span data-line id="l247">    <b class="sD73A49F97583">have</b> := (h2 i).isUnit.invertible</span>
+<span data-line id="l248">    exact ((h2 i).fromBlocks₂₂ (y.<b class="s005CC579B8FF">1</b> i) (R i)).<b class="s005CC579B8FF">1</b> (h i)</span>
+<span data-line id="l249">  · <b class="sD73A49F97583">have</b> h3 := conj_inv_le (h1 i) (le_add_of_nonneg_left (nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> (hp (s i)).posSemidef)) (R i)ᴴ</span>
+<span data-line id="l250">    rw [conjTranspose_conjTranspose] at h3</span>
+<span data-line id="l251">    refine h3.trans ?_</span>
+<span data-line id="l252">    <b class="sD73A49F97583">have</b> := (h1 i).isUnit.invertible</span>
+<span data-line id="l253">    exact ((h1 i).fromBlocks₁₁ (R i) (y.<b class="s005CC579B8FF">2</b> i)).<b class="s005CC579B8FF">1</b> (h i)</span>
+<span data-line id="l254"></span>
+<span data-line id="l255"><b class="sD73A49F97583">end</b> Lenticulum.GraphExistence</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

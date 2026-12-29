@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HybridStationary.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="HybridStationary.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/HybridStationary.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/HybridStationary.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">HybridStationary.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/HybridStationary.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/HybridStationary.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.HybridFreeEnergy</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># The stationary points of the hybrid free energy (Riegler et al. 2013, Theorem 2)</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">Vault note: `L-SPEC-005 The Hybrid Free Energy`, §1 and §3. Finite discrete variables, any graph, with or without cycles.</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`isHybridStationary_iff_exists_isFixedPoint`: the positive stationary points of the free energy with mean-field nodes are the fixed points of the</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">hybrid message passing. There every mean-field node sends each of its variables `exp E[log f | x_v]`, the average under the product of the other</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">variables&#039; beliefs, and belief propagation treats these messages as one more factor on that variable.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="sD73A49F97583">open</b> Finset Function</span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">variable</b> {F V N : <b class="sD73A49F97583">Type</b>*} [Fintype F] [Fintype V] [Fintype N] [DecidableEq F] [DecidableEq V]</span>
+<span data-line id="l18">  {X : V → <b class="sD73A49F97583">Type</b>*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]</span>
+<span data-line id="l19">  {s : F → Finset V} {ψ bF : ∀ f, (∀ v : s f, X v) → ℝ} {bV : ∀ v, X v → ℝ} {t : N → Finset V} {g : ∀ n, (∀ v : t n, X v) → ℝ}</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s6A737D6A737D">/-- The average of the log-potential `g` of a node with scope `A` when `x_v = u` and the other variables of the scope are drawn from their</b></span>
+<span data-line id="l22"><b class="s6A737D6A737D">beliefs; 0 if `v` is not in the scope. -/</b></span>
+<span data-line id="l23"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">scopeField</b> (bV : ∀ v, X v → ℝ) {A : Finset V} (g : (∀ v : A, X v) → ℝ) (v : V) (u : X v) : ℝ :=</span>
+<span data-line id="l24">  <b class="sD73A49F97583">if</b> h : v ∈ A <b class="sD73A49F97583">then</b> ∑ a : ∀ w : A, X w, <b class="sD73A49F97583">if</b> a ⟨v, h⟩ = u <b class="sD73A49F97583">then</b> (∏ w ∈ univ.erase (⟨v, h⟩ : A), bV w (a w)) * g a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s6A737D6A737D">/-- The product of the messages of all mean-field nodes to the variable `v`. -/</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">nodeMessage</b> (t : N → Finset V) (g : ∀ n, (∀ v : t n, X v) → ℝ) (bV : ∀ v, X v → ℝ) (v : V) (u : X v) : ℝ :=</span>
+<span data-line id="l28">  ∏ n, Real.exp (scopeField bV (g n) v u)</span>
+<span data-line id="l29"></span>
+<span data-line id="l30">omit [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l31"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nodeMessage_pos</b> (v : V) (u : X v) : <b class="s005CC579B8FF">0</b> &lt; nodeMessage t g bV v u := prod_pos <b class="sD73A49F97583">fun</b> _ _ =&gt; Real.exp_pos _</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="s6A737D6A737D">/-- The hybrid free energy has the derivative 0 along every line of locally consistent beliefs. -/</b></span>
+<span data-line id="l34"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsHybridStationary</b> (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v) → ℝ) (t : N → Finset V) (g : ∀ n, (∀ v : t n, X v) → ℝ)</span>
+<span data-line id="l35">    (bF : ∀ f, (∀ v : s f, X v) → ℝ) (bV : ∀ v, X v → ℝ) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l36">  ∀ dF dV, IsTangent s ψ dF dV → HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; hybridFreeEnergy s ψ t g (bF + r • dF) (bV + r • dV)) <b class="s005CC579B8FF">0 0</b></span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_node</b> (dV : ∀ v, X v → ℝ) {A : Finset V} (g : (∀ v : A, X v) → ℝ) :</span>
+<span data-line id="l39">    HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; ∑ a, productBelief (bV + r • dV) A a * g a) (∑ v, ∑ u, dV v u * scopeField bV g v u) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l40">  <b class="sD73A49F97583">have</b> h1 : ∀ a : ∀ v : A, X v, HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; productBelief (bV + r • dV) A a * g a)</span>
+<span data-line id="l41">      ((∑ v : A, (∏ w ∈ univ.erase v, bV w (a w)) * dV v (a v)) * g a) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l42">    <b class="sD73A49F97583">have</b> h2 : ∀ v ∈ (univ : Finset A), HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; (bV + r • dV) v (a v)) (dV v (a v)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l43">      simpa using ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).mul_const (dV v (a v))).const_add (bV v (a v))</span>
+<span data-line id="l44">    <b class="sD73A49F97583">have</b> h3 := (HasDerivAt.fun_finsetProd h2).mul_const (g a)</span>
+<span data-line id="l45">    refine h3.congr_deriv ?_</span>
+<span data-line id="l46">    simp only [zero_smul, add_zero, smul_eq_mul]</span>
+<span data-line id="l47">  refine (HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> a (_ : a ∈ univ) =&gt; h1 a).congr_deriv ?_</span>
+<span data-line id="l48">  <b class="sD73A49F97583">have</b> e1 : ∀ v : V, ∑ u, dV v u * scopeField bV g v u =</span>
+<span data-line id="l49">      <b class="sD73A49F97583">if</b> h : v ∈ A <b class="sD73A49F97583">then</b> ∑ a : ∀ w : A, X w, (∏ w ∈ univ.erase (⟨v, h⟩ : A), bV w (a w)) * dV v (a ⟨v, h⟩) * g a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l50">    by_cases h : v ∈ A</span>
+<span data-line id="l51">    · simp only [scopeField, h, dite_true, mul_sum]</span>
+<span data-line id="l52">      rw [sum_comm]</span>
+<span data-line id="l53">      refine sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l54">      rw [sum_eq_single (a ⟨v, h⟩) (<b class="sD73A49F97583">fun</b> u _ hu =&gt; <b class="sD73A49F97583">by</b> rw [ite_eq_right (Ne.symm hu), mul_zero]) (<b class="sD73A49F97583">by</b> simp), ite_eq_left rfl]</span>
+<span data-line id="l55">      ring</span>
+<span data-line id="l56">    · simp [scopeField, h]</span>
+<span data-line id="l57">  simp only [e1]</span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> e2 : ∀ v : A, (<b class="sD73A49F97583">if</b> h : v.<b class="s005CC579B8FF">1</b> ∈ A <b class="sD73A49F97583">then</b> ∑ a : ∀ w : A, X w, (∏ w ∈ univ.erase (⟨v, h⟩ : A), bV w (a w)) * dV v (a ⟨v, h⟩) * g a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) =</span>
+<span data-line id="l59">      ∑ a : ∀ w : A, X w, (∏ w ∈ univ.erase v, bV w (a w)) * dV v (a v) * g a := <b class="sD73A49F97583">fun</b> v =&gt; dite_eq_left v.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l60">  rw [← sum_subset (subset_univ A) <b class="sD73A49F97583">fun</b> v _ hv =&gt; dite_eq_right hv]</span>
+<span data-line id="l61">  refine Eq.trans ?_ (sum_coe_sort A _)</span>
+<span data-line id="l62">  rw [sum_congr rfl <b class="sD73A49F97583">fun</b> v _ =&gt; e2 v]</span>
+<span data-line id="l63">  simp only [sum_mul]</span>
+<span data-line id="l64">  rw [sum_comm]</span>
+<span data-line id="l65"></span>
+<span data-line id="l66">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l67"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_hybrid</b> (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ f a) (hF : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a) (hV : ∀ v u, <b class="s005CC579B8FF">0</b> &lt; bV v u) {dF : ∀ f, (∀ v : s f, X v) → ℝ}</span>
+<span data-line id="l68">    {dV : ∀ v, X v → ℝ} (hd : IsTangent s ψ dF dV) :</span>
+<span data-line id="l69">    HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; hybridFreeEnergy s ψ t g (bF + r • dF) (bV + r • dV))</span>
+<span data-line id="l70">      (betheSlope s ψ bF bV dF dV - ∑ v, ∑ u, dV v u * Real.log (nodeMessage t g bV v u)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">  <b class="sD73A49F97583">have</b> h1 := (hasDerivAt_line ((sameSupport_iff_of_pos hψ).<b class="s005CC579B8FF">2</b> hF) hV hd).sub</span>
+<span data-line id="l72">    (HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> n (_ : n ∈ univ) =&gt; hasDerivAt_node (bV := bV) dV (g n))</span>
+<span data-line id="l73">  refine h1.congr_deriv ?_</span>
+<span data-line id="l74">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l75">  rw [sum_comm]</span>
+<span data-line id="l76">  refine sum_congr rfl <b class="sD73A49F97583">fun</b> v _ =&gt; ?_</span>
+<span data-line id="l77">  rw [sum_comm]</span>
+<span data-line id="l78">  refine sum_congr rfl <b class="sD73A49F97583">fun</b> u _ =&gt; ?_</span>
+<span data-line id="l79">  rw [nodeMessage, ← Real.exp_sum, Real.log_exp, mul_sum]</span>
+<span data-line id="l80"></span>
+<span data-line id="l81">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l82"><b class="s6A737D6A737D">/-- Stationary points of the hybrid free energy are stationary points of the Bethe free energy with the messages of the mean-field nodes as fixed</b></span>
+<span data-line id="l83"><b class="s6A737D6A737D">unary potentials. -/</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isHybridStationary_iff</b> (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ f a) (hF : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a) (hV : ∀ v u, <b class="s005CC579B8FF">0</b> &lt; bV v u) :</span>
+<span data-line id="l85">    IsHybridStationary s ψ t g bF bV ↔</span>
+<span data-line id="l86">      IsStationary (withUnary s) (unaryTables ψ (nodeMessage t g bV)) (unaryTables bF bV) bV := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l87">  <b class="sD73A49F97583">have</b> hψ&#039; : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; unaryTables ψ (nodeMessage t g bV) f a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l88">    rintro (f | v) a</span>
+<span data-line id="l89">    · exact hψ f a</span>
+<span data-line id="l90">    · exact nodeMessage_pos v _</span>
+<span data-line id="l91">  <b class="sD73A49F97583">have</b> hF&#039; : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; unaryTables bF bV f a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l92">    rintro (f | v) a</span>
+<span data-line id="l93">    · exact hF f a</span>
+<span data-line id="l94">    · exact hV v _</span>
+<span data-line id="l95">  rw [isStationary_iff_slope ((sameSupport_iff_of_pos hψ&#039;).<b class="s005CC579B8FF">2</b> hF&#039;) hV]</span>
+<span data-line id="l96">  constructor</span>
+<span data-line id="l97">  · intro h dF dV hd</span>
+<span data-line id="l98">    <b class="sD73A49F97583">have</b> hd&#039; : IsTangent s ψ (<b class="sD73A49F97583">fun</b> f =&gt; dF (.inl f)) dV :=</span>
+<span data-line id="l99">      ⟨<b class="sD73A49F97583">fun</b> f a h0 =&gt; absurd h0 (hψ f a).ne&#039;, <b class="sD73A49F97583">fun</b> f =&gt; hd.sum_factor (.inl f), hd.sum_var, <b class="sD73A49F97583">fun</b> f =&gt; hd.marginal (.inl f)⟩</span>
+<span data-line id="l100">    rw [betheSlope_withUnary dF <b class="sD73A49F97583">fun</b> v a =&gt; hd.unary_eq v a]</span>
+<span data-line id="l101">    exact (hasDerivAt_hybrid hψ hF hV hd&#039;).unique (h _ _ hd&#039;)</span>
+<span data-line id="l102">  · intro h dF dV hd</span>
+<span data-line id="l103">    <b class="sD73A49F97583">have</b> hd&#039; : IsTangent (withUnary s) (unaryTables ψ (nodeMessage t g bV)) (unaryTables dF dV) dV := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l104">      refine ⟨<b class="sD73A49F97583">fun</b> f a h0 =&gt; absurd h0 (hψ&#039; f a).ne&#039;, ?_, hd.sum_var, ?_⟩</span>
+<span data-line id="l105">      · rintro (f | v)</span>
+<span data-line id="l106">        · exact hd.sum_factor f</span>
+<span data-line id="l107">        · exact (sum_unary v (dV v)).trans (hd.sum_var v)</span>
+<span data-line id="l108">      · rintro (f | v)</span>
+<span data-line id="l109">        · exact hd.marginal f</span>
+<span data-line id="l110">        · intro w u</span>
+<span data-line id="l111">          refine (tableMarginal_unary v (dV v) w u).trans ?_</span>
+<span data-line id="l112">          obtain ⟨w, hw⟩ := w</span>
+<span data-line id="l113">          obtain rfl := mem_singleton.<b class="s005CC579B8FF">1</b> hw</span>
+<span data-line id="l114">          rfl</span>
+<span data-line id="l115">    <b class="sD73A49F97583">have</b> h1 := h _ _ hd&#039;</span>
+<span data-line id="l116">    rw [betheSlope_withUnary _ <b class="sD73A49F97583">fun</b> v a =&gt; rfl] at h1</span>
+<span data-line id="l117">    exact (hasDerivAt_hybrid hψ hF hV hd).congr_deriv h1</span>
+<span data-line id="l118"></span>
+<span data-line id="l119"><b class="s6A737D6A737D">/-- **The stationary points of the hybrid free energy are the fixed points of the hybrid message passing** (Riegler et al. 2013, Theorem 2), for</b></span>
+<span data-line id="l120"><b class="s6A737D6A737D">positive potentials and on any graph. On the right, belief propagation has a fixed point on the graph with one more factor at each variable, whose</b></span>
+<span data-line id="l121"><b class="s6A737D6A737D">potential is the product of the mean-field messages; these messages are computed from the beliefs of the same fixed point. -/</b></span>
+<span data-line id="l122"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isHybridStationary_iff_exists_isFixedPoint</b> [∀ v, Nonempty (X v)] (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ f a) :</span>
+<span data-line id="l123">    ((∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a) ∧ (∀ v u, <b class="s005CC579B8FF">0</b> &lt; bV v u) ∧ LocallyConsistent s bF bV ∧ IsHybridStationary s ψ t g bF bV) ↔</span>
+<span data-line id="l124">      ∃ toVar toFac, IsFixedPoint (withUnary s) (unaryTables ψ (nodeMessage t g bV)) toVar toFac ∧</span>
+<span data-line id="l125">        unaryTables bF bV = factorBeliefOf (withUnary s) (unaryTables ψ (nodeMessage t g bV)) toFac ∧ bV = varBeliefOf (withUnary s) toVar := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l126">  <b class="sD73A49F97583">have</b> hψ&#039; : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; unaryTables ψ (nodeMessage t g bV) f a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l127">    rintro (f | v) a</span>
+<span data-line id="l128">    · exact hψ f a</span>
+<span data-line id="l129">    · exact nodeMessage_pos v _</span>
+<span data-line id="l130">  rw [← isStationary_iff_exists_isFixedPoint hψ&#039;]</span>
+<span data-line id="l131">  constructor</span>
+<span data-line id="l132">  · rintro ⟨hF, hV, hb, hst⟩</span>
+<span data-line id="l133">    refine ⟨?_, hV, locallyConsistent_withUnary hb, (isHybridStationary_iff hψ hF hV).<b class="s005CC579B8FF">1</b> hst⟩</span>
+<span data-line id="l134">    rintro (f | v) a</span>
+<span data-line id="l135">    · exact hF f a</span>
+<span data-line id="l136">    · exact hV v _</span>
+<span data-line id="l137">  · rintro ⟨hF, hV, hb, hst⟩</span>
+<span data-line id="l138">    <b class="sD73A49F97583">have</b> hF0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a := <b class="sD73A49F97583">fun</b> f =&gt; hF (.inl f)</span>
+<span data-line id="l139">    exact ⟨hF0, hV, ⟨<b class="sD73A49F97583">fun</b> f =&gt; hb.sum_factor (.inl f), hb.sum_var, <b class="sD73A49F97583">fun</b> f =&gt; hb.marginal (.inl f)⟩, (isHybridStationary_iff hψ hF0 hV).<b class="s005CC579B8FF">2</b> hst⟩</span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

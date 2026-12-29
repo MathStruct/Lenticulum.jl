@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DampingFails.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="DampingFails.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/DampingFails.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/DampingFails.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">DampingFails.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/DampingFails.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/DampingFails.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.UninformativeStart</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># A graph on which no damping helps</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Gaussian Graphs/Loopy Message Passing.md`, &quot;When the means converge&quot;. Three variables with the prior precision</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`5/4`, and three factors `½ (18 x_f - 13 ∑ w ≠ f, x_w)²`, without linear terms, so that all exact means are zero. The precisions of the</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">messages have the fixed point `36` (from `f` to `x_f`) and `5`. There the linear terms follow a linear map with the eigenvalues</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">`(198 ± i √4060) / 169`, whose real part is above `1`.</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `roundTrip_unbounded`: if the messages from factors to variables are damped and used at once, the means are unbounded for</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">  **every** weight `δ ∈ (0, 1]` of the new message and every start of this symmetric form but zero.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `flooding_unbounded`: if all messages of a sweep are computed from the previous sweep, as in Mycelium&#039;s flooding, where</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">  only the factor-to-variable messages are damped, there is for every `δ` a start with unbounded means.</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="s6A737D6A737D">Mycelium&#039;s `damping` is `1 - δ`. Every variable has a proper prior, and the start has the converged precisions.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> Finset Matrix</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">namespace</b> Lenticulum.DampingFails</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">open</b> ScheduledPropagation</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s6A737D6A737D">/-- The rows of the factors. -/</b></span>
+<span data-line id="l26"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">row</b> (f v : Fin <b class="s005CC579B8FF">3</b>) : ℝ := <b class="sD73A49F97583">if</b> f = v <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">18 </b><b class="sD73A49F97583">else</b> -<b class="s005CC579B8FF">13</b></span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-- The couplings of the factors. -/</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">A</b> (f : Fin <b class="s005CC579B8FF">3</b>) : Matrix (Fin <b class="s005CC579B8FF">3</b>) (Fin <b class="s005CC579B8FF">3</b>) ℝ := .of <b class="sD73A49F97583">fun</b> w u =&gt; row f w * row f u</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s6A737D6A737D">/-- The diagonal of the joint precision: the prior and the factors&#039; own shares. -/</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">Λ</b> (v : Fin <b class="s005CC579B8FF">3</b>) : ℝ := <b class="s005CC579B8FF">5</b> / <b class="s005CC579B8FF">4</b> + ∑ f, row f v ^ <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasPriors</b> : HasPriors Λ (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">5</b> / <b class="s005CC579B8FF">4</b>) (<b class="sD73A49F97583">fun</b> f v =&gt; row f v ^ <b class="s005CC579B8FF">2</b>) A <b class="sD73A49F97583">where</b></span>
+<span data-line id="l35">  symm f := <b class="sD73A49F97583">by</b> ext w u; exact mul_comm _ _</span>
+<span data-line id="l36">  pos _ := <b class="sD73A49F97583">by</b> norm_num</span>
+<span data-line id="l37">  diag _ := rfl</span>
+<span data-line id="l38">  nonneg f y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l39">    <b class="sD73A49F97583">have</b> h : form (<b class="sD73A49F97583">fun</b> v =&gt; row f v ^ <b class="s005CC579B8FF">2</b>) (A f) y = (∑ w, row f w * y w) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l40">      rw [form, sq, sum_mul_sum]</span>
+<span data-line id="l41">      refine sum_congr rfl <b class="sD73A49F97583">fun</b> w _ =&gt; ?_</span>
+<span data-line id="l42">      rw [← add_sum_erase _ _ (mem_univ w)]</span>
+<span data-line id="l43">      congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l44">      · ring</span>
+<span data-line id="l45">      · exact sum_congr rfl <b class="sD73A49F97583">fun</b> u _ =&gt; <b class="sD73A49F97583">by</b> simp only [A, of_apply]; ring</span>
+<span data-line id="l46">    rw [h]; exact sq_nonneg _</span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="s6A737D6A737D">/-- The fixed point of the precisions, without the factors&#039; own shares. -/</b></span>
+<span data-line id="l49"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">precision</b> (f v : Fin <b class="s005CC579B8FF">3</b>) : ℝ := (<b class="sD73A49F97583">if</b> f = v <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">36 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">5</b>) - row f v ^ <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="s6A737D6A737D">/-- Linear terms of the symmetric form: one number for the messages from `f` to `x_f`, one for the others. -/</b></span>
+<span data-line id="l52"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">linear</b> (x : ℝ × ℝ) (f v : Fin <b class="s005CC579B8FF">3</b>) : ℝ := row f v * <b class="sD73A49F97583">if</b> f = v <b class="sD73A49F97583">then</b> x.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> x.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="s6A737D6A737D">/-- The state with converged precisions. -/</b></span>
+<span data-line id="l55"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">state</b> (x : ℝ × ℝ) : Messages (Fin <b class="s005CC579B8FF">3</b>) (Fin <b class="s005CC579B8FF">3</b>) := (precision, linear x)</span>
+<span data-line id="l56"></span>
+<span data-line id="l57"><b class="s6A737D6A737D">/-- What a round trip does to the linear terms. -/</b></span>
+<span data-line id="l58"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">trip</b> (x : ℝ × ℝ) : ℝ × ℝ := (<b class="s005CC579B8FF">16</b> / <b class="s005CC579B8FF">13</b> * x.<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">8</b> / <b class="s005CC579B8FF">9</b> * x.<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">360</b> / <b class="s005CC579B8FF">2197</b> * x.<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">188</b> / <b class="s005CC579B8FF">169</b> * x.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l59"></span>
+<span data-line id="l60"><b class="s6A737D6A737D">/-- The precision that a variable tells a factor. -/</b></span>
+<span data-line id="l61"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">cav</b> (f v : Fin <b class="s005CC579B8FF">3</b>) : ℝ := <b class="sD73A49F97583">if</b> f = v <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">45</b> / <b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">169</b> / <b class="s005CC579B8FF">4</b></span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_erase_three</b> (g : Fin <b class="s005CC579B8FF">3</b> → ℝ) (w : Fin <b class="s005CC579B8FF">3</b>) : ∑ u ∈ univ.erase w, g u = g <b class="s005CC579B8FF">0</b> + g <b class="s005CC579B8FF">1</b> + g <b class="s005CC579B8FF">2</b> - g w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l64">  rw [← Fin.sum_univ_three, ← add_sum_erase _ _ (mem_univ w)]; ring</span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cavity_precision</b> (f : Fin <b class="s005CC579B8FF">3</b>) : cavity Λ precision f = <b class="sD73A49F97583">fun</b> w =&gt; row f w ^ <b class="s005CC579B8FF">2</b> + cav f w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l67">  ext w</span>
+<span data-line id="l68">  rw [cavity, sum_erase_three]</span>
+<span data-line id="l69">  simp only [Λ, Fin.sum_univ_three]</span>
+<span data-line id="l70">  fin_cases f &lt;;&gt; fin_cases w &lt;;&gt; norm_num [precision, row, cav]</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">solve_eq</b> {f v : Fin <b class="s005CC579B8FF">3</b>} {r y : Fin <b class="s005CC579B8FF">3</b> → ℝ} (hy : Solves (A f) (<b class="sD73A49F97583">fun</b> w =&gt; row f w ^ <b class="s005CC579B8FF">2</b> + cav f w) v r y) :</span>
+<span data-line id="l73">    solve (A f) (<b class="sD73A49F97583">fun</b> w =&gt; row f w ^ <b class="s005CC579B8FF">2</b> + cav f w) v r = y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> hC : ∀ w, <b class="s005CC579B8FF">0</b> &lt; cav f w := <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b> unfold cav; split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l75">  <b class="sD73A49F97583">have</b> hu := <b class="sD73A49F97583">fun</b> y =&gt; full_solves_unique (v := v) (y := y) (hasPriors.nonneg f) hC</span>
+<span data-line id="l76">  <b class="sD73A49F97583">have</b> h1 := solve_solves_of_unique hu r</span>
+<span data-line id="l77">  refine sub_eq_zero.<b class="s005CC579B8FF">1</b> (hu _ ⟨?_, <b class="sD73A49F97583">fun</b> w hw =&gt; ?_⟩)</span>
+<span data-line id="l78">  · rw [Pi.sub_apply, h1.<b class="s005CC579B8FF">1</b>, hy.<b class="s005CC579B8FF">1</b>, sub_zero]</span>
+<span data-line id="l79">  · <b class="sD73A49F97583">have</b> h2 := h1.<b class="s005CC579B8FF">2</b> w hw</span>
+<span data-line id="l80">    <b class="sD73A49F97583">have</b> h3 := hy.<b class="s005CC579B8FF">2</b> w hw</span>
+<span data-line id="l81">    simp only [Pi.sub_apply, mul_sub, sum_sub_distrib, Pi.zero_apply]</span>
+<span data-line id="l82">    linarith</span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="s6A737D6A737D">/-- The solution of the elimination for a factor of rank one. -/</b></span>
+<span data-line id="l85"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">sol</b> (f v : Fin <b class="s005CC579B8FF">3</b>) (r : Fin <b class="s005CC579B8FF">3</b> → ℝ) (w : Fin <b class="s005CC579B8FF">3</b>) : ℝ :=</span>
+<span data-line id="l86">  <b class="sD73A49F97583">if</b> w = v <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b></span>
+<span data-line id="l87">    (r w - row f w * ((∑ u ∈ univ.erase v, row f u * r u / cav f u) / <b class="sD73A49F97583">if</b> f = v <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">9 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">169</b> / <b class="s005CC579B8FF">5</b>)) / cav f w</span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sol_solves</b> (f v : Fin <b class="s005CC579B8FF">3</b>) (r : Fin <b class="s005CC579B8FF">3</b> → ℝ) : Solves (A f) (<b class="sD73A49F97583">fun</b> w =&gt; row f w ^ <b class="s005CC579B8FF">2</b> + cav f w) v r (sol f v r) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">  refine ⟨<b class="sD73A49F97583">by</b> simp [sol], <b class="sD73A49F97583">fun</b> w hw =&gt; ?_⟩</span>
+<span data-line id="l91">  simp only [sol, sum_erase_three, A, of_apply]</span>
+<span data-line id="l92">  fin_cases f &lt;;&gt; fin_cases v &lt;;&gt; fin_cases w &lt;;&gt; first | exact absurd rfl hw | (simp [row, cav]; ring)</span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="s6A737D6A737D">/-- **One round trip**: the precisions stay, and the linear terms follow `trip`. -/</b></span>
+<span data-line id="l95"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">message_state</b> (x : ℝ × ℝ) (f v : Fin <b class="s005CC579B8FF">3</b>) :</span>
+<span data-line id="l96">    message Λ <b class="s005CC579B8FF">0</b> A (state x) f v = (precision f v, linear (trip x) f v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l97">  simp only [message, state]</span>
+<span data-line id="l98">  rw [cavity_precision, solve_eq (sol_solves f v _), solve_eq (sol_solves f v _)]</span>
+<span data-line id="l99">  simp only [sum_erase_three, cavity, sol, A, of_apply, Prod.mk.injEq]</span>
+<span data-line id="l100">  constructor</span>
+<span data-line id="l101">  · fin_cases f &lt;;&gt; fin_cases v &lt;;&gt; norm_num [row, cav, precision]</span>
+<span data-line id="l102">  · fin_cases f &lt;;&gt; fin_cases v &lt;;&gt; simp [row, cav, linear, trip] &lt;;&gt; ring</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="s6A737D6A737D">/-- Damping of the messages from factors to variables: `δ` is the weight of the new message, computed from `m`. -/</b></span>
+<span data-line id="l105"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">mix</b> (δ : ℝ) (old m : Messages (Fin <b class="s005CC579B8FF">3</b>) (Fin <b class="s005CC579B8FF">3</b>)) : Messages (Fin <b class="s005CC579B8FF">3</b>) (Fin <b class="s005CC579B8FF">3</b>) :=</span>
+<span data-line id="l106">  (<b class="sD73A49F97583">fun</b> f v =&gt; (<b class="s005CC579B8FF">1</b> - δ) * old.<b class="s005CC579B8FF">1</b> f v + δ * (message Λ <b class="s005CC579B8FF">0</b> A m f v).<b class="s005CC579B8FF">1</b>,</span>
+<span data-line id="l107">   <b class="sD73A49F97583">fun</b> f v =&gt; (<b class="s005CC579B8FF">1</b> - δ) * old.<b class="s005CC579B8FF">2</b> f v + δ * (message Λ <b class="s005CC579B8FF">0</b> A m f v).<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mix_state</b> (δ : ℝ) (x y : ℝ × ℝ) : mix δ (state x) (state y) = state ((<b class="s005CC579B8FF">1</b> - δ) • x + δ • trip y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">  simp only [mix, message_state]</span>
+<span data-line id="l111">  refine Prod.ext ?_ ?_ &lt;;&gt; ext f v</span>
+<span data-line id="l112">  · simp only [state]; ring</span>
+<span data-line id="l113">  · simp only [state, linear, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]</span>
+<span data-line id="l114">    split_ifs &lt;;&gt; ring</span>
+<span data-line id="l115"></span>
+<span data-line id="l116"><b class="s6A737D6A737D">/-- The run in which the damped messages are used at once. -/</b></span>
+<span data-line id="l117"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">roundTrip</b> (δ : ℝ) (m : Messages (Fin <b class="s005CC579B8FF">3</b>) (Fin <b class="s005CC579B8FF">3</b>)) : ℕ → Messages (Fin <b class="s005CC579B8FF">3</b>) (Fin <b class="s005CC579B8FF">3</b>)</span>
+<span data-line id="l118">  | <b class="s005CC579B8FF">0</b> =&gt; m</span>
+<span data-line id="l119">  | n + <b class="s005CC579B8FF">1</b> =&gt; mix δ (roundTrip δ m n) (roundTrip δ m n)</span>
+<span data-line id="l120"></span>
+<span data-line id="l121"><b class="s6A737D6A737D">/-- Flooding: the messages from factors to variables of a sweep use those from variables to factors of the sweep before, which</b></span>
+<span data-line id="l122"><b class="s6A737D6A737D">come from the messages of the sweep before that. -/</b></span>
+<span data-line id="l123"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">flooding</b> (δ : ℝ) (m₀ m₁ : Messages (Fin <b class="s005CC579B8FF">3</b>) (Fin <b class="s005CC579B8FF">3</b>)) : ℕ → Messages (Fin <b class="s005CC579B8FF">3</b>) (Fin <b class="s005CC579B8FF">3</b>)</span>
+<span data-line id="l124">  | <b class="s005CC579B8FF">0</b> =&gt; m₀</span>
+<span data-line id="l125">  | <b class="s005CC579B8FF">1</b> =&gt; m₁</span>
+<span data-line id="l126">  | n + <b class="s005CC579B8FF">2</b> =&gt; mix δ (flooding δ m₀ m₁ (n + <b class="s005CC579B8FF">1</b>)) (flooding δ m₀ m₁ n)</span>
+<span data-line id="l127"></span>
+<span data-line id="l128"><b class="s6A737D6A737D">/-! ### The linear terms as one complex number -/</b></span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="s6A737D6A737D">/-- The eigenvalue. -/</b></span>
+<span data-line id="l131"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">ev</b> : ℂ := ⟨<b class="s005CC579B8FF">198</b> / <b class="s005CC579B8FF">169</b>, √<b class="s005CC579B8FF">4060</b> / <b class="s005CC579B8FF">169</b>⟩</span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="s6A737D6A737D">/-- The left eigenvector. -/</b></span>
+<span data-line id="l134"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">coord</b> (x : ℝ × ℝ) : ℂ := (<b class="s005CC579B8FF">360</b> / <b class="s005CC579B8FF">2197</b> * x.<b class="s005CC579B8FF">1</b> : ℝ) + (ev - <b class="s005CC579B8FF">16</b> / <b class="s005CC579B8FF">13</b>) * (x.<b class="s005CC579B8FF">2</b> : ℝ)</span>
+<span data-line id="l135"></span>
+<span data-line id="l136"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sq_sqrt&#039;</b> : √<b class="s005CC579B8FF">4060</b> * √<b class="s005CC579B8FF">4060</b> = <b class="s005CC579B8FF">4060</b> := Real.mul_self_sqrt (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ev_sq</b> : ev * ev = <b class="s005CC579B8FF">396</b> / <b class="s005CC579B8FF">169</b> * ev - <b class="s005CC579B8FF">256</b> / <b class="s005CC579B8FF">169</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l139">  apply Complex.ext</span>
+<span data-line id="l140">  · simp [ev]; linarith [sq_sqrt&#039;]</span>
+<span data-line id="l141">  · simp [ev]; ring</span>
+<span data-line id="l142"></span>
+<span data-line id="l143"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coord_trip</b> (x : ℝ × ℝ) : coord (trip x) = ev * coord x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l144">  simp only [coord, trip]</span>
+<span data-line id="l145">  push_cast</span>
+<span data-line id="l146">  linear_combination (-(x.<b class="s005CC579B8FF">2</b> : ℂ)) * ev_sq</span>
+<span data-line id="l147"></span>
+<span data-line id="l148"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coord_add</b> (a b : ℝ) (x y : ℝ × ℝ) : coord (a • x + b • y) = a * coord x + b * coord y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l149">  simp only [coord, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]</span>
+<span data-line id="l150">  push_cast; ring</span>
+<span data-line id="l151"></span>
+<span data-line id="l152"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coord_surjective</b> (z : ℂ) : ∃ x, coord x = z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> h : √<b class="s005CC579B8FF">4060</b> ≠ <b class="s005CC579B8FF">0</b> := (Real.sqrt_pos.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> norm_num)).ne&#039;</span>
+<span data-line id="l154">  refine ⟨(<b class="s005CC579B8FF">2197</b> / <b class="s005CC579B8FF">360</b> * (z.re + <b class="s005CC579B8FF">10</b> / <b class="s005CC579B8FF">169</b> * (z.im * <b class="s005CC579B8FF">169</b> / √<b class="s005CC579B8FF">4060</b>)), z.im * <b class="s005CC579B8FF">169</b> / √<b class="s005CC579B8FF">4060</b>), ?_⟩</span>
+<span data-line id="l155">  apply Complex.ext</span>
+<span data-line id="l156">  · simp [coord, ev]; ring</span>
+<span data-line id="l157">  · simp [coord, ev, h]</span>
+<span data-line id="l158"></span>
+<span data-line id="l159"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coord_ne_zero</b> {x : ℝ × ℝ} (hx : x ≠ <b class="s005CC579B8FF">0</b>) : coord x ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt; hx &lt;| <b class="sD73A49F97583">by</b></span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> h0 : √<b class="s005CC579B8FF">4060</b> ≠ <b class="s005CC579B8FF">0</b> := (Real.sqrt_pos.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> norm_num)).ne&#039;</span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> h1 := congrArg Complex.im h</span>
+<span data-line id="l162">  <b class="sD73A49F97583">have</b> h2 := congrArg Complex.re h</span>
+<span data-line id="l163">  simp [coord, ev, h0] at h1</span>
+<span data-line id="l164">  simp [coord, ev, h1] at h2</span>
+<span data-line id="l165">  exact Prod.ext h2 h1</span>
+<span data-line id="l166"></span>
+<span data-line id="l167"><b class="s6A737D6A737D">/-- The mean of each belief, up to the factor `189 / 4`. -/</b></span>
+<span data-line id="l168"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">sumLinear</b> (x : ℝ × ℝ) : ℝ := <b class="s005CC579B8FF">18</b> * x.<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">26</b> * x.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l169"></span>
+<span data-line id="l170"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mean_state</b> (x : ℝ × ℝ) (v : Fin <b class="s005CC579B8FF">3</b>) : mean Λ <b class="s005CC579B8FF">0</b> (state x) v = sumLinear x / (<b class="s005CC579B8FF">189</b> / <b class="s005CC579B8FF">4</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l171">  simp only [mean, Λ, state, Fin.sum_univ_three, sumLinear]</span>
+<span data-line id="l172">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l173">  · fin_cases v &lt;;&gt; simp [linear, row] &lt;;&gt; ring</span>
+<span data-line id="l174">  · fin_cases v &lt;;&gt; norm_num [precision, row]</span>
+<span data-line id="l175"></span>
+<span data-line id="l176"><b class="s6A737D6A737D">/-- If the means are bounded along a sequence and one round trip after it, the linear terms are bounded. -/</b></span>
+<span data-line id="l177"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coord_le</b> {x : ℝ × ℝ} {R : ℝ} (h1 : |sumLinear x| ≤ R) (h2 : |sumLinear (trip x)| ≤ R) :</span>
+<span data-line id="l178">    ‖coord x‖ ≤ (<b class="s005CC579B8FF">1</b> + ‖ev - <b class="s005CC579B8FF">16</b> / <b class="s005CC579B8FF">13</b>‖) * R := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l179">  <b class="sD73A49F97583">have</b> e1 : x.<b class="s005CC579B8FF">1</b> = (<b class="s005CC579B8FF">584</b> * sumLinear x - <b class="s005CC579B8FF">338</b> * sumLinear (trip x)) / <b class="s005CC579B8FF">4464</b> := <b class="sD73A49F97583">by</b> simp only [sumLinear, trip]; ring</span>
+<span data-line id="l180">  <b class="sD73A49F97583">have</b> e2 : x.<b class="s005CC579B8FF">2</b> = (<b class="s005CC579B8FF">3024</b> / <b class="s005CC579B8FF">13</b> * sumLinear x - <b class="s005CC579B8FF">234</b> * sumLinear (trip x)) / <b class="s005CC579B8FF">4464</b> := <b class="sD73A49F97583">by</b> simp only [sumLinear, trip]; ring</span>
+<span data-line id="l181">  obtain ⟨a1, a2⟩ := abs_le.<b class="s005CC579B8FF">1</b> h1</span>
+<span data-line id="l182">  obtain ⟨b1, b2⟩ := abs_le.<b class="s005CC579B8FF">1</b> h2</span>
+<span data-line id="l183">  <b class="sD73A49F97583">have</b> h3 : |<b class="s005CC579B8FF">360</b> / <b class="s005CC579B8FF">2197</b> * x.<b class="s005CC579B8FF">1</b>| ≤ R := <b class="sD73A49F97583">by</b> rw [abs_le]; constructor &lt;;&gt; rw [e1] &lt;;&gt; linarith</span>
+<span data-line id="l184">  <b class="sD73A49F97583">have</b> h4 : |x.<b class="s005CC579B8FF">2</b>| ≤ R := <b class="sD73A49F97583">by</b> rw [abs_le]; constructor &lt;;&gt; rw [e2] &lt;;&gt; linarith</span>
+<span data-line id="l185">  refine (norm_add_le _ _).trans ?_</span>
+<span data-line id="l186">  rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, add_mul, one_mul]</span>
+<span data-line id="l187">  exact add_le_add h3 (mul_le_mul_of_nonneg_left h4 (norm_nonneg _))</span>
+<span data-line id="l188"></span>
+<span data-line id="l189"><b class="s6A737D6A737D">/-- A run of states whose complex coordinate grows geometrically has unbounded means. -/</b></span>
+<span data-line id="l190"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">unbounded</b> {δ : ℝ} (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) (hδ1 : δ ≤ <b class="s005CC579B8FF">1</b>) {x : ℕ → ℝ × ℝ} {k l : ℕ → ℕ}</span>
+<span data-line id="l191">    (hx : ∀ n, x (k n) = (<b class="s005CC579B8FF">1</b> - δ) • x (l n) + δ • trip (x n)) {μ z : ℂ} (hμ : <b class="s005CC579B8FF">1</b> &lt; ‖μ‖) (hz : z ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l192">    (hc : ∀ n, coord (x n) = μ ^ n * z) (v : Fin <b class="s005CC579B8FF">3</b>) (R : ℝ) : ∃ n, R &lt; |mean Λ <b class="s005CC579B8FF">0</b> (state (x n)) v| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l193">  by_contra! h</span>
+<span data-line id="l194">  <b class="sD73A49F97583">have</b> hR : ∀ n, |sumLinear (x n)| ≤ <b class="s005CC579B8FF">189</b> / <b class="s005CC579B8FF">4</b> * R := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l195">    <b class="sD73A49F97583">have</b> h1 := h n</span>
+<span data-line id="l196">    rw [mean_state, abs_div, abs_of_pos (<b class="sD73A49F97583">by</b> norm_num : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; <b class="s005CC579B8FF">189</b> / <b class="s005CC579B8FF">4</b>), div_le_iff₀ (<b class="sD73A49F97583">by</b> norm_num)] at h1</span>
+<span data-line id="l197">    linarith</span>
+<span data-line id="l198">  <b class="sD73A49F97583">have</b> hR0 : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">189</b> / <b class="s005CC579B8FF">4</b> * R := (abs_nonneg _).trans (hR <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l199">  <b class="sD73A49F97583">have</b> hT : ∀ n, |sumLinear (trip (x n))| ≤ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">189</b> / <b class="s005CC579B8FF">4</b> * R) / δ := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l200">    <b class="sD73A49F97583">have</b> h1 : sumLinear (x (k n)) = (<b class="s005CC579B8FF">1</b> - δ) * sumLinear (x (l n)) + δ * sumLinear (trip (x n)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l201">      rw [hx]; simp only [sumLinear, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring</span>
+<span data-line id="l202">    <b class="sD73A49F97583">have</b> h2 : sumLinear (trip (x n)) * δ = sumLinear (x (k n)) - (<b class="s005CC579B8FF">1</b> - δ) * sumLinear (x (l n)) := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l203">    <b class="sD73A49F97583">have</b> h4 : |sumLinear (trip (x n))| * δ = |sumLinear (trip (x n)) * δ| := <b class="sD73A49F97583">by</b> rw [abs_mul, abs_of_pos hδ]</span>
+<span data-line id="l204">    rw [le_div_iff₀ hδ, h4, h2]</span>
+<span data-line id="l205">    refine (abs_sub _ _).trans ?_</span>
+<span data-line id="l206">    rw [abs_mul, abs_of_nonneg (sub_nonneg.<b class="s005CC579B8FF">2</b> hδ1)]</span>
+<span data-line id="l207">    <b class="sD73A49F97583">have</b> h3 := mul_le_mul (<b class="sD73A49F97583">by</b> linarith : <b class="s005CC579B8FF">1</b> - δ ≤ <b class="s005CC579B8FF">1</b>) (hR (l n)) (abs_nonneg _) zero_le_one</span>
+<span data-line id="l208">    linarith [hR (k n)]</span>
+<span data-line id="l209">  <b class="sD73A49F97583">have</b> hle : <b class="s005CC579B8FF">189</b> / <b class="s005CC579B8FF">4</b> * R ≤ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">189</b> / <b class="s005CC579B8FF">4</b> * R) / δ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l210">    rw [le_div_iff₀ hδ]; nlinarith</span>
+<span data-line id="l211">  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((<b class="s005CC579B8FF">1</b> + ‖ev - <b class="s005CC579B8FF">16</b> / <b class="s005CC579B8FF">13</b>‖) * (<b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">189</b> / <b class="s005CC579B8FF">4</b> * R) / δ) / ‖z‖) hμ</span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> h1 := coord_le ((hR n).trans hle) (hT n)</span>
+<span data-line id="l213">  rw [hc, norm_mul, norm_pow, ← le_div_iff₀ (norm_pos_iff.<b class="s005CC579B8FF">2</b> hz)] at h1</span>
+<span data-line id="l214">  exact hn.not_ge h1</span>
+<span data-line id="l215"></span>
+<span data-line id="l216"><b class="s6A737D6A737D">/-- **No damping helps**, if the damped messages are used at once. All exact means are zero. -/</b></span>
+<span data-line id="l217"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">roundTrip_unbounded</b> {δ : ℝ} (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) (hδ1 : δ ≤ <b class="s005CC579B8FF">1</b>) {x : ℝ × ℝ} (hx : x ≠ <b class="s005CC579B8FF">0</b>) (v : Fin <b class="s005CC579B8FF">3</b>) (R : ℝ) :</span>
+<span data-line id="l218">    ∃ n, R &lt; |mean Λ <b class="s005CC579B8FF">0</b> (roundTrip δ (state x) n) v| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l219">  set y : ℕ → ℝ × ℝ := <b class="sD73A49F97583">fun</b> n =&gt; (<b class="sD73A49F97583">fun</b> x =&gt; (<b class="s005CC579B8FF">1</b> - δ) • x + δ • trip x)^[n] x <b class="sD73A49F97583">with</b> hy</span>
+<span data-line id="l220">  <b class="sD73A49F97583">have</b> hs : ∀ n, y (n + <b class="s005CC579B8FF">1</b>) = (<b class="s005CC579B8FF">1</b> - δ) • y n + δ • trip (y n) := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l221">    simp only [hy, Function.iterate_succ_apply&#039;]</span>
+<span data-line id="l222">  <b class="sD73A49F97583">have</b> h1 : ∀ n, roundTrip δ (state x) n = state (y n) := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l223">    induction n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l224">    | zero =&gt; rfl</span>
+<span data-line id="l225">    | succ n ih =&gt; rw [roundTrip, ih, mix_state, hs]</span>
+<span data-line id="l226">  <b class="sD73A49F97583">have</b> h2 : ∀ n, coord (y n) = ((<b class="s005CC579B8FF">1</b> - δ : ℝ) + δ * ev) ^ n * coord x := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l227">    induction n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l228">    | zero =&gt; simp [hy]</span>
+<span data-line id="l229">    | succ n ih =&gt; rw [hs, coord_add, coord_trip, ih]; ring</span>
+<span data-line id="l230">  <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">1</b> &lt; ‖((<b class="s005CC579B8FF">1</b> - δ : ℝ) + δ * ev : ℂ)‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l231">    refine lt_of_lt_of_le ?_ (Complex.re_le_norm _)</span>
+<span data-line id="l232">    simp [ev]; linarith</span>
+<span data-line id="l233">  simp only [h1]</span>
+<span data-line id="l234">  exact unbounded hδ hδ1 hs h3 (coord_ne_zero hx) h2 v R</span>
+<span data-line id="l235"></span>
+<span data-line id="l236"><b class="s6A737D6A737D">/-- A quadratic equation whose value at `1` has a negative real part has a root outside the unit circle. -/</b></span>
+<span data-line id="l237"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_root</b> {δ : ℝ} (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) : ∃ μ : ℂ, μ ^ <b class="s005CC579B8FF">2</b> = (<b class="s005CC579B8FF">1</b> - δ : ℝ) * μ + δ * ev ∧ <b class="s005CC579B8FF">1</b> &lt; ‖μ‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l238">  obtain ⟨w, hw⟩ := IsAlgClosed.exists_pow_nat_eq (((<b class="s005CC579B8FF">1</b> - δ : ℝ) : ℂ) ^ <b class="s005CC579B8FF">2</b> + <b class="s005CC579B8FF">4</b> * δ * ev) (zero_lt_two&#039; ℕ)</span>
+<span data-line id="l239">  by_contra! h</span>
+<span data-line id="l240">  <b class="sD73A49F97583">have</b> h1 := h ((((<b class="s005CC579B8FF">1</b> - δ : ℝ) : ℂ) + w) / <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> linear_combination hw / <b class="s005CC579B8FF">4</b>)</span>
+<span data-line id="l241">  <b class="sD73A49F97583">have</b> h2 := h ((((<b class="s005CC579B8FF">1</b> - δ : ℝ) : ℂ) - w) / <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> linear_combination hw / <b class="s005CC579B8FF">4</b>)</span>
+<span data-line id="l242">  <b class="sD73A49F97583">have</b> h3 := (Complex.re_le_norm _).trans h1</span>
+<span data-line id="l243">  <b class="sD73A49F97583">have</b> h4 := (Complex.re_le_norm _).trans h2</span>
+<span data-line id="l244">  <b class="sD73A49F97583">have</b> h5 := congrArg Complex.re hw</span>
+<span data-line id="l245">  simp [ev, sq] at h3 h4 h5</span>
+<span data-line id="l246">  nlinarith [mul_nonneg (<b class="sD73A49F97583">by</b> linarith : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> + δ - w.re) (<b class="sD73A49F97583">by</b> linarith : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> + δ + w.re), mul_self_nonneg w.im]</span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="s6A737D6A737D">/-- **No damping helps in flooding either**: for every weight there is a start with converged precisions and unbounded means. -/</b></span>
+<span data-line id="l249"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">flooding_unbounded</b> {δ : ℝ} (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) (hδ1 : δ ≤ <b class="s005CC579B8FF">1</b>) : ∃ x₀ x₁ : ℝ × ℝ, ∀ (v : Fin <b class="s005CC579B8FF">3</b>) (R : ℝ),</span>
+<span data-line id="l250">    ∃ n, R &lt; |mean Λ <b class="s005CC579B8FF">0</b> (flooding δ (state x₀) (state x₁) n) v| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l251">  obtain ⟨μ, hμ, hμ1⟩ := exists_root hδ</span>
+<span data-line id="l252">  obtain ⟨x₀, h0⟩ := coord_surjective <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l253">  obtain ⟨x₁, h1⟩ := coord_surjective μ</span>
+<span data-line id="l254">  refine ⟨x₀, x₁, <b class="sD73A49F97583">fun</b> v R =&gt; ?_⟩</span>
+<span data-line id="l255">  <b class="sD73A49F97583">have</b> h2 : ∀ n, ∃ x, flooding δ (state x₀) (state x₁) n = state x := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l256">    induction n using Nat.twoStepInduction <b class="sD73A49F97583">with</b></span>
+<span data-line id="l257">    | zero =&gt; exact ⟨x₀, rfl⟩</span>
+<span data-line id="l258">    | one =&gt; exact ⟨x₁, rfl⟩</span>
+<span data-line id="l259">    | more n ih1 ih2 =&gt;</span>
+<span data-line id="l260">      obtain ⟨a, ha⟩ := ih1</span>
+<span data-line id="l261">      obtain ⟨b, hb⟩ := ih2</span>
+<span data-line id="l262">      exact ⟨_, <b class="sD73A49F97583">by</b> rw [flooding, ha, hb, mix_state]⟩</span>
+<span data-line id="l263">  -- the state determines its linear terms</span>
+<span data-line id="l264">  <b class="sD73A49F97583">have</b> hinj : ∀ a b : ℝ × ℝ, state a = state b → a = b := <b class="sD73A49F97583">fun</b> a b hab =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l265">    <b class="sD73A49F97583">have</b> e1 := congrFun (congrFun (congrArg Prod.snd hab) <b class="s005CC579B8FF">0</b>) <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l266">    <b class="sD73A49F97583">have</b> e2 := congrFun (congrFun (congrArg Prod.snd hab) <b class="s005CC579B8FF">0</b>) <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l267">    simp [state, linear, row] at e1 e2</span>
+<span data-line id="l268">    exact Prod.ext e1 e2</span>
+<span data-line id="l269">  choose y hy using h2</span>
+<span data-line id="l270">  <b class="sD73A49F97583">have</b> hs : ∀ n, y (n + <b class="s005CC579B8FF">2</b>) = (<b class="s005CC579B8FF">1</b> - δ) • y (n + <b class="s005CC579B8FF">1</b>) + δ • trip (y n) := <b class="sD73A49F97583">fun</b> n =&gt;</span>
+<span data-line id="l271">    hinj _ _ (<b class="sD73A49F97583">by</b> rw [← hy, flooding, hy, hy, mix_state])</span>
+<span data-line id="l272">  <b class="sD73A49F97583">have</b> hc : ∀ n, coord (y n) = μ ^ n * <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l273">    induction n using Nat.twoStepInduction <b class="sD73A49F97583">with</b></span>
+<span data-line id="l274">    | zero =&gt; rw [hinj (y <b class="s005CC579B8FF">0</b>) x₀ (hy <b class="s005CC579B8FF">0</b>).symm, h0]; simp</span>
+<span data-line id="l275">    | one =&gt; rw [hinj (y <b class="s005CC579B8FF">1</b>) x₁ (hy <b class="s005CC579B8FF">1</b>).symm, h1]; simp</span>
+<span data-line id="l276">    | more n ih1 ih2 =&gt;</span>
+<span data-line id="l277">      rw [hs, coord_add, coord_trip, ih1, ih2]</span>
+<span data-line id="l278">      linear_combination (-μ ^ n) * hμ</span>
+<span data-line id="l279">  simp only [hy]</span>
+<span data-line id="l280">  exact unbounded (k := <b class="sD73A49F97583">fun</b> n =&gt; n + <b class="s005CC579B8FF">2</b>) (l := <b class="sD73A49F97583">fun</b> n =&gt; n + <b class="s005CC579B8FF">1</b>) hδ hδ1 hs hμ1 one_ne_zero hc v R</span>
+<span data-line id="l281"></span>
+<span data-line id="l282"><b class="sD73A49F97583">end</b> Lenticulum.DampingFails</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

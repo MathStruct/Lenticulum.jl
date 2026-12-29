@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LevelHessian.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="LevelHessian.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/LevelHessian.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/LevelHessian.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">LevelHessian.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/LevelHessian.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/LevelHessian.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.NodeAverage</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># The Hessian of the learner&#039;s potential</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Relation Learners/The Implicit Diffusion Factor as a Statistical Game.md` §6, item 1. For data in a ball of radius `R` the potential</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`Φ = -log p_s` has a continuous Hessian, `(1 - Cov / s²) / s²`, with `Cov` the covariance of the clean point given the noised one, and it is bounded:</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`‖Φ&#039;&#039;‖ ≤ (1 + 2 R² / s²) / s²`. So `GaussianStationary.lean` applies to the learner.</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Module Filter Topology</span>
+<span data-line id="l12"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]</span>
+<span data-line id="l17"></span>
+<span data-line id="l18">omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l19"><b class="sD73A49F97583">@[fun_prop]</b></span>
+<span data-line id="l20"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_rankOne_comp</b> {T : <b class="sD73A49F97583">Type</b>*} [TopologicalSpace T] {f g : T → E} (hf : Continuous f) (hg : Continuous g) :</span>
+<span data-line id="l21">    Continuous <b class="sD73A49F97583">fun</b> t =&gt; InnerProductSpace.rankOne ℝ (f t) (g t) :=</span>
+<span data-line id="l22">  ((InnerProductSpace.rankOne ℝ : E →L[ℝ] E →L⋆[ℝ] E →L[ℝ] E).continuous.comp hf).clm_apply hg</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s6A737D6A737D">/-- `E[y; x] p(x)`, the first moment of the clean point. -/</b></span>
+<span data-line id="l25"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">firstMoment</b> (μ : Measure E) (s : ℝ) (x : E) : E := ∫ y, gaussianDensity s (x - y) • y ∂μ</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s6A737D6A737D">/-- `v ↦ E[⟪y, v⟫ y; x] p(x)`, the second moment. -/</b></span>
+<span data-line id="l28"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">secondMoment</b> (μ : Measure E) (s : ℝ) (x : E) : E →L[ℝ] E := ∫ y, gaussianDensity s (x - y) • InnerProductSpace.rankOne ℝ y y ∂μ</span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s6A737D6A737D">/-- The covariance of the clean point given the noised point `x`. -/</b></span>
+<span data-line id="l31"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">posteriorCov</b> (μ : Measure E) (s : ℝ) (x : E) : E →L[ℝ] E :=</span>
+<span data-line id="l32">  (noisedDensity μ <b class="s005CC579B8FF">1</b> s x)⁻¹ • secondMoment μ s x -</span>
+<span data-line id="l33">    InnerProductSpace.rankOne ℝ ((noisedDensity μ <b class="s005CC579B8FF">1</b> s x)⁻¹ • firstMoment μ s x) ((noisedDensity μ <b class="s005CC579B8FF">1</b> s x)⁻¹ • firstMoment μ s x)</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- The Hessian of `Φ = -log p_s`. -/</b></span>
+<span data-line id="l36"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">levelHessian</b> (μ : Measure E) (s : ℝ) (x : E) : E →L[ℝ] E := (s ^ <b class="s005CC579B8FF">2</b>)⁻¹ • (.id ℝ E - (s ^ <b class="s005CC579B8FF">2</b>)⁻¹ • posteriorCov μ s x)</span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="s6A737D6A737D">/-- The gradient of `Φ`: the noised point minus the posterior mean, over `s²`. -/</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">levelGradient</b> (μ : Measure E) (s : ℝ) (x : E) : E := (s ^ <b class="s005CC579B8FF">2</b>)⁻¹ • (x - (noisedDensity μ <b class="s005CC579B8FF">1</b> s x)⁻¹ • firstMoment μ s x)</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="sD73A49F97583">variable</b> {μ : Measure E} [IsProbabilityMeasure μ] {s R : ℝ}</span>
+<span data-line id="l42"></span>
+<span data-line id="l43">omit [FiniteDimensional ℝ E] [BorelSpace E] [IsProbabilityMeasure μ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l44"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">noisedDensity_eq</b> (x : E) : noisedDensity μ <b class="s005CC579B8FF">1</b> s x = ∫ y, gaussianDensity s (x - y) ∂μ := <b class="sD73A49F97583">by</b> simp [noisedDensity]</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_kernel</b> (hs : <b class="s005CC579B8FF">0</b> &lt; s) (x : E) : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; gaussianDensity s (x - y)) μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l47">  simpa using integrable_gaussianDensity_sub (μ := μ) (α := <b class="s005CC579B8FF">1</b>) hs x</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="s6A737D6A737D">/-- A bounded factor under the posterior weights. -/</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_kernel_smul</b> {F : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup F] [NormedSpace ℝ F] (hs : <b class="s005CC579B8FF">0</b> &lt; s) (x : E) {φ : E → F} (hφ : Continuous φ) {B : ℝ}</span>
+<span data-line id="l51">    (hB : ∀ᵐ y ∂μ, ‖φ y‖ ≤ B) : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; gaussianDensity s (x - y) • φ y) μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">  refine ((integrable_kernel hs x).mul_const B).mono&#039; (<b class="sD73A49F97583">by</b> fun_prop : Continuous _).aestronglyMeasurable (hB.mono <b class="sD73A49F97583">fun</b> y hy =&gt; ?_)</span>
+<span data-line id="l53">  rw [norm_smul, Real.norm_of_nonneg (gaussianDensity_pos hs _).le]</span>
+<span data-line id="l54">  exact mul_le_mul_of_nonneg_left hy (gaussianDensity_pos hs _).le</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_kernel_integral_le</b> {F : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup F] [NormedSpace ℝ F] (hs : <b class="s005CC579B8FF">0</b> &lt; s) (x : E) {φ : E → F} {B : ℝ}</span>
+<span data-line id="l57">    (hB : ∀ᵐ y ∂μ, ‖φ y‖ ≤ B) : ‖∫ y, gaussianDensity s (x - y) • φ y ∂μ‖ ≤ noisedDensity μ <b class="s005CC579B8FF">1</b> s x * B := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l58">  rw [noisedDensity_eq, ← integral_mul_const]</span>
+<span data-line id="l59">  refine norm_integral_le_of_norm_le ((integrable_kernel hs x).mul_const B) (hB.mono <b class="sD73A49F97583">fun</b> y hy =&gt; ?_)</span>
+<span data-line id="l60">  rw [norm_smul, Real.norm_of_nonneg (gaussianDensity_pos hs _).le]</span>
+<span data-line id="l61">  exact mul_le_mul_of_nonneg_left hy (gaussianDensity_pos hs _).le</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_kernel_integral</b> {F : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup F] [NormedSpace ℝ F] (hs : <b class="s005CC579B8FF">0</b> &lt; s) {φ : E → F} (hφ : Continuous φ) {B : ℝ}</span>
+<span data-line id="l64">    (hB : ∀ᵐ y ∂μ, ‖φ y‖ ≤ B) : Continuous <b class="sD73A49F97583">fun</b> x =&gt; ∫ y, gaussianDensity s (x - y) • φ y ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l65">  refine continuous_of_dominated (bound := <b class="sD73A49F97583">fun</b> _ =&gt; ((√(<b class="s005CC579B8FF">2</b> * Real.pi) * s) ^ finrank ℝ E)⁻¹ * B)</span>
+<span data-line id="l66">    (<b class="sD73A49F97583">fun</b> x =&gt; (<b class="sD73A49F97583">by</b> fun_prop : Continuous _).aestronglyMeasurable) (<b class="sD73A49F97583">fun</b> x =&gt; hB.mono <b class="sD73A49F97583">fun</b> y hy =&gt; ?_) (integrable_const _)</span>
+<span data-line id="l67">    (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l68">  rw [norm_smul, Real.norm_of_nonneg (gaussianDensity_pos hs _).le]</span>
+<span data-line id="l69">  exact mul_le_mul (gaussianDensity_le hs _) hy (norm_nonneg _) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="s6A737D6A737D">/-- **The gradient of the potential.** -/</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasGradientAt_levelPotential</b> (hs : <b class="s005CC579B8FF">0</b> &lt; s) (hR : ∀ᵐ y ∂μ, ‖y‖ ≤ R) (x : E) :</span>
+<span data-line id="l73">    HasGradientAt (levelPotential μ s) (levelGradient μ s x) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> hp := noisedDensity_pos (μ := μ) (α := <b class="s005CC579B8FF">1</b>) hs x</span>
+<span data-line id="l75">  <b class="sD73A49F97583">have</b> h := (hasGradientAt_log_noisedDensity (μ := μ) (α := <b class="s005CC579B8FF">1</b>) hs x).hasFDerivAt.neg</span>
+<span data-line id="l76">  rw [hasGradientAt_iff_hasFDerivAt]</span>
+<span data-line id="l77">  refine h.congr_fderiv ?_</span>
+<span data-line id="l78">  rw [← map_neg]</span>
+<span data-line id="l79">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l80">  <b class="sD73A49F97583">have</b> h1 : ∫ y, gaussianDensity s (x - (<b class="s005CC579B8FF">1</b> : ℝ) • y) • (s⁻¹ • (x - (<b class="s005CC579B8FF">1</b> : ℝ) • y)) ∂μ = s⁻¹ • (noisedDensity μ <b class="s005CC579B8FF">1</b> s x • x - firstMoment μ s x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l81">    <b class="sD73A49F97583">have</b> i1 : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; gaussianDensity s (x - y) • y) μ := integrable_kernel_smul hs x continuous_id hR</span>
+<span data-line id="l82">    rw [noisedDensity_eq, firstMoment, ← integral_smul_const, ← integral_sub ((integrable_kernel hs x).smul_const x) i1, ← integral_smul]</span>
+<span data-line id="l83">    refine integral_congr_ae (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; ?_)</span>
+<span data-line id="l84">    simp only [one_smul]</span>
+<span data-line id="l85">    module</span>
+<span data-line id="l86">  rw [posteriorNoise, h1, levelGradient]</span>
+<span data-line id="l87">  match_scalars &lt;;&gt; field_simp</span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_noisedDensity_one</b> (hs : <b class="s005CC579B8FF">0</b> &lt; s) (hR : ∀ᵐ y ∂μ, ‖y‖ ≤ R) (x : E) :</span>
+<span data-line id="l90">    HasFDerivAt (noisedDensity μ <b class="s005CC579B8FF">1</b> s) (-innerSL ℝ (noisedDensity μ <b class="s005CC579B8FF">1</b> s x • levelGradient μ s x)) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l91">  <b class="sD73A49F97583">have</b> hp := noisedDensity_pos (μ := μ) (α := <b class="s005CC579B8FF">1</b>) hs x</span>
+<span data-line id="l92">  <b class="sD73A49F97583">have</b> h := (hasGradientAt_levelPotential hs hR x).hasFDerivAt.neg.exp</span>
+<span data-line id="l93">  <b class="sD73A49F97583">have</b> h1 : (<b class="sD73A49F97583">fun</b> x =&gt; Real.exp (-levelPotential μ s x)) = noisedDensity μ <b class="s005CC579B8FF">1</b> s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l94">    ext x; rw [levelPotential, neg_neg, Real.exp_log (noisedDensity_pos hs x)]</span>
+<span data-line id="l95">  simp only [Pi.neg_apply] at h</span>
+<span data-line id="l96">  rw [h1] at h</span>
+<span data-line id="l97">  refine h.congr_fderiv ?_</span>
+<span data-line id="l98">  <b class="sD73A49F97583">have</b> h2 : Real.exp (-levelPotential μ s x) = noisedDensity μ <b class="s005CC579B8FF">1</b> s x := congrFun h1 x</span>
+<span data-line id="l99">  rw [h2]</span>
+<span data-line id="l100">  ext v</span>
+<span data-line id="l101">  simp</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_firstMoment</b> (hs : <b class="s005CC579B8FF">0</b> &lt; s) (hR : ∀ᵐ y ∂μ, ‖y‖ ≤ R) (x : E) :</span>
+<span data-line id="l104">    HasFDerivAt (firstMoment μ s) ((s ^ <b class="s005CC579B8FF">2</b>)⁻¹ • (secondMoment μ s x - (InnerProductSpace.rankOne ℝ (firstMoment μ s x) x))) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l105">  <b class="sD73A49F97583">have</b> hcr : Continuous <b class="sD73A49F97583">fun</b> y : E =&gt; InnerProductSpace.rankOne ℝ y y := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> hB2 : ∀ᵐ y ∂μ, ‖InnerProductSpace.rankOne ℝ y y‖ ≤ R ^ <b class="s005CC579B8FF">2</b> := hR.mono <b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l107">    rw [InnerProductSpace.norm_rankOne, sq]</span>
+<span data-line id="l108">    exact mul_le_mul hy hy (norm_nonneg _) ((norm_nonneg _).trans hy)</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> key := hasFDerivAt_integral_of_dominated_of_fderiv_le (𝕜 := ℝ) (μ := μ) (F := <b class="sD73A49F97583">fun</b> x y =&gt; gaussianDensity s (x - y) • y)</span>
+<span data-line id="l110">    (F&#039; := <b class="sD73A49F97583">fun</b> x y =&gt; -(s ^ <b class="s005CC579B8FF">2</b>)⁻¹ • gaussianDensity s (x - y) • InnerProductSpace.rankOne ℝ y (x - y)) (x₀ := x) (s := Set.univ)</span>
+<span data-line id="l111">    (bound := <b class="sD73A49F97583">fun</b> _ =&gt; (s ^ <b class="s005CC579B8FF">2</b>)⁻¹ * (((√(<b class="s005CC579B8FF">2</b> * Real.pi) * s) ^ finrank ℝ E)⁻¹ * s * R)) univ_mem</span>
+<span data-line id="l112">    (.of_forall <b class="sD73A49F97583">fun</b> x =&gt; (<b class="sD73A49F97583">by</b> fun_prop : Continuous _).aestronglyMeasurable) (integrable_kernel_smul hs x continuous_id hR)</span>
+<span data-line id="l113">    (<b class="sD73A49F97583">by</b> fun_prop : Continuous _).aestronglyMeasurable (hR.mono <b class="sD73A49F97583">fun</b> y hy x _ =&gt; ?_) (integrable_const _) (.of_forall <b class="sD73A49F97583">fun</b> y x _ =&gt; ?_)</span>
+<span data-line id="l114">  · refine key.congr_fderiv ?_</span>
+<span data-line id="l115">    rw [integral_smul, neg_smul, ← smul_neg]</span>
+<span data-line id="l116">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l117">    <b class="sD73A49F97583">have</b> h1 : ∫ y, gaussianDensity s (x - y) • InnerProductSpace.rankOne ℝ y (x - y) ∂μ =</span>
+<span data-line id="l118">        InnerProductSpace.rankOne ℝ (firstMoment μ s x) x - secondMoment μ s x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">      <b class="sD73A49F97583">have</b> i1 : Integrable (<b class="sD73A49F97583">fun</b> y =&gt; gaussianDensity s (x - y) • y) μ := integrable_kernel_smul hs x continuous_id hR</span>
+<span data-line id="l120">      <b class="sD73A49F97583">have</b> h2 : InnerProductSpace.rankOne ℝ (firstMoment μ s x) x = ∫ y, gaussianDensity s (x - y) • InnerProductSpace.rankOne ℝ y x ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l121">        <b class="sD73A49F97583">have</b> h3 := (((InnerProductSpace.rankOne ℝ : E →L[ℝ] E →L⋆[ℝ] E →L[ℝ] E)).flip x).integral_comp_comm i1</span>
+<span data-line id="l122">        rw [firstMoment]</span>
+<span data-line id="l123">        refine Eq.trans h3.symm (integral_congr_ae (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; ?_))</span>
+<span data-line id="l124">        simp</span>
+<span data-line id="l125">      rw [h2, secondMoment, ← integral_sub (integrable_kernel_smul hs x (<b class="sD73A49F97583">by</b> fun_prop) (B := R * ‖x‖) (hR.mono <b class="sD73A49F97583">fun</b> y hy =&gt; ?_))</span>
+<span data-line id="l126">        (integrable_kernel_smul hs x hcr hB2)]</span>
+<span data-line id="l127">      · refine integral_congr_ae (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; ?_)</span>
+<span data-line id="l128">        simp only [map_sub, smul_sub]</span>
+<span data-line id="l129">      · rw [InnerProductSpace.norm_rankOne]; gcongr</span>
+<span data-line id="l130">    rw [h1]; abel</span>
+<span data-line id="l131">  · rw [norm_smul, norm_smul, InnerProductSpace.norm_rankOne, Real.norm_of_nonneg (gaussianDensity_pos hs _).le, norm_neg,</span>
+<span data-line id="l132">      Real.norm_of_nonneg (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l133">    refine mul_le_mul_of_nonneg_left ?_ (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l134">    <b class="sD73A49F97583">calc</b> gaussianDensity s (x - y) * (‖y‖ * ‖x - y‖) = gaussianDensity s (x - y) * ‖x - y‖ * ‖y‖ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l135">      _ ≤ _ := mul_le_mul (gaussianDensity_mul_norm_le hs (x - y)) hy (norm_nonneg _) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l136">  · <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; gaussianDensity s (x - y)) (-(s ^ <b class="s005CC579B8FF">2</b>)⁻¹ • innerSL ℝ (gaussianDensity s (x - y) • (x - y))) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">      refine ((hasFDerivAt_gaussianDensity hs (x - y)).comp x ((hasFDerivAt_id x).sub_const y)).congr_fderiv ?_</span>
+<span data-line id="l138">      ext v; simp</span>
+<span data-line id="l139">    refine (h1.smul_const y).congr_fderiv ?_</span>
+<span data-line id="l140">    ext v</span>
+<span data-line id="l141">    simp only [ContinuousLinearMap.smulRight_apply, _root_.smul_apply, innerSL_apply_apply, inner_smul_left, InnerProductSpace.rankOne_apply,</span>
+<span data-line id="l142">      smul_smul, smul_eq_mul, conj_trivial, mul_assoc]</span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="s6A737D6A737D">/-- **The Hessian of the potential**: the identity minus the covariance of the clean point over `s²`, all over `s²`. -/</b></span>
+<span data-line id="l145"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_levelGradient</b> (hs : <b class="s005CC579B8FF">0</b> &lt; s) (hR : ∀ᵐ y ∂μ, ‖y‖ ≤ R) (x : E) :</span>
+<span data-line id="l146">    HasFDerivAt (levelGradient μ s) (levelHessian μ s x) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l147">  <b class="sD73A49F97583">have</b> hp := noisedDensity_pos (μ := μ) (α := <b class="s005CC579B8FF">1</b>) hs x</span>
+<span data-line id="l148">  <b class="sD73A49F97583">have</b> h1 := (hasDerivAt_inv hp.ne&#039;).comp_hasFDerivAt x (hasFDerivAt_noisedDensity_one hs hR x)</span>
+<span data-line id="l149">  <b class="sD73A49F97583">have</b> h2 := ((hasFDerivAt_id x).sub (h1.smul (hasFDerivAt_firstMoment hs hR x))).const_smul (s ^ <b class="s005CC579B8FF">2</b>)⁻¹</span>
+<span data-line id="l150">  refine h2.congr_fderiv ?_</span>
+<span data-line id="l151">  rw [levelHessian]</span>
+<span data-line id="l152">  congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l153">  ext1 v</span>
+<span data-line id="l154">  simp only [posteriorCov, levelGradient, Function.comp_apply, _root_.add_apply, _root_.smul_apply, _root_.sub_apply, _root_.neg_apply,</span>
+<span data-line id="l155">    ContinuousLinearMap.smulRight_apply, InnerProductSpace.rankOne_apply, innerSL_apply_apply, inner_smul_left, inner_sub_left, smul_eq_mul]</span>
+<span data-line id="l156">  simp only [map_inv₀, conj_trivial]</span>
+<span data-line id="l157">  match_scalars &lt;;&gt; field_simp &lt;;&gt; ring</span>
+<span data-line id="l158"></span>
+<span data-line id="l159"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_levelHessian_le</b> (hs : <b class="s005CC579B8FF">0</b> &lt; s) (hR : ∀ᵐ y ∂μ, ‖y‖ ≤ R) (x : E) :</span>
+<span data-line id="l160">    ‖levelHessian μ s x‖ ≤ (s ^ <b class="s005CC579B8FF">2</b>)⁻¹ * (<b class="s005CC579B8FF">1</b> + (s ^ <b class="s005CC579B8FF">2</b>)⁻¹ * (<b class="s005CC579B8FF">2</b> * R ^ <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> hp := noisedDensity_pos (μ := μ) (α := <b class="s005CC579B8FF">1</b>) hs x</span>
+<span data-line id="l162">  <b class="sD73A49F97583">have</b> hB2 : ∀ᵐ y ∂μ, ‖InnerProductSpace.rankOne ℝ y y‖ ≤ R ^ <b class="s005CC579B8FF">2</b> := hR.mono <b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l163">    rw [InnerProductSpace.norm_rankOne, sq]</span>
+<span data-line id="l164">    exact mul_le_mul hy hy (norm_nonneg _) ((norm_nonneg _).trans hy)</span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> h1 : ‖(noisedDensity μ <b class="s005CC579B8FF">1</b> s x)⁻¹ • secondMoment μ s x‖ ≤ R ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l166">    rw [norm_smul, Real.norm_of_nonneg (inv_pos.mpr hp).le, inv_mul_le_iff₀ hp]</span>
+<span data-line id="l167">    exact norm_kernel_integral_le hs x hB2</span>
+<span data-line id="l168">  <b class="sD73A49F97583">have</b> h2 : ‖(noisedDensity μ <b class="s005CC579B8FF">1</b> s x)⁻¹ • firstMoment μ s x‖ ≤ R := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l169">    rw [norm_smul, Real.norm_of_nonneg (inv_pos.mpr hp).le, inv_mul_le_iff₀ hp]</span>
+<span data-line id="l170">    exact norm_kernel_integral_le hs x hR</span>
+<span data-line id="l171">  <b class="sD73A49F97583">have</b> h3 : ‖posteriorCov μ s x‖ ≤ <b class="s005CC579B8FF">2</b> * R ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l172">    refine (norm_sub_le _ _).trans ?_</span>
+<span data-line id="l173">    rw [InnerProductSpace.norm_rankOne]</span>
+<span data-line id="l174">    nlinarith [mul_le_mul h2 h2 (norm_nonneg _) ((norm_nonneg _).trans h2)]</span>
+<span data-line id="l175">  rw [levelHessian, norm_smul, Real.norm_of_nonneg (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l176">  gcongr</span>
+<span data-line id="l177">  refine (norm_sub_le _ _).trans (add_le_add ContinuousLinearMap.norm_id_le ?_)</span>
+<span data-line id="l178">  rw [norm_smul, Real.norm_of_nonneg (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l179">  gcongr</span>
+<span data-line id="l180"></span>
+<span data-line id="l181"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_levelHessian</b> (hs : <b class="s005CC579B8FF">0</b> &lt; s) (hR : ∀ᵐ y ∂μ, ‖y‖ ≤ R) : Continuous (levelHessian μ s) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l182">  <b class="sD73A49F97583">have</b> hB2 : ∀ᵐ y ∂μ, ‖InnerProductSpace.rankOne ℝ y y‖ ≤ R ^ <b class="s005CC579B8FF">2</b> := hR.mono <b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l183">    rw [InnerProductSpace.norm_rankOne, sq]</span>
+<span data-line id="l184">    exact mul_le_mul hy hy (norm_nonneg _) ((norm_nonneg _).trans hy)</span>
+<span data-line id="l185">  <b class="sD73A49F97583">have</b> h1 : Continuous (secondMoment μ s) := continuous_kernel_integral hs (<b class="sD73A49F97583">by</b> fun_prop) hB2</span>
+<span data-line id="l186">  <b class="sD73A49F97583">have</b> h2 : Continuous (firstMoment μ s) := continuous_kernel_integral hs continuous_id hR</span>
+<span data-line id="l187">  <b class="sD73A49F97583">have</b> h3 : Continuous <b class="sD73A49F97583">fun</b> x =&gt; (noisedDensity μ <b class="s005CC579B8FF">1</b> s x)⁻¹ := (continuous_noisedDensity hs).inv₀ <b class="sD73A49F97583">fun</b> x =&gt; (noisedDensity_pos hs x).ne&#039;</span>
+<span data-line id="l188">  unfold levelHessian posteriorCov</span>
+<span data-line id="l189">  fun_prop</span>
+<span data-line id="l190"></span>
+<span data-line id="l191"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

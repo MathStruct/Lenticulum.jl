@@ -1,0 +1,538 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RelationApproximation.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="RelationApproximation.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/RelationApproximation.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/RelationApproximation.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">RelationApproximation.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/RelationApproximation.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/RelationApproximation.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Pow.NNReal</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Topology.MetricSpace.Closeds</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Topology.MetricSpace.Thickening</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># One scalar function for a relation in several polarities</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Relation Learners/Uniform Approximation of Compact Relations.md` §1–§4. A relation is a compact nonempty set `R` in a metric</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">space `Z`. A polarity is an isometry `e : Z ≃ᵢ X × Y` onto queries and answers, with the maximum metric on the product (`polarity`: some</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">coordinates of a finite product are queried, the others are free). `fibre e R x` is the set of answers to the query `x`, and `dom e R` the set</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">of queries that have one.</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `accepted_bounds`: if `u` is within `ε` of the distance to `R`, the set `u ≤ ε` contains `R` and stays within `2 ε` of it.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `fibre_error_le`: an outer approximation within `δ` has a fibre error of at most `δ + ω(δ)`, with the modulus `ω` of the fibres.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `exists_accepted`: so one function of a uniformly dense class answers all of finitely many polarities with continuous fibres.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `fibresContinuous_iff_isOpenMap`: the fibres vary continuously if and only if the projection `R → dom e R` is open.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">  `fibresContinuous_of_thickening`: they do if the fibres of the thickened relation converge uniformly.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `eventually_composite_subset`, `tendsto_composite`, `eventually_composite_eq_empty`, `tendsto_fibre_composite`: outer approximations of</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">  constraints, intersected and projected.</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">* `thickening_fails`, `composition_fails`, `tangency`, `fold_modulus`: the examples of the note.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">open</b> Set Filter Topology Metric</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">namespace</b> Lenticulum.RelationApproximation</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {X Y Z : <b class="sD73A49F97583">Type</b>*} [MetricSpace X] [MetricSpace Y] [MetricSpace Z]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-! ### Fibres -/</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s6A737D6A737D">/-- The answers of `R` to the query `x`. -/</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">fibre</b> (e : Z ≃ᵢ X × Y) (R : Set Z) (x : X) : Set Y := {y | e.symm (x, y) ∈ R}</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s6A737D6A737D">/-- The queries that have an answer. -/</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">dom</b> (e : Z ≃ᵢ X × Y) (R : Set Z) : Set X := (<b class="sD73A49F97583">fun</b> z =&gt; (e z).<b class="s005CC579B8FF">1</b>) &#039;&#039; R</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s6A737D6A737D">/-- The fibres vary continuously in the Hausdorff distance, over the queries that have an answer. -/</b></span>
+<span data-line id="l38"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">FibresContinuous</b> (e : Z ≃ᵢ X × Y) (R : Set Z) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l39">  ∀ x ∈ dom e R, ∀ η &gt; <b class="s005CC579B8FF">0</b>, ∃ δ &gt; <b class="s005CC579B8FF">0</b>, ∀ x&#039; ∈ dom e R, dist x&#039; x &lt; δ → hausdorffDist (fibre e R x&#039;) (fibre e R x) &lt; η</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- The modulus of continuity of the fibres. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">modulus</b> (e : Z ≃ᵢ X × Y) (R : Set Z) (r : ℝ) : ℝ :=</span>
+<span data-line id="l43">  sSup {d | ∃ x ∈ dom e R, ∃ x&#039; ∈ dom e R, dist x x&#039; ≤ r ∧ d = hausdorffDist (fibre e R x) (fibre e R x&#039;)}</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="s6A737D6A737D">/-- **A polarity of a finite product**: the coordinates with `p` are queried, the others are free. -/</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">polarity</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] {E : ι → <b class="sD73A49F97583">Type</b>*} [∀ i, MetricSpace (E i)] (p : ι → <b class="sD73A49F97583">Prop</b>) [DecidablePred p] :</span>
+<span data-line id="l47">    (∀ i, E i) ≃ᵢ (∀ i : {i // p i}, E i) × (∀ i : {i // ¬ p i}, E i) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l48">  toEquiv := Equiv.piEquivPiSubtypeProd p E</span>
+<span data-line id="l49">  isometry_toFun := Isometry.of_dist_eq <b class="sD73A49F97583">fun</b> a b =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l50">    refine le_antisymm (max_le ?_ ?_) ?_</span>
+<span data-line id="l51">    · exact (dist_pi_le_iff dist_nonneg).mpr <b class="sD73A49F97583">fun</b> i =&gt; dist_le_pi_dist a b i</span>
+<span data-line id="l52">    · exact (dist_pi_le_iff dist_nonneg).mpr <b class="sD73A49F97583">fun</b> i =&gt; dist_le_pi_dist a b i</span>
+<span data-line id="l53">    · refine (dist_pi_le_iff dist_nonneg).mpr <b class="sD73A49F97583">fun</b> i =&gt; ?_</span>
+<span data-line id="l54">      by_cases h : p i</span>
+<span data-line id="l55">      · exact (dist_le_pi_dist (<b class="sD73A49F97583">fun</b> i : {i // p i} =&gt; a i) (<b class="sD73A49F97583">fun</b> i =&gt; b i) ⟨i, h⟩).trans (le_max_left _ _)</span>
+<span data-line id="l56">      · exact (dist_le_pi_dist (<b class="sD73A49F97583">fun</b> i : {i // ¬ p i} =&gt; a i) (<b class="sD73A49F97583">fun</b> i =&gt; b i) ⟨i, h⟩).trans (le_max_right _ _)</span>
+<span data-line id="l57"></span>
+<span data-line id="l58"><b class="sD73A49F97583">variable</b> {e : Z ≃ᵢ X × Y} {R S K : Set Z} {x x&#039; : X} {y : Y} {δ ε r : ℝ}</span>
+<span data-line id="l59"></span>
+<span data-line id="l60"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mem_dom_iff</b> : x ∈ dom e R ↔ (fibre e R x).Nonempty := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l61">  constructor</span>
+<span data-line id="l62">  · rintro ⟨z, hz, rfl⟩</span>
+<span data-line id="l63">    exact ⟨(e z).<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> simpa [fibre] using hz⟩</span>
+<span data-line id="l64">  · rintro ⟨y, hy⟩</span>
+<span data-line id="l65">    exact ⟨_, hy, <b class="sD73A49F97583">by</b> simp⟩</span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fibre_mono</b> (h : R ⊆ S) : fibre e R x ⊆ fibre e S x := <b class="sD73A49F97583">fun</b> _ hy =&gt; h hy</span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fibre_subset_image</b> : fibre e R x ⊆ (<b class="sD73A49F97583">fun</b> z =&gt; (e z).<b class="s005CC579B8FF">2</b>) &#039;&#039; R := <b class="sD73A49F97583">fun</b> y hy =&gt; ⟨_, hy, <b class="sD73A49F97583">by</b> simp⟩</span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isBounded_fibre</b> (hR : Bornology.IsBounded R) : Bornology.IsBounded (fibre e R x) :=</span>
+<span data-line id="l72">  ((LipschitzWith.prod_snd.comp e.isometry.lipschitzWith).isBounded_image hR).subset fibre_subset_image</span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isCompact_fibre</b> (hR : IsCompact R) : IsCompact (fibre e R x) :=</span>
+<span data-line id="l75">  (hR.image (continuous_snd.comp e.continuous)).of_isClosed_subset</span>
+<span data-line id="l76">    (hR.isClosed.preimage (e.symm.continuous.comp (Continuous.prodMk_right x))) fibre_subset_image</span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isCompact_dom</b> (hR : IsCompact R) : IsCompact (dom e R) := hR.image (continuous_fst.comp e.continuous)</span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hausdorffEDist_fibre_ne_top</b> (hR : Bornology.IsBounded R) (hS : Bornology.IsBounded S) (hx : x ∈ dom e R) (hx&#039; : x&#039; ∈ dom e S) :</span>
+<span data-line id="l81">    hausdorffEDist (fibre e R x) (fibre e S x&#039;) ≠ ⊤ :=</span>
+<span data-line id="l82">  hausdorffEDist_ne_top_of_nonempty_of_bounded (mem_dom_iff.mp hx) (mem_dom_iff.mp hx&#039;) (isBounded_fibre hR) (isBounded_fibre hS)</span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="s6A737D6A737D">/-- A point near `R` has a point of `R` next to it, in both coordinates. -/</b></span>
+<span data-line id="l85"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_near</b> (hR : IsCompact R) (hδ : <b class="s005CC579B8FF">0</b> ≤ δ) (h : e.symm (x, y) ∈ cthickening δ R) :</span>
+<span data-line id="l86">    ∃ x&#039; ∈ dom e R, ∃ y&#039; ∈ fibre e R x&#039;, dist x x&#039; ≤ δ ∧ dist y y&#039; ≤ δ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l87">  rw [hR.cthickening_eq_biUnion_closedBall hδ] at h</span>
+<span data-line id="l88">  obtain ⟨z, hz, h1⟩ := mem_iUnion₂.mp h</span>
+<span data-line id="l89">  <b class="sD73A49F97583">have</b> h2 : dist (x, y) (e z) ≤ δ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">    rw [← e.symm.dist_eq, e.symm_apply_apply]; exact h1</span>
+<span data-line id="l91">  exact ⟨(e z).<b class="s005CC579B8FF">1</b>, ⟨z, hz, rfl⟩, (e z).<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> simpa [fibre] using hz, (le_max_left _ _).trans h2, (le_max_right _ _).trans h2⟩</span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mem_cthickening_of_near</b> (h : y ∈ fibre e R x&#039;) (hx : dist x x&#039; ≤ δ) : e.symm (x, y) ∈ cthickening δ R := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l94">  refine mem_cthickening_of_dist_le _ (e.symm (x&#039;, y)) _ _ h ?_</span>
+<span data-line id="l95">  rw [e.symm.dist_eq, Prod.dist_eq, dist_self]</span>
+<span data-line id="l96">  exact max_le hx (dist_nonneg.trans hx)</span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s6A737D6A737D">/-! ### The modulus -/</b></span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hausdorffDist_le_modulus</b> (hR : IsCompact R) (hx : x ∈ dom e R) (hx&#039; : x&#039; ∈ dom e R) (h : dist x x&#039; ≤ r) :</span>
+<span data-line id="l101">    hausdorffDist (fibre e R x) (fibre e R x&#039;) ≤ modulus e R r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l102">  refine le_csSup ⟨diam ((<b class="sD73A49F97583">fun</b> z =&gt; (e z).<b class="s005CC579B8FF">2</b>) &#039;&#039; R), ?_⟩ ⟨x, hx, x&#039;, hx&#039;, h, rfl⟩</span>
+<span data-line id="l103">  <b class="sD73A49F97583">have</b> hb := (hR.image (continuous_snd.comp e.continuous)).isBounded</span>
+<span data-line id="l104">  rintro _ ⟨a, ha, b, hb&#039;, -, rfl⟩</span>
+<span data-line id="l105">  obtain ⟨p, hp⟩ := mem_dom_iff.mp ha</span>
+<span data-line id="l106">  obtain ⟨q, hq⟩ := mem_dom_iff.mp hb&#039;</span>
+<span data-line id="l107">  exact hausdorffDist_le_of_mem_dist diam_nonneg</span>
+<span data-line id="l108">    (<b class="sD73A49F97583">fun</b> y hy =&gt; ⟨q, hq, dist_le_diam_of_mem hb (fibre_subset_image hy) (fibre_subset_image hq)⟩)</span>
+<span data-line id="l109">    <b class="sD73A49F97583">fun</b> y hy =&gt; ⟨p, hp, dist_le_diam_of_mem hb (fibre_subset_image hy) (fibre_subset_image hp)⟩</span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">modulus_le</b> {w : ℝ} (hw : <b class="s005CC579B8FF">0</b> ≤ w)</span>
+<span data-line id="l112">    (h : ∀ x ∈ dom e R, ∀ x&#039; ∈ dom e R, dist x x&#039; ≤ r → hausdorffDist (fibre e R x) (fibre e R x&#039;) ≤ w) : modulus e R r ≤ w :=</span>
+<span data-line id="l113">  Real.sSup_le (<b class="sD73A49F97583">by</b> rintro _ ⟨a, ha, b, hb, hab, rfl⟩; exact h a ha b hb hab) hw</span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">modulus_nonneg</b> (e : Z ≃ᵢ X × Y) (R : Set Z) (r : ℝ) : <b class="s005CC579B8FF">0</b> ≤ modulus e R r :=</span>
+<span data-line id="l116">  Real.sSup_nonneg (<b class="sD73A49F97583">by</b> rintro _ ⟨a, -, b, -, -, rfl⟩; exact hausdorffDist_nonneg)</span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s6A737D6A737D">/-- **Continuous fibres have a modulus that tends to 0**, since the queries form a compact set. -/</b></span>
+<span data-line id="l119"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_modulus</b> (hR : IsCompact R) (hc : FibresContinuous e R) : Tendsto (modulus e R) (𝓝[≥] <b class="s005CC579B8FF">0</b>) (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l120">  <b class="sD73A49F97583">let</b> F : dom e R → TopologicalSpace.NonemptyCompacts Y := <b class="sD73A49F97583">fun</b> x =&gt; ⟨⟨fibre e R x, isCompact_fibre hR⟩, mem_dom_iff.mp x.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hF : ∀ a b, dist (F a) (F b) = hausdorffDist (fibre e R a) (fibre e R b) := <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl</span>
+<span data-line id="l122">  <b class="sD73A49F97583">have</b> : CompactSpace (dom e R) := isCompact_iff_compactSpace.mp (isCompact_dom hR)</span>
+<span data-line id="l123">  <b class="sD73A49F97583">have</b> hcont : Continuous F := Metric.continuous_iff.mpr <b class="sD73A49F97583">fun</b> b η hη =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">    obtain ⟨δ, hδ, h⟩ := hc b b.<b class="s005CC579B8FF">2</b> η hη</span>
+<span data-line id="l125">    exact ⟨δ, hδ, <b class="sD73A49F97583">fun</b> a ha =&gt; <b class="sD73A49F97583">by</b> rw [hF]; exact h a a.<b class="s005CC579B8FF">2</b> ha⟩</span>
+<span data-line id="l126">  <b class="sD73A49F97583">have</b> huc := Metric.uniformContinuous_iff.mp (CompactSpace.uniformContinuous_of_continuous hcont)</span>
+<span data-line id="l127">  rw [Metric.tendsto_nhdsWithin_nhds]</span>
+<span data-line id="l128">  intro η hη</span>
+<span data-line id="l129">  obtain ⟨δ, hδ, h⟩ := huc (η / <b class="s005CC579B8FF">2</b>) (half_pos hη)</span>
+<span data-line id="l130">  refine ⟨δ, hδ, <b class="sD73A49F97583">fun</b> r hr hrδ =&gt; ?_⟩</span>
+<span data-line id="l131">  rw [Real.dist_eq, sub_zero, abs_of_nonneg (modulus_nonneg _ _ _)]</span>
+<span data-line id="l132">  rw [Real.dist_eq, sub_zero, abs_of_nonneg hr] at hrδ</span>
+<span data-line id="l133">  refine (modulus_le (half_pos hη).le <b class="sD73A49F97583">fun</b> a ha b hb hab =&gt; ?_).trans_lt (half_lt_self hη)</span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> h1 := h (a := ⟨a, ha⟩) (b := ⟨b, hb⟩) (hab.trans_lt hrδ)</span>
+<span data-line id="l135">  rw [hF] at h1</span>
+<span data-line id="l136">  exact h1.le</span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="s6A737D6A737D">/-! ### One sublevel set for several polarities -/</b></span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="s6A737D6A737D">/-- **The graph.** If `u` is within `ε` of the distance to `R` on `K`, the accepted set `u ≤ ε` contains `R` and stays within `2 ε`. -/</b></span>
+<span data-line id="l141"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">accepted_bounds</b> (hne : R.Nonempty) (hRK : R ⊆ K) {u : Z → ℝ} (hu : ∀ z ∈ K, |u z - infDist z R| ≤ ε) :</span>
+<span data-line id="l142">    R ⊆ {z ∈ K | u z ≤ ε} ∧ {z ∈ K | u z ≤ ε} ⊆ cthickening (<b class="s005CC579B8FF">2</b> * ε) R := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">  constructor</span>
+<span data-line id="l144">  · intro z hz</span>
+<span data-line id="l145">    <b class="sD73A49F97583">have</b> h := abs_le.mp (hu z (hRK hz))</span>
+<span data-line id="l146">    rw [infDist_zero_of_mem hz] at h</span>
+<span data-line id="l147">    exact ⟨hRK hz, <b class="sD73A49F97583">by</b> linarith⟩</span>
+<span data-line id="l148">  · rintro z ⟨hz, h1⟩</span>
+<span data-line id="l149">    <b class="sD73A49F97583">have</b> h := abs_le.mp (hu z hz)</span>
+<span data-line id="l150">    rw [mem_cthickening_iff, ENNReal.le_ofReal_iff_toReal_le (infEDist_ne_top hne) (<b class="sD73A49F97583">by</b> linarith [abs_nonneg (u z - infDist z R)])]</span>
+<span data-line id="l151">    change infDist z R ≤ _</span>
+<span data-line id="l152">    linarith</span>
+<span data-line id="l153"></span>
+<span data-line id="l154"><b class="s6A737D6A737D">/-- An outer approximation within `δ` has a Hausdorff error of at most `δ`. -/</b></span>
+<span data-line id="l155"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hausdorffDist_le_of_outer</b> (hR : IsCompact R) (hδ : <b class="s005CC579B8FF">0</b> ≤ δ) (h1 : R ⊆ S) (h2 : S ⊆ cthickening δ R) : hausdorffDist R S ≤ δ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l156">  refine hausdorffDist_le_of_mem_dist hδ (<b class="sD73A49F97583">fun</b> z hz =&gt; ⟨z, h1 hz, <b class="sD73A49F97583">by</b> simpa⟩) <b class="sD73A49F97583">fun</b> z hz =&gt; ?_</span>
+<span data-line id="l157">  <b class="sD73A49F97583">have</b> := h2 hz</span>
+<span data-line id="l158">  rw [hR.cthickening_eq_biUnion_closedBall hδ] at this</span>
+<span data-line id="l159">  obtain ⟨w, hw, h⟩ := mem_iUnion₂.mp this</span>
+<span data-line id="l160">  exact ⟨w, hw, h⟩</span>
+<span data-line id="l161"></span>
+<span data-line id="l162"><b class="s6A737D6A737D">/-- **The fibres.** An outer approximation within `δ` answers every query with an error of at most `δ + ω(δ)`. -/</b></span>
+<span data-line id="l163"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fibre_error_le</b> (hR : IsCompact R) (hδ : <b class="s005CC579B8FF">0</b> ≤ δ) (h1 : R ⊆ S) (h2 : S ⊆ cthickening δ R) (hx : x ∈ dom e R) :</span>
+<span data-line id="l164">    hausdorffDist (fibre e R x) (fibre e S x) ≤ δ + modulus e R δ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> h0 : <b class="s005CC579B8FF">0</b> ≤ δ + modulus e R δ := add_nonneg hδ (modulus_nonneg _ _ _)</span>
+<span data-line id="l166">  refine hausdorffDist_le_of_mem_dist h0 (<b class="sD73A49F97583">fun</b> y hy =&gt; ⟨y, fibre_mono h1 hy, <b class="sD73A49F97583">by</b> simpa⟩) <b class="sD73A49F97583">fun</b> y hy =&gt; ?_</span>
+<span data-line id="l167">  obtain ⟨x&#039;, hx&#039;, y&#039;, hy&#039;, hd, hd&#039;⟩ := exists_near hR hδ (h2 hy)</span>
+<span data-line id="l168">  obtain ⟨w, hw, h3⟩ := (isCompact_fibre (e := e) (x := x) hR).exists_infDist_eq_dist (mem_dom_iff.mp hx) y&#039;</span>
+<span data-line id="l169">  <b class="sD73A49F97583">have</b> h4 := infDist_le_hausdorffDist_of_mem hy&#039; (hausdorffEDist_fibre_ne_top hR.isBounded hR.isBounded hx&#039; hx)</span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> h5 := hausdorffDist_le_modulus (r := δ) hR hx&#039; hx (<b class="sD73A49F97583">by</b> rwa [dist_comm])</span>
+<span data-line id="l171">  exact ⟨w, hw, <b class="sD73A49F97583">by</b> linarith [dist_triangle y y&#039; w]⟩</span>
+<span data-line id="l172"></span>
+<span data-line id="l173"><b class="s6A737D6A737D">/-- **One sublevel set for several polarities.** Let `U` approximate every continuous function uniformly on `K ⊇ R`. For every `ε &gt; 0` some</b></span>
+<span data-line id="l174"><b class="s6A737D6A737D">`u ∈ U` has an accepted set between `R` and its `2 ε`-neighbourhood, with fibre errors of at most `2 ε + ω(2 ε)` in every polarity. -/</b></span>
+<span data-line id="l175"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_accepted</b> (hR : IsCompact R) (hne : R.Nonempty) (hRK : R ⊆ K) {U : Set (Z → ℝ)}</span>
+<span data-line id="l176">    (hU : ∀ f : Z → ℝ, Continuous f → ∀ ε &gt; <b class="s005CC579B8FF">0</b>, ∃ u ∈ U, ∀ z ∈ K, |u z - f z| ≤ ε) (hε : <b class="s005CC579B8FF">0</b> &lt; ε) :</span>
+<span data-line id="l177">    ∃ u ∈ U, R ⊆ {z ∈ K | u z ≤ ε} ∧ {z ∈ K | u z ≤ ε} ⊆ cthickening (<b class="s005CC579B8FF">2</b> * ε) R ∧</span>
+<span data-line id="l178">      ∀ {X Y : <b class="sD73A49F97583">Type</b>*} [MetricSpace X] [MetricSpace Y] (e : Z ≃ᵢ X × Y), ∀ x ∈ dom e R,</span>
+<span data-line id="l179">        hausdorffDist (fibre e R x) (fibre e {z ∈ K | u z ≤ ε} x) ≤ <b class="s005CC579B8FF">2</b> * ε + modulus e R (<b class="s005CC579B8FF">2</b> * ε) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l180">  obtain ⟨u, hu, h⟩ := hU (infDist · R) (continuous_infDist_pt R) ε hε</span>
+<span data-line id="l181">  obtain ⟨h1, h2⟩ := accepted_bounds hne hRK h</span>
+<span data-line id="l182">  exact ⟨u, hu, h1, h2, <b class="sD73A49F97583">fun</b> e x hx =&gt; fibre_error_le hR (<b class="sD73A49F97583">by</b> positivity) h1 h2 hx⟩</span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="s6A737D6A737D">/-- **Any accuracy** `η` for finitely many polarities with continuous fibres at once. -/</b></span>
+<span data-line id="l185"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_accepted_of_continuous</b> {J : <b class="sD73A49F97583">Type</b>*} [Finite J] {X Y : J → <b class="sD73A49F97583">Type</b>*} [∀ j, MetricSpace (X j)] [∀ j, MetricSpace (Y j)]</span>
+<span data-line id="l186">    (e : ∀ j, Z ≃ᵢ X j × Y j) (hR : IsCompact R) (hne : R.Nonempty) (hRK : R ⊆ K) {U : Set (Z → ℝ)}</span>
+<span data-line id="l187">    (hU : ∀ f : Z → ℝ, Continuous f → ∀ ε &gt; <b class="s005CC579B8FF">0</b>, ∃ u ∈ U, ∀ z ∈ K, |u z - f z| ≤ ε) (hc : ∀ j, FibresContinuous (e j) R)</span>
+<span data-line id="l188">    {η : ℝ} (hη : <b class="s005CC579B8FF">0</b> &lt; η) :</span>
+<span data-line id="l189">    ∃ u ∈ U, ∃ ε &gt; <b class="s005CC579B8FF">0</b>, R ⊆ {z ∈ K | u z ≤ ε} ∧ {z ∈ K | u z ≤ ε} ⊆ cthickening η R ∧</span>
+<span data-line id="l190">      ∀ j, ∀ x ∈ dom (e j) R, hausdorffDist (fibre (e j) R x) (fibre (e j) {z ∈ K | u z ≤ ε} x) ≤ η := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l191">  <b class="sD73A49F97583">have</b> h1 : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝[&gt;] (<b class="s005CC579B8FF">0</b> : ℝ), ∀ j, r + modulus (e j) R r &lt; η := eventually_all.mpr <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l192">    <b class="sD73A49F97583">have</b> h2 : Tendsto (<b class="sD73A49F97583">fun</b> r =&gt; r + modulus (e j) R r) (𝓝[≥] <b class="s005CC579B8FF">0</b>) (𝓝 (<b class="s005CC579B8FF">0</b> + <b class="s005CC579B8FF">0</b>)) :=</span>
+<span data-line id="l193">      (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).add (tendsto_modulus hR (hc j))</span>
+<span data-line id="l194">    rw [add_zero] at h2</span>
+<span data-line id="l195">    exact (h2.mono_left (nhdsWithin_mono _ Ioi_subset_Ici_self)).eventually_lt_const hη</span>
+<span data-line id="l196">  obtain ⟨r, ⟨h2, h3⟩, h4 : <b class="s005CC579B8FF">0</b> &lt; r⟩ := ((h1.and (nhdsWithin_le_nhds (gt_mem_nhds hη))).and self_mem_nhdsWithin).exists</span>
+<span data-line id="l197">  obtain ⟨u, hu, h⟩ := hU (infDist · R) (continuous_infDist_pt R) (r / <b class="s005CC579B8FF">2</b>) (half_pos h4)</span>
+<span data-line id="l198">  obtain ⟨h5, h6⟩ := accepted_bounds hne hRK h</span>
+<span data-line id="l199">  rw [mul_div_cancel₀ r two_ne_zero] at h6</span>
+<span data-line id="l200">  exact ⟨u, hu, r / <b class="s005CC579B8FF">2</b>, half_pos h4, h5, h6.trans (cthickening_mono h3.le R),</span>
+<span data-line id="l201">    <b class="sD73A49F97583">fun</b> j x hx =&gt; (fibre_error_le hR h4.le h5 h6 hx).trans (h2 j).le⟩</span>
+<span data-line id="l202"></span>
+<span data-line id="l203"><b class="s6A737D6A737D">/-- **A single polarity** can learn the distance to its fibre instead, with the error `2 ε` and no modulus. -/</b></span>
+<span data-line id="l204"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">single_polarity</b> (hR : IsCompact R) (hx : x ∈ dom e R) {Ys : Set Y} (hY : fibre e R x ⊆ Ys) {u : Y → ℝ} (hε : <b class="s005CC579B8FF">0</b> ≤ ε)</span>
+<span data-line id="l205">    (hu : ∀ y ∈ Ys, |u y - infDist y (fibre e R x)| ≤ ε) : hausdorffDist (fibre e R x) {y ∈ Ys | u y ≤ ε} ≤ <b class="s005CC579B8FF">2</b> * ε :=</span>
+<span data-line id="l206">  <b class="sD73A49F97583">have</b> h := accepted_bounds (mem_dom_iff.mp hx) hY hu</span>
+<span data-line id="l207">  hausdorffDist_le_of_outer (isCompact_fibre hR) (<b class="sD73A49F97583">by</b> positivity) h.<b class="s005CC579B8FF">1</b> h.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l208"></span>
+<span data-line id="l209"><b class="s6A737D6A737D">/-- The target of a single polarity is as continuous as the fibres. -/</b></span>
+<span data-line id="l210"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">infDist_fibre_le</b> (hR : IsCompact R) (hx : x ∈ dom e R) (hx&#039; : x&#039; ∈ dom e R) (y y&#039; : Y) :</span>
+<span data-line id="l211">    infDist y (fibre e R x) ≤ infDist y&#039; (fibre e R x&#039;) + (dist y y&#039; + hausdorffDist (fibre e R x&#039;) (fibre e R x)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> h1 := infDist_le_infDist_add_dist (s := fibre e R x) (x := y) (y := y&#039;)</span>
+<span data-line id="l213">  <b class="sD73A49F97583">have</b> h2 := infDist_le_infDist_add_hausdorffDist (x := y&#039;) (hausdorffEDist_fibre_ne_top hR.isBounded hR.isBounded hx&#039; hx)</span>
+<span data-line id="l214">  linarith</span>
+<span data-line id="l215"></span>
+<span data-line id="l216"><b class="s6A737D6A737D">/-! ### When the fibres are continuous -/</b></span>
+<span data-line id="l217"></span>
+<span data-line id="l218"><b class="s6A737D6A737D">/-- A Lipschitz bound gives continuity, and the modulus `L r`. -/</b></span>
+<span data-line id="l219"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fibresContinuous_of_lipschitz</b> {L : ℝ} (hL : <b class="s005CC579B8FF">0</b> ≤ L)</span>
+<span data-line id="l220">    (h : ∀ x ∈ dom e R, ∀ x&#039; ∈ dom e R, hausdorffDist (fibre e R x) (fibre e R x&#039;) ≤ L * dist x x&#039;) :</span>
+<span data-line id="l221">    FibresContinuous e R ∧ ∀ r, <b class="s005CC579B8FF">0</b> ≤ r → modulus e R r ≤ L * r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l222">  refine ⟨<b class="sD73A49F97583">fun</b> x hx η hη =&gt; ⟨η / (L + <b class="s005CC579B8FF">1</b>), <b class="sD73A49F97583">by</b> positivity, <b class="sD73A49F97583">fun</b> x&#039; hx&#039; hd =&gt; ?_⟩, <b class="sD73A49F97583">fun</b> r hr =&gt; modulus_le (<b class="sD73A49F97583">by</b> positivity) <b class="sD73A49F97583">fun</b> x hx x&#039; hx&#039; hd =&gt;</span>
+<span data-line id="l223">    (h x hx x&#039; hx&#039;).trans (mul_le_mul_of_nonneg_left hd hL)⟩</span>
+<span data-line id="l224">  rw [lt_div_iff₀ (<b class="sD73A49F97583">by</b> positivity)] at hd</span>
+<span data-line id="l225">  nlinarith [h x&#039; hx&#039; x hx, dist_nonneg (x := x&#039;) (y := x)]</span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="s6A737D6A737D">/-- Nearby queries of a compact relation have no answers far from the old ones. -/</b></span>
+<span data-line id="l228"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eventually_infDist_lt</b> (hR : IsCompact R) (x : X) {η : ℝ} (hη : <b class="s005CC579B8FF">0</b> &lt; η) :</span>
+<span data-line id="l229">    ∀ᶠ x&#039; <b class="sD73A49F97583">in</b> 𝓝 x, ∀ y ∈ fibre e R x&#039;, infDist y (fibre e R x) &lt; η := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l230">  <b class="sD73A49F97583">have</b> h := (hR.image (continuous_snd.comp e.continuous)).eventually_forall_of_forall_eventually (x₀ := x)</span>
+<span data-line id="l231">    (P := <b class="sD73A49F97583">fun</b> x&#039; y =&gt; y ∈ fibre e R x&#039; → infDist y (fibre e R x) &lt; η) <b class="sD73A49F97583">fun</b> y _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l232">      by_cases hy : y ∈ fibre e R x</span>
+<span data-line id="l233">      · <b class="sD73A49F97583">have</b> h1 : ∀ᶠ p : X × Y <b class="sD73A49F97583">in</b> 𝓝 (x, y), infDist p.<b class="s005CC579B8FF">2</b> (fibre e R x) &lt; η :=</span>
+<span data-line id="l234">          ((continuous_infDist_pt _).comp continuous_snd).continuousAt.eventually_lt_const (<b class="sD73A49F97583">by</b> simpa [infDist_zero_of_mem hy])</span>
+<span data-line id="l235">        exact h1.mono <b class="sD73A49F97583">fun</b> _ h _ =&gt; h</span>
+<span data-line id="l236">      · <b class="sD73A49F97583">have</b> h1 : ∀ᶠ p : X × Y <b class="sD73A49F97583">in</b> 𝓝 (x, y), e.symm p ∈ Rᶜ :=</span>
+<span data-line id="l237">          e.symm.continuous.continuousAt.eventually (hR.isClosed.isOpen_compl.mem_nhds hy)</span>
+<span data-line id="l238">        exact h1.mono <b class="sD73A49F97583">fun</b> _ h h&#039; =&gt; absurd h&#039; h</span>
+<span data-line id="l239">  exact h.mono <b class="sD73A49F97583">fun</b> x&#039; h y hy =&gt; h y (fibre_subset_image hy) hy</span>
+<span data-line id="l240"></span>
+<span data-line id="l241"><b class="s6A737D6A737D">/-- The projection of a relation to its queries. -/</b></span>
+<span data-line id="l242"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">proj</b> (e : Z ≃ᵢ X × Y) (R : Set Z) (z : R) : dom e R := ⟨(e z).<b class="s005CC579B8FF">1</b>, z, z.<b class="s005CC579B8FF">2</b>, rfl⟩</span>
+<span data-line id="l243"></span>
+<span data-line id="l244"><b class="s6A737D6A737D">/-- **Continuous fibres mean an open projection**, for a compact relation. -/</b></span>
+<span data-line id="l245"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fibresContinuous_iff_isOpenMap</b> (hR : IsCompact R) : FibresContinuous e R ↔ IsOpenMap (proj e R) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l246">  constructor</span>
+<span data-line id="l247">  · intro hc</span>
+<span data-line id="l248">    refine IsOpenMap.of_nhds_le <b class="sD73A49F97583">fun</b> z s hs =&gt; ?_</span>
+<span data-line id="l249">    obtain ⟨η, hη, hs⟩ := Metric.mem_nhds_iff.mp (mem_map.mp hs)</span>
+<span data-line id="l250">    obtain ⟨δ, hδ, h⟩ := hc _ (proj e R z).<b class="s005CC579B8FF">2</b> η hη</span>
+<span data-line id="l251">    refine Metric.mem_nhds_iff.mpr ⟨min δ η, lt_min hδ hη, <b class="sD73A49F97583">fun</b> x&#039; hx&#039; =&gt; ?_⟩</span>
+<span data-line id="l252">    <b class="sD73A49F97583">have</b> h1 : dist (x&#039; : X) (e z).<b class="s005CC579B8FF">1</b> &lt; min δ η := hx&#039;</span>
+<span data-line id="l253">    <b class="sD73A49F97583">have</b> hz : (e z).<b class="s005CC579B8FF">2</b> ∈ fibre e R (e z).<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> simp [fibre]</span>
+<span data-line id="l254">    obtain ⟨y&#039;, hy&#039;, h2⟩ := exists_dist_lt_of_hausdorffDist_lt&#039; hz (h x&#039; x&#039;.<b class="s005CC579B8FF">2</b> (h1.trans_le (min_le_left _ _)))</span>
+<span data-line id="l255">      (hausdorffEDist_fibre_ne_top hR.isBounded hR.isBounded x&#039;.<b class="s005CC579B8FF">2</b> (proj e R z).<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l256">    <b class="sD73A49F97583">have</b> h3 : (⟨e.symm (x&#039;, y&#039;), hy&#039;⟩ : R) ∈ ball z η := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l257">      change dist (e.symm (x&#039;, y&#039;)) (z : Z) &lt; η</span>
+<span data-line id="l258">      rw [← e.dist_eq, e.apply_symm_apply]</span>
+<span data-line id="l259">      exact max_lt (h1.trans_le (min_le_right _ _)) h2</span>
+<span data-line id="l260">    <b class="sD73A49F97583">have</b> h4 := hs h3</span>
+<span data-line id="l261">    <b class="sD73A49F97583">have</b> h5 : proj e R ⟨e.symm (x&#039;, y&#039;), hy&#039;⟩ = x&#039; := Subtype.ext (<b class="sD73A49F97583">by</b> simp [proj])</span>
+<span data-line id="l262">    rwa [mem_preimage, h5] at h4</span>
+<span data-line id="l263">  · intro ho x hx η hη</span>
+<span data-line id="l264">    <b class="sD73A49F97583">have</b> h1 : ∀ᶠ x&#039; : dom e R <b class="sD73A49F97583">in</b> 𝓝 ⟨x, hx⟩, ∀ y ∈ fibre e R x, ∃ y&#039; ∈ fibre e R x&#039;, dist y y&#039; &lt; η / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l265">      refine (isCompact_fibre hR).eventually_forall_of_forall_eventually <b class="sD73A49F97583">fun</b> y hy =&gt; ?_</span>
+<span data-line id="l266">      <b class="sD73A49F97583">let</b> z : R := ⟨e.symm (x, y), hy⟩</span>
+<span data-line id="l267">      <b class="sD73A49F97583">have</b> h2 : proj e R &#039;&#039; ball z (η / <b class="s005CC579B8FF">4</b>) ∈ 𝓝 (⟨x, hx⟩ : dom e R) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l268">        <b class="sD73A49F97583">have</b> := ho.image_mem_nhds (ball_mem_nhds z (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> &lt; η / <b class="s005CC579B8FF">4</b>))</span>
+<span data-line id="l269">        rwa [<b class="sD73A49F97583">show</b> proj e R z = ⟨x, hx⟩ <b class="sD73A49F97583">from</b> Subtype.ext (<b class="sD73A49F97583">by</b> simp [proj, z])] at this</span>
+<span data-line id="l270">      rw [nhds_prod_eq]</span>
+<span data-line id="l271">      filter_upwards [prod_mem_prod h2 (ball_mem_nhds y (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> &lt; η / <b class="s005CC579B8FF">4</b>))]</span>
+<span data-line id="l272">      rintro ⟨x&#039;, p⟩ ⟨⟨w, hw, rfl⟩, hp⟩</span>
+<span data-line id="l273">      refine ⟨(e w).<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> simp [fibre, proj], ?_⟩</span>
+<span data-line id="l274">      <b class="sD73A49F97583">have</b> h3 : dist (w : Z) (e.symm (x, y)) &lt; η / <b class="s005CC579B8FF">4</b> := hw</span>
+<span data-line id="l275">      rw [← e.dist_eq, e.apply_symm_apply] at h3</span>
+<span data-line id="l276">      <b class="sD73A49F97583">have</b> h4 : dist (e w).<b class="s005CC579B8FF">2</b> y &lt; η / <b class="s005CC579B8FF">4</b> := (le_max_right _ _).trans_lt h3</span>
+<span data-line id="l277">      <b class="sD73A49F97583">have</b> h5 : dist p y &lt; η / <b class="s005CC579B8FF">4</b> := hp</span>
+<span data-line id="l278">      change dist p (e w).<b class="s005CC579B8FF">2</b> &lt; η / <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l279">      linarith [dist_triangle_right p (e w).<b class="s005CC579B8FF">2</b> y]</span>
+<span data-line id="l280">    <b class="sD73A49F97583">have</b> h2 : ∀ᶠ x&#039; : dom e R <b class="sD73A49F97583">in</b> 𝓝 ⟨x, hx⟩, ∀ y ∈ fibre e R x&#039;, infDist y (fibre e R x) &lt; η / <b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l281">      (continuous_subtypeVal.tendsto (⟨x, hx⟩ : dom e R)).eventually (eventually_infDist_lt hR x (half_pos hη))</span>
+<span data-line id="l282">    obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff.mp (h1.and h2)</span>
+<span data-line id="l283">    refine ⟨δ, hδ, <b class="sD73A49F97583">fun</b> x&#039; hx&#039; hd =&gt; ?_⟩</span>
+<span data-line id="l284">    obtain ⟨h3, h4⟩ := h (y := ⟨x&#039;, hx&#039;⟩) hd</span>
+<span data-line id="l285">    refine lt_of_le_of_lt (hausdorffDist_le_of_infDist (half_pos hη).le (<b class="sD73A49F97583">fun</b> y hy =&gt; (h4 y hy).le) <b class="sD73A49F97583">fun</b> y hy =&gt; ?_) (half_lt_self hη)</span>
+<span data-line id="l286">    obtain ⟨y&#039;, hy&#039;, h5⟩ := h3 y hy</span>
+<span data-line id="l287">    exact (infDist_le_dist_of_mem hy&#039;).trans h5.le</span>
+<span data-line id="l288"></span>
+<span data-line id="l289"><b class="s6A737D6A737D">/-- **Thickening works only for continuous fibres**: if the fibres of the closed neighbourhoods of `R` converge uniformly to those of `R`, the</b></span>
+<span data-line id="l290"><b class="s6A737D6A737D">fibres of `R` vary continuously. -/</b></span>
+<span data-line id="l291"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fibresContinuous_of_thickening</b> (hR : IsCompact R)</span>
+<span data-line id="l292">    (h : ∀ η &gt; <b class="s005CC579B8FF">0</b>, ∃ r &gt; <b class="s005CC579B8FF">0</b>, ∀ x ∈ dom e R, hausdorffDist (fibre e R x) (fibre e (cthickening r R) x) ≤ η) : FibresContinuous e R := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l293">  intro x hx η hη</span>
+<span data-line id="l294">  obtain ⟨r, hr, h1⟩ := h (η / <b class="s005CC579B8FF">2</b>) (half_pos hη)</span>
+<span data-line id="l295">  <b class="sD73A49F97583">have</b> key : ∀ a ∈ dom e R, ∀ b ∈ dom e R, dist a b &lt; r → ∀ y ∈ fibre e R b, infDist y (fibre e R a) ≤ η / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> a ha b hb hab y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l296">    <b class="sD73A49F97583">have</b> h2 : y ∈ fibre e (cthickening r R) a := mem_cthickening_of_near hy hab.le</span>
+<span data-line id="l297">    <b class="sD73A49F97583">have</b> h3 : a ∈ dom e (cthickening r R) := mem_dom_iff.mpr ⟨y, h2⟩</span>
+<span data-line id="l298">    <b class="sD73A49F97583">have</b> h4 := infDist_le_hausdorffDist_of_mem h2 (hausdorffEDist_fibre_ne_top hR.isBounded.cthickening hR.isBounded h3 ha)</span>
+<span data-line id="l299">    rw [hausdorffDist_comm] at h4</span>
+<span data-line id="l300">    exact h4.trans (h1 a ha)</span>
+<span data-line id="l301">  exact ⟨r, hr, <b class="sD73A49F97583">fun</b> x&#039; hx&#039; hd =&gt; lt_of_le_of_lt (hausdorffDist_le_of_infDist (half_pos hη).le</span>
+<span data-line id="l302">    (<b class="sD73A49F97583">fun</b> y hy =&gt; key x hx x&#039; hx&#039; (<b class="sD73A49F97583">by</b> rwa [dist_comm]) y hy) (key x&#039; hx&#039; x hx hd)) (half_lt_self hη)⟩</span>
+<span data-line id="l303"></span>
+<span data-line id="l304"><b class="s6A737D6A737D">/-! ### Composition -/</b></span>
+<span data-line id="l305"></span>
+<span data-line id="l306"><b class="sD73A49F97583">section</b> Composition</span>
+<span data-line id="l307"></span>
+<span data-line id="l308"><b class="sD73A49F97583">variable</b> {I : <b class="sD73A49F97583">Type</b>*} {W : I → <b class="sD73A49F97583">Type</b>*} [∀ i, MetricSpace (W i)]</span>
+<span data-line id="l309"></span>
+<span data-line id="l310"><b class="s6A737D6A737D">/-- The states in `K` that satisfy all constraints `C i`, each seen through its port `π i`. -/</b></span>
+<span data-line id="l311"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">composite</b> (K : Set Z) (π : ∀ i, Z → W i) (C : ∀ i, Set (W i)) : Set Z := {z ∈ K | ∀ i, π i z ∈ C i}</span>
+<span data-line id="l312"></span>
+<span data-line id="l313"><b class="sD73A49F97583">variable</b> {π : ∀ i, Z → W i} {C : ∀ i, Set (W i)} {A : ℕ → ∀ i, Set (W i)} {t : ℕ → I → ℝ}</span>
+<span data-line id="l314"></span>
+<span data-line id="l315"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isCompact_composite</b> (hK : IsCompact K) (hπ : ∀ i, Continuous (π i)) (hC : ∀ i, IsClosed (C i)) : IsCompact (composite K π C) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l316">  <b class="sD73A49F97583">have</b> : composite K π C = K ∩ ⋂ i, π i ⁻¹&#039; C i := <b class="sD73A49F97583">by</b> ext; simp [composite]</span>
+<span data-line id="l317">  rw [this]</span>
+<span data-line id="l318">  exact hK.inter_right (isClosed_iInter <b class="sD73A49F97583">fun</b> i =&gt; (hC i).preimage (hπ i))</span>
+<span data-line id="l319"></span>
+<span data-line id="l320"><b class="s6A737D6A737D">/-- The composite of approximations within `t n i → 0` ends up in every open set around the exact composite. -/</b></span>
+<span data-line id="l321"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eventually_composite_subset</b> (hK : IsCompact K) (hπ : ∀ i, Continuous (π i)) (hC : ∀ i, IsClosed (C i))</span>
+<span data-line id="l322">    (hA : ∀ n i, A n i ⊆ cthickening (t n i) (C i)) (ht : ∀ i, Tendsto (t · i) atTop (𝓝 <b class="s005CC579B8FF">0</b>)) {G : Set Z} (hG : IsOpen G)</span>
+<span data-line id="l323">    (h : composite K π C ⊆ G) : ∀ᶠ n <b class="sD73A49F97583">in</b> atTop, composite K π (A n) ⊆ G := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l324">  by_contra hcon</span>
+<span data-line id="l325">  obtain ⟨φ, hφ, h1⟩ := extraction_of_frequently_atTop (not_eventually.mp hcon)</span>
+<span data-line id="l326">  choose z hz hzG using <b class="sD73A49F97583">fun</b> n =&gt; not_subset.mp (h1 n)</span>
+<span data-line id="l327">  obtain ⟨a, haK, ψ, hψ, hlim⟩ := hK.tendsto_subseq <b class="sD73A49F97583">fun</b> n =&gt; (hz n).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l328">  refine hG.isClosed_compl.mem_of_tendsto hlim (Eventually.of_forall <b class="sD73A49F97583">fun</b> n =&gt; hzG _) (h ⟨haK, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩)</span>
+<span data-line id="l329">  <b class="sD73A49F97583">have</b> h2 : Tendsto (<b class="sD73A49F97583">fun</b> n =&gt; infEDist (π i (z (ψ n))) (C i)) atTop (𝓝 (infEDist (π i a) (C i))) :=</span>
+<span data-line id="l330">    ((continuous_infEDist.comp (hπ i)).tendsto a).comp hlim</span>
+<span data-line id="l331">  <b class="sD73A49F97583">have</b> h3 : Tendsto (<b class="sD73A49F97583">fun</b> n =&gt; ENNReal.ofReal (t (φ (ψ n)) i)) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l332">    simpa using ENNReal.tendsto_ofReal ((ht i).comp (hφ.tendsto_atTop.comp hψ.tendsto_atTop))</span>
+<span data-line id="l333">  <b class="sD73A49F97583">have</b> h4 : infEDist (π i a) (C i) ≤ <b class="s005CC579B8FF">0</b> := le_of_tendsto_of_tendsto&#039; h2 h3 <b class="sD73A49F97583">fun</b> n =&gt; hA _ i ((hz (ψ n)).<b class="s005CC579B8FF">2</b> i)</span>
+<span data-line id="l334">  exact (mem_iff_infEDist_zero_of_closed (hC i)).mpr (le_antisymm h4 zero_le)</span>
+<span data-line id="l335"></span>
+<span data-line id="l336"><b class="s6A737D6A737D">/-- **An infeasible composite is detected** by all sufficiently good approximations. -/</b></span>
+<span data-line id="l337"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eventually_composite_eq_empty</b> (hK : IsCompact K) (hπ : ∀ i, Continuous (π i)) (hC : ∀ i, IsClosed (C i))</span>
+<span data-line id="l338">    (hA : ∀ n i, A n i ⊆ cthickening (t n i) (C i)) (ht : ∀ i, Tendsto (t · i) atTop (𝓝 <b class="s005CC579B8FF">0</b>)) (h : composite K π C = ∅) :</span>
+<span data-line id="l339">    ∀ᶠ n <b class="sD73A49F97583">in</b> atTop, composite K π (A n) = ∅ :=</span>
+<span data-line id="l340">  (eventually_composite_subset hK hπ hC hA ht isOpen_empty h.subset).mono <b class="sD73A49F97583">fun</b> _ =&gt; subset_empty_iff.mp</span>
+<span data-line id="l341"></span>
+<span data-line id="l342"><b class="s6A737D6A737D">/-- The composites of outer approximations are outer approximations of the composite, with errors that tend to 0. -/</b></span>
+<span data-line id="l343"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eventually_composite_outer</b> (hK : IsCompact K) (hπ : ∀ i, Continuous (π i)) (hC : ∀ i, IsClosed (C i)) (hCA : ∀ n i, C i ⊆ A n i)</span>
+<span data-line id="l344">    (hA : ∀ n i, A n i ⊆ cthickening (t n i) (C i)) (ht : ∀ i, Tendsto (t · i) atTop (𝓝 <b class="s005CC579B8FF">0</b>)) {δ : ℝ} (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) :</span>
+<span data-line id="l345">    ∀ᶠ n <b class="sD73A49F97583">in</b> atTop, composite K π C ⊆ composite K π (A n) ∧ composite K π (A n) ⊆ cthickening δ (composite K π C) :=</span>
+<span data-line id="l346">  (eventually_composite_subset hK hπ hC hA ht isOpen_thickening (self_subset_thickening hδ _)).mono <b class="sD73A49F97583">fun</b> n h =&gt;</span>
+<span data-line id="l347">    ⟨<b class="sD73A49F97583">fun</b> _ hz =&gt; ⟨hz.<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> i =&gt; hCA n i (hz.<b class="s005CC579B8FF">2</b> i)⟩, h.trans (thickening_subset_cthickening _ _)⟩</span>
+<span data-line id="l348"></span>
+<span data-line id="l349"><b class="s6A737D6A737D">/-- **The composites converge** in the Hausdorff distance. -/</b></span>
+<span data-line id="l350"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_composite</b> (hK : IsCompact K) (hπ : ∀ i, Continuous (π i)) (hC : ∀ i, IsClosed (C i)) (hCA : ∀ n i, C i ⊆ A n i)</span>
+<span data-line id="l351">    (hA : ∀ n i, A n i ⊆ cthickening (t n i) (C i)) (ht : ∀ i, Tendsto (t · i) atTop (𝓝 <b class="s005CC579B8FF">0</b>)) :</span>
+<span data-line id="l352">    Tendsto (<b class="sD73A49F97583">fun</b> n =&gt; hausdorffDist (composite K π C) (composite K π (A n))) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l353">  rw [Metric.tendsto_atTop&#039;]</span>
+<span data-line id="l354">  intro η hη</span>
+<span data-line id="l355">  obtain ⟨N, hN⟩ := eventually_atTop.mp (eventually_composite_outer hK hπ hC hCA hA ht (half_pos hη))</span>
+<span data-line id="l356">  refine ⟨N, <b class="sD73A49F97583">fun</b> n hn =&gt; ?_⟩</span>
+<span data-line id="l357">  rw [Real.dist_eq, sub_zero, abs_of_nonneg hausdorffDist_nonneg]</span>
+<span data-line id="l358">  exact (hausdorffDist_le_of_outer (isCompact_composite hK hπ hC) (half_pos hη).le (hN n hn.le).<b class="s005CC579B8FF">1</b> (hN n hn.le).<b class="s005CC579B8FF">2</b>).trans_lt (half_lt_self hη)</span>
+<span data-line id="l359"></span>
+<span data-line id="l360"><b class="s6A737D6A737D">/-- Hiding variables by a map with Lipschitz constant 1 does not increase the error of an outer approximation. -/</b></span>
+<span data-line id="l361"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">image_outer</b> {V : <b class="sD73A49F97583">Type</b>*} [MetricSpace V] {f : Z → V} (hf : LipschitzWith <b class="s005CC579B8FF">1</b> f) (hR : IsCompact R) (hδ : <b class="s005CC579B8FF">0</b> ≤ δ)</span>
+<span data-line id="l362">    (h : S ⊆ cthickening δ R) : f &#039;&#039; S ⊆ cthickening δ (f &#039;&#039; R) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l363">  rintro _ ⟨z, hz, rfl⟩</span>
+<span data-line id="l364">  <b class="sD73A49F97583">have</b> := h hz</span>
+<span data-line id="l365">  rw [hR.cthickening_eq_biUnion_closedBall hδ] at this</span>
+<span data-line id="l366">  obtain ⟨w, hw, h1⟩ := mem_iUnion₂.mp this</span>
+<span data-line id="l367">  exact mem_cthickening_of_dist_le _ (f w) _ _ ⟨w, hw, rfl⟩ ((<b class="sD73A49F97583">by</b> simpa using hf.dist_le_mul z w : dist (f z) (f w) ≤ dist z w).trans h1)</span>
+<span data-line id="l368"></span>
+<span data-line id="l369"><b class="s6A737D6A737D">/-- **Uniform answers of a composite**, after hiding variables, if the fibres of the exact composite are continuous. -/</b></span>
+<span data-line id="l370"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_fibre_composite</b> {V : <b class="sD73A49F97583">Type</b>*} [MetricSpace V] {f : Z → V} (hf : LipschitzWith <b class="s005CC579B8FF">1</b> f) (e : V ≃ᵢ X × Y) (hK : IsCompact K)</span>
+<span data-line id="l371">    (hπ : ∀ i, Continuous (π i)) (hC : ∀ i, IsClosed (C i)) (hCA : ∀ n i, C i ⊆ A n i)</span>
+<span data-line id="l372">    (hA : ∀ n i, A n i ⊆ cthickening (t n i) (C i)) (ht : ∀ i, Tendsto (t · i) atTop (𝓝 <b class="s005CC579B8FF">0</b>))</span>
+<span data-line id="l373">    (hc : FibresContinuous e (f &#039;&#039; composite K π C)) {η : ℝ} (hη : <b class="s005CC579B8FF">0</b> &lt; η) :</span>
+<span data-line id="l374">    ∀ᶠ n <b class="sD73A49F97583">in</b> atTop, ∀ x ∈ dom e (f &#039;&#039; composite K π C),</span>
+<span data-line id="l375">      hausdorffDist (fibre e (f &#039;&#039; composite K π C) x) (fibre e (f &#039;&#039; composite K π (A n)) x) ≤ η := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l376">  <b class="sD73A49F97583">have</b> hR := isCompact_composite hK hπ hC</span>
+<span data-line id="l377">  <b class="sD73A49F97583">have</b> hR&#039; := hR.image hf.continuous</span>
+<span data-line id="l378">  <b class="sD73A49F97583">have</b> h2 : Tendsto (<b class="sD73A49F97583">fun</b> r =&gt; r + modulus e (f &#039;&#039; composite K π C) r) (𝓝[≥] <b class="s005CC579B8FF">0</b>) (𝓝 (<b class="s005CC579B8FF">0</b> + <b class="s005CC579B8FF">0</b>)) :=</span>
+<span data-line id="l379">    (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).add (tendsto_modulus hR&#039; hc)</span>
+<span data-line id="l380">  rw [add_zero] at h2</span>
+<span data-line id="l381">  obtain ⟨r, h3, h4 : <b class="s005CC579B8FF">0</b> &lt; r⟩ :=</span>
+<span data-line id="l382">    (((h2.mono_left (nhdsWithin_mono _ Ioi_subset_Ici_self)).eventually_lt_const hη).and self_mem_nhdsWithin).exists</span>
+<span data-line id="l383">  filter_upwards [eventually_composite_outer hK hπ hC hCA hA ht h4] <b class="sD73A49F97583">with</b> n hn x hx</span>
+<span data-line id="l384">  exact (fibre_error_le hR&#039; h4.le (image_mono hn.<b class="s005CC579B8FF">1</b>) (image_outer hf hR h4.le hn.<b class="s005CC579B8FF">2</b>) hx).trans h3.le</span>
+<span data-line id="l385"></span>
+<span data-line id="l386"><b class="sD73A49F97583">end</b> Composition</span>
+<span data-line id="l387"></span>
+<span data-line id="l388"><b class="s6A737D6A737D">/-! ### Examples in the plane -/</b></span>
+<span data-line id="l389"></span>
+<span data-line id="l390"><b class="s6A737D6A737D">/-- Query the first coordinate. -/</b></span>
+<span data-line id="l391"><b class="sD73A49F97583">abbrev </b><b class="s6F42C1B392F0">first</b> : ℝ × ℝ ≃ᵢ ℝ × ℝ := IsometryEquiv.refl _</span>
+<span data-line id="l392"></span>
+<span data-line id="l393"><b class="s6A737D6A737D">/-- The answer 0 everywhere, and the answer 1 at the query 0 only. -/</b></span>
+<span data-line id="l394"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">spike</b> : Set (ℝ × ℝ) := {p | |p.<b class="s005CC579B8FF">1</b>| ≤ <b class="s005CC579B8FF">1</b> ∧ (p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ∨ p.<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> ∧ p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b>)}</span>
+<span data-line id="l395"></span>
+<span data-line id="l396"><b class="s6A737D6A737D">/-- The answers 0 and 1 everywhere. -/</b></span>
+<span data-line id="l397"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">rails</b> : Set (ℝ × ℝ) := {p | |p.<b class="s005CC579B8FF">1</b>| ≤ <b class="s005CC579B8FF">1</b> ∧ (p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ∨ p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b>)}</span>
+<span data-line id="l398"></span>
+<span data-line id="l399"><b class="s6A737D6A737D">/-- The answers 0 and `1 - |x|`. -/</b></span>
+<span data-line id="l400"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">tent</b> : Set (ℝ × ℝ) := {p | |p.<b class="s005CC579B8FF">1</b>| ≤ <b class="s005CC579B8FF">1</b> ∧ (p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ∨ p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> - |p.<b class="s005CC579B8FF">1</b>|)}</span>
+<span data-line id="l401"></span>
+<span data-line id="l402"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isBounded_plane</b> {R : Set (ℝ × ℝ)} (h : ∀ p ∈ R, |p.<b class="s005CC579B8FF">1</b>| ≤ <b class="s005CC579B8FF">1</b> ∧ |p.<b class="s005CC579B8FF">2</b>| ≤ <b class="s005CC579B8FF">1</b>) : Bornology.IsBounded R :=</span>
+<span data-line id="l403">  (isBounded_closedBall (x := (<b class="s005CC579B8FF">0</b> : ℝ × ℝ)) (r := <b class="s005CC579B8FF">1</b>)).subset <b class="sD73A49F97583">fun</b> p hp =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l404">    rw [mem_closedBall_zero_iff, Prod.norm_def]; exact max_le (h p hp).<b class="s005CC579B8FF">1</b> (h p hp).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l405"></span>
+<span data-line id="l406"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isBounded_spike</b> : Bornology.IsBounded spike := isBounded_plane (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l407">  rintro p ⟨h, h1 | ⟨-, h1⟩⟩ &lt;;&gt; simp [h, h1])</span>
+<span data-line id="l408"></span>
+<span data-line id="l409"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isBounded_rails</b> : Bornology.IsBounded rails := isBounded_plane (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l410">  rintro p ⟨h, h1 | h1⟩ &lt;;&gt; simp [h, h1])</span>
+<span data-line id="l411"></span>
+<span data-line id="l412"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fibre_spike</b> {x : ℝ} (h0 : x ≠ <b class="s005CC579B8FF">0</b>) (h1 : |x| ≤ <b class="s005CC579B8FF">1</b>) : fibre first spike x = {<b class="s005CC579B8FF">0</b>} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l413">  ext y</span>
+<span data-line id="l414">  change |x| ≤ <b class="s005CC579B8FF">1</b> ∧ (y = <b class="s005CC579B8FF">0</b> ∨ x = <b class="s005CC579B8FF">0</b> ∧ y = <b class="s005CC579B8FF">1</b>) ↔ y = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l415">  simp [h0, h1]</span>
+<span data-line id="l416"></span>
+<span data-line id="l417"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">one_le_error</b> {S : Set (ℝ × ℝ)} (hS : Bornology.IsBounded S) {x : ℝ} (h0 : x ≠ <b class="s005CC579B8FF">0</b>) (h1 : |x| ≤ <b class="s005CC579B8FF">1</b>) (h : (x, (<b class="s005CC579B8FF">1</b> : ℝ)) ∈ S) :</span>
+<span data-line id="l418">    x ∈ dom first spike ∧ <b class="s005CC579B8FF">1</b> ≤ hausdorffDist (fibre first spike x) (fibre first S x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l419">  <b class="sD73A49F97583">have</b> hx : x ∈ dom first spike := mem_dom_iff.mpr (<b class="sD73A49F97583">by</b> rw [fibre_spike h0 h1]; exact singleton_nonempty _)</span>
+<span data-line id="l420">  <b class="sD73A49F97583">have</b> h2 : (<b class="s005CC579B8FF">1</b> : ℝ) ∈ fibre first S x := h</span>
+<span data-line id="l421">  <b class="sD73A49F97583">have</b> h3 := infDist_le_hausdorffDist_of_mem h2 (hausdorffEDist_fibre_ne_top hS isBounded_spike (mem_dom_iff.mpr ⟨_, h2⟩) hx)</span>
+<span data-line id="l422">  rw [hausdorffDist_comm, fibre_spike h0 h1, infDist_singleton] at h3</span>
+<span data-line id="l423">  rw [fibre_spike h0 h1]</span>
+<span data-line id="l424">  exact ⟨hx, <b class="sD73A49F97583">by</b> simpa using h3⟩</span>
+<span data-line id="l425"></span>
+<span data-line id="l426"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">abs_half</b> {r : ℝ} (hr : <b class="s005CC579B8FF">0</b> &lt; r) (hr1 : r ≤ <b class="s005CC579B8FF">1</b>) : |r / <b class="s005CC579B8FF">2</b>| ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [abs_of_pos (<b class="sD73A49F97583">by</b> positivity)]; linarith</span>
+<span data-line id="l427"></span>
+<span data-line id="l428"><b class="s6A737D6A737D">/-- **Thickening can fail**: however small the neighbourhood of `spike`, some query has a fibre error of at least 1. -/</b></span>
+<span data-line id="l429"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">thickening_fails</b> {r : ℝ} (hr : <b class="s005CC579B8FF">0</b> &lt; r) (hr1 : r ≤ <b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l430">    r / <b class="s005CC579B8FF">2</b> ∈ dom first spike ∧ <b class="s005CC579B8FF">1</b> ≤ hausdorffDist (fibre first spike (r / <b class="s005CC579B8FF">2</b>)) (fibre first (cthickening r spike) (r / <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l431">  refine one_le_error isBounded_spike.cthickening (<b class="sD73A49F97583">by</b> positivity) (abs_half hr hr1) ?_</span>
+<span data-line id="l432">  refine mem_cthickening_of_dist_le _ ((<b class="s005CC579B8FF">0</b> : ℝ), (<b class="s005CC579B8FF">1</b> : ℝ)) _ _ (<b class="sD73A49F97583">by</b> simp [spike]) ?_</span>
+<span data-line id="l433">  rw [Prod.dist_eq]</span>
+<span data-line id="l434">  simp [abs_of_pos hr, hr.le]</span>
+<span data-line id="l435"></span>
+<span data-line id="l436"><b class="s6A737D6A737D">/-- **Continuous parts are not enough.** The fibres of `rails` and `tent` are continuous, but they meet in `spike`, and the intersection of</b></span>
+<span data-line id="l437"><b class="s6A737D6A737D">their neighbourhoods has a fibre error of at least 1. -/</b></span>
+<span data-line id="l438"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">composition_fails</b> : FibresContinuous first rails ∧ FibresContinuous first tent ∧ rails ∩ tent = spike ∧</span>
+<span data-line id="l439">    ∀ r : ℝ, <b class="s005CC579B8FF">0</b> &lt; r → r ≤ <b class="s005CC579B8FF">1</b> → r / <b class="s005CC579B8FF">2</b> ∈ dom first spike ∧</span>
+<span data-line id="l440">      <b class="s005CC579B8FF">1</b> ≤ hausdorffDist (fibre first spike (r / <b class="s005CC579B8FF">2</b>)) (fibre first (cthickening r rails ∩ cthickening r tent) (r / <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l441">  <b class="sD73A49F97583">have</b> hdom : ∀ {S : Set (ℝ × ℝ)}, (∀ p ∈ S, |p.<b class="s005CC579B8FF">1</b>| ≤ <b class="s005CC579B8FF">1</b>) → ∀ x ∈ dom first S, |x| ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l442">    rintro S h _ ⟨p, hp, rfl⟩; exact h p hp</span>
+<span data-line id="l443">  refine ⟨(fibresContinuous_of_lipschitz (L := <b class="s005CC579B8FF">0</b>) le_rfl <b class="sD73A49F97583">fun</b> x hx x&#039; hx&#039; =&gt; ?_).<b class="s005CC579B8FF">1</b>,</span>
+<span data-line id="l444">    (fibresContinuous_of_lipschitz (L := <b class="s005CC579B8FF">1</b>) zero_le_one <b class="sD73A49F97583">fun</b> x hx x&#039; hx&#039; =&gt; ?_).<b class="s005CC579B8FF">1</b>, ?_, <b class="sD73A49F97583">fun</b> r hr hr1 =&gt; ?_⟩</span>
+<span data-line id="l445">  · <b class="sD73A49F97583">have</b> h1 := hdom (<b class="sD73A49F97583">fun</b> p (hp : _ ∧ _) =&gt; hp.<b class="s005CC579B8FF">1</b>) x hx</span>
+<span data-line id="l446">    <b class="sD73A49F97583">have</b> h2 := hdom (<b class="sD73A49F97583">fun</b> p (hp : _ ∧ _) =&gt; hp.<b class="s005CC579B8FF">1</b>) x&#039; hx&#039;</span>
+<span data-line id="l447">    <b class="sD73A49F97583">have</b> : fibre first rails x = fibre first rails x&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l448">      ext y</span>
+<span data-line id="l449">      change |x| ≤ <b class="s005CC579B8FF">1</b> ∧ (y = <b class="s005CC579B8FF">0</b> ∨ y = <b class="s005CC579B8FF">1</b>) ↔ |x&#039;| ≤ <b class="s005CC579B8FF">1</b> ∧ (y = <b class="s005CC579B8FF">0</b> ∨ y = <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l450">      simp [h1, h2]</span>
+<span data-line id="l451">    simp [this]</span>
+<span data-line id="l452">  · <b class="sD73A49F97583">have</b> h1 := hdom (<b class="sD73A49F97583">fun</b> p (hp : _ ∧ _) =&gt; hp.<b class="s005CC579B8FF">1</b>) x hx</span>
+<span data-line id="l453">    <b class="sD73A49F97583">have</b> h2 := hdom (<b class="sD73A49F97583">fun</b> p (hp : _ ∧ _) =&gt; hp.<b class="s005CC579B8FF">1</b>) x&#039; hx&#039;</span>
+<span data-line id="l454">    <b class="sD73A49F97583">have</b> key : ∀ a b : ℝ, |b| ≤ <b class="s005CC579B8FF">1</b> → ∀ y ∈ fibre first tent a, ∃ y&#039; ∈ fibre first tent b, dist y y&#039; ≤ <b class="s005CC579B8FF">1</b> * dist a b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l455">      rintro a b hb y ⟨-, h | h⟩</span>
+<span data-line id="l456">      · exact ⟨<b class="s005CC579B8FF">0</b>, ⟨hb, .inl rfl⟩, <b class="sD73A49F97583">by</b> rw [<b class="sD73A49F97583">show</b> y = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">from</b> h]; simp⟩</span>
+<span data-line id="l457">      · refine ⟨<b class="s005CC579B8FF">1</b> - |b|, ⟨hb, .inr rfl⟩, ?_⟩</span>
+<span data-line id="l458">        rw [<b class="sD73A49F97583">show</b> y = <b class="s005CC579B8FF">1</b> - |a| <b class="sD73A49F97583">from</b> h, one_mul, Real.dist_eq, Real.dist_eq, sub_sub_sub_cancel_left, abs_sub_comm a b]</span>
+<span data-line id="l459">        exact abs_abs_sub_abs_le b a</span>
+<span data-line id="l460">    exact hausdorffDist_le_of_mem_dist (<b class="sD73A49F97583">by</b> positivity) (key x x&#039; h2) <b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l461">      obtain ⟨y&#039;, h3, h4⟩ := key x&#039; x h1 y hy</span>
+<span data-line id="l462">      exact ⟨y&#039;, h3, <b class="sD73A49F97583">by</b> rwa [dist_comm x x&#039;]⟩</span>
+<span data-line id="l463">  · ext ⟨x, y⟩</span>
+<span data-line id="l464">    simp only [rails, tent, spike, mem_inter_iff, mem_ofPred_eq]</span>
+<span data-line id="l465">    constructor</span>
+<span data-line id="l466">    · rintro ⟨⟨h, h1⟩, -, h2⟩</span>
+<span data-line id="l467">      refine ⟨h, ?_⟩</span>
+<span data-line id="l468">      rcases h1 <b class="sD73A49F97583">with</b> h1 | h1</span>
+<span data-line id="l469">      · exact .inl h1</span>
+<span data-line id="l470">      · rcases h2 <b class="sD73A49F97583">with</b> h2 | h2</span>
+<span data-line id="l471">        · exact .inl h2</span>
+<span data-line id="l472">        · exact .inr ⟨abs_eq_zero.mp (<b class="sD73A49F97583">by</b> linarith), h1⟩</span>
+<span data-line id="l473">    · rintro ⟨h, h1 | ⟨rfl, h1⟩⟩</span>
+<span data-line id="l474">      · exact ⟨⟨h, .inl h1⟩, h, .inl h1⟩</span>
+<span data-line id="l475">      · exact ⟨⟨h, .inr h1⟩, h, .inr (<b class="sD73A49F97583">by</b> simp [h1])⟩</span>
+<span data-line id="l476">  · refine one_le_error (isBounded_rails.cthickening.subset inter_subset_left) (<b class="sD73A49F97583">by</b> positivity) (abs_half hr hr1) ⟨?_, ?_⟩</span>
+<span data-line id="l477">    · exact self_subset_cthickening _ ⟨abs_half hr hr1, .inr rfl⟩</span>
+<span data-line id="l478">    · refine mem_cthickening_of_dist_le _ ((r / <b class="s005CC579B8FF">2</b> : ℝ), (<b class="s005CC579B8FF">1</b> - |r / <b class="s005CC579B8FF">2</b>| : ℝ)) _ _ ⟨abs_half hr hr1, .inr rfl⟩ ?_</span>
+<span data-line id="l479">      rw [Prod.dist_eq, dist_self, Real.dist_eq, sub_sub_cancel, abs_abs, abs_of_pos (half_pos hr)]</span>
+<span data-line id="l480">      exact max_le hr.le (half_le_self hr.le)</span>
+<span data-line id="l481"></span>
+<span data-line id="l482"><b class="s6A737D6A737D">/-- **Tangency spoils a linear rate**: `y = 0` and `y = x²` with the vertical tolerance `δ` leave `|x| ≤ √(2 δ)`, and this is attained. -/</b></span>
+<span data-line id="l483"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tangency</b> {δ : ℝ} (hδ : <b class="s005CC579B8FF">0</b> ≤ δ) : (∀ x y : ℝ, |y| ≤ δ → |y - x ^ <b class="s005CC579B8FF">2</b>| ≤ δ → |x| ≤ √(<b class="s005CC579B8FF">2</b> * δ)) ∧</span>
+<span data-line id="l484">    |δ| ≤ δ ∧ |δ - √(<b class="s005CC579B8FF">2</b> * δ) ^ <b class="s005CC579B8FF">2</b>| ≤ δ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l485">  refine ⟨<b class="sD73A49F97583">fun</b> x y h1 h2 =&gt; Real.abs_le_sqrt (<b class="sD73A49F97583">by</b> linarith [(abs_le.mp h1).<b class="s005CC579B8FF">2</b>, (abs_le.mp h2).<b class="s005CC579B8FF">1</b>]), (abs_of_nonneg hδ).le, ?_⟩</span>
+<span data-line id="l486">  rw [Real.sq_sqrt (<b class="sD73A49F97583">by</b> positivity), <b class="sD73A49F97583">show</b> δ - <b class="s005CC579B8FF">2</b> * δ = -δ <b class="sD73A49F97583">by</b> ring, abs_neg, abs_of_nonneg hδ]</span>
+<span data-line id="l487"></span>
+<span data-line id="l488"><b class="s6A737D6A737D">/-- The fold `x = y²` on `|y| ≤ 1`. -/</b></span>
+<span data-line id="l489"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">fold</b> : Set (ℝ × ℝ) := {p | p.<b class="s005CC579B8FF">1</b> = p.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> ∧ |p.<b class="s005CC579B8FF">2</b>| ≤ <b class="s005CC579B8FF">1</b>}</span>
+<span data-line id="l490"></span>
+<span data-line id="l491"><b class="s6A737D6A737D">/-- **The fold** has the modulus `√r` when `y` is asked for: the two branches may merge, no regular inverse is needed. -/</b></span>
+<span data-line id="l492"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fold_modulus</b> {r : ℝ} : modulus first fold r ≤ √r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l493">  <b class="sD73A49F97583">have</b> key : ∀ a ∈ dom first fold, ∀ b ∈ dom first fold, dist a b ≤ r → ∀ y ∈ fibre first fold a, ∃ y&#039; ∈ fibre first fold b, dist y y&#039; ≤ √r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l494">    rintro a - b ⟨⟨b&#039;, c⟩, ⟨h0, hc⟩, h0&#039;⟩ hab y ⟨h1, -⟩</span>
+<span data-line id="l495">    change b&#039; = c ^ <b class="s005CC579B8FF">2</b> at h0</span>
+<span data-line id="l496">    change b&#039; = b at h0&#039;</span>
+<span data-line id="l497">    change |c| ≤ <b class="s005CC579B8FF">1</b> at hc</span>
+<span data-line id="l498">    change a = y ^ <b class="s005CC579B8FF">2</b> at h1</span>
+<span data-line id="l499">    obtain rfl : b = c ^ <b class="s005CC579B8FF">2</b> := h0&#039;.symm.trans h0</span>
+<span data-line id="l500">    subst h1</span>
+<span data-line id="l501">    rw [Real.dist_eq] at hab</span>
+<span data-line id="l502">    -- take the root <b class="sD73A49F97583">with</b> the sign of <b class="s6F42C1B392F0">`y`</b></span>
+<span data-line id="l503">    <b class="sD73A49F97583">have</b> h2 : ∀ d : ℝ, d ^ <b class="s005CC579B8FF">2</b> = c ^ <b class="s005CC579B8FF">2</b> → <b class="s005CC579B8FF">0</b> ≤ y * d → |y - d| ≤ √r := <b class="sD73A49F97583">fun</b> d hd h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l504">      refine Real.abs_le_sqrt (le_trans ?_ hab)</span>
+<span data-line id="l505">      rw [← hd]</span>
+<span data-line id="l506">      <b class="sD73A49F97583">have</b> h3 : |y - d| ≤ |y + d| := sq_le_sq.mp (<b class="sD73A49F97583">by</b> nlinarith)</span>
+<span data-line id="l507">      <b class="sD73A49F97583">calc</b> (y - d) ^ <b class="s005CC579B8FF">2</b> = |y - d| * |y - d| := <b class="sD73A49F97583">by</b> rw [abs_mul_abs_self, sq]</span>
+<span data-line id="l508">        _ ≤ |y + d| * |y - d| := mul_le_mul_of_nonneg_right h3 (abs_nonneg _)</span>
+<span data-line id="l509">        _ = |y ^ <b class="s005CC579B8FF">2</b> - d ^ <b class="s005CC579B8FF">2</b>| := <b class="sD73A49F97583">by</b> rw [← abs_mul]; ring_nf</span>
+<span data-line id="l510">    rcases le_total <b class="s005CC579B8FF">0</b> (y * c) <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l511">    · exact ⟨c, ⟨rfl, hc⟩, h2 c rfl h⟩</span>
+<span data-line id="l512">    · exact ⟨-c, ⟨(neg_sq c).symm, (abs_neg c).le.trans hc⟩, h2 (-c) (neg_sq c) (<b class="sD73A49F97583">by</b> linarith [mul_neg y c])⟩</span>
+<span data-line id="l513">  refine modulus_le (Real.sqrt_nonneg _) <b class="sD73A49F97583">fun</b> a ha b hb hab =&gt; hausdorffDist_le_of_mem_dist (Real.sqrt_nonneg _) (key a ha b hb hab) ?_</span>
+<span data-line id="l514">  exact key b hb a ha (<b class="sD73A49F97583">by</b> rwa [dist_comm])</span>
+<span data-line id="l515"></span>
+<span data-line id="l516"><b class="sD73A49F97583">end</b> Lenticulum.RelationApproximation</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

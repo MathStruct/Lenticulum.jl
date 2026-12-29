@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>QuarterEdge.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="QuarterEdge.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/QuarterEdge.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/QuarterEdge.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">QuarterEdge.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/QuarterEdge.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/QuarterEdge.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.DampingVector</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.QuarterNumbers</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># The inequality for one edge with a coupling up to `1 / 4`</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">For `QuarterDamping.lean`. `P` is the matrix of the two cavity precisions of an edge, `K` its coupling and `μ` the two means. `edge_weight` is the inequality behind the energy, with the weight</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`height c * ((1 - 4 * c) * z + 8 * c * P z)`: for small couplings it is nearly a multiple of the identity, and for the coupling `1 / 4` a multiple of `P`.</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="sD73A49F97583">open</b> Matrix</span>
+<span data-line id="l12"><b class="sD73A49F97583">open scoped</b> ComplexOrder MatrixOrder</span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="sD73A49F97583">namespace</b> Lenticulum.QuarterEdge</span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">open</b> DampingEdge DampingVector</span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="s6A737D6A737D">/-- The height of the weight. For the multiplier `7 / 2` in `edge_weight`, the edge with the precisions `1 / 2` and the largest coupling leaves no other choice. -/</b></span>
+<span data-line id="l19"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">height</b> (c : ℝ) : ℝ := (<b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * c) - <b class="s005CC579B8FF">1</b>) / ((<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * c) ^ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * c))</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">section</b> Abstract</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>*} [AddCommGroup V] [Module ℝ V]</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s6A737D6A737D">/-- The inequality for a bilinear form `B`, with the coupling `c * J`. -/</b></span>
+<span data-line id="l26"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">abstract</b> {B : LinearMap.BilinForm ℝ V} (hs : ∀ x y, B x y = B y x) (hB : ∀ x, <b class="s005CC579B8FF">0</b> ≤ B x x) {J P : V →ₗ[ℝ] V} (jj : ∀ x y, B (J x) y = B x (J y)) (pp : ∀ x y, B (P x) y = B x (P y)) (j1 : ∀ x, B (J x) (J x) ≤ B x x)</span>
+<span data-line id="l27">    (p1 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ B (P x - (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • x) (x - P x)) {c : ℝ} (c0 : <b class="s005CC579B8FF">0</b> ≤ c) (c1 : c ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) {m v z w q : V} (hv : P v = J m) (hw : P w = z + c • J w) (hq : P q = c • (J v - (<b class="s005CC579B8FF">2</b> : ℝ) • J m) + z) :</span>
+<span data-line id="l28">    <b class="s005CC579B8FF">13</b> / <b class="s005CC579B8FF">50</b> * ((<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * c) ^ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * c)) * B z z ≤ (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * c) ^ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * c) * (B m z + c * B m (J w) + <b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">2</b> * ((<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> + c) * B m m - (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> - c) * B m (J m) - c * B m (J v) - B m z)) +</span>
+<span data-line id="l29">      (<b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * c) - <b class="s005CC579B8FF">1</b>) * B ((<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">4</b> * c) • z + (<b class="s005CC579B8FF">8</b> * c) • P z) (z + J m - c • (J q + (<b class="s005CC579B8FF">2</b> * c) • J v)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l30">  obtain ⟨y, hy⟩ : ∃ y, y = m - J m := ⟨_, rfl⟩</span>
+<span data-line id="l31">  obtain ⟨h, hh⟩ : ∃ h, h = (<b class="s005CC579B8FF">2</b> : ℝ) • J m - v := ⟨_, rfl⟩</span>
+<span data-line id="l32">  obtain ⟨k, hk⟩ : ∃ k, k = J v - (<b class="s005CC579B8FF">2</b> : ℝ) • J m := ⟨_, rfl⟩</span>
+<span data-line id="l33">  obtain ⟨p, hp⟩ : ∃ p, p = P z := ⟨_, rfl⟩</span>
+<span data-line id="l34">  obtain ⟨j, hj⟩ : ∃ j, j = J w := ⟨_, rfl⟩</span>
+<span data-line id="l35">  obtain ⟨r, hr⟩ : ∃ r, r = J q := ⟨_, rfl⟩</span>
+<span data-line id="l36">  <b class="sD73A49F97583">have</b> a1 : J m = m - y := <b class="sD73A49F97583">by</b> rw [hy]; abel</span>
+<span data-line id="l37">  <b class="sD73A49F97583">have</b> a2 : v = (<b class="s005CC579B8FF">2</b> : ℝ) • (m - y) - h := <b class="sD73A49F97583">by</b> rw [hh, a1]; abel</span>
+<span data-line id="l38">  <b class="sD73A49F97583">have</b> a3 : J v = k + (<b class="s005CC579B8FF">2</b> : ℝ) • (m - y) := <b class="sD73A49F97583">by</b> rw [hk, a1]; abel</span>
+<span data-line id="l39">  rw [← hk] at hq</span>
+<span data-line id="l40">  rw [← hj] at hw</span>
+<span data-line id="l41">  rw [a1] at hv</span>
+<span data-line id="l42">  <b class="sD73A49F97583">have</b> fJ := <b class="sD73A49F97583">fun</b> r1 r2 r3 r4 : ℝ =&gt; j1 (r1 • m + r2 • v + r3 • w + r4 • q)</span>
+<span data-line id="l43">  <b class="sD73A49F97583">have</b> fP := <b class="sD73A49F97583">fun</b> r1 r2 r3 r4 : ℝ =&gt; p1 (r1 • v + r2 • w + r3 • q + r4 • z)</span>
+<span data-line id="l44">  <b class="sD73A49F97583">have</b> u12 := jj m v</span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> u13 := jj m w</span>
+<span data-line id="l46">  <b class="sD73A49F97583">have</b> u14 := jj m q</span>
+<span data-line id="l47">  <b class="sD73A49F97583">have</b> u23 := jj v w</span>
+<span data-line id="l48">  <b class="sD73A49F97583">have</b> u24 := jj v q</span>
+<span data-line id="l49">  <b class="sD73A49F97583">have</b> u34 := jj w q</span>
+<span data-line id="l50">  <b class="sD73A49F97583">have</b> v12 := pp v w</span>
+<span data-line id="l51">  <b class="sD73A49F97583">have</b> v13 := pp v q</span>
+<span data-line id="l52">  <b class="sD73A49F97583">have</b> v14 := pp v z</span>
+<span data-line id="l53">  <b class="sD73A49F97583">have</b> v23 := pp w q</span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> v24 := pp w z</span>
+<span data-line id="l55">  <b class="sD73A49F97583">have</b> v34 := pp q z</span>
+<span data-line id="l56">  simp only [map_add, map_smul, hv, hw, hq, a1, a3, ← hj, ← hr, ← hp] at fJ fP u12 u13 u14 u23 u24 u34 v12 v13 v14 v23 v24 v34 ⊢</span>
+<span data-line id="l57">  simp only [a2] at fJ fP u12 u13 u14 u23 u24 u34 v12 v13 v14 v23 v24 v34</span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> fH := <b class="sD73A49F97583">fun</b> r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 : ℝ =&gt; hB (r1 • m + r2 • y + r3 • h + r4 • k + r5 • z + r6 • p + r7 • w + r8 • j + r9 • q + r10 • r)</span>
+<span data-line id="l59">  clear hy hh hk hp hj hr a1 a2 a3 hv hw hq</span>
+<span data-line id="l60">  simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, hs y m, hs h m, hs k m, hs z m, hs p m, hs w m, hs j m, hs q m, hs r m, hs h y, hs k y, hs z y, hs p y, hs w y, hs j y,</span>
+<span data-line id="l61">      hs q y, hs r y, hs k h, hs z h, hs p h, hs w h, hs j h, hs q h, hs r h, hs z k, hs p k, hs w k, hs j k, hs q k, hs r k, hs p z, hs w z, hs j z, hs q z, hs r z, hs w p, hs j p, hs q p, hs r p, hs j w, hs q w, hs r w, hs q j, hs r j,</span>
+<span data-line id="l62">      hs r q] at fH fJ fP u12 u13 u14 u23 u24 u34 v12 v13 v14 v23 v24 v34 ⊢</span>
+<span data-line id="l63">  <b class="sD73A49F97583">have</b> key := QuarterNumbers.certificate (mm := B m m) (my := B m y) (mh := B m h) (mk := B m k) (mz := B m z) (mp := B m p) (mw := B m w) (mj := B m j) (mq := B m q) (mr := B m r) (yy := B y y) (yh := B y h) (yk := B y k) (yz := B y z)</span>
+<span data-line id="l64">      (yp := B y p) (yw := B y w) (yj := B y j) (yq := B y q) (yr := B y r) (hh := B h h) (hk := B h k) (hz := B h z) (hp := B h p) (hw := B h w) (hj := B h j) (hq := B h q) (hr := B h r) (kk := B k k) (kz := B k z) (kp := B k p) (kw :=</span>
+<span data-line id="l65">      B k w) (kj := B k j) (kq := B k q) (kr := B k r) (zz := B z z) (zp := B z p) (zw := B z w) (zj := B z j) (zq := B z q) (zr := B z r) (pp := B p p) (pw := B p w) (pj := B p j) (pq := B p q) (pr := B p r) (ww := B w w) (wj := B w j)</span>
+<span data-line id="l66">      (wq := B w q) (wr := B w r) (jj := B j j) (jq := B j q) (jr := B j r) (qq := B q q) (qr := B q r) (rr := B r r) c0 c1 (H := <b class="sD73A49F97583">fun</b> r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 =&gt; (fH r1 r2 r3 r4 r5 r6 r7 r8 r9 r10).trans_eq (<b class="sD73A49F97583">by</b> ring))</span>
+<span data-line id="l67">      (<b class="sD73A49F97583">fun</b> r1 r2 r3 r4 =&gt; <b class="sD73A49F97583">by</b> linear_combination fJ r1 r2 r3 r4)</span>
+<span data-line id="l68">    (<b class="sD73A49F97583">fun</b> r1 r2 r3 r4 =&gt; <b class="sD73A49F97583">by</b> linear_combination fP r1 r2 r3 r4) (<b class="sD73A49F97583">by</b> linear_combination u12) (<b class="sD73A49F97583">by</b> linear_combination u13) (<b class="sD73A49F97583">by</b> linear_combination u14) (<b class="sD73A49F97583">by</b> linear_combination u23) (<b class="sD73A49F97583">by</b> linear_combination u24)</span>
+<span data-line id="l69">    (<b class="sD73A49F97583">by</b> linear_combination u34) (<b class="sD73A49F97583">by</b> linear_combination v12) (<b class="sD73A49F97583">by</b> linear_combination v13) (<b class="sD73A49F97583">by</b> linear_combination v14) (<b class="sD73A49F97583">by</b> linear_combination v23) (<b class="sD73A49F97583">by</b> linear_combination v24) (<b class="sD73A49F97583">by</b> linear_combination v34)</span>
+<span data-line id="l70">  linear_combination key</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="sD73A49F97583">end</b> Abstract</span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="sD73A49F97583">variable</b> {n : <b class="sD73A49F97583">Type</b>*} [Fintype n]</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="s6A737D6A737D">/-- The real part of the inner product, as a real bilinear form. -/</b></span>
+<span data-line id="l77"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">pairing</b> : LinearMap.BilinForm ℝ (n → ℂ) := LinearMap.mk₂ ℝ (<b class="sD73A49F97583">fun</b> x y =&gt; (star x ⬝ᵥ y).re) (<b class="sD73A49F97583">fun</b> x y z =&gt; <b class="sD73A49F97583">by</b> rw [star_add, add_dotProduct, Complex.add_re])</span>
+<span data-line id="l78">  (<b class="sD73A49F97583">fun</b> a x y =&gt; <b class="sD73A49F97583">by</b> simp [star_smul, smul_dotProduct]) (<b class="sD73A49F97583">fun</b> x y z =&gt; <b class="sD73A49F97583">by</b> rw [dotProduct_add, Complex.add_re]) (<b class="sD73A49F97583">fun</b> a x y =&gt; <b class="sD73A49F97583">by</b> simp [dotProduct_smul])</span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pairing_apply</b> (x y : n → ℂ) : pairing x y = (star x ⬝ᵥ y).re := rfl</span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="s6A737D6A737D">/-- A matrix as a real linear map. -/</b></span>
+<span data-line id="l83"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">real</b> (M : Matrix n n ℂ) : (n → ℂ) →ₗ[ℝ] (n → ℂ) := M.mulVecLin.restrictScalars ℝ</span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">real_apply</b> (M : Matrix n n ℂ) (x : n → ℂ) : real M x = M *ᵥ x := rfl</span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">real_symm</b> {M : Matrix n n ℂ} (h : M.IsHermitian) (x y : n → ℂ) : pairing (real M x) y = pairing x (real M y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l88">  rw [pairing_apply, pairing_apply, real_apply, real_apply, re_star, ← re_adjoint M y x, h.eq, re_star]</span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="s6A737D6A737D">/-- A Hermitian matrix between `1 / 2` and `1`. -/</b></span>
+<span data-line id="l91"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">between</b> {P : Matrix n n ℂ} (hP : P.IsHermitian) (p1 : ∀ x, len2 x ≤ <b class="s005CC579B8FF">2</b> * rf P x x) (p2 : ∀ x, rf P x x ≤ len2 x) (x : n → ℂ) : <b class="s005CC579B8FF">0</b> ≤ pairing (real P x - (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • x) (x - real P x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l92">  <b class="sD73A49F97583">have</b> q1 : ∀ x : n → ℂ, pairing x x ≤ <b class="s005CC579B8FF">2</b> * pairing x (real P x) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> rw [pairing_apply, len2_eq]; exact p1 x</span>
+<span data-line id="l93">  <b class="sD73A49F97583">have</b> q2 : ∀ x : n → ℂ, pairing x (real P x) ≤ pairing x x := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> rw [pairing_apply x x, len2_eq]; exact p2 x</span>
+<span data-line id="l94">  -- <b class="s6F42C1B392F0">`b`</b> is `(<b class="s005CC579B8FF">2</b> P - <b class="s005CC579B8FF">1</b>) x`</span>
+<span data-line id="l95">  obtain ⟨b, hb⟩ : ∃ b, b = (<b class="s005CC579B8FF">2</b> : ℝ) • real P x - x := ⟨_, rfl⟩</span>
+<span data-line id="l96">  <b class="sD73A49F97583">have</b> e : real P x = (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • (x + b) := <b class="sD73A49F97583">by</b> rw [hb]; module</span>
+<span data-line id="l97">  <b class="sD73A49F97583">have</b> a1 := q1 (x - b)</span>
+<span data-line id="l98">  <b class="sD73A49F97583">have</b> a2 := q2 b</span>
+<span data-line id="l99">  <b class="sD73A49F97583">have</b> a3 := real_symm hP b x</span>
+<span data-line id="l100">  <b class="sD73A49F97583">have</b> a4 : ∀ x y : n → ℂ, pairing x y = pairing y x := <b class="sD73A49F97583">fun</b> x y =&gt; re_star x y</span>
+<span data-line id="l101">  rw [e] at a3 ⊢</span>
+<span data-line id="l102">  simp only [map_sub, map_add, map_smul, LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, e, a4 b x, a4 (real P b) x] at a1 a2 a3 ⊢</span>
+<span data-line id="l103">  linarith</span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="s6A737D6A737D">/-- **The inequality for one edge**, for couplings up to `1 / 4`. -/</b></span>
+<span data-line id="l106"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">edge_weight</b> {P K : Matrix n n ℂ} {c : ℝ} (hc : <b class="s005CC579B8FF">0</b> &lt; c) (h : c ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) (hP : P.IsHermitian) (hK : K.IsHermitian) (p1 : ∀ x, len2 x ≤ <b class="s005CC579B8FF">2</b> * rf P x x) (p2 : ∀ x, rf P x x ≤ len2 x) (k1 : ∀ x, len2 (K *ᵥ x) ≤ c ^ <b class="s005CC579B8FF">2</b> * len2 x)</span>
+<span data-line id="l107">    {μ z w v u : n → ℂ} (hw : P *ᵥ w = z + K *ᵥ w) (hv : P *ᵥ v = K *ᵥ μ) (hu : P *ᵥ u = P *ᵥ μ - K *ᵥ v - z) :</span>
+<span data-line id="l108">    <b class="s005CC579B8FF">13</b> / <b class="s005CC579B8FF">50</b> / c * len2 z ≤ (star μ ⬝ᵥ (z + K *ᵥ w)).re + height c / c * ((<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">4</b> * c) * (star z ⬝ᵥ (z + K *ᵥ u)).re + <b class="s005CC579B8FF">8</b> * c * (star (P *ᵥ z) ⬝ᵥ (z + K *ᵥ u)).re) +</span>
+<span data-line id="l109">      <b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">2</b> * (c * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> + c) * len2 μ - (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> - c) * rf K μ μ - (star μ ⬝ᵥ (K *ᵥ v)).re - (star μ ⬝ᵥ z).re) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">  obtain ⟨a, ha⟩ : ∃ a, a = c⁻¹ := ⟨_, rfl⟩</span>
+<span data-line id="l111">  <b class="sD73A49F97583">have</b> ac : a * c = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [ha]; exact inv_mul_cancel₀ hc.ne&#039;</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> ca : c * a = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [mul_comm, ac]</span>
+<span data-line id="l113">  obtain ⟨D, hD⟩ : ∃ D, D = (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * c) ^ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * c) := ⟨_, rfl⟩</span>
+<span data-line id="l114">  <b class="sD73A49F97583">have</b> D0 : <b class="s005CC579B8FF">0</b> &lt; D := <b class="sD73A49F97583">by</b> rw [hD]; <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * c := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l115">                        positivity</span>
+<span data-line id="l116">  <b class="sD73A49F97583">have</b> key := abstract (B := pairing) (J := a • real K) (P := real P) (<b class="sD73A49F97583">fun</b> x y =&gt; re_star x y) (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> rw [pairing_apply, len2_eq]; exact len2_nonneg x) (<b class="sD73A49F97583">fun</b> x y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l117">      simp only [LinearMap.smul_apply, map_smul, real_symm hK]) (real_symm hP) (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l118">      simp only [LinearMap.smul_apply, map_smul, smul_eq_mul]</span>
+<span data-line id="l119">      <b class="sD73A49F97583">have</b> h1 := mul_le_mul_of_nonneg_left (k1 x) (sq_nonneg a)</span>
+<span data-line id="l120">      rw [← mul_assoc, ← mul_pow, ac, one_pow, one_mul, ← len2_eq, ← len2_eq] at h1</span>
+<span data-line id="l121">      exact le_of_eq_of_le (<b class="sD73A49F97583">by</b> rw [pairing_apply, real_apply]; ring) h1) (between hP p1 p2) hc.le h (m := μ) (v := a • v) (z := a • z) (w := a • w) (q := a • (μ - u) - (<b class="s005CC579B8FF">2</b> : ℝ) • v)</span>
+<span data-line id="l122">    (<b class="sD73A49F97583">by</b> simp only [map_smul, LinearMap.smul_apply, real_apply, hv]) (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l123">      simp only [map_smul, LinearMap.smul_apply, real_apply, hw, smul_add, smul_smul]</span>
+<span data-line id="l124">      rw [← mul_assoc, ca, one_mul]) (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l125">      simp only [map_smul, map_sub, LinearMap.smul_apply, real_apply, hv, hu, smul_sub, smul_smul]</span>
+<span data-line id="l126">      rw [<b class="sD73A49F97583">show</b> c * (a * a) = a <b class="sD73A49F97583">by</b> rw [← mul_assoc, ca, one_mul], <b class="sD73A49F97583">show</b> c * (<b class="s005CC579B8FF">2</b> * a) = <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> linear_combination <b class="s005CC579B8FF">2</b> * ca]</span>
+<span data-line id="l127">      module)</span>
+<span data-line id="l128">  <b class="sD73A49F97583">have</b> e : (a • z : n → ℂ) + (a • real K) μ - c • ((a • real K) (a • (μ - u) - (<b class="s005CC579B8FF">2</b> : ℝ) • v) + (<b class="s005CC579B8FF">2</b> * c) • (a • real K) (a • v)) = a • (z + K *ᵥ u) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l129">    simp only [map_smul, map_sub, LinearMap.smul_apply, real_apply, smul_sub, smul_add, smul_smul]</span>
+<span data-line id="l130">    rw [<b class="sD73A49F97583">show</b> c * (a * a) = a <b class="sD73A49F97583">by</b> rw [← mul_assoc, ca, one_mul], <b class="sD73A49F97583">show</b> c * (<b class="s005CC579B8FF">2</b> * a) = <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> linear_combination <b class="s005CC579B8FF">2</b> * ca, <b class="sD73A49F97583">show</b> c * (<b class="s005CC579B8FF">2</b> * c * (a * a)) = <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> linear_combination <b class="s005CC579B8FF">2</b> * (c * a + <b class="s005CC579B8FF">1</b>) * ca]</span>
+<span data-line id="l131">    abel</span>
+<span data-line id="l132">  rw [e] at key</span>
+<span data-line id="l133">  simp only [map_smul, map_add, LinearMap.smul_apply, LinearMap.add_apply, smul_eq_mul, pairing_apply, real_apply, len2_eq] at key</span>
+<span data-line id="l134">  rw [← hD] at key</span>
+<span data-line id="l135">  <b class="sD73A49F97583">have</b> s1 : height c = (<b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * c) - <b class="s005CC579B8FF">1</b>) / D := <b class="sD73A49F97583">by</b> rw [height, hD]</span>
+<span data-line id="l136">  <b class="sD73A49F97583">have</b> t : ∀ X : ℝ, c * (a * (a * X)) = a * X := <b class="sD73A49F97583">fun</b> X =&gt; <b class="sD73A49F97583">by</b> linear_combination a * X * ca</span>
+<span data-line id="l137">  simp only [t] at key</span>
+<span data-line id="l138">  rw [s1, div_eq_mul_inv (<b class="s005CC579B8FF">13</b> / <b class="s005CC579B8FF">50</b> : ℝ), ← ha, rf, dotProduct_add (star μ), Complex.add_re]</span>
+<span data-line id="l139">  <b class="sD73A49F97583">have</b> d1 : D * D⁻¹ = <b class="s005CC579B8FF">1</b> := mul_inv_cancel₀ D0.ne&#039;</span>
+<span data-line id="l140">  <b class="sD73A49F97583">have</b> e2 : ∀ E : ℝ, E / D / c = E * D⁻¹ * a := <b class="sD73A49F97583">fun</b> E =&gt; <b class="sD73A49F97583">by</b> rw [ha]; ring</span>
+<span data-line id="l141">  rw [e2]</span>
+<span data-line id="l142">  refine le_of_mul_le_mul_left ?_ (mul_pos (ha ▸ inv_pos.<b class="s005CC579B8FF">2</b> hc : <b class="s005CC579B8FF">0</b> &lt; a) D0)</span>
+<span data-line id="l143">  simp only [dotProduct_add, Complex.add_re, len2_eq]</span>
+<span data-line id="l144">  linear_combination key - <b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">2</b> * D * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> + c) * len2 μ * ac - a * a * (<b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">2</b> * c) - <b class="s005CC579B8FF">1</b>) * ((<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">4</b> * c) * (len2 z + (star z ⬝ᵥ (K *ᵥ u)).re) + <b class="s005CC579B8FF">8</b> * c * ((star (P *ᵥ z) ⬝ᵥ z).re + (star (P *ᵥ z) ⬝ᵥ (K *ᵥ u)).re)) * d1</span>
+<span data-line id="l145"></span>
+<span data-line id="l146"><b class="sD73A49F97583">end</b> Lenticulum.QuarterEdge</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

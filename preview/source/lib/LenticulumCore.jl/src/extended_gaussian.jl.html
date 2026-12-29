@@ -1,0 +1,536 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>extended_gaussian.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="extended_gaussian.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/LenticulumCore.jl/src/extended_gaussian.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/LenticulumCore.jl/src/extended_gaussian.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">extended_gaussian.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/LenticulumCore.jl/src/extended_gaussian.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/LenticulumCore.jl/src/extended_gaussian.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Extended Gaussians: a Gaussian together with a subspace along which it is flat.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D">#     N(μ, Σ) + D        μ ∈ ℝⁿ,  Σ ⪰ 0,  D ⊆ ℝⁿ a subspace (orthonormal basis, columns of D)</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># the law of μ + ε + d with ε ~ N(0, Σ) and d &quot;uniform&quot; on D (Stein &amp; Samuelson&#039;s extended</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># Gaussian distributions). Three kinds of direction in one object: flat (D: a likelihood that</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D"># says nothing there), hard (null(Σ) outside D: no variance at all, a linear constraint) and</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># Gaussian (the rest). `GaussianBelief` holds the first and third; `DiracBelief` is the case</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># with every direction hard; `TrivialBelief` the case with every direction flat.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># The representative is normalised: D orthonormal, and μ and Σ projected onto D⊥, since</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># anything along D is invisible. Pushforward through an affine map is exact in this form; the</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D"># product (`_conjoin`, Mycelium&#039;s `combine`) stacks the hard constraints and adds precisions on</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D"># what they leave free. See `extended_gaussian.md`.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">    ExtendedGaussian(μ, Σ, D)</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">    ExtendedGaussian(μ, Σ)</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s032F629ECBFF">A Gaussian `N(μ, Σ)` made flat along the subspace spanned by the columns of `D`: the law of</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">`μ + ε + d` with `ε ~ N(0, Σ)` and `d` uniform on `span(D)` (an *extended Gaussian</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">distribution*, Stein &amp; Samuelson). `Σ` may be singular: a direction in `null(Σ)` and not in</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">`span(D)` is **hard**, a linear constraint the belief imposes exactly.</b></span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s032F629ECBFF">The constructor normalises the representative: the columns of `D` are made orthonormal (and</b></span>
+<span data-line id="l28"><b class="s032F629ECBFF">dependent ones dropped), and `μ` and `Σ` are projected onto the complement of `span(D)`. `Σ`</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">must be positive semidefinite up to rounding.</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s032F629ECBFF">Operations: [`pushforward`](@ref)`(b, M, c, Q)` (exact through affine maps, with optional</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">added noise), [`preimage`](@ref)`(b, M, c)` (the likelihood of `x` when `b` is about `Mx + c`),</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">[`marginalise`](@ref), conversion from and to `GaussianBelief` ([`extended`](@ref),</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">`GaussianBelief(b)`), [`flat_directions`](@ref), [`hard_directions`](@ref),</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">[`support_entropy`](@ref). The product of two beliefs is Mycelium&#039;s `combine`. A belief with</b></span>
+<span data-line id="l36"><b class="s032F629ECBFF">flat directions has no density and no entropy; one with hard directions has them only relative</b></span>
+<span data-line id="l37"><b class="s032F629ECBFF">to the measure on its support (`support_entropy`).</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">struct</b> ExtendedGaussian{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,V<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector{T}</b>,M<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>,B<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractBelief</b></span>
+<span data-line id="l40">    μ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">V</b></span>
+<span data-line id="l41">    Σ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l42">    D<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">B</b></span>
+<span data-line id="l43">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ExtendedGaussian</b>(μ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, Σ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, D<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>)</span>
+<span data-line id="l44">        n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(μ)</span>
+<span data-line id="l45">        <b class="s005CC579B8FF">size</b>(Σ) <b class="sD73A49F97583">==</b> (n, n) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;μ has length </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> but Σ is </b><b class="s005CC579B8FF">$(size(Σ))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l46">        <b class="s005CC579B8FF">size</b>(D, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;μ has length </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> but D has </b><b class="s005CC579B8FF">$(size(D, 1))</b><b class="s032F629ECBFF"> rows&quot;</b>))</span>
+<span data-line id="l47">        T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(μ), <b class="s005CC579B8FF">eltype</b>(Σ), <b class="s005CC579B8FF">eltype</b>(D)))</span>
+<span data-line id="l48">        <b class="s005CC579B8FF">_nearly_symmetric</b>(<b class="s005CC579B8FF">stop_gradient</b>(Σ)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Σ must be symmetric&quot;</b>))</span>
+<span data-line id="l49">        device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>((μ, Σ, D))</span>
+<span data-line id="l50">        B <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_orth</b>(<b class="s005CC579B8FF">_matrix</b>(T, <b class="s005CC579B8FF">_on_device</b>(device, D)))</span>
+<span data-line id="l51">        <b class="s6A737D6A737D"># Project onto the complement of span(D) through an orthonormal basis U of it, not with</b></span>
+<span data-line id="l52">        <b class="s6A737D6A737D"># I − BBᵀ: when D spans everything U is empty and Σ is exactly zero, where I − BBᵀ would</b></span>
+<span data-line id="l53">        <b class="s6A737D6A737D"># leave a residue of 1e-30 that the relative tolerances below take for a variance.</b></span>
+<span data-line id="l54">        U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_complement</b>(B)</span>
+<span data-line id="l55">        Σu <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">_symmetric_part</b>(U<b class="sD73A49F97583">&#039; * </b><b class="s005CC579B8FF">_matrix</b>(T, <b class="s005CC579B8FF">_on_device</b>(device, Σ)) <b class="sD73A49F97583">*</b> U))</span>
+<span data-line id="l56">        <b class="s005CC579B8FF">_check_psd</b>(Σu, <b class="s032F629ECBFF">&quot;Σ must be positive semidefinite&quot;</b>)</span>
+<span data-line id="l57">        S <b class="sD73A49F97583">=</b> U <b class="sD73A49F97583">*</b> Σu <b class="sD73A49F97583">*</b> U<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l58">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ExtendedGaussian</b>(<b class="s005CC579B8FF">Val</b>(<b class="s005CC579B8FF">:normalised</b>), U <b class="sD73A49F97583">*</b> (U<b class="sD73A49F97583">&#039; * </b><b class="s005CC579B8FF">_vector</b>(T, <b class="s005CC579B8FF">_on_device</b>(device, μ))), (S <b class="sD73A49F97583">+</b> S<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>, B)</span>
+<span data-line id="l59">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l60">    <b class="s6A737D6A737D"># Internal, trusted: parts that are already a normalised representative (`D` orthonormal, `μ`</b></span>
+<span data-line id="l61">    <b class="s6A737D6A737D"># and `Σ` on its complement, `Σ` symmetric positive semidefinite), stored without a check. For</b></span>
+<span data-line id="l62">    <b class="s6A737D6A737D"># the replicas of a plate that share `Σ` and `D` (Lenticulum&#039;s `HardConstraintFactor` block</b></span>
+<span data-line id="l63">    <b class="s6A737D6A737D"># method, P6); the caller guarantees the normalisation.</b></span>
+<span data-line id="l64">    <b class="s005CC579B8FF">ExtendedGaussian</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Val{:normalised}</b>, μ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">V</b>, Σ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b>, D<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">B</b>) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l65">        {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,V<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector{T}</b>,M<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>,B<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">new{T,V,M,B}</b>(μ, Σ, D)</span>
+<span data-line id="l66"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l67"><b class="s6F42C1B392F0">ExtendedGaussian</b>(μ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, Σ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l68">    <b class="s005CC579B8FF">ExtendedGaussian</b>(μ, Σ, <b class="s005CC579B8FF">_zeros_like</b>(μ, <b class="s005CC579B8FF">eltype</b>(μ), <b class="s005CC579B8FF">length</b>(μ), <b class="s005CC579B8FF">0</b>))</span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="s6F42C1B392F0">_numeric_eltype</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian{T}</b>) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">=</b> T</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s6F42C1B392F0">dimension</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l73"><b class="s6F42C1B392F0">isuninformative</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l74"></span>
+<span data-line id="l75"><b class="s6A737D6A737D"># Eigenvalues (or singular values) below this count as zero: the tolerance of `_split_moments`.</b></span>
+<span data-line id="l76"><b class="s6F42C1B392F0">_eig_tol</b>(λ) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(λ) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(λ))) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">16 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">length</b>(λ) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(λ))) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">maximum</b>(abs, λ)</span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="s6A737D6A737D"># --- Subspaces, and their derivatives at constant rank (P4) -------------------------------------</b></span>
+<span data-line id="l79"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l80"><b class="s6A737D6A737D"># Every subspace an extended Gaussian holds or computes (its flat and hard directions, the range of</b></span>
+<span data-line id="l81"><b class="s6A737D6A737D"># a covariance or a precision, the solution set of stacked constraints) comes from a decomposition</b></span>
+<span data-line id="l82"><b class="s6A737D6A737D"># of the *values*, and its rank is decided there by `_eig_tol`. Under automatic differentiation</b></span>
+<span data-line id="l83"><b class="s6A737D6A737D"># (first-order ForwardDiff duals, Zygote) the bases then move by the constant-rank formulas, written</b></span>
+<span data-line id="l84"><b class="s6A737D6A737D"># with the tangent Δ = X − stop_gradient(X), which is zero in value: a basis of a subspace and one</b></span>
+<span data-line id="l85"><b class="s6A737D6A737D"># of its complement turn only into each other, to first order, and no eigenvector or singular</b></span>
+<span data-line id="l86"><b class="s6A737D6A737D"># vector is differentiated, so repeated eigenvalues are no difficulty (the formulas of P25 and P26).</b></span>
+<span data-line id="l87"><b class="s6A737D6A737D"># With floats Δ is exactly zero and every result is the decomposition&#039;s. A tangent that changes a</b></span>
+<span data-line id="l88"><b class="s6A737D6A737D"># rank to first order has no derivative (the value jumps there): under ForwardDiff it is an</b></span>
+<span data-line id="l89"><b class="s6A737D6A737D"># ArgumentError (`_check_constant_rank`, LenticulumCoreForwardDiffExt); a Zygote cotangent cannot</b></span>
+<span data-line id="l90"><b class="s6A737D6A737D"># see it, and the constant-rank derivative is returned. See `extended_gaussian.md`, &quot;Derivatives&quot;.</b></span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="s6F42C1B392F0">_tangent</b>(X) <b class="sD73A49F97583">=</b> X <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">stop_gradient</b>(X)</span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="s6A737D6A737D"># The rank formulas below are first-order only, even though stop_gradient strips every dual layer.</b></span>
+<span data-line id="l95"><b class="s6F42C1B392F0">_has_nested_duals</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l96"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_values</b>(X)</span>
+<span data-line id="l97">    X0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">stop_gradient</b>(X)</span>
+<span data-line id="l98">    (<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">_has_nested_duals</b>(<b class="s005CC579B8FF">eltype</b>(X)) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">eltype</b>(X0) <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractFloat</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l99">        <b class="s032F629ECBFF">&quot;extended Gaussians take floats and first-order ForwardDiff duals of floats; got </b><b class="s005CC579B8FF">$(eltype(X))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l100">    <b class="sD73A49F97583">return</b> X0 <b class="sD73A49F97583">isa</b> AbstractMatrix <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_matrix</b>(X0) <b class="sD73A49F97583">:</b> X0</span>
+<span data-line id="l101"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s6A737D6A737D"># The decompositions, of values only (not differentiated: LenticulumCoreChainRulesCoreExt). The</b></span>
+<span data-line id="l104"><b class="s6A737D6A737D"># eigendecomposition of a symmetric matrix split at `_eig_tol` (range V with eigenvalues λ, null</b></span>
+<span data-line id="l105"><b class="s6A737D6A737D"># space N, all eigenvalues), and the full SVD with its rank.</b></span>
+<span data-line id="l106"><b class="s6F42C1B392F0">_value_eigen</b>(S) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_host_spectral</b>(_host_value_eigen, <b class="s005CC579B8FF">_values</b>(S))</span>
+<span data-line id="l107"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_host_value_eigen</b>(S)</span>
+<span data-line id="l108">    E <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eigen</b>(<b class="s005CC579B8FF">_symmetric_part</b>(S))</span>
+<span data-line id="l109">    keep <b class="sD73A49F97583">=</b> E<b class="sD73A49F97583">.</b>values <b class="sD73A49F97583">.&gt; </b><b class="s005CC579B8FF">_eig_tol</b>(E<b class="sD73A49F97583">.</b>values)</span>
+<span data-line id="l110">    <b class="sD73A49F97583">return</b> E<b class="sD73A49F97583">.</b>vectors[:, keep], E<b class="sD73A49F97583">.</b>values[keep], E<b class="sD73A49F97583">.</b>vectors[:, .<b class="sD73A49F97583">!</b>keep], E<b class="sD73A49F97583">.</b>values</span>
+<span data-line id="l111"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l112"><b class="s6F42C1B392F0">_value_svd</b>(M) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_host_spectral</b>(_host_value_svd, <b class="s005CC579B8FF">_values</b>(M))</span>
+<span data-line id="l113"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_host_value_svd</b>(M)</span>
+<span data-line id="l114">    F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">svd</b>(M; full <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l115">    <b class="sD73A49F97583">return</b> F<b class="sD73A49F97583">.</b>U, F<b class="sD73A49F97583">.</b>S, F<b class="sD73A49F97583">.</b>V, <b class="s005CC579B8FF">count</b>(F<b class="sD73A49F97583">.</b>S <b class="sD73A49F97583">.&gt; </b><b class="s005CC579B8FF">_eig_tol</b>(F<b class="sD73A49F97583">.</b>S))</span>
+<span data-line id="l116"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s6A737D6A737D"># A symmetric matrix that must be positive semidefinite up to rounding, checked on its values.</b></span>
+<span data-line id="l119"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_psd</b>(S, what)</span>
+<span data-line id="l120">    <b class="s005CC579B8FF">isempty</b>(S) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l121">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_value_eigen</b>(S)[<b class="s005CC579B8FF">4</b>]</span>
+<span data-line id="l122">    <b class="s005CC579B8FF">minimum</b>(λ) <b class="sD73A49F97583">&gt;= -</b><b class="s005CC579B8FF">_eig_tol</b>(λ) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$what</b><b class="s032F629ECBFF">; it has the eigenvalue </b><b class="s005CC579B8FF">$(minimum(λ))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l123">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l124"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="s6A737D6A737D"># Refuses a tangent that changes a rank to first order: X = Lᵀ Δ R with L, R the left and right</b></span>
+<span data-line id="l127"><b class="s6A737D6A737D"># null spaces at the value must vanish. Floats and Zygote: nothing to check (ForwardDiff: the ext).</b></span>
+<span data-line id="l128"><b class="s6F42C1B392F0">_check_constant_rank</b>(X, Δ, scale, what) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l129"><b class="s6A737D6A737D"># the size of a spectrum of values (not differentiated: Zygote has no rule for `maximum` with `init`)</b></span>
+<span data-line id="l130"><b class="s6A737D6A737D"># Both start from a zero of the spectrum&#039;s float type, so a Float32 spectrum stays Float32 (P30).</b></span>
+<span data-line id="l131"><b class="s6F42C1B392F0">_scale</b>(λ) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(abs, λ; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(λ))))</span>
+<span data-line id="l132"><b class="s6F42C1B392F0">_logsum</b>(λ) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(log, λ; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(λ))))</span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="s6A737D6A737D"># A symmetric positive semidefinite S split at constant rank: V a basis of its range and N of its</b></span>
+<span data-line id="l135"><b class="s6A737D6A737D"># null space, at the value V₀, N₀ with eigenvalues λ, moved to first order by</b></span>
+<span data-line id="l136"><b class="s6A737D6A737D">#     V = V₀ + N₀N₀ᵀΔV₀λ⁻¹,   N = N₀ − V₀λ⁻¹V₀ᵀΔN₀,</b></span>
+<span data-line id="l137"><b class="s6A737D6A737D"># and K = V₀ᵀSV₀, positive definite, whose first-order change V₀ᵀΔV₀ is that of the nonzero</b></span>
+<span data-line id="l138"><b class="s6A737D6A737D"># eigenvalues. Returns (V, K, N).</b></span>
+<span data-line id="l139"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_psd_split</b>(S, what)</span>
+<span data-line id="l140">    V0, λ0, N0, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_value_eigen</b>(S)</span>
+<span data-line id="l141">    Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tangent</b>(S)</span>
+<span data-line id="l142">    <b class="s005CC579B8FF">_check_constant_rank</b>(N0<b class="sD73A49F97583">&#039; *</b> Δ <b class="sD73A49F97583">*</b> N0, Δ, <b class="s005CC579B8FF">_scale</b>(λ0), what)</span>
+<span data-line id="l143">    <b class="s6A737D6A737D"># S = 0 (no nonzero eigenvalue): at constant rank it stays 0, N₀ spans everything and does</b></span>
+<span data-line id="l144">    <b class="s6A737D6A737D"># not move. Returned before the broadcasts by λ₀, whose Zygote pullback fails on an empty λ₀.</b></span>
+<span data-line id="l145">    <b class="s005CC579B8FF">isempty</b>(λ0) <b class="sD73A49F97583">&amp;&amp; return</b> V0, <b class="s005CC579B8FF">_zeros_like</b>(S, <b class="s005CC579B8FF">eltype</b>(S), <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>), N0</span>
+<span data-line id="l146">    V <b class="sD73A49F97583">=</b> V0 <b class="sD73A49F97583">.+</b> N0 <b class="sD73A49F97583">*</b> ((N0<b class="sD73A49F97583">&#039; *</b> Δ <b class="sD73A49F97583">*</b> V0) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">transpose</b>(λ0))</span>
+<span data-line id="l147">    N <b class="sD73A49F97583">=</b> N0 <b class="sD73A49F97583">.-</b> V0 <b class="sD73A49F97583">*</b> ((V0<b class="sD73A49F97583">&#039; *</b> Δ <b class="sD73A49F97583">*</b> N0) <b class="sD73A49F97583">./</b> λ0)</span>
+<span data-line id="l148">    K <b class="sD73A49F97583">=</b> V0<b class="sD73A49F97583">&#039; *</b> S <b class="sD73A49F97583">*</b> V0</span>
+<span data-line id="l149">    <b class="sD73A49F97583">return</b> V, (K <b class="sD73A49F97583">+</b> K<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>, N</span>
+<span data-line id="l150"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l151"></span>
+<span data-line id="l152"><b class="s6A737D6A737D"># The pseudo-inverse V K⁻¹ Vᵀ of a split: its derivative is that of S⁺ at constant rank,</b></span>
+<span data-line id="l153"><b class="s6A737D6A737D"># −S⁺ΔS⁺ + NNᵀΔS⁺² + S⁺²ΔNNᵀ.</b></span>
+<span data-line id="l154"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_split_pinv</b>(V, K)</span>
+<span data-line id="l155">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(V, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l156">    <b class="s005CC579B8FF">size</b>(K, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_zeros_like</b>(V, <b class="s005CC579B8FF">eltype</b>(V), n, n)</span>
+<span data-line id="l157">    S <b class="sD73A49F97583">=</b> V <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_spd_inv</b>(K, <b class="s032F629ECBFF">&quot;the range part of a covariance&quot;</b>) <b class="sD73A49F97583">*</b> V<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l158">    <b class="sD73A49F97583">return</b> (S <b class="sD73A49F97583">+</b> S<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l159"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l160"></span>
+<span data-line id="l161"><b class="s6A737D6A737D"># An orthonormal basis of the column space of M (columns below the tolerance dropped). With</b></span>
+<span data-line id="l162"><b class="s6A737D6A737D"># M = U S Vᵀ at the value and B₀ the first r columns of U: B = B₀ + (I − B₀B₀ᵀ) Δ Vᵣ S⁻¹.</b></span>
+<span data-line id="l163"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_orth</b>(M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>)</span>
+<span data-line id="l164">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(M))</span>
+<span data-line id="l165">    <b class="s005CC579B8FF">size</b>(M, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_zeros_like</b>(M, T, <b class="s005CC579B8FF">size</b>(M, <b class="s005CC579B8FF">1</b>), <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l166">    U0, S0, V0, r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_value_svd</b>(M)</span>
+<span data-line id="l167">    Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tangent</b>(M)</span>
+<span data-line id="l168">    <b class="s005CC579B8FF">_check_constant_rank</b>(U0[:, (r <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b><b class="s005CC579B8FF">end</b>]<b class="sD73A49F97583">&#039; *</b> Δ <b class="sD73A49F97583">*</b> V0[:, (r <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b><b class="s005CC579B8FF">end</b>], Δ, <b class="s005CC579B8FF">_scale</b>(S0),</span>
+<span data-line id="l169">                         <b class="s032F629ECBFF">&quot;the span of an extended Gaussian&#039;s flat directions&quot;</b>)</span>
+<span data-line id="l170">    B0 <b class="sD73A49F97583">=</b> U0[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r]</span>
+<span data-line id="l171">    X <b class="sD73A49F97583">=</b> Δ <b class="sD73A49F97583">*</b> (V0[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r] <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">transpose</b>(S0[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r]))</span>
+<span data-line id="l172">    <b class="sD73A49F97583">return</b> B0 <b class="sD73A49F97583">.+</b> (X <b class="sD73A49F97583">.-</b> B0 <b class="sD73A49F97583">*</b> (B0<b class="sD73A49F97583">&#039; *</b> X))</span>
+<span data-line id="l173"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l174"></span>
+<span data-line id="l175"><b class="s6A737D6A737D"># An orthonormal basis of the orthogonal complement of the column space of B (B of full column</b></span>
+<span data-line id="l176"><b class="s6A737D6A737D"># rank; orthonormal where it is called). With W₀ the complement at the value and B⁺ its</b></span>
+<span data-line id="l177"><b class="s6A737D6A737D"># pseudo-inverse there: W = W₀ − (B⁺)ᵀΔᵀW₀.</b></span>
+<span data-line id="l178"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_complement</b>(B<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>)</span>
+<span data-line id="l179">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(B, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l180">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(B))</span>
+<span data-line id="l181">    <b class="s005CC579B8FF">size</b>(B, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_eye</b>(B, T, n)</span>
+<span data-line id="l182">    U0, S0, V0, r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_value_svd</b>(B)</span>
+<span data-line id="l183">    Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tangent</b>(B)</span>
+<span data-line id="l184">    W0 <b class="sD73A49F97583">=</b> U0[:, (r <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>n]</span>
+<span data-line id="l185">    <b class="s005CC579B8FF">_check_constant_rank</b>(W0<b class="sD73A49F97583">&#039; *</b> Δ <b class="sD73A49F97583">*</b> V0[:, (r <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b><b class="s005CC579B8FF">end</b>], Δ, <b class="s005CC579B8FF">_scale</b>(S0),</span>
+<span data-line id="l186">                         <b class="s032F629ECBFF">&quot;the complement of a subspace&quot;</b>)</span>
+<span data-line id="l187">    Bp <b class="sD73A49F97583">=</b> V0[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r] <b class="sD73A49F97583">*</b> (U0[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r]<b class="sD73A49F97583">&#039; ./</b> S0[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r])</span>
+<span data-line id="l188">    <b class="sD73A49F97583">return</b> W0 <b class="sD73A49F97583">.-</b> Bp<b class="sD73A49F97583">&#039; *</b> (Δ<b class="sD73A49F97583">&#039; *</b> W0)</span>
+<span data-line id="l189"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l190"></span>
+<span data-line id="l191"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l192"><b class="s032F629ECBFF">    flat_directions(b::ExtendedGaussian) -&gt; Matrix</b></span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="s032F629ECBFF">An orthonormal basis of the subspace along which `b` is flat (says nothing).</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l196"><b class="s6F42C1B392F0">flat_directions</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>) <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>D</span>
+<span data-line id="l197"></span>
+<span data-line id="l198"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l199"><b class="s032F629ECBFF">    hard_directions(b::ExtendedGaussian) -&gt; Matrix</b></span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="s032F629ECBFF">An orthonormal basis of the directions in which `b` has no variance and is not flat: the linear</b></span>
+<span data-line id="l202"><b class="s032F629ECBFF">constraints `Hᵀx = Hᵀμ` it imposes exactly.</b></span>
+<span data-line id="l203"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l204"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">hard_directions</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l205">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l206">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_complement</b>(b<b class="sD73A49F97583">.</b>D)                       <b class="s6A737D6A737D"># D⊥</b></span>
+<span data-line id="l207">    <b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_zeros_like</b>(U, T, n, <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l208">    S <b class="sD73A49F97583">=</b> U<b class="sD73A49F97583">&#039; *</b> b<b class="sD73A49F97583">.</b>Σ <b class="sD73A49F97583">*</b> U</span>
+<span data-line id="l209">    _, _, N <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_psd_split</b>((S <b class="sD73A49F97583">+</b> S<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>, <b class="s032F629ECBFF">&quot;the hard directions of an extended Gaussian&quot;</b>)</span>
+<span data-line id="l210">    <b class="sD73A49F97583">return</b> U <b class="sD73A49F97583">*</b> N</span>
+<span data-line id="l211"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l212"></span>
+<span data-line id="l213"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l214"><b class="s032F629ECBFF">    support_entropy(b::ExtendedGaussian) -&gt; Real</b></span>
+<span data-line id="l215"></span>
+<span data-line id="l216"><b class="s032F629ECBFF">The differential entropy of `b` relative to Lebesgue measure on its support, the affine subspace</b></span>
+<span data-line id="l217"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{range}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma)``, in orthonormal coordinates:</b></span>
+<span data-line id="l218"></span>
+<span data-line id="l219"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l220"><b class="s032F629ECBFF">H </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">;=</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac r2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,(1 + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log 2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi) </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">;+</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12 </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">textstyle</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_{i=1}^{r} </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_i ,</b></span>
+<span data-line id="l221"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l222"></span>
+<span data-line id="l223"><b class="s032F629ECBFF">over the ``r`` nonzero eigenvalues of ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma``. Without hard directions it is the Gaussian</b></span>
+<span data-line id="l224"><b class="s032F629ECBFF">entropy; a point (every direction hard) has entropy `0`, the convention for clamped variables.</b></span>
+<span data-line id="l225"><b class="s032F629ECBFF">It is the finite part of the entropy of ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal N(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon I)`` as</b></span>
+<span data-line id="l226"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to 0``, after removing ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac{n-r}{2}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log(2</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi e</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon)``; the Bethe free</b></span>
+<span data-line id="l227"><b class="s032F629ECBFF">energy of a graph with hard constraints is finite with it (`extended_gaussian.md`, &quot;Entropy&quot;).</b></span>
+<span data-line id="l228"><b class="s032F629ECBFF">A belief with flat directions has no entropy (it is improper): `ArgumentError`.</b></span>
+<span data-line id="l229"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l230"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">support_entropy</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l231">    <b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l232">        <b class="s032F629ECBFF">&quot;an extended Gaussian with flat directions is improper and has no entropy&quot;</b>))</span>
+<span data-line id="l233">    <b class="s005CC579B8FF">isempty</b>(b<b class="sD73A49F97583">.</b>Σ) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l234">    _, K, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_psd_split</b>(b<b class="sD73A49F97583">.</b>Σ, <b class="s032F629ECBFF">&quot;the support of an extended Gaussian&quot;</b>)</span>
+<span data-line id="l235">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(K, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l236">    r <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l237">    <b class="s6A737D6A737D"># log det K = Σ log λᵢ: K is diagonal at the value, up to rounding</b></span>
+<span data-line id="l238">    ld <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">logdet</b>(<b class="s005CC579B8FF">_chol</b>(K, <b class="s032F629ECBFF">&quot;the covariance on the support&quot;</b>))</span>
+<span data-line id="l239">    <b class="sD73A49F97583">return</b> r <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">_log2π</b>(<b class="s005CC579B8FF">typeof</b>(ld))) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">+</b> ld <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l240"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l241"></span>
+<span data-line id="l242"><b class="s6A737D6A737D"># The belief in coordinates along its non-hard directions: x = x0 + U s, with x0 the point it</b></span>
+<span data-line id="l243"><b class="s6A737D6A737D"># fixes along its hard directions H (x0 = HHᵀμ) and U an orthonormal basis of H⊥ (its Gaussian</b></span>
+<span data-line id="l244"><b class="s6A737D6A737D"># and flat directions). In s it is the Gaussian part in canonical form, (η_s, Λ_s) = (Uᵀη, UᵀΛU)</b></span>
+<span data-line id="l245"><b class="s6A737D6A737D"># with (η, Λ) = `_canonical_part(b)`: zero precision along the flat directions. Substituting the</b></span>
+<span data-line id="l246"><b class="s6A737D6A737D"># hard directions out is how a factor with a smooth density takes a hard input, as it takes a</b></span>
+<span data-line id="l247"><b class="s6A737D6A737D"># point (`extended_gaussian.md`, &quot;Entropy&quot;).</b></span>
+<span data-line id="l248"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_hard_reduction</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>)</span>
+<span data-line id="l249">    H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">hard_directions</b>(b)</span>
+<span data-line id="l250">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_complement</b>(H)</span>
+<span data-line id="l251">    η, Λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_canonical_part</b>(b)</span>
+<span data-line id="l252">    Λs <b class="sD73A49F97583">=</b> U<b class="sD73A49F97583">&#039; *</b> Λ <b class="sD73A49F97583">*</b> U</span>
+<span data-line id="l253">    <b class="sD73A49F97583">return</b> H <b class="sD73A49F97583">*</b> (H<b class="sD73A49F97583">&#039; *</b> b<b class="sD73A49F97583">.</b>μ), U, U<b class="sD73A49F97583">&#039; *</b> η, (Λs <b class="sD73A49F97583">+</b> Λs<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l254"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l255"></span>
+<span data-line id="l256"><b class="s6A737D6A737D"># The quadratic part on the Gaussian directions: Λ = Σ⁺ (zero on the flat and hard directions)</b></span>
+<span data-line id="l257"><b class="s6A737D6A737D"># and η = Λμ.</b></span>
+<span data-line id="l258"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_canonical_part</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>)</span>
+<span data-line id="l259">    V, K, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_psd_split</b>(b<b class="sD73A49F97583">.</b>Σ, <b class="s032F629ECBFF">&quot;the covariance of an extended Gaussian&quot;</b>)</span>
+<span data-line id="l260">    Λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_split_pinv</b>(V, K)</span>
+<span data-line id="l261">    <b class="sD73A49F97583">return</b> Λ <b class="sD73A49F97583">*</b> b<b class="sD73A49F97583">.</b>μ, Λ</span>
+<span data-line id="l262"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l263"></span>
+<span data-line id="l264"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l265"><b class="s032F629ECBFF">    extended(b) -&gt; ExtendedGaussian</b></span>
+<span data-line id="l266"><b class="s032F629ECBFF">    extended(b, n)</b></span>
+<span data-line id="l267"></span>
+<span data-line id="l268"><b class="s032F629ECBFF">The belief as an [`ExtendedGaussian`](@ref):</b></span>
+<span data-line id="l269"></span>
+<span data-line id="l270"><b class="s032F629ECBFF">- a proper `GaussianBelief`: its mean and covariance, nowhere flat;</b></span>
+<span data-line id="l271"><b class="s032F629ECBFF">- an improper or singular one: flat along `null(Λ)`, with mean `Λ⁺η` and covariance `Λ⁺` on</b></span>
+<span data-line id="l272"><b class="s032F629ECBFF">  `range(Λ)` (`η` must lie in `range(Λ)`: a component along `null(Λ)` is `exp(ηᵀx)` there, which</b></span>
+<span data-line id="l273"><b class="s032F629ECBFF">  no limit of Gaussians gives; `Λ` must be positive semidefinite to rounding);</b></span>
+<span data-line id="l274"><b class="s032F629ECBFF">- a `DiracBelief`: its value, every direction hard;</b></span>
+<span data-line id="l275"><b class="s032F629ECBFF">- `TrivialBelief()` (needs the dimension `n`): flat everywhere.</b></span>
+<span data-line id="l276"></span>
+<span data-line id="l277"><b class="s032F629ECBFF">`η` and `Λ` may be first-order ForwardDiff duals (or tracked by Zygote): the split is taken at the</b></span>
+<span data-line id="l278"><b class="s032F629ECBFF">value and moves at constant rank (`extended_gaussian.md`, &quot;Derivatives&quot;).</b></span>
+<span data-line id="l279"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l280"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">extended</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GaussianBelief</b>)</span>
+<span data-line id="l281">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">dimension</b>(b)</span>
+<span data-line id="l282">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>η), <b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>Λ)))</span>
+<span data-line id="l283">    Λv <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_values</b>(b<b class="sD73A49F97583">.</b>Λ)</span>
+<span data-line id="l284">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">all</b>(iszero, Λv)</span>
+<span data-line id="l285">        <b class="s005CC579B8FF">all</b>(iszero, <b class="s005CC579B8FF">stop_gradient</b>(b<b class="sD73A49F97583">.</b>η)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">_information_outside_range</b>())</span>
+<span data-line id="l286">        Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tangent</b>(b<b class="sD73A49F97583">.</b>Λ)</span>
+<span data-line id="l287">        scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(Λv))</span>
+<span data-line id="l288">        <b class="s005CC579B8FF">_check_constant_rank</b>(Δ, Δ, scale, <b class="s032F629ECBFF">&quot;a zero precision&quot;</b>)</span>
+<span data-line id="l289">        Δη <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tangent</b>(b<b class="sD73A49F97583">.</b>η)</span>
+<span data-line id="l290">        <b class="s005CC579B8FF">_check_constant_rank</b>(Δη, Δη, scale, <b class="s032F629ECBFF">&quot;information at zero precision&quot;</b>)</span>
+<span data-line id="l291">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ExtendedGaussian</b>(<b class="s005CC579B8FF">_zeros_like</b>(b<b class="sD73A49F97583">.</b>η, T, n), <b class="s005CC579B8FF">_zeros_like</b>(b<b class="sD73A49F97583">.</b>η, T, n, n), <b class="s005CC579B8FF">_eye</b>(b<b class="sD73A49F97583">.</b>η, T, n))</span>
+<span data-line id="l292">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l293">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ExtendedGaussian</b>(<b class="s005CC579B8FF">_flat_split</b>(b<b class="sD73A49F97583">.</b>η, b<b class="sD73A49F97583">.</b>Λ)<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l294"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l295"></span>
+<span data-line id="l296"><b class="s6F42C1B392F0">_information_outside_range</b>() <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l297">    <b class="s032F629ECBFF">&quot;an improper Gaussian has an information vector outside the range of its precision; it is \</b></span>
+<span data-line id="l298"><b class="s032F629ECBFF">     not a limit of Gaussians&quot;</b>)</span>
+<span data-line id="l299"></span>
+<span data-line id="l300"><b class="s6A737D6A737D"># The parts of an improper Gaussian (η, Λ) as an extended Gaussian: the mean Λ⁺η, the covariance</b></span>
+<span data-line id="l301"><b class="s6A737D6A737D"># Λ⁺ and an orthonormal basis N of null(Λ), with the tolerances and refusals of `extended`. η and</b></span>
+<span data-line id="l302"><b class="s6A737D6A737D"># Λ may carry derivatives (P21: only η dual, as in Lenticulum&#039;s `_improper_split`; P4: Λ too).</b></span>
+<span data-line id="l303"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_flat_split</b>(η<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, Λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>)</span>
+<span data-line id="l304">    <b class="s005CC579B8FF">_check_psd</b>(Λ, <b class="s032F629ECBFF">&quot;a precision must be positive semidefinite&quot;</b>)</span>
+<span data-line id="l305">    V, K, N <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_psd_split</b>(Λ, <b class="s032F629ECBFF">&quot;a flat precision&quot;</b>)</span>
+<span data-line id="l306">    <b class="s6A737D6A737D"># on η&#039;s values: `norm` of duals whose value is exactly zero is NaN (its scaling divides 0 by</b></span>
+<span data-line id="l307">    <b class="s6A737D6A737D"># 0), which a component N&#039;η that rounds to 0 reached (P21)</b></span>
+<span data-line id="l308">    ηv, Nv <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">stop_gradient</b>(η), <b class="s005CC579B8FF">stop_gradient</b>(N)</span>
+<span data-line id="l309">    Tv <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">_values</b>(Λ))</span>
+<span data-line id="l310">    <b class="s005CC579B8FF">norm</b>(Nv<b class="sD73A49F97583">&#039; *</b> ηv) <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">float</b>(Tv))) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">norm</b>(ηv) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">_information_outside_range</b>())</span>
+<span data-line id="l311">    S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_split_pinv</b>(V, K)</span>
+<span data-line id="l312">    <b class="sD73A49F97583">return</b> (S <b class="sD73A49F97583">*</b> η, S, N)</span>
+<span data-line id="l313"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l314"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">extended</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiracBelief</b>)</span>
+<span data-line id="l315">    v <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>value <b class="sD73A49F97583">isa</b> AbstractVector <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">float</b>.(b<b class="sD73A49F97583">.</b>value) <b class="sD73A49F97583">:</b> [<b class="s005CC579B8FF">float</b>(b<b class="sD73A49F97583">.</b>value)]</span>
+<span data-line id="l316">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ExtendedGaussian</b>(v, <b class="s005CC579B8FF">_zeros_like</b>(v, <b class="s005CC579B8FF">eltype</b>(v), <b class="s005CC579B8FF">length</b>(v), <b class="s005CC579B8FF">length</b>(v)))</span>
+<span data-line id="l317"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l318"><b class="s6F42C1B392F0">extended</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>) <b class="sD73A49F97583">=</b> b</span>
+<span data-line id="l319"><b class="s6F42C1B392F0">extended</b>(b, n<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">extended</b>(b)</span>
+<span data-line id="l320"><b class="s6A737D6A737D"># No information has no element type: `T` gives it (P30), Float64 by default.</b></span>
+<span data-line id="l321"><b class="s6F42C1B392F0">extended</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TrivialBelief</b>, n<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T} </b><b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l322">    <b class="s005CC579B8FF">ExtendedGaussian</b>(<b class="s005CC579B8FF">zeros</b>(T, n), <b class="s005CC579B8FF">zeros</b>(T, n, n), <b class="s005CC579B8FF">Matrix{T}</b>(I, n, n))</span>
+<span data-line id="l323"><b class="s6F42C1B392F0">extended</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, n<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T} </b><b class="sD73A49F97583">=</b> Float64) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">extended</b>(<b class="s005CC579B8FF">TrivialBelief</b>(), n, T)</span>
+<span data-line id="l324"><b class="s6F42C1B392F0">extended</b>(b, n<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">extended</b>(b, n)</span>
+<span data-line id="l325"></span>
+<span data-line id="l326"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l327"><b class="s032F629ECBFF">    GaussianBelief(b::ExtendedGaussian)</b></span>
+<span data-line id="l328"></span>
+<span data-line id="l329"><b class="s032F629ECBFF">The canonical form of an extended Gaussian without hard directions: `Λ = Σ⁺`, `η = Λμ`, declared</b></span>
+<span data-line id="l330"><b class="s032F629ECBFF">improper when `b` is flat anywhere. A hard direction has infinite precision and no canonical</b></span>
+<span data-line id="l331"><b class="s032F629ECBFF">form: that is an `ArgumentError` (keep the `ExtendedGaussian`, or use a `DiracBelief` when every</b></span>
+<span data-line id="l332"><b class="s032F629ECBFF">direction is hard).</b></span>
+<span data-line id="l333"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l334"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">GaussianBelief</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>)</span>
+<span data-line id="l335">    <b class="s005CC579B8FF">size</b>(<b class="s005CC579B8FF">hard_directions</b>(b), <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l336">        <b class="s032F629ECBFF">&quot;an extended Gaussian with hard directions (no variance) has no canonical form&quot;</b>))</span>
+<span data-line id="l337">    η, Λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_canonical_part</b>(b)</span>
+<span data-line id="l338">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">GaussianBelief</b>(η, Λ, <b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l339"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l340"></span>
+<span data-line id="l341"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l342"><b class="s032F629ECBFF">    pushforward(b::ExtendedGaussian, M, c = 0, Q = 0) -&gt; ExtendedGaussian</b></span>
+<span data-line id="l343"></span>
+<span data-line id="l344"><b class="s032F629ECBFF">The law of `M x + c + ε` for `x ~ b` and independent `ε ~ N(0, Q)`: mean `Mμ + c`, covariance</b></span>
+<span data-line id="l345"><b class="s032F629ECBFF">`MΣMᵀ + Q`, flat along `M·span(D)`. Exact for any matrix `M`, also rank-deficient or rectangular.</b></span>
+<span data-line id="l346"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l347"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">pushforward</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>, M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, c <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>, Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l348">    <b class="s005CC579B8FF">size</b>(M, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>μ) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;M has </b><b class="s005CC579B8FF">$(size(M, 2))</b><b class="s032F629ECBFF"> columns, the belief dimension </b><b class="s005CC579B8FF">$(length(b</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">μ))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l349">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(M, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l350">    <b class="s6A737D6A737D"># an integer offset (the default 0) takes the float type of the arithmetic, the belief&#039;s and the</b></span>
+<span data-line id="l351">    <b class="s6A737D6A737D"># map&#039;s (P30; U2, where `float(0)` made a Float32 marginal Float64)</b></span>
+<span data-line id="l352">    cv <b class="sD73A49F97583">=</b> c <b class="sD73A49F97583">isa</b> Number <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">fill</b>(c <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">convert</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>μ), <b class="s005CC579B8FF">eltype</b>(M))), c) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">float</b>(c), m) <b class="sD73A49F97583">:</b> c</span>
+<span data-line id="l353">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>((b, M, c, Q))</span>
+<span data-line id="l354">    b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_extended_on</b>(device, b)</span>
+<span data-line id="l355">    M <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, M)</span>
+<span data-line id="l356">    cv <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, cv)</span>
+<span data-line id="l357">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, Q)</span>
+<span data-line id="l358">    S <b class="sD73A49F97583">=</b> M <b class="sD73A49F97583">*</b> b<b class="sD73A49F97583">.</b>Σ <b class="sD73A49F97583">*</b> M<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l359">    <b class="s6A737D6A737D"># a scalar noise as `S + Q*I`, not `+ Q * I(m)`: Zygote&#039;s pullback of the `Diagonal` fails (P4)</b></span>
+<span data-line id="l360">    Σy <b class="sD73A49F97583">=</b> Q <b class="sD73A49F97583">isa</b> Number <b class="sD73A49F97583">?</b> (<b class="s005CC579B8FF">iszero</b>(Q) <b class="sD73A49F97583">?</b> S <b class="sD73A49F97583">:</b> S <b class="sD73A49F97583">+</b> Q <b class="sD73A49F97583">*</b> I) <b class="sD73A49F97583">:</b> S <b class="sD73A49F97583">+</b> Q</span>
+<span data-line id="l361">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ExtendedGaussian</b>(M <b class="sD73A49F97583">*</b> b<b class="sD73A49F97583">.</b>μ <b class="sD73A49F97583">.+</b> cv, Σy, M <b class="sD73A49F97583">*</b> b<b class="sD73A49F97583">.</b>D)</span>
+<span data-line id="l362"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l363"></span>
+<span data-line id="l364"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l365"><b class="s032F629ECBFF">    marginalise(b::ExtendedGaussian, idx) -&gt; ExtendedGaussian</b></span>
+<span data-line id="l366"></span>
+<span data-line id="l367"><b class="s032F629ECBFF">The law of the coordinates `idx` (a vector of indices or a range): the pushforward through the</b></span>
+<span data-line id="l368"><b class="s032F629ECBFF">selection matrix.</b></span>
+<span data-line id="l369"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l370"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">marginalise</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>, idx)</span>
+<span data-line id="l371">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l372">    S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>μ)), <b class="s005CC579B8FF">length</b>(idx), n)</span>
+<span data-line id="l373">    <b class="sD73A49F97583">for</b> (r, j) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(idx)</span>
+<span data-line id="l374">        S[r, j] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l375">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l376">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">pushforward</b>(b, <b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(b), S))</span>
+<span data-line id="l377"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l378"></span>
+<span data-line id="l379"><b class="s6A737D6A737D"># The product of two extended Gaussians as potentials on ℝⁿ: the intersection of their supports</b></span>
+<span data-line id="l380"><b class="s6A737D6A737D"># (each a hard constraint Hᵀx = Hᵀμ) with the precisions added on what is left free. Written</b></span>
+<span data-line id="l381"><b class="s6A737D6A737D"># x = x₀ + N z with N an orthonormal basis of the free directions, the quadratic part in z is</b></span>
+<span data-line id="l382"><b class="s6A737D6A737D"># NᵀΛN; its null space is flat in the product. Contradictory constraints are an ArgumentError.</b></span>
+<span data-line id="l383"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l384"><b class="s6A737D6A737D"># With weights, it is the geometric mixture a^wa · b^wb (damping, wa + wb = 1): precisions scale</b></span>
+<span data-line id="l385"><b class="s6A737D6A737D"># by the weights, and with `strict = false` the hard values are the weighted least-squares fit of</b></span>
+<span data-line id="l386"><b class="s6A737D6A737D"># both sides&#039; constraints, the limit of precisions wa/ε and wb/ε, instead of a contradiction.</b></span>
+<span data-line id="l387"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_conjoin</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>; wa<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>, wb<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>, strict<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l388">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(a<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l389">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>μ) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;beliefs of dimension </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> and </b><b class="s005CC579B8FF">$(length(b</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">μ))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l390">    Ha, Hb <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">hard_directions</b>(a), <b class="s005CC579B8FF">hard_directions</b>(b)</span>
+<span data-line id="l391">    <b class="s6A737D6A737D"># integer weights (the default 1) take the beliefs&#039; float type, so `sqrt` does not widen (P30)</b></span>
+<span data-line id="l392">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(a<b class="sD73A49F97583">.</b>μ), <b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>μ)))</span>
+<span data-line id="l393">    wa, wb <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_weight</b>(wa, T), <b class="s005CC579B8FF">_weight</b>(wb, T)</span>
+<span data-line id="l394">    C <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">vcat</b>(<b class="s005CC579B8FF">sqrt</b>(wa) <b class="sD73A49F97583">.*</b> Ha<b class="sD73A49F97583">&#039;</b>, <b class="s005CC579B8FF">sqrt</b>(wb) <b class="sD73A49F97583">.*</b> Hb<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l395">    c <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">vcat</b>(<b class="s005CC579B8FF">sqrt</b>(wa) <b class="sD73A49F97583">.*</b> (Ha<b class="sD73A49F97583">&#039; *</b> a<b class="sD73A49F97583">.</b>μ), <b class="s005CC579B8FF">sqrt</b>(wb) <b class="sD73A49F97583">.*</b> (Hb<b class="sD73A49F97583">&#039; *</b> b<b class="sD73A49F97583">.</b>μ))</span>
+<span data-line id="l396">    ηa, Λa <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_canonical_part</b>(a)</span>
+<span data-line id="l397">    ηb, Λb <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_canonical_part</b>(b)</span>
+<span data-line id="l398">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_from_potential</b>(C, c, wa <b class="sD73A49F97583">.*</b> ηa <b class="sD73A49F97583">.+</b> wb <b class="sD73A49F97583">.*</b> ηb, wa <b class="sD73A49F97583">.*</b> Λa <b class="sD73A49F97583">.+</b> wb <b class="sD73A49F97583">.*</b> Λb;</span>
+<span data-line id="l399">                           strict, scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">norm</b>(<b class="s005CC579B8FF">stop_gradient</b>(a<b class="sD73A49F97583">.</b>μ)), <b class="s005CC579B8FF">norm</b>(<b class="s005CC579B8FF">stop_gradient</b>(b<b class="sD73A49F97583">.</b>μ))))</span>
+<span data-line id="l400"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l401"></span>
+<span data-line id="l402"><b class="s6F42C1B392F0">_weight</b>(w<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T}</b>) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">T</b>(w)</span>
+<span data-line id="l403"><b class="s6F42C1B392F0">_weight</b>(w, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type</b>) <b class="sD73A49F97583">=</b> w</span>
+<span data-line id="l404"></span>
+<span data-line id="l405"><b class="s6A737D6A737D"># The extended Gaussian of the potential  [Cx = c] · exp(ηᵀx − xᵀΛx/2)  on ℝⁿ: hard where C</b></span>
+<span data-line id="l406"><b class="s6A737D6A737D"># constrains, Gaussian where Λ is positive on what C leaves free, flat elsewhere. With `strict`,</b></span>
+<span data-line id="l407"><b class="s6A737D6A737D"># constraints without a common solution are an ArgumentError; otherwise x₀ is their</b></span>
+<span data-line id="l408"><b class="s6A737D6A737D"># least-squares solution. `η` must have no component along the flat directions (true for every</b></span>
+<span data-line id="l409"><b class="s6A737D6A737D"># potential built from extended Gaussians: see extended_gaussian.md, &quot;Product&quot;).</b></span>
+<span data-line id="l410"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l411"><b class="s6A737D6A737D"># x₀ = C⁺c, the least-squares solution of least norm; with C = UᵣSVᵣᵀ at the value, P = C⁺ there,</b></span>
+<span data-line id="l412"><b class="s6A737D6A737D"># N₀ = null(C) and Δ the tangent of C, at constant rank (`extended_gaussian.md`, &quot;Derivatives&quot;):</b></span>
+<span data-line id="l413"><b class="s6A737D6A737D">#     x₀ = Pc − PΔPc + PPᵀΔᵀ(I − UᵣUᵣᵀ)c + N₀N₀ᵀΔᵀPᵀPc,     N = N₀ − PΔN₀.</b></span>
+<span data-line id="l414"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_from_potential</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, c<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, η<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, Λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>;</span>
+<span data-line id="l415">                         strict<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>, scale<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l416">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(η)</span>
+<span data-line id="l417">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(C), <b class="s005CC579B8FF">eltype</b>(c), <b class="s005CC579B8FF">eltype</b>(η), <b class="s005CC579B8FF">eltype</b>(Λ)))</span>
+<span data-line id="l418">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l419">        x0, N <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_zeros_like</b>(η, T, n), <b class="s005CC579B8FF">_eye</b>(η, T, n)</span>
+<span data-line id="l420">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l421">        U0, S0, V0, r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_value_svd</b>(C)</span>
+<span data-line id="l422">        Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tangent</b>(C)</span>
+<span data-line id="l423">        Ur, N0 <b class="sD73A49F97583">=</b> U0[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r], V0[:, (r <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>n]</span>
+<span data-line id="l424">        <b class="s005CC579B8FF">_check_constant_rank</b>(U0[:, (r <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b><b class="s005CC579B8FF">end</b>]<b class="sD73A49F97583">&#039; *</b> Δ <b class="sD73A49F97583">*</b> N0, Δ, <b class="s005CC579B8FF">_scale</b>(S0),</span>
+<span data-line id="l425">                             <b class="s032F629ECBFF">&quot;the hard constraints of a product&quot;</b>)</span>
+<span data-line id="l426">        P <b class="sD73A49F97583">=</b> V0[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r] <b class="sD73A49F97583">*</b> (Ur<b class="sD73A49F97583">&#039; ./</b> S0[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r])</span>
+<span data-line id="l427">        Pc <b class="sD73A49F97583">=</b> P <b class="sD73A49F97583">*</b> c</span>
+<span data-line id="l428">        x0 <b class="sD73A49F97583">=</b> Pc <b class="sD73A49F97583">.-</b> P <b class="sD73A49F97583">*</b> (Δ <b class="sD73A49F97583">*</b> Pc) <b class="sD73A49F97583">.+</b> P <b class="sD73A49F97583">*</b> (P<b class="sD73A49F97583">&#039; *</b> (Δ<b class="sD73A49F97583">&#039; *</b> (c <b class="sD73A49F97583">.-</b> Ur <b class="sD73A49F97583">*</b> (Ur<b class="sD73A49F97583">&#039; *</b> c)))) <b class="sD73A49F97583">.+</b> N0 <b class="sD73A49F97583">*</b> (N0<b class="sD73A49F97583">&#039; *</b> (Δ<b class="sD73A49F97583">&#039; *</b> (P<b class="sD73A49F97583">&#039; *</b> Pc)))</span>
+<span data-line id="l429">        Tv <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(S0)</span>
+<span data-line id="l430">        cv, xv <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">stop_gradient</b>(c), P <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">stop_gradient</b>(c)</span>
+<span data-line id="l431">        res <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">norm</b>(<b class="s005CC579B8FF">_values</b>(C) <b class="sD73A49F97583">*</b> xv <b class="sD73A49F97583">-</b> cv)</span>
+<span data-line id="l432">        tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(Tv)) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">norm</b>(cv), scale, <b class="s005CC579B8FF">one</b>(Tv))</span>
+<span data-line id="l433">        <b class="sD73A49F97583">!</b>strict <b class="sD73A49F97583">||</b> res <b class="sD73A49F97583">&lt;=</b> tol <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l434">            <b class="s032F629ECBFF">&quot;contradictory hard constraints: they fix a direction to different values \</b></span>
+<span data-line id="l435"><b class="s032F629ECBFF">             (residual </b><b class="s005CC579B8FF">$res</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l436">        N <b class="sD73A49F97583">=</b> N0 <b class="sD73A49F97583">.-</b> P <b class="sD73A49F97583">*</b> (Δ <b class="sD73A49F97583">*</b> N0)</span>
+<span data-line id="l437">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l438">    <b class="s005CC579B8FF">size</b>(N, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">ExtendedGaussian</b>(x0, <b class="s005CC579B8FF">_zeros_like</b>(x0, T, n, n))</span>
+<span data-line id="l439">    Λz <b class="sD73A49F97583">=</b> N<b class="sD73A49F97583">&#039; *</b> Λ <b class="sD73A49F97583">*</b> N</span>
+<span data-line id="l440">    ηz <b class="sD73A49F97583">=</b> N<b class="sD73A49F97583">&#039; *</b> (η <b class="sD73A49F97583">-</b> Λ <b class="sD73A49F97583">*</b> x0)</span>
+<span data-line id="l441">    V, K, W <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_psd_split</b>((Λz <b class="sD73A49F97583">+</b> Λz<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>, <b class="s032F629ECBFF">&quot;the precision of a product&quot;</b>)</span>
+<span data-line id="l442">    Sz <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_split_pinv</b>(V, K)</span>
+<span data-line id="l443">    μ <b class="sD73A49F97583">=</b> x0 <b class="sD73A49F97583">+</b> N <b class="sD73A49F97583">*</b> (Sz <b class="sD73A49F97583">*</b> ηz)</span>
+<span data-line id="l444">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ExtendedGaussian</b>(μ, N <b class="sD73A49F97583">*</b> Sz <b class="sD73A49F97583">*</b> N<b class="sD73A49F97583">&#039;</b>, N <b class="sD73A49F97583">*</b> W)</span>
+<span data-line id="l445"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l446"></span>
+<span data-line id="l447"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l448"><b class="s032F629ECBFF">    preimage(b::ExtendedGaussian, M, c = 0) -&gt; ExtendedGaussian</b></span>
+<span data-line id="l449"></span>
+<span data-line id="l450"><b class="s032F629ECBFF">The likelihood ``x </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mapsto b(Mx + c)`` as an extended Gaussian on the domain of `M`: what `b`</b></span>
+<span data-line id="l451"><b class="s032F629ECBFF">says about `x` when it is a belief about `y = Mx + c`. Hard where `Mx + c` would have to lie in a</b></span>
+<span data-line id="l452"><b class="s032F629ECBFF">hard direction of `b`, Gaussian with precision ``M^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Sigma^+ M`` where `b` is Gaussian, flat along</b></span>
+<span data-line id="l453"><b class="s032F629ECBFF">`null(M)` and along the preimage of `b`&#039;s flat directions. Exact for any `M`. With</b></span>
+<span data-line id="l454"><b class="s032F629ECBFF">[`pushforward`](@ref) it gives the message of a linear relation: `preimage(pushforward(...), Aₜ)`.</b></span>
+<span data-line id="l455"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l456"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">preimage</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>, M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, c <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l457">    <b class="s005CC579B8FF">size</b>(M, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>μ) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;M has </b><b class="s005CC579B8FF">$(size(M, 1))</b><b class="s032F629ECBFF"> rows, the belief dimension </b><b class="s005CC579B8FF">$(length(b</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">μ))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l458">    <b class="s6A737D6A737D"># an integer offset (the default 0) takes the belief&#039;s float type (P30)</b></span>
+<span data-line id="l459">    cv <b class="sD73A49F97583">=</b> c <b class="sD73A49F97583">isa</b> Number <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">fill</b>(c <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">convert</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>μ), <b class="s005CC579B8FF">eltype</b>(M))), c) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">float</b>(c), <b class="s005CC579B8FF">size</b>(M, <b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">:</b> c</span>
+<span data-line id="l460">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>((b, M, c))</span>
+<span data-line id="l461">    b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_extended_on</b>(device, b)</span>
+<span data-line id="l462">    M <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, M)</span>
+<span data-line id="l463">    cv <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, cv)</span>
+<span data-line id="l464">    H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">hard_directions</b>(b)</span>
+<span data-line id="l465">    η, Λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_canonical_part</b>(b)</span>
+<span data-line id="l466">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_from_potential</b>(H<b class="sD73A49F97583">&#039; *</b> M, H<b class="sD73A49F97583">&#039; *</b> (b<b class="sD73A49F97583">.</b>μ <b class="sD73A49F97583">.-</b> cv), M<b class="sD73A49F97583">&#039; *</b> (η <b class="sD73A49F97583">.-</b> Λ <b class="sD73A49F97583">*</b> cv), M<b class="sD73A49F97583">&#039; *</b> Λ <b class="sD73A49F97583">*</b> M;</span>
+<span data-line id="l467">                           scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">norm</b>(<b class="s005CC579B8FF">stop_gradient</b>(b<b class="sD73A49F97583">.</b>μ)))</span>
+<span data-line id="l468"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l469"></span>
+<span data-line id="l470"><b class="s6A737D6A737D"># The joint of independent extended Gaussians (a vector or a tuple): means stacked, covariances</b></span>
+<span data-line id="l471"><b class="s6A737D6A737D"># and flat directions block-diagonal. Built by `vcat` and `cat`, not by writes into zero arrays:</b></span>
+<span data-line id="l472"><b class="s6A737D6A737D"># Zygote cannot differentiate those (P4).</b></span>
+<span data-line id="l473"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_independent_join</b>(bs<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Tuple,AbstractVector}</b>)</span>
+<span data-line id="l474">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_first_device</b>(bs)</span>
+<span data-line id="l475">    bs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(b <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_extended_on</b>(device, b), bs)</span>
+<span data-line id="l476">    μ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(vcat, <b class="s005CC579B8FF">map</b>(b <b class="sD73A49F97583">-&gt;</b> b<b class="sD73A49F97583">.</b>μ, bs))</span>
+<span data-line id="l477">    Σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_block_diagonal</b>(<b class="s005CC579B8FF">map</b>(b <b class="sD73A49F97583">-&gt;</b> b<b class="sD73A49F97583">.</b>Σ, bs))</span>
+<span data-line id="l478">    D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_block_diagonal</b>(<b class="s005CC579B8FF">map</b>(b <b class="sD73A49F97583">-&gt;</b> b<b class="sD73A49F97583">.</b>D, bs))</span>
+<span data-line id="l479">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ExtendedGaussian</b>(μ, Σ, D)</span>
+<span data-line id="l480"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l481"><b class="s6F42C1B392F0">_block_diagonal</b>(blocks) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(blocks) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">first</b>(blocks)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">cat</b>(blocks<b class="sD73A49F97583">...</b>; dims <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">2</b>)))</span>
+<span data-line id="l482"></span>
+<span data-line id="l483"><b class="s6A737D6A737D"># Damping (Mycelium&#039;s `damp`): the geometric mixture new^α · old^(1-α), the rule canonical damping</b></span>
+<span data-line id="l484"><b class="s6A737D6A737D"># of a GaussianBelief follows. Precisions are mixed; a direction flat in one side carries the</b></span>
+<span data-line id="l485"><b class="s6A737D6A737D"># other&#039;s precision scaled by its weight, so it becomes informative gradually; hard directions take</b></span>
+<span data-line id="l486"><b class="s6A737D6A737D"># the weighted average of the two sides&#039; values.</b></span>
+<span data-line id="l487"><b class="s6F42C1B392F0">_damp_extended</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>, α<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l488">    <b class="s005CC579B8FF">_conjoin</b>(a, b; wa <b class="sD73A49F97583">=</b> α, wb <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> α, strict <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l489"></span>
+<span data-line id="l490"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l491"><b class="s032F629ECBFF">    belief_mean(b::ExtendedGaussian)</b></span>
+<span data-line id="l492"><b class="s032F629ECBFF">    belief_cov(b::ExtendedGaussian)</b></span>
+<span data-line id="l493"></span>
+<span data-line id="l494"><b class="s032F629ECBFF">The mean `μ` and covariance `Σ` of an extended Gaussian that is flat nowhere (hard directions</b></span>
+<span data-line id="l495"><b class="s032F629ECBFF">allowed: they have variance zero). Along a flat direction there is no mean, which is an</b></span>
+<span data-line id="l496"><b class="s032F629ECBFF">`ArgumentError`.</b></span>
+<span data-line id="l497"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l498"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">belief_mean</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>)</span>
+<span data-line id="l499">    <b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;belief_mean: the extended Gaussian is flat along </b><b class="s005CC579B8FF">$(size(b</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">D, 2))</b><b class="s032F629ECBFF"> direction(s)&quot;</b>))</span>
+<span data-line id="l500">    <b class="sD73A49F97583">return</b> b<b class="sD73A49F97583">.</b>μ</span>
+<span data-line id="l501"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l502"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">belief_cov</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>)</span>
+<span data-line id="l503">    <b class="s005CC579B8FF">size</b>(b<b class="sD73A49F97583">.</b>D, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;belief_cov: the extended Gaussian is flat along </b><b class="s005CC579B8FF">$(size(b</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">D, 2))</b><b class="s032F629ECBFF"> direction(s)&quot;</b>))</span>
+<span data-line id="l504">    <b class="sD73A49F97583">return</b> b<b class="sD73A49F97583">.</b>Σ</span>
+<span data-line id="l505"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l506"></span>
+<span data-line id="l507"></span>
+<span data-line id="l508">Adapt<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">adapt_structure</b>(to, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ExtendedGaussian</b>(<b class="s005CC579B8FF">Val</b>(<b class="s005CC579B8FF">:normalised</b>),</span>
+<span data-line id="l509">    Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, b<b class="sD73A49F97583">.</b>μ), Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, b<b class="sD73A49F97583">.</b>Σ), Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, b<b class="sD73A49F97583">.</b>D))</span>
+<span data-line id="l510"><b class="s6F42C1B392F0">_device_leaf</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(b<b class="sD73A49F97583">.</b>μ)</span>
+<span data-line id="l511"></span>
+<span data-line id="l512"><b class="s6F42C1B392F0">_extended_on</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>) <b class="sD73A49F97583">=</b> b</span>
+<span data-line id="l513"><b class="s6F42C1B392F0">_extended_on</b>(prototype, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExtendedGaussian</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ExtendedGaussian</b>(<b class="s005CC579B8FF">Val</b>(<b class="s005CC579B8FF">:normalised</b>),</span>
+<span data-line id="l514">    <b class="s005CC579B8FF">_on_device</b>(prototype, b<b class="sD73A49F97583">.</b>μ), <b class="s005CC579B8FF">_on_device</b>(prototype, b<b class="sD73A49F97583">.</b>Σ), <b class="s005CC579B8FF">_on_device</b>(prototype, b<b class="sD73A49F97583">.</b>D))</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HybridImplicit.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="HybridImplicit.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/HybridImplicit.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/HybridImplicit.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">HybridImplicit.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/HybridImplicit.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/HybridImplicit.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.BetheImplicit</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.HybridStationary</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.ImplicitContDiff</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># How converged beliefs move with the parameters, with mean-field nodes</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">Vault note: `L-SPEC-005 The Hybrid Free Energy`, §1 and §3. Finite discrete variables, any graph, potentials `&gt; 0` that depend on a parameter `r` of any</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">Banach space. Without mean-field nodes (`N` empty) this is belief propagation.</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `exists_hybrid_family`: a positive stationary point that is `HybridNondegenerate` continues to a family of stationary points for nearby parameters. The</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">  family is as smooth as the potentials, and there are no other stationary points near it.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `contDiffAt_of_continuousAt`: so beliefs that are stationary for every parameter near `r₀` and continuous at `r₀` are as smooth as the potentials.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `hasFDerivAt_hybridFreeEnergy`: their free energy has the derivative of the potentials at fixed beliefs, at every parameter near `r₀`.</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="s6A737D6A737D">`HybridNondegenerate` asks that the second derivative of the free energy, as a bilinear form on the tangent directions, has no kernel</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">(`hasDerivAt_hybridSlope`: `hybridHessian` is that derivative). Where it fails a stationary point can branch or vanish.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">open</b> Finset Filter Topology</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s6A737D6A737D">/-- A linear map from a finite-dimensional space to its dual is invertible if it has no kernel. -/</b></span>
+<span data-line id="l25"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isInvertible_of_forms</b> {T : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup T] [NormedSpace ℝ T] [FiniteDimensional ℝ T] {A : T →L[ℝ] T →L[ℝ] ℝ}</span>
+<span data-line id="l26">    (h : ∀ d, A d = <b class="s005CC579B8FF">0</b> → d = <b class="s005CC579B8FF">0</b>) : A.IsInvertible := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l27">  <b class="sD73A49F97583">have</b> hinj : Function.Injective A.toLinearMap := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l28">    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot&#039;]</span>
+<span data-line id="l29">    exact h</span>
+<span data-line id="l30">  <b class="sD73A49F97583">have</b> hrank : Module.finrank ℝ T = Module.finrank ℝ (T →L[ℝ] ℝ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l31">    rw [← (LinearMap.toContinuousLinearMap : (T →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (T →L[ℝ] ℝ)).finrank_eq]</span>
+<span data-line id="l32">    exact (Subspace.dual_finrank_eq (K := ℝ) (V := T)).symm</span>
+<span data-line id="l33">  exact ⟨(LinearMap.linearEquivOfInjective _ hinj hrank).toContinuousLinearEquiv, <b class="sD73A49F97583">by</b> ext; rfl⟩</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- The implicit function theorem for an equation `∑ i, G i (r, d) * p i e = 0` for all `e`, with the unknown `d` in the same space as `e`. `H` is the</b></span>
+<span data-line id="l36"><b class="s6A737D6A737D">derivative in `d`. -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_contDiffAt_of_forms</b> {P T ι : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup P] [NormedSpace ℝ P] [CompleteSpace P] [NormedAddCommGroup T] [NormedSpace ℝ T]</span>
+<span data-line id="l38">    [FiniteDimensional ℝ T] [Fintype ι] {k : WithTop ℕ∞} (hk : k ≠ <b class="s005CC579B8FF">0</b>) {p : ι → T →L[ℝ] ℝ} {G : ι → P × T → ℝ} {r₀ : P} {H : T → T → ℝ}</span>
+<span data-line id="l39">    (hG : ∀ i, ContDiffAt ℝ k (G i) (r₀, <b class="s005CC579B8FF">0</b>)) (h0 : ∀ e, ∑ i, G i (r₀, <b class="s005CC579B8FF">0</b>) * p i e = <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l40">    (hH : ∀ d e, HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; ∑ i, G i (r₀, q • d) * p i e) (H d e) <b class="s005CC579B8FF">0</b>) (hnd : ∀ d, (∀ e, H d e = <b class="s005CC579B8FF">0</b>) → d = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l41">    ∃ D : P → T, D r₀ = <b class="s005CC579B8FF">0</b> ∧ ContDiffAt ℝ k D r₀ ∧ ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (r₀, (<b class="s005CC579B8FF">0</b> : T)), (∀ e, ∑ i, G i x * p i e = <b class="s005CC579B8FF">0</b>) ↔ D x.<b class="s005CC579B8FF">1</b> = x.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l42">  <b class="sD73A49F97583">have</b> : CompleteSpace T := FiniteDimensional.completeSpace ℝ T</span>
+<span data-line id="l43">  <b class="sD73A49F97583">let</b> Φ : P × T → T →L[ℝ] ℝ := <b class="sD73A49F97583">fun</b> x =&gt; ∑ i, G i x • p i</span>
+<span data-line id="l44">  <b class="sD73A49F97583">have</b> hΦe : ∀ x e, Φ x e = ∑ i, G i x * p i e := <b class="sD73A49F97583">fun</b> x e =&gt; <b class="sD73A49F97583">by</b> simp [Φ]</span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> hΦ : ContDiffAt ℝ k Φ (r₀, (<b class="s005CC579B8FF">0</b> : T)) := ContDiffAt.sum <b class="sD73A49F97583">fun</b> i _ =&gt; (hG i).smul contDiffAt_const</span>
+<span data-line id="l46">  <b class="sD73A49F97583">have</b> hA : ∀ d e : T, (fderiv ℝ Φ (r₀, <b class="s005CC579B8FF">0</b>) ∘L .inr ℝ P T) d e = H d e := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l47">    intro d e</span>
+<span data-line id="l48">    <b class="sD73A49F97583">have</b> hl : HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; (r₀, q • d)) ((<b class="s005CC579B8FF">0</b> : P), d) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l49">      (hasDerivAt_const <b class="s005CC579B8FF">0</b> r₀).prodMk (<b class="sD73A49F97583">by</b> simpa using (hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).smul_const d)</span>
+<span data-line id="l50">    <b class="sD73A49F97583">have</b> h1 : HasFDerivAt Φ (fderiv ℝ Φ (r₀, <b class="s005CC579B8FF">0</b>)) ((<b class="sD73A49F97583">fun</b> q : ℝ =&gt; (r₀, q • d)) <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l51">      simpa using (hΦ.differentiableAt hk).hasFDerivAt</span>
+<span data-line id="l52">    <b class="sD73A49F97583">have</b> h2 := (ContinuousLinearMap.apply ℝ ℝ e).hasFDerivAt.comp_hasDerivAt <b class="s005CC579B8FF">0</b> (h1.comp_hasDerivAt <b class="s005CC579B8FF">0</b> hl)</span>
+<span data-line id="l53">    refine h2.unique ((hH d e).congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> q =&gt; ?_))</span>
+<span data-line id="l54">    exact hΦe _ _</span>
+<span data-line id="l55">  <b class="sD73A49F97583">have</b> hinv : (fderiv ℝ Φ (r₀, <b class="s005CC579B8FF">0</b>) ∘L .inr ℝ P T).IsInvertible :=</span>
+<span data-line id="l56">    isInvertible_of_forms <b class="sD73A49F97583">fun</b> d hd =&gt; hnd d <b class="sD73A49F97583">fun</b> e =&gt; <b class="sD73A49F97583">by</b> rw [← hA, hd]; rfl</span>
+<span data-line id="l57">  <b class="sD73A49F97583">have</b> h00 : Φ (r₀, <b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> ext e; rw [hΦe, h0]; rfl</span>
+<span data-line id="l58">  refine ⟨hΦ.implicitFunction hk hinv, hΦ.implicitFunction_apply_self hk hinv, hΦ.contDiffAt_implicitFunction hk hinv, ?_⟩</span>
+<span data-line id="l59">  filter_upwards [hΦ.eventually_apply_eq_iff_implicitFunction hk hinv] <b class="sD73A49F97583">with</b> x hx</span>
+<span data-line id="l60">  rw [← hx, h00, ContinuousLinearMap.ext_iff]</span>
+<span data-line id="l61">  exact forall_congr&#039; <b class="sD73A49F97583">fun</b> e =&gt; <b class="sD73A49F97583">by</b> rw [hΦe]; rfl</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="sD73A49F97583">variable</b> {F V N : <b class="sD73A49F97583">Type</b>*} [Fintype F] [Fintype V] [Fintype N] [DecidableEq F] [DecidableEq V]</span>
+<span data-line id="l64">  {X : V → <b class="sD73A49F97583">Type</b>*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]</span>
+<span data-line id="l65">  {s : F → Finset V} {t : N → Finset V}</span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s6A737D6A737D">/-! ### The first and the second derivative of the free energy in the beliefs -/</b></span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="s6A737D6A737D">/-- The derivative of the hybrid free energy in the beliefs, in the direction `(dF, dV)`. -/</b></span>
+<span data-line id="l70"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">hybridSlope</b> (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v) → ℝ) (t : N → Finset V) (g : ∀ n, (∀ v : t n, X v) → ℝ)</span>
+<span data-line id="l71">    (bF : ∀ f, (∀ v : s f, X v) → ℝ) (bV : ∀ v, X v → ℝ) (dF : ∀ f, (∀ v : s f, X v) → ℝ) (dV : ∀ v, X v → ℝ) : ℝ :=</span>
+<span data-line id="l72">  betheSlope s ψ bF bV dF dV - ∑ v, ∑ u, dV v u * ∑ n, scopeField bV (g n) v u</span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="s6A737D6A737D">/-- How `scopeField bV g v u` moves when the beliefs `bV` move in the direction `dV`: one of the other variables of the node is averaged with `dV`. -/</b></span>
+<span data-line id="l75"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">scopeFieldDeriv</b> (bV dV : ∀ v, X v → ℝ) {A : Finset V} (g : (∀ v : A, X v) → ℝ) (v : V) (u : X v) : ℝ :=</span>
+<span data-line id="l76">  <b class="sD73A49F97583">if</b> h : v ∈ A <b class="sD73A49F97583">then</b> ∑ a : ∀ w : A, X w, <b class="sD73A49F97583">if</b> a ⟨v, h⟩ = u <b class="sD73A49F97583">then</b></span>
+<span data-line id="l77">    (∑ w ∈ univ.erase (⟨v, h⟩ : A), (∏ w&#039; ∈ (univ.erase (⟨v, h⟩ : A)).erase w, bV w&#039; (a w&#039;)) * dV w (a w)) * g a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="s6A737D6A737D">/-- The second derivative of the hybrid free energy in the beliefs, in the directions `d` and `e`. -/</b></span>
+<span data-line id="l80"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">hybridHessian</b> (s : F → Finset V) (t : N → Finset V) (g : ∀ n, (∀ v : t n, X v) → ℝ)</span>
+<span data-line id="l81">    (bF : ∀ f, (∀ v : s f, X v) → ℝ) (bV : ∀ v, X v → ℝ) (dF eF : ∀ f, (∀ v : s f, X v) → ℝ) (dV eV : ∀ v, X v → ℝ) : ℝ :=</span>
+<span data-line id="l82">  betheHessian s bF bV dF eF dV eV - ∑ v, ∑ u, eV v u * ∑ n, scopeFieldDeriv bV dV (g n) v u</span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="s6A737D6A737D">/-- No tangent direction but 0 is orthogonal to all tangent directions for the second derivative. -/</b></span>
+<span data-line id="l85"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">HybridNondegenerate</b> (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v) → ℝ) (t : N → Finset V) (g : ∀ n, (∀ v : t n, X v) → ℝ)</span>
+<span data-line id="l86">    (bF : ∀ f, (∀ v : s f, X v) → ℝ) (bV : ∀ v, X v → ℝ) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l87">  ∀ dF dV, IsTangent s ψ dF dV → (∀ eF eV, IsTangent s ψ eF eV → hybridHessian s t g bF bV dF eF dV eV = <b class="s005CC579B8FF">0</b>) → dF = <b class="s005CC579B8FF">0</b> ∧ dV = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="sD73A49F97583">variable</b> {ψ bF : ∀ f, (∀ v : s f, X v) → ℝ} {bV : ∀ v, X v → ℝ} {g : ∀ n, (∀ v : t n, X v) → ℝ}</span>
+<span data-line id="l90"></span>
+<span data-line id="l91">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l92"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isHybridStationary_iff_slope</b> (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ f a) (hF : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a) (hV : ∀ v u, <b class="s005CC579B8FF">0</b> &lt; bV v u) :</span>
+<span data-line id="l93">    IsHybridStationary s ψ t g bF bV ↔ ∀ dF dV, IsTangent s ψ dF dV → hybridSlope s ψ t g bF bV dF dV = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l94">  <b class="sD73A49F97583">have</b> h : ∀ dF dV, IsTangent s ψ dF dV →</span>
+<span data-line id="l95">      HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; hybridFreeEnergy s ψ t g (bF + r • dF) (bV + r • dV)) (hybridSlope s ψ t g bF bV dF dV) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> dF dV hd =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l96">    refine (hasDerivAt_hybrid hψ hF hV hd).congr_deriv ?_</span>
+<span data-line id="l97">    simp only [hybridSlope, nodeMessage, ← Real.exp_sum, Real.log_exp]</span>
+<span data-line id="l98">  exact forall₂_congr <b class="sD73A49F97583">fun</b> _ _ =&gt; imp_congr_right <b class="sD73A49F97583">fun</b> hd =&gt; ⟨<b class="sD73A49F97583">fun</b> h0 =&gt; (h _ _ hd).unique h0, <b class="sD73A49F97583">fun</b> h0 =&gt; h0 ▸ h _ _ hd⟩</span>
+<span data-line id="l99"></span>
+<span data-line id="l100">omit [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l101"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_scopeField</b> (dV : ∀ v, X v → ℝ) {A : Finset V} (g : (∀ v : A, X v) → ℝ) (v : V) (u : X v) :</span>
+<span data-line id="l102">    HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; scopeField (bV + q • dV) g v u) (scopeFieldDeriv bV dV g v u) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l103">  by_cases h : v ∈ A</span>
+<span data-line id="l104">  · simp only [scopeField, scopeFieldDeriv, h, dite_true]</span>
+<span data-line id="l105">    refine HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l106">    by_cases ha : a ⟨v, h⟩ = u</span>
+<span data-line id="l107">    · simp only [ha, ite_true]</span>
+<span data-line id="l108">      <b class="sD73A49F97583">have</b> h2 : ∀ w ∈ univ.erase (⟨v, h⟩ : A), HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; (bV + q • dV) w (a w)) (dV w (a w)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> w _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l109">        simpa using ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).mul_const (dV w (a w))).const_add (bV w (a w))</span>
+<span data-line id="l110">      refine ((HasDerivAt.fun_finsetProd h2).mul_const (g a)).congr_deriv ?_</span>
+<span data-line id="l111">      simp only [zero_smul, add_zero, smul_eq_mul]</span>
+<span data-line id="l112">    · simp only [ha, ite_false]</span>
+<span data-line id="l113">      exact hasDerivAt_const _ _</span>
+<span data-line id="l114">  · simp only [scopeField, scopeFieldDeriv, h, dite_false]</span>
+<span data-line id="l115">    exact hasDerivAt_const _ _</span>
+<span data-line id="l116"></span>
+<span data-line id="l117">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l118"><b class="s6A737D6A737D">/-- `hybridHessian` is the derivative of `hybridSlope`. -/</b></span>
+<span data-line id="l119"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_hybridSlope</b> (hF : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a) (hV : ∀ v u, <b class="s005CC579B8FF">0</b> &lt; bV v u) (dF eF : ∀ f, (∀ v : s f, X v) → ℝ) (dV eV : ∀ v, X v → ℝ) :</span>
+<span data-line id="l120">    HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; hybridSlope s ψ t g (bF + q • dF) (bV + q • dV) eF eV) (hybridHessian s t g bF bV dF eF dV eV) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hline : ∀ b d : ℝ, HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; b + q * d) d <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> b d =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l122">    simpa using ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).mul_const d).const_add b</span>
+<span data-line id="l123">  refine HasDerivAt.sub (HasDerivAt.add ?_ ?_) ?_</span>
+<span data-line id="l124">  · refine HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> f _ =&gt; HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l125">    <b class="sD73A49F97583">have</b> h := (((hline (bF f a) (dF f a)).log (<b class="sD73A49F97583">by</b> simpa using (hF f a).ne&#039;)).sub_const (Real.log (ψ f a))).add_const <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l126">    simpa using h.const_mul (eF f a)</span>
+<span data-line id="l127">  · refine HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> v _ =&gt; HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> u _ =&gt; ?_</span>
+<span data-line id="l128">    <b class="sD73A49F97583">have</b> h := ((hline (bV v u) (dV v u)).log (<b class="sD73A49F97583">by</b> simpa using (hV v u).ne&#039;)).add_const <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l129">    simpa using (h.const_mul (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ))).const_mul (eV v u)</span>
+<span data-line id="l130">  · exact HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> v _ =&gt; HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> u _ =&gt; (HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> n _ =&gt; hasDerivAt_scopeField dV (g n) v u).const_mul _</span>
+<span data-line id="l131"></span>
+<span data-line id="l132">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l133"><b class="s6A737D6A737D">/-- Without mean-field nodes the condition is the one for belief propagation. -/</b></span>
+<span data-line id="l134"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hybridNondegenerate_iff_of_isEmpty</b> [IsEmpty N] : HybridNondegenerate s ψ t g bF bV ↔ BetheNondegenerate s ψ bF bV := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l135">  simp [HybridNondegenerate, BetheNondegenerate, hybridHessian]</span>
+<span data-line id="l136"></span>
+<span data-line id="l137">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l138"><b class="s6A737D6A737D">/-- Without mean-field nodes the stationary points are those of the Bethe free energy. -/</b></span>
+<span data-line id="l139"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isHybridStationary_iff_of_isEmpty</b> [IsEmpty N] : IsHybridStationary s ψ t g bF bV ↔ IsStationary s ψ bF bV := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l140">  simp [IsHybridStationary, IsStationary, hybridFreeEnergy]</span>
+<span data-line id="l141"></span>
+<span data-line id="l142"><b class="s6A737D6A737D">/-! ### The family of stationary points -/</b></span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="sD73A49F97583">variable</b> {P : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup P] [NormedSpace ℝ P] {k : WithTop ℕ∞} {r₀ : P}</span>
+<span data-line id="l145"></span>
+<span data-line id="l146">omit [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l147"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiffAt_scopeField</b> {c : P → ∀ v, X v → ℝ} {A : Finset V} {g : P → (∀ v : A, X v) → ℝ} (hc : ∀ v u, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; c r v u) r₀)</span>
+<span data-line id="l148">    (hg : ∀ a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; g r a) r₀) (v : V) (u : X v) : ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; scopeField (c r) (g r) v u) r₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l149">  by_cases h : v ∈ A</span>
+<span data-line id="l150">  · simp only [scopeField, h, dite_true]</span>
+<span data-line id="l151">    refine ContDiffAt.sum <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l152">    by_cases ha : a ⟨v, h⟩ = u</span>
+<span data-line id="l153">    · simp only [ha, ite_true]</span>
+<span data-line id="l154">      exact (contDiffAt_prod <b class="sD73A49F97583">fun</b> (w : A) _ =&gt; hc w (a w)).mul (hg a)</span>
+<span data-line id="l155">    · simp only [ha, ite_false]</span>
+<span data-line id="l156">      exact contDiffAt_const</span>
+<span data-line id="l157">  · simp only [scopeField, h, dite_false]</span>
+<span data-line id="l158">    exact contDiffAt_const</span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="sD73A49F97583">variable</b> {Ψ : P → ∀ f, (∀ v : s f, X v) → ℝ} {Γ : P → ∀ n, (∀ v : t n, X v) → ℝ}</span>
+<span data-line id="l161"></span>
+<span data-line id="l162">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l163"><b class="s6A737D6A737D">/-- **A nondegenerate stationary point continues to a family of stationary points that is as smooth as the potentials, and the only one near it.** -/</b></span>
+<span data-line id="l164"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_hybrid_family</b> [CompleteSpace P] (hk : k ≠ <b class="s005CC579B8FF">0</b>) (hΨ : ∀ f a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; Ψ r f a) r₀)</span>
+<span data-line id="l165">    (hΓ : ∀ n a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; Γ r n a) r₀) (hΨ0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; Ψ r₀ f a) (hF : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a) (hV : ∀ v u, <b class="s005CC579B8FF">0</b> &lt; bV v u)</span>
+<span data-line id="l166">    (hb : LocallyConsistent s bF bV) (hst : IsHybridStationary s (Ψ r₀) t (Γ r₀) bF bV) (hnd : HybridNondegenerate s (Ψ r₀) t (Γ r₀) bF bV) :</span>
+<span data-line id="l167">    ∃ (cF : P → ∀ f, (∀ v : s f, X v) → ℝ) (cV : P → ∀ v, X v → ℝ), cF r₀ = bF ∧ cV r₀ = bV ∧</span>
+<span data-line id="l168">      (∀ f a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; cF r f a) r₀) ∧ (∀ v u, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; cV r v u) r₀) ∧</span>
+<span data-line id="l169">      (∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, (∀ f a, <b class="s005CC579B8FF">0</b> &lt; cF r f a) ∧ (∀ v u, <b class="s005CC579B8FF">0</b> &lt; cV r v u) ∧ LocallyConsistent s (cF r) (cV r) ∧</span>
+<span data-line id="l170">        IsHybridStationary s (Ψ r) t (Γ r) (cF r) (cV r)) ∧</span>
+<span data-line id="l171">      ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (r₀, (bF, bV)), (∀ f a, <b class="s005CC579B8FF">0</b> &lt; x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> f a) → (∀ v u, <b class="s005CC579B8FF">0</b> &lt; x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> v u) → LocallyConsistent s x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> →</span>
+<span data-line id="l172">        IsHybridStationary s (Ψ x.<b class="s005CC579B8FF">1</b>) t (Γ x.<b class="s005CC579B8FF">1</b>) x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> → x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> = cF x.<b class="s005CC579B8FF">1</b> ∧ x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> = cV x.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l173">  set T := tangentSpace s (Ψ r₀) <b class="sD73A49F97583">with</b> hT</span>
+<span data-line id="l174">  <b class="sD73A49F97583">let</b> pF : ∀ f, (∀ v : s f, X v) → T →L[ℝ] ℝ := <b class="sD73A49F97583">fun</b> f a =&gt; LinearMap.toContinuousLinearMap</span>
+<span data-line id="l175">    { toFun := <b class="sD73A49F97583">fun</b> d : T =&gt; d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> f a, map_add&#039; := <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl, map_smul&#039; := <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl }</span>
+<span data-line id="l176">  <b class="sD73A49F97583">let</b> pV : ∀ v, X v → T →L[ℝ] ℝ := <b class="sD73A49F97583">fun</b> v u =&gt; LinearMap.toContinuousLinearMap</span>
+<span data-line id="l177">    { toFun := <b class="sD73A49F97583">fun</b> d : T =&gt; d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> v u, map_add&#039; := <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl, map_smul&#039; := <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl }</span>
+<span data-line id="l178">  <b class="sD73A49F97583">let</b> p : (Σ f, ∀ v : s f, X v) ⊕ (Σ v, X v) → T →L[ℝ] ℝ := Sum.elim (<b class="sD73A49F97583">fun</b> i =&gt; pF i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">fun</b> i =&gt; pV i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l179">  <b class="sD73A49F97583">let</b> G : (Σ f, ∀ v : s f, X v) ⊕ (Σ v, X v) → P × T → ℝ := Sum.elim</span>
+<span data-line id="l180">    (<b class="sD73A49F97583">fun</b> i x =&gt; Real.log (bF i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b> + pF i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b> x.<b class="s005CC579B8FF">2</b>) - Real.log (Ψ x.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b>) + <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l181">    <b class="sD73A49F97583">fun</b> i x =&gt; (<b class="s005CC579B8FF">1</b> - (factorDegree s i.<b class="s005CC579B8FF">1</b> : ℝ)) * (Real.log (bV i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b> + pV i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b> x.<b class="s005CC579B8FF">2</b>) + <b class="s005CC579B8FF">1</b>) - ∑ n, scopeField (bV + x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) (Γ x.<b class="s005CC579B8FF">1</b> n) i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l182">  <b class="sD73A49F97583">have</b> hcoF : ∀ f a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> x : P × T =&gt; bF f a + pF f a x.<b class="s005CC579B8FF">2</b>) (r₀, <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">fun</b> f a =&gt;</span>
+<span data-line id="l183">    contDiffAt_const.add ((pF f a).contDiff.contDiffAt.comp _ contDiffAt_snd)</span>
+<span data-line id="l184">  <b class="sD73A49F97583">have</b> hcoV : ∀ v u, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> x : P × T =&gt; bV v u + pV v u x.<b class="s005CC579B8FF">2</b>) (r₀, <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">fun</b> v u =&gt;</span>
+<span data-line id="l185">    contDiffAt_const.add ((pV v u).contDiff.contDiffAt.comp _ contDiffAt_snd)</span>
+<span data-line id="l186">  <b class="sD73A49F97583">have</b> hG : ∀ i, ContDiffAt ℝ k (G i) (r₀, <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l187">    rintro (⟨f, a⟩ | ⟨v, u⟩)</span>
+<span data-line id="l188">    · exact (((hcoF f a).log (<b class="sD73A49F97583">by</b> simpa using (hF f a).ne&#039;)).sub</span>
+<span data-line id="l189">        ((ContDiffAt.comp (r₀, (<b class="s005CC579B8FF">0</b> : T)) (g := <b class="sD73A49F97583">fun</b> r =&gt; Ψ r f a) (hΨ f a) contDiffAt_fst).log (hΨ0 f a).ne&#039;)).add contDiffAt_const</span>
+<span data-line id="l190">    · refine (contDiffAt_const.mul (((hcoV v u).log (<b class="sD73A49F97583">by</b> simpa using (hV v u).ne&#039;)).add contDiffAt_const)).sub (ContDiffAt.sum <b class="sD73A49F97583">fun</b> n _ =&gt; ?_)</span>
+<span data-line id="l191">      exact contDiffAt_scopeField (c := <b class="sD73A49F97583">fun</b> x : P × T =&gt; bV + x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) (g := <b class="sD73A49F97583">fun</b> x =&gt; Γ x.<b class="s005CC579B8FF">1</b> n) (<b class="sD73A49F97583">fun</b> v u =&gt; hcoV v u)</span>
+<span data-line id="l192">        (<b class="sD73A49F97583">fun</b> a =&gt; ContDiffAt.comp (r₀, (<b class="s005CC579B8FF">0</b> : T)) (g := <b class="sD73A49F97583">fun</b> r =&gt; Γ r n a) (hΓ n a) contDiffAt_fst) v u</span>
+<span data-line id="l193">  <b class="sD73A49F97583">have</b> hslope : ∀ (x : P × T) (e : T), ∑ i, G i x * p i e =</span>
+<span data-line id="l194">      hybridSlope s (Ψ x.<b class="s005CC579B8FF">1</b>) t (Γ x.<b class="s005CC579B8FF">1</b>) (bF + x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>) (bV + x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l195">    intro x e</span>
+<span data-line id="l196">    rw [hybridSlope, betheSlope, Fintype.sum_sum_type, Fintype.sum_sigma, Fintype.sum_sigma, add_sub_assoc, ← sum_sub_distrib]</span>
+<span data-line id="l197">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l198">    · exact sum_congr rfl <b class="sD73A49F97583">fun</b> f _ =&gt; sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; mul_comm _ _</span>
+<span data-line id="l199">    · refine sum_congr rfl <b class="sD73A49F97583">fun</b> v _ =&gt; ?_</span>
+<span data-line id="l200">      rw [← sum_sub_distrib]</span>
+<span data-line id="l201">      refine sum_congr rfl <b class="sD73A49F97583">fun</b> u _ =&gt; ?_</span>
+<span data-line id="l202">      rw [← mul_sub]</span>
+<span data-line id="l203">      exact mul_comm _ _</span>
+<span data-line id="l204">  <b class="sD73A49F97583">have</b> hsupp : ∀ {r dF dV}, (∀ f a, <b class="s005CC579B8FF">0</b> &lt; Ψ r f a) → (IsTangent s (Ψ r) dF dV ↔ IsTangent s (Ψ r₀) dF dV) := <b class="sD73A49F97583">fun</b> {r dF dV} h =&gt;</span>
+<span data-line id="l205">    ⟨<b class="sD73A49F97583">fun</b> d =&gt; ⟨<b class="sD73A49F97583">fun</b> f a h0 =&gt; absurd h0 (hΨ0 f a).ne&#039;, d.sum_factor, d.sum_var, d.marginal⟩,</span>
+<span data-line id="l206">      <b class="sD73A49F97583">fun</b> d =&gt; ⟨<b class="sD73A49F97583">fun</b> f a h0 =&gt; absurd h0 (h f a).ne&#039;, d.sum_factor, d.sum_var, d.marginal⟩⟩</span>
+<span data-line id="l207">  -- positive beliefs near `(bF, bV)<b class="s6F42C1B392F0">` are</b> stationary exactly when the equation holds</span>
+<span data-line id="l208">  <b class="sD73A49F97583">have</b> hiff : ∀ x : P × T, (∀ f a, <b class="s005CC579B8FF">0</b> &lt; Ψ x.<b class="s005CC579B8FF">1</b> f a) → (∀ f a, <b class="s005CC579B8FF">0</b> &lt; (bF + x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>) f a) → (∀ v u, <b class="s005CC579B8FF">0</b> &lt; (bV + x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) v u) →</span>
+<span data-line id="l209">      (IsHybridStationary s (Ψ x.<b class="s005CC579B8FF">1</b>) t (Γ x.<b class="s005CC579B8FF">1</b>) (bF + x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>) (bV + x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) ↔ ∀ e, ∑ i, G i x * p i e = <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l210">    intro x h1 h2 h3</span>
+<span data-line id="l211">    rw [isHybridStationary_iff_slope h1 h2 h3]</span>
+<span data-line id="l212">    constructor</span>
+<span data-line id="l213">    · intro h e</span>
+<span data-line id="l214">      rw [hslope]</span>
+<span data-line id="l215">      exact h _ _ ((hsupp h1).<b class="s005CC579B8FF">2</b> (mem_tangentSpace.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l216">    · intro h eF eV he</span>
+<span data-line id="l217">      <b class="sD73A49F97583">have</b> := h ⟨(eF, eV), mem_tangentSpace.<b class="s005CC579B8FF">2</b> ((hsupp h1).<b class="s005CC579B8FF">1</b> he)⟩</span>
+<span data-line id="l218">      rwa [hslope] at this</span>
+<span data-line id="l219">  obtain ⟨D, hD0, hDk, hD⟩ := exists_contDiffAt_of_forms (p := p) (H := <b class="sD73A49F97583">fun</b> d e =&gt; hybridHessian s t (Γ r₀) bF bV d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) hk hG</span>
+<span data-line id="l220">    ((hiff (r₀, <b class="s005CC579B8FF">0</b>) hΨ0 (<b class="sD73A49F97583">by</b> simpa using hF) (<b class="sD73A49F97583">by</b> simpa using hV)).<b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">by</b> simpa using hst))</span>
+<span data-line id="l221">    (<b class="sD73A49F97583">fun</b> d e =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l222">      simp only [hslope]</span>
+<span data-line id="l223">      exact hasDerivAt_hybridSlope hF hV d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l224">    <b class="sD73A49F97583">fun</b> d hd =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l225">      <b class="sD73A49F97583">have</b> h1 := hnd d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> (mem_tangentSpace.mp d.<b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">fun</b> eF eV he =&gt; hd ⟨(eF, eV), mem_tangentSpace.mpr he⟩</span>
+<span data-line id="l226">      exact Subtype.ext (Prod.ext h1.<b class="s005CC579B8FF">1</b> h1.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l227">  <b class="sD73A49F97583">have</b> hcF : ∀ f a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; bF f a + pF f a (D r)) r₀ := <b class="sD73A49F97583">fun</b> f a =&gt;</span>
+<span data-line id="l228">    contDiffAt_const.add ((pF f a).contDiff.contDiffAt.comp _ hDk)</span>
+<span data-line id="l229">  <b class="sD73A49F97583">have</b> hcV : ∀ v u, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; bV v u + pV v u (D r)) r₀ := <b class="sD73A49F97583">fun</b> v u =&gt;</span>
+<span data-line id="l230">    contDiffAt_const.add ((pV v u).contDiff.contDiffAt.comp _ hDk)</span>
+<span data-line id="l231">  <b class="sD73A49F97583">have</b> e1 : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, ∀ f a, <b class="s005CC579B8FF">0</b> &lt; Ψ r f a := eventually_all.mpr <b class="sD73A49F97583">fun</b> f =&gt; eventually_all.mpr <b class="sD73A49F97583">fun</b> a =&gt;</span>
+<span data-line id="l232">    (hΨ f a).continuousAt.eventually (lt_mem_nhds (hΨ0 f a))</span>
+<span data-line id="l233">  refine ⟨<b class="sD73A49F97583">fun</b> r =&gt; bF + (D r).<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> r =&gt; bV + (D r).<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> simp [hD0], <b class="sD73A49F97583">by</b> simp [hD0], hcF, hcV, ?_, ?_⟩</span>
+<span data-line id="l234">  · <b class="sD73A49F97583">have</b> e2 : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, ∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a + pF f a (D r) := eventually_all.mpr <b class="sD73A49F97583">fun</b> f =&gt; eventually_all.mpr <b class="sD73A49F97583">fun</b> a =&gt;</span>
+<span data-line id="l235">      (hcF f a).continuousAt.eventually (lt_mem_nhds (<b class="sD73A49F97583">by</b> simpa [hD0] using hF f a))</span>
+<span data-line id="l236">    <b class="sD73A49F97583">have</b> e3 : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, ∀ v u, <b class="s005CC579B8FF">0</b> &lt; bV v u + pV v u (D r) := eventually_all.mpr <b class="sD73A49F97583">fun</b> v =&gt; eventually_all.mpr <b class="sD73A49F97583">fun</b> u =&gt;</span>
+<span data-line id="l237">      (hcV v u).continuousAt.eventually (lt_mem_nhds (<b class="sD73A49F97583">by</b> simpa [hD0] using hV v u))</span>
+<span data-line id="l238">    <b class="sD73A49F97583">have</b> h4 : Tendsto (<b class="sD73A49F97583">fun</b> r =&gt; (r, D r)) (𝓝 r₀) (𝓝 (r₀, <b class="s005CC579B8FF">0</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l239">      <b class="sD73A49F97583">have</b> := (continuousAt_id (x := r₀)).prodMk hDk.continuousAt</span>
+<span data-line id="l240">      rwa [ContinuousAt, hD0] at this</span>
+<span data-line id="l241">    filter_upwards [e1, e2, e3, h4.eventually hD] <b class="sD73A49F97583">with</b> r h1 h2 h3 h4</span>
+<span data-line id="l242">    exact ⟨h2, h3, <b class="sD73A49F97583">by</b> simpa using hb.add_smul (mem_tangentSpace.mp (D r).<b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">1</b>, (hiff (r, D r) h1 h2 h3).<b class="s005CC579B8FF">2</b> (h4.<b class="s005CC579B8FF">2</b> rfl)⟩</span>
+<span data-line id="l243">  · obtain ⟨Q, hQ⟩ := T.subtype.exists_leftInverse_of_injective T.ker_subtype</span>
+<span data-line id="l244">    <b class="sD73A49F97583">have</b> hQ&#039; : ∀ d : T, Q d.<b class="s005CC579B8FF">1</b> = d := <b class="sD73A49F97583">fun</b> d =&gt; LinearMap.congr_fun hQ d</span>
+<span data-line id="l245">    <b class="sD73A49F97583">have</b> h4 : Tendsto (<b class="sD73A49F97583">fun</b> x : P × ((∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ)) =&gt; (x.<b class="s005CC579B8FF">1</b>, Q (x.<b class="s005CC579B8FF">2</b> - (bF, bV)))) (𝓝 (r₀, (bF, bV))) (𝓝 (r₀, <b class="s005CC579B8FF">0</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l246">      <b class="sD73A49F97583">have</b> h5 : Continuous <b class="sD73A49F97583">fun</b> x : P × ((∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ)) =&gt; (x.<b class="s005CC579B8FF">1</b>, Q (x.<b class="s005CC579B8FF">2</b> - (bF, bV))) :=</span>
+<span data-line id="l247">        continuous_fst.prodMk (Q.continuous_of_finiteDimensional.comp (continuous_snd.sub continuous_const))</span>
+<span data-line id="l248">      simpa using h5.tendsto (r₀, (bF, bV))</span>
+<span data-line id="l249">    filter_upwards [h4.eventually hD, continuousAt_fst.eventually e1] <b class="sD73A49F97583">with</b> x hx h1 h2 h3 hc hs</span>
+<span data-line id="l250">    <b class="sD73A49F97583">have</b> hm : x.<b class="s005CC579B8FF">2</b> - (bF, bV) ∈ T := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l251">      refine mem_tangentSpace.<b class="s005CC579B8FF">2</b> ⟨<b class="sD73A49F97583">fun</b> f a h0 =&gt; absurd h0 (hΨ0 f a).ne&#039;, <b class="sD73A49F97583">fun</b> f =&gt; ?_, <b class="sD73A49F97583">fun</b> v =&gt; ?_, <b class="sD73A49F97583">fun</b> f v u =&gt; ?_⟩</span>
+<span data-line id="l252">      · simp [sum_sub_distrib, hc.sum_factor, hb.sum_factor]</span>
+<span data-line id="l253">      · simp [sum_sub_distrib, hc.sum_var, hb.sum_var]</span>
+<span data-line id="l254">      · <b class="sD73A49F97583">have</b> h6 := hc.marginal f v u</span>
+<span data-line id="l255">        <b class="sD73A49F97583">have</b> h7 := hb.marginal f v u</span>
+<span data-line id="l256">        simp only [tableMarginal, ← sum_filter] at h6 h7 ⊢</span>
+<span data-line id="l257">        simp [sum_sub_distrib, h6, h7]</span>
+<span data-line id="l258">    rw [hQ&#039; ⟨_, hm⟩] at hx</span>
+<span data-line id="l259">    <b class="sD73A49F97583">have</b> hF&#039; : bF + (x.<b class="s005CC579B8FF">2</b> - (bF, bV)).<b class="s005CC579B8FF">1</b> = x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l260">    <b class="sD73A49F97583">have</b> hV&#039; : bV + (x.<b class="s005CC579B8FF">2</b> - (bF, bV)).<b class="s005CC579B8FF">2</b> = x.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l261">    <b class="sD73A49F97583">have</b> h8 := hx.<b class="s005CC579B8FF">1</b> ((hiff (x.<b class="s005CC579B8FF">1</b>, ⟨_, hm⟩) h1 (<b class="sD73A49F97583">by</b> simpa [hF&#039;] using h2) (<b class="sD73A49F97583">by</b> simpa [hV&#039;] using h3)).<b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">by</b> simpa only [hF&#039;, hV&#039;] using hs))</span>
+<span data-line id="l262">    simp only [h8, hF&#039;, hV&#039;, and_self]</span>
+<span data-line id="l263"></span>
+<span data-line id="l264"><b class="s6A737D6A737D">/-! ### The gradient of the free energy -/</b></span>
+<span data-line id="l265"></span>
+<span data-line id="l266">omit [Fintype F] [Fintype V] [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l267"><b class="s6A737D6A737D">/-- The derivative of locally consistent beliefs is a tangent direction. -/</b></span>
+<span data-line id="l268"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isTangent_of_hasDerivAt</b> {cF : ℝ → ∀ f, (∀ v : s f, X v) → ℝ} {cV : ℝ → ∀ v, X v → ℝ} {dF : ∀ f, (∀ v : s f, X v) → ℝ} {dV : ∀ v, X v → ℝ}</span>
+<span data-line id="l269">    {q : ℝ} (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ f a) (hF : ∀ f a, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; cF r f a) (dF f a) q) (hV : ∀ v u, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; cV r v u) (dV v u) q)</span>
+<span data-line id="l270">    (hb : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 q, LocallyConsistent s (cF r) (cV r)) : IsTangent s ψ dF dV := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l271">  <b class="sD73A49F97583">have</b> hconst : ∀ {g : ℝ → ℝ} {g&#039; c : ℝ}, HasDerivAt g g&#039; q → (∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 q, g r = c) → g&#039; = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l272">    <b class="sD73A49F97583">fun</b> h h0 =&gt; h.unique ((hasDerivAt_const q _).congr_of_eventuallyEq h0)</span>
+<span data-line id="l273">  refine ⟨<b class="sD73A49F97583">fun</b> f a h0 =&gt; absurd h0 (hψ f a).ne&#039;, <b class="sD73A49F97583">fun</b> f =&gt; ?_, <b class="sD73A49F97583">fun</b> v =&gt; ?_, <b class="sD73A49F97583">fun</b> f v u =&gt; ?_⟩</span>
+<span data-line id="l274">  · exact hconst (HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> a (_ : a ∈ univ) =&gt; hF f a) (hb.mono <b class="sD73A49F97583">fun</b> r h =&gt; h.sum_factor f)</span>
+<span data-line id="l275">  · exact hconst (HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> u (_ : u ∈ univ) =&gt; hV v u) (hb.mono <b class="sD73A49F97583">fun</b> r h =&gt; h.sum_var v)</span>
+<span data-line id="l276">  · <b class="sD73A49F97583">have</b> h : HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; tableMarginal (cF r f) v u) (tableMarginal (dF f) v u) q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l277">      refine HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l278">      split_ifs</span>
+<span data-line id="l279">      · exact hF f a</span>
+<span data-line id="l280">      · exact hasDerivAt_const _ _</span>
+<span data-line id="l281">    exact h.unique ((hV v u).congr_of_eventuallyEq (hb.mono <b class="sD73A49F97583">fun</b> r h =&gt; h.marginal f v u))</span>
+<span data-line id="l282"></span>
+<span data-line id="l283"><b class="s6A737D6A737D">/-- The derivative of a node&#039;s average when the beliefs and the log-potential move together. -/</b></span>
+<span data-line id="l284"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_nodeAverage</b> {b : ℝ → ∀ v, X v → ℝ} {dV : ∀ v, X v → ℝ} {A : Finset V} {h : ℝ → (∀ v : A, X v) → ℝ} {dh : (∀ v : A, X v) → ℝ} {q : ℝ}</span>
+<span data-line id="l285">    (hb : ∀ v u, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; b r v u) (dV v u) q) (hh : ∀ a, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; h r a) (dh a) q) :</span>
+<span data-line id="l286">    HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; ∑ a, productBelief (b r) A a * h r a)</span>
+<span data-line id="l287">      (∑ v, ∑ u, dV v u * scopeField (b q) (h q) v u + ∑ a, productBelief (b q) A a * dh a) q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l288">  <b class="sD73A49F97583">have</b> h1 : ∀ a : ∀ v : A, X v, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; productBelief (b r) A a) (∑ v : A, (∏ w ∈ univ.erase v, b q w (a w)) * dV v (a v)) q := <b class="sD73A49F97583">fun</b> a =&gt;</span>
+<span data-line id="l289">    HasDerivAt.fun_finsetProd <b class="sD73A49F97583">fun</b> v _ =&gt; hb v (a v)</span>
+<span data-line id="l290">  <b class="sD73A49F97583">have</b> h2 : ∀ a : ∀ v : A, X v, HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; productBelief (b q + r • dV) A a) (∑ v : A, (∏ w ∈ univ.erase v, b q w (a w)) * dV v (a v)) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l291">    <b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l292">      <b class="sD73A49F97583">have</b> h3 : ∀ v ∈ (univ : Finset A), HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; (b q + r • dV) v (a v)) (dV v (a v)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l293">        simpa using ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).mul_const (dV v (a v))).const_add (b q v (a v))</span>
+<span data-line id="l294">      refine (HasDerivAt.fun_finsetProd h3).congr_deriv ?_</span>
+<span data-line id="l295">      simp only [zero_smul, add_zero, smul_eq_mul]</span>
+<span data-line id="l296">  <b class="sD73A49F97583">have</b> h4 := (HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> a (_ : a ∈ univ) =&gt; (h2 a).mul_const (h q a)).unique (hasDerivAt_node dV (h q))</span>
+<span data-line id="l297">  refine (HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> a (_ : a ∈ univ) =&gt; (h1 a).mul (hh a)).congr_deriv ?_</span>
+<span data-line id="l298">  rw [sum_add_distrib, h4]</span>
+<span data-line id="l299"></span>
+<span data-line id="l300">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l301"><b class="s6A737D6A737D">/-- The envelope theorem along a curve of parameters. -/</b></span>
+<span data-line id="l302"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_hybridFreeEnergy_of_isHybridStationary</b> {ψ : ℝ → ∀ f, (∀ v : s f, X v) → ℝ} {g : ℝ → ∀ n, (∀ v : t n, X v) → ℝ}</span>
+<span data-line id="l303">    {cF : ℝ → ∀ f, (∀ v : s f, X v) → ℝ} {cV : ℝ → ∀ v, X v → ℝ} {dψ dF : ∀ f, (∀ v : s f, X v) → ℝ} {dg : ∀ n, (∀ v : t n, X v) → ℝ}</span>
+<span data-line id="l304">    {dV : ∀ v, X v → ℝ} {q : ℝ} (hψ : ∀ f a, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; ψ r f a) (dψ f a) q) (hg : ∀ n a, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; g r n a) (dg n a) q)</span>
+<span data-line id="l305">    (hF : ∀ f a, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; cF r f a) (dF f a) q) (hV : ∀ v u, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; cV r v u) (dV v u) q)</span>
+<span data-line id="l306">    (hψ0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ q f a) (hF0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; cF q f a) (hV0 : ∀ v u, <b class="s005CC579B8FF">0</b> &lt; cV q v u) (hb : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 q, LocallyConsistent s (cF r) (cV r))</span>
+<span data-line id="l307">    (hst : IsHybridStationary s (ψ q) t (g q) (cF q) (cV q)) :</span>
+<span data-line id="l308">    HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; hybridFreeEnergy s (ψ r) t (g r) (cF r) (cV r))</span>
+<span data-line id="l309">      (∑ f, ∑ a, cF q f a * -(dψ f a / ψ q f a) - ∑ n, ∑ a, productBelief (cV q) (t n) a * dg n a) q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l310">  <b class="sD73A49F97583">have</b> h1 := (isHybridStationary_iff_slope hψ0 hF0 hV0).<b class="s005CC579B8FF">1</b> hst dF dV (isTangent_of_hasDerivAt hψ0 hF hV hb)</span>
+<span data-line id="l311">  refine ((hasDerivAt_betheFreeEnergy hψ hF hV (<b class="sD73A49F97583">fun</b> f a =&gt; .inl ⟨hψ0 f a, hF0 f a⟩) hV0).sub</span>
+<span data-line id="l312">    (HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> n (_ : n ∈ univ) =&gt; hasDerivAt_nodeAverage hV (hg n))).congr_deriv ?_</span>
+<span data-line id="l313">  <b class="sD73A49F97583">have</b> h2 : ∑ n, ∑ v, ∑ u, dV v u * scopeField (cV q) (g q n) v u = ∑ v, ∑ u, dV v u * ∑ n, scopeField (cV q) (g q n) v u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l314">    rw [sum_comm]</span>
+<span data-line id="l315">    refine sum_congr rfl <b class="sD73A49F97583">fun</b> v _ =&gt; ?_</span>
+<span data-line id="l316">    rw [sum_comm]</span>
+<span data-line id="l317">    exact sum_congr rfl <b class="sD73A49F97583">fun</b> u _ =&gt; (mul_sum _ _ _).symm</span>
+<span data-line id="l318">  rw [sum_add_distrib, h2]</span>
+<span data-line id="l319">  rw [hybridSlope] at h1</span>
+<span data-line id="l320">  linarith</span>
+<span data-line id="l321"></span>
+<span data-line id="l322">omit [DecidableEq F] [∀ v, DecidableEq (X v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l323"><b class="s6A737D6A737D">/-- The free energy is as smooth as the beliefs and the potentials. -/</b></span>
+<span data-line id="l324"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiffAt_hybridFreeEnergy</b> {cF : P → ∀ f, (∀ v : s f, X v) → ℝ} {cV : P → ∀ v, X v → ℝ} (hΨ : ∀ f a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; Ψ r f a) r₀)</span>
+<span data-line id="l325">    (hΓ : ∀ n a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; Γ r n a) r₀) (hF : ∀ f a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; cF r f a) r₀)</span>
+<span data-line id="l326">    (hV : ∀ v u, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; cV r v u) r₀) (hΨ0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; Ψ r₀ f a) (hF0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; cF r₀ f a) (hV0 : ∀ v u, <b class="s005CC579B8FF">0</b> &lt; cV r₀ v u) :</span>
+<span data-line id="l327">    ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; hybridFreeEnergy s (Ψ r) t (Γ r) (cF r) (cV r)) r₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l328">  <b class="sD73A49F97583">have</b> hent : ∀ {α : <b class="sD73A49F97583">Type</b> _} [Fintype α] {b : P → α → ℝ}, (∀ a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; b r a) r₀) → (∀ a, <b class="s005CC579B8FF">0</b> &lt; b r₀ a) →</span>
+<span data-line id="l329">      ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; entropy (b r)) r₀ := <b class="sD73A49F97583">fun</b> {α _ b} h h0 =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l330">    simp only [entropy, Real.negMulLog]</span>
+<span data-line id="l331">    exact ContDiffAt.sum <b class="sD73A49F97583">fun</b> a _ =&gt; (h a).neg.mul ((h a).log (h0 a).ne&#039;)</span>
+<span data-line id="l332">  <b class="sD73A49F97583">have</b> hent&#039; : ∀ v, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; entropy (cV r v)) r₀ := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l333">    simp only [entropy, Real.negMulLog]</span>
+<span data-line id="l334">    exact ContDiffAt.sum <b class="sD73A49F97583">fun</b> a _ =&gt; (hV v a).neg.mul ((hV v a).log (hV0 v a).ne&#039;)</span>
+<span data-line id="l335">  refine ContDiffAt.sub (ContDiffAt.add ?_ ?_) ?_</span>
+<span data-line id="l336">  · exact ContDiffAt.sum <b class="sD73A49F97583">fun</b> f _ =&gt; (ContDiffAt.sum <b class="sD73A49F97583">fun</b> a _ =&gt; (hF f a).mul ((hΨ f a).log (hΨ0 f a).ne&#039;).neg).sub (hent (hF f) (hF0 f))</span>
+<span data-line id="l337">  · exact ContDiffAt.sum <b class="sD73A49F97583">fun</b> v _ =&gt; contDiffAt_const.mul (hent&#039; v).neg</span>
+<span data-line id="l338">  · exact ContDiffAt.sum <b class="sD73A49F97583">fun</b> n _ =&gt; ContDiffAt.sum <b class="sD73A49F97583">fun</b> a _ =&gt; (contDiffAt_prod <b class="sD73A49F97583">fun</b> (w : t n) _ =&gt; hV w (a w)).mul (hΓ n a)</span>
+<span data-line id="l339"></span>
+<span data-line id="l340"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_line</b> (r₀ p : P) : Tendsto (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; r₀ + q • p) (𝓝 <b class="s005CC579B8FF">0</b>) (𝓝 r₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l341">  <b class="sD73A49F97583">have</b> h : Continuous <b class="sD73A49F97583">fun</b> q : ℝ =&gt; r₀ + q • p := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l342">  simpa using h.tendsto <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l343"></span>
+<span data-line id="l344"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_on_line</b> {φ : P → ℝ} {L : P →L[ℝ] ℝ} (h : HasFDerivAt φ L r₀) (p : P) : HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; φ (r₀ + q • p)) (L p) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l345">  <b class="sD73A49F97583">have</b> hl : HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; r₀ + q • p) p <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l346">    <b class="sD73A49F97583">have</b> h2 : HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; q • p) ((<b class="s005CC579B8FF">1</b> : ℝ) • p) <b class="s005CC579B8FF">0</b> := (hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).smul_const p</span>
+<span data-line id="l347">    rw [one_smul] at h2</span>
+<span data-line id="l348">    exact h2.const_add r₀</span>
+<span data-line id="l349">  <b class="sD73A49F97583">have</b> e0 : r₀ = r₀ + (<b class="s005CC579B8FF">0</b> : ℝ) • p := <b class="sD73A49F97583">by</b> rw [zero_smul, add_zero]</span>
+<span data-line id="l350">  exact HasFDerivAt.comp_hasDerivAt_of_eq (<b class="s005CC579B8FF">0</b> : ℝ) h hl e0</span>
+<span data-line id="l351"></span>
+<span data-line id="l352"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_of_lines</b> {φ : P → ℝ} {L : P →L[ℝ] ℝ} (hd : DifferentiableAt ℝ φ r₀) (h : ∀ p, HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; φ (r₀ + q • p)) (L p) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l353">    HasFDerivAt φ L r₀ :=</span>
+<span data-line id="l354">  hd.hasFDerivAt.congr_fderiv (ContinuousLinearMap.ext <b class="sD73A49F97583">fun</b> p =&gt; (hasDerivAt_on_line hd.hasFDerivAt p).unique (h p))</span>
+<span data-line id="l355"></span>
+<span data-line id="l356"><b class="s6A737D6A737D">/-- The derivative of the potentials at fixed beliefs: `-E[d log ψ]` over the belief-propagation factors and `-E[dg]` over the mean-field nodes. -/</b></span>
+<span data-line id="l357"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">hybridGradient</b> (Ψ : P → ∀ f, (∀ v : s f, X v) → ℝ) (Γ : P → ∀ n, (∀ v : t n, X v) → ℝ) (bF : ∀ f, (∀ v : s f, X v) → ℝ)</span>
+<span data-line id="l358">    (bV : ∀ v, X v → ℝ) (r : P) : P →L[ℝ] ℝ :=</span>
+<span data-line id="l359">  -∑ f, ∑ a, (bF f a / Ψ r f a) • fderiv ℝ (<b class="sD73A49F97583">fun</b> r =&gt; Ψ r f a) r - ∑ n, ∑ a, productBelief bV (t n) a • fderiv ℝ (<b class="sD73A49F97583">fun</b> r =&gt; Γ r n a) r</span>
+<span data-line id="l360"></span>
+<span data-line id="l361">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l362"><b class="s6A737D6A737D">/-- **The envelope gradient.** Where the beliefs are stationary and differentiable, the free energy has the derivative of the potentials at fixed</b></span>
+<span data-line id="l363"><b class="s6A737D6A737D">beliefs. -/</b></span>
+<span data-line id="l364"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_hybridFreeEnergy</b> {cF : P → ∀ f, (∀ v : s f, X v) → ℝ} {cV : P → ∀ v, X v → ℝ} (hΨ : ∀ f a, ContDiffAt ℝ <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> r =&gt; Ψ r f a) r₀)</span>
+<span data-line id="l365">    (hΓ : ∀ n a, ContDiffAt ℝ <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> r =&gt; Γ r n a) r₀) (hF : ∀ f a, ContDiffAt ℝ <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> r =&gt; cF r f a) r₀)</span>
+<span data-line id="l366">    (hV : ∀ v u, ContDiffAt ℝ <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> r =&gt; cV r v u) r₀) (hΨ0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; Ψ r₀ f a) (hF0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; cF r₀ f a) (hV0 : ∀ v u, <b class="s005CC579B8FF">0</b> &lt; cV r₀ v u)</span>
+<span data-line id="l367">    (hb : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, LocallyConsistent s (cF r) (cV r)) (hst : IsHybridStationary s (Ψ r₀) t (Γ r₀) (cF r₀) (cV r₀)) :</span>
+<span data-line id="l368">    HasFDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; hybridFreeEnergy s (Ψ r) t (Γ r) (cF r) (cV r)) (hybridGradient Ψ Γ (cF r₀) (cV r₀) r₀) r₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l369">  refine hasFDerivAt_of_lines ((contDiffAt_hybridFreeEnergy hΨ hΓ hF hV hΨ0 hF0 hV0).differentiableAt one_ne_zero) <b class="sD73A49F97583">fun</b> p =&gt; ?_</span>
+<span data-line id="l370">  <b class="sD73A49F97583">have</b> e0 : r₀ + (<b class="s005CC579B8FF">0</b> : ℝ) • p = r₀ := <b class="sD73A49F97583">by</b> rw [zero_smul, add_zero]</span>
+<span data-line id="l371">  <b class="sD73A49F97583">have</b> hc : ∀ {φ : P → ℝ}, ContDiffAt ℝ <b class="s005CC579B8FF">1</b> φ r₀ → HasDerivAt (<b class="sD73A49F97583">fun</b> q : ℝ =&gt; φ (r₀ + q • p)) (fderiv ℝ φ r₀ p) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt;</span>
+<span data-line id="l372">    hasDerivAt_on_line (h.differentiableAt one_ne_zero).hasFDerivAt p</span>
+<span data-line id="l373">  <b class="sD73A49F97583">have</b> h1 := hasDerivAt_hybridFreeEnergy_of_isHybridStationary (ψ := <b class="sD73A49F97583">fun</b> q =&gt; Ψ (r₀ + q • p)) (g := <b class="sD73A49F97583">fun</b> q =&gt; Γ (r₀ + q • p))</span>
+<span data-line id="l374">    (cF := <b class="sD73A49F97583">fun</b> q =&gt; cF (r₀ + q • p)) (cV := <b class="sD73A49F97583">fun</b> q =&gt; cV (r₀ + q • p)) (q := <b class="s005CC579B8FF">0</b>) (<b class="sD73A49F97583">fun</b> f a =&gt; hc (hΨ f a)) (<b class="sD73A49F97583">fun</b> n a =&gt; hc (hΓ n a))</span>
+<span data-line id="l375">    (<b class="sD73A49F97583">fun</b> f a =&gt; hc (hF f a)) (<b class="sD73A49F97583">fun</b> v u =&gt; hc (hV v u)) (<b class="sD73A49F97583">by</b> rw [e0]; exact hΨ0) (<b class="sD73A49F97583">by</b> rw [e0]; exact hF0) (<b class="sD73A49F97583">by</b> rw [e0]; exact hV0)</span>
+<span data-line id="l376">    ((tendsto_line r₀ p).eventually hb) (<b class="sD73A49F97583">by</b> rw [e0]; exact hst)</span>
+<span data-line id="l377">  refine h1.congr_deriv ?_</span>
+<span data-line id="l378">  simp only [e0, hybridGradient, sub_apply, neg_apply, sum_apply, smul_apply, smul_eq_mul]</span>
+<span data-line id="l379">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l380">  rw [← sum_neg_distrib]</span>
+<span data-line id="l381">  refine sum_congr rfl <b class="sD73A49F97583">fun</b> f _ =&gt; ?_</span>
+<span data-line id="l382">  rw [← sum_neg_distrib]</span>
+<span data-line id="l383">  exact sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l384"></span>
+<span data-line id="l385">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l386"><b class="s6A737D6A737D">/-- **Converged beliefs are as smooth as the potentials, and their free energy has the gradient at fixed beliefs.** The beliefs are positive, locally</b></span>
+<span data-line id="l387"><b class="s6A737D6A737D">consistent and stationary for all parameters near `r₀`, for instance fixed points of the hybrid message passing. They are continuous at `r₀`, so that they</b></span>
+<span data-line id="l388"><b class="s6A737D6A737D">do not jump to another stationary point, and nondegenerate there. -/</b></span>
+<span data-line id="l389"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiffAt_of_continuousAt</b> [CompleteSpace P] {cF : P → ∀ f, (∀ v : s f, X v) → ℝ} {cV : P → ∀ v, X v → ℝ} (hk : k ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l390">    (hΨ : ∀ f a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; Ψ r f a) r₀) (hΓ : ∀ n a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; Γ r n a) r₀) (hΨ0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; Ψ r₀ f a)</span>
+<span data-line id="l391">    (h : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, (∀ f a, <b class="s005CC579B8FF">0</b> &lt; cF r f a) ∧ (∀ v u, <b class="s005CC579B8FF">0</b> &lt; cV r v u) ∧ LocallyConsistent s (cF r) (cV r) ∧</span>
+<span data-line id="l392">      IsHybridStationary s (Ψ r) t (Γ r) (cF r) (cV r))</span>
+<span data-line id="l393">    (hcF : ∀ f a, ContinuousAt (<b class="sD73A49F97583">fun</b> r =&gt; cF r f a) r₀) (hcV : ∀ v u, ContinuousAt (<b class="sD73A49F97583">fun</b> r =&gt; cV r v u) r₀)</span>
+<span data-line id="l394">    (hnd : HybridNondegenerate s (Ψ r₀) t (Γ r₀) (cF r₀) (cV r₀)) :</span>
+<span data-line id="l395">    (∀ f a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; cF r f a) r₀) ∧ (∀ v u, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; cV r v u) r₀) ∧</span>
+<span data-line id="l396">      ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, HasFDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; hybridFreeEnergy s (Ψ r) t (Γ r) (cF r) (cV r)) (hybridGradient Ψ Γ (cF r) (cV r) r) r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l397">  obtain ⟨h1, h2, h3, h4⟩ := h.self_of_nhds</span>
+<span data-line id="l398">  obtain ⟨eF, eV, -, -, heF, heV, -, hu⟩ := exists_hybrid_family hk hΨ hΓ hΨ0 h1 h2 h3 h4 hnd</span>
+<span data-line id="l399">  <b class="sD73A49F97583">have</b> hc : Tendsto (<b class="sD73A49F97583">fun</b> r =&gt; (r, (cF r, cV r))) (𝓝 r₀) (𝓝 (r₀, (cF r₀, cV r₀))) :=</span>
+<span data-line id="l400">    continuousAt_id.prodMk ((continuousAt_pi.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> f =&gt; continuousAt_pi.<b class="s005CC579B8FF">2</b> (hcF f)).prodMk (continuousAt_pi.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> v =&gt; continuousAt_pi.<b class="s005CC579B8FF">2</b> (hcV v)))</span>
+<span data-line id="l401">  <b class="sD73A49F97583">have</b> he : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, cF r = eF r ∧ cV r = eV r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l402">    filter_upwards [h, hc.eventually hu] <b class="sD73A49F97583">with</b> r a b using b a.<b class="s005CC579B8FF">1</b> a.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> a.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> a.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l403">  <b class="sD73A49F97583">have</b> hF : ∀ f a, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; cF r f a) r₀ := <b class="sD73A49F97583">fun</b> f a =&gt; (heF f a).congr_of_eventuallyEq (he.mono <b class="sD73A49F97583">fun</b> r h =&gt; congrFun (congrFun h.<b class="s005CC579B8FF">1</b> f) a)</span>
+<span data-line id="l404">  <b class="sD73A49F97583">have</b> hV : ∀ v u, ContDiffAt ℝ k (<b class="sD73A49F97583">fun</b> r =&gt; cV r v u) r₀ := <b class="sD73A49F97583">fun</b> v u =&gt; (heV v u).congr_of_eventuallyEq (he.mono <b class="sD73A49F97583">fun</b> r h =&gt; congrFun (congrFun h.<b class="s005CC579B8FF">2</b> v) u)</span>
+<span data-line id="l405">  refine ⟨hF, hV, ?_⟩</span>
+<span data-line id="l406">  <b class="sD73A49F97583">have</b> hev : ∀ {φ : P → ℝ}, ContDiffAt ℝ k φ r₀ → ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, ContDiffAt ℝ <b class="s005CC579B8FF">1</b> φ r := <b class="sD73A49F97583">fun</b> h =&gt;</span>
+<span data-line id="l407">    (h.of_le (ENat.one_le_iff_ne_zero_withTop.mpr hk)).eventually (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l408">  filter_upwards [h, h.eventually_nhds, eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> f =&gt; eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> a =&gt; hev (hΨ f a),</span>
+<span data-line id="l409">    eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> n =&gt; eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> a =&gt; hev (hΓ n a), eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> f =&gt; eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> a =&gt; hev (hF f a),</span>
+<span data-line id="l410">    eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> v =&gt; eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> u =&gt; hev (hV v u),</span>
+<span data-line id="l411">    eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> f =&gt; eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> a =&gt; (hΨ f a).continuousAt.eventually (lt_mem_nhds (hΨ0 f a))] <b class="sD73A49F97583">with</b> r a b c d e f g</span>
+<span data-line id="l412">  exact hasFDerivAt_hybridFreeEnergy c d e f g a.<b class="s005CC579B8FF">1</b> a.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> (b.mono <b class="sD73A49F97583">fun</b> _ h =&gt; h.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) a.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l413"></span>
+<span data-line id="l414"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

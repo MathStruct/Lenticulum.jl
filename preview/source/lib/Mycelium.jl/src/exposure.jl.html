@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>exposure.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="exposure.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/Mycelium.jl/src/exposure.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/Mycelium.jl/src/exposure.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">exposure.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/Mycelium.jl/src/exposure.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/Mycelium.jl/src/exposure.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Exposed parameters (L-SPEC-003 §1): a block of a factor&#039;s `ps` becomes a channel, so a</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D"># variable in the graph can hold it. A prior on the weight is then an ordinary factor on that</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># variable, two factors exposing a block to one variable share the weight, and inference over</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># the weight is message passing like any other.</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#   §1.1 every exposed channel hard-clamped (a Dirac): the factor is `f` with the blocks</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#        substituted, generically, for every factor;</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#   §1.2 an exposed block carrying a belief: the factor supplies `parameter_message` and</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#        `parameter_free_energy` (the linear-Gaussian factor does, exactly, in `src/exposure.jl`</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">#        of the top-level package);</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">#   §1.3 weight tying is wiring: connect two exposed channels to one variable.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D"># See `exposure.md` and `L-SPEC-003 Exposed Parameters and Energy Channels.md`.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">    ExposedFactor</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s032F629ECBFF">A factor with some parameter blocks moved from `ps` to channels; build it with</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">[`expose`](@ref).</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l23"><b class="sD73A49F97583">struct</b> ExposedFactor{F,P,C,S} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l24">    factor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l25">    params<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P        </b><b class="s6A737D6A737D"># NTuple of parameter names (keys of the factor&#039;s ps)</b></span>
+<span data-line id="l26">    chans<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C         </b><b class="s6A737D6A737D"># NTuple of channel names, one per parameter</b></span>
+<span data-line id="l27">    shapes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S        </b><b class="s6A737D6A737D"># NTuple of the blocks&#039; array sizes</b></span>
+<span data-line id="l28">    shadowed<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool   </b><b class="s6A737D6A737D"># a channel of `factor` is named like one of its parameter blocks</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">    expose(f, names; rng = Random.Xoshiro(0)) -&gt; ExposedFactor</b></span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s032F629ECBFF">Move the parameter blocks `names` of `f` out of its `ps` and into channels. Each entry of</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">`names` is a parameter name (the channel gets the same name) or a pair `param =&gt; channel`.</b></span>
+<span data-line id="l36"><b class="s032F629ECBFF">A block must be an array; its channel carries `vec(block)`, column-major, of length</b></span>
+<span data-line id="l37"><b class="s032F629ECBFF">`length(block)`. Block sizes are read once from `initialparameters(rng, f)`.</b></span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="s032F629ECBFF">- With every exposed channel observed as a point (`DiracBelief`), messages and free energies</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">  are exactly `f`&#039;s with the blocks substituted (L-SPEC-003 §1.1).</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">- An exposed channel may also carry a belief, or be the target of a message, where `f`</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">  implements [`supports_parameter_polarity`](@ref), [`parameter_message`](@ref) and</b></span>
+<span data-line id="l43"><b class="s032F629ECBFF">  [`parameter_free_energy`](@ref) (§1.2). Otherwise such a message throws.</b></span>
+<span data-line id="l44"><b class="s032F629ECBFF">- Connecting exposed channels of several factors to one variable ties the weight (§1.3).</b></span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="s032F629ECBFF">The prior on an exposed weight is a separate factor on its variable, as for any variable.</b></span>
+<span data-line id="l47"><b class="s032F629ECBFF">Game-level methods (`assemble`, `energy`, `free_energy`) are not forwarded; the exposed factor</b></span>
+<span data-line id="l48"><b class="s032F629ECBFF">is for graphs.</b></span>
+<span data-line id="l49"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">expose</b>(f, names<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>; rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG </b><b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Xoshiro</b>(<b class="s005CC579B8FF">0</b>))</span>
+<span data-line id="l51">    params <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt;</b> n <b class="sD73A49F97583">isa</b> Pair <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">first</b>(n) <b class="sD73A49F97583">:</b> n, names)</span>
+<span data-line id="l52">    chans <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt;</b> n <b class="sD73A49F97583">isa</b> Pair <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">last</b>(n) <b class="sD73A49F97583">:</b> n, names)</span>
+<span data-line id="l53">    <b class="s005CC579B8FF">all</b>(p <b class="sD73A49F97583">-&gt;</b> p <b class="sD73A49F97583">isa</b> Symbol, params) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(c <b class="sD73A49F97583">-&gt;</b> c <b class="sD73A49F97583">isa</b> Symbol, chans) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l54">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;expose takes parameter names or `param =&gt; channel` pairs of Symbols&quot;</b>))</span>
+<span data-line id="l55">    <b class="s005CC579B8FF">allunique</b>(params) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;a parameter is exposed twice: </b><b class="s005CC579B8FF">$(params)</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l56">    own <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channelname</b>(c) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channels</b>(f))</span>
+<span data-line id="l57">    clash <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">filter</b>(c <b class="sD73A49F97583">-&gt;</b> c <b class="sD73A49F97583">in</b> own, chans)</span>
+<span data-line id="l58">    <b class="s005CC579B8FF">isempty</b>(clash) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l59">        <b class="s032F629ECBFF">&quot;exposed channel names </b><b class="s005CC579B8FF">$(clash)</b><b class="s032F629ECBFF"> clash with the factor&#039;s channels </b><b class="s005CC579B8FF">$(own)</b><b class="s032F629ECBFF">; rename with `param =&gt; channel`&quot;</b>))</span>
+<span data-line id="l60">    <b class="s005CC579B8FF">allunique</b>(chans) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;two exposed blocks share a channel name: </b><b class="s005CC579B8FF">$(chans)</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l61">    ps <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialparameters</b>(rng, f)</span>
+<span data-line id="l62">    <b class="s6A737D6A737D"># `parameter_message` sees channels and exposed parameters in one namespace, so a channel</b></span>
+<span data-line id="l63">    <b class="s6A737D6A737D"># named like an exposed block would be read as that block. Such a factor keeps the clamped</b></span>
+<span data-line id="l64">    <b class="s6A737D6A737D"># path (§1.1, where the two live in separate containers) and refuses the belief path. A</b></span>
+<span data-line id="l65">    <b class="s6A737D6A737D"># factor whose belief path reads further parameter names checks those itself.</b></span>
+<span data-line id="l66">    shadowed <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">any</b>(c <b class="sD73A49F97583">-&gt;</b> c <b class="sD73A49F97583">in</b> params, own)</span>
+<span data-line id="l67">    shapes <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(params) <b class="sD73A49F97583">do</b> p</span>
+<span data-line id="l68">        <b class="s005CC579B8FF">haskey</b>(ps, p) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(typeof(f))</b><b class="s032F629ECBFF"> has no parameter block :</b><b class="s005CC579B8FF">$p</b><b class="s032F629ECBFF">; it has </b><b class="s005CC579B8FF">$(keys(ps))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l69">        <b class="s005CC579B8FF">getfield</b>(ps, p) <b class="sD73A49F97583">isa</b> AbstractArray <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l70">            <b class="s032F629ECBFF">&quot;parameter block :</b><b class="s005CC579B8FF">$p</b><b class="s032F629ECBFF"> is a </b><b class="s005CC579B8FF">$(typeof(getfield(ps, p)))</b><b class="s032F629ECBFF">, not an array; only array blocks can be exposed&quot;</b>))</span>
+<span data-line id="l71">        <b class="s005CC579B8FF">size</b>(<b class="s005CC579B8FF">getfield</b>(ps, p))</span>
+<span data-line id="l72">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l73">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ExposedFactor</b>(f, params, chans, shapes, shadowed)</span>
+<span data-line id="l74"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l75"><b class="s6F42C1B392F0">expose</b>(f, name<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Symbol,Pair}</b>; kw<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">expose</b>(f, (name,); kw<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l78"><b class="s032F629ECBFF">    supports_parameter_polarity(f, polarity) -&gt; Bool</b></span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="s032F629ECBFF">Whether `f` can compute a message when some of its parameter blocks are channels carrying</b></span>
+<span data-line id="l81"><b class="s032F629ECBFF">beliefs or are the target. `polarity` is keyed by `f`&#039;s channel names **and the exposed</b></span>
+<span data-line id="l82"><b class="s032F629ECBFF">parameter names**. Defaults to `false`: only the hard-clamped case (§1.1) is supported.</b></span>
+<span data-line id="l83"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l84"><b class="s6F42C1B392F0">supports_parameter_polarity</b>(f, polarity) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l87"><b class="s032F629ECBFF">    parameter_message(f, target, polarity, msgs, ps, st) -&gt; (belief, st)</b></span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="s032F629ECBFF">The likelihood message from `f` to `target` (one of `f`&#039;s channels or an exposed parameter</b></span>
+<span data-line id="l90"><b class="s032F629ECBFF">name) when exposed blocks carry beliefs. `msgs` holds the incoming beliefs keyed by channel</b></span>
+<span data-line id="l91"><b class="s032F629ECBFF">and parameter name; `ps` lacks the exposed blocks. A belief on a block is over `vec(block)`.</b></span>
+<span data-line id="l92"><b class="s032F629ECBFF">Like any message it is a likelihood (L-ADR-0006): the prior on a weight is its own factor.</b></span>
+<span data-line id="l93"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l94"><b class="s6F42C1B392F0">parameter_message</b>(f, target, polarity, msgs, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l95">    <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(typeof(f))</b><b class="s032F629ECBFF"> has no `parameter_message`: an exposed block may only be observed as a point \</b></span>
+<span data-line id="l96"><b class="s032F629ECBFF">     (DiracBelief) and may not be a message target (L-SPEC-003 §1.2)&quot;</b>))</span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l99"><b class="s032F629ECBFF">    parameter_free_energy(f, msgs, ps, st) -&gt; (𝐅, st)</b></span>
+<span data-line id="l100"></span>
+<span data-line id="l101"><b class="s032F629ECBFF">`f`&#039;s Bethe contribution when exposed blocks carry beliefs: `local_free_energy` with the</b></span>
+<span data-line id="l102"><b class="s032F629ECBFF">factor belief ranging over those blocks too. Keys as in [`parameter_message`](@ref).</b></span>
+<span data-line id="l103"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l104"><b class="s6F42C1B392F0">parameter_free_energy</b>(f, msgs, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l105">    <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(typeof(f))</b><b class="s032F629ECBFF"> has no `parameter_free_energy`: an exposed block must be observed as a point \</b></span>
+<span data-line id="l106"><b class="s032F629ECBFF">     (DiracBelief) for the graph free energy (L-SPEC-003 §1.2)&quot;</b>))</span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="s6F42C1B392F0">_own_channels</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channelname</b>(c) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channels</b>(e<b class="sD73A49F97583">.</b>factor))</span>
+<span data-line id="l109"></span>
+<span data-line id="l110">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>) <b class="sD73A49F97583">=</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channels</b>(e<b class="sD73A49F97583">.</b>factor)<b class="sD73A49F97583">...</b>,</span>
+<span data-line id="l111">    <b class="s005CC579B8FF">map</b>((c, s) <b class="sD73A49F97583">-&gt;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(c, <b class="s005CC579B8FF">prod</b>(s)), e<b class="sD73A49F97583">.</b>chans, e<b class="sD73A49F97583">.</b>shapes)<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="sD73A49F97583">function</b> LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>)</span>
+<span data-line id="l114">    ps <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialparameters</b>(rng, e<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l115">    keep <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(k <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">keys</b>(ps) <b class="sD73A49F97583">if !</b>(k <b class="sD73A49F97583">in</b> e<b class="sD73A49F97583">.</b>params))</span>
+<span data-line id="l116">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NamedTuple{keep}</b>(<b class="s005CC579B8FF">map</b>(k <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">getfield</b>(ps, k), keep))</span>
+<span data-line id="l117"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l118">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialstates</b>(rng, e<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l119">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(e<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l120">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">isfrozen</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isfrozen</b>(e<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l121">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">parameterlength</b>(e<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sum</b>(prod, e<b class="sD73A49F97583">.</b>shapes)</span>
+<span data-line id="l122"><b class="sD73A49F97583">for</b> g <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:energyspace</b>, <b class="s005CC579B8FF">:scalarisation</b>, <b class="s005CC579B8FF">:pointwise_energyspace</b>, <b class="s005CC579B8FF">:pointwise_scalarisation</b>)</span>
+<span data-line id="l123">    <b class="s005CC579B8FF">@eval</b> LenticulumCore.<b class="sD73A49F97583">$</b><b class="s6F42C1B392F0">g</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore.<b class="sD73A49F97583">$</b><b class="s005CC579B8FF">g</b>(e<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l124"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l125"><b class="s6F42C1B392F0">uses_cavity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l126"></span>
+<span data-line id="l127"><b class="s6A737D6A737D"># Rename an exposed factor&#039;s polarity or messages to `f`&#039;s view: own channels unchanged,</b></span>
+<span data-line id="l128"><b class="s6A737D6A737D"># exposed channels under their parameter names.</b></span>
+<span data-line id="l129"><b class="s6F42C1B392F0">_param_key</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>, k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>) <b class="sD73A49F97583">=</b> (i <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findfirst</b>(<b class="sD73A49F97583">==</b>(k), e<b class="sD73A49F97583">.</b>chans); i <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> k <b class="sD73A49F97583">:</b> e<b class="sD73A49F97583">.</b>params[i])</span>
+<span data-line id="l130"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_param_view</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>)</span>
+<span data-line id="l131">    ks <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(k <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_param_key</b>(e, k), <b class="s005CC579B8FF">keys</b>(p))</span>
+<span data-line id="l132">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{ks}</b>(<b class="s005CC579B8FF">values</b>(p<b class="sD73A49F97583">.</b>assignment)), <b class="s005CC579B8FF">NamedTuple{ks}</b>(<b class="s005CC579B8FF">values</b>(p<b class="sD73A49F97583">.</b>precisions)))</span>
+<span data-line id="l133"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l134"><b class="s6F42C1B392F0">_param_view</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>, nt<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l135">    <b class="s005CC579B8FF">NamedTuple{map(k -&gt; _param_key(e, k), keys(nt))}</b>(<b class="s005CC579B8FF">values</b>(nt))</span>
+<span data-line id="l136"></span>
+<span data-line id="l137"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_restrict</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, ks)</span>
+<span data-line id="l138">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{ks}</b>(<b class="s005CC579B8FF">map</b>(k <b class="sD73A49F97583">-&gt;</b> p[k], ks)),</span>
+<span data-line id="l139">        <b class="s005CC579B8FF">NamedTuple{ks}</b>(<b class="s005CC579B8FF">map</b>(k <b class="sD73A49F97583">-&gt;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channel_precision</b>(p, k), ks)))</span>
+<span data-line id="l140"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l141"><b class="s6F42C1B392F0">_restrict</b>(nt<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, ks) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple{Tuple(k for k in ks if haskey(nt, k))}</b>(</span>
+<span data-line id="l142">    <b class="s005CC579B8FF">Tuple</b>(<b class="s005CC579B8FF">getfield</b>(nt, k) <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in</b> ks <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">haskey</b>(nt, k)))</span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="s6F42C1B392F0">_all_exposed_observed</b>(e, p) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(c <b class="sD73A49F97583">-&gt;</b> p[c] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Observed, e<b class="sD73A49F97583">.</b>chans)</span>
+<span data-line id="l145"></span>
+<span data-line id="l146"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>)</span>
+<span data-line id="l147">    <b class="s005CC579B8FF">Set</b>(<b class="s005CC579B8FF">keys</b>(p)) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">Set</b>(<b class="s005CC579B8FF">Tuple</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channelname</b>(c) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channels</b>(e))) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l148">    own <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_own_channels</b>(e)</span>
+<span data-line id="l149">    <b class="s005CC579B8FF">_all_exposed_observed</b>(e, p) <b class="sD73A49F97583">&amp;&amp;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">supports_polarity</b>(e<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">_restrict</b>(p, own)) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l150">    <b class="sD73A49F97583">return !</b>e<b class="sD73A49F97583">.</b>shadowed <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">supports_parameter_polarity</b>(e<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">_param_view</b>(e, p))</span>
+<span data-line id="l151"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l152"></span>
+<span data-line id="l153"><b class="s6A737D6A737D"># Every accepted assignment, as L-SPEC-001 asks. Each assignment is its own `Polarity` type,</b></span>
+<span data-line id="l154"><b class="s6A737D6A737D"># so listing all 3ⁿ compiles that many: above five channels in all (243 candidates) the list</b></span>
+<span data-line id="l155"><b class="s6A737D6A737D"># throws, as the contract permits, and the structural predicates below answer lazily through</b></span>
+<span data-line id="l156"><b class="s6A737D6A737D"># `polarities` instead.</b></span>
+<span data-line id="l157"><b class="sD73A49F97583">const</b> _EXPOSED_ENUMERATION_CAP <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">5</b></span>
+<span data-line id="l158"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>)</span>
+<span data-line id="l159">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channels</b>(e))</span>
+<span data-line id="l160">    n <b class="sD73A49F97583">&lt;=</b> _EXPOSED_ENUMERATION_CAP <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l161">        <b class="s032F629ECBFF">&quot;an exposed factor with </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> channels has 3^</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> candidate polarities; use `supports_polarity` \</b></span>
+<span data-line id="l162"><b class="s032F629ECBFF">         or the lazy `LenticulumCore.polarities` instead of listing them&quot;</b>))</span>
+<span data-line id="l163">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Tuple</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">polarities</b>(e))</span>
+<span data-line id="l164"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l165"><b class="s6A737D6A737D"># Exact, by the lazy search, stopping at the first (resp. second) accepted assignment. A</b></span>
+<span data-line id="l166"><b class="s6A737D6A737D"># structural shortcut from `f`&#039;s predicates and the canonical block targets was wrong for</b></span>
+<span data-line id="l167"><b class="s6A737D6A737D"># factors whose hooks accept other assignments (LP-019 fourth review). The cost: a search</b></span>
+<span data-line id="l168"><b class="s6A737D6A737D"># that finds nothing, or exactly one, still visits all 3ⁿ candidates.</b></span>
+<span data-line id="l169">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">hasnopolarity</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">polarities</b>(e))</span>
+<span data-line id="l170">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">isunidirectional</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l171">    <b class="s005CC579B8FF">length</b>(<b class="s005CC579B8FF">collect</b>(Iterators<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">take</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">polarities</b>(e), <b class="s005CC579B8FF">2</b>))) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l172"></span>
+<span data-line id="l173"><b class="s6A737D6A737D"># A copy, in the value&#039;s own storage (`collect` would move a device array to the host): Enzyme refuses to</b></span>
+<span data-line id="l174"><b class="s6A737D6A737D"># store the belief&#039;s constant memory among the active parameters (&quot;runtime activity&quot;).</b></span>
+<span data-line id="l175"><b class="s6F42C1B392F0">_clamped_value</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, shape) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reshape</b>(b<b class="sD73A49F97583">.</b>value <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">?</b> [b<b class="sD73A49F97583">.</b>value] <b class="sD73A49F97583">:</b> b<b class="sD73A49F97583">.</b>value <b class="sD73A49F97583">isa</b> AbstractArray <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">copy</b>(b<b class="sD73A49F97583">.</b>value) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">collect</b>(b<b class="sD73A49F97583">.</b>value), shape)</span>
+<span data-line id="l176"></span>
+<span data-line id="l177"><b class="s6A737D6A737D"># The exposed blocks as points, or `nothing` if any exposed input is missing or not a point.</b></span>
+<span data-line id="l178"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_clamped_parameters</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>, inputs)</span>
+<span data-line id="l179">    vals <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(e<b class="sD73A49F97583">.</b>chans, e<b class="sD73A49F97583">.</b>shapes) <b class="sD73A49F97583">do</b> c, s</span>
+<span data-line id="l180">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">haskey</b>(inputs, c) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">getfield</b>(inputs, c) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l181">        b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_clamped_value</b>(b, s) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l182">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l183">    <b class="s005CC579B8FF">any</b>(isnothing, vals) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l184">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NamedTuple{e.params}</b>(vals)</span>
+<span data-line id="l185"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l186"></span>
+<span data-line id="l187"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">factor_message</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity, inputs, prior, ps, st)</span>
+<span data-line id="l188">    own <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_own_channels</b>(e)</span>
+<span data-line id="l189">    clamped <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_clamped_parameters</b>(e, inputs)</span>
+<span data-line id="l190">    <b class="sD73A49F97583">if</b> target <b class="sD73A49F97583">in</b> own <b class="sD73A49F97583">&amp;&amp;</b> clamped <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l191">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">factor_message</b>(e<b class="sD73A49F97583">.</b>factor, target, <b class="s005CC579B8FF">_restrict</b>(polarity, own), <b class="s005CC579B8FF">_restrict</b>(inputs, own),</span>
+<span data-line id="l192">                              prior, <b class="s005CC579B8FF">merge</b>(ps, clamped), st)</span>
+<span data-line id="l193">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l194">    e<b class="sD73A49F97583">.</b>shadowed <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l195">        <b class="s032F629ECBFF">&quot;a channel of </b><b class="s005CC579B8FF">$(typeof(e</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">factor))</b><b class="s032F629ECBFF"> is named like one of its parameter blocks, so exposed blocks \</b></span>
+<span data-line id="l196"><b class="s032F629ECBFF">         can only be observed as points here; rename the channel&quot;</b>))</span>
+<span data-line id="l197">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">parameter_message</b>(e<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">_param_key</b>(e, target), <b class="s005CC579B8FF">_param_view</b>(e, polarity),</span>
+<span data-line id="l198">                             <b class="s005CC579B8FF">_param_view</b>(e, inputs), ps, st)</span>
+<span data-line id="l199"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">local_free_energy</b>(e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExposedFactor</b>, beliefs, ps, st)</span>
+<span data-line id="l202">    own <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_own_channels</b>(e)</span>
+<span data-line id="l203">    clamped <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_clamped_parameters</b>(e, beliefs)</span>
+<span data-line id="l204">    clamped <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">local_free_energy</b>(e<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">_restrict</b>(beliefs, own), <b class="s005CC579B8FF">merge</b>(ps, clamped), st)</span>
+<span data-line id="l205">    e<b class="sD73A49F97583">.</b>shadowed <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l206">        <b class="s032F629ECBFF">&quot;a channel of </b><b class="s005CC579B8FF">$(typeof(e</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">factor))</b><b class="s032F629ECBFF"> is named like one of its parameter blocks, so exposed blocks \</b></span>
+<span data-line id="l207"><b class="s032F629ECBFF">         must be observed as points for the free energy; rename the channel&quot;</b>))</span>
+<span data-line id="l208">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">parameter_free_energy</b>(e<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">_param_view</b>(e, beliefs), ps, st)</span>
+<span data-line id="l209"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l210"></span>
+<span data-line id="l211">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> ExposedFactor</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

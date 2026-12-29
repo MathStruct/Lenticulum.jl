@@ -1,0 +1,507 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>factor.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="factor.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/VariationalDiffusion.jl/src/factor.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/VariationalDiffusion.jl/src/factor.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">factor.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/factor.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/VariationalDiffusion.jl/src/factor.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># The diffusion factor: a `LenticulumFactor` whose inversion is a RED-Diff prox.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># This is where `ImplicitREDDiff.md`&#039;s selection matrices stop being notation. The factor</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># owns one space ℝⁿ, carved into named contiguous blocks (the channels). A `Polarity` assigns</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># each block Observed / Unobserved / Latent, and each carries a precision ρ, so</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#     P = ρ_in P_in + ρ_out P_out + ρ_latent P_latent</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># is *derived from the polarity*, not configured. `LenticulumCore.channels` already ships</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># `default_precision(Observed()) = Inf`, so the hard clamp is the default and the soft clamp</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># is what you opt into — which is the right way round.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D"># See `factor.md` and `The Diffusion Factor.md`.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">    DiffusionFactor(blocks::NamedTuple, predictor; prox = REDDiff())</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s032F629ECBFF">A factor whose prior over its own state space is a diffusion model, and whose Bayesian</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">inversion is a RED-Diff proximal solve.</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s032F629ECBFF">`blocks` names the channels and their dimensions; they tile one vector space</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{R}^n``, ``n = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">dim_i``, in declaration order. `predictor` is a</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">[`NoisePredictor`](@ref) over that whole ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{R}^n`` — **one network for the joint</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">state**, not one per channel, which is what makes this a relation rather than a collection of</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">conditionals.</b></span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s032F629ECBFF">```julia</b></span>
+<span data-line id="l30"><b class="s032F629ECBFF">f = DiffusionFactor((obs = 4, hidden = 4), NoisePredictor(unet, VPSDE());</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">                    prox = REDDiff(λ = 1.0, steps = 300))</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s032F629ECBFF">This is the diffusion family of implicit learners. The `prox` selects RED-Diff&#039;s stochastic</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">solve, deterministic implicit inference, or ProxDM. All use the</b></span>
+<span data-line id="l36"><b class="s032F629ECBFF">[`LenticulumCore.ProximalInversion`](@ref) interface. For a RED-Diff factor,</b></span>
+<span data-line id="l37"><b class="s032F629ECBFF">pass `rng` to a direct inversion, message or energy call for a task-owned stream.</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">struct</b> DiffusionFactor{names,D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Tuple</b>,P<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">NoisePredictor</b>,C<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Union{REDDiff,ImplicitProx,ProxDM}</b>} <b class="sD73A49F97583">&lt;</b>:</span>
+<span data-line id="l40">       LenticulumCore<b class="sD73A49F97583">.</b>AbstractLenticulumFactor</span>
+<span data-line id="l41">    blocks<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple{names,D}</b></span>
+<span data-line id="l42">    predictor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l43">    prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b></span>
+<span data-line id="l44"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">DiffusionFactor</b>(blocks<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, predictor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoisePredictor</b>; prox <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">REDDiff</b>())</span>
+<span data-line id="l47">    <b class="s005CC579B8FF">isempty</b>(blocks) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;a DiffusionFactor needs at least one channel&quot;</b>))</span>
+<span data-line id="l48">    <b class="s005CC579B8FF">all</b>(d <b class="sD73A49F97583">-&gt;</b> d <b class="sD73A49F97583">isa</b> Int <b class="sD73A49F97583">&amp;&amp;</b> d <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">values</b>(blocks)) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l49">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;channel dimensions must be positive Ints; got </b><b class="s005CC579B8FF">$blocks</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l50">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">values</b>(blocks))</span>
+<span data-line id="l51">    <b class="sD73A49F97583">if</b> prox <b class="sD73A49F97583">isa</b> ProxDM <b class="sD73A49F97583">&amp;&amp;</b> prox<b class="sD73A49F97583">.</b>nodes <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing            </b><b class="s6A737D6A737D"># the free energy&#039;s score nodes, fixed</b></span>
+<span data-line id="l52">        prox <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ProxDM</b>(prox<b class="sD73A49F97583">.</b>prox, prox<b class="sD73A49F97583">.</b>t, prox<b class="sD73A49F97583">.</b>λ, prox<b class="sD73A49F97583">.</b>tol, prox<b class="sD73A49F97583">.</b>maxiters, prox<b class="sD73A49F97583">.</b>linsolve,</span>
+<span data-line id="l53">                      <b class="s005CC579B8FF">field_nodes</b>(Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Xoshiro</b>(<b class="s005CC579B8FF">0</b>), n; samples <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">8</b>))</span>
+<span data-line id="l54">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l55">    <b class="sD73A49F97583">if</b> prox <b class="sD73A49F97583">isa</b> ImplicitProx <b class="sD73A49F97583">&amp;&amp;</b> prox<b class="sD73A49F97583">.</b>λ <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l56">        prox <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_with_lambda</b>(prox, <b class="s005CC579B8FF">_resolve_lambda</b>(prox, predictor<b class="sD73A49F97583">.</b>schedule))</span>
+<span data-line id="l57">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l58">    <b class="sD73A49F97583">if</b> prox <b class="sD73A49F97583">isa</b> Union{ImplicitProx,ProxDM}</span>
+<span data-line id="l59">        <b class="s005CC579B8FF">size</b>(prox<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>ε, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l60">            <b class="s032F629ECBFF">&quot;the </b><b class="s005CC579B8FF">$(nameof(typeof(prox)))</b><b class="s032F629ECBFF"> nodes have dimension </b><b class="s005CC579B8FF">$(size(prox</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">nodes</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ε, 1))</b><b class="s032F629ECBFF"> but the channels tile ℝ^</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l61">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l62">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">DiffusionFactor</b>(blocks, predictor, prox)</span>
+<span data-line id="l63"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l64"></span>
+<span data-line id="l65"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l66"><b class="s032F629ECBFF">    statedim(f::DiffusionFactor) -&gt; Int</b></span>
+<span data-line id="l67"></span>
+<span data-line id="l68"><b class="s032F629ECBFF">``n``, the dimension of the joint space the diffusion prior lives on.</b></span>
+<span data-line id="l69"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l70"><b class="s6F42C1B392F0">statedim</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>blocks))</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l73"><b class="s032F629ECBFF">    blockranges(f::DiffusionFactor) -&gt; NamedTuple</b></span>
+<span data-line id="l74"></span>
+<span data-line id="l75"><b class="s032F629ECBFF">The index range of each channel inside ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{R}^n``. These *are* the selection matrices</b></span>
+<span data-line id="l76"><b class="s032F629ECBFF">``P_{in}, P_{out}, P_{latent}`` of `ImplicitREDDiff.md`, stored as ranges because a diagonal</b></span>
+<span data-line id="l77"><b class="s032F629ECBFF">0/1 matrix is a wasteful way to write a range.</b></span>
+<span data-line id="l78"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l79"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">blockranges</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor{names}</b>) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l80">    ds <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>blocks)</span>
+<span data-line id="l81">    rs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((e, d) <b class="sD73A49F97583">-&gt;</b> (e <b class="sD73A49F97583">-</b> d <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>e, <b class="s005CC579B8FF">cumsum</b>(ds), ds)        <b class="s6A737D6A737D"># no captured running offset (Q25)</b></span>
+<span data-line id="l82">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NamedTuple{names}</b>(rs)</span>
+<span data-line id="l83"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="sD73A49F97583">const</b> _ProxDMFactor <b class="sD73A49F97583">=</b> DiffusionFactor{N,D,P,<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">ProxDM</b>} <b class="sD73A49F97583">where</b> {N,D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Tuple</b>,P<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">NoisePredictor</b>}   <b class="s6A737D6A737D"># the struct&#039;s bounds, or it is not more specific</b></span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="s6A737D6A737D"># Parameters and state are the network&#039;s, untouched; with a ProxDM inversion there is a second</b></span>
+<span data-line id="l88"><b class="s6A737D6A737D"># model, the prox, and they are `(predictor = …, prox = …)`.</b></span>
+<span data-line id="l89">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l90">    LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialparameters</b>(rng, f<b class="sD73A49F97583">.</b>predictor)</span>
+<span data-line id="l91">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l92">    LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialstates</b>(rng, f<b class="sD73A49F97583">.</b>predictor)</span>
+<span data-line id="l93">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">parameterlength</b>(f<b class="sD73A49F97583">.</b>predictor)</span>
+<span data-line id="l94">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">statelength</b>(f<b class="sD73A49F97583">.</b>predictor)</span>
+<span data-line id="l95">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_ProxDMFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l96">    (predictor <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialparameters</b>(rng, f<b class="sD73A49F97583">.</b>predictor), prox <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialparameters</b>(rng, f<b class="sD73A49F97583">.</b>prox<b class="sD73A49F97583">.</b>prox))</span>
+<span data-line id="l97">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_ProxDMFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l98">    (predictor <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialstates</b>(rng, f<b class="sD73A49F97583">.</b>predictor), prox <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialstates</b>(rng, f<b class="sD73A49F97583">.</b>prox<b class="sD73A49F97583">.</b>prox))</span>
+<span data-line id="l99">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_ProxDMFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l100">    LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">parameterlength</b>(f<b class="sD73A49F97583">.</b>predictor) <b class="sD73A49F97583">+</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">parameterlength</b>(f<b class="sD73A49F97583">.</b>prox<b class="sD73A49F97583">.</b>prox)</span>
+<span data-line id="l101">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_ProxDMFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l102">    LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">statelength</b>(f<b class="sD73A49F97583">.</b>predictor) <b class="sD73A49F97583">+</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">statelength</b>(f<b class="sD73A49F97583">.</b>prox<b class="sD73A49F97583">.</b>prox)</span>
+<span data-line id="l103"></span>
+<span data-line id="l104">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l105">    <b class="s005CC579B8FF">map</b>((n, d) <b class="sD73A49F97583">-&gt;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(n, d), names, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>blocks))</span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l108"><b class="s032F629ECBFF">    LenticulumCore.supported_polarities(f::DiffusionFactor)</b></span>
+<span data-line id="l109"></span>
+<span data-line id="l110"><b class="s032F629ECBFF">All ``3^n - 2^n`` assignments with at least one unobserved channel, for at most</b></span>
+<span data-line id="l111"><b class="s032F629ECBFF">four channels (65 assignments). The one-target/all-other-observed entries come first,</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">in channel order; the remainder follows [`LenticulumCore.polarities`](@ref) order.</b></span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s032F629ECBFF">Above four channels this throws `ArgumentError`: use `supports_polarity` for membership</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">or `polarities` for lazy traversal. Structural predicates do not enumerate.</b></span>
+<span data-line id="l116"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l117"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor{names}</b>) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l118">    <b class="s005CC579B8FF">length</b>(names) <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l119">        <b class="s032F629ECBFF">&quot;DiffusionFactor supported_polarities is capped at 4 channels; use supports_polarity or the lazy polarities iterator&quot;</b>))</span>
+<span data-line id="l120">    O, U <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>()</span>
+<span data-line id="l121">    leading <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(names) <b class="sD73A49F97583">do</b> t</span>
+<span data-line id="l122">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt;</b> n <b class="sD73A49F97583">===</b> t <b class="sD73A49F97583">?</b> U <b class="sD73A49F97583">:</b> O, names)))</span>
+<span data-line id="l123">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l124">    rest <b class="sD73A49F97583">=</b> Iterators<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">filter</b>(p <b class="sD73A49F97583">-&gt; !</b>(p <b class="sD73A49F97583">in</b> leading), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">polarities</b>(f))</span>
+<span data-line id="l125">    <b class="sD73A49F97583">return</b> (leading<b class="sD73A49F97583">...</b>, rest<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l126"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l127"></span>
+<span data-line id="l128">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">hasnopolarity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l129">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">isunidirectional</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(f<b class="sD73A49F97583">.</b>blocks) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l130"></span>
+<span data-line id="l131"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(</span>
+<span data-line id="l132">    f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor{names}</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b></span>
+<span data-line id="l133">) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l134">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> names <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l135">    <b class="sD73A49F97583">return !</b><b class="s005CC579B8FF">isempty</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(p))</span>
+<span data-line id="l136"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l137"></span>
+<span data-line id="l138">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l141"><b class="s032F629ECBFF">    LenticulumCore.energyspace(::DiffusionFactor)</b></span>
+<span data-line id="l142"></span>
+<span data-line id="l143"><b class="s032F629ECBFF">``E_c = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{R}^2``, graded as `(clamp, score)`:</b></span>
+<span data-line id="l144"></span>
+<span data-line id="l145"><b class="s032F629ECBFF">| summand | is | role |</b></span>
+<span data-line id="l146"><b class="s032F629ECBFF">|---|---|---|</b></span>
+<span data-line id="l147"><b class="s032F629ECBFF">| `clamp` | ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|P(x_0-x)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|^2`` | the **energy** ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{l}^c`` — data consistency |</b></span>
+<span data-line id="l148"><b class="s032F629ECBFF">| `score` | ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}_{t,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon}[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">omega(t)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|^2]`` | denoising surrogate for the learned prior |</b></span>
+<span data-line id="l149"></span>
+<span data-line id="l150"><b class="s032F629ECBFF">The score summand is not posterior entropy or a normalised negative ELBO. Use</b></span>
+<span data-line id="l151"><b class="s032F629ECBFF">`free_energy_upper_bound` for the separately specified finite-chain variational bound;</b></span>
+<span data-line id="l152"><b class="s032F629ECBFF">its model and energy accounting differ from this graph surrogate (LP-009).</b></span>
+<span data-line id="l153"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l154">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energyspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergySpace</b>((</span>
+<span data-line id="l155">    clamp <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>(),</span>
+<span data-line id="l156">    score <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>(),</span>
+<span data-line id="l157">))</span>
+<span data-line id="l158">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">scalarisation</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedScalarisation</b>((</span>
+<span data-line id="l159">    clamp <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">IdentityScalarisation</b>(),</span>
+<span data-line id="l160">    score <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">IdentityScalarisation</b>(),</span>
+<span data-line id="l161">))</span>
+<span data-line id="l162"></span>
+<span data-line id="l163"><b class="s6A737D6A737D"># --- Polarity → the matrix P ----------------------------------------------</b></span>
+<span data-line id="l164"></span>
+<span data-line id="l165"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l166"><b class="s032F629ECBFF">    precision_vector(f, p::Polarity) -&gt; (ρ, hardmask)</b></span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="s032F629ECBFF">The diagonal of ``P = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_{in}P_{in} + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_{out}P_{out} + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_{latent}P_{latent}``, as a</b></span>
+<span data-line id="l169"><b class="s032F629ECBFF">vector of length `n`, together with a `BitVector` marking the coordinates whose precision is</b></span>
+<span data-line id="l170"><b class="s032F629ECBFF">infinite. For a zero-channel factor, returns an empty Float64 vector and an empty mask.</b></span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="s032F629ECBFF">Infinite entries are split off rather than stored as `Inf`: they cannot participate in a</b></span>
+<span data-line id="l173"><b class="s032F629ECBFF">gradient, and the honest treatment is projection. `default_precision(Observed()) == Inf`, so</b></span>
+<span data-line id="l174"><b class="s032F629ECBFF">by default every observed channel lands in `hardmask` and is clamped exactly.</b></span>
+<span data-line id="l175"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l176"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">precision_vector</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor{names}</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l177">    <b class="s005CC579B8FF">isempty</b>(names) <b class="sD73A49F97583">&amp;&amp; return</b> (Float64[], <b class="s005CC579B8FF">falses</b>(<b class="s005CC579B8FF">0</b>))</span>
+<span data-line id="l178">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">statedim</b>(f)</span>
+<span data-line id="l179">    precisions <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(nm <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">float</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channel_precision</b>(p, nm)), names)</span>
+<span data-line id="l180">    ρ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">map</b>(typeof, precisions)<b class="sD73A49F97583">...</b>), n)</span>
+<span data-line id="l181">    hard <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">falses</b>(n)</span>
+<span data-line id="l182">    rs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">blockranges</b>(f)</span>
+<span data-line id="l183">    <b class="sD73A49F97583">for</b> (nm, w) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(names, precisions)</span>
+<span data-line id="l184">        r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(rs, nm)</span>
+<span data-line id="l185">        <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isinf</b>(w)</span>
+<span data-line id="l186">            hard[r] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l187">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l188">            ρ[r] .<b class="sD73A49F97583">=</b> w</span>
+<span data-line id="l189">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l190">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l191">    <b class="sD73A49F97583">return</b> (ρ, hard)</span>
+<span data-line id="l192"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">    assemble_state(f, inputs, π) -&gt; x₀</b></span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="s032F629ECBFF">Build the reference configuration ``x_0`` of ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|P(x_0-x)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|^2`` by laying each</b></span>
+<span data-line id="l198"><b class="s032F629ECBFF">channel&#039;s incoming belief into its block.</b></span>
+<span data-line id="l199"></span>
+<span data-line id="l200"><b class="s032F629ECBFF">A `DiracBelief` contributes its value; anything with a mean contributes that; a channel with</b></span>
+<span data-line id="l201"><b class="s032F629ECBFF">no message contributes zeros. The prior `π` fills unobserved blocks without incoming points. For multiple targets,</b></span>
+<span data-line id="l202"><b class="s032F629ECBFF">a point of the concatenated target dimension is split in channel order. Otherwise the</b></span>
+<span data-line id="l203"><b class="s032F629ECBFF">point is reused on each target block (and must match each block&#039;s dimension).</b></span>
+<span data-line id="l204"><b class="s032F629ECBFF">A missing point leaves a zero reference. A positive precision then anchors that channel</b></span>
+<span data-line id="l205"><b class="s032F629ECBFF">to zero; a zero precision ignores the reference.</b></span>
+<span data-line id="l206"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l207"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">assemble_state</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor{names}</b>, inputs, <b class="s005CC579B8FF">π</b>,</span>
+<span data-line id="l208">                        polarity<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,LenticulumCore.Polarity} </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l209">    rs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">blockranges</b>(f)</span>
+<span data-line id="l210">    unobs <b class="sD73A49F97583">=</b> polarity <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> names <b class="sD73A49F97583">:</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(polarity)</span>
+<span data-line id="l211">    prior_point <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_point</b>(<b class="s005CC579B8FF">π</b>)</span>
+<span data-line id="l212">    prior_ranges <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_prior_ranges</b>(f, unobs, prior_point)</span>
+<span data-line id="l213">    points <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(names) <b class="sD73A49F97583">do</b> nm</span>
+<span data-line id="l214">        v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_point</b>(<b class="s005CC579B8FF">_get</b>(inputs, nm))</span>
+<span data-line id="l215">        v <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> polarity <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> polarity[nm] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Observed <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_refuse_pointless</b>(<b class="s005CC579B8FF">_get</b>(inputs, nm), nm)</span>
+<span data-line id="l216">        <b class="sD73A49F97583">if</b> v <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> nm <b class="sD73A49F97583">in</b> unobs <b class="sD73A49F97583">&amp;&amp;</b> prior_point <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l217">            r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(rs, nm)</span>
+<span data-line id="l218">            vp <b class="sD73A49F97583">=</b> prior_point[<b class="s005CC579B8FF">getfield</b>(prior_ranges, nm)]</span>
+<span data-line id="l219">            (polarity <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">length</b>(vp) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(r)) <b class="sD73A49F97583">&amp;&amp; return</b> vp</span>
+<span data-line id="l220">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l221">        <b class="sD73A49F97583">return</b> v</span>
+<span data-line id="l222">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l223">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">foldl</b>(promote_type, <b class="s005CC579B8FF">map</b>(v <b class="sD73A49F97583">-&gt;</b> v <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> Union{} <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(v)), points); init <b class="sD73A49F97583">=</b> Union{})</span>
+<span data-line id="l224">    x₀ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T <b class="sD73A49F97583">===</b> Union{} <b class="sD73A49F97583">?</b> Float64 <b class="sD73A49F97583">:</b> T, <b class="s005CC579B8FF">statedim</b>(f))</span>
+<span data-line id="l225">    <b class="sD73A49F97583">for</b> (nm, v) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(names, points)</span>
+<span data-line id="l226">        r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(rs, nm)</span>
+<span data-line id="l227">        v <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l228">        <b class="s005CC579B8FF">length</b>(v) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(r) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l229">            <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$nm</b><b class="s032F629ECBFF"> has dimension </b><b class="s005CC579B8FF">$(length(r))</b><b class="s032F629ECBFF"> but its message carries </b><b class="s005CC579B8FF">$(length(v))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l230">        x₀[r] .<b class="sD73A49F97583">=</b> v</span>
+<span data-line id="l231">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l232">    <b class="sD73A49F97583">return</b> x₀</span>
+<span data-line id="l233"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l234"></span>
+<span data-line id="l235"><b class="s6A737D6A737D"># A joint prior uses concatenated target coordinates. Retain the shared-block convention</b></span>
+<span data-line id="l236"><b class="s6A737D6A737D"># for callers supplying one block&#039;s point; single-target slicing is unchanged numerically.</b></span>
+<span data-line id="l237"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_prior_ranges</b>(f, unobs, point)</span>
+<span data-line id="l238">    joint <b class="sD73A49F97583">=</b> point <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(unobs) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l239">            <b class="s005CC579B8FF">length</b>(point) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">sum</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">getfield</b>(f<b class="sD73A49F97583">.</b>blocks, n), unobs; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l240">    ds <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt;</b> joint <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">getfield</b>(f<b class="sD73A49F97583">.</b>blocks, n) <b class="sD73A49F97583">:</b> (point <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">length</b>(point)), unobs)</span>
+<span data-line id="l241">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NamedTuple{unobs}</b>(<b class="s005CC579B8FF">map</b>((e, d) <b class="sD73A49F97583">-&gt;</b> joint <b class="sD73A49F97583">?</b> ((e <b class="sD73A49F97583">-</b> d <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>e) <b class="sD73A49F97583">:</b> (<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>d), <b class="s005CC579B8FF">cumsum</b>(ds), ds))</span>
+<span data-line id="l242"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l243"></span>
+<span data-line id="l244"><b class="s6A737D6A737D"># Keep a single channel as a Symbol, so its original range and belief path are preserved.</b></span>
+<span data-line id="l245"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_inversion_target</b>(p)</span>
+<span data-line id="l246">    targets <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(p)</span>
+<span data-line id="l247">    <b class="s005CC579B8FF">isempty</b>(targets) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;diffusion inversion needs an unobserved channel&quot;</b>))</span>
+<span data-line id="l248">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">length</b>(targets) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">only</b>(targets) <b class="sD73A49F97583">:</b> targets</span>
+<span data-line id="l249"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l250"><b class="s6F42C1B392F0">_target_ranges</b>(f, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(<b class="s005CC579B8FF">blockranges</b>(f), target)</span>
+<span data-line id="l251"><b class="s6F42C1B392F0">_target_ranges</b>(f, targets<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">vcat</b>(<b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">getfield</b>(<b class="s005CC579B8FF">blockranges</b>(f), n)), targets)<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="s6A737D6A737D"># A belief that says something, but has no single point: clamping its channel at 0 would be silent and wrong.</b></span>
+<span data-line id="l254"><b class="s6F42C1B392F0">_refuse_pointless</b>(b, nm) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l255"><b class="s6F42C1B392F0">_refuse_pointless</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{LenticulumCore.MixtureBelief,LenticulumCore.SampleBelief}</b>, nm) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l256">    <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$nm</b><b class="s032F629ECBFF"> is observed, but its </b><b class="s005CC579B8FF">$(nameof(typeof(b)))</b><b class="s032F629ECBFF"> has no mean to clamp it at. A mixture can be evidence with &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l257">    <b class="s032F629ECBFF">&quot;ImplicitProx(nodes; evidence = :belief, message = :mixture)&quot;</b>))</span>
+<span data-line id="l258"></span>
+<span data-line id="l259"><b class="s6F42C1B392F0">_get</b>(inputs, k) <b class="sD73A49F97583">=</b> (inputs <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">haskey</b>(inputs, k)) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">getfield</b>(inputs, k) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l260"><b class="s6F42C1B392F0">_point</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l261"><b class="s6F42C1B392F0">_point</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_vec</b>(b<b class="sD73A49F97583">.</b>value)</span>
+<span data-line id="l262"><b class="s6F42C1B392F0">_point</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.TrivialBelief</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l263"><b class="s6F42C1B392F0">_point</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.SampleBelief</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing   </b><b class="s6A737D6A737D"># a particle set has no single point</b></span>
+<span data-line id="l264"><b class="s6F42C1B392F0">_point</b>(b) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">hasproperty</b>(b, <b class="s005CC579B8FF">:η</b>) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_mean_or_nothing</b>(b) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l265"><b class="s6F42C1B392F0">_mean_or_nothing</b>(b) <b class="sD73A49F97583">= try</b></span>
+<span data-line id="l266">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_mean</b>(b)</span>
+<span data-line id="l267"><b class="sD73A49F97583">catch</b></span>
+<span data-line id="l268">    <b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l269"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l270"><b class="s6F42C1B392F0">_vec</b>(v<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(v)</span>
+<span data-line id="l271"><b class="s6F42C1B392F0">_vec</b>(v<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b>) <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">float</b>(v)]</span>
+<span data-line id="l272"></span>
+<span data-line id="l273"><b class="s6A737D6A737D"># --- The open model and the proximal inversion -----------------------------</b></span>
+<span data-line id="l274"></span>
+<span data-line id="l275"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l276"><b class="s032F629ECBFF">    DiffusionModel(factor, polarity)</b></span>
+<span data-line id="l277"></span>
+<span data-line id="l278"><b class="s032F629ECBFF">The open model the polarity selects: an implicit relation on ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{R}^n``, restricted to</b></span>
+<span data-line id="l279"><b class="s032F629ECBFF">predicting the unobserved block from the observed ones.</b></span>
+<span data-line id="l280"></span>
+<span data-line id="l281"><b class="s032F629ECBFF">**Not pure.** The unobserved *and* latent blocks are both reconstructed by the prox, and the</b></span>
+<span data-line id="l282"><b class="s032F629ECBFF">latent ones are exactly AutoBayes&#039; ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">llbracket c </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rrbracket`` — internal coordinates the</b></span>
+<span data-line id="l283"><b class="s032F629ECBFF">inversion has to fill in and nobody reads.</b></span>
+<span data-line id="l284"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l285"><b class="sD73A49F97583">struct</b> DiffusionModel{F<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">DiffusionFactor</b>,P} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractOpenModel</b></span>
+<span data-line id="l286">    factor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l287">    polarity<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l288"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l289">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">ispure</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l290">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">latentspace</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionModel</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l291">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">latent_channels</b>(m<b class="sD73A49F97583">.</b>polarity)</span>
+<span data-line id="l292"></span>
+<span data-line id="l293">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">assemble</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l294">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">BayesianLens</b>(<b class="s005CC579B8FF">DiffusionModel</b>(f, p), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ProximalInversion</b>(f<b class="sD73A49F97583">.</b>prox)), st)</span>
+<span data-line id="l295"></span>
+<span data-line id="l296"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l297"><b class="s032F629ECBFF">    LenticulumCore.likelihood_message(lens, π, inputs, ps, st) -&gt; (belief, st)</b></span>
+<span data-line id="l298"></span>
+<span data-line id="l299"><b class="s032F629ECBFF">A joint message on the concatenated unobserved blocks in channel order. Uses the same</b></span>
+<span data-line id="l300"><b class="s032F629ECBFF">construction as `invert`; for implicit Gaussian/mixture messages, divides out the product</b></span>
+<span data-line id="l301"><b class="s032F629ECBFF">of diagonal target anchors. The diffusion prior remains. An improper mixture component</b></span>
+<span data-line id="l302"><b class="s032F629ECBFF">throws because normalized weights would be undefined; improper Gaussians are allowed.</b></span>
+<span data-line id="l303"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l304"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">likelihood_message</b>(</span>
+<span data-line id="l305">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:DiffusionModel,&lt;:LenticulumCore.ProximalInversion}</b>,</span>
+<span data-line id="l306">    <b class="s005CC579B8FF">π</b>, inputs, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l307">)</span>
+<span data-line id="l308">    f <b class="sD73A49F97583">=</b> lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>factor</span>
+<span data-line id="l309">    p <b class="sD73A49F97583">=</b> lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>polarity</span>
+<span data-line id="l310">    target <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_inversion_target</b>(p)</span>
+<span data-line id="l311">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_target_belief</b>(f<b class="sD73A49F97583">.</b>prox, f, p, inputs, <b class="s005CC579B8FF">π</b>, ps, st, target; likelihood <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>, rng)</span>
+<span data-line id="l312"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l313"></span>
+<span data-line id="l314"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l315"><b class="s032F629ECBFF">    LenticulumCore.invert(lens, π, inputs, ps, st) -&gt; (belief, st)</b></span>
+<span data-line id="l316"></span>
+<span data-line id="l317"><b class="s032F629ECBFF">Run the prox and return a joint belief on the concatenated unobserved blocks in channel</b></span>
+<span data-line id="l318"><b class="s032F629ECBFF">order. Point messages return a `DiracBelief`; `ImplicitProx` can instead return a joint</b></span>
+<span data-line id="l319"><b class="s032F629ECBFF">Gaussian or mixture. `likelihood_message` removes the diagonal anchor on those same</b></span>
+<span data-line id="l320"><b class="s032F629ECBFF">coordinates, retaining the diffusion prior. Mixture anchor removal throws if any component</b></span>
+<span data-line id="l321"><b class="s032F629ECBFF">becomes improper, because normalized weights would be undefined. `factor_message` remains</b></span>
+<span data-line id="l322"><b class="s032F629ECBFF">per-target.</b></span>
+<span data-line id="l323"></span>
+<span data-line id="l324"><b class="s032F629ECBFF">The default return type is a `DiracBelief`; the implicit solver also offers</b></span>
+<span data-line id="l325"><b class="s032F629ECBFF">`message = :gaussian` and `message = :mixture`. For RED-Diff that is faithful rather than lazy: RED-Diff&#039;s</b></span>
+<span data-line id="l326"><b class="s032F629ECBFF">variational family is ``q = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal{N}(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu, </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma^2 I)`` with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to 0``, so the</b></span>
+<span data-line id="l327"><b class="s032F629ECBFF">posterior it computes *is* a point mass. The consequence is recorded in `factor.md` §5 —</b></span>
+<span data-line id="l328"><b class="s032F629ECBFF">a Dirac message dominates every `combine` it meets, so a diffusion factor in a graph</b></span>
+<span data-line id="l329"><b class="s032F629ECBFF">overrides its neighbours rather than negotiating with them.</b></span>
+<span data-line id="l330"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l331"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">invert</b>(</span>
+<span data-line id="l332">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:DiffusionModel,&lt;:LenticulumCore.ProximalInversion}</b>,</span>
+<span data-line id="l333">    <b class="s005CC579B8FF">π</b>, inputs, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l334">)</span>
+<span data-line id="l335">    f <b class="sD73A49F97583">=</b> lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>factor</span>
+<span data-line id="l336">    p <b class="sD73A49F97583">=</b> lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>polarity</span>
+<span data-line id="l337">    target <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_inversion_target</b>(p)</span>
+<span data-line id="l338">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_target_belief</b>(f<b class="sD73A49F97583">.</b>prox, f, p, inputs, <b class="s005CC579B8FF">π</b>, ps, st, target; likelihood <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, rng)</span>
+<span data-line id="l339"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l340"></span>
+<span data-line id="l341"><b class="s6A737D6A737D"># the inversion is chosen by the type of `f.prox`: RED-Diff, or the deterministic implicit solver</b></span>
+<span data-line id="l342"><b class="s6F42C1B392F0">_run_prox</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, inputs, <b class="s005CC579B8FF">π</b>, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l343">    <b class="s005CC579B8FF">_run_prox</b>(f<b class="sD73A49F97583">.</b>prox, f, p, inputs, <b class="s005CC579B8FF">π</b>, ps, st; rng)</span>
+<span data-line id="l344"></span>
+<span data-line id="l345"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_run_prox</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, inputs, <b class="s005CC579B8FF">π</b>, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l346">    <b class="s6A737D6A737D"># with the polarity&#039;s precisions, which `local_free_energy` compares the answer with</b></span>
+<span data-line id="l347">    z₀, ρ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polarity_problem</b>(f, p, inputs, <b class="s005CC579B8FF">π</b>)</span>
+<span data-line id="l348">    sol, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_factor_solve</b>(f<b class="sD73A49F97583">.</b>prox, f, z₀, ρ, ps, st)</span>
+<span data-line id="l349">    <b class="sD73A49F97583">return</b> (sol<b class="sD73A49F97583">.</b>z, st)</span>
+<span data-line id="l350"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l351"></span>
+<span data-line id="l352"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_run_prox</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, inputs, <b class="s005CC579B8FF">π</b>, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l353">    x₀ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">assemble_state</b>(f, inputs, <b class="s005CC579B8FF">π</b>, p)</span>
+<span data-line id="l354">    ρ, hard <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">precision_vector</b>(f, p)</span>
+<span data-line id="l355">    ρ² <b class="sD73A49F97583">=</b> ρ <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l356">    <b class="s6F42C1B392F0">datagrad</b>(x) <b class="sD73A49F97583">=</b> ρ² <b class="sD73A49F97583">.*</b> (x <b class="sD73A49F97583">.-</b> x₀)</span>
+<span data-line id="l357">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">reddiff_solve</b>(f<b class="sD73A49F97583">.</b>predictor, f<b class="sD73A49F97583">.</b>prox, x₀, datagrad, (hard, x₀), ps, st; rng)</span>
+<span data-line id="l358"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l359"></span>
+<span data-line id="l360"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l361"><b class="s032F629ECBFF">    Mycelium.factor_message(f::DiffusionFactor, target, polarity, inputs, prior, ps, st)</b></span>
+<span data-line id="l362"></span>
+<span data-line id="l363"><b class="s032F629ECBFF">The factor → variable message: a `DiracBelief` on `target`, from a RED-Diff prox over the</b></span>
+<span data-line id="l364"><b class="s032F629ECBFF">joint space, or, for `ImplicitProx(…; message = :gaussian)`, a `GaussianBelief` with the target&#039;s</b></span>
+<span data-line id="l365"><b class="s032F629ECBFF">own anchor divided out (see [`ImplicitProx`](@ref)).</b></span>
+<span data-line id="l366"></span>
+<span data-line id="l367"><b class="s032F629ECBFF">&gt; [!warning] This is the posterior, not the likelihood</b></span>
+<span data-line id="l368"><b class="s032F629ECBFF">&gt; Every other factor in this project returns a *likelihood* here, with the prior divided out,</b></span>
+<span data-line id="l369"><b class="s032F629ECBFF">&gt; because a variable of degree `d` would otherwise count the prior `d` times</b></span>
+<span data-line id="l370"><b class="s032F629ECBFF">&gt; (`gaussian.jl`&#039;s `invert` docstring). **A diffusion factor cannot divide its prior out** —</b></span>
+<span data-line id="l371"><b class="s032F629ECBFF">&gt; the prior is a neural network and there is no subtraction available in canonical form.</b></span>
+<span data-line id="l372"><b class="s032F629ECBFF">&gt;</b></span>
+<span data-line id="l373"><b class="s032F629ECBFF">&gt; So on a graph where the target variable has degree &gt; 1, this message double-counts. It is</b></span>
+<span data-line id="l374"><b class="s032F629ECBFF">&gt; correct for a degree-1 target (the usual inverse-problem setting: one prior, one</b></span>
+<span data-line id="l375"><b class="s032F629ECBFF">&gt; measurement) and approximate otherwise. `factor.md` §5.</b></span>
+<span data-line id="l376"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l377"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_message</b>(</span>
+<span data-line id="l378">    f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity, inputs, prior, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l379">)</span>
+<span data-line id="l380">    <b class="s005CC579B8FF">haskey</b>(f<b class="sD73A49F97583">.</b>blocks, target) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l381">        <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF"> is not a channel of this DiffusionFactor (has </b><b class="s005CC579B8FF">$(keys(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">blocks))</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l382">    p <b class="sD73A49F97583">=</b> polarity <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Polarity <b class="sD73A49F97583">?</b> polarity <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_default_polarity</b>(f, target, inputs)</span>
+<span data-line id="l383">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_target_belief</b>(f<b class="sD73A49F97583">.</b>prox, f, p, inputs, prior, ps, st, target; likelihood <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>, rng)</span>
+<span data-line id="l384"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l385"></span>
+<span data-line id="l386"><b class="s6A737D6A737D"># The belief on selected target blocks: a point, unless the implicit solver is asked for</b></span>
+<span data-line id="l387"><b class="s6A737D6A737D"># Gaussians (`ImplicitProx(…; message = :gaussian)`, in `implicit_factor.jl`).</b></span>
+<span data-line id="l388"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_target_belief</b>(prox, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>, p, inputs, <b class="s005CC579B8FF">π</b>, ps, st, target; likelihood<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l389">    x, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_run_prox</b>(f, p, inputs, <b class="s005CC579B8FF">π</b>, ps, st; rng)</span>
+<span data-line id="l390">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_target_ranges</b>(f, target)</span>
+<span data-line id="l391">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(x[r]), st)</span>
+<span data-line id="l392"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l393"></span>
+<span data-line id="l394"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_default_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor{names}</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, inputs) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l395">    O, U, L <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Latent</b>()</span>
+<span data-line id="l396">    vals <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(names) <b class="sD73A49F97583">do</b> n</span>
+<span data-line id="l397">        n <b class="sD73A49F97583">===</b> target <b class="sD73A49F97583">?</b> U <b class="sD73A49F97583">:</b> (<b class="s005CC579B8FF">_is_evidence</b>(f<b class="sD73A49F97583">.</b>prox, <b class="s005CC579B8FF">_get</b>(inputs, n)) <b class="sD73A49F97583">?</b> O <b class="sD73A49F97583">:</b> L)</span>
+<span data-line id="l398">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l399">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(vals))</span>
+<span data-line id="l400"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l401"></span>
+<span data-line id="l402"><b class="s6A737D6A737D"># What a channel must carry to be observed when no polarity is given: a point. A mixture is evidence too, and a solver that cannot use it says so. With</b></span>
+<span data-line id="l403"><b class="s6A737D6A737D"># `evidence = :belief` a Gaussian that is flat only in some directions counts as well.</b></span>
+<span data-line id="l404"><b class="s6F42C1B392F0">_is_evidence</b>(prox, b) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_point</b>(b) <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l405"><b class="s6F42C1B392F0">_is_evidence</b>(prox, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.MixtureBelief</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l406"></span>
+<span data-line id="l407"><b class="s6A737D6A737D"># --- Energy and the Bethe contribution -------------------------------------</b></span>
+<span data-line id="l408"></span>
+<span data-line id="l409"><b class="s6A737D6A737D"># the score summand: one Monte-Carlo sample for RED-Diff, the fixed-node quadrature for the</b></span>
+<span data-line id="l410"><b class="s6A737D6A737D"># implicit solver (so that the free energy of an ImplicitProx factor is deterministic)</b></span>
+<span data-line id="l411"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_score_term</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>, pred, x, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l412">    t, ε <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_reddiff_draw</b>(prox, rng) <b class="sD73A49F97583">do</b> r</span>
+<span data-line id="l413">        (<b class="s005CC579B8FF">sample_time</b>(r, pred<b class="sD73A49F97583">.</b>schedule), <b class="s005CC579B8FF">randn</b>(r, <b class="s005CC579B8FF">eltype</b>(x), <b class="s005CC579B8FF">size</b>(x)))</span>
+<span data-line id="l414">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l415">    sc, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">denoising_loss</b>(pred, x, t, ε, ps, st)</span>
+<span data-line id="l416">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">reddiff_weight</b>(prox, pred<b class="sD73A49F97583">.</b>schedule, t) <b class="sD73A49F97583">*</b> sc, st)</span>
+<span data-line id="l417"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l418"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_score_term</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx</b>, pred, x, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l419">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_node_score</b>(prox<b class="sD73A49F97583">.</b>nodes, <b class="s005CC579B8FF">_resolve_lambda</b>(prox, pred<b class="sD73A49F97583">.</b>schedule), pred, x, ps, st)</span>
+<span data-line id="l420"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l421"><b class="s6A737D6A737D"># ProxDM: the same quadrature at weight λ = 1 (its λ is the splitting&#039;s coupling), on the prior&#039;s</b></span>
+<span data-line id="l422"><b class="s6A737D6A737D"># own parameter tree</b></span>
+<span data-line id="l423"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_score_term</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ProxDM</b>, pred, x, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l424">    sc, stp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_score</b>(prox<b class="sD73A49F97583">.</b>nodes, <b class="s005CC579B8FF">one</b>(prox<b class="sD73A49F97583">.</b>λ), pred, x, ps<b class="sD73A49F97583">.</b>predictor, st<b class="sD73A49F97583">.</b>predictor)</span>
+<span data-line id="l425">    <b class="sD73A49F97583">return</b> (sc, <b class="s005CC579B8FF">merge</b>(st, (predictor <b class="sD73A49F97583">=</b> stp,)))</span>
+<span data-line id="l426"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l427"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_node_score</b>(nodes, λ, pred, x, ps, st)</span>
+<span data-line id="l428">    acc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(x)))</span>
+<span data-line id="l429">    <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(nodes<b class="sD73A49F97583">.</b>t)</span>
+<span data-line id="l430">        t <b class="sD73A49F97583">=</b> nodes<b class="sD73A49F97583">.</b>t[k]</span>
+<span data-line id="l431">        sc, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">denoising_loss</b>(pred, x, t, nodes<b class="sD73A49F97583">.</b>ε[:, k], ps, st)</span>
+<span data-line id="l432">        acc <b class="sD73A49F97583">+=</b> nodes<b class="sD73A49F97583">.</b>w[k] <b class="sD73A49F97583">*</b> λ <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sigma</b>(pred<b class="sD73A49F97583">.</b>schedule, t) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">alpha</b>(pred<b class="sD73A49F97583">.</b>schedule, t) <b class="sD73A49F97583">*</b> sc</span>
+<span data-line id="l433">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l434">    <b class="sD73A49F97583">return</b> (acc, st)</span>
+<span data-line id="l435"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l436"></span>
+<span data-line id="l437"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l438"><b class="s032F629ECBFF">    LenticulumCore.energy(f::DiffusionFactor, x, a, y, ps, st)</b></span>
+<span data-line id="l439"></span>
+<span data-line id="l440"><b class="s032F629ECBFF">The graded energy at a point: `(clamp = ½‖P(x₀-x)‖², score = one MC sample of the</b></span>
+<span data-line id="l441"><b class="s032F629ECBFF">score-matching loss)`. A hard coordinate contributes zero when its state equals</b></span>
+<span data-line id="l442"><b class="s032F629ECBFF">its reference value, and `Inf` otherwise.</b></span>
+<span data-line id="l443"></span>
+<span data-line id="l444"><b class="s032F629ECBFF">`x` is the full state vector, `y` the reference ``x_0``, and `a` the polarity (the slot</b></span>
+<span data-line id="l445"><b class="s032F629ECBFF">AutoBayes reserves for ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">llbracket c </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rrbracket``, used here to carry the thing that</b></span>
+<span data-line id="l446"><b class="s032F629ECBFF">determines ``P``). That reuse is ugly and is discussed in `factor.md` §4.</b></span>
+<span data-line id="l447"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l448"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>, x, a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, y, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l449">    ρ, hard <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">precision_vector</b>(f, a)</span>
+<span data-line id="l450">    d <b class="sD73A49F97583">=</b> ρ <b class="sD73A49F97583">.*</b> (y <b class="sD73A49F97583">.-</b> x)</span>
+<span data-line id="l451">    clamp_term <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">any</b>(i <b class="sD73A49F97583">-&gt;</b> hard[i] <b class="sD73A49F97583">&amp;&amp;</b> x[i] <b class="sD73A49F97583">!=</b> y[i], <b class="s005CC579B8FF">eachindex</b>(hard)) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">Inf </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">sum</b>(abs2, d) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l452">    sc, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_score_term</b>(f<b class="sD73A49F97583">.</b>prox, f<b class="sD73A49F97583">.</b>predictor, x, ps, st; rng)</span>
+<span data-line id="l453">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((clamp <b class="sD73A49F97583">=</b> clamp_term, score <b class="sD73A49F97583">=</b> sc)), st)</span>
+<span data-line id="l454"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l455"></span>
+<span data-line id="l456">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">uses_cavity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l457"></span>
+<span data-line id="l458"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l459"><b class="s032F629ECBFF">    Mycelium.local_free_energy(f::DiffusionFactor, msgs, ps, st)</b></span>
+<span data-line id="l460"></span>
+<span data-line id="l461"><b class="s032F629ECBFF">The factor&#039;s Bethe contribution, evaluated at the prox&#039;s own solution — i.e. at the point the</b></span>
+<span data-line id="l462"><b class="s032F629ECBFF">inversion actually returned, which is the only point where the two summands are comparable.</b></span>
+<span data-line id="l463"></span>
+<span data-line id="l464"><b class="s032F629ECBFF">When all channels carry points, each point is a soft anchor at the default `Unobserved`</b></span>
+<span data-line id="l465"><b class="s032F629ECBFF">precision. Otherwise, channels with points are hard-clamped. Channels without points are</b></span>
+<span data-line id="l466"><b class="s032F629ECBFF">`Latent` with zero precision. This holds for either `evidence` of an [`ImplicitProx`](@ref).</b></span>
+<span data-line id="l467"></span>
+<span data-line id="l468"><b class="s032F629ECBFF">This is a denoising surrogate, not a normalised Bethe/game free energy: a continuous Dirac</b></span>
+<span data-line id="l469"><b class="s032F629ECBFF">posterior has no finite Lebesgue differential entropy, and `score` does not supply it.</b></span>
+<span data-line id="l470"><b class="s032F629ECBFF">REDDiff samples the score term; fixed-node solvers evaluate a deterministic quadrature.</b></span>
+<span data-line id="l471"><b class="s032F629ECBFF">The separately typed finite-chain ELBO bound is available through `free_energy_upper_bound`.</b></span>
+<span data-line id="l472"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l473"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DiffusionFactor{names}</b>, msgs, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l474">    <b class="s005CC579B8FF">any</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_get</b>(msgs, n) <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>MixtureBelief, names) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l475">        <b class="s032F629ECBFF">&quot;local_free_energy: a mixture has no single point at which this surrogate could be evaluated&quot;</b>))</span>
+<span data-line id="l476">    has_point <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_point</b>(<b class="s005CC579B8FF">_get</b>(msgs, n)) <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b>, names)</span>
+<span data-line id="l477">    O, U, L <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Latent</b>()</span>
+<span data-line id="l478">    anchored <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(has_point) <b class="sD73A49F97583">?</b> U <b class="sD73A49F97583">:</b> O</span>
+<span data-line id="l479">    vals <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(present <b class="sD73A49F97583">-&gt;</b> present <b class="sD73A49F97583">?</b> anchored <b class="sD73A49F97583">:</b> L, has_point)</span>
+<span data-line id="l480">    ρ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(present <b class="sD73A49F97583">-&gt;</b> present <b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">default_precision</b>(anchored) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0.0</b>, has_point)</span>
+<span data-line id="l481">    p <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(vals), <b class="s005CC579B8FF">NamedTuple{names}</b>(ρ))</span>
+<span data-line id="l482">    x, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_run_prox</b>(f, p, msgs, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>(), ps, st; rng)</span>
+<span data-line id="l483">    x₀ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">assemble_state</b>(f, msgs, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>(), p)</span>
+<span data-line id="l484">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">energy</b>(f, x, p, x₀, ps, st; rng)</span>
+<span data-line id="l485"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BetheNoFixed.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BetheNoFixed.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/BetheNoFixed.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/BetheNoFixed.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BetheNoFixed.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BetheNoFixed.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/BetheNoFixed.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.BetheStationary</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Potentials with zeros can have no positive fixed point</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Gaussian Graphs/Bethe Free Energy.md`, &quot;On a loopy graph&quot;. For positive potentials belief propagation always has a positive fixed point</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">(`exists_isFixedPoint`). With zeros it need not, even if there are locally consistent beliefs that are positive wherever the potentials are.</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">The example has two binary variables and two factors, both on the pair. Each factor forces `x = y`; one also prefers the value 1 by a factor of 2.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">Around the loop the odds of every message are doubled, so no positive messages reproduce themselves.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">Messages with zeros can: `(0, 1)` on every edge does.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="sD73A49F97583">namespace</b> Lenticulum.BetheNoFixed</span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">open</b> Finset</span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="s6A737D6A737D">/-- Both factors have both variables. -/</b></span>
+<span data-line id="l19"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">scope</b> (_ : Fin <b class="s005CC579B8FF">2</b>) : Finset (Fin <b class="s005CC579B8FF">2</b>) := univ</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s6A737D6A737D">/-- The potential: 0 unless the variables are equal; the factor 0 has the value 2 at `x = y = 1`. -/</b></span>
+<span data-line id="l22"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">pot</b> (f : Fin <b class="s005CC579B8FF">2</b>) (a : ∀ _ : scope f, Fin <b class="s005CC579B8FF">2</b>) : ℝ :=</span>
+<span data-line id="l23">  <b class="sD73A49F97583">if</b> a ⟨<b class="s005CC579B8FF">0</b>, mem_univ _⟩ = a ⟨<b class="s005CC579B8FF">1</b>, mem_univ _⟩ <b class="sD73A49F97583">then</b> (<b class="sD73A49F97583">if</b> f = <b class="s005CC579B8FF">0</b> ∧ a ⟨<b class="s005CC579B8FF">0</b>, mem_univ _⟩ = <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">then </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s6A737D6A737D">/-- A table on the pair, as a sum over the two values. -/</b></span>
+<span data-line id="l26"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_scope</b> (f : Fin <b class="s005CC579B8FF">2</b>) (G : (∀ _ : scope f, Fin <b class="s005CC579B8FF">2</b>) → ℝ) :</span>
+<span data-line id="l27">    ∑ a, G a = ∑ x : Fin <b class="s005CC579B8FF">2</b>, ∑ y : Fin <b class="s005CC579B8FF">2</b>, G <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">if</b> (v : Fin <b class="s005CC579B8FF">2</b>) = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> x <b class="sD73A49F97583">else</b> y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l28">  rw [← Fintype.sum_prod_type&#039;]</span>
+<span data-line id="l29">  refine (Fintype.sum_equiv</span>
+<span data-line id="l30">    { toFun := <b class="sD73A49F97583">fun</b> q : Fin <b class="s005CC579B8FF">2</b> × Fin <b class="s005CC579B8FF">2</b> =&gt; <b class="sD73A49F97583">fun</b> v : scope f =&gt; <b class="sD73A49F97583">if</b> (v : Fin <b class="s005CC579B8FF">2</b>) = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> q.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> q.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l31">      invFun := <b class="sD73A49F97583">fun</b> a =&gt; (a ⟨<b class="s005CC579B8FF">0</b>, mem_univ _⟩, a ⟨<b class="s005CC579B8FF">1</b>, mem_univ _⟩)</span>
+<span data-line id="l32">      left_inv := <b class="sD73A49F97583">fun</b> q =&gt; <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l33">      right_inv := <b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l34">        funext ⟨v, hv⟩</span>
+<span data-line id="l35">        fin_cases v &lt;;&gt; simp } _ _ <b class="sD73A49F97583">fun</b> q =&gt; rfl).symm</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">scope_ne</b> (f : Fin <b class="s005CC579B8FF">2</b>) : (⟨<b class="s005CC579B8FF">0</b>, mem_univ _⟩ : scope f) ≠ ⟨<b class="s005CC579B8FF">1</b>, mem_univ _⟩ := <b class="sD73A49F97583">fun</b> h =&gt;</span>
+<span data-line id="l38">  zero_ne_one (α := Fin <b class="s005CC579B8FF">2</b>) (congrArg Subtype.val h)</span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">prod_scope</b> (f : Fin <b class="s005CC579B8FF">2</b>) (G : scope f → ℝ) : ∏ w, G w = G ⟨<b class="s005CC579B8FF">0</b>, mem_univ _⟩ * G ⟨<b class="s005CC579B8FF">1</b>, mem_univ _⟩ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l41">  <b class="sD73A49F97583">have</b> h : (univ : Finset (scope f)) = {⟨<b class="s005CC579B8FF">0</b>, mem_univ _⟩, ⟨<b class="s005CC579B8FF">1</b>, mem_univ _⟩} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l42">    ext ⟨v, hv⟩</span>
+<span data-line id="l43">    fin_cases v &lt;;&gt; simp</span>
+<span data-line id="l44">  rw [h, prod_pair (scope_ne f)]</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="s6A737D6A737D">/-- The potentials are nonnegative and none is 0 throughout. -/</b></span>
+<span data-line id="l47"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pot_nonneg</b> (f : Fin <b class="s005CC579B8FF">2</b>) (a : ∀ _ : scope f, Fin <b class="s005CC579B8FF">2</b>) : <b class="s005CC579B8FF">0</b> ≤ pot f a := <b class="sD73A49F97583">by</b> unfold pot; split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="s6A737D6A737D">/-- The uniform law on `x = y`. -/</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">beliefF</b> (f : Fin <b class="s005CC579B8FF">2</b>) (a : ∀ _ : scope f, Fin <b class="s005CC579B8FF">2</b>) : ℝ := <b class="sD73A49F97583">if</b> a ⟨<b class="s005CC579B8FF">0</b>, mem_univ _⟩ = a ⟨<b class="s005CC579B8FF">1</b>, mem_univ _⟩ <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l51"></span>
+<span data-line id="l52"><b class="s6A737D6A737D">/-- **There are locally consistent beliefs, positive wherever the potentials are.** -/</b></span>
+<span data-line id="l53"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_locallyConsistent</b> :</span>
+<span data-line id="l54">    LocallyConsistent (X := <b class="sD73A49F97583">fun</b> _ =&gt; Fin <b class="s005CC579B8FF">2</b>) scope beliefF (<b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) ∧ SameSupport (X := <b class="sD73A49F97583">fun</b> _ =&gt; Fin <b class="s005CC579B8FF">2</b>) scope pot beliefF ∧ ∀ (_ _ : Fin <b class="s005CC579B8FF">2</b>), (<b class="s005CC579B8FF">0</b> : ℝ) &lt; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l55">  refine ⟨⟨<b class="sD73A49F97583">fun</b> f =&gt; ?_, <b class="sD73A49F97583">fun</b> v =&gt; ?_, <b class="sD73A49F97583">fun</b> f v t =&gt; ?_⟩, <b class="sD73A49F97583">fun</b> f a =&gt; ?_, <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> norm_num⟩</span>
+<span data-line id="l56">  · rw [sum_scope]; simp [beliefF]</span>
+<span data-line id="l57">  · simp</span>
+<span data-line id="l58">  · obtain ⟨v, hv⟩ := v</span>
+<span data-line id="l59">    rw [tableMarginal, sum_scope]</span>
+<span data-line id="l60">    fin_cases v &lt;;&gt; fin_cases t &lt;;&gt; simp [beliefF]</span>
+<span data-line id="l61">  · unfold pot beliefF</span>
+<span data-line id="l62">    split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s6A737D6A737D">/-- **But belief propagation has no positive fixed point.** -/</b></span>
+<span data-line id="l65"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">not_isFixedPoint</b> (toVar toFac : Fin <b class="s005CC579B8FF">2</b> → ∀ _ : Fin <b class="s005CC579B8FF">2</b>, Fin <b class="s005CC579B8FF">2</b> → ℝ) : ¬ IsFixedPoint scope pot toVar toFac := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l66">  intro h</span>
+<span data-line id="l67">  <b class="sD73A49F97583">have</b> pV := <b class="sD73A49F97583">fun</b> f v t =&gt; h.toVar_pos f v (mem_univ v) t</span>
+<span data-line id="l68">  <b class="sD73A49F97583">have</b> pF := <b class="sD73A49F97583">fun</b> f v t =&gt; h.toFac_pos f v (mem_univ v) t</span>
+<span data-line id="l69">  -- a message to a factor has the odds of the message of the other factor</span>
+<span data-line id="l70">  <b class="sD73A49F97583">have</b> h1 : ∀ v, toFac <b class="s005CC579B8FF">0</b> v <b class="s005CC579B8FF">1</b> * toVar <b class="s005CC579B8FF">1</b> v <b class="s005CC579B8FF">0</b> = toFac <b class="s005CC579B8FF">0</b> v <b class="s005CC579B8FF">0</b> * toVar <b class="s005CC579B8FF">1</b> v <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">    obtain ⟨c, hc⟩ := h.toFac_eq <b class="s005CC579B8FF">0</b> v (mem_univ v)</span>
+<span data-line id="l72">    <b class="sD73A49F97583">have</b> hs : (univ.filter <b class="sD73A49F97583">fun</b> g : Fin <b class="s005CC579B8FF">2</b> =&gt; v ∈ scope g ∧ g ≠ <b class="s005CC579B8FF">0</b>) = {<b class="s005CC579B8FF">1</b>} := <b class="sD73A49F97583">by</b> ext g; fin_cases g &lt;;&gt; simp [scope]</span>
+<span data-line id="l73">    simp only [hs, prod_singleton] at hc</span>
+<span data-line id="l74">    rw [hc, hc]; ring</span>
+<span data-line id="l75">  <b class="sD73A49F97583">have</b> h2 : ∀ v, toFac <b class="s005CC579B8FF">1</b> v <b class="s005CC579B8FF">1</b> * toVar <b class="s005CC579B8FF">0</b> v <b class="s005CC579B8FF">0</b> = toFac <b class="s005CC579B8FF">1</b> v <b class="s005CC579B8FF">0</b> * toVar <b class="s005CC579B8FF">0</b> v <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l76">    obtain ⟨c, hc⟩ := h.toFac_eq <b class="s005CC579B8FF">1</b> v (mem_univ v)</span>
+<span data-line id="l77">    <b class="sD73A49F97583">have</b> hs : (univ.filter <b class="sD73A49F97583">fun</b> g : Fin <b class="s005CC579B8FF">2</b> =&gt; v ∈ scope g ∧ g ≠ <b class="s005CC579B8FF">1</b>) = {<b class="s005CC579B8FF">0</b>} := <b class="sD73A49F97583">by</b> ext g; fin_cases g &lt;;&gt; simp [scope]</span>
+<span data-line id="l78">    simp only [hs, prod_singleton] at hc</span>
+<span data-line id="l79">    rw [hc, hc]; ring</span>
+<span data-line id="l80">  -- the messages to the <b class="sD73A49F97583">variable </b><b class="s005CC579B8FF">1</b> pass on the odds of the <b class="sD73A49F97583">variable </b><b class="s005CC579B8FF">0</b>, doubled <b class="sD73A49F97583">by</b> the factor <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l81">  <b class="sD73A49F97583">have</b> hset : ∀ f : Fin <b class="s005CC579B8FF">2</b>, (univ.filter <b class="sD73A49F97583">fun</b> w : scope f =&gt; w ≠ ⟨<b class="s005CC579B8FF">1</b>, mem_univ _⟩) = {⟨<b class="s005CC579B8FF">0</b>, mem_univ _⟩} := <b class="sD73A49F97583">fun</b> f =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l82">    ext ⟨w, hw⟩</span>
+<span data-line id="l83">    fin_cases w</span>
+<span data-line id="l84">    · exact iff_of_true (<b class="sD73A49F97583">by</b> simpa using scope_ne f) (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l85">    · exact iff_of_false (<b class="sD73A49F97583">by</b> simp) (<b class="sD73A49F97583">by</b> simpa using (scope_ne f).symm)</span>
+<span data-line id="l86">  <b class="sD73A49F97583">have</b> hset&#039; : ∀ f : Fin <b class="s005CC579B8FF">2</b>, (univ.filter <b class="sD73A49F97583">fun</b> w : scope f =&gt; w ≠ ⟨<b class="s005CC579B8FF">0</b>, mem_univ _⟩) = {⟨<b class="s005CC579B8FF">1</b>, mem_univ _⟩} := <b class="sD73A49F97583">fun</b> f =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l87">    ext ⟨w, hw⟩</span>
+<span data-line id="l88">    fin_cases w</span>
+<span data-line id="l89">    · exact iff_of_false (<b class="sD73A49F97583">by</b> simp) (<b class="sD73A49F97583">by</b> simpa using scope_ne f)</span>
+<span data-line id="l90">    · exact iff_of_true (<b class="sD73A49F97583">by</b> simpa using (scope_ne f).symm) (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l91">  <b class="sD73A49F97583">have</b> h3 : toVar <b class="s005CC579B8FF">0 1 1</b> * toFac <b class="s005CC579B8FF">0 0 0</b> = <b class="s005CC579B8FF">2</b> * (toVar <b class="s005CC579B8FF">0 1 0</b> * toFac <b class="s005CC579B8FF">0 0 1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l92">    obtain ⟨c, hc⟩ := h.toVar_eq <b class="s005CC579B8FF">0</b> ⟨<b class="s005CC579B8FF">1</b>, mem_univ _⟩</span>
+<span data-line id="l93">    simp only [sum_scope, hset, prod_singleton] at hc</span>
+<span data-line id="l94">    <b class="sD73A49F97583">have</b> a0 := hc <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l95">    <b class="sD73A49F97583">have</b> a1 := hc <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l96">    simp [pot] at a0 a1</span>
+<span data-line id="l97">    rw [a0, a1]; ring</span>
+<span data-line id="l98">  <b class="sD73A49F97583">have</b> h4 : toVar <b class="s005CC579B8FF">1 0 1</b> * toFac <b class="s005CC579B8FF">1 1 0</b> = toVar <b class="s005CC579B8FF">1 0 0</b> * toFac <b class="s005CC579B8FF">1 1 1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l99">    obtain ⟨c, hc⟩ := h.toVar_eq <b class="s005CC579B8FF">1</b> ⟨<b class="s005CC579B8FF">0</b>, mem_univ _⟩</span>
+<span data-line id="l100">    simp only [sum_scope, hset&#039;, prod_singleton] at hc</span>
+<span data-line id="l101">    <b class="sD73A49F97583">have</b> a0 := hc <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l102">    <b class="sD73A49F97583">have</b> a1 := hc <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l103">    simp [pot] at a0 a1</span>
+<span data-line id="l104">    rw [a0, a1]; ring</span>
+<span data-line id="l105">  -- once around the loop</span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> e1 : toFac <b class="s005CC579B8FF">0 0 1</b> / toFac <b class="s005CC579B8FF">0 0 0</b> = toVar <b class="s005CC579B8FF">1 0 1</b> / toVar <b class="s005CC579B8FF">1 0 0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l107">    rw [div_eq_div_iff (pF <b class="s005CC579B8FF">0 0 0</b>).ne&#039; (pV <b class="s005CC579B8FF">1 0 0</b>).ne&#039;]; linarith [h1 <b class="s005CC579B8FF">0</b>]</span>
+<span data-line id="l108">  <b class="sD73A49F97583">have</b> e2 : toVar <b class="s005CC579B8FF">1 0 1</b> / toVar <b class="s005CC579B8FF">1 0 0</b> = toFac <b class="s005CC579B8FF">1 1 1</b> / toFac <b class="s005CC579B8FF">1 1 0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l109">    rw [div_eq_div_iff (pV <b class="s005CC579B8FF">1 0 0</b>).ne&#039; (pF <b class="s005CC579B8FF">1 1 0</b>).ne&#039;]; linarith</span>
+<span data-line id="l110">  <b class="sD73A49F97583">have</b> e3 : toFac <b class="s005CC579B8FF">1 1 1</b> / toFac <b class="s005CC579B8FF">1 1 0</b> = toVar <b class="s005CC579B8FF">0 1 1</b> / toVar <b class="s005CC579B8FF">0 1 0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l111">    rw [div_eq_div_iff (pF <b class="s005CC579B8FF">1 1 0</b>).ne&#039; (pV <b class="s005CC579B8FF">0 1 0</b>).ne&#039;]; linarith [h2 <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> e4 : toVar <b class="s005CC579B8FF">0 1 1</b> / toVar <b class="s005CC579B8FF">0 1 0</b> = <b class="s005CC579B8FF">2</b> * (toFac <b class="s005CC579B8FF">0 0 1</b> / toFac <b class="s005CC579B8FF">0 0 0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l113">    rw [← mul_div_assoc, div_eq_div_iff (pV <b class="s005CC579B8FF">0 1 0</b>).ne&#039; (pF <b class="s005CC579B8FF">0 0 0</b>).ne&#039;]; linarith</span>
+<span data-line id="l114">  <b class="sD73A49F97583">have</b> h5 : <b class="s005CC579B8FF">0</b> &lt; toFac <b class="s005CC579B8FF">0 0 1</b> / toFac <b class="s005CC579B8FF">0 0 0</b> := div_pos (pF <b class="s005CC579B8FF">0 0 1</b>) (pF <b class="s005CC579B8FF">0 0 0</b>)</span>
+<span data-line id="l115">  linarith</span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s6A737D6A737D">/-- So no locally consistent beliefs with the support of the potentials and positive variable beliefs are stationary. -/</b></span>
+<span data-line id="l118"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">not_isStationary</b> {bF : ∀ f, (∀ _ : scope f, Fin <b class="s005CC579B8FF">2</b>) → ℝ} {bV : ∀ _ : Fin <b class="s005CC579B8FF">2</b>, Fin <b class="s005CC579B8FF">2</b> → ℝ} (hF : SameSupport (X := <b class="sD73A49F97583">fun</b> _ =&gt; Fin <b class="s005CC579B8FF">2</b>) scope pot bF)</span>
+<span data-line id="l119">    (hV : ∀ v t, <b class="s005CC579B8FF">0</b> &lt; bV v t) (hc : LocallyConsistent (X := <b class="sD73A49F97583">fun</b> _ =&gt; Fin <b class="s005CC579B8FF">2</b>) scope bF bV) : ¬ IsStationary (X := <b class="sD73A49F97583">fun</b> _ =&gt; Fin <b class="s005CC579B8FF">2</b>) scope pot bF bV := <b class="sD73A49F97583">fun</b> h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l120">  obtain ⟨toVar, toFac, hfix, -⟩ := (isStationary_iff_exists_isFixedPoint_of_nonneg (X := <b class="sD73A49F97583">fun</b> _ =&gt; Fin <b class="s005CC579B8FF">2</b>) pot_nonneg</span>
+<span data-line id="l121">    (<b class="sD73A49F97583">fun</b> f =&gt; ⟨<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">0</b>, <b class="sD73A49F97583">by</b> simp [pot]⟩)).mp ⟨hF, hV, hc, h⟩</span>
+<span data-line id="l122">  exact not_isFixedPoint _ _ hfix</span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="sD73A49F97583">end</b> Lenticulum.BetheNoFixed</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

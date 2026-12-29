@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BeliefExchange.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BeliefExchange.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/BeliefExchange.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/BeliefExchange.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BeliefExchange.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BeliefExchange.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/BeliefExchange.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Log.Basic</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Algebra.BigOperators.Field</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Matrix.NonsingularInverse</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Exchanging beliefs between frozen models</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Foundations/Exchanging Beliefs Between Frozen Models.md` §1–§3. Two models have private states `i` and `j`, frozen emissions `A i x` and `B j y`, and a</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">joint table `C i j`.</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `predictive_eq`, `fused_eq`, `fused_own_priors`: passing a posterior through the table, and fusing it with the one of the recipient.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `echo_example`: multiplying two posteriors counts the prior twice.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `sum_em`, `em_monotone`, `em_fixed_max`: expectation maximisation keeps the table normalised, never lowers the likelihood, and a positive table that it does</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">  not change is a global maximum. They hold for all mixtures with fixed components.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `em_product`: from a product prior, the first update averages the outer products of the posteriors.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `table_injective`: the law of the pairs determines the table if the emissions have right inverses.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `unpaired`: two tables with the same marginals and opposite answers.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">open</b> Finset Matrix</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">namespace</b> Lenticulum.BeliefExchange</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">variable</b> {I J X Y : <b class="sD73A49F97583">Type</b>*} [Fintype I] [Fintype J]</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s6A737D6A737D">/-! ### Passing a belief once -/</b></span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-- `π i`. -/</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">rowPrior</b> (C : I → J → ℝ) (i : I) : ℝ := ∑ j, C i j</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s6A737D6A737D">/-- `ρ j`. -/</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">colPrior</b> (C : I → J → ℝ) (j : J) : ℝ := ∑ i, C i j</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s6A737D6A737D">/-- The probability of the observation `x` under the prior `a`. -/</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">evidence</b> (a : I → ℝ) (A : I → X → ℝ) (x : X) : ℝ := ∑ i, a i * A i x</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s6A737D6A737D">/-- The posterior of the state under the prior `a`. -/</b></span>
+<span data-line id="l38"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">posterior</b> (a : I → ℝ) (A : I → X → ℝ) (x : X) (i : I) : ℝ := a i * A i x / evidence a A x</span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s6A737D6A737D">/-- The belief `r` that a posterior `q` of `i` induces on the other side. -/</b></span>
+<span data-line id="l41"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">predictive</b> (C : I → J → ℝ) (q : I → ℝ) (j : J) : ℝ := ∑ i, C i j * (q i / rowPrior C i)</span>
+<span data-line id="l42"></span>
+<span data-line id="l43">omit [Fintype I] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l44"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eq_zero_of_rowPrior</b> {C : I → J → ℝ} (hC : ∀ i j, <b class="s005CC579B8FF">0</b> ≤ C i j) {i : I} (h : rowPrior C i = <b class="s005CC579B8FF">0</b>) (j : J) : C i j = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l45">  (sum_eq_zero_iff_of_nonneg <b class="sD73A49F97583">fun</b> j _ =&gt; hC i j).<b class="s005CC579B8FF">1</b> h j (mem_univ j)</span>
+<span data-line id="l46"></span>
+<span data-line id="l47">omit [Fintype J] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l48"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eq_zero_of_colPrior</b> {C : I → J → ℝ} (hC : ∀ i j, <b class="s005CC579B8FF">0</b> ≤ C i j) {j : J} (h : colPrior C j = <b class="s005CC579B8FF">0</b>) (i : I) : C i j = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l49">  (sum_eq_zero_iff_of_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; hC i j).<b class="s005CC579B8FF">1</b> h i (mem_univ i)</span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="s6A737D6A737D">/-- **The predictive belief is `p (j | x)`.** -/</b></span>
+<span data-line id="l52"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">predictive_eq</b> {C : I → J → ℝ} (hC : ∀ i j, <b class="s005CC579B8FF">0</b> ≤ C i j) (A : I → X → ℝ) (x : X) (j : J) :</span>
+<span data-line id="l53">    predictive C (posterior (rowPrior C) A x) j = (∑ i, C i j * A i x) / ∑ j, ∑ i, C i j * A i x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> h : ∑ j, ∑ i, C i j * A i x = evidence (rowPrior C) A x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l55">    rw [sum_comm]; simp only [evidence, rowPrior, sum_mul]</span>
+<span data-line id="l56">  rw [predictive, h, sum_div]</span>
+<span data-line id="l57">  refine sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l58">  rcases eq_or_ne (rowPrior C i) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> h0 | h0</span>
+<span data-line id="l59">  · rw [eq_zero_of_rowPrior hC h0]; simp</span>
+<span data-line id="l60">  · rw [posterior]; field_simp</span>
+<span data-line id="l61"></span>
+<span data-line id="l62"><b class="s6A737D6A737D">/-- **Fusion divides by the prior of the recipient.** The left side is `p (j, x, y)`, so `s j * r j / ρ j` is `p (j | x, y)` up to a factor without `j`. -/</b></span>
+<span data-line id="l63"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fused_eq</b> {C : I → J → ℝ} (hC : ∀ i j, <b class="s005CC579B8FF">0</b> ≤ C i j) (A : I → X → ℝ) (B : J → Y → ℝ) (x : X) (y : Y) (hx : evidence (rowPrior C) A x ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l64">    (hy : evidence (colPrior C) B y ≠ <b class="s005CC579B8FF">0</b>) (j : J) :</span>
+<span data-line id="l65">    ∑ i, C i j * A i x * B j y =</span>
+<span data-line id="l66">      evidence (rowPrior C) A x * evidence (colPrior C) B y *</span>
+<span data-line id="l67">        (posterior (colPrior C) B y j * predictive C (posterior (rowPrior C) A x) j / colPrior C j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l68">  rw [← sum_mul]</span>
+<span data-line id="l69">  rcases eq_or_ne (colPrior C j) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> h0 | h0</span>
+<span data-line id="l70">  · rw [h0]; simp [eq_zero_of_colPrior hC h0]</span>
+<span data-line id="l71">  · <b class="sD73A49F97583">have</b> h : ∑ j, ∑ i, C i j * A i x = evidence (rowPrior C) A x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l72">      rw [sum_comm]; simp only [evidence, rowPrior, sum_mul]</span>
+<span data-line id="l73">    rw [predictive_eq hC, h, posterior]</span>
+<span data-line id="l74">    field_simp</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="s6A737D6A737D">/-- **Models with training priors `a` and `b` of their own**: each posterior is divided by its own prior. -/</b></span>
+<span data-line id="l77"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fused_own_priors</b> (C : I → J → ℝ) (A : I → X → ℝ) (B : J → Y → ℝ) (a : I → ℝ) (b : J → ℝ) (x : X) (y : Y) (hx : evidence a A x ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l78">    (hy : evidence b B y ≠ <b class="s005CC579B8FF">0</b>) (i : I) (j : J) (ha : C i j ≠ <b class="s005CC579B8FF">0</b> → a i ≠ <b class="s005CC579B8FF">0</b>) (hb : C i j ≠ <b class="s005CC579B8FF">0</b> → b j ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l79">    C i j * A i x * B j y = evidence a A x * evidence b B y * (C i j * (posterior a A x i / a i) * (posterior b B y j / b j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l80">  rcases eq_or_ne (C i j) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l81">  · simp [h]</span>
+<span data-line id="l82">  · <b class="sD73A49F97583">have</b> := ha h</span>
+<span data-line id="l83">    <b class="sD73A49F97583">have</b> := hb h</span>
+<span data-line id="l84">    rw [posterior, posterior]</span>
+<span data-line id="l85">    field_simp</span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="s6A737D6A737D">/-- A shared binary state with the prior `(0.9, 0.1)` and two observations without information: the product of the posteriors gives `81/82`, the fused answer</b></span>
+<span data-line id="l88"><b class="s6A737D6A737D">`0.9`. -/</b></span>
+<span data-line id="l89"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">echo_example</b> : (<b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> * <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> : ℝ) / (<b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> * <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> + <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">1</b> * <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">81</b> / <b class="s005CC579B8FF">82</b> ∧ (<b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> * <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> / <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> : ℝ) / (<b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> * <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> / <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> + <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">1</b> * <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">0</b>.<b class="s005CC579B8FF">9</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">  constructor &lt;;&gt; norm_num</span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="s6A737D6A737D">/-! ### Estimating the table -/</b></span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="sD73A49F97583">section</b> EM</span>
+<span data-line id="l95"></span>
+<span data-line id="l96"><b class="sD73A49F97583">variable</b> {N K : <b class="sD73A49F97583">Type</b>*} [Fintype N] [Fintype K]</span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s6A737D6A737D">/-- The probability of the observation `n` under the weights `c`; `l n k` is its probability in the component `k`. -/</b></span>
+<span data-line id="l99"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">mix</b> (l : N → K → ℝ) (c : K → ℝ) (n : N) : ℝ := ∑ k, c k * l n k</span>
+<span data-line id="l100"></span>
+<span data-line id="l101"><b class="s6A737D6A737D">/-- One update of expectation maximisation: the mean responsibility. -/</b></span>
+<span data-line id="l102"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">em</b> (l : N → K → ℝ) (c : K → ℝ) (k : K) : ℝ := (∑ n, c k * l n k / mix l c n) / Fintype.card N</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">em_nonneg</b> {l : N → K → ℝ} (hl : ∀ n k, <b class="s005CC579B8FF">0</b> ≤ l n k) {c : K → ℝ} (hc : ∀ k, <b class="s005CC579B8FF">0</b> ≤ c k) (k : K) : <b class="s005CC579B8FF">0</b> ≤ em l c k :=</span>
+<span data-line id="l105">  div_nonneg (sum_nonneg <b class="sD73A49F97583">fun</b> n _ =&gt; div_nonneg (mul_nonneg (hc k) (hl n k)) (sum_nonneg <b class="sD73A49F97583">fun</b> k _ =&gt; mul_nonneg (hc k) (hl n k))) (Nat.cast_nonneg _)</span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_em</b> [Nonempty N] {l : N → K → ℝ} {c : K → ℝ} (hp : ∀ n, mix l c n ≠ <b class="s005CC579B8FF">0</b>) : ∑ k, em l c k = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l108">  simp only [em]</span>
+<span data-line id="l109">  rw [← sum_div, sum_comm]</span>
+<span data-line id="l110">  <b class="sD73A49F97583">have</b> h : ∀ n, ∑ k, c k * l n k / mix l c n = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b> rw [← sum_div]; exact div_self (hp n)</span>
+<span data-line id="l111">  simp only [h]</span>
+<span data-line id="l112">  simp</span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s6A737D6A737D">/-- **The likelihood never falls.** -/</b></span>
+<span data-line id="l115"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">em_monotone</b> [Nonempty N] {l : N → K → ℝ} (hl : ∀ n k, <b class="s005CC579B8FF">0</b> ≤ l n k) {c : K → ℝ} (hc : ∀ k, <b class="s005CC579B8FF">0</b> ≤ c k) (hc1 : ∑ k, c k = <b class="s005CC579B8FF">1</b>) (hp : ∀ n, <b class="s005CC579B8FF">0</b> &lt; mix l c n) :</span>
+<span data-line id="l116">    ∑ n, Real.log (mix l c n) ≤ ∑ n, Real.log (mix l (em l c) n) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l117">  <b class="sD73A49F97583">have</b> hN : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; Fintype.card N := <b class="sD73A49F97583">by</b> exact_mod_cast Fintype.card_pos</span>
+<span data-line id="l118">  set r : N → K → ℝ := <b class="sD73A49F97583">fun</b> n k =&gt; c k * l n k / mix l c n <b class="sD73A49F97583">with</b> hr</span>
+<span data-line id="l119">  <b class="sD73A49F97583">have</b> hr0 : ∀ n k, <b class="s005CC579B8FF">0</b> ≤ r n k := <b class="sD73A49F97583">fun</b> n k =&gt; div_nonneg (mul_nonneg (hc k) (hl n k)) (hp n).le</span>
+<span data-line id="l120">  <b class="sD73A49F97583">have</b> hr1 : ∀ n, ∑ k, r n k = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b> simp only [hr]; rw [← sum_div]; exact div_self (hp n).ne&#039;</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hsum : ∀ k, ∑ n, r n k = Fintype.card N * em l c k := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b> rw [em]; field_simp; rfl</span>
+<span data-line id="l122">  set u : K → ℝ := <b class="sD73A49F97583">fun</b> k =&gt; em l c k / c k <b class="sD73A49F97583">with</b> hu</span>
+<span data-line id="l123">  <b class="sD73A49F97583">have</b> hu0 : ∀ k, <b class="s005CC579B8FF">0</b> ≤ u k := <b class="sD73A49F97583">fun</b> k =&gt; div_nonneg (em_nonneg hl hc k) (hc k)</span>
+<span data-line id="l124">  <b class="sD73A49F97583">have</b> hem : ∀ k, em l c k = c k * u k := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l125">    rcases eq_or_ne (c k) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l126">    · simp [em, h]</span>
+<span data-line id="l127">    · simp only [hu]; field_simp</span>
+<span data-line id="l128">  -- a component <b class="sD73A49F97583">with</b> a positive responsibility keeps a positive weight</span>
+<span data-line id="l129">  <b class="sD73A49F97583">have</b> hupos : ∀ n k, <b class="s005CC579B8FF">0</b> &lt; r n k → <b class="s005CC579B8FF">0</b> &lt; u k := <b class="sD73A49F97583">fun</b> n k h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l130">    <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> &lt; em l c k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">      <b class="sD73A49F97583">have</b> h2 : r n k ≤ ∑ n, r n k := single_le_sum (f := <b class="sD73A49F97583">fun</b> n =&gt; r n k) (<b class="sD73A49F97583">fun</b> n _ =&gt; hr0 n k) (mem_univ n)</span>
+<span data-line id="l132">      rw [hsum] at h2</span>
+<span data-line id="l133">      exact pos_of_mul_pos_right (h.trans_le h2) hN.le</span>
+<span data-line id="l134">    rw [hem] at h1</span>
+<span data-line id="l135">    exact pos_of_mul_pos_right h1 (hc k)</span>
+<span data-line id="l136">  <b class="sD73A49F97583">have</b> hmix : ∀ n, mix l (em l c) n = mix l c n * ∑ k, r n k * u k := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">    rw [mix, mul_sum]</span>
+<span data-line id="l138">    refine sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; ?_</span>
+<span data-line id="l139">    <b class="sD73A49F97583">have</b> := (hp n).ne&#039;</span>
+<span data-line id="l140">    simp only [hr, hem k]</span>
+<span data-line id="l141">    field_simp</span>
+<span data-line id="l142">  <b class="sD73A49F97583">have</b> hP : ∀ n, <b class="s005CC579B8FF">0</b> &lt; ∑ k, r n k * u k := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">    obtain ⟨k, -, hk⟩ := exists_ne_zero_of_sum_ne_zero (s := univ) (f := r n) (<b class="sD73A49F97583">by</b> rw [hr1]; exact one_ne_zero)</span>
+<span data-line id="l144">    <b class="sD73A49F97583">have</b> hk&#039; := lt_of_le_of_ne (hr0 n k) hk.symm</span>
+<span data-line id="l145">    exact sum_pos&#039; (<b class="sD73A49F97583">fun</b> k _ =&gt; mul_nonneg (hr0 n k) (hu0 k)) ⟨k, mem_univ k, mul_pos hk&#039; (hupos n k hk&#039;)⟩</span>
+<span data-line id="l146">  -- Jensen <b class="sD73A49F97583">for</b> one observation</span>
+<span data-line id="l147">  <b class="sD73A49F97583">have</b> hJ : ∀ n, ∑ k, r n k * Real.log (u k) ≤ Real.log (∑ k, r n k * u k) := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l148">    set P := ∑ k, r n k * u k <b class="sD73A49F97583">with</b> hPdef</span>
+<span data-line id="l149">    <b class="sD73A49F97583">have</b> h1 : ∑ k, r n k * (Real.log (u k) - Real.log P) ≤ ∑ k, r n k * (u k / P - <b class="s005CC579B8FF">1</b>) := sum_le_sum <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l150">      rcases (hr0 n k).eq_or_lt <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l151">      · rw [← h, zero_mul, zero_mul]</span>
+<span data-line id="l152">      · refine mul_le_mul_of_nonneg_left ?_ h.le</span>
+<span data-line id="l153">        rw [← Real.log_div (hupos n k h).ne&#039; (hP n).ne&#039;]</span>
+<span data-line id="l154">        exact Real.log_le_sub_one_of_pos (div_pos (hupos n k h) (hP n))</span>
+<span data-line id="l155">    <b class="sD73A49F97583">have</b> h2 : ∑ k, r n k * (u k / P - <b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l156">      simp only [mul_sub, mul_one, sum_sub_distrib, hr1, ← mul_div_assoc]</span>
+<span data-line id="l157">      rw [← sum_div, ← hPdef, div_self (hP n).ne&#039;, sub_self]</span>
+<span data-line id="l158">    rw [h2] at h1</span>
+<span data-line id="l159">    simp only [mul_sub, sum_sub_distrib, ← sum_mul, hr1, one_mul] at h1</span>
+<span data-line id="l160">    linarith</span>
+<span data-line id="l161">  -- the relative entropy of the new weights is not negative</span>
+<span data-line id="l162">  <b class="sD73A49F97583">have</b> hG : <b class="s005CC579B8FF">0</b> ≤ ∑ k, em l c k * Real.log (u k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l163">    <b class="sD73A49F97583">have</b> h1 : ∑ k, (em l c k - c k) ≤ ∑ k, em l c k * Real.log (u k) := sum_le_sum <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l164">      rcases (hu0 k).eq_or_lt <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l165">      · rw [hem, ← h]; simpa using hc k</span>
+<span data-line id="l166">      · <b class="sD73A49F97583">have</b> h2 := Real.one_sub_inv_le_log_of_pos h</span>
+<span data-line id="l167">        <b class="sD73A49F97583">have</b> h3 := mul_le_mul_of_nonneg_left h2 (em_nonneg hl hc k)</span>
+<span data-line id="l168">        <b class="sD73A49F97583">have</b> h4 : em l c k * (<b class="s005CC579B8FF">1</b> - (u k)⁻¹) = em l c k - c k := <b class="sD73A49F97583">by</b> rw [hem]; field_simp</span>
+<span data-line id="l169">        linarith</span>
+<span data-line id="l170">    rwa [sum_sub_distrib, sum_em <b class="sD73A49F97583">fun</b> n =&gt; (hp n).ne&#039;, hc1, sub_self] at h1</span>
+<span data-line id="l171">  <b class="sD73A49F97583">have</b> h1 : ∑ n, Real.log (mix l (em l c) n) = ∑ n, Real.log (mix l c n) + ∑ n, Real.log (∑ k, r n k * u k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l172">    rw [← sum_add_distrib]</span>
+<span data-line id="l173">    exact sum_congr rfl <b class="sD73A49F97583">fun</b> n _ =&gt; <b class="sD73A49F97583">by</b> rw [hmix, Real.log_mul (hp n).ne&#039; (hP n).ne&#039;]</span>
+<span data-line id="l174">  <b class="sD73A49F97583">have</b> h2 : Fintype.card N * ∑ k, em l c k * Real.log (u k) ≤ ∑ n, Real.log (∑ k, r n k * u k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l175">    <b class="sD73A49F97583">calc</b> _ = ∑ n, ∑ k, r n k * Real.log (u k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">          rw [sum_comm, mul_sum]</span>
+<span data-line id="l177">          exact sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> rw [← sum_mul, hsum, mul_assoc]</span>
+<span data-line id="l178">      _ ≤ _ := sum_le_sum <b class="sD73A49F97583">fun</b> n _ =&gt; hJ n</span>
+<span data-line id="l179">  <b class="sD73A49F97583">have</b> h3 := mul_nonneg hN.le hG</span>
+<span data-line id="l180">  linarith</span>
+<span data-line id="l181"></span>
+<span data-line id="l182"><b class="s6A737D6A737D">/-- **A positive table that the update does not change is a global maximum** of the likelihood. -/</b></span>
+<span data-line id="l183"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">em_fixed_max</b> [Nonempty N] {l : N → K → ℝ} {c : K → ℝ} (hc : ∀ k, <b class="s005CC579B8FF">0</b> &lt; c k) (hp : ∀ n, <b class="s005CC579B8FF">0</b> &lt; mix l c n) (hfix : ∀ k, em l c k = c k)</span>
+<span data-line id="l184">    {c&#039; : K → ℝ} (hc1 : ∑ k, c&#039; k = <b class="s005CC579B8FF">1</b>) (hp&#039; : ∀ n, <b class="s005CC579B8FF">0</b> &lt; mix l c&#039; n) : ∑ n, Real.log (mix l c&#039; n) ≤ ∑ n, Real.log (mix l c n) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l185">  <b class="sD73A49F97583">have</b> hN : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; Fintype.card N := <b class="sD73A49F97583">by</b> exact_mod_cast Fintype.card_pos</span>
+<span data-line id="l186">  <b class="sD73A49F97583">have</b> h1 : ∀ k, ∑ n, l n k / mix l c n = Fintype.card N := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l187">    <b class="sD73A49F97583">have</b> h2 := hfix k</span>
+<span data-line id="l188">    rw [em, div_eq_iff hN.ne&#039;] at h2</span>
+<span data-line id="l189">    simp only [mul_div_assoc] at h2</span>
+<span data-line id="l190">    rw [← mul_sum] at h2</span>
+<span data-line id="l191">    exact mul_left_cancel₀ (hc k).ne&#039; h2</span>
+<span data-line id="l192">  <b class="sD73A49F97583">have</b> h2 : ∑ n, (Real.log (mix l c&#039; n) - Real.log (mix l c n)) ≤ ∑ n, (mix l c&#039; n / mix l c n - <b class="s005CC579B8FF">1</b>) := sum_le_sum <b class="sD73A49F97583">fun</b> n _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l193">    rw [← Real.log_div (hp&#039; n).ne&#039; (hp n).ne&#039;]</span>
+<span data-line id="l194">    exact Real.log_le_sub_one_of_pos (div_pos (hp&#039; n) (hp n))</span>
+<span data-line id="l195">  <b class="sD73A49F97583">have</b> h3 : ∑ n, mix l c&#039; n / mix l c n = Fintype.card N := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l196">    simp only [mix, sum_div]</span>
+<span data-line id="l197">    rw [sum_comm]</span>
+<span data-line id="l198">    <b class="sD73A49F97583">have</b> h4 : ∀ k, ∑ n, c&#039; k * l n k / ∑ k, c k * l n k = c&#039; k * Fintype.card N := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l199">      rw [← h1 k, mul_sum]; exact sum_congr rfl <b class="sD73A49F97583">fun</b> n _ =&gt; mul_div_assoc _ _ _</span>
+<span data-line id="l200">    simp only [h4]</span>
+<span data-line id="l201">    rw [← sum_mul, hc1, one_mul]</span>
+<span data-line id="l202">  rw [sum_sub_distrib, sum_sub_distrib, h3] at h2</span>
+<span data-line id="l203">  simp only [sum_const, card_univ, nsmul_eq_mul, mul_one, sub_self] at h2</span>
+<span data-line id="l204">  linarith</span>
+<span data-line id="l205"></span>
+<span data-line id="l206"><b class="s6A737D6A737D">/-- **From a product prior** the first update of the table is the mean of the outer products of the two posteriors. -/</b></span>
+<span data-line id="l207"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">em_product</b> (A : I → X → ℝ) (B : J → Y → ℝ) (a : I → ℝ) (b : J → ℝ) (x : N → X) (y : N → Y) (i : I) (j : J) :</span>
+<span data-line id="l208">    em (<b class="sD73A49F97583">fun</b> n (k : I × J) =&gt; A k.<b class="s005CC579B8FF">1</b> (x n) * B k.<b class="s005CC579B8FF">2</b> (y n)) (<b class="sD73A49F97583">fun</b> k =&gt; a k.<b class="s005CC579B8FF">1</b> * b k.<b class="s005CC579B8FF">2</b>) (i, j) =</span>
+<span data-line id="l209">      (∑ n, posterior a A (x n) i * posterior b B (y n) j) / Fintype.card N := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l210">  rw [em]</span>
+<span data-line id="l211">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l212">  refine sum_congr rfl <b class="sD73A49F97583">fun</b> n _ =&gt; ?_</span>
+<span data-line id="l213">  <b class="sD73A49F97583">have</b> h : mix (<b class="sD73A49F97583">fun</b> n (k : I × J) =&gt; A k.<b class="s005CC579B8FF">1</b> (x n) * B k.<b class="s005CC579B8FF">2</b> (y n)) (<b class="sD73A49F97583">fun</b> k =&gt; a k.<b class="s005CC579B8FF">1</b> * b k.<b class="s005CC579B8FF">2</b>) n = evidence a A (x n) * evidence b B (y n) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l214">    rw [mix, evidence, evidence, sum_mul_sum, Fintype.sum_prod_type]</span>
+<span data-line id="l215">    exact sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l216">  rw [h, posterior, posterior, div_mul_div_comm]</span>
+<span data-line id="l217">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l218">  ring</span>
+<span data-line id="l219"></span>
+<span data-line id="l220"><b class="sD73A49F97583">end</b> EM</span>
+<span data-line id="l221"></span>
+<span data-line id="l222"><b class="s6A737D6A737D">/-- **The law of the pairs determines the table** if both emissions have a right inverse, which is full row rank. -/</b></span>
+<span data-line id="l223"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">table_injective</b> [Fintype X] [Fintype Y] [DecidableEq I] [DecidableEq J] {A : Matrix I X ℝ} {B : Matrix J Y ℝ} {A&#039; : Matrix X I ℝ} {B&#039; : Matrix Y J ℝ}</span>
+<span data-line id="l224">    (hA : A * A&#039; = <b class="s005CC579B8FF">1</b>) (hB : B * B&#039; = <b class="s005CC579B8FF">1</b>) : Function.Injective <b class="sD73A49F97583">fun</b> C : Matrix I J ℝ =&gt; Aᵀ * C * B := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l225">  refine Function.LeftInverse.injective (g := <b class="sD73A49F97583">fun</b> P =&gt; A&#039;ᵀ * P * B&#039;) <b class="sD73A49F97583">fun</b> C =&gt; ?_</span>
+<span data-line id="l226">  change A&#039;ᵀ * (Aᵀ * C * B) * B&#039; = C</span>
+<span data-line id="l227">  <b class="sD73A49F97583">calc</b> A&#039;ᵀ * (Aᵀ * C * B) * B&#039; = (A * A&#039;)ᵀ * C * (B * B&#039;) := <b class="sD73A49F97583">by</b> rw [transpose_mul]; simp only [Matrix.mul_assoc]</span>
+<span data-line id="l228">    _ = C := <b class="sD73A49F97583">by</b> rw [hA, hB, transpose_one, Matrix.one_mul, Matrix.mul_one]</span>
+<span data-line id="l229"></span>
+<span data-line id="l230"><b class="s6A737D6A737D">/-- **What unpaired data cannot determine**: the same marginals, and opposite answers to the query `i = 0`. -/</b></span>
+<span data-line id="l231"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">unpaired</b> : <b class="sD73A49F97583">let</b> C : Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → ℝ := ![![<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">0</b>], ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>]]; <b class="sD73A49F97583">let</b> D : Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → ℝ := ![![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>], ![<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">0</b>]]</span>
+<span data-line id="l232">    rowPrior C = rowPrior D ∧ colPrior C = colPrior D ∧ predictive C ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>] = ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>] ∧ predictive D ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>] = ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>] := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l233">  refine ⟨?_, ?_, ?_, ?_⟩ &lt;;&gt; funext i &lt;;&gt; fin_cases i &lt;;&gt; simp [rowPrior, colPrior, predictive]</span>
+<span data-line id="l234"></span>
+<span data-line id="l235"><b class="sD73A49F97583">end</b> Lenticulum.BeliefExchange</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

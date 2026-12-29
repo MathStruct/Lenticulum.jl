@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GaussianFixed.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="GaussianFixed.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/GaussianFixed.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/GaussianFixed.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">GaussianFixed.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/GaussianFixed.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/GaussianFixed.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.MinSumFixed</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.VectorStart</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># A fixed point of the Gaussian parameters has exact means</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`vault/Gaussian Graphs/Loopy Message Passing.md`, &quot;Vector variables and wide factors&quot;, part 2. The setting of `VectorStart`: proper priors and nonnegative</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">quadratic factors, with any linear terms. No dominance condition is needed.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `step_quad_of_fixed`: if a sweep reproduces the precisions and the linear terms, `MinSum.step` reproduces the messages **up to a constant for each message**.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `isMean_of_fixed`: then the means of the beliefs are the exact ones, by `MinSum.exact_of_step_fixed_up_to_const`.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="sD73A49F97583">open</b> Finset</span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">namespace</b> Lenticulum.VectorPropagation</span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">variable</b> {V F : <b class="sD73A49F97583">Type</b>*} [Fintype V] [DecidableEq V] [Fintype F] [DecidableEq F] {E : V → <b class="sD73A49F97583">Type</b>*}</span>
+<span data-line id="l19">  [∀ v, NormedAddCommGroup (E v)] [∀ v, InnerProductSpace ℝ (E v)]</span>
+<span data-line id="l20">  {Λ p : ∀ w, E w →ₗ[ℝ] E w} {q : F → ∀ w, E w →ₗ[ℝ] E w} {A : F → ∀ w u, E u →L[ℝ] E w} {h : ∀ w, E w} {m : Messages F E}</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasGradientAt_quadratic</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [CompleteSpace E]</span>
+<span data-line id="l23">    (B : E →ₗ[ℝ] E) (hB : ∀ x y, inner ℝ x (B y) = inner ℝ (B x) y) (b : E) (c : ℝ) (x : E) :</span>
+<span data-line id="l24">    HasGradientAt (<b class="sD73A49F97583">fun</b> x =&gt; inner ℝ x (B x) - <b class="s005CC579B8FF">2</b> * inner ℝ b x + c) ((<b class="s005CC579B8FF">2</b> : ℝ) • (B x - b)) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l25">  rw [hasGradientAt_iff_hasFDerivAt]</span>
+<span data-line id="l26">  <b class="sD73A49F97583">have</b> h1 := (hasFDerivAt_id (𝕜 := ℝ) x).inner ℝ (B.toContinuousLinearMap.hasFDerivAt (x := x))</span>
+<span data-line id="l27">  <b class="sD73A49F97583">have</b> h2 := ((innerSL ℝ b).hasFDerivAt (x := x)).const_mul <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l28">  refine ((h1.sub h2).add_const c).congr_fderiv ?_</span>
+<span data-line id="l29">  ext y</span>
+<span data-line id="l30">  <b class="sD73A49F97583">have</b> h3 : inner ℝ y (B x) = inner ℝ (B x) y := real_inner_comm _ _</span>
+<span data-line id="l31">  <b class="sD73A49F97583">have</b> h4 : inner ℝ x (B y) = inner ℝ (B x) y := hB x y</span>
+<span data-line id="l32">  simp only [InnerProductSpace.toDual_apply_apply, inner_smul_left, inner_sub_left]</span>
+<span data-line id="l33">  change inner ℝ x (B y) + inner ℝ y (B x) - <b class="s005CC579B8FF">2</b> * inner ℝ b y = <b class="s005CC579B8FF">2</b> * (inner ℝ (B x) y - inner ℝ b y)</span>
+<span data-line id="l34">  rw [h3, h4]</span>
+<span data-line id="l35">  ring</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s6A737D6A737D">/-- The gradient of a factor&#039;s form, without the factor `2`. -/</b></span>
+<span data-line id="l38"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">formGrad</b> (q : ∀ w, E w →ₗ[ℝ] E w) (A : ∀ w u, E u →L[ℝ] E w) (y : ∀ w, E w) (w : V) : E w :=</span>
+<span data-line id="l39">  q w (y w) + ∑ u ∈ univ.erase w, A w u (y u)</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">formGrad_sub</b> (q : ∀ w, E w →ₗ[ℝ] E w) (A : ∀ w u, E u →L[ℝ] E w) (y z : ∀ w, E w) (w : V) :</span>
+<span data-line id="l42">    formGrad q A y w - formGrad q A z w = formGrad q A (y - z) w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l43">  simp only [formGrad, Pi.sub_apply, map_sub, sum_sub_distrib]; abel</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form_eq</b> (q : ∀ w, E w →ₗ[ℝ] E w) (A : ∀ w u, E u →L[ℝ] E w) (y : ∀ w, E w) :</span>
+<span data-line id="l46">    form q A y = ∑ w, inner ℝ (y w) (formGrad q A y w) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l47">  simp only [form, formGrad, inner_add_right, inner_sum]</span>
+<span data-line id="l48"></span>
+<span data-line id="l49">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l50"><b class="s6A737D6A737D">/-- A factor&#039;s form as a quadratic function of one variable. -/</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form_update</b> (hG : HasPriors Λ p q A) (f : F) (y : ∀ w, E w) (v : V) (x : E v) :</span>
+<span data-line id="l52">    form (q f) (A f) (Function.update y v x) = inner ℝ x (q f v x) - <b class="s005CC579B8FF">2</b> * inner ℝ (-∑ u ∈ univ.erase v, A f v u (y u)) x +</span>
+<span data-line id="l53">      form (q f) (A f) (Function.update y v <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> hrow : ∀ t : E v, ∑ u ∈ univ.erase v, A f v u (Function.update y v t u) = ∑ u ∈ univ.erase v, A f v u (y u) := <b class="sD73A49F97583">fun</b> t =&gt;</span>
+<span data-line id="l55">    sum_congr rfl <b class="sD73A49F97583">fun</b> u hu =&gt; <b class="sD73A49F97583">by</b> rw [Function.update_of_ne (mem_erase.<b class="s005CC579B8FF">1</b> hu).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> hother : ∀ t : E v, ∀ w ∈ univ.erase v, inner ℝ (Function.update y v t w) (formGrad (q f) (A f) (Function.update y v t) w) =</span>
+<span data-line id="l57">      inner ℝ (y w) (q f w (y w) + ∑ u ∈ (univ.erase w).erase v, A f w u (y u)) + inner ℝ (A f v w (y w)) t := <b class="sD73A49F97583">fun</b> t w hw =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l58">    <b class="sD73A49F97583">have</b> hwv := (mem_erase.<b class="s005CC579B8FF">1</b> hw).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l59">    <b class="sD73A49F97583">have</b> hs : ∑ u ∈ (univ.erase w).erase v, A f w u (Function.update y v t u) = ∑ u ∈ (univ.erase w).erase v, A f w u (y u) :=</span>
+<span data-line id="l60">      sum_congr rfl <b class="sD73A49F97583">fun</b> u hu =&gt; <b class="sD73A49F97583">by</b> rw [Function.update_of_ne (mem_erase.<b class="s005CC579B8FF">1</b> hu).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l61">    rw [formGrad, Function.update_of_ne hwv, ← add_sum_erase _ _ (mem_erase.<b class="s005CC579B8FF">2</b> ⟨hwv.symm, mem_univ v⟩), Function.update_self, hs,</span>
+<span data-line id="l62">      ← hG.adjoint f w v hwv]</span>
+<span data-line id="l63">    simp only [inner_add_right]</span>
+<span data-line id="l64">    ring</span>
+<span data-line id="l65">  rw [form_eq, form_eq, ← add_sum_erase _ _ (mem_univ v), ← add_sum_erase _ _ (mem_univ v), sum_congr rfl (hother x), sum_congr rfl (hother <b class="s005CC579B8FF">0</b>),</span>
+<span data-line id="l66">    formGrad, formGrad, hrow, hrow, Function.update_self, Function.update_self]</span>
+<span data-line id="l67">  simp only [sum_add_distrib, inner_add_right, inner_neg_left, inner_zero_left, inner_zero_right, sum_const_zero, ← sum_inner,</span>
+<span data-line id="l68">    real_inner_comm (∑ u ∈ univ.erase v, A f v u (y u)) x]</span>
+<span data-line id="l69">  ring</span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="sD73A49F97583">variable</b> [∀ v, FiniteDimensional ℝ (E v)]</span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="s6A737D6A737D">/-- **A fixed point of the parameters is one of `step` up to a constant for each message.** -/</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">step_quad_of_fixed</b> (hG : HasPriors Λ p q A) {h₀ : ∀ w, E w} {r : F → ∀ w, E w} (hh : ∀ w, h w = h₀ w + ∑ f, r f w)</span>
+<span data-line id="l75">    (e : F → V → ℝ) (hm : Physical q m) (hfix : ∀ f v, message Λ h A m f v = (m.<b class="s005CC579B8FF">1</b> f v, m.<b class="s005CC579B8FF">2</b> f v)) (f : F) (v : V) :</span>
+<span data-line id="l76">    ∃ c : ℝ, ∀ x, MinSum.step (quadGraph p q A h₀ r) (quad q r e m) f v x = quad q r e m f v x + c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l77">  refine ⟨∑ w ∈ univ.erase v, ∑ g ∈ univ.erase f, e g w - ∑ w ∈ univ.erase v,</span>
+<span data-line id="l78">    inner ℝ (cavityLinear h m f w) (solve (A f) (cavityPrecision Λ m f) v (cavityLinear h m f) w) - e f v, <b class="sD73A49F97583">fun</b> x =&gt; ?_⟩</span>
+<span data-line id="l79">  rw [step_quad hG hh e hm f v x, hfix f v, quad]</span>
+<span data-line id="l80">  ring</span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="s6A737D6A737D">/-- **At a fixed point of the precisions and linear terms the means are exact**, for proper priors and nonnegative factors of any width, if the</b></span>
+<span data-line id="l83"><b class="s6A737D6A737D">physical precisions are symmetric and nonnegative. -/</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isMean_of_fixed</b> (hG : HasPriors Λ p q A) (hm : Physical q m) (hfix : ∀ f v, message Λ h A m f v = (m.<b class="s005CC579B8FF">1</b> f v, m.<b class="s005CC579B8FF">2</b> f v)) :</span>
+<span data-line id="l85">    IsMean Λ h A (mean Λ h m) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l86">  <b class="sD73A49F97583">have</b> hcomplete : ∀ v, CompleteSpace (E v) := <b class="sD73A49F97583">fun</b> v =&gt; FiniteDimensional.completeSpace ℝ (E v)</span>
+<span data-line id="l87">  <b class="sD73A49F97583">have</b> hh : ∀ w, h w = h w + ∑ f : F, (<b class="s005CC579B8FF">0</b> : F → ∀ w, E w) f w := <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l88">  set G := quadGraph p q A h <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> hGdef</span>
+<span data-line id="l89">  set M := quad q <b class="s005CC579B8FF">0</b> (<b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="s005CC579B8FF">0</b>) m <b class="sD73A49F97583">with</b> hMdef</span>
+<span data-line id="l90">  set μ := mean Λ h m <b class="sD73A49F97583">with</b> hμdef</span>
+<span data-line id="l91">  <b class="sD73A49F97583">have</b> hscope : ∀ f, G.scope f = univ := <b class="sD73A49F97583">fun</b> _ =&gt; rfl</span>
+<span data-line id="l92">  <b class="sD73A49F97583">have</b> hfilter : ∀ f v, (univ.filter <b class="sD73A49F97583">fun</b> k : F =&gt; k ≠ f ∧ v ∈ G.scope k) = univ.erase f := <b class="sD73A49F97583">fun</b> f v =&gt; <b class="sD73A49F97583">by</b> ext k; simp [hscope]</span>
+<span data-line id="l93">  <b class="sD73A49F97583">have</b> hbelief : ∀ v x, p v x + ∑ f, (m.<b class="s005CC579B8FF">1</b> f v + q f v) x = beliefPrecision Λ m v x := <b class="sD73A49F97583">fun</b> v x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l94">    simp only [beliefPrecision, hG.diag, LinearMap.add_apply, LinearMap.sum_apply, sum_add_distrib]; abel</span>
+<span data-line id="l95">  <b class="sD73A49F97583">have</b> hμ : ∀ v, beliefPrecision Λ m v (μ v) = h v + ∑ f, m.<b class="s005CC579B8FF">2</b> f v := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l96">    <b class="sD73A49F97583">have</b> h1 : IsUnit (<b class="sD73A49F97583">show</b> Module.End ℝ (E v) <b class="sD73A49F97583">from</b> beliefPrecision Λ m v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l97">      rw [LinearMap.isUnit_iff_ker_eq_bot, LinearMap.ker_eq_bot&#039;]</span>
+<span data-line id="l98">      intro y hy</span>
+<span data-line id="l99">      by_contra h0</span>
+<span data-line id="l100">      <b class="sD73A49F97583">have</b> h2 := hG.pos v y h0</span>
+<span data-line id="l101">      <b class="sD73A49F97583">have</b> h3 := sum_nonneg <b class="sD73A49F97583">fun</b> f (_ : f ∈ univ) =&gt; (hm f v).<b class="s005CC579B8FF">2</b> y</span>
+<span data-line id="l102">      <b class="sD73A49F97583">have</b> h4 : inner ℝ y (p v y + ∑ f, (m.<b class="s005CC579B8FF">1</b> f v + q f v) y) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [hbelief, hy, inner_zero_right]</span>
+<span data-line id="l103">      rw [inner_add_right, inner_sum] at h4</span>
+<span data-line id="l104">      linarith</span>
+<span data-line id="l105">    exact congrArg (<b class="sD73A49F97583">fun</b> L : Module.End ℝ (E v) =&gt; L (h v + ∑ f, m.<b class="s005CC579B8FF">2</b> f v)) (Ring.mul_inverse_cancel _ h1)</span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> key := MinSum.exact_of_step_fixed_up_to_const (G := G) (M := M) (p := <b class="sD73A49F97583">fun</b> v x =&gt; (<b class="s005CC579B8FF">2</b> : ℝ) • (p v x - h v))</span>
+<span data-line id="l107">    (g := <b class="sD73A49F97583">fun</b> f y v =&gt; (<b class="s005CC579B8FF">2</b> : ℝ) • formGrad (q f) (A f) y v) (m := <b class="sD73A49F97583">fun</b> f v x =&gt; (<b class="s005CC579B8FF">2</b> : ℝ) • ((m.<b class="s005CC579B8FF">1</b> f v + q f v) x - m.<b class="s005CC579B8FF">2</b> f v))</span>
+<span data-line id="l108">    (<b class="sD73A49F97583">fun</b> f v _ =&gt; step_quad_of_fixed hG hh _ hm hfix f v) ?_ ?_ ?_ ?_ ?_ ?_ (μ := μ) ?_</span>
+<span data-line id="l109">  · intro v</span>
+<span data-line id="l110">    <b class="sD73A49F97583">have</b> h1 := key v</span>
+<span data-line id="l111">    simp only [hscope, mem_univ, filter_true, ← smul_sum, ← smul_add] at h1</span>
+<span data-line id="l112">    <b class="sD73A49F97583">have</b> h2 := (smul_eq_zero.<b class="s005CC579B8FF">1</b> h1).resolve_left two_ne_zero</span>
+<span data-line id="l113">    simp only [formGrad, sum_add_distrib] at h2</span>
+<span data-line id="l114">    rw [hG.diag, LinearMap.add_apply, LinearMap.sum_apply]</span>
+<span data-line id="l115">    rw [← sub_eq_zero, ← h2]</span>
+<span data-line id="l116">    abel</span>
+<span data-line id="l117">  · intro f v _ x</span>
+<span data-line id="l118">    <b class="sD73A49F97583">have</b> hg := hG.good hm f</span>
+<span data-line id="l119">    obtain ⟨⟨y, hy⟩, hle⟩ := hg.isLeast (v := v) (cavityLinear h m f) x</span>
+<span data-line id="l120">    refine ⟨y, <b class="sD73A49F97583">fun</b> y&#039; =&gt; ?_⟩</span>
+<span data-line id="l121">    rw [hGdef, hMdef, cost_quad hh, cost_quad hh]</span>
+<span data-line id="l122">    exact add_le_add_left (hy.trans_le (hle ⟨y&#039;, rfl⟩)) _</span>
+<span data-line id="l123">  · intro v x</span>
+<span data-line id="l124">    simpa [hGdef, quadGraph] using hasGradientAt_quadratic (p v) (hG.symm_prior v) (h v) <b class="s005CC579B8FF">0</b> x</span>
+<span data-line id="l125">  · intro f y v _</span>
+<span data-line id="l126">    <b class="sD73A49F97583">have</b> h1 : (<b class="sD73A49F97583">fun</b> x =&gt; G.factor f (Function.update y v x)) = <b class="sD73A49F97583">fun</b> x =&gt; inner ℝ x (q f v x) -</span>
+<span data-line id="l127">        <b class="s005CC579B8FF">2</b> * inner ℝ (-∑ u ∈ univ.erase v, A f v u (y u)) x + form (q f) (A f) (Function.update y v <b class="s005CC579B8FF">0</b>) := funext <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l128">      rw [← form_update hG]; simp [hGdef, quadGraph]</span>
+<span data-line id="l129">    rw [h1]</span>
+<span data-line id="l130">    <b class="sD73A49F97583">have</b> h2 := hasGradientAt_quadratic (q f v) (hG.symm_share f v) (-∑ u ∈ univ.erase v, A f v u (y u))</span>
+<span data-line id="l131">      (form (q f) (A f) (Function.update y v <b class="s005CC579B8FF">0</b>)) (y v)</span>
+<span data-line id="l132">    rwa [sub_neg_eq_add] at h2</span>
+<span data-line id="l133">  · intro f v _ x</span>
+<span data-line id="l134">    <b class="sD73A49F97583">have</b> h1 : M f v = <b class="sD73A49F97583">fun</b> x =&gt; inner ℝ x ((m.<b class="s005CC579B8FF">1</b> f v + q f v) x) - <b class="s005CC579B8FF">2</b> * inner ℝ (m.<b class="s005CC579B8FF">2</b> f v) x + <b class="s005CC579B8FF">0</b> := funext <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l135">      simp [hMdef, quad]</span>
+<span data-line id="l136">    rw [h1]</span>
+<span data-line id="l137">    exact hasGradientAt_quadratic (m.<b class="s005CC579B8FF">1</b> f v + q f v) (hm f v).<b class="s005CC579B8FF">1</b> (m.<b class="s005CC579B8FF">2</b> f v) <b class="s005CC579B8FF">0</b> x</span>
+<span data-line id="l138">  · intro f y z</span>
+<span data-line id="l139">    simp only [hscope, ← smul_sub, formGrad_sub, inner_smul_left, ← mul_sum]</span>
+<span data-line id="l140">    <b class="sD73A49F97583">have</b> h1 := hG.nonneg f (y - z)</span>
+<span data-line id="l141">    rw [form_eq] at h1</span>
+<span data-line id="l142">    refine mul_nonneg (<b class="sD73A49F97583">by</b> norm_num) (h1.trans_eq (sum_congr rfl <b class="sD73A49F97583">fun</b> w _ =&gt; real_inner_comm _ _))</span>
+<span data-line id="l143">  · intro f v _ x x&#039; hne</span>
+<span data-line id="l144">    <b class="sD73A49F97583">have</b> h1 := (hG.good hm f).pos v (x - x&#039;) (sub_ne_zero.<b class="s005CC579B8FF">2</b> hne)</span>
+<span data-line id="l145">    simp only [hfilter, ← smul_sum, ← smul_add, ← smul_sub, inner_smul_left]</span>
+<span data-line id="l146">    refine mul_pos (<b class="sD73A49F97583">by</b> norm_num) (h1.trans_eq ?_)</span>
+<span data-line id="l147">    rw [real_inner_comm, others]</span>
+<span data-line id="l148">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l149">    simp only [LinearMap.add_apply, LinearMap.sum_apply, map_sub, sum_sub_distrib, sum_add_distrib]</span>
+<span data-line id="l150">    abel</span>
+<span data-line id="l151">  · intro v</span>
+<span data-line id="l152">    simp only [hscope, mem_univ, filter_true, ← smul_sum, ← smul_add]</span>
+<span data-line id="l153">    rw [smul_eq_zero]</span>
+<span data-line id="l154">    refine .inr ?_</span>
+<span data-line id="l155">    <b class="sD73A49F97583">have</b> h1 := hμ v</span>
+<span data-line id="l156">    rw [← hbelief] at h1</span>
+<span data-line id="l157">    rw [sum_sub_distrib, ← sub_eq_zero.<b class="s005CC579B8FF">2</b> h1]</span>
+<span data-line id="l158">    abel</span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="sD73A49F97583">end</b> Lenticulum.VectorPropagation</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

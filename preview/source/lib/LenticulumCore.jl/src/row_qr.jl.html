@@ -1,0 +1,559 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>row_qr.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="row_qr.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/LenticulumCore.jl/src/row_qr.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/LenticulumCore.jl/src/row_qr.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">row_qr.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/LenticulumCore.jl/src/row_qr.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/LenticulumCore.jl/src/row_qr.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># QR of whitened rows that is kept up to date under edits (I45).</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># The energy is `cost + ‖R x - d‖² / 2`. The cached data are the triangle `T`, `q` and `ρ` with</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D">#     T&#039;T = R&#039;R,   T&#039;q = R&#039;d,   ‖q‖² + ρ² = ‖d‖²,</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># which hold at any rank. The rows stay stored: a removal that the triangle cannot certify, and</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># every loss of rank, is decided from them (`row_qr.md`).</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l11"><b class="s032F629ECBFF">    RowQR(R, d; cost = 0, rtol = nothing)</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="s032F629ECBFF">The energy ``c + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|Rx - d</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|^2`` of whitened rows `R` with offsets `d`, with a triangle that</b></span>
+<span data-line id="l14"><b class="s032F629ECBFF">follows edits: [`append_rows!`](@ref LenticulumCore.append_rows!),</b></span>
+<span data-line id="l15"><b class="s032F629ECBFF">[`remove_rows!`](@ref LenticulumCore.remove_rows!),</b></span>
+<span data-line id="l16"><b class="s032F629ECBFF">[`set_offsets!`](@ref LenticulumCore.set_offsets!) and</b></span>
+<span data-line id="l17"><b class="s032F629ECBFF">[`clamp_columns`](@ref LenticulumCore.clamp_columns). Internal (I45), CPU `Float32`/`Float64`.</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="s032F629ECBFF">`LinearAlgebra.rank` gives the numerical rank: singular values above `rtol` times the largest,</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">at least (and by default) `max(m, n) * eps(T)`. Entries above `sqrt(floatmax(T)) / 2^20` are refused,</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">so that no product of rows and offsets overflows. Below full column rank the minimiser is not unique and the</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">Lebesgue integral is infinite, so `solution` and `log_evidence` throw; `free_directions` spans</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">what is undetermined, and [`readout`](@ref LenticulumCore.readout) gives the linear functions that do not</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">see it. `last_update` says how the latest edit was done: `:refactor`, `:append`,</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">`:downdate` or `:offsets`.</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">mutable struct</b> RowQR{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l28">    rows<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}        </b><b class="s6A737D6A737D"># Rᵀ, one row of R per column; columns past `m` are spare capacity</b></span>
+<span data-line id="l29">    offsets<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{T}     </b><b class="s6A737D6A737D"># as long as `rows` has columns</b></span>
+<span data-line id="l30">    m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l31">    triangle<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}    </b><b class="s6A737D6A737D"># n × n, strict lower triangle zero</b></span>
+<span data-line id="l32">    q<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{T}</b></span>
+<span data-line id="l33">    ρ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l34">    cost<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l35">    rtol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T                </b><b class="s6A737D6A737D"># as asked for; `_rank_rtol` is what applies</b></span>
+<span data-line id="l36">    rcond<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T               </b><b class="s6A737D6A737D"># estimated 1-norm reciprocal condition number of `triangle`</b></span>
+<span data-line id="l37">    drift<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T               </b><b class="s6A737D6A737D"># estimated relative error of T&#039;T since the last refactorisation</b></span>
+<span data-line id="l38">    rank<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l39">    last_update<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l40"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">RowQR</b>(R<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>, d<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{T}</b>; cost<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T),</span>
+<span data-line id="l43">               rtol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T)) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l44">    <b class="s005CC579B8FF">_check_rows</b>(R, d, <b class="s005CC579B8FF">size</b>(R, <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l45">    <b class="s005CC579B8FF">isfinite</b>(cost) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;cost must be finite, got </b><b class="s005CC579B8FF">$cost</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l46">    <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&lt;=</b> rtol <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;rtol must be in [0, 1), got </b><b class="s005CC579B8FF">$rtol</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l47">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_row_qr</b>(R, d, <b class="s005CC579B8FF">T</b>(cost), <b class="s005CC579B8FF">T</b>(rtol))</span>
+<span data-line id="l48"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_row_qr</b>(R<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>, d<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{T}</b>, cost<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, rtol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l51">    m, n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(R)</span>
+<span data-line id="l52">    S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">RowQR{T}</b>(<b class="s005CC579B8FF">permutedims</b>(R), <b class="s005CC579B8FF">Vector{T}</b>(d), m, <b class="s005CC579B8FF">zeros</b>(T, n, n), <b class="s005CC579B8FF">zeros</b>(T, n), <b class="s005CC579B8FF">zero</b>(T), cost,</span>
+<span data-line id="l53">                 rtol, <b class="s005CC579B8FF">zero</b>(T), <b class="s005CC579B8FF">zero</b>(T), <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">:refactor</b>)</span>
+<span data-line id="l54">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_refactor!</b>(S)</span>
+<span data-line id="l55"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l56"></span>
+<span data-line id="l57"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_rows</b>(R, d, n)</span>
+<span data-line id="l58">    <b class="s005CC579B8FF">size</b>(R, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;rows have </b><b class="s005CC579B8FF">$(size(R, 2))</b><b class="s032F629ECBFF"> columns, the system has </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l59">    <b class="s005CC579B8FF">size</b>(R, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(d) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(size(R, 1))</b><b class="s032F629ECBFF"> rows but </b><b class="s005CC579B8FF">$(length(d))</b><b class="s032F629ECBFF"> offsets&quot;</b>))</span>
+<span data-line id="l60">    <b class="s005CC579B8FF">_check_entries</b>(R, <b class="s032F629ECBFF">&quot;rows&quot;</b>)</span>
+<span data-line id="l61">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_check_entries</b>(d, <b class="s032F629ECBFF">&quot;offsets&quot;</b>)</span>
+<span data-line id="l62"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s6A737D6A737D"># Also false for NaN.</b></span>
+<span data-line id="l65"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_entries</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{T}</b>, what, headroom <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2</b><b class="sD73A49F97583">^</b><b class="s005CC579B8FF">20</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l66">    limit <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">floatmax</b>(T)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">T</b>(headroom)</span>
+<span data-line id="l67">    <b class="s005CC579B8FF">all</b>(v <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">abs</b>(v) <b class="sD73A49F97583">&lt;=</b> limit, x) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l68">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$what</b><b class="s032F629ECBFF"> must be finite and at most </b><b class="s005CC579B8FF">$limit</b><b class="s032F629ECBFF"> in magnitude&quot;</b>))</span>
+<span data-line id="l69">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l70"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l71"></span>
+<span data-line id="l72">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">size</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>) <b class="sD73A49F97583">=</b> (S<b class="sD73A49F97583">.</b>m, <b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q))</span>
+<span data-line id="l73">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">size</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>, k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>) <b class="sD73A49F97583">=</b> k <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">?</b> S<b class="sD73A49F97583">.</b>m <b class="sD73A49F97583">:</b> k <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l74">LinearAlgebra<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rank</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>) <b class="sD73A49F97583">=</b> S<b class="sD73A49F97583">.</b>rank</span>
+<span data-line id="l75"><b class="s6F42C1B392F0">_isfullrank</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>) <b class="sD73A49F97583">=</b> S<b class="sD73A49F97583">.</b>rank <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q)</span>
+<span data-line id="l76"><b class="s6F42C1B392F0">_rowst</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">view</b>(S<b class="sD73A49F97583">.</b>rows, :, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>S<b class="sD73A49F97583">.</b>m)</span>
+<span data-line id="l77"><b class="s6F42C1B392F0">_offsets</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">view</b>(S<b class="sD73A49F97583">.</b>offsets, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>S<b class="sD73A49F97583">.</b>m)</span>
+<span data-line id="l78"><b class="s6F42C1B392F0">_upper</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>) <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">UpperTriangular</b>(S<b class="sD73A49F97583">.</b>triangle)</span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="s6A737D6A737D"># QR of the stored rows with the offsets as a last column.</b></span>
+<span data-line id="l81"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_refactor!</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l82">    m, n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(S)</span>
+<span data-line id="l83">    A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, <b class="s005CC579B8FF">max</b>(m, n <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>), n <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l84">    A[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">transpose</b>(<b class="s005CC579B8FF">_rowst</b>(S))</span>
+<span data-line id="l85">    A[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m, n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_offsets</b>(S)</span>
+<span data-line id="l86">    F <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">qr!</b>(A)<b class="sD73A49F97583">.</b>factors</span>
+<span data-line id="l87">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n, i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l88">        S<b class="sD73A49F97583">.</b>triangle[i, j] <b class="sD73A49F97583">=</b> i <b class="sD73A49F97583">&lt;=</b> j <b class="sD73A49F97583">?</b> F[i, j] <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l89">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l90">    S<b class="sD73A49F97583">.</b>q .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">view</b>(F, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n, n <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l91">    S<b class="sD73A49F97583">.</b>ρ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">abs</b>(F[n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>, n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>])</span>
+<span data-line id="l92">    S<b class="sD73A49F97583">.</b>drift <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l93">    S<b class="sD73A49F97583">.</b>last_update <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:refactor</b></span>
+<span data-line id="l94">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_update_rank!</b>(S)</span>
+<span data-line id="l95"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="s6F42C1B392F0">_triangle_rcond</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l98">    <b class="s005CC579B8FF">isempty</b>(A) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">one</b>(T) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">inv</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cond</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">UpperTriangular</b>(A), <b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="s6A737D6A737D"># Full rank is read off the condition estimate where that is far from the threshold; an SVD of the</b></span>
+<span data-line id="l101"><b class="s6A737D6A737D"># triangle decides otherwise.</b></span>
+<span data-line id="l102"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_update_rank!</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l103">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q)</span>
+<span data-line id="l104">    S<b class="sD73A49F97583">.</b>rcond <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_triangle_rcond</b>(S<b class="sD73A49F97583">.</b>triangle)</span>
+<span data-line id="l105">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">_clearly_full</b>(S)</span>
+<span data-line id="l106">        S<b class="sD73A49F97583">.</b>rank <b class="sD73A49F97583">=</b> n</span>
+<span data-line id="l107">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l108">        σ <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">svdvals</b>(S<b class="sD73A49F97583">.</b>triangle)</span>
+<span data-line id="l109">        S<b class="sD73A49F97583">.</b>rank <b class="sD73A49F97583">=</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">iszero</b>(<b class="s005CC579B8FF">first</b>(σ)) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">count</b>(<b class="sD73A49F97583">&gt;</b>(<b class="s005CC579B8FF">_rank_rtol</b>(S) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">first</b>(σ)), σ)</span>
+<span data-line id="l110">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l111">    <b class="sD73A49F97583">return</b> S</span>
+<span data-line id="l112"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s6F42C1B392F0">_rank_rtol</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(S<b class="sD73A49F97583">.</b>rtol, <b class="s005CC579B8FF">max</b>(S<b class="sD73A49F97583">.</b>m, <b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q)) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(T))</span>
+<span data-line id="l115"><b class="s6F42C1B392F0">_clearly_full</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>) <b class="sD73A49F97583">=</b> S<b class="sD73A49F97583">.</b>rcond <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">10 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">_rank_rtol</b>(S)</span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s6A737D6A737D"># Removing more than one row in 16 is refactored at once (`bench/row_qr.jl`, part 2).</b></span>
+<span data-line id="l118"><b class="sD73A49F97583">const</b> _DOWNDATE_SHARE <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">16</b></span>
+<span data-line id="l119"></span>
+<span data-line id="l120"><b class="s6A737D6A737D"># May the triangle stand in for the rows in the normal equations (one corrected solve)?</b></span>
+<span data-line id="l121"><b class="s6A737D6A737D"># The squares of the pivots must not underflow either.</b></span>
+<span data-line id="l122"><b class="s6F42C1B392F0">_reusable</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_isfullrank</b>(S) <b class="sD73A49F97583">&amp;&amp;</b> S<b class="sD73A49F97583">.</b>rcond<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">100 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(T) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l123">    <b class="s005CC579B8FF">all</b>(i <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">abs</b>(S<b class="sD73A49F97583">.</b>triangle[i, i]) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">floatmin</b>(T) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">eps</b>(T)), <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q))</span>
+<span data-line id="l124"></span>
+<span data-line id="l125"><b class="s6A737D6A737D"># Householder reflections that put the p × (n + 1) rows `B` (offsets last) into the triangle.</b></span>
+<span data-line id="l126"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_absorb_rows!</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, B<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l127">    A, q, n <b class="sD73A49F97583">=</b> S<b class="sD73A49F97583">.</b>triangle, S<b class="sD73A49F97583">.</b>q, <b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q)</span>
+<span data-line id="l128">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(B, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l129">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l130">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">norm</b>(<b class="s005CC579B8FF">view</b>(B, :, j))</span>
+<span data-line id="l131">        <b class="s005CC579B8FF">iszero</b>(b) <b class="sD73A49F97583">&amp;&amp; continue                 </b><b class="s6A737D6A737D"># the rows do not reach this column</b></span>
+<span data-line id="l132">        α <b class="sD73A49F97583">=</b> A[j, j]</span>
+<span data-line id="l133">        β <b class="sD73A49F97583">= -</b><b class="s005CC579B8FF">copysign</b>(<b class="s005CC579B8FF">hypot</b>(α, b), α)</span>
+<span data-line id="l134">        τ <b class="sD73A49F97583">=</b> (β <b class="sD73A49F97583">-</b> α) <b class="sD73A49F97583">/</b> β</span>
+<span data-line id="l135">        s <b class="sD73A49F97583">=</b> α <b class="sD73A49F97583">-</b> β                             <b class="s6A737D6A737D"># not inverted: that overflows for tiny rows</b></span>
+<span data-line id="l136">        <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>p</span>
+<span data-line id="l137">            B[i, j] <b class="sD73A49F97583">/=</b> s</span>
+<span data-line id="l138">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l139">        A[j, j] <b class="sD73A49F97583">=</b> β</span>
+<span data-line id="l140">        <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in</b> j<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l141">            t <b class="sD73A49F97583">=</b> k <b class="sD73A49F97583">&lt;=</b> n <b class="sD73A49F97583">?</b> A[j, k] <b class="sD73A49F97583">:</b> q[j]</span>
+<span data-line id="l142">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>p</span>
+<span data-line id="l143">                t <b class="sD73A49F97583">+=</b> B[i, j] <b class="sD73A49F97583">*</b> B[i, k]</span>
+<span data-line id="l144">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l145">            t <b class="sD73A49F97583">*=</b> τ</span>
+<span data-line id="l146">            k <b class="sD73A49F97583">&lt;=</b> n <b class="sD73A49F97583">?</b> (A[j, k] <b class="sD73A49F97583">-=</b> t) <b class="sD73A49F97583">:</b> (q[j] <b class="sD73A49F97583">-=</b> t)</span>
+<span data-line id="l147">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>p</span>
+<span data-line id="l148">                B[i, k] <b class="sD73A49F97583">-=</b> t <b class="sD73A49F97583">*</b> B[i, j]</span>
+<span data-line id="l149">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l150">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l151">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l152">    S<b class="sD73A49F97583">.</b>ρ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">hypot</b>(S<b class="sD73A49F97583">.</b>ρ, <b class="s005CC579B8FF">norm</b>(<b class="s005CC579B8FF">view</b>(B, :, n <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)))</span>
+<span data-line id="l153">    <b class="sD73A49F97583">return</b> S</span>
+<span data-line id="l154"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l155"></span>
+<span data-line id="l156"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l157"><b class="s032F629ECBFF">    append_rows!(S::RowQR, R, d)</b></span>
+<span data-line id="l158"></span>
+<span data-line id="l159"><b class="s032F629ECBFF">Add rows below the stored ones by retriangularising the old triangle stacked with them,</b></span>
+<span data-line id="l160"><b class="s032F629ECBFF">``O(pn^2)`` for `p` rows. Valid at any rank, so an added anchor can restore full rank.</b></span>
+<span data-line id="l161"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l162"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">append_rows!</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, R<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>, d<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l163">    m, n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(S)</span>
+<span data-line id="l164">    <b class="s005CC579B8FF">_check_rows</b>(R, d, n)</span>
+<span data-line id="l165">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(d)</span>
+<span data-line id="l166">    <b class="sD73A49F97583">if</b> m <b class="sD73A49F97583">+</b> p <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>offsets)</span>
+<span data-line id="l167">        cap <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">2</b>m, m <b class="sD73A49F97583">+</b> p)</span>
+<span data-line id="l168">        rows, offsets <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, n, cap), <b class="s005CC579B8FF">zeros</b>(T, cap)</span>
+<span data-line id="l169">        rows[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_rowst</b>(S)</span>
+<span data-line id="l170">        offsets[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_offsets</b>(S)</span>
+<span data-line id="l171">        S<b class="sD73A49F97583">.</b>rows, S<b class="sD73A49F97583">.</b>offsets <b class="sD73A49F97583">=</b> rows, offsets</span>
+<span data-line id="l172">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l173">    S<b class="sD73A49F97583">.</b>rows[:, m<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m<b class="sD73A49F97583">+</b>p] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">transpose</b>(R)</span>
+<span data-line id="l174">    S<b class="sD73A49F97583">.</b>offsets[m<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m<b class="sD73A49F97583">+</b>p] .<b class="sD73A49F97583">=</b> d</span>
+<span data-line id="l175">    S<b class="sD73A49F97583">.</b>m <b class="sD73A49F97583">=</b> m <b class="sD73A49F97583">+</b> p</span>
+<span data-line id="l176">    B <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix{T}</b>(undef, p, n <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l177">    B[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n] .<b class="sD73A49F97583">=</b> R</span>
+<span data-line id="l178">    B[:, n<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>] .<b class="sD73A49F97583">=</b> d</span>
+<span data-line id="l179">    <b class="s005CC579B8FF">_absorb_rows!</b>(S, B)</span>
+<span data-line id="l180">    S<b class="sD73A49F97583">.</b>last_update <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:append</b></span>
+<span data-line id="l181">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_update_rank!</b>(S)</span>
+<span data-line id="l182"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="s6A737D6A737D"># LINPACK&#039;s downdate: the triangle of T&#039;T - w w&#039;. Returns α² = 1 - ‖T⁻ᵀw‖², the factor by which the</b></span>
+<span data-line id="l185"><b class="s6A737D6A737D"># determinant shrinks; the triangle is unchanged when that is not positive.</b></span>
+<span data-line id="l186"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_downdate!</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>, w<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{T}</b>, c<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l187">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(w)</span>
+<span data-line id="l188">    LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ldiv!</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">UpperTriangular</b>(A)<b class="sD73A49F97583">&#039;</b>, w)</span>
+<span data-line id="l189">    α² <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">one</b>(T) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sum</b>(abs2, w)</span>
+<span data-line id="l190">    α² <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| return</b> α²</span>
+<span data-line id="l191">    α <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(α²)</span>
+<span data-line id="l192">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in</b> n<b class="sD73A49F97583">:-</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l193">        r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">hypot</b>(α, w[i])</span>
+<span data-line id="l194">        c[i] <b class="sD73A49F97583">=</b> α <b class="sD73A49F97583">/</b> r</span>
+<span data-line id="l195">        w[i] <b class="sD73A49F97583">/=</b> r</span>
+<span data-line id="l196">        α <b class="sD73A49F97583">=</b> r</span>
+<span data-line id="l197">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l198">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l199">        h <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l200">        <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in</b> j<b class="sD73A49F97583">:-</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l201">            t <b class="sD73A49F97583">=</b> A[i, j]</span>
+<span data-line id="l202">            A[i, j] <b class="sD73A49F97583">=</b> c[i] <b class="sD73A49F97583">*</b> t <b class="sD73A49F97583">-</b> w[i] <b class="sD73A49F97583">*</b> h</span>
+<span data-line id="l203">            h <b class="sD73A49F97583">=</b> c[i] <b class="sD73A49F97583">*</b> h <b class="sD73A49F97583">+</b> w[i] <b class="sD73A49F97583">*</b> t</span>
+<span data-line id="l204">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l205">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l206">    <b class="sD73A49F97583">return</b> α²</span>
+<span data-line id="l207"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l208"></span>
+<span data-line id="l209"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l210"><b class="s032F629ECBFF">    remove_rows!(S::RowQR, inds)</b></span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="s032F629ECBFF">Remove the rows at the distinct indices `inds`; the others keep their order. The triangle is downdated</b></span>
+<span data-line id="l213"><b class="s032F629ECBFF">row by row while the estimated relative error of ``T^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top T`` stays below `sqrt(eps(T))`, and</b></span>
+<span data-line id="l214"><b class="s032F629ECBFF">recomputed from the remaining rows otherwise. A removal that costs rank always ends there: check</b></span>
+<span data-line id="l215"><b class="s032F629ECBFF">`rank(S)`.</b></span>
+<span data-line id="l216"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l217"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">remove_rows!</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, inds) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l218">    m, n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(S)</span>
+<span data-line id="l219">    gone <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">falses</b>(m)</span>
+<span data-line id="l220">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in</b> inds</span>
+<span data-line id="l221">        i <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">&amp;&amp; !</b>(i <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;row indices must be integers&quot;</b>))</span>
+<span data-line id="l222">        <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&lt;=</b> i <b class="sD73A49F97583">&lt;=</b> m <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">BoundsError</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m, i))</span>
+<span data-line id="l223">        gone[i] <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;row </b><b class="s005CC579B8FF">$i</b><b class="s032F629ECBFF"> is listed twice&quot;</b>))</span>
+<span data-line id="l224">        gone[i] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l225">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l226">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">count</b>(gone)</span>
+<span data-line id="l227">    p <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> S</span>
+<span data-line id="l228">    ok <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_reusable</b>(S) <b class="sD73A49F97583">&amp;&amp;</b> m <b class="sD73A49F97583">-</b> p <b class="sD73A49F97583">&gt;=</b> n <b class="sD73A49F97583">&amp;&amp;</b> _DOWNDATE_SHARE <b class="sD73A49F97583">*</b> p <b class="sD73A49F97583">&lt;=</b> m</span>
+<span data-line id="l229">    drift, rcond <b class="sD73A49F97583">=</b> S<b class="sD73A49F97583">.</b>drift, S<b class="sD73A49F97583">.</b>rcond</span>
+<span data-line id="l230">    w, c <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{T}</b>(undef, n), <b class="s005CC579B8FF">Vector{T}</b>(undef, n)</span>
+<span data-line id="l231">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m</span>
+<span data-line id="l232">        ok <b class="sD73A49F97583">&amp;&amp;</b> gone[i] <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l233">        w .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">view</b>(S<b class="sD73A49F97583">.</b>rows, :, i)</span>
+<span data-line id="l234">        <b class="s6A737D6A737D"># J - ww&#039; ⪰ α² J: a relative error of J grows by at most 1/α², the condition number by 1/α.</b></span>
+<span data-line id="l235">        α² <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_downdate!</b>(S<b class="sD73A49F97583">.</b>triangle, w, c)</span>
+<span data-line id="l236">        drift <b class="sD73A49F97583">=</b> (drift <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">eps</b>(T) <b class="sD73A49F97583">/</b> rcond) <b class="sD73A49F97583">/</b> α²</span>
+<span data-line id="l237">        ok <b class="sD73A49F97583">=</b> α² <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp;</b> drift <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(T))</span>
+<span data-line id="l238">        ok <b class="sD73A49F97583">&amp;&amp;</b> (rcond <b class="sD73A49F97583">*= </b><b class="s005CC579B8FF">sqrt</b>(α²))</span>
+<span data-line id="l239">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l240">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l241">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m</span>
+<span data-line id="l242">        gone[i] <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l243">        k <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l244">        k <b class="sD73A49F97583">==</b> i <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l245">        S<b class="sD73A49F97583">.</b>rows[:, k] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">view</b>(S<b class="sD73A49F97583">.</b>rows, :, i)</span>
+<span data-line id="l246">        S<b class="sD73A49F97583">.</b>offsets[k] <b class="sD73A49F97583">=</b> S<b class="sD73A49F97583">.</b>offsets[i]</span>
+<span data-line id="l247">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l248">    S<b class="sD73A49F97583">.</b>m <b class="sD73A49F97583">=</b> k</span>
+<span data-line id="l249">    ok <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">_refactor!</b>(S)</span>
+<span data-line id="l250">    S<b class="sD73A49F97583">.</b>drift <b class="sD73A49F97583">=</b> drift</span>
+<span data-line id="l251">    <b class="s005CC579B8FF">_update_rank!</b>(S)</span>
+<span data-line id="l252">    <b class="s6A737D6A737D"># A rank near the threshold is decided on the rows, not on a downdated triangle.</b></span>
+<span data-line id="l253">    <b class="s005CC579B8FF">_clearly_full</b>(S) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_reusable</b>(S) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">_refactor!</b>(S)</span>
+<span data-line id="l254">    S<b class="sD73A49F97583">.</b>last_update <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:downdate</b></span>
+<span data-line id="l255">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_project_offsets!</b>(S)</span>
+<span data-line id="l256"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l257"></span>
+<span data-line id="l258"><b class="s6A737D6A737D"># `q` and `ρ` from the rows and a reusable triangle: a corrected solve of the normal equations.</b></span>
+<span data-line id="l259"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_project_offsets!</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>)</span>
+<span data-line id="l260">    Rt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_rowst</b>(S)</span>
+<span data-line id="l261">    s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(abs, <b class="s005CC579B8FF">_offsets</b>(S); init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(S<b class="sD73A49F97583">.</b>q)))</span>
+<span data-line id="l262">    <b class="s005CC579B8FF">iszero</b>(s) <b class="sD73A49F97583">&amp;&amp;</b> (s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">one</b>(s))</span>
+<span data-line id="l263">    d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_offsets</b>(S) <b class="sD73A49F97583">./</b> s                    <b class="s6A737D6A737D"># linear in d: scaled, so that R&#039;d does not underflow</b></span>
+<span data-line id="l264">    x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_solve_precision</b>(S, Rt <b class="sD73A49F97583">*</b> d)</span>
+<span data-line id="l265">    e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">transpose</b>(Rt) <b class="sD73A49F97583">*</b> x <b class="sD73A49F97583">.-</b> d</span>
+<span data-line id="l266">    x <b class="sD73A49F97583">.-= </b><b class="s005CC579B8FF">_solve_triangles</b>(S, Rt <b class="sD73A49F97583">*</b> e)</span>
+<span data-line id="l267">    LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">mul!</b>(e, <b class="s005CC579B8FF">transpose</b>(Rt), x)</span>
+<span data-line id="l268">    e <b class="sD73A49F97583">.-=</b> d</span>
+<span data-line id="l269">    LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">mul!</b>(S<b class="sD73A49F97583">.</b>q, <b class="s005CC579B8FF">_upper</b>(S), x)</span>
+<span data-line id="l270">    S<b class="sD73A49F97583">.</b>q <b class="sD73A49F97583">.*=</b> s</span>
+<span data-line id="l271">    S<b class="sD73A49F97583">.</b>ρ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">norm</b>(e) <b class="sD73A49F97583">*</b> s</span>
+<span data-line id="l272">    <b class="sD73A49F97583">return</b> S</span>
+<span data-line id="l273"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l274"></span>
+<span data-line id="l275"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l276"><b class="s032F629ECBFF">    set_offsets!(S::RowQR, d)</b></span>
+<span data-line id="l277"></span>
+<span data-line id="l278"><b class="s032F629ECBFF">Replace all offsets and keep the triangle, ``O(mn)``. Refactors when the triangle is too ill</b></span>
+<span data-line id="l279"><b class="s032F629ECBFF">conditioned for the normal equations.</b></span>
+<span data-line id="l280"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l281"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">set_offsets!</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, d<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l282">    <b class="s005CC579B8FF">length</b>(d) <b class="sD73A49F97583">==</b> S<b class="sD73A49F97583">.</b>m <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(S</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">m)</b><b class="s032F629ECBFF"> rows but </b><b class="s005CC579B8FF">$(length(d))</b><b class="s032F629ECBFF"> offsets&quot;</b>))</span>
+<span data-line id="l283">    <b class="s005CC579B8FF">_check_entries</b>(d, <b class="s032F629ECBFF">&quot;offsets&quot;</b>, <b class="s005CC579B8FF">2</b><b class="sD73A49F97583">^</b><b class="s005CC579B8FF">10</b>)      <b class="s6A737D6A737D"># as for the offsets a clamp derives</b></span>
+<span data-line id="l284">    <b class="s005CC579B8FF">_offsets</b>(S) .<b class="sD73A49F97583">=</b> d</span>
+<span data-line id="l285">    <b class="s005CC579B8FF">_reusable</b>(S) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">_refactor!</b>(S)</span>
+<span data-line id="l286">    S<b class="sD73A49F97583">.</b>last_update <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:offsets</b></span>
+<span data-line id="l287">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_project_offsets!</b>(S)</span>
+<span data-line id="l288"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l289"></span>
+<span data-line id="l290"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l291"><b class="s032F629ECBFF">    clamp_columns(S::RowQR, inds, values)</b></span>
+<span data-line id="l292"></span>
+<span data-line id="l293"><b class="s032F629ECBFF">The system of the other coordinates, in their order, with `x[inds] = values`. Built from the ``n``</b></span>
+<span data-line id="l294"><b class="s032F629ECBFF">rows of the triangle, not the ``m`` stored ones, and at any rank of `S`. For new values at the same</b></span>
+<span data-line id="l295"><b class="s032F629ECBFF">coordinates call it again, or `set_offsets!(C, clamped_offsets(S, inds, values))` while `S` is</b></span>
+<span data-line id="l296"><b class="s032F629ECBFF">unchanged.</b></span>
+<span data-line id="l297"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l298"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">clamp_columns</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, inds<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:Integer}</b>, values<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l299">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q)</span>
+<span data-line id="l300">    <b class="s005CC579B8FF">allunique</b>(inds) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(<b class="s005CC579B8FF">in</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n), inds) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l301">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;clamped columns must be distinct and in 1:</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">, got </b><b class="s005CC579B8FF">$inds</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l302">    <b class="s005CC579B8FF">clamped_offsets</b>(S, inds, values)   <b class="s6A737D6A737D"># refuses before anything changes</b></span>
+<span data-line id="l303">    S<b class="sD73A49F97583">.</b>drift <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_refactor!</b>(S)       <b class="s6A737D6A737D"># the clamped system keeps only the triangle, so start exact</b></span>
+<span data-line id="l304">    free <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">setdiff</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n, inds)</span>
+<span data-line id="l305">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_row_qr</b>(S<b class="sD73A49F97583">.</b>triangle[:, free], <b class="s005CC579B8FF">clamped_offsets</b>(S, inds, values),</span>
+<span data-line id="l306">                   S<b class="sD73A49F97583">.</b>cost <b class="sD73A49F97583">+</b> S<b class="sD73A49F97583">.</b>ρ<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">_rank_rtol</b>(S))</span>
+<span data-line id="l307"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l308"></span>
+<span data-line id="l309"><b class="s032F629ECBFF">&quot;The offsets of `clamp_columns(S, inds, values)`.&quot;</b></span>
+<span data-line id="l310"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">clamped_offsets</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, inds<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{&lt;:Integer}</b>, values<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l311">    <b class="s005CC579B8FF">length</b>(inds) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(values) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l312">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(length(inds))</b><b class="s032F629ECBFF"> clamped columns but </b><b class="s005CC579B8FF">$(length(values))</b><b class="s032F629ECBFF"> values&quot;</b>))</span>
+<span data-line id="l313">    <b class="s005CC579B8FF">_check_entries</b>(values, <b class="s032F629ECBFF">&quot;clamped values&quot;</b>)</span>
+<span data-line id="l314">    d <b class="sD73A49F97583">=</b> S<b class="sD73A49F97583">.</b>q <b class="sD73A49F97583">.-</b> S<b class="sD73A49F97583">.</b>triangle[:, inds] <b class="sD73A49F97583">*</b> values</span>
+<span data-line id="l315">    <b class="s005CC579B8FF">_check_entries</b>(d, <b class="s032F629ECBFF">&quot;offsets after clamping&quot;</b>, <b class="s005CC579B8FF">2</b><b class="sD73A49F97583">^</b><b class="s005CC579B8FF">10</b>)</span>
+<span data-line id="l316">    <b class="sD73A49F97583">return</b> d</span>
+<span data-line id="l317"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l318"></span>
+<span data-line id="l319"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_require_full_rank</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>, what)</span>
+<span data-line id="l320">    <b class="s005CC579B8FF">_isfullrank</b>(S) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l321">        <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$what</b><b class="s032F629ECBFF"> needs full column rank: the </b><b class="s005CC579B8FF">$(S</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">m)</b><b class="s032F629ECBFF"> rows have numerical rank </b><b class="s005CC579B8FF">$(S</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">rank)</b><b class="s032F629ECBFF"> of </b><b class="s005CC579B8FF">$(length(S</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">q))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l322">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l323"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l324"></span>
+<span data-line id="l325"><b class="s6F42C1B392F0">_solve_triangles</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>, b) <b class="sD73A49F97583">=</b> (y <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_upper</b>(S)<b class="sD73A49F97583">&#039; \</b> b; LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ldiv!</b>(<b class="s005CC579B8FF">_upper</b>(S), y))</span>
+<span data-line id="l326"></span>
+<span data-line id="l327"><b class="s6A737D6A737D"># J x without an m × m product.</b></span>
+<span data-line id="l328"><b class="s6F42C1B392F0">_apply_precision</b>(Rt, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>) <b class="sD73A49F97583">=</b> Rt <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">transpose</b>(Rt) <b class="sD73A49F97583">*</b> x)</span>
+<span data-line id="l329"><b class="s6F42C1B392F0">_apply_precision</b>(Rt, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>) <b class="sD73A49F97583">=</b> (Rt <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">transpose</b>(Rt)) <b class="sD73A49F97583">*</b> x</span>
+<span data-line id="l330"></span>
+<span data-line id="l331"><b class="s6A737D6A737D"># J x = b, corrected once with the rows where the triangle allows it.</b></span>
+<span data-line id="l332"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_solve_precision</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>, b)</span>
+<span data-line id="l333">    x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_solve_triangles</b>(S, b)</span>
+<span data-line id="l334">    <b class="s005CC579B8FF">_reusable</b>(S) <b class="sD73A49F97583">|| return</b> x</span>
+<span data-line id="l335">    Rt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_rowst</b>(S)</span>
+<span data-line id="l336">    x <b class="sD73A49F97583">.+= </b><b class="s005CC579B8FF">_solve_triangles</b>(S, b <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">_apply_precision</b>(Rt, x))</span>
+<span data-line id="l337">    <b class="sD73A49F97583">return</b> x</span>
+<span data-line id="l338"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l339"></span>
+<span data-line id="l340"><b class="s032F629ECBFF">&quot;The unique minimiser; throws below full column rank.&quot;</b></span>
+<span data-line id="l341"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">solution</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>)</span>
+<span data-line id="l342">    <b class="s005CC579B8FF">_require_full_rank</b>(S, <b class="s032F629ECBFF">&quot;a unique minimiser&quot;</b>)</span>
+<span data-line id="l343">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_upper</b>(S) <b class="sD73A49F97583">\</b> S<b class="sD73A49F97583">.</b>q</span>
+<span data-line id="l344"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l345"></span>
+<span data-line id="l346"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l347"><b class="s032F629ECBFF">    log_evidence(S::RowQR)</b></span>
+<span data-line id="l348"></span>
+<span data-line id="l349"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">int e^{-c-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|Rx-d</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|^2/2}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,dx`` over the free coordinates; throws below full column rank, where</b></span>
+<span data-line id="l350"><b class="s032F629ECBFF">the integral is infinite.</b></span>
+<span data-line id="l351"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l352"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">log_evidence</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l353">    <b class="s005CC579B8FF">_require_full_rank</b>(S, <b class="s032F629ECBFF">&quot;a finite Lebesgue integral&quot;</b>)</span>
+<span data-line id="l354">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q)</span>
+<span data-line id="l355">    logabs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(i <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">abs</b>(S<b class="sD73A49F97583">.</b>triangle[i, i])), <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T))</span>
+<span data-line id="l356">    <b class="sD73A49F97583">return -</b>S<b class="sD73A49F97583">.</b>cost <b class="sD73A49F97583">-</b> S<b class="sD73A49F97583">.</b>ρ<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">+</b> n <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">2π</b>)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">-</b> logabs</span>
+<span data-line id="l357"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l358"></span>
+<span data-line id="l359"><b class="s032F629ECBFF">&quot;An orthonormal basis of the directions the rows leave free, one per column; empty at full rank.&quot;</b></span>
+<span data-line id="l360"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">free_directions</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>)</span>
+<span data-line id="l361">    V <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">svd</b>(S<b class="sD73A49F97583">.</b>triangle)<b class="sD73A49F97583">.</b>V</span>
+<span data-line id="l362">    <b class="sD73A49F97583">return</b> V[:, S<b class="sD73A49F97583">.</b>rank<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">end</b>]</span>
+<span data-line id="l363"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l364"></span>
+<span data-line id="l365"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_finite_adjoint</b>(rows, offsets)</span>
+<span data-line id="l366">    <b class="s005CC579B8FF">all</b>(isfinite, rows) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(isfinite, offsets) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l367">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the adjoint overflows: the rows are too small for this element type&quot;</b>))</span>
+<span data-line id="l368">    <b class="sD73A49F97583">return</b> (; rows, offsets)</span>
+<span data-line id="l369"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l370"></span>
+<span data-line id="l371"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l372"><b class="s032F629ECBFF">    solution_adjoint(S::RowQR, x̄)</b></span>
+<span data-line id="l373"></span>
+<span data-line id="l374"><b class="s032F629ECBFF">Gradients `(; rows, offsets)` of a scalar loss whose gradient at `solution(S)` is `x̄`.</b></span>
+<span data-line id="l375"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l376"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">solution_adjoint</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, x̄<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l377">    <b class="s005CC579B8FF">_require_full_rank</b>(S, <b class="s032F629ECBFF">&quot;the adjoint of the minimiser&quot;</b>)</span>
+<span data-line id="l378">    <b class="s005CC579B8FF">length</b>(x̄) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(length(S</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">q))</b><b class="s032F629ECBFF"> coordinates but </b><b class="s005CC579B8FF">$(length(x̄))</b><b class="s032F629ECBFF"> in x̄&quot;</b>))</span>
+<span data-line id="l379">    x, Rt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">solution</b>(S), <b class="s005CC579B8FF">_rowst</b>(S)</span>
+<span data-line id="l380">    w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_solve_precision</b>(S, x̄)</span>
+<span data-line id="l381">    Rw <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">transpose</b>(Rt) <b class="sD73A49F97583">*</b> w</span>
+<span data-line id="l382">    e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">transpose</b>(Rt) <b class="sD73A49F97583">*</b> x <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">_offsets</b>(S)</span>
+<span data-line id="l383">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_finite_adjoint</b>(<b class="sD73A49F97583">.-</b>(e <b class="sD73A49F97583">.*</b> w<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">.-</b> Rw <b class="sD73A49F97583">.*</b> x<b class="sD73A49F97583">&#039;</b>, Rw)</span>
+<span data-line id="l384"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l385"></span>
+<span data-line id="l386"><b class="s032F629ECBFF">&quot;Gradients `(; rows, offsets)` of `log_evidence(S)`.&quot;</b></span>
+<span data-line id="l387"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">log_evidence_adjoint</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>)</span>
+<span data-line id="l388">    <b class="s005CC579B8FF">_require_full_rank</b>(S, <b class="s032F629ECBFF">&quot;the adjoint of the evidence&quot;</b>)</span>
+<span data-line id="l389">    x, Rt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">solution</b>(S), <b class="s005CC579B8FF">_rowst</b>(S)</span>
+<span data-line id="l390">    e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">transpose</b>(Rt) <b class="sD73A49F97583">*</b> x <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">_offsets</b>(S)</span>
+<span data-line id="l391">    RJ⁻¹ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">transpose</b>(<b class="s005CC579B8FF">_solve_precision</b>(S, <b class="s005CC579B8FF">Matrix</b>(Rt)))</span>
+<span data-line id="l392">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_finite_adjoint</b>(<b class="sD73A49F97583">.-</b>(e <b class="sD73A49F97583">.*</b> x<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">.-</b> RJ⁻¹, e)</span>
+<span data-line id="l393"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l394"></span>
+<span data-line id="l395"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l396"><b class="s6A737D6A737D"># Below full column rank (I46). The minimisers are `least_norm_solution(S) + ker R`. A linear</b></span>
+<span data-line id="l397"><b class="s6A737D6A737D"># readout `C x` has one value iff `C` vanishes on `ker R`; no Lebesgue density is involved.</b></span>
+<span data-line id="l398"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l399"></span>
+<span data-line id="l400"><b class="s6A737D6A737D"># Everything is computed on numbers of order one, `x = ldexp(x̂, e)`, and scaled once at the end:</b></span>
+<span data-line id="l401"><b class="s6A737D6A737D"># powers of two are exact, so no intermediate overflows or underflows where the result does not.</b></span>
+<span data-line id="l402"><b class="s6F42C1B392F0">_scale_exponent</b>(A) <b class="sD73A49F97583">=</b> (s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(abs, A; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(A))); <b class="s005CC579B8FF">iszero</b>(s) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">exponent</b>(s))</span>
+<span data-line id="l403"><b class="s6F42C1B392F0">_scaled</b>(A) <b class="sD73A49F97583">=</b> (e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_scale_exponent</b>(A); (<b class="s005CC579B8FF">ldexp</b>.(A, <b class="sD73A49F97583">-</b>e), e))</span>
+<span data-line id="l404"></span>
+<span data-line id="l405"><b class="s6A737D6A737D"># The SVD of the triangle split at the numerical rank; `N` spans the free directions. The singular</b></span>
+<span data-line id="l406"><b class="s6A737D6A737D"># values, and `cut`, the largest dropped one, are divided by 2^e.</b></span>
+<span data-line id="l407"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_split_svd</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>)</span>
+<span data-line id="l408">    F, r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">svd</b>(S<b class="sD73A49F97583">.</b>triangle), S<b class="sD73A49F97583">.</b>rank</span>
+<span data-line id="l409">    σ, e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_scaled</b>(F<b class="sD73A49F97583">.</b>S)</span>
+<span data-line id="l410">    <b class="sD73A49F97583">return</b> (; U <b class="sD73A49F97583">=</b> F<b class="sD73A49F97583">.</b>U[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r], σ <b class="sD73A49F97583">=</b> σ[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r], V <b class="sD73A49F97583">=</b> F<b class="sD73A49F97583">.</b>V[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>r], N <b class="sD73A49F97583">=</b> F<b class="sD73A49F97583">.</b>V[:, r<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">end</b>], e,</span>
+<span data-line id="l411">            cut <b class="sD73A49F97583">=</b> r <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">length</b>(σ) <b class="sD73A49F97583">?</b> σ[r<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(σ)))</span>
+<span data-line id="l412"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l413"></span>
+<span data-line id="l414"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_finite_readout</b>(y)</span>
+<span data-line id="l415">    <b class="s005CC579B8FF">all</b>(isfinite, y) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l416">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the solution overflows: the rows are too small for this element type&quot;</b>))</span>
+<span data-line id="l417">    <b class="sD73A49F97583">return</b> y</span>
+<span data-line id="l418"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l419"></span>
+<span data-line id="l420"><b class="s6A737D6A737D"># The least-norm minimiser as `(x̂, e)`.</b></span>
+<span data-line id="l421"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_least_norm</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>, F)</span>
+<span data-line id="l422">    q, e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_scaled</b>(S<b class="sD73A49F97583">.</b>q)</span>
+<span data-line id="l423">    <b class="sD73A49F97583">return</b> F<b class="sD73A49F97583">.</b>V <b class="sD73A49F97583">*</b> ((F<b class="sD73A49F97583">.</b>U<b class="sD73A49F97583">&#039; *</b> q) <b class="sD73A49F97583">./</b> F<b class="sD73A49F97583">.</b>σ), e <b class="sD73A49F97583">-</b> F<b class="sD73A49F97583">.</b>e</span>
+<span data-line id="l424"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l425"></span>
+<span data-line id="l426"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l427"><b class="s032F629ECBFF">    least_norm_solution(S::RowQR)</b></span>
+<span data-line id="l428"></span>
+<span data-line id="l429"><b class="s032F629ECBFF">The minimiser of smallest Euclidean norm, ``R^+ d``; `solution(S)` at full column rank. Below it, its</b></span>
+<span data-line id="l430"><b class="s032F629ECBFF">coordinates depend on that choice of norm: only a [`readout`](@ref LenticulumCore.readout) is</b></span>
+<span data-line id="l431"><b class="s032F629ECBFF">determined by the rows.</b></span>
+<span data-line id="l432"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l433"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">least_norm_solution</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>)</span>
+<span data-line id="l434">    <b class="s005CC579B8FF">_isfullrank</b>(S) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">solution</b>(S)</span>
+<span data-line id="l435">    x, e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_least_norm</b>(S, <b class="s005CC579B8FF">_split_svd</b>(S))</span>
+<span data-line id="l436">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_finite_readout</b>(<b class="s005CC579B8FF">ldexp</b>.(x, e))</span>
+<span data-line id="l437"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l438"></span>
+<span data-line id="l439"><b class="s6A737D6A737D"># The computed kernel is off by about eps * σ₁/σᵣ. The cap keeps a gap near the rank threshold from</b></span>
+<span data-line id="l440"><b class="s6A737D6A737D"># passing a readout that sees the kernel; beyond it, determined rows can be refused.</b></span>
+<span data-line id="l441"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_determined_rows</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, C, F) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l442">    gap <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(F<b class="sD73A49F97583">.</b>σ) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">one</b>(T) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">first</b>(F<b class="sD73A49F97583">.</b>σ) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">last</b>(F<b class="sD73A49F97583">.</b>σ)</span>
+<span data-line id="l443">    tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">min</b>(<b class="s005CC579B8FF">10 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(T) <b class="sD73A49F97583">*</b> gap, <b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(T)))</span>
+<span data-line id="l444">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">axes</b>(C, <b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">do</b> i</span>
+<span data-line id="l445">        c, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_scaled</b>(C[i, :])</span>
+<span data-line id="l446">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">norm</b>(F<b class="sD73A49F97583">.</b>N<b class="sD73A49F97583">&#039; *</b> c) <b class="sD73A49F97583">&lt;=</b> tol <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">norm</b>(c)</span>
+<span data-line id="l447">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l448"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l449"></span>
+<span data-line id="l450"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_readout</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>, C)</span>
+<span data-line id="l451">    <b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(S<b class="sD73A49F97583">.</b>q) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l452">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;the readout has </b><b class="s005CC579B8FF">$(size(C, 2))</b><b class="s032F629ECBFF"> columns, the system </b><b class="s005CC579B8FF">$(length(S</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">q))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l453">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_check_entries</b>(C, <b class="s032F629ECBFF">&quot;readout&quot;</b>)</span>
+<span data-line id="l454"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l455"></span>
+<span data-line id="l456"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_require_determined</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR</b>, C, F)</span>
+<span data-line id="l457">    seen <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(<b class="sD73A49F97583">!</b>, <b class="s005CC579B8FF">_determined_rows</b>(S, C, F))</span>
+<span data-line id="l458">    <b class="s005CC579B8FF">isempty</b>(seen) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;rows </b><b class="s005CC579B8FF">$seen</b><b class="s032F629ECBFF"> of the readout see directions that the &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l459">        <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(S</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">m)</b><b class="s032F629ECBFF"> rows leave free (numerical rank </b><b class="s005CC579B8FF">$(S</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">rank)</b><b class="s032F629ECBFF"> of </b><b class="s005CC579B8FF">$(length(S</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">q))</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l460">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l461"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l462"></span>
+<span data-line id="l463"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l464"><b class="s032F629ECBFF">    determined(S::RowQR, C)</b></span>
+<span data-line id="l465"></span>
+<span data-line id="l466"><b class="s032F629ECBFF">For each row of `C`, whether every minimiser gives it the same value: ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ker R`` lies in its kernel.</b></span>
+<span data-line id="l467"><b class="s032F629ECBFF">Decided up to rounding: a relative part of `10n * eps(T) * σ₁/σᵣ` along the kernel passes, at most</b></span>
+<span data-line id="l468"><b class="s032F629ECBFF">`sqrt(eps(T))`. When the rows are so ill conditioned that the cap applies, a determined row can be refused.</b></span>
+<span data-line id="l469"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l470"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">determined</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l471">    <b class="s005CC579B8FF">_check_readout</b>(S, C)</span>
+<span data-line id="l472">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_isfullrank</b>(S) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">fill</b>(<b class="s005CC579B8FF">true</b>, <b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_determined_rows</b>(S, C, <b class="s005CC579B8FF">_split_svd</b>(S))</span>
+<span data-line id="l473"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l474"></span>
+<span data-line id="l475"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l476"><b class="s032F629ECBFF">    readout(S::RowQR, C)</b></span>
+<span data-line id="l477"></span>
+<span data-line id="l478"><b class="s032F629ECBFF">`C * x` at any minimiser `x`, at any rank. Throws if a row of `C` sees a free direction</b></span>
+<span data-line id="l479"><b class="s032F629ECBFF">([`determined`](@ref LenticulumCore.determined)). A determined readout does not make the density</b></span>
+<span data-line id="l480"><b class="s032F629ECBFF">proper: `log_evidence` still throws.</b></span>
+<span data-line id="l481"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l482"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">readout</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l483">    <b class="s005CC579B8FF">_check_readout</b>(S, C)</span>
+<span data-line id="l484">    <b class="s005CC579B8FF">_isfullrank</b>(S) <b class="sD73A49F97583">&amp;&amp; return</b> C <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">solution</b>(S)</span>
+<span data-line id="l485">    F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_split_svd</b>(S)</span>
+<span data-line id="l486">    <b class="s005CC579B8FF">_require_determined</b>(S, C, F)</span>
+<span data-line id="l487">    x, e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_least_norm</b>(S, F)</span>
+<span data-line id="l488">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_finite_readout</b>(<b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">axes</b>(C, <b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">do</b> i</span>
+<span data-line id="l489">        c, k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_scaled</b>(C[i, :])</span>
+<span data-line id="l490">        <b class="s005CC579B8FF">ldexp</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(c, x), k <b class="sD73A49F97583">+</b> e)</span>
+<span data-line id="l491">    <b class="sD73A49F97583">end</b>)</span>
+<span data-line id="l492"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l493"></span>
+<span data-line id="l494"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l495"><b class="s032F629ECBFF">    readout_adjoint(S::RowQR, C, ȳ)</b></span>
+<span data-line id="l496"></span>
+<span data-line id="l497"><b class="s032F629ECBFF">Gradients `(; rows, offsets)` of a scalar loss whose gradient at `readout(S, C)` is `ȳ`, for fixed `C`.</b></span>
+<span data-line id="l498"></span>
+<span data-line id="l499"><b class="s032F629ECBFF">Below full column rank the readout is differentiable in the offsets, and in the rows only along</b></span>
+<span data-line id="l500"><b class="s032F629ECBFF">perturbations that keep the kernel (`dR * N = 0`). `rows` is the gradient among those: it satisfies</b></span>
+<span data-line id="l501"><b class="s032F629ECBFF">`rows * N = 0`, and every choice of gauge has it as its projection. It says nothing about a change</b></span>
+<span data-line id="l502"><b class="s032F629ECBFF">of the rows that breaks the kernel; there the readout can jump. Throws where the rank is a choice of</b></span>
+<span data-line id="l503"><b class="s032F629ECBFF">`rtol`: a direction dropped with a singular value above `sqrt(eps(T)) * σᵣ` is no kernel, and moves with</b></span>
+<span data-line id="l504"><b class="s032F629ECBFF">the rows.</b></span>
+<span data-line id="l505"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l506"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">readout_adjoint</b>(S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RowQR{T}</b>, C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>, ȳ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l507">    <b class="s005CC579B8FF">_check_readout</b>(S, C)</span>
+<span data-line id="l508">    <b class="s005CC579B8FF">length</b>(ȳ) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(size(C, 1))</b><b class="s032F629ECBFF"> readouts but </b><b class="s005CC579B8FF">$(length(ȳ))</b><b class="s032F629ECBFF"> in ȳ&quot;</b>))</span>
+<span data-line id="l509">    <b class="s005CC579B8FF">_isfullrank</b>(S) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">solution_adjoint</b>(S, C<b class="sD73A49F97583">&#039; *</b> ȳ)</span>
+<span data-line id="l510">    F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_split_svd</b>(S)</span>
+<span data-line id="l511">    <b class="s005CC579B8FF">_require_determined</b>(S, C, F)</span>
+<span data-line id="l512">    σᵣ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(F<b class="sD73A49F97583">.</b>σ) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">one</b>(T) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">last</b>(F<b class="sD73A49F97583">.</b>σ)</span>
+<span data-line id="l513">    F<b class="sD73A49F97583">.</b>cut <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(T)) <b class="sD73A49F97583">*</b> σᵣ <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;no adjoint: rank </b><b class="s005CC579B8FF">$(S</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">rank)</b><b class="s032F629ECBFF"> drops a singular &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l514">        <b class="s032F629ECBFF">&quot;value of </b><b class="s005CC579B8FF">$(F</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cut </b><b class="sD73A49F97583">/</b><b class="s005CC579B8FF"> σᵣ)</b><b class="s032F629ECBFF"> times the smallest kept one, which is not a kernel of the rows&quot;</b>))</span>
+<span data-line id="l515">    x, ex <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_least_norm</b>(S, F)</span>
+<span data-line id="l516">    Rt, d, ed <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ldexp</b>.(<b class="s005CC579B8FF">_rowst</b>(S), <b class="sD73A49F97583">-</b>F<b class="sD73A49F97583">.</b>e), <b class="s005CC579B8FF">_scaled</b>(<b class="s005CC579B8FF">_offsets</b>(S))<b class="sD73A49F97583">...</b></span>
+<span data-line id="l517">    g, eg <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_pullback</b>(C, ȳ)</span>
+<span data-line id="l518">    w <b class="sD73A49F97583">=</b> F<b class="sD73A49F97583">.</b>V <b class="sD73A49F97583">*</b> ((F<b class="sD73A49F97583">.</b>V<b class="sD73A49F97583">&#039; *</b> g) <b class="sD73A49F97583">./</b> F<b class="sD73A49F97583">.</b>σ <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>)                      <b class="s6A737D6A737D"># J⁺C&#039;ȳ = ldexp(w, eg - 2F.e)</b></span>
+<span data-line id="l519">    Rw <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">transpose</b>(Rt) <b class="sD73A49F97583">*</b> w</span>
+<span data-line id="l520">    <b class="s6A737D6A737D"># e = R x - d = ldexp(e, ed); ‖R x‖ ≤ ‖d‖, so the exponent does not overflow</b></span>
+<span data-line id="l521">    e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ldexp</b>.(<b class="s005CC579B8FF">transpose</b>(Rt) <b class="sD73A49F97583">*</b> x, ex <b class="sD73A49F97583">+</b> F<b class="sD73A49F97583">.</b>e <b class="sD73A49F97583">-</b> ed) <b class="sD73A49F97583">.-</b> d</span>
+<span data-line id="l522">    rows <b class="sD73A49F97583">= .-</b><b class="s005CC579B8FF">ldexp</b>.(e <b class="sD73A49F97583">.*</b> w<b class="sD73A49F97583">&#039;</b>, ed <b class="sD73A49F97583">+</b> eg <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">2</b>F<b class="sD73A49F97583">.</b>e) <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">ldexp</b>.(Rw <b class="sD73A49F97583">.*</b> x<b class="sD73A49F97583">&#039;</b>, ex <b class="sD73A49F97583">+</b> eg <b class="sD73A49F97583">-</b> F<b class="sD73A49F97583">.</b>e)</span>
+<span data-line id="l523">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_finite_adjoint</b>(rows, <b class="s005CC579B8FF">ldexp</b>.(Rw, eg <b class="sD73A49F97583">-</b> F<b class="sD73A49F97583">.</b>e))</span>
+<span data-line id="l524"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l525"></span>
+<span data-line id="l526"><b class="s6A737D6A737D"># `C&#039;ȳ` as `(ĝ, e)`.</b></span>
+<span data-line id="l527"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_pullback</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>, ȳ) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l528">    parts <b class="sD73A49F97583">=</b> [(<b class="s005CC579B8FF">_scaled</b>(C[i, :])<b class="sD73A49F97583">...</b>, <b class="s005CC579B8FF">_scaled</b>(ȳ[i<b class="sD73A49F97583">:</b>i])<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(C, <b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l529">    e <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(((c, k, y, l),) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">any</b>(<b class="sD73A49F97583">!</b>iszero, c) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">iszero</b>(<b class="s005CC579B8FF">only</b>(y)) <b class="sD73A49F97583">?</b> k <b class="sD73A49F97583">+</b> l <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">typemin</b>(Int), parts;</span>
+<span data-line id="l530">                init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typemin</b>(Int))</span>
+<span data-line id="l531">    g <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, <b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l532">    e <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">typemin</b>(Int) <b class="sD73A49F97583">&amp;&amp; return</b> g, <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l533">    <b class="sD73A49F97583">for</b> (c, k, y, l) <b class="sD73A49F97583">in</b> parts</span>
+<span data-line id="l534">        g <b class="sD73A49F97583">.+= </b><b class="s005CC579B8FF">ldexp</b>.(c <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">only</b>(y), k <b class="sD73A49F97583">+</b> l <b class="sD73A49F97583">-</b> e)</span>
+<span data-line id="l535">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l536">    <b class="sD73A49F97583">return</b> g, e</span>
+<span data-line id="l537"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

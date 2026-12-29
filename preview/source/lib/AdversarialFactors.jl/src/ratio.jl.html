@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ratio.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="ratio.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/AdversarialFactors.jl/src/ratio.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/AdversarialFactors.jl/src/ratio.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">ratio.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/AdversarialFactors.jl/src/ratio.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/AdversarialFactors.jl/src/ratio.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># The discriminator, read as what it actually is: a DENSITY RATIO ESTIMATOR.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Mohamed &amp; Lakshminarayanan&#039;s central identity (arXiv:1610.03483 §3). Train a classifier to</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># separate p (label 1) from q (label 0) with equal class priors. At the optimum</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#     D*(x) = p(x) / (p(x) + q(x))        ⟹        logit D*(x) = log p(x) - log q(x)</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># **The logit of the optimal discriminator is the log density ratio.** That one line is why</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># GANs work, and it is why this file matters to Lenticulum for a reason that has nothing to do</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># with generating images:</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># A log ratio is also a likelihood potential. RatioFactor emits that potential; Mycelium</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D"># applies it once when pooling with particles. `invert` and `reweight` return the posterior.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">    RatioFactor(net, dim; channel = :x, input = identity)</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s032F629ECBFF">A **density-ratio factor**: a unary factor on `channel` whose potential is an estimated</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log r(x) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p(x) - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log q(x)``.</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s032F629ECBFF">`net` is any `LuxCore.AbstractLuxLayer` mapping a sample to a **logit** (a real number, or a</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">length-1 vector). It is the GAN discriminator, and it is read as a ratio estimator rather than</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">as a classifier — the two are the same object under the identity above.</b></span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s032F629ECBFF">```julia</b></span>
+<span data-line id="l28"><b class="s032F629ECBFF">d = RatioFactor(my_critic, 2)          # a unary factor on :x</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s032F629ECBFF">!!! note &quot;The energy is estimated, not computed&quot;</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">    ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbf{l}^c(x) = -</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log r(x)``, so ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}_{q}[-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log r] = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{KL}(q</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,p)``</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">    — the factor&#039;s energy is the integrand of a KL divergence. But ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log r`` comes from a</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">    *fitted network*, so unlike every other factor in this project the energy itself is an</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">    **estimate**.</b></span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s032F629ECBFF">    `Bayesian Lens.md` licenses inexact *inversions*. This is a different thing: an inexact</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">    **energy**, and the free energy has no term that accounts for it. See `ratio.md` §5.</b></span>
+<span data-line id="l39"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l40"><b class="sD73A49F97583">struct</b> RatioFactor{N,F} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l41">    channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l42">    dim<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l43">    net<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">N</b></span>
+<span data-line id="l44">    input<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l45"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l46"></span>
+<span data-line id="l47"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">RatioFactor</b>(net, dim<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>; channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:x</b>, input <b class="sD73A49F97583">=</b> identity)</span>
+<span data-line id="l48">    dim <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;dim must be positive; got </b><b class="s005CC579B8FF">$dim</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l49">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">RatioFactor</b>(channel, dim, net, input)</span>
+<span data-line id="l50"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l51"></span>
+<span data-line id="l52">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l53">    LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialparameters</b>(rng, f<b class="sD73A49F97583">.</b>net)</span>
+<span data-line id="l54">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialstates</b>(rng, f<b class="sD73A49F97583">.</b>net)</span>
+<span data-line id="l55">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">parameterlength</b>(f<b class="sD73A49F97583">.</b>net)</span>
+<span data-line id="l56">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">statelength</b>(f<b class="sD73A49F97583">.</b>net)</span>
+<span data-line id="l57"></span>
+<span data-line id="l58">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>) <b class="sD73A49F97583">=</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(f<b class="sD73A49F97583">.</b>channel, f<b class="sD73A49F97583">.</b>dim),)</span>
+<span data-line id="l59">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l60">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{(f.channel,)}</b>((LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>(),))),)</span>
+<span data-line id="l61">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l62">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> (f<b class="sD73A49F97583">.</b>channel,) <b class="sD73A49F97583">&amp;&amp;</b> p[f<b class="sD73A49F97583">.</b>channel] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved</span>
+<span data-line id="l63">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l64"></span>
+<span data-line id="l65">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energyspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>()</span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l68"><b class="s032F629ECBFF">    logratio(f::RatioFactor, x, ps, st) -&gt; (Real, st)</b></span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log r(x) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log p(x) - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log q(x)``, i.e. the discriminator&#039;s logit.</b></span>
+<span data-line id="l71"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">logratio</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, x, ps, st)</span>
+<span data-line id="l73">    ℓ, st <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">apply</b>(f<b class="sD73A49F97583">.</b>net, f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">input</b>(x), ps, st)</span>
+<span data-line id="l74">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">_scalar</b>(ℓ), st)</span>
+<span data-line id="l75"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="s6F42C1B392F0">_scalar</b>(v<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(v)</span>
+<span data-line id="l78"><b class="s6A737D6A737D"># A one-element array is read through the core&#039;s device-safe single-entry helper, so a</b></span>
+<span data-line id="l79"><b class="s6A737D6A737D"># device logit costs no scalar indexing (Q44, ADV-M6).</b></span>
+<span data-line id="l80"><b class="s6F42C1B392F0">_scalar</b>(v<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray</b>) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">length</b>(v) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">float</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_only_entry</b>(v)) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l81">    <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;a RatioFactor&#039;s net must return one logit; got </b><b class="s005CC579B8FF">$(size(v))</b><b class="s032F629ECBFF">&quot;</b>)))</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l84"><b class="s032F629ECBFF">    discriminator(f::RatioFactor, x, ps, st) -&gt; (Real, st)</b></span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="s032F629ECBFF">``D(x) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log r(x)) = p(x)/(p(x)+q(x))`` — the classifier reading of the same number.</b></span>
+<span data-line id="l87"></span>
+<span data-line id="l88"><b class="s032F629ECBFF">Provided so the identity is visible in code: `discriminator` and [`logratio`](@ref) are the</b></span>
+<span data-line id="l89"><b class="s032F629ECBFF">logistic transform of one another, and which one you call is a matter of which paper you are</b></span>
+<span data-line id="l90"><b class="s032F629ECBFF">reading.</b></span>
+<span data-line id="l91"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l92"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">discriminator</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, x, ps, st)</span>
+<span data-line id="l93">    ℓ, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">logratio</b>(f, x, ps, st)</span>
+<span data-line id="l94">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">_sigmoid</b>(ℓ), st)</span>
+<span data-line id="l95"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l96"><b class="s6F42C1B392F0">_sigmoid</b>(t) <b class="sD73A49F97583">=</b> t <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">exp</b>(<b class="sD73A49F97583">-</b>t)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">exp</b>(t) <b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">exp</b>(t))</span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s6A737D6A737D"># Energy: -log r. Minimising E_q[-log r] over q&#039;s parameters is minimising KL(q‖p).</b></span>
+<span data-line id="l99"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, x, a, y, ps, st)</span>
+<span data-line id="l100">    ℓ, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">logratio</b>(f, x, ps, st)</span>
+<span data-line id="l101">    <b class="sD73A49F97583">return</b> (<b class="sD73A49F97583">-</b>ℓ, st)</span>
+<span data-line id="l102"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="s6A737D6A737D"># --- Reweighting: what the ratio is FOR ------------------------------------</b></span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l107"><b class="s032F629ECBFF">    reweight(f::RatioFactor, b::SampleBelief, ps, st) -&gt; (SampleBelief, st)</b></span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="s032F629ECBFF">Importance-reweight a particle set by the estimated ratio:</b></span>
+<span data-line id="l110"><b class="s032F629ECBFF">``w_i </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">propto w_i^{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">text{old}}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">, r(x_i)``.</b></span>
+<span data-line id="l111"></span>
+<span data-line id="l112"><b class="s032F629ECBFF">If `b`&#039;s particles are drawn from ``q`` and ``r = p/q``, the result is a weighted particle</b></span>
+<span data-line id="l113"><b class="s032F629ECBFF">approximation of ``p``. This explicit posterior operation consumes the cavity; it is</b></span>
+<span data-line id="l114"><b class="s032F629ECBFF">not the outgoing likelihood message. `Mycelium.combine(b, potential)` performs the same</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">weight update for a potential emitted by this factor, with an ESS warning if it degenerates.</b></span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s032F629ECBFF">Weights are normalised and computed in log space (a shift by the maximum before</b></span>
+<span data-line id="l118"><b class="s032F629ECBFF">exponentiating), because raw ratios overflow for any interesting `p`/`q` pair.</b></span>
+<span data-line id="l119"></span>
+<span data-line id="l120"><b class="s032F629ECBFF">&gt; [!warning] Reweighting concentrates</b></span>
+<span data-line id="l121"><b class="s032F629ECBFF">&gt; The variance of the weights grows with the divergence between `p` and `q`, and the particle</b></span>
+<span data-line id="l122"><b class="s032F629ECBFF">&gt; set silently collapses onto a handful of samples. Check [`effective_sample_size`](@ref);</b></span>
+<span data-line id="l123"><b class="s032F629ECBFF">&gt; it is the diagnostic that says whether the answer means anything.</b></span>
+<span data-line id="l124"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l125"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">reweight</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.SampleBelief</b>, ps, st)</span>
+<span data-line id="l126">    logits, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_particle_logits</b>(f, b, ps, st)</span>
+<span data-line id="l127">    logw <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>weights <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> logits <b class="sD73A49F97583">:</b> logits <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">log</b>.(<b class="s005CC579B8FF">float</b>.(b<b class="sD73A49F97583">.</b>weights))</span>
+<span data-line id="l128">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SampleBelief</b>(b<b class="sD73A49F97583">.</b>samples, <b class="s005CC579B8FF">_normalise_logweights</b>(logw)), st)</span>
+<span data-line id="l129"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l130"></span>
+<span data-line id="l131"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_particle_logits</b>(f, b, ps, st)</span>
+<span data-line id="l132">    scores <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">accumulate</b>(<b class="s005CC579B8FF">_points</b>(b); init <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">nothing</b>, st)) <b class="sD73A49F97583">do</b> (_, state), point</span>
+<span data-line id="l133">        <b class="s005CC579B8FF">logratio</b>(f, <b class="s005CC579B8FF">_vec</b>(point), ps, state)   <b class="s6A737D6A737D"># each sample normalised as the Dirac route</b></span>
+<span data-line id="l134">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l135">    <b class="sD73A49F97583">return</b> [<b class="s005CC579B8FF">first</b>(score) <b class="sD73A49F97583">for</b> score <b class="sD73A49F97583">in</b> scores], <b class="s005CC579B8FF">last</b>(<b class="s005CC579B8FF">last</b>(scores))</span>
+<span data-line id="l136"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_normalise_logweights</b>(logw<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l139">    <b class="s005CC579B8FF">all</b>(w <b class="sD73A49F97583">-&gt; !</b><b class="s005CC579B8FF">isnan</b>(w) <b class="sD73A49F97583">&amp;&amp;</b> w <b class="sD73A49F97583">!= </b><b class="s005CC579B8FF">Inf</b>, logw) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l140">        <b class="s032F629ECBFF">&quot;the log weights are invalid (NaN or +Inf): importance log weights must be \</b></span>
+<span data-line id="l141"><b class="s032F629ECBFF">         finite, or -Inf for zero posterior mass&quot;</b>))</span>
+<span data-line id="l142">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(logw)</span>
+<span data-line id="l143">    <b class="s005CC579B8FF">isfinite</b>(m) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l144">        <b class="s032F629ECBFF">&quot;all importance weights underflowed to zero; the ratio estimator and the particle \</b></span>
+<span data-line id="l145"><b class="s032F629ECBFF">         set have disjoint support&quot;</b>))</span>
+<span data-line id="l146">    w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(logw <b class="sD73A49F97583">.-</b> m)</span>
+<span data-line id="l147">    s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(w)</span>
+<span data-line id="l148">    s <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l149">        <b class="s032F629ECBFF">&quot;all importance weights underflowed to zero; the ratio estimator and the particle \</b></span>
+<span data-line id="l150"><b class="s032F629ECBFF">         set have disjoint support&quot;</b>))</span>
+<span data-line id="l151">    <b class="sD73A49F97583">return</b> w <b class="sD73A49F97583">./</b> s</span>
+<span data-line id="l152"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l153"></span>
+<span data-line id="l154"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l155"><b class="s032F629ECBFF">    effective_sample_size(b::SampleBelief) -&gt; Real</b></span>
+<span data-line id="l156"></span>
+<span data-line id="l157"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{ESS} = 1/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum_i w_i^2`` for normalised weights; `length(samples)` when unweighted.</b></span>
+<span data-line id="l158"></span>
+<span data-line id="l159"><b class="s032F629ECBFF">Ranges from 1 (one particle carries everything — the answer is a point estimate wearing a</b></span>
+<span data-line id="l160"><b class="s032F629ECBFF">distribution&#039;s clothes) to `n` (uniform). **Report it or the reweighting means nothing**, and</b></span>
+<span data-line id="l161"><b class="s032F629ECBFF">`Mycelium.combine` reports a warning on severe weight concentration; explicit `reweight`</b></span>
+<span data-line id="l162"><b class="s032F629ECBFF">callers can inspect this diagnostic themselves.</b></span>
+<span data-line id="l163"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l164"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">effective_sample_size</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.SampleBelief</b>)</span>
+<span data-line id="l165">    b<b class="sD73A49F97583">.</b>weights <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">length</b>(<b class="s005CC579B8FF">_points</b>(b)))</span>
+<span data-line id="l166">    w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(b<b class="sD73A49F97583">.</b>weights)</span>
+<span data-line id="l167">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(w)</span>
+<span data-line id="l168">    m <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">zero</b>(m)                 <b class="s6A737D6A737D"># the degenerate fallback keeps the weights&#039; type</b></span>
+<span data-line id="l169">    w <b class="sD73A49F97583">=</b> w <b class="sD73A49F97583">./</b> m</span>
+<span data-line id="l170">    s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(w)</span>
+<span data-line id="l171">    w <b class="sD73A49F97583">=</b> w <b class="sD73A49F97583">./</b> s</span>
+<span data-line id="l172">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">sum</b>(abs2, w)</span>
+<span data-line id="l173"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l174"></span>
+<span data-line id="l175"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l176"><b class="s032F629ECBFF">    weighted_mean(b::SampleBelief)</b></span>
+<span data-line id="l177"><b class="s032F629ECBFF">    weighted_cov(b::SampleBelief)</b></span>
+<span data-line id="l178"></span>
+<span data-line id="l179"><b class="s032F629ECBFF">Self-normalised importance-sampling estimates of the first two moments.</b></span>
+<span data-line id="l180"></span>
+<span data-line id="l181"><b class="s032F629ECBFF">The same as LenticulumCore&#039;s `belief_mean` and `belief_cov` of a `SampleBelief`, kept under</b></span>
+<span data-line id="l182"><b class="s032F629ECBFF">these names; the test suite checks reweighting against a Gaussian closed form through them.</b></span>
+<span data-line id="l183"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l184"><b class="s6A737D6A737D"># LenticulumCore&#039;s `belief_mean` and `belief_cov` of a `SampleBelief` (P18: they were defined</b></span>
+<span data-line id="l185"><b class="s6A737D6A737D"># here, type piracy, and moved beside the type)</b></span>
+<span data-line id="l186"><b class="s6F42C1B392F0">weighted_mean</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.SampleBelief</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_mean</b>(b)</span>
+<span data-line id="l187"><b class="s6F42C1B392F0">weighted_cov</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.SampleBelief</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_cov</b>(b)</span>
+<span data-line id="l188"><b class="s6F42C1B392F0">_weights</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.SampleBelief</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_moment_weights</b>(b)</span>
+<span data-line id="l189"></span>
+<span data-line id="l190"><b class="s6A737D6A737D"># --- The factor interface --------------------------------------------------</b></span>
+<span data-line id="l191"></span>
+<span data-line id="l192"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l193"><b class="s032F629ECBFF">    RatioModel(factor)</b></span>
+<span data-line id="l194"></span>
+<span data-line id="l195"><b class="s032F629ECBFF">The open model of a unary evidence factor. There is no forward map — a ratio factor does not</b></span>
+<span data-line id="l196"><b class="s032F629ECBFF">*produce* an `x`, it *scores* one — so the inversion is where all the content is.</b></span>
+<span data-line id="l197"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l198"><b class="sD73A49F97583">struct</b> RatioModel{F<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">RatioFactor</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractOpenModel</b></span>
+<span data-line id="l199">    factor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l200"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l201">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">ispure</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l202">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">latentspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l203"></span>
+<span data-line id="l204">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">assemble</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l205">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">BayesianLens</b>(<b class="s005CC579B8FF">RatioModel</b>(f), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">AmortisedInversion</b>(f<b class="sD73A49F97583">.</b>net)), st)</span>
+<span data-line id="l206"></span>
+<span data-line id="l207"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l208"><b class="s032F629ECBFF">    LenticulumCore.invert(lens, π, inputs, ps, st)</b></span>
+<span data-line id="l209"></span>
+<span data-line id="l210"><b class="s032F629ECBFF">Reweight the prior `π` by the estimated ratio.</b></span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="s032F629ECBFF">`AmortisedInversion` is the right label: the inversion *is* a learned network with its own</b></span>
+<span data-line id="l213"><b class="s032F629ECBFF">parameters, which `lens.md` says is the structural reason a factor cannot be a Lux layer. A</b></span>
+<span data-line id="l214"><b class="s032F629ECBFF">`RatioFactor` is the first factor in the project where that description is literally true —</b></span>
+<span data-line id="l215"><b class="s032F629ECBFF">the discriminator is trained separately from whatever produced the samples.</b></span>
+<span data-line id="l216"></span>
+<span data-line id="l217"><b class="s032F629ECBFF">The prior is consumed, so this operation returns a posterior. `likelihood_message` instead</b></span>
+<span data-line id="l218"><b class="s032F629ECBFF">returns the ratio potential without consuming the prior or a target-channel input.</b></span>
+<span data-line id="l219"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l220"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">invert</b>(</span>
+<span data-line id="l221">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:RatioModel,&lt;:LenticulumCore.AmortisedInversion}</b>,</span>
+<span data-line id="l222">    <b class="s005CC579B8FF">π</b>, inputs, ps, st,</span>
+<span data-line id="l223">)</span>
+<span data-line id="l224">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_score</b>(lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">π</b>, ps, st)</span>
+<span data-line id="l225"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="s6F42C1B392F0">_score</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.SampleBelief</b>, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reweight</b>(f, b, ps, st)</span>
+<span data-line id="l228"><b class="s6F42C1B392F0">_score</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, ps, st) <b class="sD73A49F97583">=</b> (b, st)   <b class="s6A737D6A737D"># a clamp dominates</b></span>
+<span data-line id="l229"><b class="s6F42C1B392F0">_score</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.TrivialBelief</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l230">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>(), st)</span>
+<span data-line id="l231"><b class="s6F42C1B392F0">_score</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, ps, st) <b class="sD73A49F97583">=</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>(), st)</span>
+<span data-line id="l232"><b class="s6F42C1B392F0">_score</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, b, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l233">    <b class="s032F629ECBFF">&quot;a RatioFactor can only reweight a SampleBelief (or pass a DiracBelief through); got \</b></span>
+<span data-line id="l234">     <b class="s005CC579B8FF">$(typeof(b))</b><b class="s032F629ECBFF">. Reweighting a parametric belief would need to resample it first.&quot;</b>))</span>
+<span data-line id="l235"></span>
+<span data-line id="l236"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l237"><b class="s032F629ECBFF">    Mycelium.factor_message(f::RatioFactor, target, polarity, inputs, prior, ps, st)</b></span>
+<span data-line id="l238"></span>
+<span data-line id="l239"><b class="s032F629ECBFF">The likelihood potential `x ↦ r(x)`, represented by `LogPotentialBelief`.</b></span>
+<span data-line id="l240"><b class="s032F629ECBFF">Neither `prior` nor `inputs` is read. Network parameters and state are captured for</b></span>
+<span data-line id="l241"><b class="s032F629ECBFF">independent log-density evaluations; returned evaluation states are discarded, so message</b></span>
+<span data-line id="l242"><b class="s032F629ECBFF">construction does not run the network or update its state. Use inference-mode network state</b></span>
+<span data-line id="l243"><b class="s032F629ECBFF">when evaluation must be deterministic.</b></span>
+<span data-line id="l244"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l245"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_message</b>(</span>
+<span data-line id="l246">    f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity, inputs, prior, ps, st</span>
+<span data-line id="l247">)</span>
+<span data-line id="l248">    target <b class="sD73A49F97583">===</b> f<b class="sD73A49F97583">.</b>channel <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l249">        <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF"> is not the channel of this RatioFactor (has :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channel)</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l250">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">_ratio_potential</b>(f, ps, st), st)</span>
+<span data-line id="l251"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="s6F42C1B392F0">_ratio_potential</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l254">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">LogPotentialBelief</b>(x <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">logratio</b>(f, <b class="s005CC579B8FF">_vec</b>(x), ps, st)))</span>
+<span data-line id="l255"></span>
+<span data-line id="l256"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">likelihood_message</b>(</span>
+<span data-line id="l257">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:RatioModel,&lt;:LenticulumCore.AmortisedInversion}</b>,</span>
+<span data-line id="l258">    <b class="s005CC579B8FF">π</b>, inputs, ps, st,</span>
+<span data-line id="l259">)</span>
+<span data-line id="l260">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">_ratio_potential</b>(lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>factor, ps, st), st)</span>
+<span data-line id="l261"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l262"></span>
+<span data-line id="l263">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">uses_cavity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l264"></span>
+<span data-line id="l265"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l266"><b class="s032F629ECBFF">    Mycelium.local_free_energy(f::RatioFactor, msgs, ps, st)</b></span>
+<span data-line id="l267"></span>
+<span data-line id="l268"><b class="s032F629ECBFF">The energy contribution ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}_{b_f}[-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log r(x)]``, where</b></span>
+<span data-line id="l269"><b class="s032F629ECBFF">``b_f </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">propto r</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mu`` and `msgs` contains incoming variable → factor cavity messages `μ`.</b></span>
+<span data-line id="l270"><b class="s032F629ECBFF">For particles this is a self-normalised importance estimate under the reweighted cavity,</b></span>
+<span data-line id="l271"><b class="s032F629ECBFF">not an expectation under the original proposal `q` and hence not generally `KL(q || p)`.</b></span>
+<span data-line id="l272"></span>
+<span data-line id="l273"><b class="s032F629ECBFF">No particle entropy is subtracted: a finite cloud has no Lebesgue density (LP-006).</b></span>
+<span data-line id="l274"><b class="s032F629ECBFF">This is the Bethe energy contribution only, not a complete continuous Bethe free energy</b></span>
+<span data-line id="l275"><b class="s032F629ECBFF">or the Definition 20 particle game free energy. Point priors retain the zero-entropy</b></span>
+<span data-line id="l276"><b class="s032F629ECBFF">convention. An absent or trivial cavity contributes zero; other representations are refused.</b></span>
+<span data-line id="l277"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l278"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, msgs, ps, st)</span>
+<span data-line id="l279">    b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_get</b>(msgs, f<b class="sD73A49F97583">.</b>channel)</span>
+<span data-line id="l280">    <b class="sD73A49F97583">if</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
+<span data-line id="l281">        ℓ, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">logratio</b>(f, <b class="s005CC579B8FF">_vec</b>(b<b class="sD73A49F97583">.</b>value), ps, st)</span>
+<span data-line id="l282">        <b class="sD73A49F97583">return</b> (<b class="sD73A49F97583">-</b>ℓ, st)</span>
+<span data-line id="l283">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l284">    (b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>TrivialBelief) <b class="sD73A49F97583">&amp;&amp; return</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l285">    b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>SampleBelief <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l286">        <b class="s032F629ECBFF">&quot;RatioFactor local energy requires a DiracBelief or SampleBelief cavity; got </b><b class="s005CC579B8FF">$(typeof(b))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l287">    <b class="s6A737D6A737D"># Reuse the same logits for normalisation and energy; do not score a second time</b></span>
+<span data-line id="l288">    <b class="s6A737D6A737D"># with a changed network state. Zero posterior mass contributes zero, even at log r=-Inf.</b></span>
+<span data-line id="l289">    logits, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_particle_logits</b>(f, b, ps, st)</span>
+<span data-line id="l290">    w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_normalise_logweights</b>(<b class="s005CC579B8FF">log</b>.(<b class="s005CC579B8FF">_weights</b>(b)) <b class="sD73A49F97583">.+</b> logits)</span>
+<span data-line id="l291">    acc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">iszero</b>(wi) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(wi) <b class="sD73A49F97583">: -</b>wi <b class="sD73A49F97583">*</b> ℓ <b class="sD73A49F97583">for</b> (wi, ℓ) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(w, logits))</span>
+<span data-line id="l292">    <b class="sD73A49F97583">return</b> (acc, st)</span>
+<span data-line id="l293"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l294"></span>
+<span data-line id="l295"><b class="s6A737D6A737D"># Point priors retain the zero-entropy convention. For particles the local energy</b></span>
+<span data-line id="l296"><b class="s6A737D6A737D"># expectation exists, but a Definition 20 entropy needs an explicit reference measure.</b></span>
+<span data-line id="l297"><b class="s6A737D6A737D"># The factor is unary: y names an observation on a channel it does not have, and a supplied</b></span>
+<span data-line id="l298"><b class="s6A737D6A737D"># one is refused rather than silently ignored (Q44, ADV-L1-point-y).</b></span>
+<span data-line id="l299"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_unary_y</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, y)</span>
+<span data-line id="l300">    (y <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> y <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>TrivialBelief) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l301">        <b class="s032F629ECBFF">&quot;a RatioFactor is unary on :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channel)</b><b class="s032F629ECBFF">; an observation y has no contribution to \</b></span>
+<span data-line id="l302"><b class="s032F629ECBFF">         its game (pass nothing or TrivialBelief); got </b><b class="s005CC579B8FF">$(typeof(y))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l303">    <b class="sD73A49F97583">return</b> y</span>
+<span data-line id="l304"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l305"></span>
+<span data-line id="l306"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, <b class="s005CC579B8FF">π</b><b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, y, ps, st)</span>
+<span data-line id="l307">    <b class="s005CC579B8FF">_unary_y</b>(f, y)</span>
+<span data-line id="l308">    <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">local_free_energy</b>(f, <b class="s005CC579B8FF">NamedTuple{(f.channel,)}</b>((<b class="s005CC579B8FF">π</b>,)), ps, st)</span>
+<span data-line id="l309"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l310"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, <b class="s005CC579B8FF">π</b><b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, y, ps, st)</span>
+<span data-line id="l311">    <b class="s005CC579B8FF">_unary_y</b>(f, y)</span>
+<span data-line id="l312">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l313"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l314"><b class="sD73A49F97583">for</b> op <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:free_energy</b>, <b class="s005CC579B8FF">:entropy</b>)</span>
+<span data-line id="l315">    <b class="s005CC579B8FF">@eval</b> LenticulumCore.<b class="sD73A49F97583">$</b><b class="s6F42C1B392F0">op</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RatioFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l316">        <b class="s032F629ECBFF">&quot;RatioFactor game quantities require a Dirac prior; particle entropy needs an explicit reference measure (LP-006)&quot;</b>))</span>
+<span data-line id="l317"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

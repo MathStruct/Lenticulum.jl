@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FisherPrecision.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="FisherPrecision.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/FisherPrecision.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/FisherPrecision.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">FisherPrecision.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/FisherPrecision.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/FisherPrecision.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.FisherLoopy</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.GaussianMoments</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.Deriv.Polynomial</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># The Fisher metric for parameters in the precisions</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Research Questions/RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs.md`, after `FisherLoopy.lean`. The precision `W` of the residuals and their offsets `f` both depend on the parameters. `H x` is observed.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `gaussian_fisher`: the metric of a Gaussian whose mean and precision depend on the parameters, from the definition as the mean of a product of scores.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `spread`: the covariance of the residuals that the observation can see, `A (Σ - C) Aᵀ`. `model_fisher`: the metric is a quadratic part `½ tr (Q W&#039;ₐ Q W&#039;ᵦ)` with `Q = spread`, plus the metric of the offsets.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `spread_column`: each column of `spread` is the metric of the offsets times a vector, so `loopy_spread`: two runs of propagation give it exactly, with any number of loops.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `local_le`: the trace term of the metric that each factor would have alone is never smaller. For the whole metric this is false in general, because of the term with the mean residuals. `loop_spread`: one loop of differences.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">open</b> Matrix MeasureTheory ProbabilityTheory Filter Topology</span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">namespace</b> Lenticulum.FisherPrecision</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">open</b> FisherGaussian FisherTree GaussianMoments</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">variable</b> {V R O K : <b class="sD73A49F97583">Type</b>*} [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R] [Fintype O] [DecidableEq O] [DecidableEq K]</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s6A737D6A737D">/-! ### Derivatives of matrices, entry by entry -/</b></span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s6A737D6A737D">/-- `M&#039;` is the derivative of `M` at `t`, entry by entry. -/</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Der</b> {n k : <b class="sD73A49F97583">Type</b>*} (M : ℝ → Matrix n k ℝ) (M&#039; : Matrix n k ℝ) (t : ℝ) : <b class="sD73A49F97583">Prop</b> := ∀ i j, HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; M x i j) (M&#039; i j) t</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="sD73A49F97583">section</b> Der</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="sD73A49F97583">variable</b> {n k l : <b class="sD73A49F97583">Type</b>*} [Fintype k] {t : ℝ}</span>
+<span data-line id="l32"></span>
+<span data-line id="l33">omit [Fintype k] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l34"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Der.const</b> (M : Matrix n k ℝ) : Der (<b class="sD73A49F97583">fun</b> _ =&gt; M) <b class="s005CC579B8FF">0</b> t := <b class="sD73A49F97583">fun</b> _ _ =&gt; hasDerivAt_const _ _</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Der.mul</b> {M : ℝ → Matrix n k ℝ} {N : ℝ → Matrix k l ℝ} {M&#039; N&#039;} (h1 : Der M M&#039; t) (h2 : Der N N&#039; t) : Der (<b class="sD73A49F97583">fun</b> x =&gt; M x * N x) (M&#039; * N t + M t * N&#039;) t := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l37">  simp only [Matrix.mul_apply, Matrix.add_apply, ← Finset.sum_add_distrib]</span>
+<span data-line id="l38">  exact HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> a _ =&gt; (h1 i a).fun_mul (h2 a j)</span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Der.mulVec</b> {M : ℝ → Matrix n k ℝ} {v : ℝ → k → ℝ} {M&#039;} {v&#039; : k → ℝ} (h1 : Der M M&#039; t) (h2 : ∀ i, HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; v x i) (v&#039; i) t) (i : n) :</span>
+<span data-line id="l41">    HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; (M x *ᵥ v x) i) ((M&#039; *ᵥ v t + M t *ᵥ v&#039;) i) t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l42">  simp only [Matrix.mulVec, dotProduct, Pi.add_apply, ← Finset.sum_add_distrib]</span>
+<span data-line id="l43">  exact HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> a _ =&gt; (h1 i a).fun_mul (h2 a)</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="sD73A49F97583">variable</b> [DecidableEq k]</span>
+<span data-line id="l46"></span>
+<span data-line id="l47"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">differentiable_det</b> : Differentiable ℝ <b class="sD73A49F97583">fun</b> M : k → k → ℝ =&gt; (Matrix.of M).det := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l48">  simp only [Matrix.det_apply, Units.smul_def, zsmul_eq_mul, Matrix.of_apply]</span>
+<span data-line id="l49">  fun_prop</span>
+<span data-line id="l50"></span>
+<span data-line id="l51">omit [DecidableEq k] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l52"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Der.pi</b> {M : ℝ → Matrix k k ℝ} {M&#039;} (h : Der M M&#039; t) : HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; (<b class="sD73A49F97583">fun</b> i j =&gt; M x i j : k → k → ℝ)) (<b class="sD73A49F97583">fun</b> i j =&gt; M&#039; i j) t := hasDerivAt_pi.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; hasDerivAt_pi.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> j =&gt; h i j</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="s6A737D6A737D">/-- The derivative of an inverse. -/</b></span>
+<span data-line id="l55"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Der.inv</b> {M : ℝ → Matrix k k ℝ} {M&#039;} (h : Der M M&#039; t) (h0 : IsUnit (M t).det) : Der (<b class="sD73A49F97583">fun</b> x =&gt; (M x)⁻¹) (-((M t)⁻¹ * M&#039; * (M t)⁻¹)) t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> hdet : HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; (M x).det) _ t :=</span>
+<span data-line id="l57">    HasFDerivAt.comp_hasDerivAt t (l := <b class="sD73A49F97583">fun</b> N : k → k → ℝ =&gt; (Matrix.of N).det) (f := <b class="sD73A49F97583">fun</b> x =&gt; (<b class="sD73A49F97583">fun</b> i j =&gt; M x i j : k → k → ℝ)) (differentiable_det _).hasFDerivAt h.pi</span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> hdiff : ∀ i j, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> x =&gt; (M x)⁻¹ i j) t := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l59">    <b class="sD73A49F97583">have</b> h1 : DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> x =&gt; (M x).adjugate i j) t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l60">      <b class="sD73A49F97583">have</b> h2 : ∀ a b, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> x =&gt; (M x).updateRow j (Pi.single i <b class="s005CC579B8FF">1</b>) a b) t := <b class="sD73A49F97583">fun</b> a b =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l61">        by_cases ha : a = j</span>
+<span data-line id="l62">        · subst ha; simp only [updateRow_self]; exact differentiableAt_const _</span>
+<span data-line id="l63">        · simp only [updateRow_ne ha]; exact (h a b).differentiableAt</span>
+<span data-line id="l64">      simp only [adjugate_apply]</span>
+<span data-line id="l65">      exact (differentiable_det _).comp t (differentiableAt_pi.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> a =&gt; differentiableAt_pi.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> b =&gt; h2 a b)</span>
+<span data-line id="l66">    simp only [Matrix.inv_def, Ring.inverse_eq_inv&#039;, Matrix.smul_apply, smul_eq_mul]</span>
+<span data-line id="l67">    exact (hdet.differentiableAt.inv h0.ne_zero).mul h1</span>
+<span data-line id="l68">  obtain ⟨N&#039;, hN⟩ : ∃ N&#039; : Matrix k k ℝ, Der (<b class="sD73A49F97583">fun</b> x =&gt; (M x)⁻¹) N&#039; t := ⟨Matrix.of <b class="sD73A49F97583">fun</b> i j =&gt; deriv (<b class="sD73A49F97583">fun</b> x =&gt; (M x)⁻¹ i j) t, <b class="sD73A49F97583">fun</b> i j =&gt; (hdiff i j).hasDerivAt⟩</span>
+<span data-line id="l69">  <b class="sD73A49F97583">have</b> h3 := hN.mul h</span>
+<span data-line id="l70">  <b class="sD73A49F97583">have</b> h4 : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 t, IsUnit (M x).det := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">    filter_upwards [hdet.continuousAt.eventually_ne h0.ne_zero] <b class="sD73A49F97583">with</b> x hx using isUnit_iff_ne_zero.<b class="s005CC579B8FF">2</b> hx</span>
+<span data-line id="l72">  <b class="sD73A49F97583">have</b> h5 : N&#039; * M t + (M t)⁻¹ * M&#039; = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l73">    ext i j</span>
+<span data-line id="l74">    refine (h3 i j).unique ((hasDerivAt_const t ((<b class="s005CC579B8FF">1</b> : Matrix k k ℝ) i j)).congr_of_eventuallyEq ?_)</span>
+<span data-line id="l75">    filter_upwards [h4] <b class="sD73A49F97583">with</b> x hx</span>
+<span data-line id="l76">    rw [nonsing_inv_mul _ hx]</span>
+<span data-line id="l77">  <b class="sD73A49F97583">have</b> h6 : N&#039; = -((M t)⁻¹ * M&#039; * (M t)⁻¹) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l78">    <b class="sD73A49F97583">have</b> := congrArg (· * (M t)⁻¹) (eq_neg_of_add_eq_zero_left h5)</span>
+<span data-line id="l79">    simpa only [Matrix.mul_assoc, mul_nonsing_inv _ h0, Matrix.mul_one, Matrix.neg_mul] using this</span>
+<span data-line id="l80">  rwa [← h6]</span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">log_det_smul</b> {A : Matrix k k ℝ} (hA : A.det ≠ <b class="s005CC579B8FF">0</b>) (K : Matrix k k ℝ) :</span>
+<span data-line id="l83">    HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; Real.log |(A + t • K).det|) (A⁻¹ * K).trace <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">  <b class="sD73A49F97583">have</b> h1 : ∀ t : ℝ, (A + t • K).det = A.det * (<b class="s005CC579B8FF">1</b> + t • (A⁻¹ * K)).det := <b class="sD73A49F97583">fun</b> t =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l85">    rw [← Matrix.det_mul, mul_add, mul_one, Matrix.mul_smul, ← mul_assoc, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hA), one_mul]</span>
+<span data-line id="l86">  <b class="sD73A49F97583">have</b> h2 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; (<b class="s005CC579B8FF">1</b> + t • (A⁻¹ * K)).det) (A⁻¹ * K).trace <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l87">    obtain ⟨p, hp⟩ : ∃ p : Polynomial ℝ, ∀ r : ℝ, (<b class="s005CC579B8FF">1</b> + r • (A⁻¹ * K)).det = <b class="s005CC579B8FF">1</b> + (A⁻¹ * K).trace * r + p.eval r * r ^ <b class="s005CC579B8FF">2</b> := ⟨_, <b class="sD73A49F97583">fun</b> r =&gt; Matrix.det_one_add_smul r _⟩</span>
+<span data-line id="l88">    simp only [hp]</span>
+<span data-line id="l89">    <b class="sD73A49F97583">have</b> h3 := (((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).const_mul (A⁻¹ * K).trace).const_add <b class="s005CC579B8FF">1</b>).add ((p.hasDerivAt <b class="s005CC579B8FF">0</b>).mul (hasDerivAt_pow <b class="s005CC579B8FF">2</b> (<b class="s005CC579B8FF">0</b> : ℝ)))</span>
+<span data-line id="l90">    refine h3.congr_deriv ?_</span>
+<span data-line id="l91">    simp</span>
+<span data-line id="l92">  <b class="sD73A49F97583">have</b> h3 := (h2.const_mul A.det).log (<b class="sD73A49F97583">by</b> simpa using hA)</span>
+<span data-line id="l93">  simp only [← h1, Real.log_abs] at h3 ⊢</span>
+<span data-line id="l94">  refine h3.congr_deriv ?_</span>
+<span data-line id="l95">  simp [mul_div_cancel_left₀ _ hA]</span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">log_det_line</b> {M : Matrix k k ℝ} (h0 : M.det ≠ <b class="s005CC579B8FF">0</b>) (M&#039; : Matrix k k ℝ) : HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; Real.log |(Matrix.of <b class="sD73A49F97583">fun</b> i j =&gt; M i j + r * M&#039; i j).det|) (M⁻¹ * M&#039;).trace <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l98">  <b class="sD73A49F97583">have</b> h := log_det_smul h0 M&#039;</span>
+<span data-line id="l99">  <b class="sD73A49F97583">have</b> e : ∀ r : ℝ, M + r • M&#039; = Matrix.of <b class="sD73A49F97583">fun</b> i j =&gt; M i j + r * M&#039; i j := <b class="sD73A49F97583">fun</b> r =&gt; <b class="sD73A49F97583">by</b> ext i j; simp</span>
+<span data-line id="l100">  simp only [e] at h</span>
+<span data-line id="l101">  exact h</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s6A737D6A737D">/-- Jacobi&#039;s formula along a curve of matrices. -/</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Der.log_det</b> {M : ℝ → Matrix k k ℝ} {M&#039;} (h : Der M M&#039; t) (h0 : (M t).det ≠ <b class="s005CC579B8FF">0</b>) : HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; Real.log |(M x).det|) ((M t)⁻¹ * M&#039;).trace t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l105">  obtain ⟨L, hL⟩ : ∃ L : (k → k → ℝ) →L[ℝ] ℝ, HasFDerivAt (<b class="sD73A49F97583">fun</b> N : k → k → ℝ =&gt; Real.log |(Matrix.of N).det|) L (<b class="sD73A49F97583">fun</b> i j =&gt; M t i j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">    <b class="sD73A49F97583">have</b> hf : DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> N : k → k → ℝ =&gt; Real.log |(Matrix.of N).det|) (<b class="sD73A49F97583">fun</b> i j =&gt; M t i j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l107">      simp only [Real.log_abs]; exact (differentiable_det _).log h0</span>
+<span data-line id="l108">    exact ⟨_, hf.hasFDerivAt⟩</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> hl : HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; (<b class="sD73A49F97583">fun</b> i j =&gt; M t i j + r * M&#039; i j : k → k → ℝ)) (<b class="sD73A49F97583">fun</b> i j =&gt; M&#039; i j) <b class="s005CC579B8FF">0</b> := hasDerivAt_pi.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; hasDerivAt_pi.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">    simpa using ((hasDerivAt_id&#039; (<b class="s005CC579B8FF">0</b> : ℝ)).mul_const (M&#039; i j)).const_add (M t i j)</span>
+<span data-line id="l111">  <b class="sD73A49F97583">have</b> hL0 : HasFDerivAt (<b class="sD73A49F97583">fun</b> N : k → k → ℝ =&gt; Real.log |(Matrix.of N).det|) L ((<b class="sD73A49F97583">fun</b> r : ℝ =&gt; (<b class="sD73A49F97583">fun</b> i j =&gt; M t i j + r * M&#039; i j : k → k → ℝ)) <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b> simpa using hL</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> h2 : L (<b class="sD73A49F97583">fun</b> i j =&gt; M&#039; i j) = ((M t)⁻¹ * M&#039;).trace := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l113">    <b class="sD73A49F97583">have</b> h3 : HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; Real.log |(Matrix.of <b class="sD73A49F97583">fun</b> i j =&gt; M t i j + r * M&#039; i j).det|) (L <b class="sD73A49F97583">fun</b> i j =&gt; M&#039; i j) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l114">      HasFDerivAt.comp_hasDerivAt (<b class="s005CC579B8FF">0</b> : ℝ) (l := <b class="sD73A49F97583">fun</b> N : k → k → ℝ =&gt; Real.log |(Matrix.of N).det|) (f := <b class="sD73A49F97583">fun</b> r : ℝ =&gt; (<b class="sD73A49F97583">fun</b> i j =&gt; M t i j + r * M&#039; i j : k → k → ℝ)) hL0 hl</span>
+<span data-line id="l115">    exact h3.unique (log_det_line h0 M&#039;)</span>
+<span data-line id="l116">  rw [← h2]</span>
+<span data-line id="l117">  exact HasFDerivAt.comp_hasDerivAt t (f := <b class="sD73A49F97583">fun</b> x =&gt; (<b class="sD73A49F97583">fun</b> i j =&gt; M x i j : k → k → ℝ)) hL h.pi</span>
+<span data-line id="l118"></span>
+<span data-line id="l119"><b class="sD73A49F97583">end</b> Der</span>
+<span data-line id="l120"></span>
+<span data-line id="l121"><b class="s6A737D6A737D">/-! ### The metric of a Gaussian -/</b></span>
+<span data-line id="l122"></span>
+<span data-line id="l123"><b class="s6A737D6A737D">/-- The logarithm of the density with mean `m θ` and precision `P θ`, up to a constant. -/</b></span>
+<span data-line id="l124"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">logDensity</b> (P : (K → ℝ) → Matrix O O ℝ) (m : (K → ℝ) → O → ℝ) (θ : K → ℝ) (y : O → ℝ) : ℝ := <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * Real.log |(P θ).det| - <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ((y - m θ) ⬝ᵥ P θ *ᵥ (y - m θ))</span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="s6A737D6A737D">/-- The derivative of the logarithm of the density in the parameter `a`. -/</b></span>
+<span data-line id="l127"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">score</b> (P : (K → ℝ) → Matrix O O ℝ) (m : (K → ℝ) → O → ℝ) (θ : K → ℝ) (a : K) (y : O → ℝ) : ℝ := deriv (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; logDensity P m (Function.update θ a t) y) (θ a)</span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="s6A737D6A737D">/-- The Fisher metric: the mean of the product of two scores. -/</b></span>
+<span data-line id="l130"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">fisher</b> (P : (K → ℝ) → Matrix O O ℝ) (m : (K → ℝ) → O → ℝ) (θ : K → ℝ) (a b : K) : ℝ :=</span>
+<span data-line id="l131">  ∫ y, score P m θ a y.ofLp * score P m θ b y.ofLp ∂multivariateGaussian (WithLp.toLp <b class="s005CC579B8FF">2</b> (m θ)) (P θ)⁻¹</span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="sD73A49F97583">variable</b> {P : (K → ℝ) → Matrix O O ℝ} {m : (K → ℝ) → O → ℝ} {θ : K → ℝ}</span>
+<span data-line id="l134"></span>
+<span data-line id="l135"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">score_eq</b> (hP : (P θ).PosDef) {a : K} {P&#039; : Matrix O O ℝ} {m&#039; : O → ℝ} (h1 : Der (<b class="sD73A49F97583">fun</b> t =&gt; P (Function.update θ a t)) P&#039; (θ a)) (h2 : ∀ i, HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; m (Function.update θ a t) i) (m&#039; i) (θ a))</span>
+<span data-line id="l136">    (y : EuclideanSpace ℝ O) : score P m θ a y.ofLp = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ((P θ)⁻¹ * P&#039;).trace - <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * quad (m θ) P&#039; y + lin (m θ) (P θ *ᵥ m&#039;) y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">  <b class="sD73A49F97583">have</b> hs := symm_of hP</span>
+<span data-line id="l138">  <b class="sD73A49F97583">have</b> e1 := h1.log_det (<b class="sD73A49F97583">by</b> rw [Function.update_eq_self]; exact (unit_of hP).ne_zero)</span>
+<span data-line id="l139">  <b class="sD73A49F97583">have</b> e2 : ∀ i, HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (y.ofLp - m (Function.update θ a t)) i) ((-m&#039;) i) (θ a) := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> simpa using (h2 i).const_sub (y.ofLp i)</span>
+<span data-line id="l140">  <b class="sD73A49F97583">have</b> e3 := Der.mulVec h1 e2</span>
+<span data-line id="l141">  <b class="sD73A49F97583">have</b> e4 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; (y.ofLp - m (Function.update θ a t)) ⬝ᵥ P (Function.update θ a t) *ᵥ (y.ofLp - m (Function.update θ a t))) _ (θ a) := HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> i _ =&gt; (e2 i).fun_mul (e3 i)</span>
+<span data-line id="l142">  rw [score]</span>
+<span data-line id="l143">  refine ((e1.const_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)).sub (e4.const_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>))).deriv.trans ?_</span>
+<span data-line id="l144">  simp only [Function.update_eq_self]</span>
+<span data-line id="l145">  <b class="sD73A49F97583">have</b> e5 : ∑ i, ((-m&#039;) i * (P θ *ᵥ (y.ofLp - m θ)) i + (y.ofLp - m θ) i * (P&#039; *ᵥ (y.ofLp - m θ) + P θ *ᵥ (-m&#039;)) i) = quad (m θ) P&#039; y - <b class="s005CC579B8FF">2</b> * lin (m θ) (P θ *ᵥ m&#039;) y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l146">    rw [Finset.sum_add_distrib]</span>
+<span data-line id="l147">    change (-m&#039;) ⬝ᵥ (P θ *ᵥ (y.ofLp - m θ)) + (y.ofLp - m θ) ⬝ᵥ (P&#039; *ᵥ (y.ofLp - m θ) + P θ *ᵥ (-m&#039;)) = _</span>
+<span data-line id="l148">    <b class="sD73A49F97583">have</b> e6 : m&#039; ⬝ᵥ (P θ *ᵥ (y.ofLp - m θ)) = lin (m θ) (P θ *ᵥ m&#039;) y := <b class="sD73A49F97583">by</b> rw [lin, dotProduct_mulVec, ← mulVec_transpose, hs]</span>
+<span data-line id="l149">    rw [dotProduct_add, neg_dotProduct, e6, mulVec_neg, dotProduct_neg, dotProduct_comm _ (P θ *ᵥ m&#039;), quad, lin]; ring</span>
+<span data-line id="l150">  rw [e5]; ring</span>
+<span data-line id="l151"></span>
+<span data-line id="l152"><b class="s6A737D6A737D">/-- **The metric of a Gaussian** whose mean and precision depend on the parameters. -/</b></span>
+<span data-line id="l153"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussian_fisher</b> (hP : (P θ).PosDef) {P&#039; : K → Matrix O O ℝ} {m&#039; : K → O → ℝ} (h1 : ∀ a, Der (<b class="sD73A49F97583">fun</b> t =&gt; P (Function.update θ a t)) (P&#039; a) (θ a)) (hs : ∀ a, (P&#039; a)ᵀ = P&#039; a)</span>
+<span data-line id="l154">    (h2 : ∀ a i, HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; m (Function.update θ a t) i) (m&#039; a i) (θ a)) (a b : K) :</span>
+<span data-line id="l155">    fisher P m θ a b = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * (P&#039; a * (P θ)⁻¹ * P&#039; b * (P θ)⁻¹).trace + m&#039; a ⬝ᵥ P θ *ᵥ m&#039; b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> hS := hP.inv.posSemidef</span>
+<span data-line id="l157">  <b class="sD73A49F97583">have</b> hsy := symm_of hP</span>
+<span data-line id="l158">  <b class="sD73A49F97583">have</b> q0 := <b class="sD73A49F97583">fun</b> a =&gt; quad_mean (μ := m θ) hS (P&#039; a)</span>
+<span data-line id="l159">  <b class="sD73A49F97583">have</b> q1 := <b class="sD73A49F97583">fun</b> a u =&gt; quad_linear (μ := m θ) hS (P&#039; a) u</span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> q2 := quad_quad (μ := m θ) hS (P&#039; a) (P&#039; b) (hs b)</span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> l1 : ∀ u, Integrable (lin (m θ) u) (multivariateGaussian (WithLp.toLp <b class="s005CC579B8FF">2</b> (m θ)) (P θ)⁻¹) ∧ ∫ y, lin (m θ) u y ∂multivariateGaussian (WithLp.toLp <b class="s005CC579B8FF">2</b> (m θ)) (P θ)⁻¹ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l162">    <b class="sD73A49F97583">have</b> h := lin_pow (μ := m θ) hS u <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l163">    simp only [pow_one] at h</span>
+<span data-line id="l164">    exact ⟨h.<b class="s005CC579B8FF">1</b>, h.<b class="s005CC579B8FF">2</b>.trans integral_id_gaussianReal⟩</span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> l2 := wick_two (μ := m θ) hS (P θ *ᵥ m&#039; a) (P θ *ᵥ m&#039; b)</span>
+<span data-line id="l166">  obtain ⟨τ, hτ⟩ : ∃ τ : K → ℝ, τ = <b class="sD73A49F97583">fun</b> a =&gt; (P&#039; a * (P θ)⁻¹).trace := ⟨_, rfl⟩</span>
+<span data-line id="l167">  <b class="sD73A49F97583">have</b> c1 : Integrable (<b class="sD73A49F97583">fun</b> _ : EuclideanSpace ℝ O =&gt; (<b class="s005CC579B8FF">1</b> : ℝ)) (multivariateGaussian (WithLp.toLp <b class="s005CC579B8FF">2</b> (m θ)) (P θ)⁻¹) ∧ ∫ _, (<b class="s005CC579B8FF">1</b> : ℝ) ∂multivariateGaussian (WithLp.toLp <b class="s005CC579B8FF">2</b> (m θ)) (P θ)⁻¹ = <b class="s005CC579B8FF">1</b> := ⟨integrable_const _, <b class="sD73A49F97583">by</b> simp⟩</span>
+<span data-line id="l168">  <b class="sD73A49F97583">have</b> key := int_sub (int_sub (int_sub (int_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b> * (τ a * τ b)) c1) (int_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b> * τ a) (q0 b))) (int_sub (int_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b> * τ b) (q0 a)) (int_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) q2)))</span>
+<span data-line id="l169">    (int_sub (int_sub (int_mul (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) * τ a) (l1 (P θ *ᵥ m&#039; b))) (int_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * τ b) (l1 (P θ *ᵥ m&#039; a)))) (int_sub (int_mul (<b class="s005CC579B8FF">1</b>) l2) (int_sub (int_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (q1 a (P θ *ᵥ m&#039; b))) (int_mul (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) (q1 b (P θ *ᵥ m&#039; a))))))</span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> e : (<b class="sD73A49F97583">fun</b> y : EuclideanSpace ℝ O =&gt; score P m θ a y.ofLp * score P m θ b y.ofLp) = _ := funext <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l171">    rw [score_eq hP (h1 a) (h2 a), score_eq hP (h1 b) (h2 b), trace_mul_comm, trace_mul_comm _ (P&#039; b)]</span>
+<span data-line id="l172">  rw [fisher, e]</span>
+<span data-line id="l173">  refine Eq.trans (integral_congr_ae (Eventually.of_forall <b class="sD73A49F97583">fun</b> y =&gt; ?_)) (key.<b class="s005CC579B8FF">2</b>.trans ?_)</span>
+<span data-line id="l174">  · simp only [hτ]; ring</span>
+<span data-line id="l175">  · <b class="sD73A49F97583">have</b> e1 : (P θ *ᵥ m&#039; a) ⬝ᵥ (P θ)⁻¹ *ᵥ (P θ *ᵥ m&#039; b) = m&#039; a ⬝ᵥ P θ *ᵥ m&#039; b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">      rw [mulVec_mulVec, nonsing_inv_mul _ (unit_of hP), one_mulVec, dotProduct_mulVec, ← mulVec_transpose, hsy]</span>
+<span data-line id="l177">    rw [e1]; simp only [hτ]; ring</span>
+<span data-line id="l178"></span>
+<span data-line id="l179"><b class="s6A737D6A737D">/-! ### A linear Gaussian factor graph -/</b></span>
+<span data-line id="l180"></span>
+<span data-line id="l181"><b class="s6A737D6A737D">/-- The covariance of the residuals that the observation `H x` can see. -/</b></span>
+<span data-line id="l182"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">spread</b> (W : Matrix R R ℝ) (A : Matrix R V ℝ) (H : Matrix O V ℝ) : Matrix R R ℝ := A * (prec W A)⁻¹ * Hᵀ * (H * (prec W A)⁻¹ * Hᵀ)⁻¹ * H * (prec W A)⁻¹ * Aᵀ</span>
+<span data-line id="l183"></span>
+<span data-line id="l184">omit [DecidableEq R] [DecidableEq O] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l185"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form_conj</b> (T : Matrix O R ℝ) (E : Matrix O O ℝ) (u v : R → ℝ) : (T *ᵥ u) ⬝ᵥ E *ᵥ (T *ᵥ v) = u ⬝ᵥ (Tᵀ * E * T) *ᵥ v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l186">  rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec u, vecMul_transpose]</span>
+<span data-line id="l187"></span>
+<span data-line id="l188"><b class="sD73A49F97583">section</b> Model</span>
+<span data-line id="l189"></span>
+<span data-line id="l190"><b class="sD73A49F97583">variable</b> {W : (K → ℝ) → Matrix R R ℝ} {f : (K → ℝ) → R → ℝ} {A : Matrix R V ℝ} {H : Matrix O V ℝ}</span>
+<span data-line id="l191"></span>
+<span data-line id="l192">omit [DecidableEq R] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l193"><b class="s6A737D6A737D">/-- **The metric of the evidence for parameters in the precisions and in the offsets**, from the definition. Each parameter moves the precision by `W&#039;` and the offsets by `f&#039;`; the vector `W&#039; (f - A μ) + W f&#039;` is what it does to the</b></span>
+<span data-line id="l194"><b class="s6A737D6A737D">mean, with the mean `μ` of the variables. -/</b></span>
+<span data-line id="l195"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">model_fisher</b> (hW : (W θ).PosDef) (hA : Function.Injective A.mulVec) (hH : Function.Injective Hᵀ.mulVec) {W&#039; : K → Matrix R R ℝ} {f&#039; : K → R → ℝ} (h1 : ∀ a, Der (<b class="sD73A49F97583">fun</b> t =&gt; W (Function.update θ a t)) (W&#039; a) (θ a))</span>
+<span data-line id="l196">    (hs : ∀ a, (W&#039; a)ᵀ = W&#039; a) (h2 : ∀ a i, HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; f (Function.update θ a t) i) (f&#039; a i) (θ a)) (a b : K) :</span>
+<span data-line id="l197">    fisher (<b class="sD73A49F97583">fun</b> θ =&gt; (H * (prec (W θ) A)⁻¹ * Hᵀ)⁻¹) (<b class="sD73A49F97583">fun</b> θ =&gt; (H * mid (W θ) A) *ᵥ f θ) θ a b = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * (W&#039; a * spread (W θ) A H * W&#039; b * spread (W θ) A H).trace +</span>
+<span data-line id="l198">      (W&#039; a *ᵥ (f θ - A *ᵥ (mid (W θ) A *ᵥ f θ)) + W θ *ᵥ f&#039; a) ⬝ᵥ spread (W θ) A H *ᵥ (W&#039; b *ᵥ (f θ - A *ᵥ (mid (W θ) A *ᵥ f θ)) + W θ *ᵥ f&#039; b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l199">  <b class="sD73A49F97583">have</b> hp := prec_posDef hW hA</span>
+<span data-line id="l200">  <b class="sD73A49F97583">have</b> hc := cov_posDef hW hA hH</span>
+<span data-line id="l201">  <b class="sD73A49F97583">have</b> s1 := symm_of hp.inv</span>
+<span data-line id="l202">  <b class="sD73A49F97583">have</b> s2 := symm_of hc.inv</span>
+<span data-line id="l203">  obtain ⟨G, hG⟩ : ∃ G, G = (prec (W θ) A)⁻¹ := ⟨_, rfl⟩</span>
+<span data-line id="l204">  obtain ⟨E, hE⟩ : ∃ E, E = (H * G * Hᵀ)⁻¹ := ⟨_, rfl⟩</span>
+<span data-line id="l205">  <b class="sD73A49F97583">have</b> d1 : ∀ a, Der (<b class="sD73A49F97583">fun</b> t =&gt; (prec (W (Function.update θ a t)) A)⁻¹) (-(G * (Aᵀ * W&#039; a * A) * G)) (θ a) := <b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l206">    <b class="sD73A49F97583">have</b> h3 : Der (<b class="sD73A49F97583">fun</b> t =&gt; prec (W (Function.update θ a t)) A) (Aᵀ * W&#039; a * A) (θ a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l207">      <b class="sD73A49F97583">have</b> := ((Der.const Aᵀ).mul (h1 a)).mul (Der.const (t := θ a) A)</span>
+<span data-line id="l208">      simp only [Matrix.zero_mul, zero_add, Matrix.mul_zero, add_zero] at this</span>
+<span data-line id="l209">      exact this</span>
+<span data-line id="l210">    <b class="sD73A49F97583">have</b> h4 := h3.inv (<b class="sD73A49F97583">by</b> rw [Function.update_eq_self]; exact unit_of hp)</span>
+<span data-line id="l211">    rwa [Function.update_eq_self, ← hG] at h4</span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> d2 : ∀ a, Der (<b class="sD73A49F97583">fun</b> t =&gt; (H * (prec (W (Function.update θ a t)) A)⁻¹ * Hᵀ)⁻¹) (E * H * G * Aᵀ * W&#039; a * (A * G * Hᵀ * E)) (θ a) := <b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l213">    <b class="sD73A49F97583">have</b> h3 := ((Der.const H).mul (d1 a)).mul (Der.const (t := θ a) Hᵀ)</span>
+<span data-line id="l214">    simp only [Matrix.zero_mul, zero_add, Matrix.mul_zero, add_zero] at h3</span>
+<span data-line id="l215">    <b class="sD73A49F97583">have</b> h4 := h3.inv (<b class="sD73A49F97583">by</b> rw [Function.update_eq_self]; exact unit_of hc)</span>
+<span data-line id="l216">    rw [Function.update_eq_self, ← hG, ← hE] at h4</span>
+<span data-line id="l217">    simpa only [Matrix.mul_neg, Matrix.neg_mul, neg_neg, Matrix.mul_assoc] using h4</span>
+<span data-line id="l218">  <b class="sD73A49F97583">have</b> d3 : ∀ a i, HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; ((H * mid (W (Function.update θ a t)) A) *ᵥ f (Function.update θ a t)) i) (((H * G * Aᵀ) *ᵥ (W&#039; a *ᵥ (f θ - A *ᵥ (mid (W θ) A *ᵥ f θ)) + W θ *ᵥ f&#039; a)) i) (θ a) := <b class="sD73A49F97583">fun</b> a i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l219">    <b class="sD73A49F97583">have</b> h3 := ((Der.const H).mul (((d1 a).mul (Der.const Aᵀ)).mul (h1 a))).mulVec (h2 a) i</span>
+<span data-line id="l220">    simp only [Function.update_eq_self, Matrix.zero_mul, zero_add, Matrix.mul_zero, add_zero, ← hG] at h3</span>
+<span data-line id="l221">    refine h3.congr_deriv (congrFun ?_ i)</span>
+<span data-line id="l222">    rw [mid, ← hG]</span>
+<span data-line id="l223">    simp only [mulVec_add, mulVec_sub, mulVec_mulVec, Matrix.mul_add, Matrix.mul_neg, Matrix.neg_mul, add_mulVec, neg_mulVec, Matrix.mul_assoc]</span>
+<span data-line id="l224">    abel</span>
+<span data-line id="l225">  <b class="sD73A49F97583">have</b> hsE : ∀ a, (E * H * G * Aᵀ * W&#039; a * (A * G * Hᵀ * E))ᵀ = E * H * G * Aᵀ * W&#039; a * (A * G * Hᵀ * E) := <b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l226">    rw [← hG] at s1 s2</span>
+<span data-line id="l227">    rw [← hE] at s2</span>
+<span data-line id="l228">    simp only [transpose_mul, transpose_transpose, s1, s2, hs, Matrix.mul_assoc]</span>
+<span data-line id="l229">  <b class="sD73A49F97583">have</b> hu : (H * G * Hᵀ) * E = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [hE, hG]; exact mul_nonsing_inv _ (unit_of hc)</span>
+<span data-line id="l230">  <b class="sD73A49F97583">have</b> hQ : spread (W θ) A H = A * G * Hᵀ * E * H * G * Aᵀ := <b class="sD73A49F97583">by</b> rw [spread, ← hG, ← hE]</span>
+<span data-line id="l231">  <b class="sD73A49F97583">have</b> hE&#039; : ((H * G * Hᵀ)⁻¹)⁻¹ = H * G * Hᵀ := <b class="sD73A49F97583">by</b> rw [hG]; exact nonsing_inv_nonsing_inv _ (unit_of hc)</span>
+<span data-line id="l232">  rw [gaussian_fisher (P := <b class="sD73A49F97583">fun</b> θ =&gt; (H * (prec (W θ) A)⁻¹ * Hᵀ)⁻¹) hc.inv d2 hsE d3, ← hG, hE&#039;, ← hE, hQ]</span>
+<span data-line id="l233">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l234">  · congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l235">    <b class="sD73A49F97583">have</b> e1 : ∀ X : Matrix R R ℝ, E * H * G * Aᵀ * X * (A * G * Hᵀ * E) * (H * G * Hᵀ) = E * (H * G * Aᵀ * X * (A * G * Hᵀ)) := <b class="sD73A49F97583">fun</b> X =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l236">      <b class="sD73A49F97583">have</b> hu&#039; : E * (H * G * Hᵀ) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [hE, hG]; exact nonsing_inv_mul _ (unit_of hc)</span>
+<span data-line id="l237">      rw [<b class="sD73A49F97583">show</b> E * H * G * Aᵀ * X * (A * G * Hᵀ * E) * (H * G * Hᵀ) = E * H * G * Aᵀ * X * (A * G * Hᵀ) * (E * (H * G * Hᵀ)) <b class="sD73A49F97583">by</b> simp only [Matrix.mul_assoc], hu&#039;, Matrix.mul_one]</span>
+<span data-line id="l238">      simp only [Matrix.mul_assoc]</span>
+<span data-line id="l239">    rw [Matrix.mul_assoc _ _ (H * G * Hᵀ), e1, e1]</span>
+<span data-line id="l240">    rw [<b class="sD73A49F97583">show</b> E * (H * G * Aᵀ * W&#039; a * (A * G * Hᵀ)) * (E * (H * G * Aᵀ * W&#039; b * (A * G * Hᵀ))) = (E * H * G * Aᵀ) * (W&#039; a * (A * G * Hᵀ * E * H * G * Aᵀ) * W&#039; b * (A * G * Hᵀ)) <b class="sD73A49F97583">by</b> simp only [Matrix.mul_assoc], trace_mul_comm]</span>
+<span data-line id="l241">    simp only [Matrix.mul_assoc]</span>
+<span data-line id="l242">  · rw [← hG] at s1</span>
+<span data-line id="l243">    generalize W&#039; a *ᵥ _ + _ = u</span>
+<span data-line id="l244">    generalize W&#039; b *ᵥ _ + _ = v</span>
+<span data-line id="l245">    rw [<b class="sD73A49F97583">show</b> A * G * Hᵀ * E * H * G * Aᵀ = (H * G * Aᵀ)ᵀ * E * (H * G * Aᵀ) <b class="sD73A49F97583">by</b> simp only [transpose_mul, transpose_transpose, s1, Matrix.mul_assoc]]</span>
+<span data-line id="l246">    exact form_conj _ _ _ _</span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="sD73A49F97583">end</b> Model</span>
+<span data-line id="l249"></span>
+<span data-line id="l250"><b class="s6A737D6A737D">/-! ### Messages, bounds, one loop -/</b></span>
+<span data-line id="l251"></span>
+<span data-line id="l252"><b class="sD73A49F97583">section</b> Spread</span>
+<span data-line id="l253"></span>
+<span data-line id="l254"><b class="sD73A49F97583">variable</b> {W : Matrix R R ℝ} {A : Matrix R V ℝ} {H : Matrix O V ℝ}</span>
+<span data-line id="l255"></span>
+<span data-line id="l256"><b class="s6A737D6A737D">/-- **The visible covariance is a metric of offsets**: that of the parameters `W⁻¹`. So V107 gives its columns from messages. -/</b></span>
+<span data-line id="l257"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">spread_eq</b> (hW : W.PosDef) (hA : Function.Injective A.mulVec) : spread W A H = seenMetric W A H W⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l258">  <b class="sD73A49F97583">have</b> s1 := symm_of (prec_posDef hW hA).inv</span>
+<span data-line id="l259">  <b class="sD73A49F97583">have</b> e : H * mid W A * W⁻¹ = H * (prec W A)⁻¹ * Aᵀ := <b class="sD73A49F97583">by</b> rw [mid]; simp only [Matrix.mul_assoc, mul_nonsing_inv _ (unit_of hW), Matrix.mul_one]</span>
+<span data-line id="l260">  rw [seenMetric, e, spread]</span>
+<span data-line id="l261">  simp only [transpose_mul, transpose_transpose, s1, Matrix.mul_assoc]</span>
+<span data-line id="l262"></span>
+<span data-line id="l263"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">spread_column</b> (hW : W.PosDef) (hA : Function.Injective A.mulVec) (r s : R) : spread W A H r s = (seenMetric W A H W⁻¹ *ᵥ Pi.single s <b class="s005CC579B8FF">1</b>) r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l264">  rw [spread_eq hW hA, mulVec_single_one]; rfl</span>
+<span data-line id="l265"></span>
+<span data-line id="l266"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">local_inv</b> (hW : W.PosDef) : localMetric W W⁻¹ = W⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l267">  rw [localMetric, symm_of hW.inv, nonsing_inv_mul _ (unit_of hW), Matrix.one_mul]</span>
+<span data-line id="l268"></span>
+<span data-line id="l269"><b class="sD73A49F97583">open scoped</b> MatrixOrder Matrix.Norms.L2Operator <b class="sD73A49F97583">in</b></span>
+<span data-line id="l270"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">trace_mul_nonneg</b> {M N : Matrix R R ℝ} (hM : M.PosSemidef) (hN : N.PosSemidef) : <b class="s005CC579B8FF">0</b> ≤ (M * N).trace := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l271">  obtain ⟨B, hB⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.<b class="s005CC579B8FF">1</b> (Matrix.nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> hM)</span>
+<span data-line id="l272">  rw [star_eq_conjTranspose] at hB</span>
+<span data-line id="l273">  subst hB</span>
+<span data-line id="l274">  rw [Matrix.mul_assoc, trace_mul_comm]</span>
+<span data-line id="l275">  exact (hN.mul_mul_conjTranspose_same B).trace_nonneg</span>
+<span data-line id="l276"></span>
+<span data-line id="l277"><b class="s6A737D6A737D">/-- **The trace term of the metric of a precision is never larger than the local one**, that of residuals that are observed themselves. `X` is the direction in which the precision moves.</b></span>
+<span data-line id="l278"><b class="s6A737D6A737D">The other term of the metric, with the mean residuals, is not covered: with it the exact metric can be larger. -/</b></span>
+<span data-line id="l279"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">local_le</b> (hW : W.PosDef) (hA : Function.Injective A.mulVec) (hH : Function.Injective Hᵀ.mulVec) {X : Matrix R R ℝ} (hX : Xᵀ = X) :</span>
+<span data-line id="l280">    (X * spread W A H * X * spread W A H).trace ≤ (X * W⁻¹ * X * W⁻¹).trace := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l281">  <b class="sD73A49F97583">have</b> h1 := local_sub_seen W⁻¹ hW hA hH</span>
+<span data-line id="l282">  rw [local_inv hW, ← spread_eq hW hA] at h1</span>
+<span data-line id="l283">  <b class="sD73A49F97583">have</b> h2 : (spread W A H).PosSemidef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l284">    <b class="sD73A49F97583">have</b> := (cov_posDef hW hA hH).inv.posSemidef.conjTranspose_mul_mul_same (H * mid W A * W⁻¹)</span>
+<span data-line id="l285">    rw [conjTranspose_eq_transpose_of_trivial] at this</span>
+<span data-line id="l286">    rw [spread_eq hW hA]; exact this</span>
+<span data-line id="l287">  generalize spread W A H = Q at *</span>
+<span data-line id="l288">  <b class="sD73A49F97583">have</b> h3 : ∀ {M : Matrix R R ℝ}, M.PosSemidef → (X * M * X).PosSemidef := <b class="sD73A49F97583">fun</b> hM =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l289">    <b class="sD73A49F97583">have</b> := hM.conjTranspose_mul_mul_same X</span>
+<span data-line id="l290">    rwa [conjTranspose_eq_transpose_of_trivial, hX] at this</span>
+<span data-line id="l291">  <b class="sD73A49F97583">have</b> h4 := trace_mul_nonneg (h3 h1) h2</span>
+<span data-line id="l292">  <b class="sD73A49F97583">have</b> h5 := trace_mul_nonneg (h3 hW.inv.posSemidef) h1</span>
+<span data-line id="l293">  rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.sub_mul, trace_sub, sub_nonneg] at h4</span>
+<span data-line id="l294">  rw [Matrix.mul_sub, trace_sub, sub_nonneg] at h5</span>
+<span data-line id="l295">  exact h4.trans h5</span>
+<span data-line id="l296"></span>
+<span data-line id="l297"><b class="s6A737D6A737D">/-- With everything observed: the covariance of the residuals. -/</b></span>
+<span data-line id="l298"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">spread_full</b> (hW : W.PosDef) (hA : Function.Injective A.mulVec) : spread W A (<b class="s005CC579B8FF">1</b> : Matrix V V ℝ) = W⁻¹ - W⁻¹ * rest W A * W⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l299">  <b class="sD73A49F97583">have</b> hp := prec_posDef hW hA</span>
+<span data-line id="l300">  <b class="sD73A49F97583">have</b> h1 : spread W A (<b class="s005CC579B8FF">1</b> : Matrix V V ℝ) = A * (prec W A)⁻¹ * Aᵀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l301">    rw [spread, transpose_one, Matrix.one_mul, Matrix.mul_one, Matrix.mul_one, Matrix.mul_one, nonsing_inv_nonsing_inv _ (unit_of hp), Matrix.mul_assoc A, nonsing_inv_mul _ (unit_of hp), Matrix.mul_one]</span>
+<span data-line id="l302">  rw [h1, rest, Matrix.mul_sub, Matrix.sub_mul, nonsing_inv_mul _ (unit_of hW), Matrix.one_mul, sub_sub_cancel]</span>
+<span data-line id="l303">  rw [<b class="sD73A49F97583">show</b> W⁻¹ * (W * A * (prec W A)⁻¹ * Aᵀ * W) * W⁻¹ = (W⁻¹ * W) * A * (prec W A)⁻¹ * Aᵀ * (W * W⁻¹) <b class="sD73A49F97583">by</b> simp only [Matrix.mul_assoc], nonsing_inv_mul _ (unit_of hW), mul_nonsing_inv _ (unit_of hW), Matrix.one_mul, Matrix.mul_one]</span>
+<span data-line id="l304"></span>
+<span data-line id="l305"><b class="s6A737D6A737D">/-- **As many residuals as variables**: the local metric is exact for the precisions too. -/</b></span>
+<span data-line id="l306"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">spread_exact</b> (hW : W.PosDef) (hA : Function.Injective A.mulVec) (hc : Fintype.card R = Fintype.card V) : spread W A (<b class="s005CC579B8FF">1</b> : Matrix V V ℝ) = W⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l307">  rw [spread_full hW hA, (rest_eq_zero_iff hW hA).<b class="s005CC579B8FF">2</b> hc, Matrix.mul_zero, Matrix.zero_mul, sub_zero]</span>
+<span data-line id="l308"></span>
+<span data-line id="l309"><b class="s6A737D6A737D">/-- **One loop of differences** with the variances `q`, everything observed. -/</b></span>
+<span data-line id="l310"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">loop_spread</b> {n : ℕ} {q : Option (Fin (n + <b class="s005CC579B8FF">1</b>)) → ℝ} (hq : ∀ r, <b class="s005CC579B8FF">0</b> &lt; q r) (r s : Option (Fin (n + <b class="s005CC579B8FF">1</b>))) :</span>
+<span data-line id="l311">    spread (diagonal <b class="sD73A49F97583">fun</b> r =&gt; (q r)⁻¹) (loop n) (<b class="s005CC579B8FF">1</b> : Matrix (Fin (n + <b class="s005CC579B8FF">1</b>)) (Fin (n + <b class="s005CC579B8FF">1</b>)) ℝ) r s = (<b class="sD73A49F97583">if</b> r = s <b class="sD73A49F97583">then</b> q r <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) - <b class="sD73A49F97583">if</b> r = none ∨ s = none <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b> q r * q s / ∑ a, q (some a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l312">  <b class="sD73A49F97583">have</b> hW : (diagonal <b class="sD73A49F97583">fun</b> r =&gt; (q r)⁻¹).PosDef := PosDef.diagonal <b class="sD73A49F97583">fun</b> r =&gt; inv_pos.<b class="s005CC579B8FF">2</b> (hq r)</span>
+<span data-line id="l313">  <b class="sD73A49F97583">have</b> hi : (diagonal <b class="sD73A49F97583">fun</b> r =&gt; (q r)⁻¹)⁻¹ = diagonal q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l314">    refine inv_eq_right_inv ?_</span>
+<span data-line id="l315">    rw [diagonal_mul_diagonal, ← diagonal_one]</span>
+<span data-line id="l316">    exact congrArg _ (funext <b class="sD73A49F97583">fun</b> r =&gt; inv_mul_cancel₀ (hq r).ne&#039;)</span>
+<span data-line id="l317">  rw [spread_full hW loop_injective, hi, Matrix.sub_apply, diagonal_apply, mul_diagonal, diagonal_mul, loop_rest hq]</span>
+<span data-line id="l318">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l319">  split_ifs &lt;;&gt; ring</span>
+<span data-line id="l320"></span>
+<span data-line id="l321"><b class="sD73A49F97583">end</b> Spread</span>
+<span data-line id="l322"></span>
+<span data-line id="l323"><b class="s6A737D6A737D">/-! ### Loopy propagation -/</b></span>
+<span data-line id="l324"></span>
+<span data-line id="l325"><b class="sD73A49F97583">section</b> Loopy</span>
+<span data-line id="l326"></span>
+<span data-line id="l327"><b class="sD73A49F97583">open</b> SeveralLoops LoopWords GraphWords GraphExistence GraphMeans FisherLoopy</span>
+<span data-line id="l328"><b class="sD73A49F97583">open scoped</b> ComplexOrder MatrixOrder</span>
+<span data-line id="l329"></span>
+<span data-line id="l330"><b class="sD73A49F97583">variable</b> {I : <b class="sD73A49F97583">Type</b>*} [Fintype I] [DecidableEq I] {m : I → <b class="sD73A49F97583">Type</b>*} [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] {s t : ι → I} {hid : (Σ v, m v) → <b class="sD73A49F97583">Prop</b>} [DecidablePred hid]</span>
+<span data-line id="l331">  {W : Matrix R R ℝ} {A : Matrix R (Σ v, m v) ℝ} {S : ∀ v, Matrix (m v) (m v) ℂ} {C : ∀ i, Matrix (m (s i)) (m (t i)) ℂ}</span>
+<span data-line id="l332"></span>
+<span data-line id="l333"><b class="s6A737D6A737D">/-- **The visible covariance from loopy propagation**: for each residual `r` two runs, with messages `ν r` and `ν&#039; r` for the potentials. The messages for the precisions are the same for all residuals. At fixed points the result</b></span>
+<span data-line id="l334"><b class="s6A737D6A737D">is exact, for any number of loops, and with it the metric of `model_fisher`. -/</b></span>
+<span data-line id="l335"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">loopy_spread</b> (hW : W.PosDef) (hA : Function.Injective A.mulVec) (hΛ : (prec W A).map (<b class="sD73A49F97583">fun</b> a : ℝ =&gt; (a : ℂ)) = whole s t S C)</span>
+<span data-line id="l336">    {x : Messages m s t} (hx : next S C x = x) (h0 : <b class="s005CC579B8FF">0</b> ≤ x) (hp : ∀ v, (S v - load x v).PosDef) {ν : R → Potentials m s t} (hν : ∀ r, nextPot S C (pot W A W⁻¹ (Pi.single r <b class="s005CC579B8FF">1</b>)) x (ν r) = ν r)</span>
+<span data-line id="l337">    {x&#039; : Messages (Hidden hid) s t} (hx&#039; : next (cutS hid S) (cutR hid C) x&#039; = x&#039;) (h0&#039; : <b class="s005CC579B8FF">0</b> ≤ x&#039;) (hp&#039; : ∀ v, (cutS hid S v - load x&#039; v).PosDef) {ν&#039; : R → Potentials (Hidden hid) s t}</span>
+<span data-line id="l338">    (hν&#039; : ∀ r, nextPot (cutS hid S) (cutR hid C) (cutPot hid (pot W A W⁻¹ (Pi.single r <b class="s005CC579B8FF">1</b>))) x&#039; (ν&#039; r) = ν&#039; r) :</span>
+<span data-line id="l339">    (Matrix.of <b class="sD73A49F97583">fun</b> q r =&gt; estimate hid W A W⁻¹ (mean S (pot W A W⁻¹ (Pi.single r <b class="s005CC579B8FF">1</b>)) x (ν r)) (mean (cutS hid S) (cutPot hid (pot W A W⁻¹ (Pi.single r <b class="s005CC579B8FF">1</b>))) x&#039; (ν&#039; r)) q) = spread W A (look hid) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l340">  ext q r</span>
+<span data-line id="l341">  rw [of_apply, loopy_metric hW hA hΛ hx h0 hp (hν r) hx&#039; h0&#039; hp&#039; (hν&#039; r), spread_column hW hA]</span>
+<span data-line id="l342"></span>
+<span data-line id="l343"><b class="sD73A49F97583">end</b> Loopy</span>
+<span data-line id="l344"></span>
+<span data-line id="l345"><b class="sD73A49F97583">end</b> Lenticulum.FisherPrecision</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

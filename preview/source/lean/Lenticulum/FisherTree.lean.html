@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FisherTree.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="FisherTree.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/FisherTree.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/FisherTree.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">FisherTree.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/FisherTree.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/FisherTree.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.FisherGaussian</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Combinatorics.SimpleGraph.Acyclic</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># A chain rule for the Fisher metric on trees of Gaussian variables, with hidden variables</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`vault/Research Questions/RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs.md`, after `FisherGaussian.lean`. Some components are observed, the others are hidden (`hid`).</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `left_clamp`: the covariance that the observation leaves is the inverse of the hidden block of the precision, so it is what propagation gives with the data clamped. `seen_eq`: the metric is `Bᵀ (Λ⁻¹ - C) B`.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `separator`: if `K` separates `L` from `w` in the precision, the covariance between them passes through `K`. `tree_cov`: so on a tree the covariance of two variables is a product along the path, of covariances of single variables and of neighbours.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `tree_entry`: hence each entry of `Λ⁻¹ - C` comes from the beliefs along the path, once without and once with the data.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `metric_mulVec`: on every graph, the metric times a vector is the difference of two means, without and with the data clamped to zero.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="sD73A49F97583">open</b> Matrix</span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">namespace</b> Lenticulum.FisherTree</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> FisherGaussian</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">variable</b> {V R K I F : <b class="sD73A49F97583">Type</b>*} [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R]</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-! ### Clamping -/</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">section</b> Clamp</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> (hid : V → <b class="sD73A49F97583">Prop</b>) [DecidablePred hid]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- The observation of all components that are not hidden. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">look</b> : Matrix {v // ¬ hid v} V ℝ := (<b class="s005CC579B8FF">1</b> : Matrix V V ℝ).submatrix Subtype.val id</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- The hidden block of a matrix. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">inner</b> (M : Matrix V V ℝ) : Matrix {v // hid v} {v // hid v} ℝ := M.submatrix Subtype.val Subtype.val</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- A matrix on the hidden components, with zeros for the observed ones. -/</b></span>
+<span data-line id="l36"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">pad</b> (C : Matrix {v // hid v} {v // hid v} ℝ) : Matrix V V ℝ := <b class="sD73A49F97583">fun</b> v w =&gt; <b class="sD73A49F97583">if</b> h : hid v ∧ hid w <b class="sD73A49F97583">then</b> C ⟨v, h.<b class="s005CC579B8FF">1</b>⟩ ⟨w, h.<b class="s005CC579B8FF">2</b>⟩ <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l37"></span>
+<span data-line id="l38">omit [Fintype V] [DecidablePred hid] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">look_transpose_apply</b> (v : V) (o : {v // ¬ hid v}) : (look hid)ᵀ v o = <b class="sD73A49F97583">if</b> v = o <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l40">  simp [look, Matrix.one_apply, eq_comm]</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">look_injective</b> : Function.Injective (look hid)ᵀ.mulVec := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l43">  intro x y h</span>
+<span data-line id="l44">  funext o</span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> h1 := congrFun h o.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l46">  simp only [mulVec, dotProduct, look_transpose_apply, ite_mul, one_mul, zero_mul, Subtype.val_inj] at h1</span>
+<span data-line id="l47">  simpa using h1</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="sD73A49F97583">variable</b> {hid} {Λ : Matrix V V ℝ}</span>
+<span data-line id="l50"></span>
+<span data-line id="l51">omit [DecidableEq V] [Fintype V] [DecidablePred hid] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l52"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inner_posDef</b> (h : Λ.PosDef) : (inner hid Λ).PosDef := h.submatrix Subtype.val_injective</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="s6A737D6A737D">/-- **What clamping leaves**: the covariance given the observation is the inverse of the hidden block of the precision. -/</b></span>
+<span data-line id="l55"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">left_clamp</b> (h : Λ.PosDef) : rest Λ⁻¹ (look hid)ᵀ = pad hid (inner hid Λ)⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l56">  obtain ⟨X, hX⟩ : ∃ X, X = rest Λ⁻¹ (look hid)ᵀ := ⟨_, rfl⟩</span>
+<span data-line id="l57">  <b class="sD73A49F97583">have</b> h1 : X * (look hid)ᵀ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [hX]; exact rest_mul h.inv (look_injective hid)</span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> hs : Xᵀ = X := <b class="sD73A49F97583">by</b> rw [hX]; exact rest_symm h.inv (look_injective hid)</span>
+<span data-line id="l59">  <b class="sD73A49F97583">have</b> hc : ∀ v w, ¬ hid w → X v w = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v w hw =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l60">    <b class="sD73A49F97583">have</b> := congrFun (congrFun h1 v) ⟨w, hw⟩</span>
+<span data-line id="l61">    rw [Matrix.mul_apply] at this</span>
+<span data-line id="l62">    simpa only [look_transpose_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq&#039;, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Matrix.zero_apply] using this</span>
+<span data-line id="l63">  <b class="sD73A49F97583">have</b> hr : ∀ v w, ¬ hid v → X v w = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v w hv =&gt; <b class="sD73A49F97583">by</b> rw [← hs]; exact hc w v hv</span>
+<span data-line id="l64">  <b class="sD73A49F97583">have</b> h2 : ∀ u w, hid u → (Λ * X) u w = (<b class="s005CC579B8FF">1</b> : Matrix V V ℝ) u w := <b class="sD73A49F97583">fun</b> u w hu =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l65">    <b class="sD73A49F97583">have</b> e : Λ * X = <b class="s005CC579B8FF">1</b> - (look hid)ᵀ * ((prec Λ⁻¹ (look hid)ᵀ)⁻¹ * (look hid)ᵀᵀ * Λ⁻¹) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l66">      rw [hX, rest, Matrix.mul_sub, mul_nonsing_inv _ (unit_of h)]</span>
+<span data-line id="l67">      simp only [← Matrix.mul_assoc, mul_nonsing_inv _ (unit_of h), Matrix.one_mul]</span>
+<span data-line id="l68">    rw [e, Matrix.sub_apply, Matrix.mul_apply (M := (look hid)ᵀ), Finset.sum_eq_zero <b class="sD73A49F97583">fun</b> o _ =&gt; ?_, sub_zero]</span>
+<span data-line id="l69">    rw [look_transpose_apply, ite_eq_right (<b class="sD73A49F97583">fun</b> h : u = o.<b class="s005CC579B8FF">1</b> =&gt; o.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> rw [← h]; exact hu)), zero_mul]</span>
+<span data-line id="l70">  <b class="sD73A49F97583">have</b> h3 : inner hid Λ * inner hid X = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">    ext u w</span>
+<span data-line id="l72">    rw [Matrix.mul_apply]</span>
+<span data-line id="l73">    <b class="sD73A49F97583">have</b> h4 := h2 u.<b class="s005CC579B8FF">1</b> w.<b class="s005CC579B8FF">1</b> u.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l74">    rw [Matrix.mul_apply, ← Finset.sum_filter_add_sum_filter_not Finset.univ hid, Finset.sum_eq_zero (s := Finset.univ.filter <b class="sD73A49F97583">fun</b> v =&gt; ¬ hid v) <b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l75">      rw [hr v w.<b class="s005CC579B8FF">1</b> (Finset.mem_filter.<b class="s005CC579B8FF">1</b> hv).<b class="s005CC579B8FF">2</b>, mul_zero], add_zero, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ] at h4</span>
+<span data-line id="l76">    simp only [inner, submatrix_apply]</span>
+<span data-line id="l77">    rw [h4, Matrix.one_apply, Matrix.one_apply]</span>
+<span data-line id="l78">    simp [Subtype.ext_iff]</span>
+<span data-line id="l79">  rw [← hX, inv_eq_right_inv h3]</span>
+<span data-line id="l80">  ext v w</span>
+<span data-line id="l81">  rw [pad]</span>
+<span data-line id="l82">  split_ifs <b class="sD73A49F97583">with</b> h4</span>
+<span data-line id="l83">  · rfl</span>
+<span data-line id="l84">  · rw [not_and_or] at h4</span>
+<span data-line id="l85">    exact h4.elim (hr v w) (hc v w)</span>
+<span data-line id="l86"></span>
+<span data-line id="l87">omit [DecidableEq R] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l88"><b class="s6A737D6A737D">/-- **The metric of the evidence**, by the covariances without and with the data. -/</b></span>
+<span data-line id="l89"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">seen_eq</b> {W : Matrix R R ℝ} {A : Matrix R V ℝ} (hW : W.PosDef) (hA : Function.Injective A.mulVec) (J : Matrix R K ℝ) :</span>
+<span data-line id="l90">    seenMetric W A (look hid) J = (Aᵀ * W * J)ᵀ * ((prec W A)⁻¹ - pad hid (inner hid (prec W A))⁻¹) * (Aᵀ * W * J) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l91">  <b class="sD73A49F97583">have</b> h := full_sub_seen (H := look hid) J hW hA</span>
+<span data-line id="l92">  rw [left_clamp (prec_posDef hW hA), full_eq J hW hA] at h</span>
+<span data-line id="l93">  rw [Matrix.mul_sub, Matrix.sub_mul, ← h, sub_sub_cancel]</span>
+<span data-line id="l94"></span>
+<span data-line id="l95">omit [DecidableEq R] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l96"><b class="s6A737D6A737D">/-- **The metric times a vector is a difference of two means**, on every graph: `μ` is the mean for the potential `Aᵀ W J c` without data, and `ν` the mean with the observed components clamped to zero. -/</b></span>
+<span data-line id="l97"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">metric_mulVec</b> [Fintype K] {W : Matrix R R ℝ} {A : Matrix R V ℝ} (hW : W.PosDef) (hA : Function.Injective A.mulVec) (J : Matrix R K ℝ) (c : K → ℝ) {μ ν : V → ℝ}</span>
+<span data-line id="l98">    (h1 : prec W A *ᵥ μ = (Aᵀ * W * J) *ᵥ c) (h2 : ∀ v, hid v → (prec W A *ᵥ ν) v = ((Aᵀ * W * J) *ᵥ c) v) (h3 : ∀ v, ¬ hid v → ν v = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l99">    seenMetric W A (look hid) J *ᵥ c = (Aᵀ * W * J)ᵀ *ᵥ (μ - ν) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l100">  <b class="sD73A49F97583">have</b> hp := prec_posDef hW hA</span>
+<span data-line id="l101">  <b class="sD73A49F97583">have</b> e1 : (prec W A)⁻¹ *ᵥ ((Aᵀ * W * J) *ᵥ c) = μ := <b class="sD73A49F97583">by</b> rw [← h1, mulVec_mulVec, nonsing_inv_mul _ (unit_of hp), one_mulVec]</span>
+<span data-line id="l102">  <b class="sD73A49F97583">have</b> e2 : (inner hid (prec W A))⁻¹ *ᵥ (<b class="sD73A49F97583">fun</b> v =&gt; ((Aᵀ * W * J) *ᵥ c) v.<b class="s005CC579B8FF">1</b>) = <b class="sD73A49F97583">fun</b> v =&gt; ν v.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l103">    <b class="sD73A49F97583">have</b> : (<b class="sD73A49F97583">fun</b> v : {v // hid v} =&gt; ((Aᵀ * W * J) *ᵥ c) v.<b class="s005CC579B8FF">1</b>) = inner hid (prec W A) *ᵥ <b class="sD73A49F97583">fun</b> v =&gt; ν v.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l104">      funext v</span>
+<span data-line id="l105">      rw [← h2 v.<b class="s005CC579B8FF">1</b> v.<b class="s005CC579B8FF">2</b>, mulVec, dotProduct, ← Finset.sum_filter_add_sum_filter_not Finset.univ hid, Finset.sum_eq_zero (s := Finset.univ.filter <b class="sD73A49F97583">fun</b> v =&gt; ¬ hid v) <b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">        rw [h3 v (Finset.mem_filter.<b class="s005CC579B8FF">1</b> hv).<b class="s005CC579B8FF">2</b>, mul_zero], add_zero, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]</span>
+<span data-line id="l107">      rfl</span>
+<span data-line id="l108">    rw [this, mulVec_mulVec, nonsing_inv_mul _ (unit_of (inner_posDef hp)), one_mulVec]</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> e3 : pad hid (inner hid (prec W A))⁻¹ *ᵥ ((Aᵀ * W * J) *ᵥ c) = ν := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">    funext v</span>
+<span data-line id="l111">    by_cases hv : hid v</span>
+<span data-line id="l112">    · <b class="sD73A49F97583">have</b> h4 := congrFun e2 ⟨v, hv⟩</span>
+<span data-line id="l113">      rw [← h4]</span>
+<span data-line id="l114">      simp only [mulVec, dotProduct]</span>
+<span data-line id="l115">      rw [← Finset.sum_filter_add_sum_filter_not Finset.univ hid, Finset.sum_eq_zero (s := Finset.univ.filter <b class="sD73A49F97583">fun</b> v =&gt; ¬ hid v) <b class="sD73A49F97583">fun</b> w hw =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l116">        rw [pad, dite_eq_right <b class="sD73A49F97583">fun</b> h =&gt; (Finset.mem_filter.<b class="s005CC579B8FF">1</b> hw).<b class="s005CC579B8FF">2</b> h.<b class="s005CC579B8FF">2</b>, zero_mul], add_zero, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]</span>
+<span data-line id="l117">      exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> w _ =&gt; <b class="sD73A49F97583">by</b> rw [pad, dite_eq_left ⟨hv, w.<b class="s005CC579B8FF">2</b>⟩]</span>
+<span data-line id="l118">    · rw [h3 v hv]</span>
+<span data-line id="l119">      refine Finset.sum_eq_zero <b class="sD73A49F97583">fun</b> w _ =&gt; ?_</span>
+<span data-line id="l120">      <b class="sD73A49F97583">have</b> : pad hid (inner hid (prec W A))⁻¹ v w = <b class="s005CC579B8FF">0</b> := dite_eq_right <b class="sD73A49F97583">fun</b> h =&gt; hv h.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l121">      simp only [this, zero_mul]</span>
+<span data-line id="l122">  rw [seen_eq hW hA, ← mulVec_mulVec, ← mulVec_mulVec, sub_mulVec, e1, e3]</span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="sD73A49F97583">end</b> Clamp</span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="s6A737D6A737D">/-! ### Separators -/</b></span>
+<span data-line id="l127"></span>
+<span data-line id="l128"><b class="s6A737D6A737D">/-- **A separator**: if the precision has no entry between `L` and what lies outside `L` and `K`, the covariance between `L` and the rest passes through `K`. -/</b></span>
+<span data-line id="l129"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">separator</b> {Λ : Matrix V V ℝ} (h : Λ.PosDef) (L K : V → <b class="sD73A49F97583">Prop</b>) [DecidablePred K] (hLK : ∀ v, L v → ¬ K v) (h0 : ∀ v w, L v → ¬ L w → ¬ K w → Λ v w = <b class="s005CC579B8FF">0</b>) {v w : V} (hv : L v) (hw : ¬ L w) :</span>
+<span data-line id="l130">    Λ⁻¹ v w = (<b class="sD73A49F97583">fun</b> k : {k // K k} =&gt; Λ⁻¹ v k) ⬝ᵥ (Λ⁻¹.submatrix Subtype.val Subtype.val : Matrix {k // K k} {k // K k} ℝ)⁻¹ *ᵥ <b class="sD73A49F97583">fun</b> k =&gt; Λ⁻¹ k w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">  classical</span>
+<span data-line id="l132">  <b class="sD73A49F97583">have</b> hS : (Λ⁻¹.submatrix Subtype.val Subtype.val : Matrix {k // K k} {k // K k} ℝ).PosDef := h.inv.submatrix Subtype.val_injective</span>
+<span data-line id="l133">  obtain ⟨c, hc⟩ : ∃ c, c = (Λ⁻¹.submatrix Subtype.val Subtype.val : Matrix {k // K k} {k // K k} ℝ)⁻¹ *ᵥ <b class="sD73A49F97583">fun</b> k =&gt; Λ⁻¹ k w := ⟨_, rfl⟩</span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> hc1 : (Λ⁻¹.submatrix Subtype.val Subtype.val : Matrix {k // K k} {k // K k} ℝ) *ᵥ c = <b class="sD73A49F97583">fun</b> k : {k // K k} =&gt; Λ⁻¹ k w := <b class="sD73A49F97583">by</b> rw [hc, mulVec_mulVec, mul_nonsing_inv _ (unit_of hS), one_mulVec]</span>
+<span data-line id="l135">  obtain ⟨e, he⟩ : ∃ e : V → ℝ, e = <b class="sD73A49F97583">fun</b> v =&gt; (<b class="sD73A49F97583">if</b> v = w <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) - <b class="sD73A49F97583">if</b> h : K v <b class="sD73A49F97583">then</b> c ⟨v, h⟩ <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := ⟨_, rfl⟩</span>
+<span data-line id="l136">  <b class="sD73A49F97583">have</b> hd : ∀ v, (Λ⁻¹ *ᵥ e) v = Λ⁻¹ v w - (<b class="sD73A49F97583">fun</b> k : {k // K k} =&gt; Λ⁻¹ v k) ⬝ᵥ c := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">    simp only [he, mulVec, dotProduct, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq&#039;, Finset.mem_univ, ite_true]</span>
+<span data-line id="l138">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l139">    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ K, Finset.sum_eq_zero (s := Finset.univ.filter <b class="sD73A49F97583">fun</b> v =&gt; ¬ K v) <b class="sD73A49F97583">fun</b> u hu =&gt; <b class="sD73A49F97583">by</b> rw [dite_eq_right (Finset.mem_filter.<b class="s005CC579B8FF">1</b> hu).<b class="s005CC579B8FF">2</b>, mul_zero], add_zero,</span>
+<span data-line id="l140">      ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]</span>
+<span data-line id="l141">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> rw [dite_eq_left k.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l142">  obtain ⟨d, hd&#039;⟩ : ∃ d, d = Λ⁻¹ *ᵥ e := ⟨_, rfl⟩</span>
+<span data-line id="l143">  <b class="sD73A49F97583">have</b> h1 : ∀ v, K v → d v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b> rw [hd&#039;, hd, sub_eq_zero]; exact (congrFun hc1 ⟨v, hv⟩).symm</span>
+<span data-line id="l144">  <b class="sD73A49F97583">have</b> h2 : Λ *ᵥ d = e := <b class="sD73A49F97583">by</b> rw [hd&#039;, mulVec_mulVec, mul_nonsing_inv _ (unit_of h), one_mulVec]</span>
+<span data-line id="l145">  <b class="sD73A49F97583">have</b> h3 : ∀ v, L v → e v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b> simp only [he]; rw [ite_eq_right (<b class="sD73A49F97583">fun</b> h : v = w =&gt; hw (<b class="sD73A49F97583">by</b> rw [← h]; exact hv)), dite_eq_right (hLK v hv), sub_zero]</span>
+<span data-line id="l146">  obtain ⟨p, hp⟩ : ∃ p : V → ℝ, p = <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">if</b> L v <b class="sD73A49F97583">then</b> d v <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := ⟨_, rfl⟩</span>
+<span data-line id="l147">  <b class="sD73A49F97583">have</b> h4 : ∀ v, L v → (Λ *ᵥ p) v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> v hv =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l148">    rw [← h3 v hv, ← h2]</span>
+<span data-line id="l149">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> u _ =&gt; ?_</span>
+<span data-line id="l150">    simp only [hp]</span>
+<span data-line id="l151">    split_ifs <b class="sD73A49F97583">with</b> hu</span>
+<span data-line id="l152">    · rfl</span>
+<span data-line id="l153">    · by_cases hk : K u</span>
+<span data-line id="l154">      · rw [h1 u hk]</span>
+<span data-line id="l155">      · rw [h0 v u hv hu hk, zero_mul, zero_mul]</span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> h5 : p ⬝ᵥ Λ *ᵥ p = <b class="s005CC579B8FF">0</b> := Finset.sum_eq_zero <b class="sD73A49F97583">fun</b> u _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l157">    by_cases hu : L u</span>
+<span data-line id="l158">    · rw [h4 u hu, mul_zero]</span>
+<span data-line id="l159">    · simp only [hp]; rw [ite_eq_right hu, zero_mul]</span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> h6 : p = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l161">    by_contra hne</span>
+<span data-line id="l162">    <b class="sD73A49F97583">have</b> := h.dotProduct_mulVec_pos hne</span>
+<span data-line id="l163">    rw [star_trivial, h5] at this</span>
+<span data-line id="l164">    exact lt_irrefl _ this</span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> h7 : d v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by have</b> := congrFun h6 v; simp only [hp] at this; rwa [ite_eq_left hv] at this</span>
+<span data-line id="l166">  rw [hd&#039;, hd, hc, sub_eq_zero] at h7</span>
+<span data-line id="l167">  exact h7</span>
+<span data-line id="l168"></span>
+<span data-line id="l169"><b class="s6A737D6A737D">/-! ### Trees -/</b></span>
+<span data-line id="l170"></span>
+<span data-line id="l171"><b class="sD73A49F97583">section</b> Tree</span>
+<span data-line id="l172"></span>
+<span data-line id="l173"><b class="sD73A49F97583">variable</b> {G : SimpleGraph I} [DecidableEq I]</span>
+<span data-line id="l174"></span>
+<span data-line id="l175"><b class="s6A737D6A737D">/-- The precision follows the graph `G`: `π v` is the variable that the component `v` belongs to. -/</b></span>
+<span data-line id="l176"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Follows</b> (G : SimpleGraph I) (π : V → I) (Λ : Matrix V V ℝ) : <b class="sD73A49F97583">Prop</b> := ∀ v w, π v ≠ π w → ¬ G.Adj (π v) (π w) → Λ v w = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l177"></span>
+<span data-line id="l178"><b class="s6A737D6A737D">/-- The block of two variables. -/</b></span>
+<span data-line id="l179"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">block</b> (π : V → I) (M : Matrix V V ℝ) (i j : I) : Matrix {v // π v = i} {v // π v = j} ℝ := M.submatrix Subtype.val Subtype.val</span>
+<span data-line id="l180"></span>
+<span data-line id="l181"><b class="s6A737D6A737D">/-- The product along a walk: the covariance with the next variable, times the inverse covariance of that variable, and so on. -/</b></span>
+<span data-line id="l182"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">along</b> (π : V → I) (M : Matrix V V ℝ) : ∀ {i j : I}, G.Walk i j → Matrix {v // π v = i} {v // π v = j} ℝ</span>
+<span data-line id="l183">  | i, _, .nil =&gt; block π M i i</span>
+<span data-line id="l184">  | i, _, .cons (v := k) _ p =&gt; block π M i k * (block π M k k)⁻¹ * along π M p</span>
+<span data-line id="l185"></span>
+<span data-line id="l186">omit [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R] [DecidableEq I] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l187"><b class="s6A737D6A737D">/-- The part of the graph that is reached from `i` without passing `k` has no entry to anything else than `k`. -/</b></span>
+<span data-line id="l188"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">reach_zero</b> {π : V → I} {Λ : Matrix V V ℝ} (hF : Follows G π Λ) (i k : I) (v w : V) (hv : ∃ q : G.Walk i (π v), k ∉ q.support) (hw : ¬ ∃ q : G.Walk i (π w), k ∉ q.support) (hk : π w ≠ k) : Λ v w = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l189">  obtain ⟨q, hq⟩ := hv</span>
+<span data-line id="l190">  refine hF v w (<b class="sD73A49F97583">fun</b> h =&gt; hw ?_) <b class="sD73A49F97583">fun</b> h =&gt; hw ⟨q.concat h, ?_⟩</span>
+<span data-line id="l191">  · rw [← h]; exact ⟨q, hq⟩</span>
+<span data-line id="l192">  · rw [SimpleGraph.Walk.support_concat, List.mem_append, List.mem_singleton]</span>
+<span data-line id="l193">    exact <b class="sD73A49F97583">fun</b> h =&gt; h.elim hq hk.symm</span>
+<span data-line id="l194"></span>
+<span data-line id="l195">omit [Fintype R] [DecidableEq R] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l196"><b class="s6A737D6A737D">/-- **On a tree the covariance of two variables is a product along the path.** -/</b></span>
+<span data-line id="l197"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tree_cov</b> (hG : G.IsAcyclic) {π : V → I} {Λ : Matrix V V ℝ} (h : Λ.PosDef) (hF : Follows G π Λ) {i j : I} (p : G.Walk i j) (hp : p.IsPath) : block π Λ⁻¹ i j = along π Λ⁻¹ p := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l198">  induction p <b class="sD73A49F97583">with</b></span>
+<span data-line id="l199">  | nil =&gt; rfl</span>
+<span data-line id="l200">  | @cons i k j hik p ih =&gt;</span>
+<span data-line id="l201">    <b class="sD73A49F97583">have</b> hp&#039; := hp</span>
+<span data-line id="l202">    rw [SimpleGraph.Walk.cons_isPath_iff] at hp</span>
+<span data-line id="l203">    rw [along, ← ih hp.<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l204">    ext v w</span>
+<span data-line id="l205">    <b class="sD73A49F97583">have</b> hv : ∃ q : G.Walk i (π v.<b class="s005CC579B8FF">1</b>), k ∉ q.support := <b class="sD73A49F97583">by</b> rw [v.<b class="s005CC579B8FF">2</b>]; exact ⟨.nil, <b class="sD73A49F97583">by</b> simpa using hik.ne&#039;⟩</span>
+<span data-line id="l206">    <b class="sD73A49F97583">have</b> hw : ¬ ∃ q : G.Walk i (π w.<b class="s005CC579B8FF">1</b>), k ∉ q.support := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l207">      rw [w.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l208">      rintro ⟨q, hq⟩</span>
+<span data-line id="l209">      <b class="sD73A49F97583">have</b> h1 := (hG.subsingleton_path i j).elim q.toPath ⟨.cons hik p, hp&#039;⟩</span>
+<span data-line id="l210">      <b class="sD73A49F97583">have</b> h2 : k ∈ (q.toPath : G.Walk i j).support := <b class="sD73A49F97583">by</b> rw [h1]; simp</span>
+<span data-line id="l211">      exact hq (q.support_bypass_subset_support h2)</span>
+<span data-line id="l212">    <b class="sD73A49F97583">have</b> h3 := separator h (<b class="sD73A49F97583">fun</b> v =&gt; ∃ q : G.Walk i (π v), k ∉ q.support) (<b class="sD73A49F97583">fun</b> v =&gt; π v = k) (<b class="sD73A49F97583">fun</b> v ⟨q, hq⟩ hk =&gt; hq (<b class="sD73A49F97583">by</b> rw [← hk]; exact q.end_mem_support))</span>
+<span data-line id="l213">      (<b class="sD73A49F97583">fun</b> v w hv hw hk =&gt; reach_zero hF i k v w hv hw hk) hv hw</span>
+<span data-line id="l214">    rw [Matrix.mul_assoc, Matrix.mul_apply&#039;]</span>
+<span data-line id="l215">    exact h3</span>
+<span data-line id="l216"></span>
+<span data-line id="l217">omit [Fintype R] [DecidableEq R] [DecidableEq I] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l218"><b class="s6A737D6A737D">/-- Two variables that are not connected have no covariance. -/</b></span>
+<span data-line id="l219"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cov_zero</b> {π : V → I} {Λ : Matrix V V ℝ} (h : Λ.PosDef) (hF : Follows G π Λ) {v w : V} (hvw : ¬ G.Reachable (π v) (π w)) : Λ⁻¹ v w = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l220">  <b class="sD73A49F97583">have</b> h1 := separator h (<b class="sD73A49F97583">fun</b> u =&gt; G.Reachable (π v) (π u)) (<b class="sD73A49F97583">fun</b> _ =&gt; False) (<b class="sD73A49F97583">fun</b> _ _ =&gt; id) (<b class="sD73A49F97583">fun</b> u x hu hx _ =&gt; ?_) (SimpleGraph.Reachable.refl _) hvw</span>
+<span data-line id="l221">  · rw [h1]; exact Finset.sum_eq_zero <b class="sD73A49F97583">fun</b> k _ =&gt; k.<b class="s005CC579B8FF">2</b>.elim</span>
+<span data-line id="l222">  · exact hF u x (<b class="sD73A49F97583">fun</b> e =&gt; hx (e ▸ hu)) <b class="sD73A49F97583">fun</b> e =&gt; hx (hu.trans e.reachable)</span>
+<span data-line id="l223"></span>
+<span data-line id="l224"><b class="s6A737D6A737D">/-- **The chain rule on a tree**: an entry of `Λ⁻¹ - C`, for a path from the one variable to the other, is the product along the path without the data minus that with the data. If the path meets a variable that is fully observed, the</b></span>
+<span data-line id="l225"><b class="s6A737D6A737D">second product is zero. -/</b></span>
+<span data-line id="l226"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tree_entry</b> (hG : G.IsAcyclic) {π : V → I} {hid : V → <b class="sD73A49F97583">Prop</b>} [DecidablePred hid] {Λ : Matrix V V ℝ} (h : Λ.PosDef) (hF : Follows G π Λ) {v w : V} (p : G.Walk (π v) (π w)) (hp : p.IsPath) :</span>
+<span data-line id="l227">    (Λ⁻¹ - pad hid (inner hid Λ)⁻¹) v w = along π Λ⁻¹ p ⟨v, rfl⟩ ⟨w, rfl⟩ -</span>
+<span data-line id="l228">      <b class="sD73A49F97583">if</b> h : hid v ∧ hid w <b class="sD73A49F97583">then</b> along (<b class="sD73A49F97583">fun</b> u : {u // hid u} =&gt; π u) (inner hid Λ)⁻¹ p ⟨⟨v, h.<b class="s005CC579B8FF">1</b>⟩, rfl⟩ ⟨⟨w, h.<b class="s005CC579B8FF">2</b>⟩, rfl⟩ <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l229">  rw [Matrix.sub_apply, ← tree_cov hG h hF p hp, pad]</span>
+<span data-line id="l230">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l231">  split_ifs <b class="sD73A49F97583">with</b> h1</span>
+<span data-line id="l232">  · rw [← tree_cov hG (inner_posDef h) (<b class="sD73A49F97583">fun</b> u x =&gt; hF u.<b class="s005CC579B8FF">1</b> x.<b class="s005CC579B8FF">1</b>) p hp]; rfl</span>
+<span data-line id="l233">  · rfl</span>
+<span data-line id="l234"></span>
+<span data-line id="l235">omit [DecidableEq I] [Fintype V] [DecidableEq V] [DecidableEq R] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l236"><b class="s6A737D6A737D">/-- The precision of a factor graph follows `G`, if the residuals of different factors are independent and any two variables of a factor are neighbours. -/</b></span>
+<span data-line id="l237"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">prec_follows</b> {π : V → I} {ρ : R → F} {W : Matrix R R ℝ} {A : Matrix R V ℝ} (h1 : ∀ r s, ρ r ≠ ρ s → W r s = <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l238">    (h2 : ∀ r s v w, ρ r = ρ s → A r v ≠ <b class="s005CC579B8FF">0</b> → A s w ≠ <b class="s005CC579B8FF">0</b> → π v = π w ∨ G.Adj (π v) (π w)) : Follows G π (prec W A) := <b class="sD73A49F97583">fun</b> v w hne ha =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l239">  rw [prec, Matrix.mul_apply]</span>
+<span data-line id="l240">  refine Finset.sum_eq_zero <b class="sD73A49F97583">fun</b> s _ =&gt; ?_</span>
+<span data-line id="l241">  rw [Matrix.mul_apply, Finset.sum_mul]</span>
+<span data-line id="l242">  refine Finset.sum_eq_zero <b class="sD73A49F97583">fun</b> r _ =&gt; ?_</span>
+<span data-line id="l243">  rw [transpose_apply]</span>
+<span data-line id="l244">  by_cases hr : ρ r = ρ s</span>
+<span data-line id="l245">  · by_cases h3 : A r v = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l246">    · rw [h3, zero_mul, zero_mul]</span>
+<span data-line id="l247">    · by_cases h4 : A s w = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l248">      · rw [h4, mul_zero]</span>
+<span data-line id="l249">      · exact ((h2 r s v w hr h3 h4).elim hne ha).elim</span>
+<span data-line id="l250">  · rw [h1 r s hr, mul_zero, zero_mul]</span>
+<span data-line id="l251"></span>
+<span data-line id="l252"><b class="sD73A49F97583">end</b> Tree</span>
+<span data-line id="l253"></span>
+<span data-line id="l254"><b class="sD73A49F97583">end</b> Lenticulum.FisherTree</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

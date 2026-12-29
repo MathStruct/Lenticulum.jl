@@ -1,0 +1,685 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GaussianPropagation.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="GaussianPropagation.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/GaussianPropagation.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/GaussianPropagation.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">GaussianPropagation.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/GaussianPropagation.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/GaussianPropagation.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Belief propagation on Gaussian graphs</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Gaussian Graphs/Loopy Message Passing.md`, &quot;Gaussian graphs&quot;. Scalar variables with the joint</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`exp(-½ xᵀ J x + hᵀ x)` and factors on one or two variables, at most one for</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">each pair. Messages are in natural parameters: `a i j` is the</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">precision and `b i j` the linear term that the factor between `i` and `j` sends to `j`, each without that factor&#039;s</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">own share of `J j j` and `h j`, so that the split of `J j j` over the factors drops out. One step here is two</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">flooding sweeps: variables to factors, and factors to variables.</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `exists_precision_limit`: the precisions converge linearly from every start above a strict subsolution.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `converges_of_walkSummable`: if `J` is walk-summable, the means converge linearly too, to the **exact** means.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `converges_of_pairwise`: a graph of nonnegative pairwise factors with a proper prior on every variable is</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">  walk-summable, and flooding converges from uninformative messages.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> Filter Topology Matrix</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">namespace</b> Lenticulum.GaussianPropagation</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>*} [Fintype V] [DecidableEq V]</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s6A737D6A737D">/-- `i` and `j` share a factor. -/</b></span>
+<span data-line id="l26"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Edge</b> (J : Matrix V V ℝ) (i j : V) : <b class="sD73A49F97583">Prop</b> := i ≠ j ∧ J i j ≠ <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-- The neighbours of `i`. -/</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">nbrs</b> (J : Matrix V V ℝ) (i : V) : Finset V := {k | k ≠ i ∧ J k i ≠ <b class="s005CC579B8FF">0</b>}</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s6A737D6A737D">/-- The precision of `i` without the factor to `j`, plus that factor&#039;s own share. -/</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">cavity</b> (J : Matrix V V ℝ) (a : V → V → ℝ) (i j : V) : ℝ := J i i + ∑ k ∈ (nbrs J i).erase j, a k i</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s6A737D6A737D">/-- The new precisions of the messages. -/</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">precStep</b> (J : Matrix V V ℝ) (a : V → V → ℝ) (i j : V) : ℝ := -(J i j) ^ <b class="s005CC579B8FF">2</b> / cavity J a i j</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s6A737D6A737D">/-- The new linear terms of the messages. -/</b></span>
+<span data-line id="l38"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">meanStep</b> (J : Matrix V V ℝ) (h : V → ℝ) (a b : V → V → ℝ) (i j : V) : ℝ :=</span>
+<span data-line id="l39">  -J i j * (h i + ∑ k ∈ (nbrs J i).erase j, b k i) / cavity J a i j</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- Both together. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">step</b> (J : Matrix V V ℝ) (h : V → ℝ) (x : (V → V → ℝ) × (V → V → ℝ)) :</span>
+<span data-line id="l43">    (V → V → ℝ) × (V → V → ℝ) := (precStep J x.<b class="s005CC579B8FF">1</b>, meanStep J h x.<b class="s005CC579B8FF">1</b> x.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="s6A737D6A737D">/-- The mean of the belief at `i`: all it hears, linear term over precision. -/</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">beliefMean</b> (J : Matrix V V ℝ) (h : V → ℝ) (x : (V → V → ℝ) × (V → V → ℝ)) (i : V) : ℝ :=</span>
+<span data-line id="l47">  (h i + ∑ k ∈ nbrs J i, x.<b class="s005CC579B8FF">2</b> k i) / (J i i + ∑ k ∈ nbrs J i, x.<b class="s005CC579B8FF">1</b> k i)</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="s6A737D6A737D">/-- A strict subsolution of the precision equations, with positive cavities. -/</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">IsSub</b> (J : Matrix V V ℝ) (L : V → V → ℝ) : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l51">  pos : ∀ i j, Edge J i j → <b class="s005CC579B8FF">0</b> &lt; cavity J L i j</span>
+<span data-line id="l52">  lt : ∀ i j, Edge J i j → L i j &lt; precStep J L i j</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="sD73A49F97583">variable</b> {J : Matrix V V ℝ} {L a a&#039; : V → V → ℝ}</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mem_nbrs</b> {i k : V} : k ∈ nbrs J i ↔ Edge J k i := <b class="sD73A49F97583">by</b> simp [nbrs, Edge]</span>
+<span data-line id="l57"></span>
+<span data-line id="l58"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">edge_of_mem</b> {i j k : V} (h : k ∈ (nbrs J i).erase j) : Edge J k i := mem_nbrs.<b class="s005CC579B8FF">1</b> (Finset.mem_of_mem_erase h)</span>
+<span data-line id="l59"></span>
+<span data-line id="l60"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cavity_mono</b> (h : ∀ i j, Edge J i j → a i j ≤ a&#039; i j) (i j : V) : cavity J a i j ≤ cavity J a&#039; i j :=</span>
+<span data-line id="l61">  add_le_add_right (Finset.sum_le_sum <b class="sD73A49F97583">fun</b> _ hk =&gt; h _ _ (edge_of_mem hk)) _</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">precStep_mono</b> (h : ∀ i j, Edge J i j → a i j ≤ a&#039; i j) {i j : V} (hpos : <b class="s005CC579B8FF">0</b> &lt; cavity J a i j) :</span>
+<span data-line id="l64">    precStep J a i j ≤ precStep J a&#039; i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l65">  rw [precStep, precStep, neg_div, neg_div, neg_le_neg_iff]</span>
+<span data-line id="l66">  exact div_le_div_of_nonneg_left (sq_nonneg _) hpos (cavity_mono h i j)</span>
+<span data-line id="l67"></span>
+<span data-line id="l68"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsSub.le_iterate</b> (hL : IsSub J L) (h : ∀ i j, Edge J i j → L i j ≤ a i j) (n : ℕ) :</span>
+<span data-line id="l69">    ∀ i j, Edge J i j → L i j ≤ (precStep J)^[n] a i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l70">  induction n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l71">  | zero =&gt; exact h</span>
+<span data-line id="l72">  | succ n ih =&gt;</span>
+<span data-line id="l73">    intro i j hij</span>
+<span data-line id="l74">    rw [Function.iterate_succ_apply&#039;]</span>
+<span data-line id="l75">    exact (hL.lt i j hij).le.trans (precStep_mono ih (hL.pos i j hij))</span>
+<span data-line id="l76"></span>
+<span data-line id="l77">omit [DecidableEq V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l78"><b class="s6A737D6A737D">/-- A factor below one that works for all edges at once. -/</b></span>
+<span data-line id="l79"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_ratio</b> {p q : V → V → ℝ} (h : ∀ i j, Edge J i j → p i j &lt; q i j) :</span>
+<span data-line id="l80">    ∃ c : ℝ, <b class="s005CC579B8FF">0</b> &lt; c ∧ c &lt; <b class="s005CC579B8FF">1</b> ∧ ∀ i j, Edge J i j → p i j ≤ c * q i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l81">  <b class="sD73A49F97583">have</b> h1 : ∀ᶠ c <b class="sD73A49F97583">in</b> 𝓝[&lt;] (<b class="s005CC579B8FF">1</b> : ℝ), ∀ e : V × V, Edge J e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> → p e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> &lt; c * q e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l82">    refine eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> e =&gt; ?_</span>
+<span data-line id="l83">    by_cases he : Edge J e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l84">    · <b class="sD73A49F97583">have</b> hc : Tendsto (<b class="sD73A49F97583">fun</b> c : ℝ =&gt; c * q e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>) (𝓝 <b class="s005CC579B8FF">1</b>) (𝓝 (q e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l85">        <b class="sD73A49F97583">have</b> hc&#039; : Continuous <b class="sD73A49F97583">fun</b> c : ℝ =&gt; c * q e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l86">        simpa using hc&#039;.tendsto <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l87">      filter_upwards [nhdsWithin_le_nhds (hc.eventually (lt_mem_nhds (h _ _ he)))] <b class="sD73A49F97583">with</b> c h2 _ using h2</span>
+<span data-line id="l88">    · exact .of_forall <b class="sD73A49F97583">fun</b> c h2 =&gt; absurd h2 he</span>
+<span data-line id="l89">  obtain ⟨c, h2, h3, h4⟩ := (h1.and (Ioo_mem_nhdsLT (zero_lt_one&#039; ℝ))).exists</span>
+<span data-line id="l90">  exact ⟨c, h3, h4, <b class="sD73A49F97583">fun</b> i j hij =&gt; (h2 (i, j) hij).le⟩</span>
+<span data-line id="l91"></span>
+<span data-line id="l92">omit [DecidableEq V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l93"><b class="s6A737D6A737D">/-- A bound that works for all edges at once. -/</b></span>
+<span data-line id="l94"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_scale</b> (p : V → V → ℝ) {q : V → V → ℝ} (h : ∀ i j, Edge J i j → <b class="s005CC579B8FF">0</b> &lt; q i j) :</span>
+<span data-line id="l95">    ∃ K : ℝ, <b class="s005CC579B8FF">0</b> ≤ K ∧ ∀ i j, Edge J i j → |p i j| ≤ K * q i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l96">  refine ⟨∑ e : V × V, |p e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>| / |q e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>|, Finset.sum_nonneg <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> positivity, <b class="sD73A49F97583">fun</b> i j hij =&gt; ?_⟩</span>
+<span data-line id="l97">  <b class="sD73A49F97583">have</b> h1 : |p i j| / |q i j| ≤ ∑ e : V × V, |p e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>| / |q e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>| :=</span>
+<span data-line id="l98">    Finset.single_le_sum (f := <b class="sD73A49F97583">fun</b> e : V × V =&gt; |p e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>| / |q e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>|) (<b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l99">      (Finset.mem_univ (i, j))</span>
+<span data-line id="l100">  <b class="sD73A49F97583">have</b> hq := h i j hij</span>
+<span data-line id="l101">  rw [abs_of_pos hq, div_le_iff₀ hq] at h1</span>
+<span data-line id="l102">  exact h1</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="s6A737D6A737D">/-- **The precisions contract towards a fixed point**, in the norm weighted by its distance to the subsolution. -/</b></span>
+<span data-line id="l105"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">precStep_contracts</b> (hL : IsSub J L) {s : V → V → ℝ} (hs : ∀ i j, Edge J i j → precStep J s i j = s i j)</span>
+<span data-line id="l106">    (hLs : ∀ i j, Edge J i j → L i j ≤ s i j) (hLa : ∀ i j, Edge J i j → L i j ≤ a i j) {t : ℝ}</span>
+<span data-line id="l107">    (ha : ∀ i j, Edge J i j → |a i j - s i j| ≤ t * (s i j - L i j)) {i j : V} (hij : Edge J i j) :</span>
+<span data-line id="l108">    |precStep J a i j - s i j| ≤ t * (s i j - precStep J L i j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> hDL := hL.pos i j hij</span>
+<span data-line id="l110">  <b class="sD73A49F97583">have</b> hD := hDL.trans_le (cavity_mono hLa i j)</span>
+<span data-line id="l111">  <b class="sD73A49F97583">have</b> hDs := hDL.trans_le (cavity_mono hLs i j)</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> hdiff : |cavity J a i j - cavity J s i j| ≤ t * (cavity J s i j - cavity J L i j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l113">    simp only [cavity, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]</span>
+<span data-line id="l114">    exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum <b class="sD73A49F97583">fun</b> k hk =&gt; ha _ _ (edge_of_mem hk))</span>
+<span data-line id="l115">  <b class="sD73A49F97583">have</b> h1 : precStep J a i j - s i j =</span>
+<span data-line id="l116">      (J i j) ^ <b class="s005CC579B8FF">2</b> * (cavity J a i j - cavity J s i j) / (cavity J a i j * cavity J s i j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l117">    rw [← hs i j hij, precStep, precStep]; field_simp; ring</span>
+<span data-line id="l118">  <b class="sD73A49F97583">have</b> h2 : s i j - precStep J L i j =</span>
+<span data-line id="l119">      (J i j) ^ <b class="s005CC579B8FF">2</b> * (cavity J s i j - cavity J L i j) / (cavity J L i j * cavity J s i j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l120">    rw [← hs i j hij, precStep, precStep]; field_simp; ring</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">0</b> ≤ t * (cavity J s i j - cavity J L i j) := (abs_nonneg _).trans hdiff</span>
+<span data-line id="l122">  rw [h1, h2, abs_div, abs_mul, abs_of_nonneg (sq_nonneg (J i j)), abs_of_pos (mul_pos hD hDs), ← mul_div_assoc,</span>
+<span data-line id="l123">    mul_left_comm]</span>
+<span data-line id="l124">  <b class="sD73A49F97583">calc</b> _ ≤ (J i j) ^ <b class="s005CC579B8FF">2</b> * (t * (cavity J s i j - cavity J L i j)) / (cavity J a i j * cavity J s i j) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l125">    _ ≤ _ := div_le_div_of_nonneg_left (mul_nonneg (sq_nonneg _) h3) (mul_pos hDL hDs)</span>
+<span data-line id="l126">        (mul_le_mul_of_nonneg_right (cavity_mono hLa i j) hDs.le)</span>
+<span data-line id="l127"></span>
+<span data-line id="l128"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_rate</b> (hL : IsSub J L) {s : V → V → ℝ} (hs : ∀ i j, Edge J i j → precStep J s i j = s i j)</span>
+<span data-line id="l129">    (hLs : ∀ i j, Edge J i j → L i j &lt; s i j) :</span>
+<span data-line id="l130">    ∃ c : ℝ, <b class="s005CC579B8FF">0</b> &lt; c ∧ c &lt; <b class="s005CC579B8FF">1</b> ∧ ∀ a, (∀ i j, Edge J i j → L i j ≤ a i j) → ∃ K, <b class="s005CC579B8FF">0</b> ≤ K ∧ ∀ n i j, Edge J i j →</span>
+<span data-line id="l131">      |(precStep J)^[n] a i j - s i j| ≤ K * c ^ n := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l132">  obtain ⟨c, hc0, hc1, hc⟩ := exists_ratio (J := J) (p := <b class="sD73A49F97583">fun</b> i j =&gt; s i j - precStep J L i j)</span>
+<span data-line id="l133">    (q := <b class="sD73A49F97583">fun</b> i j =&gt; s i j - L i j) <b class="sD73A49F97583">fun</b> i j hij =&gt; <b class="sD73A49F97583">by</b> linarith [hL.lt i j hij]</span>
+<span data-line id="l134">  refine ⟨c, hc0, hc1, <b class="sD73A49F97583">fun</b> a ha =&gt; ?_⟩</span>
+<span data-line id="l135">  obtain ⟨t, ht, hta⟩ := exists_scale (J := J) (<b class="sD73A49F97583">fun</b> i j =&gt; a i j - s i j) (q := <b class="sD73A49F97583">fun</b> i j =&gt; s i j - L i j)</span>
+<span data-line id="l136">    <b class="sD73A49F97583">fun</b> i j hij =&gt; sub_pos.<b class="s005CC579B8FF">2</b> (hLs i j hij)</span>
+<span data-line id="l137">  <b class="sD73A49F97583">have</b> hind : ∀ n i j, Edge J i j → |(precStep J)^[n] a i j - s i j| ≤ t * c ^ n * (s i j - L i j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l138">    intro n</span>
+<span data-line id="l139">    induction n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l140">    | zero =&gt; simpa using hta</span>
+<span data-line id="l141">    | succ n ih =&gt;</span>
+<span data-line id="l142">      intro i j hij</span>
+<span data-line id="l143">      rw [Function.iterate_succ_apply&#039;]</span>
+<span data-line id="l144">      refine (precStep_contracts hL hs (<b class="sD73A49F97583">fun</b> i j h =&gt; (hLs i j h).le) (hL.le_iterate ha n) ih hij).trans ?_</span>
+<span data-line id="l145">      <b class="sD73A49F97583">calc</b> _ ≤ t * c ^ n * (c * (s i j - L i j)) := <b class="sD73A49F97583">by</b> gcongr; exact hc i j hij</span>
+<span data-line id="l146">        _ = _ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l147">  obtain ⟨M, hM, hMs⟩ := exists_scale (J := J) (<b class="sD73A49F97583">fun</b> i j =&gt; s i j - L i j) (q := <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">fun</b> _ _ _ =&gt; one_pos</span>
+<span data-line id="l148">  refine ⟨t * M, mul_nonneg ht hM, <b class="sD73A49F97583">fun</b> n i j hij =&gt; (hind n i j hij).trans ?_⟩</span>
+<span data-line id="l149">  <b class="sD73A49F97583">have</b> h1 := (le_abs_self _).trans (hMs i j hij)</span>
+<span data-line id="l150">  <b class="sD73A49F97583">calc</b> _ ≤ t * c ^ n * (M * <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l151">    _ = _ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l152"></span>
+<span data-line id="l153"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsSub.neg</b> (hL : IsSub J L) {i j : V} (hij : Edge J i j) : L i j ≤ <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l154">  (hL.lt i j hij).le.trans (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l155">    rw [precStep, neg_div]; exact neg_nonpos.<b class="s005CC579B8FF">2</b> (div_nonneg (sq_nonneg _) (hL.pos i j hij).le))</span>
+<span data-line id="l156"></span>
+<span data-line id="l157"><b class="s6A737D6A737D">/-- The iteration from the subsolution increases to a fixed point. -/</b></span>
+<span data-line id="l158"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsSub.exists_fixed</b> (hL : IsSub J L) :</span>
+<span data-line id="l159">    ∃ s, (∀ i j, Edge J i j → precStep J s i j = s i j) ∧ ∀ i j, Edge J i j → L i j &lt; s i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l160">  set x := <b class="sD73A49F97583">fun</b> n =&gt; (precStep J)^[n] L <b class="sD73A49F97583">with</b> hx</span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> hge : ∀ n i j, Edge J i j → L i j ≤ x n i j := hL.le_iterate <b class="sD73A49F97583">fun</b> _ _ _ =&gt; le_rfl</span>
+<span data-line id="l162">  <b class="sD73A49F97583">have</b> hstep : ∀ n i j, Edge J i j → x n i j ≤ x (n + <b class="s005CC579B8FF">1</b>) i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l163">    intro n</span>
+<span data-line id="l164">    induction n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l165">    | zero =&gt; exact <b class="sD73A49F97583">fun</b> i j hij =&gt; (hL.lt i j hij).le</span>
+<span data-line id="l166">    | succ n ih =&gt;</span>
+<span data-line id="l167">      intro i j hij</span>
+<span data-line id="l168">      <b class="sD73A49F97583">have</b> h := precStep_mono ih ((hL.pos i j hij).trans_le (cavity_mono (hge n) i j))</span>
+<span data-line id="l169">      simpa only [hx, Function.iterate_succ_apply&#039;] using h</span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> hle : ∀ n i j, Edge J i j → x n i j ≤ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l171">    intro n i j hij</span>
+<span data-line id="l172">    cases n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l173">    | zero =&gt; exact hL.neg hij</span>
+<span data-line id="l174">    | succ n =&gt;</span>
+<span data-line id="l175">      simp only [hx, Function.iterate_succ_apply&#039;, precStep, neg_div]</span>
+<span data-line id="l176">      exact neg_nonpos.<b class="s005CC579B8FF">2</b> (div_nonneg (sq_nonneg _) ((hL.pos i j hij).trans_le (cavity_mono (hge n) i j)).le)</span>
+<span data-line id="l177">  <b class="sD73A49F97583">have</b> hlim : ∀ i j, Edge J i j → Tendsto (<b class="sD73A49F97583">fun</b> n =&gt; x n i j) atTop (𝓝 (⨆ n, x n i j)) := <b class="sD73A49F97583">fun</b> i j hij =&gt;</span>
+<span data-line id="l178">    tendsto_atTop_ciSup (monotone_nat_of_le_succ <b class="sD73A49F97583">fun</b> n =&gt; hstep n i j hij)</span>
+<span data-line id="l179">      ⟨<b class="s005CC579B8FF">0</b>, <b class="sD73A49F97583">by</b> rintro _ ⟨n, rfl⟩; exact hle n i j hij⟩</span>
+<span data-line id="l180">  refine ⟨<b class="sD73A49F97583">fun</b> i j =&gt; ⨆ n, x n i j, <b class="sD73A49F97583">fun</b> i j hij =&gt; ?_, <b class="sD73A49F97583">fun</b> i j hij =&gt; ?_⟩</span>
+<span data-line id="l181">  · <b class="sD73A49F97583">have</b> hcav : Tendsto (<b class="sD73A49F97583">fun</b> n =&gt; cavity J (x n) i j) atTop (𝓝 (cavity J (<b class="sD73A49F97583">fun</b> i j =&gt; ⨆ n, x n i j) i j)) :=</span>
+<span data-line id="l182">      (tendsto_finsetSum _ <b class="sD73A49F97583">fun</b> k hk =&gt; hlim _ _ (edge_of_mem hk)).const_add _</span>
+<span data-line id="l183">    <b class="sD73A49F97583">have</b> hne : cavity J (<b class="sD73A49F97583">fun</b> i j =&gt; ⨆ n, x n i j) i j ≠ <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l184">      ((hL.pos i j hij).trans_le (ge_of_tendsto&#039; hcav <b class="sD73A49F97583">fun</b> n =&gt; cavity_mono (hge n) i j)).ne&#039;</span>
+<span data-line id="l185">    <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> n =&gt; x (n + <b class="s005CC579B8FF">1</b>) i j) atTop (𝓝 (precStep J (<b class="sD73A49F97583">fun</b> i j =&gt; ⨆ n, x n i j) i j)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l186">      simp only [hx, Function.iterate_succ_apply&#039;]</span>
+<span data-line id="l187">      exact tendsto_const_nhds.div hcav hne</span>
+<span data-line id="l188">    exact tendsto_nhds_unique h1 ((hlim i j hij).comp (tendsto_add_atTop_nat <b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l189">  · exact (hL.lt i j hij).trans_le (ge_of_tendsto (hlim i j hij) (eventually_atTop.<b class="s005CC579B8FF">2</b> ⟨<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> n hn =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l190">      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn</span>
+<span data-line id="l191">      induction m <b class="sD73A49F97583">with</b></span>
+<span data-line id="l192">      | zero =&gt; exact le_rfl</span>
+<span data-line id="l193">      | succ m ih =&gt; exact (ih (<b class="sD73A49F97583">by</b> omega)).trans (hstep _ i j hij)⟩))</span>
+<span data-line id="l194"></span>
+<span data-line id="l195"><b class="s6A737D6A737D">/-- **The precisions converge.** If there is a strict subsolution, there is one fixed point `s` such that from every</b></span>
+<span data-line id="l196"><b class="s6A737D6A737D">start above any strict subsolution the precisions converge to `s` at a linear rate. -/</b></span>
+<span data-line id="l197"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_precision_limit</b> (hL : IsSub J L) :</span>
+<span data-line id="l198">    ∃ s, (∀ i j, Edge J i j → precStep J s i j = s i j) ∧ ∀ L&#039;, IsSub J L&#039; →</span>
+<span data-line id="l199">      (∀ i j, Edge J i j → L&#039; i j &lt; s i j) ∧ ∃ c : ℝ, <b class="s005CC579B8FF">0</b> &lt; c ∧ c &lt; <b class="s005CC579B8FF">1</b> ∧</span>
+<span data-line id="l200">        ∀ a, (∀ i j, Edge J i j → L&#039; i j ≤ a i j) → ∃ K, <b class="s005CC579B8FF">0</b> ≤ K ∧ ∀ n i j, Edge J i j →</span>
+<span data-line id="l201">          |(precStep J)^[n] a i j - s i j| ≤ K * c ^ n := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l202">  obtain ⟨s, hs, hLs⟩ := hL.exists_fixed</span>
+<span data-line id="l203">  <b class="sD73A49F97583">have</b> hto : ∀ {M u : V → V → ℝ}, IsSub J M → (∀ i j, Edge J i j → precStep J u i j = u i j) →</span>
+<span data-line id="l204">      (∀ i j, Edge J i j → M i j &lt; u i j) → ∀ i j, Edge J i j →</span>
+<span data-line id="l205">      Tendsto (<b class="sD73A49F97583">fun</b> n =&gt; (precStep J)^[n] (<b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="s005CC579B8FF">0</b>) i j) atTop (𝓝 (u i j)) := <b class="sD73A49F97583">fun</b> hM hu hMu i j hij =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l206">    obtain ⟨c, hc0, hc1, h⟩ := exists_rate hM hu hMu</span>
+<span data-line id="l207">    obtain ⟨K, -, hK⟩ := h (<b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">fun</b> _ _ h =&gt; hM.neg h</span>
+<span data-line id="l208">    rw [tendsto_iff_norm_sub_tendsto_zero]</span>
+<span data-line id="l209">    refine squeeze_zero (<b class="sD73A49F97583">fun</b> _ =&gt; norm_nonneg _) (<b class="sD73A49F97583">fun</b> n =&gt; hK n i j hij) ?_</span>
+<span data-line id="l210">    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hc0.le hc1).const_mul K</span>
+<span data-line id="l211">  refine ⟨s, hs, <b class="sD73A49F97583">fun</b> L&#039; hL&#039; =&gt; ?_⟩</span>
+<span data-line id="l212">  obtain ⟨s&#039;, hs&#039;, hLs&#039;⟩ := hL&#039;.exists_fixed</span>
+<span data-line id="l213">  <b class="sD73A49F97583">have</b> heq : ∀ i j, Edge J i j → s&#039; i j = s i j := <b class="sD73A49F97583">fun</b> i j hij =&gt;</span>
+<span data-line id="l214">    tendsto_nhds_unique (hto hL&#039; hs&#039; hLs&#039; i j hij) (hto hL hs hLs i j hij)</span>
+<span data-line id="l215">  <b class="sD73A49F97583">have</b> h1 : ∀ i j, Edge J i j → L&#039; i j &lt; s i j := <b class="sD73A49F97583">fun</b> i j hij =&gt; heq i j hij ▸ hLs&#039; i j hij</span>
+<span data-line id="l216">  exact ⟨h1, exists_rate hL&#039; hs h1⟩</span>
+<span data-line id="l217"></span>
+<span data-line id="l218"><b class="s6A737D6A737D">/-! ### Means -/</b></span>
+<span data-line id="l219"></span>
+<span data-line id="l220"><b class="s6A737D6A737D">/-- Weights `d` for which `J` is strictly diagonally dominant. -/</b></span>
+<span data-line id="l221"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Dominant</b> (J : Matrix V V ℝ) (d : V → ℝ) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l222">  (∀ i, <b class="s005CC579B8FF">0</b> &lt; d i) ∧ ∀ i, ∑ k ∈ nbrs J i, |J k i| * d k &lt; J i i * d i</span>
+<span data-line id="l223"></span>
+<span data-line id="l224"><b class="s6A737D6A737D">/-- The subsolution of a dominant matrix. -/</b></span>
+<span data-line id="l225"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">domSub</b> (J : Matrix V V ℝ) (d : V → ℝ) (i j : V) : ℝ := -(|J i j| * d i / d j)</span>
+<span data-line id="l226"></span>
+<span data-line id="l227">omit [Fintype V] [DecidableEq V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l228"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">edge_symm</b> (hJ : J.IsSymm) {i j : V} (h : Edge J i j) : Edge J j i := ⟨h.<b class="s005CC579B8FF">1</b>.symm, <b class="sD73A49F97583">by</b> rw [hJ.apply]; exact h.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l229"></span>
+<span data-line id="l230"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cavity_domSub</b> {d : V → ℝ} (hJ : J.IsSymm) (hd : Dominant J d) {i j : V} (hij : Edge J i j) :</span>
+<span data-line id="l231">    |J i j| * d j &lt; cavity J (domSub J d) i j * d i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l232">  <b class="sD73A49F97583">have</b> hdi := (hd.<b class="s005CC579B8FF">1</b> i).ne&#039;</span>
+<span data-line id="l233">  <b class="sD73A49F97583">have</b> h1 : cavity J (domSub J d) i j * d i = J i i * d i - ∑ k ∈ (nbrs J i).erase j, |J k i| * d k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l234">    rw [cavity, add_mul, Finset.sum_mul, sub_eq_add_neg, ← Finset.sum_neg_distrib]</span>
+<span data-line id="l235">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l236">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> rw [domSub]; field_simp</span>
+<span data-line id="l237">  <b class="sD73A49F97583">have</b> h2 := Finset.add_sum_erase (nbrs J i) (<b class="sD73A49F97583">fun</b> k =&gt; |J k i| * d k) (mem_nbrs.<b class="s005CC579B8FF">2</b> (edge_symm hJ hij))</span>
+<span data-line id="l238">  <b class="sD73A49F97583">have</b> h3 := hd.<b class="s005CC579B8FF">2</b> i</span>
+<span data-line id="l239">  rw [← h2, hJ.apply i j] at h3</span>
+<span data-line id="l240">  linarith</span>
+<span data-line id="l241"></span>
+<span data-line id="l242"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isSub_domSub</b> {d : V → ℝ} (hJ : J.IsSymm) (hd : Dominant J d) : IsSub J (domSub J d) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l243">  <b class="sD73A49F97583">have</b> hpos : ∀ i j, Edge J i j → <b class="s005CC579B8FF">0</b> &lt; cavity J (domSub J d) i j := <b class="sD73A49F97583">fun</b> i j hij =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l244">    <b class="sD73A49F97583">have</b> h1 := cavity_domSub hJ hd hij</span>
+<span data-line id="l245">    <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; |J i j| * d j := mul_pos (abs_pos.<b class="s005CC579B8FF">2</b> hij.<b class="s005CC579B8FF">2</b>) (hd.<b class="s005CC579B8FF">1</b> j)</span>
+<span data-line id="l246">    exact pos_of_mul_pos_left (h2.trans h1) (hd.<b class="s005CC579B8FF">1</b> i).le</span>
+<span data-line id="l247">  refine ⟨hpos, <b class="sD73A49F97583">fun</b> i j hij =&gt; ?_⟩</span>
+<span data-line id="l248">  <b class="sD73A49F97583">have</b> h1 := cavity_domSub hJ hd hij</span>
+<span data-line id="l249">  <b class="sD73A49F97583">have</b> h2 := hpos i j hij</span>
+<span data-line id="l250">  <b class="sD73A49F97583">have</b> h3 := abs_pos.<b class="s005CC579B8FF">2</b> hij.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l251">  rw [domSub, precStep, neg_div, neg_lt_neg_iff, div_lt_div_iff₀ h2 (hd.<b class="s005CC579B8FF">1</b> j), ← sq_abs]</span>
+<span data-line id="l252">  nlinarith</span>
+<span data-line id="l253"></span>
+<span data-line id="l254">omit [DecidableEq V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l255"><b class="s6A737D6A737D">/-- A perturbed contraction still converges linearly. -/</b></span>
+<span data-line id="l256"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_perturbed_rate</b> {e : ℕ → V → V → ℝ} {w : V → V → ℝ} (hw : ∀ i j, Edge J i j → <b class="s005CC579B8FF">0</b> &lt; w i j) {c K : ℝ}</span>
+<span data-line id="l257">    (hc0 : <b class="s005CC579B8FF">0</b> &lt; c) (hc1 : c &lt; <b class="s005CC579B8FF">1</b>) (hK : <b class="s005CC579B8FF">0</b> ≤ K) {N : ℕ}</span>
+<span data-line id="l258">    (h : ∀ n ≥ N, ∀ t, (∀ i j, Edge J i j → |e n i j| ≤ t * w i j) → ∀ i j, Edge J i j →</span>
+<span data-line id="l259">      |e (n + <b class="s005CC579B8FF">1</b>) i j| ≤ (c * t + K * c ^ n) * w i j) :</span>
+<span data-line id="l260">    ∃ r C : ℝ, <b class="s005CC579B8FF">0</b> &lt; r ∧ r &lt; <b class="s005CC579B8FF">1</b> ∧ <b class="s005CC579B8FF">0</b> ≤ C ∧ ∀ n i j, Edge J i j → |e n i j| ≤ C * r ^ n := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l261">  obtain ⟨r, hcr, hr1⟩ := exists_between hc1</span>
+<span data-line id="l262">  <b class="sD73A49F97583">have</b> hr0 := hc0.trans hcr</span>
+<span data-line id="l263">  choose t ht0 ht using <b class="sD73A49F97583">fun</b> n =&gt; exists_scale (J := J) (e n) hw</span>
+<span data-line id="l264">  obtain ⟨M, hM, hMw⟩ := exists_scale (J := J) w (q := <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">fun</b> _ _ _ =&gt; one_pos</span>
+<span data-line id="l265">  set C := K / (r - c) + ∑ n ∈ Finset.range (N + <b class="s005CC579B8FF">1</b>), t n / r ^ n <b class="sD73A49F97583">with</b> hC</span>
+<span data-line id="l266">  <b class="sD73A49F97583">have</b> hrc := sub_pos.<b class="s005CC579B8FF">2</b> hcr</span>
+<span data-line id="l267">  <b class="sD73A49F97583">have</b> hsum : <b class="s005CC579B8FF">0</b> ≤ ∑ n ∈ Finset.range (N + <b class="s005CC579B8FF">1</b>), t n / r ^ n :=</span>
+<span data-line id="l268">    Finset.sum_nonneg <b class="sD73A49F97583">fun</b> n _ =&gt; div_nonneg (ht0 n) (pow_pos hr0 n).le</span>
+<span data-line id="l269">  <b class="sD73A49F97583">have</b> hC0 : <b class="s005CC579B8FF">0</b> ≤ C := add_nonneg (div_nonneg hK hrc.le) hsum</span>
+<span data-line id="l270">  <b class="sD73A49F97583">have</b> hKC : K ≤ (r - c) * C := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l271">    <b class="sD73A49F97583">have</b> : K = (r - c) * (K / (r - c)) := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l272">    <b class="sD73A49F97583">calc</b> K = (r - c) * (K / (r - c)) := this</span>
+<span data-line id="l273">      _ ≤ (r - c) * C := <b class="sD73A49F97583">by</b> gcongr; linarith</span>
+<span data-line id="l274">  <b class="sD73A49F97583">have</b> hsmall : ∀ n ≤ N, ∀ i j, Edge J i j → |e n i j| ≤ C * r ^ n * w i j := <b class="sD73A49F97583">fun</b> n hn i j hij =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l275">    <b class="sD73A49F97583">have</b> h1 : t n / r ^ n ≤ ∑ n ∈ Finset.range (N + <b class="s005CC579B8FF">1</b>), t n / r ^ n :=</span>
+<span data-line id="l276">      Finset.single_le_sum (f := <b class="sD73A49F97583">fun</b> n =&gt; t n / r ^ n) (<b class="sD73A49F97583">fun</b> n _ =&gt; div_nonneg (ht0 n) (pow_pos hr0 n).le)</span>
+<span data-line id="l277">        (Finset.mem_range.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> omega))</span>
+<span data-line id="l278">    <b class="sD73A49F97583">have</b> h2 : t n / r ^ n ≤ C := h1.trans (<b class="sD73A49F97583">by</b> rw [hC]; linarith [div_nonneg hK hrc.le])</span>
+<span data-line id="l279">    rw [div_le_iff₀ (pow_pos hr0 n)] at h2</span>
+<span data-line id="l280">    exact (ht n i j hij).trans (mul_le_mul_of_nonneg_right h2 (hw i j hij).le)</span>
+<span data-line id="l281">  <b class="sD73A49F97583">have</b> hall : ∀ n i j, Edge J i j → |e n i j| ≤ C * r ^ n * w i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l282">    intro n</span>
+<span data-line id="l283">    induction n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l284">    | zero =&gt; exact hsmall <b class="s005CC579B8FF">0</b> (Nat.zero_le _)</span>
+<span data-line id="l285">    | succ n ih =&gt;</span>
+<span data-line id="l286">      rcases Nat.lt_or_ge n N <b class="sD73A49F97583">with</b> hn | hn</span>
+<span data-line id="l287">      · exact hsmall (n + <b class="s005CC579B8FF">1</b>) hn</span>
+<span data-line id="l288">      intro i j hij</span>
+<span data-line id="l289">      refine (h n hn _ ih i j hij).trans (mul_le_mul_of_nonneg_right ?_ (hw i j hij).le)</span>
+<span data-line id="l290">      <b class="sD73A49F97583">have</b> h1 : c ^ n ≤ r ^ n := pow_le_pow_left₀ hc0.le hcr.le n</span>
+<span data-line id="l291">      <b class="sD73A49F97583">have</b> h2 := mul_le_mul_of_nonneg_left h1 hK</span>
+<span data-line id="l292">      <b class="sD73A49F97583">have</b> h3 := mul_le_mul_of_nonneg_right hKC (pow_pos hr0 n).le</span>
+<span data-line id="l293">      rw [pow_succ]</span>
+<span data-line id="l294">      nlinarith</span>
+<span data-line id="l295">  refine ⟨r, C * M, hr0, hr1, mul_nonneg hC0 hM, <b class="sD73A49F97583">fun</b> n i j hij =&gt; (hall n i j hij).trans ?_⟩</span>
+<span data-line id="l296">  <b class="sD73A49F97583">have</b> h1 := (le_abs_self _).trans (hMw i j hij)</span>
+<span data-line id="l297">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> ≤ C * r ^ n := mul_nonneg hC0 (pow_pos hr0 n).le</span>
+<span data-line id="l298">  <b class="sD73A49F97583">calc</b> _ ≤ C * r ^ n * (M * <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l299">    _ = _ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l300"></span>
+<span data-line id="l301"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">step_iterate_fst</b> (J : Matrix V V ℝ) (h : V → ℝ) (n : ℕ) (x : (V → V → ℝ) × (V → V → ℝ)) :</span>
+<span data-line id="l302">    ((step J h)^[n] x).<b class="s005CC579B8FF">1</b> = (precStep J)^[n] x.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l303">  induction n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l304">  | zero =&gt; rfl</span>
+<span data-line id="l305">  | succ n ih =&gt; rw [Function.iterate_succ_apply&#039;, Function.iterate_succ_apply&#039;, ← ih]; rfl</span>
+<span data-line id="l306"></span>
+<span data-line id="l307"><b class="s6A737D6A737D">/-- **Convergence to the exact means**, in terms of the weights `d`. `x` solves `J x = h`: it is the exact mean. -/</b></span>
+<span data-line id="l308"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">converges_of_dominant</b> (hJ : J.IsSymm) {d : V → ℝ} (hd : Dominant J d) {h x : V → ℝ} (hx : J *ᵥ x = h)</span>
+<span data-line id="l309">    (hL : IsSub J L) (m₀ : (V → V → ℝ) × (V → V → ℝ)) (h₀ : ∀ i j, Edge J i j → L i j ≤ m₀.<b class="s005CC579B8FF">1</b> i j) :</span>
+<span data-line id="l310">    ∃ s : (V → V → ℝ) × (V → V → ℝ), (∀ i, beliefMean J h s i = x i) ∧</span>
+<span data-line id="l311">      (∀ i, <b class="s005CC579B8FF">0</b> &lt; J i i + ∑ k ∈ nbrs J i, s.<b class="s005CC579B8FF">1</b> k i) ∧ ∃ r K : ℝ, <b class="s005CC579B8FF">0</b> &lt; r ∧ r &lt; <b class="s005CC579B8FF">1</b> ∧ ∀ n i j, Edge J i j →</span>
+<span data-line id="l312">        |((step J h)^[n] m₀).<b class="s005CC579B8FF">1</b> i j - s.<b class="s005CC579B8FF">1</b> i j| ≤ K * r ^ n ∧ |((step J h)^[n] m₀).<b class="s005CC579B8FF">2</b> i j - s.<b class="s005CC579B8FF">2</b> i j| ≤ K * r ^ n := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l313">  obtain ⟨s, hs, hlim⟩ := exists_precision_limit hL</span>
+<span data-line id="l314">  <b class="sD73A49F97583">have</b> hD := isSub_domSub hJ hd</span>
+<span data-line id="l315">  obtain ⟨hds, -⟩ := hlim _ hD</span>
+<span data-line id="l316">  obtain ⟨hLs, c, hc0, hc1, hrate⟩ := hlim _ hL</span>
+<span data-line id="l317">  obtain ⟨K, hK0, hK⟩ := hrate m₀.<b class="s005CC579B8FF">1</b> h₀</span>
+<span data-line id="l318">  <b class="sD73A49F97583">have</b> hpos : ∀ i j, Edge J i j → <b class="s005CC579B8FF">0</b> &lt; cavity J s i j := <b class="sD73A49F97583">fun</b> i j hij =&gt;</span>
+<span data-line id="l319">    (hD.pos i j hij).trans_le (cavity_mono (<b class="sD73A49F97583">fun</b> i j h =&gt; (hds i j h).le) i j)</span>
+<span data-line id="l320">  -- the linear terms at the fixed point, <b class="sD73A49F97583">from</b> the exact mean</span>
+<span data-line id="l321">  set β : V → V → ℝ := <b class="sD73A49F97583">fun</b> i j =&gt; s i j * x j - J i j * x i <b class="sD73A49F97583">with</b> hβ</span>
+<span data-line id="l322">  <b class="sD73A49F97583">have</b> hh : ∀ i, h i = J i i * x i + ∑ k ∈ nbrs J i, J k i * x k := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l323">    <b class="sD73A49F97583">have</b> h1 : ∑ k ∈ nbrs J i, J k i * x k = ∑ k ∈ Finset.univ.erase i, J k i * x k :=</span>
+<span data-line id="l324">      Finset.sum_subset (<b class="sD73A49F97583">fun</b> k hk =&gt; Finset.mem_erase.<b class="s005CC579B8FF">2</b> ⟨(mem_nbrs.<b class="s005CC579B8FF">1</b> hk).<b class="s005CC579B8FF">1</b>, Finset.mem_univ k⟩) <b class="sD73A49F97583">fun</b> k hk hk&#039; =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l325">        <b class="sD73A49F97583">have</b> h0 : J k i = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l326">          by_contra h0</span>
+<span data-line id="l327">          exact hk&#039; (mem_nbrs.<b class="s005CC579B8FF">2</b> ⟨(Finset.mem_erase.<b class="s005CC579B8FF">1</b> hk).<b class="s005CC579B8FF">1</b>, h0⟩)</span>
+<span data-line id="l328">        rw [h0, zero_mul]</span>
+<span data-line id="l329">    rw [h1, ← hx, mulVec, dotProduct, ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]</span>
+<span data-line id="l330">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l331">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> rw [hJ.apply k i]</span>
+<span data-line id="l332">  <b class="sD73A49F97583">have</b> hnum : ∀ i j, Edge J i j → h i + ∑ k ∈ (nbrs J i).erase j, β k i = cavity J s i j * x i + J i j * x j :=</span>
+<span data-line id="l333">    <b class="sD73A49F97583">fun</b> i j hij =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l334">      <b class="sD73A49F97583">have</b> h1 := Finset.add_sum_erase (nbrs J i) (<b class="sD73A49F97583">fun</b> k =&gt; J k i * x k) (mem_nbrs.<b class="s005CC579B8FF">2</b> (edge_symm hJ hij))</span>
+<span data-line id="l335">      rw [hh, ← h1, hJ.apply i j, cavity, add_mul, Finset.sum_mul]</span>
+<span data-line id="l336">      simp only [hβ, Finset.sum_sub_distrib]</span>
+<span data-line id="l337">      ring</span>
+<span data-line id="l338">  <b class="sD73A49F97583">have</b> hβfix : ∀ i j, Edge J i j → meanStep J h s β i j = β i j := <b class="sD73A49F97583">fun</b> i j hij =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l339">    <b class="sD73A49F97583">have</b> h1 := (hpos i j hij).ne&#039;</span>
+<span data-line id="l340">    <b class="sD73A49F97583">have</b> h2 := hs i j hij</span>
+<span data-line id="l341">    rw [precStep] at h2</span>
+<span data-line id="l342">    rw [meanStep, hnum i j hij]</span>
+<span data-line id="l343">    simp only [hβ]</span>
+<span data-line id="l344">    rw [← h2]</span>
+<span data-line id="l345">    field_simp</span>
+<span data-line id="l346">    ring</span>
+<span data-line id="l347">  <b class="sD73A49F97583">have</b> hP : ∀ i, <b class="s005CC579B8FF">0</b> &lt; J i i + ∑ k ∈ nbrs J i, s k i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l348">    <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> &lt; (J i i + ∑ k ∈ nbrs J i, s k i) * d i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l349">      <b class="sD73A49F97583">have</b> h2 : ∑ k ∈ nbrs J i, -(|J k i| * d k) ≤ (∑ k ∈ nbrs J i, s k i) * d i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l350">        rw [Finset.sum_mul]</span>
+<span data-line id="l351">        refine Finset.sum_le_sum <b class="sD73A49F97583">fun</b> k hk =&gt; ?_</span>
+<span data-line id="l352">        <b class="sD73A49F97583">have</b> h3 := (hds k i (mem_nbrs.<b class="s005CC579B8FF">1</b> hk)).le</span>
+<span data-line id="l353">        rw [domSub] at h3</span>
+<span data-line id="l354">        <b class="sD73A49F97583">have</b> h4 := mul_le_mul_of_nonneg_right h3 (hd.<b class="s005CC579B8FF">1</b> i).le</span>
+<span data-line id="l355">        <b class="sD73A49F97583">have</b> h5 : -(|J k i| * d k / d i) * d i = -(|J k i| * d k) := <b class="sD73A49F97583">by have</b> := (hd.<b class="s005CC579B8FF">1</b> i).ne&#039;; field_simp</span>
+<span data-line id="l356">        linarith</span>
+<span data-line id="l357">      rw [Finset.sum_neg_distrib] at h2</span>
+<span data-line id="l358">      <b class="sD73A49F97583">have</b> := hd.<b class="s005CC579B8FF">2</b> i</span>
+<span data-line id="l359">      linarith</span>
+<span data-line id="l360">    exact pos_of_mul_pos_left h1 (hd.<b class="s005CC579B8FF">1</b> i).le</span>
+<span data-line id="l361">  refine ⟨(s, β), <b class="sD73A49F97583">fun</b> i =&gt; ?_, hP, ?_⟩</span>
+<span data-line id="l362">  · rw [beliefMean, div_eq_iff (hP i).ne&#039;, hh]</span>
+<span data-line id="l363">    simp only [hβ, Finset.sum_sub_distrib, ← Finset.sum_mul]</span>
+<span data-line id="l364">    ring</span>
+<span data-line id="l365">  -- the weights <b class="sD73A49F97583">for</b> the linear terms</span>
+<span data-line id="l366">  set w : V → V → ℝ := <b class="sD73A49F97583">fun</b> i j =&gt; d j * (s i j - domSub J d i j) <b class="sD73A49F97583">with</b> hw</span>
+<span data-line id="l367">  <b class="sD73A49F97583">have</b> hw0 : ∀ i j, Edge J i j → <b class="s005CC579B8FF">0</b> &lt; w i j := <b class="sD73A49F97583">fun</b> i j hij =&gt; mul_pos (hd.<b class="s005CC579B8FF">1</b> j) (sub_pos.<b class="s005CC579B8FF">2</b> (hds i j hij))</span>
+<span data-line id="l368">  <b class="sD73A49F97583">have</b> hwstep : ∀ i j, Edge J i j → |J i j| * (∑ k ∈ (nbrs J i).erase j, w k i) / cavity J s i j &lt; w i j :=</span>
+<span data-line id="l369">    <b class="sD73A49F97583">fun</b> i j hij =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l370">      <b class="sD73A49F97583">have</b> hDp := hpos i j hij</span>
+<span data-line id="l371">      <b class="sD73A49F97583">have</b> hdi := hd.<b class="s005CC579B8FF">1</b> i</span>
+<span data-line id="l372">      <b class="sD73A49F97583">have</b> hdj := hd.<b class="s005CC579B8FF">1</b> j</span>
+<span data-line id="l373">      <b class="sD73A49F97583">have</b> h1 : ∑ k ∈ (nbrs J i).erase j, w k i = d i * (cavity J s i j - cavity J (domSub J d) i j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l374">        simp only [hw, cavity, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]</span>
+<span data-line id="l375">      <b class="sD73A49F97583">have</b> h2 := cavity_domSub hJ hd hij</span>
+<span data-line id="l376">      <b class="sD73A49F97583">have</b> h3 := abs_pos.<b class="s005CC579B8FF">2</b> hij.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l377">      <b class="sD73A49F97583">have</b> h4 : w i j * cavity J s i j = |J i j| * (d i * cavity J s i j) - |J i j| * (|J i j| * d j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l378">        <b class="sD73A49F97583">have</b> h5 := hs i j hij</span>
+<span data-line id="l379">        rw [precStep, ← sq_abs] at h5</span>
+<span data-line id="l380">        simp only [hw, domSub]</span>
+<span data-line id="l381">        rw [← h5]</span>
+<span data-line id="l382">        field_simp</span>
+<span data-line id="l383">        ring</span>
+<span data-line id="l384">      rw [div_lt_iff₀ hDp, h4, h1]</span>
+<span data-line id="l385">      nlinarith</span>
+<span data-line id="l386">  obtain ⟨c₁, hc₁<b class="s005CC579B8FF">0</b>, hc₁<b class="s005CC579B8FF">1</b>, hc₁⟩ := exists_ratio hwstep</span>
+<span data-line id="l387">  -- the cavities converge</span>
+<span data-line id="l388">  obtain ⟨N₁, hN₁, hcav⟩ : ∃ M : ℝ, <b class="s005CC579B8FF">0</b> ≤ M ∧ ∀ n i j,</span>
+<span data-line id="l389">      |cavity J ((precStep J)^[n] m₀.<b class="s005CC579B8FF">1</b>) i j - cavity J s i j| ≤ M * c ^ n := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l390">    refine ⟨Fintype.card V * K, <b class="sD73A49F97583">by</b> positivity, <b class="sD73A49F97583">fun</b> n i j =&gt; ?_⟩</span>
+<span data-line id="l391">    simp only [cavity, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]</span>
+<span data-line id="l392">    refine (Finset.abs_sum_le_sum_abs _ _).trans</span>
+<span data-line id="l393">      ((Finset.sum_le_card_nsmul _ _ (K * c ^ n) <b class="sD73A49F97583">fun</b> k hk =&gt; hK n _ _ (edge_of_mem hk)).trans ?_)</span>
+<span data-line id="l394">    rw [nsmul_eq_mul, mul_assoc]</span>
+<span data-line id="l395">    gcongr</span>
+<span data-line id="l396">    exact Finset.card_le_univ _</span>
+<span data-line id="l397">  <b class="sD73A49F97583">have</b> hcavT : ∀ i j, Tendsto (<b class="sD73A49F97583">fun</b> n =&gt; cavity J ((precStep J)^[n] m₀.<b class="s005CC579B8FF">1</b>) i j) atTop (𝓝 (cavity J s i j)) :=</span>
+<span data-line id="l398">    <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l399">      rw [tendsto_iff_norm_sub_tendsto_zero]</span>
+<span data-line id="l400">      refine squeeze_zero (<b class="sD73A49F97583">fun</b> _ =&gt; norm_nonneg _) (<b class="sD73A49F97583">fun</b> n =&gt; hcav n i j) ?_</span>
+<span data-line id="l401">      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hc0.le hc1).const_mul N₁</span>
+<span data-line id="l402">  -- <b class="sD73A49F97583">from</b> some sweep on they contract the linear terms <b class="sD73A49F97583">by </b><b class="s6F42C1B392F0">`c₂`</b></span>
+<span data-line id="l403">  obtain ⟨c₂, hc₂, hc₂<b class="s005CC579B8FF">1</b>⟩ := exists_between (max_lt hc₁<b class="s005CC579B8FF">1</b> hc1)</span>
+<span data-line id="l404">  <b class="sD73A49F97583">have</b> hcc₂ : c &lt; c₂ := (le_max_right _ _).trans_lt hc₂</span>
+<span data-line id="l405">  <b class="sD73A49F97583">have</b> hc₂<b class="s005CC579B8FF">0</b> := hc0.trans hcc₂</span>
+<span data-line id="l406">  <b class="sD73A49F97583">have</b> hev : ∀ᶠ n <b class="sD73A49F97583">in</b> atTop, ∀ e : V × V, Edge J e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> →</span>
+<span data-line id="l407">      cavity J s e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> &lt; cavity J ((precStep J)^[n] m₀.<b class="s005CC579B8FF">1</b>) e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> ∧</span>
+<span data-line id="l408">      |J e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>| * (∑ k ∈ (nbrs J e.<b class="s005CC579B8FF">1</b>).erase e.<b class="s005CC579B8FF">2</b>, w k e.<b class="s005CC579B8FF">1</b>) / cavity J ((precStep J)^[n] m₀.<b class="s005CC579B8FF">1</b>) e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> &lt;</span>
+<span data-line id="l409">        c₂ * w e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l410">    refine eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> e =&gt; ?_</span>
+<span data-line id="l411">    by_cases he : Edge J e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l412">    · <b class="sD73A49F97583">have</b> hp := hpos _ _ he</span>
+<span data-line id="l413">      <b class="sD73A49F97583">have</b> h1 := (hcavT e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>).eventually (lt_mem_nhds (half_lt_self hp))</span>
+<span data-line id="l414">      <b class="sD73A49F97583">have</b> h2 : |J e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>| * (∑ k ∈ (nbrs J e.<b class="s005CC579B8FF">1</b>).erase e.<b class="s005CC579B8FF">2</b>, w k e.<b class="s005CC579B8FF">1</b>) / cavity J s e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> &lt; c₂ * w e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l415">        (hc₁ _ _ he).trans_lt (mul_lt_mul_of_pos_right ((le_max_left _ _).trans_lt hc₂) (hw0 _ _ he))</span>
+<span data-line id="l416">      <b class="sD73A49F97583">have</b> h3 := (tendsto_const_nhds.div (hcavT e.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">2</b>) hp.ne&#039;).eventually (gt_mem_nhds h2)</span>
+<span data-line id="l417">      filter_upwards [h1, h3] <b class="sD73A49F97583">with</b> n h4 h5 _ using ⟨h4, h5⟩</span>
+<span data-line id="l418">    · exact .of_forall <b class="sD73A49F97583">fun</b> n h2 =&gt; absurd h2 he</span>
+<span data-line id="l419">  obtain ⟨N, hN⟩ := eventually_atTop.<b class="s005CC579B8FF">1</b> hev</span>
+<span data-line id="l420">  -- the error made <b class="sD73A49F97583">by</b> the wrong cavities</span>
+<span data-line id="l421">  obtain ⟨M, hM0, hM⟩ := exists_scale (J := J)</span>
+<span data-line id="l422">    (<b class="sD73A49F97583">fun</b> i j =&gt; J i j * (h i + ∑ k ∈ (nbrs J i).erase j, β k i) * N₁ * <b class="s005CC579B8FF">2</b> / cavity J s i j ^ <b class="s005CC579B8FF">2</b>) hw0</span>
+<span data-line id="l423">  <b class="sD73A49F97583">have</b> hrec : ∀ n ≥ N, ∀ t, (∀ i j, Edge J i j → |((step J h)^[n] m₀).<b class="s005CC579B8FF">2</b> i j - β i j| ≤ t * w i j) →</span>
+<span data-line id="l424">      ∀ i j, Edge J i j → |((step J h)^[n + <b class="s005CC579B8FF">1</b>] m₀).<b class="s005CC579B8FF">2</b> i j - β i j| ≤ (c₂ * t + M * c₂ ^ n) * w i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l425">    intro n hn t ht i j hij</span>
+<span data-line id="l426">    obtain ⟨h1, h2⟩ := hN n hn (i, j) hij</span>
+<span data-line id="l427">    simp only at h1 h2</span>
+<span data-line id="l428">    <b class="sD73A49F97583">have</b> hp := hpos i j hij</span>
+<span data-line id="l429">    <b class="sD73A49F97583">have</b> hq : <b class="s005CC579B8FF">0</b> &lt; cavity J ((precStep J)^[n] m₀.<b class="s005CC579B8FF">1</b>) i j := (half_pos hp).trans h1</span>
+<span data-line id="l430">    <b class="sD73A49F97583">have</b> ht0 : <b class="s005CC579B8FF">0</b> ≤ t := nonneg_of_mul_nonneg_left ((abs_nonneg _).trans (ht i j hij)) (hw0 i j hij)</span>
+<span data-line id="l431">    rw [Function.iterate_succ_apply&#039;]</span>
+<span data-line id="l432">    change |meanStep J h ((step J h)^[n] m₀).<b class="s005CC579B8FF">1</b> ((step J h)^[n] m₀).<b class="s005CC579B8FF">2</b> i j - β i j| ≤ _</span>
+<span data-line id="l433">    rw [step_iterate_fst]</span>
+<span data-line id="l434">    set D := cavity J ((precStep J)^[n] m₀.<b class="s005CC579B8FF">1</b>) i j</span>
+<span data-line id="l435">    set D₀ := cavity J s i j</span>
+<span data-line id="l436">    set b := ((step J h)^[n] m₀).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l437">    set A := h i + ∑ k ∈ (nbrs J i).erase j, β k i</span>
+<span data-line id="l438">    <b class="sD73A49F97583">have</b> hsplit : meanStep J h ((precStep J)^[n] m₀.<b class="s005CC579B8FF">1</b>) b i j - β i j =</span>
+<span data-line id="l439">        -(J i j * (∑ k ∈ (nbrs J i).erase j, (b k i - β k i)) / D) + J i j * A * (D - D₀) / (D * D₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l440">      <b class="sD73A49F97583">have</b> h3 : ∑ k ∈ (nbrs J i).erase j, (b k i - β k i) = (h i + ∑ k ∈ (nbrs J i).erase j, b k i) - A := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l441">        rw [Finset.sum_sub_distrib (f := <b class="sD73A49F97583">fun</b> k =&gt; b k i) (g := <b class="sD73A49F97583">fun</b> k =&gt; β k i)]</span>
+<span data-line id="l442">        simp only [A]</span>
+<span data-line id="l443">        ring</span>
+<span data-line id="l444">      rw [h3, ← hβfix i j hij]</span>
+<span data-line id="l445">      change -J i j * (h i + ∑ k ∈ (nbrs J i).erase j, b k i) / D - -J i j * A / D₀ = _</span>
+<span data-line id="l446">      field_simp</span>
+<span data-line id="l447">      ring</span>
+<span data-line id="l448">    <b class="sD73A49F97583">have</b> hfirst : |J i j * (∑ k ∈ (nbrs J i).erase j, (b k i - β k i)) / D| ≤ t * (c₂ * w i j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l449">      rw [abs_div, abs_mul, abs_of_pos hq]</span>
+<span data-line id="l450">      <b class="sD73A49F97583">have</b> h3 : |∑ k ∈ (nbrs J i).erase j, (b k i - β k i)| ≤ t * ∑ k ∈ (nbrs J i).erase j, w k i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l451">        rw [Finset.mul_sum]</span>
+<span data-line id="l452">        exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum <b class="sD73A49F97583">fun</b> k hk =&gt; ht _ _ (edge_of_mem hk))</span>
+<span data-line id="l453">      <b class="sD73A49F97583">calc</b> _ ≤ |J i j| * (t * ∑ k ∈ (nbrs J i).erase j, w k i) / D := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l454">        _ = t * (|J i j| * (∑ k ∈ (nbrs J i).erase j, w k i) / D) := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l455">        _ ≤ _ := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l456">    <b class="sD73A49F97583">have</b> hsecond : |J i j * A * (D - D₀) / (D * D₀)| ≤ M * w i j * c ^ n := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l457">      <b class="sD73A49F97583">have</b> h3 := hM i j hij</span>
+<span data-line id="l458">      rw [abs_div, abs_mul, abs_of_pos (mul_pos hq hp)]</span>
+<span data-line id="l459">      rw [abs_div, abs_mul, abs_mul, abs_of_nonneg hN₁, abs_two, abs_of_pos (pow_pos hp <b class="s005CC579B8FF">2</b>)] at h3</span>
+<span data-line id="l460">      <b class="sD73A49F97583">calc</b> _ ≤ |J i j * A| * (N₁ * c ^ n) / (D₀ / <b class="s005CC579B8FF">2</b> * D₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l461">            gcongr</span>
+<span data-line id="l462">            exact hcav n i j</span>
+<span data-line id="l463">        _ = |J i j * A| * N₁ * <b class="s005CC579B8FF">2</b> / D₀ ^ <b class="s005CC579B8FF">2</b> * c ^ n := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l464">        _ ≤ _ := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l465">    <b class="sD73A49F97583">have</b> h4 : c ^ n ≤ c₂ ^ n := pow_le_pow_left₀ hc0.le hcc₂.le n</span>
+<span data-line id="l466">    rw [hsplit]</span>
+<span data-line id="l467">    refine (abs_add_le _ _).trans ?_</span>
+<span data-line id="l468">    rw [abs_neg]</span>
+<span data-line id="l469">    <b class="sD73A49F97583">have</b> h5 : M * w i j * c ^ n ≤ M * w i j * c₂ ^ n :=</span>
+<span data-line id="l470">      mul_le_mul_of_nonneg_left h4 (mul_nonneg hM0 (hw0 i j hij).le)</span>
+<span data-line id="l471">    <b class="sD73A49F97583">calc</b> _ ≤ t * (c₂ * w i j) + M * w i j * c₂ ^ n := add_le_add hfirst (hsecond.trans h5)</span>
+<span data-line id="l472">      _ = _ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l473">  obtain ⟨r, C, hr0, hr1, hC0, hr⟩ := exists_perturbed_rate</span>
+<span data-line id="l474">    (e := <b class="sD73A49F97583">fun</b> n i j =&gt; ((step J h)^[n] m₀).<b class="s005CC579B8FF">2</b> i j - β i j) hw0 hc₂<b class="s005CC579B8FF">0</b> hc₂<b class="s005CC579B8FF">1</b> hM0 hrec</span>
+<span data-line id="l475">  refine ⟨max r c, max C K, lt_max_of_lt_left hr0, max_lt hr1 hc1, <b class="sD73A49F97583">fun</b> n i j hij =&gt; ⟨?_, ?_⟩⟩</span>
+<span data-line id="l476">  · rw [step_iterate_fst]</span>
+<span data-line id="l477">    refine (hK n i j hij).trans ?_</span>
+<span data-line id="l478">    gcongr</span>
+<span data-line id="l479">    · exact le_max_right _ _</span>
+<span data-line id="l480">    · exact le_max_right _ _</span>
+<span data-line id="l481">  · refine (hr n i j hij).trans ?_</span>
+<span data-line id="l482">    gcongr</span>
+<span data-line id="l483">    · exact le_max_left _ _</span>
+<span data-line id="l484">    · exact le_max_left _ _</span>
+<span data-line id="l485"></span>
+<span data-line id="l486"><b class="s6A737D6A737D">/-! ### Conditions on the matrix and on the factors -/</b></span>
+<span data-line id="l487"></span>
+<span data-line id="l488"><b class="s6A737D6A737D">/-- The comparison matrix: the diagonal of `J`, and `-|J i j|` off it. -/</b></span>
+<span data-line id="l489"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">comparison</b> (J : Matrix V V ℝ) : Matrix V V ℝ := .of <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">if</b> i = j <b class="sD73A49F97583">then</b> J i i <b class="sD73A49F97583">else</b> -|J i j|</span>
+<span data-line id="l490"></span>
+<span data-line id="l491"><b class="s6A737D6A737D">/-- `J` is walk-summable: its comparison matrix is positive definite. For `J` with unit diagonal, `J = 1 - R`, this</b></span>
+<span data-line id="l492"><b class="s6A737D6A737D">says that `1 - |R|` is positive definite, equivalently that the spectral radius of `|R|` is below one. -/</b></span>
+<span data-line id="l493"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">WalkSummable</b> (J : Matrix V V ℝ) : <b class="sD73A49F97583">Prop</b> := (comparison J).PosDef</span>
+<span data-line id="l494"></span>
+<span data-line id="l495"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">comparison_mulVec</b> (hJ : J.IsSymm) (d : V → ℝ) (i : V) :</span>
+<span data-line id="l496">    (comparison J *ᵥ d) i = J i i * d i - ∑ k ∈ nbrs J i, |J k i| * d k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l497">  <b class="sD73A49F97583">have</b> h1 : ∑ k ∈ nbrs J i, |J k i| * d k = ∑ k ∈ Finset.univ.erase i, |J k i| * d k :=</span>
+<span data-line id="l498">    Finset.sum_subset (<b class="sD73A49F97583">fun</b> k hk =&gt; Finset.mem_erase.<b class="s005CC579B8FF">2</b> ⟨(mem_nbrs.<b class="s005CC579B8FF">1</b> hk).<b class="s005CC579B8FF">1</b>, Finset.mem_univ k⟩) <b class="sD73A49F97583">fun</b> k hk hk&#039; =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l499">      <b class="sD73A49F97583">have</b> h0 : J k i = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l500">        by_contra h0</span>
+<span data-line id="l501">        exact hk&#039; (mem_nbrs.<b class="s005CC579B8FF">2</b> ⟨(Finset.mem_erase.<b class="s005CC579B8FF">1</b> hk).<b class="s005CC579B8FF">1</b>, h0⟩)</span>
+<span data-line id="l502">      rw [h0, abs_zero, zero_mul]</span>
+<span data-line id="l503">  rw [h1, mulVec, dotProduct, ← Finset.add_sum_erase _ _ (Finset.mem_univ i), sub_eq_add_neg,</span>
+<span data-line id="l504">    ← Finset.sum_neg_distrib]</span>
+<span data-line id="l505">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l506">  · simp [comparison]</span>
+<span data-line id="l507">  · refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k hk =&gt; ?_</span>
+<span data-line id="l508">    <b class="sD73A49F97583">have</b> h2 : i ≠ k := (Finset.mem_erase.<b class="s005CC579B8FF">1</b> hk).<b class="s005CC579B8FF">1</b>.symm</span>
+<span data-line id="l509">    simp [comparison, h2, hJ.apply k i]</span>
+<span data-line id="l510"></span>
+<span data-line id="l511"><b class="s6A737D6A737D">/-- A walk-summable matrix is diagonally dominant for suitable weights. -/</b></span>
+<span data-line id="l512"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">WalkSummable.exists_dominant</b> (hJ : J.IsSymm) (hW : WalkSummable J) : ∃ d, Dominant J d := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l513">  set M := comparison J <b class="sD73A49F97583">with</b> hM</span>
+<span data-line id="l514">  <b class="sD73A49F97583">have</b> hu : IsUnit M.det := isUnit_iff_ne_zero.<b class="s005CC579B8FF">2</b> hW.det_pos.ne&#039;</span>
+<span data-line id="l515">  set d : V → ℝ := M⁻¹ *ᵥ <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">with</b> hd</span>
+<span data-line id="l516">  <b class="sD73A49F97583">have</b> hMd : M *ᵥ d = <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [hd, mulVec_mulVec, mul_nonsing_inv _ hu, one_mulVec]</span>
+<span data-line id="l517">  -- the negative part of <b class="s6F42C1B392F0">`d`</b> vanishes</span>
+<span data-line id="l518">  set dn : V → ℝ := <b class="sD73A49F97583">fun</b> i =&gt; max (-d i) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> hdn</span>
+<span data-line id="l519">  set dp : V → ℝ := <b class="sD73A49F97583">fun</b> i =&gt; max (d i) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> hdp</span>
+<span data-line id="l520">  <b class="sD73A49F97583">have</b> hsplit : dp - dn = d := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l521">    ext i</span>
+<span data-line id="l522">    simp only [hdn, hdp, Pi.sub_apply]</span>
+<span data-line id="l523">    rcases le_total <b class="s005CC579B8FF">0</b> (d i) <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l524">    · rw [max_eq_left h, max_eq_right (<b class="sD73A49F97583">by</b> linarith)]; ring</span>
+<span data-line id="l525">    · rw [max_eq_right h, max_eq_left (<b class="sD73A49F97583">by</b> linarith)]; ring</span>
+<span data-line id="l526">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> ≤ dn ⬝ᵥ M *ᵥ d := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l527">    rw [hMd]; exact Finset.sum_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> simp [hdn]</span>
+<span data-line id="l528">  <b class="sD73A49F97583">have</b> h2 : dn ⬝ᵥ M *ᵥ dp ≤ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l529">    simp only [dotProduct, mulVec, Finset.mul_sum]</span>
+<span data-line id="l530">    refine Finset.sum_nonpos <b class="sD73A49F97583">fun</b> i _ =&gt; Finset.sum_nonpos <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l531">    by_cases hij : i = j</span>
+<span data-line id="l532">    · subst hij</span>
+<span data-line id="l533">      <b class="sD73A49F97583">have</b> : dn i * dp i = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l534">        simp only [hdn, hdp]</span>
+<span data-line id="l535">        rcases le_total <b class="s005CC579B8FF">0</b> (d i) <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l536">        · rw [max_eq_right (<b class="sD73A49F97583">by</b> linarith : -d i ≤ <b class="s005CC579B8FF">0</b>), zero_mul]</span>
+<span data-line id="l537">        · rw [max_eq_right h, mul_zero]</span>
+<span data-line id="l538">      rw [mul_left_comm, this, mul_zero]</span>
+<span data-line id="l539">    · <b class="sD73A49F97583">have</b> h3 : M i j = -|J i j| := <b class="sD73A49F97583">by</b> simp [hM, comparison, hij]</span>
+<span data-line id="l540">      rw [h3]</span>
+<span data-line id="l541">      <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">0</b> ≤ dn i * (|J i j| * dp j) :=</span>
+<span data-line id="l542">        mul_nonneg (le_max_right _ _) (mul_nonneg (abs_nonneg _) (le_max_right _ _))</span>
+<span data-line id="l543">      linarith</span>
+<span data-line id="l544">  <b class="sD73A49F97583">have</b> h3 : dn = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l545">    by_contra h0</span>
+<span data-line id="l546">    <b class="sD73A49F97583">have</b> h4 := hW.dotProduct_mulVec_pos h0</span>
+<span data-line id="l547">    simp only [star_trivial] at h4</span>
+<span data-line id="l548">    rw [← hsplit, mulVec_sub, dotProduct_sub] at h1</span>
+<span data-line id="l549">    linarith</span>
+<span data-line id="l550">  <b class="sD73A49F97583">have</b> hd0 : ∀ i, <b class="s005CC579B8FF">0</b> ≤ d i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l551">    <b class="sD73A49F97583">have</b> := congrFun h3 i</span>
+<span data-line id="l552">    simp only [hdn, Pi.zero_apply] at this</span>
+<span data-line id="l553">    linarith [le_max_left (-d i) <b class="s005CC579B8FF">0</b>]</span>
+<span data-line id="l554">  <b class="sD73A49F97583">have</b> hrow : ∀ i, J i i * d i - ∑ k ∈ nbrs J i, |J k i| * d k = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l555">    rw [← comparison_mulVec hJ, ← hM, hMd]</span>
+<span data-line id="l556">  refine ⟨d, <b class="sD73A49F97583">fun</b> i =&gt; ?_, <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> linarith [hrow i]⟩</span>
+<span data-line id="l557">  <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">0</b> ≤ ∑ k ∈ nbrs J i, |J k i| * d k := Finset.sum_nonneg <b class="sD73A49F97583">fun</b> k _ =&gt; mul_nonneg (abs_nonneg _) (hd0 k)</span>
+<span data-line id="l558">  refine (hd0 i).lt_of_ne <b class="sD73A49F97583">fun</b> h0 =&gt; ?_</span>
+<span data-line id="l559">  <b class="sD73A49F97583">have</b> h5 := hrow i</span>
+<span data-line id="l560">  rw [← h0, mul_zero] at h5</span>
+<span data-line id="l561">  linarith</span>
+<span data-line id="l562"></span>
+<span data-line id="l563"><b class="s6A737D6A737D">/-- **Walk-summable graphs converge to the exact means**, from every start with nonnegative precisions `a`, whatever</b></span>
+<span data-line id="l564"><b class="s6A737D6A737D">the linear terms. -/</b></span>
+<span data-line id="l565"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">converges_of_walkSummable</b> (hJ : J.IsSymm) (hW : WalkSummable J) {h x : V → ℝ} (hx : J *ᵥ x = h)</span>
+<span data-line id="l566">    (m₀ : (V → V → ℝ) × (V → V → ℝ)) (h₀ : ∀ i j, Edge J i j → <b class="s005CC579B8FF">0</b> ≤ m₀.<b class="s005CC579B8FF">1</b> i j) :</span>
+<span data-line id="l567">    ∃ s : (V → V → ℝ) × (V → V → ℝ), (∀ i, beliefMean J h s i = x i) ∧</span>
+<span data-line id="l568">      (∀ i, <b class="s005CC579B8FF">0</b> &lt; J i i + ∑ k ∈ nbrs J i, s.<b class="s005CC579B8FF">1</b> k i) ∧ ∃ r K : ℝ, <b class="s005CC579B8FF">0</b> &lt; r ∧ r &lt; <b class="s005CC579B8FF">1</b> ∧ ∀ n i j, Edge J i j →</span>
+<span data-line id="l569">        |((step J h)^[n] m₀).<b class="s005CC579B8FF">1</b> i j - s.<b class="s005CC579B8FF">1</b> i j| ≤ K * r ^ n ∧ |((step J h)^[n] m₀).<b class="s005CC579B8FF">2</b> i j - s.<b class="s005CC579B8FF">2</b> i j| ≤ K * r ^ n := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l570">  obtain ⟨d, hd⟩ := hW.exists_dominant hJ</span>
+<span data-line id="l571">  <b class="sD73A49F97583">have</b> hL := isSub_domSub hJ hd</span>
+<span data-line id="l572">  exact converges_of_dominant hJ hd hx hL m₀ <b class="sD73A49F97583">fun</b> i j hij =&gt; (hL.neg hij).trans (h₀ i j hij)</span>
+<span data-line id="l573"></span>
+<span data-line id="l574"><b class="s6A737D6A737D">/-- `J` is the sum of a prior precision `u i` for each variable and of factors on two variables: `q i j` is the share</b></span>
+<span data-line id="l575"><b class="s6A737D6A737D">of the factor between `i` and `j` in `J j j`. Each factor is nonnegative (`J i j ^ 2 ≤ q i j * q j i`): a linear</b></span>
+<span data-line id="l576"><b class="s6A737D6A737D">constraint `N(A x_i + B x_j; c, Q)` with `Q &gt; 0` is one, and may be flat. Each prior is proper. -/</b></span>
+<span data-line id="l577"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">IsPairwise</b> (J : Matrix V V ℝ) (u : V → ℝ) (q : V → V → ℝ) : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l578">  diag : ∀ i, J i i = u i + ∑ k ∈ nbrs J i, q k i</span>
+<span data-line id="l579">  prior : ∀ i, <b class="s005CC579B8FF">0</b> &lt; u i</span>
+<span data-line id="l580">  nonneg : ∀ i j, Edge J i j → <b class="s005CC579B8FF">0</b> ≤ q i j</span>
+<span data-line id="l581">  factor : ∀ i j, Edge J i j → J i j ^ <b class="s005CC579B8FF">2</b> ≤ q i j * q j i</span>
+<span data-line id="l582"></span>
+<span data-line id="l583"><b class="sD73A49F97583">variable</b> {u : V → ℝ} {q : V → V → ℝ}</span>
+<span data-line id="l584"></span>
+<span data-line id="l585"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsPairwise.isSub</b> (hJ : J.IsSymm) (hq : IsPairwise J u q) : IsSub J <b class="sD73A49F97583">fun</b> i j =&gt; -q i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l586">  <b class="sD73A49F97583">have</b> hc : ∀ i j, Edge J i j → cavity J (<b class="sD73A49F97583">fun</b> i j =&gt; -q i j) i j = u i + q j i := <b class="sD73A49F97583">fun</b> i j hij =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l587">    <b class="sD73A49F97583">have</b> h1 := Finset.add_sum_erase (nbrs J i) (<b class="sD73A49F97583">fun</b> k =&gt; q k i) (mem_nbrs.<b class="s005CC579B8FF">2</b> (edge_symm hJ hij))</span>
+<span data-line id="l588">    rw [cavity, hq.diag, ← h1, Finset.sum_neg_distrib]</span>
+<span data-line id="l589">    ring</span>
+<span data-line id="l590">  <b class="sD73A49F97583">have</b> hpos : ∀ i j, Edge J i j → <b class="s005CC579B8FF">0</b> &lt; cavity J (<b class="sD73A49F97583">fun</b> i j =&gt; -q i j) i j := <b class="sD73A49F97583">fun</b> i j hij =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l591">    rw [hc i j hij]; linarith [hq.prior i, hq.nonneg _ _ (edge_symm hJ hij)]</span>
+<span data-line id="l592">  refine ⟨hpos, <b class="sD73A49F97583">fun</b> i j hij =&gt; ?_⟩</span>
+<span data-line id="l593">  <b class="sD73A49F97583">have</b> h1 := hpos i j hij</span>
+<span data-line id="l594">  <b class="sD73A49F97583">have</b> h2 := hq.factor i j hij</span>
+<span data-line id="l595">  <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">0</b> &lt; J i j ^ <b class="s005CC579B8FF">2</b> := sq_pos_of_ne_zero hij.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l596">  <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">0</b> &lt; q i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l597">    refine (hq.nonneg i j hij).lt_of_ne <b class="sD73A49F97583">fun</b> h0 =&gt; ?_</span>
+<span data-line id="l598">    rw [← h0, zero_mul] at h2</span>
+<span data-line id="l599">    linarith</span>
+<span data-line id="l600">  rw [precStep, neg_div, neg_lt_neg_iff, div_lt_iff₀ h1, hc i j hij]</span>
+<span data-line id="l601">  nlinarith [mul_pos h4 (hq.prior i)]</span>
+<span data-line id="l602"></span>
+<span data-line id="l603"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">factor_nonneg</b> {A B c x y : ℝ} (hA : <b class="s005CC579B8FF">0</b> ≤ A) (hB : <b class="s005CC579B8FF">0</b> ≤ B) (hc : c ^ <b class="s005CC579B8FF">2</b> ≤ A * B) :</span>
+<span data-line id="l604">    <b class="s005CC579B8FF">0</b> ≤ A * x ^ <b class="s005CC579B8FF">2</b> + B * y ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">2</b> * (|c| * (x * y)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l605">  <b class="sD73A49F97583">have</b> h1 : |c| ≤ √A * √B := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l606">    rw [← Real.sqrt_mul hA, ← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt hc</span>
+<span data-line id="l607">  <b class="sD73A49F97583">have</b> h2 : |c| * (x * y) ≤ √A * √B * (|x| * |y|) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l608">    rw [← abs_mul]</span>
+<span data-line id="l609">    exact (mul_le_mul_of_nonneg_left (le_abs_self _) (abs_nonneg _)).trans</span>
+<span data-line id="l610">      (mul_le_mul_of_nonneg_right h1 (abs_nonneg _))</span>
+<span data-line id="l611">  <b class="sD73A49F97583">have</b> h3 := Real.sq_sqrt hA</span>
+<span data-line id="l612">  <b class="sD73A49F97583">have</b> h4 := Real.sq_sqrt hB</span>
+<span data-line id="l613">  nlinarith [sq_nonneg (√A * |x| - √B * |y|), sq_abs x, sq_abs y]</span>
+<span data-line id="l614"></span>
+<span data-line id="l615"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsPairwise.walkSummable</b> (hJ : J.IsSymm) (hq : IsPairwise J u q) : WalkSummable J := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l616">  refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ <b class="sD73A49F97583">fun</b> x hx =&gt; ?_</span>
+<span data-line id="l617">  · ext i j</span>
+<span data-line id="l618">    by_cases hij : i = j</span>
+<span data-line id="l619">    · simp [comparison, hij]</span>
+<span data-line id="l620">    · simp [comparison, hij, Ne.symm hij, hJ.apply i j]</span>
+<span data-line id="l621">  simp only [star_trivial]</span>
+<span data-line id="l622">  set g : V → V → ℝ := <b class="sD73A49F97583">fun</b> i k =&gt; q k i * x i ^ <b class="s005CC579B8FF">2</b> - |J k i| * (x i * x k) <b class="sD73A49F97583">with</b> hg</span>
+<span data-line id="l623">  <b class="sD73A49F97583">have</b> h1 : x ⬝ᵥ comparison J *ᵥ x = ∑ i, u i * x i ^ <b class="s005CC579B8FF">2</b> + ∑ i, ∑ k ∈ nbrs J i, g i k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l624">    rw [dotProduct, ← Finset.sum_add_distrib]</span>
+<span data-line id="l625">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l626">    rw [comparison_mulVec hJ, hq.diag, hg, Finset.sum_sub_distrib, ← Finset.sum_mul, mul_sub, Finset.mul_sum]</span>
+<span data-line id="l627">    <b class="sD73A49F97583">have</b> h2 : ∑ k ∈ nbrs J i, x i * (|J k i| * x k) = ∑ k ∈ nbrs J i, |J k i| * (x i * x k) :=</span>
+<span data-line id="l628">      Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l629">    rw [h2]</span>
+<span data-line id="l630">    ring</span>
+<span data-line id="l631">  <b class="sD73A49F97583">have</b> hswap : ∑ i, ∑ k ∈ nbrs J i, g i k = ∑ i, ∑ k ∈ nbrs J i, g k i :=</span>
+<span data-line id="l632">    Finset.sum_comm&#039; <b class="sD73A49F97583">fun</b> i k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l633">      simp only [Finset.mem_univ, true_and, and_true, mem_nbrs]</span>
+<span data-line id="l634">      exact ⟨edge_symm hJ, edge_symm hJ⟩</span>
+<span data-line id="l635">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> ≤ ∑ i, ∑ k ∈ nbrs J i, g i k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l636">    <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">0</b> ≤ ∑ i, ∑ k ∈ nbrs J i, (g i k + g k i) :=</span>
+<span data-line id="l637">      Finset.sum_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; Finset.sum_nonneg <b class="sD73A49F97583">fun</b> k hk =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l638">        <b class="sD73A49F97583">have</b> he := mem_nbrs.<b class="s005CC579B8FF">1</b> hk</span>
+<span data-line id="l639">        <b class="sD73A49F97583">have</b> h4 := factor_nonneg (x := x i) (y := x k) (hq.nonneg k i he) (hq.nonneg i k (edge_symm hJ he))</span>
+<span data-line id="l640">          (hq.factor k i he)</span>
+<span data-line id="l641">        simp only [hg]</span>
+<span data-line id="l642">        rw [hJ.apply k i, mul_comm (x k) (x i)]</span>
+<span data-line id="l643">        linarith</span>
+<span data-line id="l644">    simp only [Finset.sum_add_distrib] at h3</span>
+<span data-line id="l645">    linarith</span>
+<span data-line id="l646">  obtain ⟨i, hi⟩ := Function.ne_iff.<b class="s005CC579B8FF">1</b> hx</span>
+<span data-line id="l647">  <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">0</b> &lt; ∑ i, u i * x i ^ <b class="s005CC579B8FF">2</b> := Finset.sum_pos&#039; (<b class="sD73A49F97583">fun</b> i _ =&gt; mul_nonneg (hq.prior i).le (sq_nonneg _))</span>
+<span data-line id="l648">    ⟨i, Finset.mem_univ i, mul_pos (hq.prior i) (sq_pos_of_ne_zero hi)⟩</span>
+<span data-line id="l649">  rw [h1]</span>
+<span data-line id="l650">  linarith</span>
+<span data-line id="l651"></span>
+<span data-line id="l652"><b class="s6A737D6A737D">/-- **Graphs of pairwise factors with proper priors always converge**, loops or not, at a linear rate and to the exact</b></span>
+<span data-line id="l653"><b class="s6A737D6A737D">means. The start is any set of messages whose full precisions `a i j + q i j` are nonnegative; `a = -q` is the</b></span>
+<span data-line id="l654"><b class="s6A737D6A737D">uninformative start. -/</b></span>
+<span data-line id="l655"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">converges_of_pairwise</b> (hJ : J.IsSymm) (hq : IsPairwise J u q) {h x : V → ℝ} (hx : J *ᵥ x = h)</span>
+<span data-line id="l656">    (m₀ : (V → V → ℝ) × (V → V → ℝ)) (h₀ : ∀ i j, Edge J i j → <b class="s005CC579B8FF">0</b> ≤ m₀.<b class="s005CC579B8FF">1</b> i j + q i j) :</span>
+<span data-line id="l657">    ∃ s : (V → V → ℝ) × (V → V → ℝ), (∀ i, beliefMean J h s i = x i) ∧</span>
+<span data-line id="l658">      (∀ i, <b class="s005CC579B8FF">0</b> &lt; J i i + ∑ k ∈ nbrs J i, s.<b class="s005CC579B8FF">1</b> k i) ∧ ∃ r K : ℝ, <b class="s005CC579B8FF">0</b> &lt; r ∧ r &lt; <b class="s005CC579B8FF">1</b> ∧ ∀ n i j, Edge J i j →</span>
+<span data-line id="l659">        |((step J h)^[n] m₀).<b class="s005CC579B8FF">1</b> i j - s.<b class="s005CC579B8FF">1</b> i j| ≤ K * r ^ n ∧ |((step J h)^[n] m₀).<b class="s005CC579B8FF">2</b> i j - s.<b class="s005CC579B8FF">2</b> i j| ≤ K * r ^ n := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l660">  obtain ⟨d, hd⟩ := (hq.walkSummable hJ).exists_dominant hJ</span>
+<span data-line id="l661">  exact converges_of_dominant hJ hd hx (hq.isSub hJ) m₀ <b class="sD73A49F97583">fun</b> i j hij =&gt; <b class="sD73A49F97583">by</b> linarith [h₀ i j hij]</span>
+<span data-line id="l662"></span>
+<span data-line id="l663"><b class="sD73A49F97583">end</b> Lenticulum.GaussianPropagation</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

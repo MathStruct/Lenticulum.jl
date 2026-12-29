@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BetheImplicit.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BetheImplicit.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/BetheImplicit.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/BetheImplicit.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BetheImplicit.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BetheImplicit.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/BetheImplicit.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.BetheExistence</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># How a fixed point of belief propagation moves with the potentials</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">Vault note: `Bethe Free Energy`, &quot;The gradient&quot;. The setting is that of `BetheStationary.lean`, with potentials</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`&gt; 0` that depend on one real parameter.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `exists_stationary_family`: a positive stationary point that is `BetheNondegenerate` continues to a family of</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">  positive stationary points for nearby parameters, differentiable at the parameter it starts from.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `exists_hasDerivAt_betheFreeEnergy`: along that family the derivative of the Bethe free energy is that of the</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">  energies at fixed beliefs. This is the envelope theorem without a hypothesis on the beliefs&#039; derivative.</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="s6A737D6A737D">`BetheNondegenerate` asks that the second derivative of the Bethe free energy, as a bilinear form on the tangent</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">directions, has no kernel. Where it fails a fixed point can branch or vanish.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">open</b> Finset Filter Topology</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">variable</b> {F V : <b class="sD73A49F97583">Type</b>*} [Fintype F] [Fintype V] [DecidableEq F] [DecidableEq V]</span>
+<span data-line id="l24">  {X : V → <b class="sD73A49F97583">Type</b>*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]</span>
+<span data-line id="l25">  {s : F → Finset V} {bF : ∀ f, (∀ v : s f, X v) → ℝ} {bV : ∀ v, X v → ℝ}</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s6A737D6A737D">/-- The second derivative of the Bethe free energy in the beliefs, in the directions `d` and `e`. -/</b></span>
+<span data-line id="l28"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">betheHessian</b> (s : F → Finset V) (bF : ∀ f, (∀ v : s f, X v) → ℝ) (bV : ∀ v, X v → ℝ)</span>
+<span data-line id="l29">    (dF eF : ∀ f, (∀ v : s f, X v) → ℝ) (dV eV : ∀ v, X v → ℝ) : ℝ :=</span>
+<span data-line id="l30">  ∑ f, ∑ a, eF f a * (dF f a / bF f a) +</span>
+<span data-line id="l31">    ∑ v, ∑ t, eV v t * ((<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * (dV v t / bV v t))</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="s6A737D6A737D">/-- No tangent direction but 0 is orthogonal to all tangent directions for the second derivative. (With</b></span>
+<span data-line id="l34"><b class="s6A737D6A737D">potentials `&gt; 0` the tangent directions do not depend on them.) -/</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">BetheNondegenerate</b> (s : F → Finset V) (ψ bF : ∀ f, (∀ v : s f, X v) → ℝ) (bV : ∀ v, X v → ℝ) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l36">  ∀ dF dV, IsTangent s ψ dF dV → (∀ eF eV, IsTangent s ψ eF eV → betheHessian s bF bV dF eF dV eV = <b class="s005CC579B8FF">0</b>) →</span>
+<span data-line id="l37">    dF = <b class="s005CC579B8FF">0</b> ∧ dV = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="s6A737D6A737D">/-- The tangent directions as a linear subspace. -/</b></span>
+<span data-line id="l40"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">tangentSpace</b> (s : F → Finset V) (ψ : ∀ f, (∀ v : s f, X v) → ℝ) :</span>
+<span data-line id="l41">    Submodule ℝ ((∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ)) :=</span>
+<span data-line id="l42">  ⨅ i, LinearMap.ker (constraint s ψ i)</span>
+<span data-line id="l43"></span>
+<span data-line id="l44">omit [Fintype F] [Fintype V] [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l45"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mem_tangentSpace</b> {ψ : ∀ f, (∀ v : s f, X v) → ℝ}</span>
+<span data-line id="l46">    {d : (∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ)} :</span>
+<span data-line id="l47">    d ∈ tangentSpace s ψ ↔ IsTangent s ψ d.<b class="s005CC579B8FF">1</b> d.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l48">  rw [tangentSpace, Submodule.mem_iInf]</span>
+<span data-line id="l49">  constructor</span>
+<span data-line id="l50">  · intro hd</span>
+<span data-line id="l51">    refine ⟨<b class="sD73A49F97583">fun</b> f a h0 =&gt; ?_, <b class="sD73A49F97583">fun</b> f =&gt; hd (.inl f), <b class="sD73A49F97583">fun</b> v =&gt; hd (.inr (.inl v)),</span>
+<span data-line id="l52">      <b class="sD73A49F97583">fun</b> f v t =&gt; sub_eq_zero.mp (hd (.inr (.inr (.inl ⟨f, v, t⟩))))⟩</span>
+<span data-line id="l53">    <b class="sD73A49F97583">have</b> h1 : (<b class="sD73A49F97583">if</b> ψ f a = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> d.<b class="s005CC579B8FF">1</b> f a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">0</b> := hd (.inr (.inr (.inr ⟨f, a⟩)))</span>
+<span data-line id="l54">    rwa [ite_eq_left h0] at h1</span>
+<span data-line id="l55">  · rintro hd (f | v | ⟨f, v, t⟩ | ⟨f, a⟩)</span>
+<span data-line id="l56">    · exact hd.sum_factor f</span>
+<span data-line id="l57">    · exact hd.sum_var v</span>
+<span data-line id="l58">    · exact sub_eq_zero.mpr (hd.marginal f v t)</span>
+<span data-line id="l59">    · change (<b class="sD73A49F97583">if</b> ψ f a = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> d.<b class="s005CC579B8FF">1</b> f a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l60">      split_ifs <b class="sD73A49F97583">with</b> h0</span>
+<span data-line id="l61">      · exact hd.support f a h0</span>
+<span data-line id="l62">      · rfl</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s6A737D6A737D">/-- The implicit function theorem for an equation `∑ i, G i (r, d) * p i e = 0` for all `e`, with unknown `d`</b></span>
+<span data-line id="l65"><b class="s6A737D6A737D">in the same space as `e`. -/</b></span>
+<span data-line id="l66"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_implicit_of_forms</b> {T ι : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup T] [NormedSpace ℝ T] [FiniteDimensional ℝ T]</span>
+<span data-line id="l67">    [Fintype ι] {p : ι → T →L[ℝ] ℝ} {G : ι → ℝ × T → ℝ} {G&#039; : ι → ℝ × T →L[ℝ] ℝ} {r₀ : ℝ}</span>
+<span data-line id="l68">    (hG : ∀ i, HasStrictFDerivAt (G i) (G&#039; i) (r₀, <b class="s005CC579B8FF">0</b>)) (h0 : ∀ e, ∑ i, G i (r₀, <b class="s005CC579B8FF">0</b>) * p i e = <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l69">    (hnd : ∀ d, (∀ e, ∑ i, G&#039; i (<b class="s005CC579B8FF">0</b>, d) * p i e = <b class="s005CC579B8FF">0</b>) → d = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l70">    ∃ D : ℝ → T, D r₀ = <b class="s005CC579B8FF">0</b> ∧ (∃ D&#039;, HasDerivAt D D&#039; r₀) ∧ ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, ∀ e, ∑ i, G i (r, D r) * p i e = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">  <b class="sD73A49F97583">have</b> : CompleteSpace T := FiniteDimensional.completeSpace ℝ T</span>
+<span data-line id="l72">  <b class="sD73A49F97583">have</b> hΦ : HasStrictFDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; ∑ i, G i x • p i) (∑ i, (G&#039; i).smulRight (p i)) (r₀, (<b class="s005CC579B8FF">0</b> : T)) :=</span>
+<span data-line id="l73">    HasStrictFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> i _ =&gt; (hG i).smul_const (p i)</span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> hH : ∀ d e : T, ((∑ i, (G&#039; i).smulRight (p i)) ∘L .inr ℝ ℝ T) d e = ∑ i, G&#039; i (<b class="s005CC579B8FF">0</b>, d) * p i e := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l75">    intro d e</span>
+<span data-line id="l76">    simp</span>
+<span data-line id="l77">  <b class="sD73A49F97583">have</b> hinv : ((∑ i, (G&#039; i).smulRight (p i)) ∘L .inr ℝ ℝ T).IsInvertible := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l78">    <b class="sD73A49F97583">have</b> hinj : Function.Injective ((∑ i, (G&#039; i).smulRight (p i)) ∘L .inr ℝ ℝ T).toLinearMap := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l79">      rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot&#039;]</span>
+<span data-line id="l80">      intro d hd</span>
+<span data-line id="l81">      exact hnd d <b class="sD73A49F97583">fun</b> e =&gt; <b class="sD73A49F97583">by</b> rw [← hH]; exact DFunLike.congr_fun hd e</span>
+<span data-line id="l82">    <b class="sD73A49F97583">have</b> hrank : Module.finrank ℝ T = Module.finrank ℝ (T →L[ℝ] ℝ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l83">      rw [← (LinearMap.toContinuousLinearMap : (T →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (T →L[ℝ] ℝ)).finrank_eq]</span>
+<span data-line id="l84">      exact (Subspace.dual_finrank_eq (K := ℝ) (V := T)).symm</span>
+<span data-line id="l85">    exact ⟨(LinearMap.linearEquivOfInjective _ hinj hrank).toContinuousLinearEquiv, <b class="sD73A49F97583">by</b> ext; rfl⟩</span>
+<span data-line id="l86">  refine ⟨hΦ.implicitFunctionOfProdDomain hinv,</span>
+<span data-line id="l87">    (hΦ.eventually_apply_eq_iff_implicitFunctionOfProdDomain hinv).self_of_nhds.mp rfl,</span>
+<span data-line id="l88">    ⟨_, (hΦ.hasStrictFDerivAt_implicitFunctionOfProdDomain hinv).hasFDerivAt.hasDerivAt⟩, ?_⟩</span>
+<span data-line id="l89">  filter_upwards [hΦ.eventually_apply_implicitFunctionOfProdDomain hinv] <b class="sD73A49F97583">with</b> r hr e</span>
+<span data-line id="l90">  <b class="sD73A49F97583">have</b> := DFunLike.congr_fun hr e</span>
+<span data-line id="l91">  simpa [h0] using this</span>
+<span data-line id="l92"></span>
+<span data-line id="l93">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l94"><b class="s6A737D6A737D">/-- **A nondegenerate stationary point continues to a family of stationary points, differentiable at `r₀`.** -/</b></span>
+<span data-line id="l95"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_stationary_family</b> {ψ : ℝ → ∀ f, (∀ v : s f, X v) → ℝ} {dψ : ∀ f, (∀ v : s f, X v) → ℝ} {r₀ : ℝ}</span>
+<span data-line id="l96">    (hψ : ∀ f a, HasStrictDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; ψ r f a) (dψ f a) r₀) (hψ0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ r₀ f a)</span>
+<span data-line id="l97">    (hF : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a) (hV : ∀ v t, <b class="s005CC579B8FF">0</b> &lt; bV v t) (hb : LocallyConsistent s bF bV)</span>
+<span data-line id="l98">    (hst : IsStationary s (ψ r₀) bF bV) (hnd : BetheNondegenerate s (ψ r₀) bF bV) :</span>
+<span data-line id="l99">    ∃ (cF : ℝ → ∀ f, (∀ v : s f, X v) → ℝ) (cV : ℝ → ∀ v, X v → ℝ),</span>
+<span data-line id="l100">      cF r₀ = bF ∧ cV r₀ = bV ∧</span>
+<span data-line id="l101">      (∃ dF : ∀ f, (∀ v : s f, X v) → ℝ, ∀ f a, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; cF r f a) (dF f a) r₀) ∧</span>
+<span data-line id="l102">      (∃ dV : ∀ v, X v → ℝ, ∀ v t, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; cV r v t) (dV v t) r₀) ∧</span>
+<span data-line id="l103">      ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, (∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ r f a) ∧ (∀ f a, <b class="s005CC579B8FF">0</b> &lt; cF r f a) ∧ (∀ v t, <b class="s005CC579B8FF">0</b> &lt; cV r v t) ∧</span>
+<span data-line id="l104">        LocallyConsistent s (cF r) (cV r) ∧ IsStationary s (ψ r) (cF r) (cV r) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l105">  set T := tangentSpace s (ψ r₀) <b class="sD73A49F97583">with</b> hT</span>
+<span data-line id="l106">  -- coordinates of a tangent direction</span>
+<span data-line id="l107">  <b class="sD73A49F97583">let</b> pF : ∀ f, (∀ v : s f, X v) → T →L[ℝ] ℝ := <b class="sD73A49F97583">fun</b> f a =&gt; LinearMap.toContinuousLinearMap</span>
+<span data-line id="l108">    { toFun := <b class="sD73A49F97583">fun</b> d : T =&gt; d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> f a, map_add&#039; := <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl, map_smul&#039; := <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl }</span>
+<span data-line id="l109">  <b class="sD73A49F97583">let</b> pV : ∀ v, X v → T →L[ℝ] ℝ := <b class="sD73A49F97583">fun</b> v t =&gt; LinearMap.toContinuousLinearMap</span>
+<span data-line id="l110">    { toFun := <b class="sD73A49F97583">fun</b> d : T =&gt; d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> v t, map_add&#039; := <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl, map_smul&#039; := <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl }</span>
+<span data-line id="l111">  <b class="sD73A49F97583">have</b> hpF : ∀ f a (d : T), pF f a d = d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> f a := <b class="sD73A49F97583">fun</b> _ _ _ =&gt; rfl</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> hpV : ∀ v t (d : T), pV v t d = d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> v t := <b class="sD73A49F97583">fun</b> _ _ _ =&gt; rfl</span>
+<span data-line id="l113">  -- the entries of the gradient of the free energy</span>
+<span data-line id="l114">  <b class="sD73A49F97583">let</b> p : (Σ f, ∀ v : s f, X v) ⊕ (Σ v, X v) → T →L[ℝ] ℝ := Sum.elim (<b class="sD73A49F97583">fun</b> i =&gt; pF i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">fun</b> i =&gt; pV i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l115">  <b class="sD73A49F97583">let</b> G : (Σ f, ∀ v : s f, X v) ⊕ (Σ v, X v) → ℝ × T → ℝ := Sum.elim</span>
+<span data-line id="l116">    (<b class="sD73A49F97583">fun</b> i x =&gt; Real.log (bF i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b> + pF i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b> x.<b class="s005CC579B8FF">2</b>) - Real.log (ψ x.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b>) + <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l117">    <b class="sD73A49F97583">fun</b> i x =&gt; (<b class="s005CC579B8FF">1</b> - (factorDegree s i.<b class="s005CC579B8FF">1</b> : ℝ)) * (Real.log (bV i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b> + pV i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b> x.<b class="s005CC579B8FF">2</b>) + <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l118">  <b class="sD73A49F97583">let</b> G&#039; : (Σ f, ∀ v : s f, X v) ⊕ (Σ v, X v) → ℝ × T →L[ℝ] ℝ := Sum.elim</span>
+<span data-line id="l119">    (<b class="sD73A49F97583">fun</b> i =&gt; (bF i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b>)⁻¹ • (pF i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b>).comp (.snd ℝ ℝ T) - (ψ r₀ i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b>)⁻¹ • dψ i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b> • .fst ℝ ℝ T)</span>
+<span data-line id="l120">    <b class="sD73A49F97583">fun</b> i =&gt; (<b class="s005CC579B8FF">1</b> - (factorDegree s i.<b class="s005CC579B8FF">1</b> : ℝ)) • (bV i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b>)⁻¹ • (pV i.<b class="s005CC579B8FF">1</b> i.<b class="s005CC579B8FF">2</b>).comp (.snd ℝ ℝ T)</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hG : ∀ i, HasStrictFDerivAt (G i) (G&#039; i) (r₀, <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l122">    rintro (⟨f, a⟩ | ⟨v, t⟩)</span>
+<span data-line id="l123">    · <b class="sD73A49F97583">have</b> h1 : HasStrictFDerivAt (<b class="sD73A49F97583">fun</b> x : ℝ × T =&gt; bF f a + pF f a x.<b class="s005CC579B8FF">2</b>) ((pF f a).comp (.snd ℝ ℝ T)) (r₀, <b class="s005CC579B8FF">0</b>) :=</span>
+<span data-line id="l124">        ((pF f a).comp (.snd ℝ ℝ T)).hasStrictFDerivAt.const_add (bF f a)</span>
+<span data-line id="l125">      <b class="sD73A49F97583">have</b> h2 : HasStrictFDerivAt (<b class="sD73A49F97583">fun</b> x : ℝ × T =&gt; ψ x.<b class="s005CC579B8FF">1</b> f a) (dψ f a • .fst ℝ ℝ T) (r₀, <b class="s005CC579B8FF">0</b>) :=</span>
+<span data-line id="l126">        HasStrictDerivAt.comp_hasStrictFDerivAt (r₀, (<b class="s005CC579B8FF">0</b> : T)) (h₂ := <b class="sD73A49F97583">fun</b> r =&gt; ψ r f a) (hψ f a)</span>
+<span data-line id="l127">          (ContinuousLinearMap.fst ℝ ℝ T).hasStrictFDerivAt</span>
+<span data-line id="l128">      <b class="sD73A49F97583">have</b> h3 := (h1.log (<b class="sD73A49F97583">by</b> simpa using (hF f a).ne&#039;)).sub (h2.log (hψ0 f a).ne&#039;)</span>
+<span data-line id="l129">      refine (h3.add_const <b class="s005CC579B8FF">1</b>).congr_fderiv ?_</span>
+<span data-line id="l130">      simp [G&#039;]</span>
+<span data-line id="l131">    · <b class="sD73A49F97583">have</b> h1 : HasStrictFDerivAt (<b class="sD73A49F97583">fun</b> x : ℝ × T =&gt; bV v t + pV v t x.<b class="s005CC579B8FF">2</b>) ((pV v t).comp (.snd ℝ ℝ T)) (r₀, <b class="s005CC579B8FF">0</b>) :=</span>
+<span data-line id="l132">        ((pV v t).comp (.snd ℝ ℝ T)).hasStrictFDerivAt.const_add (bV v t)</span>
+<span data-line id="l133">      refine (((h1.log (<b class="sD73A49F97583">by</b> simpa using (hV v t).ne&#039;)).add_const <b class="s005CC579B8FF">1</b>).const_mul _).congr_fderiv ?_</span>
+<span data-line id="l134">      simp [G&#039;]</span>
+<span data-line id="l135">  <b class="sD73A49F97583">have</b> hslope : ∀ r (d e : T), ∑ i, G i (r, d) * p i e =</span>
+<span data-line id="l136">      betheSlope s (ψ r) (bF + d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>) (bV + d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">    intro r d e</span>
+<span data-line id="l138">    rw [betheSlope, Fintype.sum_sum_type, Fintype.sum_sigma, Fintype.sum_sigma]</span>
+<span data-line id="l139">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l140">    · exact sum_congr rfl <b class="sD73A49F97583">fun</b> f _ =&gt; sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; mul_comm _ _</span>
+<span data-line id="l141">    · exact sum_congr rfl <b class="sD73A49F97583">fun</b> v _ =&gt; sum_congr rfl <b class="sD73A49F97583">fun</b> t _ =&gt; mul_comm _ _</span>
+<span data-line id="l142">  <b class="sD73A49F97583">have</b> hhess : ∀ d e : T, ∑ i, G&#039; i (<b class="s005CC579B8FF">0</b>, d) * p i e = betheHessian s bF bV d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">    intro d e</span>
+<span data-line id="l144">    rw [betheHessian, Fintype.sum_sum_type, Fintype.sum_sigma, Fintype.sum_sigma]</span>
+<span data-line id="l145">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l146">    · refine sum_congr rfl <b class="sD73A49F97583">fun</b> f _ =&gt; sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l147">      simp [G&#039;, p, hpF, div_eq_inv_mul, mul_comm]</span>
+<span data-line id="l148">    · refine sum_congr rfl <b class="sD73A49F97583">fun</b> v _ =&gt; sum_congr rfl <b class="sD73A49F97583">fun</b> t _ =&gt; ?_</span>
+<span data-line id="l149">      simp [G&#039;, p, hpV, div_eq_inv_mul, mul_comm]</span>
+<span data-line id="l150">  obtain ⟨D, hD0, ⟨D&#039;, hDd⟩, hDr⟩ := exists_implicit_of_forms (p := p) hG</span>
+<span data-line id="l151">    (<b class="sD73A49F97583">fun</b> e =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l152">      rw [hslope]</span>
+<span data-line id="l153">      simpa using (isStationary_iff_slope ((sameSupport_iff_of_pos hψ0).mpr hF) hV).mp hst e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> e.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l154">        (mem_tangentSpace.mp e.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l155">    <b class="sD73A49F97583">fun</b> d hd =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l156">      <b class="sD73A49F97583">have</b> h1 := hnd d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> d.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> (mem_tangentSpace.mp d.<b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">fun</b> eF eV he =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l157">        <b class="sD73A49F97583">have</b> := hhess d ⟨(eF, eV), mem_tangentSpace.mpr he⟩</span>
+<span data-line id="l158">        rw [← this]</span>
+<span data-line id="l159">        exact hd _</span>
+<span data-line id="l160">      exact Subtype.ext (Prod.ext h1.<b class="s005CC579B8FF">1</b> h1.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> hcF : ∀ f a, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; bF f a + pF f a (D r)) _ r₀ := <b class="sD73A49F97583">fun</b> f a =&gt;</span>
+<span data-line id="l162">    ((pF f a).hasFDerivAt.comp_hasDerivAt r₀ hDd).const_add _</span>
+<span data-line id="l163">  <b class="sD73A49F97583">have</b> hcV : ∀ v t, HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; bV v t + pV v t (D r)) _ r₀ := <b class="sD73A49F97583">fun</b> v t =&gt;</span>
+<span data-line id="l164">    ((pV v t).hasFDerivAt.comp_hasDerivAt r₀ hDd).const_add _</span>
+<span data-line id="l165">  refine ⟨<b class="sD73A49F97583">fun</b> r =&gt; bF + (D r).<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> r =&gt; bV + (D r).<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> simp [hD0], <b class="sD73A49F97583">by</b> simp [hD0],</span>
+<span data-line id="l166">    ⟨_, hcF⟩, ⟨_, hcV⟩, ?_⟩</span>
+<span data-line id="l167">  <b class="sD73A49F97583">have</b> e1 : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ r f a := eventually_all.mpr <b class="sD73A49F97583">fun</b> f =&gt; eventually_all.mpr <b class="sD73A49F97583">fun</b> a =&gt;</span>
+<span data-line id="l168">    (hψ f a).hasDerivAt.continuousAt.eventually (lt_mem_nhds (hψ0 f a))</span>
+<span data-line id="l169">  <b class="sD73A49F97583">have</b> e2 : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, ∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a + pF f a (D r) :=</span>
+<span data-line id="l170">    eventually_all.mpr <b class="sD73A49F97583">fun</b> f =&gt; eventually_all.mpr <b class="sD73A49F97583">fun</b> a =&gt;</span>
+<span data-line id="l171">      (hcF f a).continuousAt.eventually (lt_mem_nhds (<b class="sD73A49F97583">by</b> simpa [hD0] using hF f a))</span>
+<span data-line id="l172">  <b class="sD73A49F97583">have</b> e3 : ∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, ∀ v t, <b class="s005CC579B8FF">0</b> &lt; bV v t + pV v t (D r) :=</span>
+<span data-line id="l173">    eventually_all.mpr <b class="sD73A49F97583">fun</b> v =&gt; eventually_all.mpr <b class="sD73A49F97583">fun</b> t =&gt;</span>
+<span data-line id="l174">      (hcV v t).continuousAt.eventually (lt_mem_nhds (<b class="sD73A49F97583">by</b> simpa [hD0] using hV v t))</span>
+<span data-line id="l175">  filter_upwards [e1, e2, e3, hDr] <b class="sD73A49F97583">with</b> r h1 h2 h3 h4</span>
+<span data-line id="l176">  refine ⟨h1, h2, h3, <b class="sD73A49F97583">by</b> simpa using hb.add_smul (mem_tangentSpace.mp (D r).<b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">1</b>, ?_⟩</span>
+<span data-line id="l177">  refine (isStationary_iff_slope ((sameSupport_iff_of_pos h1).mpr h2) h3).mpr <b class="sD73A49F97583">fun</b> eF eV he =&gt; ?_</span>
+<span data-line id="l178">  <b class="sD73A49F97583">have</b> he&#039; : IsTangent s (ψ r₀) eF eV :=</span>
+<span data-line id="l179">    ⟨<b class="sD73A49F97583">fun</b> f a h0 =&gt; absurd h0 (hψ0 f a).ne&#039;, he.sum_factor, he.sum_var, he.marginal⟩</span>
+<span data-line id="l180">  <b class="sD73A49F97583">have</b> h5 := h4 ⟨(eF, eV), mem_tangentSpace.mpr he&#039;⟩</span>
+<span data-line id="l181">  rwa [hslope] at h5</span>
+<span data-line id="l182"></span>
+<span data-line id="l183">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l184"><b class="s6A737D6A737D">/-- **The envelope gradient at a nondegenerate fixed point.** The Bethe free energy of the stationary points</b></span>
+<span data-line id="l185"><b class="s6A737D6A737D">near `(bF, bV)` is differentiable, with the derivative of the energies at the fixed beliefs `bF`. -/</b></span>
+<span data-line id="l186"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_hasDerivAt_betheFreeEnergy</b> {ψ : ℝ → ∀ f, (∀ v : s f, X v) → ℝ}</span>
+<span data-line id="l187">    {dψ : ∀ f, (∀ v : s f, X v) → ℝ} {r₀ : ℝ}</span>
+<span data-line id="l188">    (hψ : ∀ f a, HasStrictDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; ψ r f a) (dψ f a) r₀) (hψ0 : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ r₀ f a)</span>
+<span data-line id="l189">    (hF : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a) (hV : ∀ v t, <b class="s005CC579B8FF">0</b> &lt; bV v t) (hb : LocallyConsistent s bF bV)</span>
+<span data-line id="l190">    (hst : IsStationary s (ψ r₀) bF bV) (hnd : BetheNondegenerate s (ψ r₀) bF bV) :</span>
+<span data-line id="l191">    ∃ (cF : ℝ → ∀ f, (∀ v : s f, X v) → ℝ) (cV : ℝ → ∀ v, X v → ℝ), cF r₀ = bF ∧ cV r₀ = bV ∧</span>
+<span data-line id="l192">      (∀ᶠ r <b class="sD73A49F97583">in</b> 𝓝 r₀, (∀ f a, <b class="s005CC579B8FF">0</b> &lt; cF r f a) ∧ (∀ v t, <b class="s005CC579B8FF">0</b> &lt; cV r v t) ∧</span>
+<span data-line id="l193">        LocallyConsistent s (cF r) (cV r) ∧ IsStationary s (ψ r) (cF r) (cV r)) ∧</span>
+<span data-line id="l194">      HasDerivAt (<b class="sD73A49F97583">fun</b> r =&gt; betheFreeEnergy s (ψ r) (cF r) (cV r))</span>
+<span data-line id="l195">        (∑ f, ∑ a, bF f a * -(dψ f a / ψ r₀ f a)) r₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l196">  obtain ⟨cF, cV, h1, h2, ⟨dF, hdF⟩, ⟨dV, hdV⟩, h⟩ := exists_stationary_family hψ hψ0 hF hV hb hst hnd</span>
+<span data-line id="l197">  refine ⟨cF, cV, h1, h2, h.mono <b class="sD73A49F97583">fun</b> r h =&gt; h.<b class="s005CC579B8FF">2</b>, ?_⟩</span>
+<span data-line id="l198">  subst h1 h2</span>
+<span data-line id="l199">  exact hasDerivAt_betheFreeEnergy_of_isStationary (<b class="sD73A49F97583">fun</b> f a =&gt; (hψ f a).hasDerivAt) hdF hdV</span>
+<span data-line id="l200">    (<b class="sD73A49F97583">fun</b> f a =&gt; .inl ⟨hψ0 f a, hF f a⟩) hV (h.mono <b class="sD73A49F97583">fun</b> r h =&gt; h.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) hst</span>
+<span data-line id="l201"></span>
+<span data-line id="l202"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

@@ -1,0 +1,744 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BeliefPropagation.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BeliefPropagation.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/BeliefPropagation.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/BeliefPropagation.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BeliefPropagation.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BeliefPropagation.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/BeliefPropagation.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Local convergence of belief propagation, and what damping does</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Gaussian Graphs/Loopy Message Passing.md`, &quot;Local convergence&quot;. A flooding sweep is a map `T` on the</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">messages, in natural parameters or any other smooth coordinates, and `x₀` is a fixed point of it.</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `linear_rate`: if every complex eigenvalue of the Jacobian at `x₀` has modulus below `q &lt; 1`, the sweeps</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">  converge from every start near `x₀`, with error at most `C qⁿ`.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `eigenvaluesBelow_of_acyclic`: if no message depends on itself, as on a tree, all eigenvalues are `0`.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `exists_uniform_damping_iff`: damping **all** messages can make a fixed point stable exactly when every</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">  eigenvalue `λ` has `Re λ &lt; 1`.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `exists_oneSided_damping_iff`: damping only the factor-to-variable messages, as Mycelium does, can exactly</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">  when every eigenvalue `ν` of the round trip `B C` has `Re ν &lt; 1`. That is weaker</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">  (`re_roundTrip_lt_one_of_uniform`), and it never destroys stability (`eigenvaluesBelow_dampedSweep`).</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `eigenvaluesBelow_sequential_iff`: one sequential sweep does the work of two flooding sweeps.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `flood_converges`: for a pairwise model with binary variables a condition on the couplings alone gives</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">  convergence from **every** start, to a unique fixed point.</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">open</b> Filter Topology Matrix</span>
+<span data-line id="l23"><b class="sD73A49F97583">open scoped</b> Matrix.Norms.Operator</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">namespace</b> Lenticulum.BeliefPropagation</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s6A737D6A737D">/-! ### The local rate -/</b></span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="sD73A49F97583">section</b> Rate</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [NormedSpace ℝ E] {T : E → E} {J : E →L[ℝ] E} {x₀ : E}</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="s6A737D6A737D">/-- If some power of the derivative at a fixed point has norm below `q ^ N`, the iteration converges at</b></span>
+<span data-line id="l34"><b class="s6A737D6A737D">the rate `q` from every start near the fixed point. -/</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">rate_of_norm_pow_lt</b> (hfix : T x₀ = x₀) (hT : HasFDerivAt T J x₀) {q : ℝ} (hq : <b class="s005CC579B8FF">0</b> &lt; q) (hq1 : q &lt; <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l36">    {N : ℕ} (hN : <b class="s005CC579B8FF">0</b> &lt; N) (hJ : ‖J ^ N‖ &lt; q ^ N) :</span>
+<span data-line id="l37">    ∃ C, ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, ∀ n, ‖T^[n] x - x₀‖ ≤ C * q ^ n * ‖x - x₀‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l38">  <b class="sD73A49F97583">have</b> hfixn : ∀ n, T^[n] x₀ = x₀ := <b class="sD73A49F97583">fun</b> n =&gt; Function.iterate_fixed hfix n</span>
+<span data-line id="l39">  <b class="sD73A49F97583">have</b> hd : ∀ n, HasFDerivAt T^[n] (J ^ n) x₀ := <b class="sD73A49F97583">fun</b> n =&gt; hT.iterate hfix n</span>
+<span data-line id="l40">  -- <b class="s6F42C1B392F0">`N`</b> sweeps contract <b class="sD73A49F97583">by</b> `q ^ N`</span>
+<span data-line id="l41">  <b class="sD73A49F97583">have</b> hcon : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, ‖T^[N] x - x₀‖ ≤ q ^ N * ‖x - x₀‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l42">    filter_upwards [(hd N).isLittleO.def (sub_pos.<b class="s005CC579B8FF">2</b> hJ)] <b class="sD73A49F97583">with</b> x hx</span>
+<span data-line id="l43">    rw [hfixn] at hx</span>
+<span data-line id="l44">    <b class="sD73A49F97583">have</b> h1 := (J ^ N).le_opNorm (x - x₀)</span>
+<span data-line id="l45">    <b class="sD73A49F97583">have</b> h2 : ‖T^[N] x - x₀‖ ≤ ‖T^[N] x - x₀ - (J ^ N) (x - x₀)‖ + ‖(J ^ N) (x - x₀)‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l46">      simpa using norm_add_le (T^[N] x - x₀ - (J ^ N) (x - x₀)) ((J ^ N) (x - x₀))</span>
+<span data-line id="l47">    nlinarith</span>
+<span data-line id="l48">  -- fewer sweeps expand <b class="sD73A49F97583">by</b> a bounded factor</span>
+<span data-line id="l49">  <b class="sD73A49F97583">have</b> hbd : ∀ k, ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, ‖T^[k] x - x₀‖ ≤ (‖J ^ k‖ + <b class="s005CC579B8FF">1</b>) * ‖x - x₀‖ := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l50">    filter_upwards [(hd k).isLittleO.def one_pos] <b class="sD73A49F97583">with</b> x hx</span>
+<span data-line id="l51">    rw [hfixn] at hx</span>
+<span data-line id="l52">    <b class="sD73A49F97583">have</b> h1 := (J ^ k).le_opNorm (x - x₀)</span>
+<span data-line id="l53">    <b class="sD73A49F97583">have</b> h2 : ‖T^[k] x - x₀‖ ≤ ‖T^[k] x - x₀ - (J ^ k) (x - x₀)‖ + ‖(J ^ k) (x - x₀)‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l54">      simpa using norm_add_le (T^[k] x - x₀ - (J ^ k) (x - x₀)) ((J ^ k) (x - x₀))</span>
+<span data-line id="l55">    linarith</span>
+<span data-line id="l56">  set K := ∑ k ∈ Finset.range N, (‖J ^ k‖ + <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">with</b> hK</span>
+<span data-line id="l57">  <b class="sD73A49F97583">have</b> hall : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, ∀ k ∈ Finset.range N, ‖T^[k] x - x₀‖ ≤ (‖J ^ k‖ + <b class="s005CC579B8FF">1</b>) * ‖x - x₀‖ :=</span>
+<span data-line id="l58">    (Finset.eventually_all _).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> k _ =&gt; hbd k</span>
+<span data-line id="l59">  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.<b class="s005CC579B8FF">1</b> (hcon.and hall)</span>
+<span data-line id="l60">  refine ⟨K * (q ^ N)⁻¹, ?_⟩</span>
+<span data-line id="l61">  filter_upwards [Metric.ball_mem_nhds x₀ hr] <b class="sD73A49F97583">with</b> x hx n</span>
+<span data-line id="l62">  <b class="sD73A49F97583">have</b> hqN : <b class="s005CC579B8FF">0</b> &lt; q ^ N := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l63">  <b class="sD73A49F97583">have</b> hqN1 : q ^ N ≤ <b class="s005CC579B8FF">1</b> := pow_le_one₀ hq.le hq1.le</span>
+<span data-line id="l64">  <b class="sD73A49F97583">have</b> hm : ∀ m : ℕ, ‖T^[N * m] x - x₀‖ ≤ (q ^ N) ^ m * ‖x - x₀‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l65">    intro m</span>
+<span data-line id="l66">    induction m <b class="sD73A49F97583">with</b></span>
+<span data-line id="l67">    | zero =&gt; simp</span>
+<span data-line id="l68">    | succ m ih =&gt;</span>
+<span data-line id="l69">      <b class="sD73A49F97583">have</b> hin : T^[N * m] x ∈ Metric.ball x₀ r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l70">        rw [mem_ball_iff_norm] at hx ⊢</span>
+<span data-line id="l71">        exact (ih.trans (mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ hqN.le hqN1))).trans_lt hx</span>
+<span data-line id="l72">      rw [Nat.mul_succ, add_comm, Function.iterate_add_apply]</span>
+<span data-line id="l73">      <b class="sD73A49F97583">calc</b> _ ≤ q ^ N * ‖T^[N * m] x - x₀‖ := (hball _ hin).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l74">        _ ≤ q ^ N * ((q ^ N) ^ m * ‖x - x₀‖) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l75">        _ = _ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l76">  <b class="sD73A49F97583">have</b> hin : T^[N * (n / N)] x ∈ Metric.ball x₀ r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l77">    rw [mem_ball_iff_norm] at hx ⊢</span>
+<span data-line id="l78">    exact ((hm _).trans (mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ hqN.le hqN1))).trans_lt hx</span>
+<span data-line id="l79">  <b class="sD73A49F97583">have</b> hk := Finset.mem_range.<b class="s005CC579B8FF">2</b> (Nat.mod_lt n hN)</span>
+<span data-line id="l80">  <b class="sD73A49F97583">have</b> h1 : ‖J ^ (n % N)‖ + <b class="s005CC579B8FF">1</b> ≤ K :=</span>
+<span data-line id="l81">    Finset.single_le_sum (f := <b class="sD73A49F97583">fun</b> k =&gt; ‖J ^ k‖ + <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> positivity) hk</span>
+<span data-line id="l82">  <b class="sD73A49F97583">have</b> h2 : (q ^ N) ^ (n / N) ≤ (q ^ N)⁻¹ * q ^ n := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l83">    rw [← div_eq_inv_mul, le_div_iff₀ hqN, ← pow_mul]</span>
+<span data-line id="l84">    <b class="sD73A49F97583">calc</b> q ^ (N * (n / N)) * q ^ N ≤ q ^ (N * (n / N)) * q ^ (n % N) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l85">          gcongr ?_ * ?_</span>
+<span data-line id="l86">          exact pow_le_pow_of_le_one hq.le hq1.le (Nat.mod_lt n hN).le</span>
+<span data-line id="l87">      _ = q ^ n := <b class="sD73A49F97583">by</b> rw [← pow_add, Nat.div_add_mod]</span>
+<span data-line id="l88">  <b class="sD73A49F97583">have</b> hK0 : <b class="s005CC579B8FF">0</b> ≤ K := Finset.sum_nonneg <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l89">  <b class="sD73A49F97583">calc</b> ‖T^[n] x - x₀‖ = ‖T^[n % N] (T^[N * (n / N)] x) - x₀‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">        rw [← Function.iterate_add_apply, Nat.mod_add_div]</span>
+<span data-line id="l91">    _ ≤ (‖J ^ (n % N)‖ + <b class="s005CC579B8FF">1</b>) * ‖T^[N * (n / N)] x - x₀‖ := (hball _ hin).<b class="s005CC579B8FF">2</b> _ hk</span>
+<span data-line id="l92">    _ ≤ K * ((q ^ N) ^ (n / N) * ‖x - x₀‖) := <b class="sD73A49F97583">by</b> gcongr; exact hm _</span>
+<span data-line id="l93">    _ ≤ K * ((q ^ N)⁻¹ * q ^ n * ‖x - x₀‖) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l94">    _ = _ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l95"></span>
+<span data-line id="l96"><b class="sD73A49F97583">end</b> Rate</span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s6A737D6A737D">/-! ### Eigenvalues -/</b></span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="sD73A49F97583">section</b> Eigenvalues</span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [DecidableEq ι]</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="s6A737D6A737D">/-- The complex eigenvalues of a real matrix. -/</b></span>
+<span data-line id="l105"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">eigenvalues</b> (M : Matrix ι ι ℝ) : Set ℂ := spectrum ℂ (M.map Complex.ofReal)</span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="s6A737D6A737D">/-- Every complex eigenvalue has modulus below `q`: the spectral radius is below `q`. -/</b></span>
+<span data-line id="l108"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">EigenvaluesBelow</b> (M : Matrix ι ι ℝ) (q : ℝ) : <b class="sD73A49F97583">Prop</b> := ∀ μ ∈ eigenvalues M, ‖μ‖ &lt; q</span>
+<span data-line id="l109"></span>
+<span data-line id="l110"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mem_spectrum_iff</b> {A : Matrix ι ι ℂ} {μ : ℂ} : μ ∈ spectrum ℂ A ↔ ∃ v ≠ <b class="s005CC579B8FF">0</b>, A *ᵥ v = μ • v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l111">  rw [← Matrix.spectrum_mulVecLin, ← Module.End.hasEigenvalue_iff_mem_spectrum]</span>
+<span data-line id="l112">  constructor</span>
+<span data-line id="l113">  · intro h</span>
+<span data-line id="l114">    obtain ⟨v, hv⟩ := h.exists_hasEigenvector</span>
+<span data-line id="l115">    exact ⟨v, hv.<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> simpa using hv.apply_eq_smul⟩</span>
+<span data-line id="l116">  · rintro ⟨v, hv, h⟩</span>
+<span data-line id="l117">    exact Module.End.hasEigenvalue_of_hasEigenvector (x := v)</span>
+<span data-line id="l118">      ⟨Module.End.mem_eigenspace_iff.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> simpa using h), hv⟩</span>
+<span data-line id="l119"></span>
+<span data-line id="l120"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">finite_eigenvalues</b> (M : Matrix ι ι ℝ) : (eigenvalues M).Finite := Matrix.finite_spectrum _</span>
+<span data-line id="l121"></span>
+<span data-line id="l122"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">EigenvaluesBelow.exists_lt</b> {M : Matrix ι ι ℝ} (h : EigenvaluesBelow M <b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l123">    ∃ q : ℝ, <b class="s005CC579B8FF">0</b> &lt; q ∧ q &lt; <b class="s005CC579B8FF">1</b> ∧ EigenvaluesBelow M q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">  <b class="sD73A49F97583">have</b> h1 : ∀ᶠ q <b class="sD73A49F97583">in</b> 𝓝[&lt;] (<b class="s005CC579B8FF">1</b> : ℝ), ∀ μ ∈ eigenvalues M, ‖μ‖ &lt; q :=</span>
+<span data-line id="l125">    (eventually_all_finite (finite_eigenvalues M)).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> μ hμ =&gt;</span>
+<span data-line id="l126">      nhdsWithin_le_nhds (lt_mem_nhds (h μ hμ))</span>
+<span data-line id="l127">  obtain ⟨q, hq, h2, h3⟩ := (h1.and (Ioo_mem_nhdsLT (zero_lt_one&#039; ℝ))).exists</span>
+<span data-line id="l128">  exact ⟨q, h2, h3, hq⟩</span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="s6A737D6A737D">/-- A matrix as a continuous linear map on the messages. -/</b></span>
+<span data-line id="l131"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">toCLM</b> (M : Matrix ι ι ℝ) : (ι → ℝ) →L[ℝ] (ι → ℝ) := M.mulVecLin.toContinuousLinearMap</span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">toCLM_pow</b> (M : Matrix ι ι ℝ) (n : ℕ) : toCLM M ^ n = toCLM (M ^ n) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l134">  induction n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l135">  | zero =&gt; ext v i; simp [toCLM]</span>
+<span data-line id="l136">  | succ n ih =&gt;</span>
+<span data-line id="l137">    rw [pow_succ, ih, pow_succ]</span>
+<span data-line id="l138">    refine ContinuousLinearMap.ext <b class="sD73A49F97583">fun</b> v =&gt; ?_</span>
+<span data-line id="l139">    change M ^ n *ᵥ (M *ᵥ v) = (M ^ n * M) *ᵥ v</span>
+<span data-line id="l140">    rw [Matrix.mulVec_mulVec]</span>
+<span data-line id="l141"></span>
+<span data-line id="l142"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_norm_pow_lt</b> {M : Matrix ι ι ℝ} {q : ℝ} (hq : <b class="s005CC579B8FF">0</b> &lt; q) (h : EigenvaluesBelow M q) :</span>
+<span data-line id="l143">    ∃ N, <b class="s005CC579B8FF">0</b> &lt; N ∧ ‖toCLM M ^ N‖ &lt; q ^ N := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l144">  rcases isEmpty_or_nonempty ι <b class="sD73A49F97583">with</b> hι | hι</span>
+<span data-line id="l145">  · refine ⟨<b class="s005CC579B8FF">1</b>, one_pos, ?_⟩</span>
+<span data-line id="l146">    rw [Subsingleton.elim (toCLM M ^ <b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">0</b>, norm_zero]; positivity</span>
+<span data-line id="l147">  set A : Matrix ι ι ℂ := M.map Complex.ofReal <b class="sD73A49F97583">with</b> hA</span>
+<span data-line id="l148">  obtain ⟨r, rfl⟩ : ∃ r : NNReal, (r : ℝ) = q := ⟨⟨q, hq.le⟩, rfl⟩</span>
+<span data-line id="l149">  <b class="sD73A49F97583">have</b> h1 : spectralRadius ℂ A &lt; (r : ENNReal) :=</span>
+<span data-line id="l150">    spectrum.spectralRadius_lt_of_forall_lt A <b class="sD73A49F97583">fun</b> μ hμ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l151">      <b class="sD73A49F97583">have</b> : ‖μ‖₊ &lt; r := <b class="sD73A49F97583">by</b> rw [← NNReal.coe_lt_coe]; exact h μ hμ</span>
+<span data-line id="l152">      exact ENNReal.coe_lt_coe.<b class="s005CC579B8FF">2</b> this</span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> h2 := (spectrum.pow_nnNorm_pow_one_div_tendsto_nhds_spectralRadius A).eventually (gt_mem_nhds h1)</span>
+<span data-line id="l154">  obtain ⟨N, hN, hN0⟩ := (h2.and (eventually_gt_atTop <b class="s005CC579B8FF">0</b>)).exists</span>
+<span data-line id="l155">  refine ⟨N, hN0, ?_⟩</span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> h3 : ‖A ^ N‖ &lt; (r : ℝ) ^ N := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l157">    <b class="sD73A49F97583">have</b> hN&#039; : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; N := <b class="sD73A49F97583">by</b> exact_mod_cast hN0</span>
+<span data-line id="l158">    <b class="sD73A49F97583">have</b> h4 := ENNReal.rpow_lt_rpow hN hN&#039;</span>
+<span data-line id="l159">    rw [← ENNReal.rpow_mul, one_div, inv_mul_cancel₀ hN&#039;.ne&#039;, ENNReal.rpow_one, ENNReal.rpow_natCast] at h4</span>
+<span data-line id="l160">    exact_mod_cast h4</span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> h5 : ‖toCLM (M ^ N)‖ = ‖M ^ N‖ := (Matrix.linfty_opNorm_eq_opNorm (M ^ N)).symm</span>
+<span data-line id="l162">  <b class="sD73A49F97583">have</b> h6 : A ^ N = (M ^ N).map Complex.ofReal := (Matrix.map_pow M Complex.ofRealHom N).symm</span>
+<span data-line id="l163">  <b class="sD73A49F97583">have</b> h7 : ‖(M ^ N).map Complex.ofReal‖ = ‖M ^ N‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l164">    simp [Matrix.linfty_opNorm_def]</span>
+<span data-line id="l165">  rw [toCLM_pow, h5, ← h7, ← h6]</span>
+<span data-line id="l166">  exact h3</span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="s6A737D6A737D">/-- **Local convergence.** If every eigenvalue of the Jacobian of the sweep at a fixed point has modulus</b></span>
+<span data-line id="l169"><b class="s6A737D6A737D">below `q &lt; 1`, the sweeps started near it converge to it, with error at most `C qⁿ` times the first. -/</b></span>
+<span data-line id="l170"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">linear_rate</b> {T : (ι → ℝ) → ι → ℝ} {M : Matrix ι ι ℝ} {x₀ : ι → ℝ} (hfix : T x₀ = x₀)</span>
+<span data-line id="l171">    (hT : HasFDerivAt T (toCLM M) x₀) {q : ℝ} (hq : <b class="s005CC579B8FF">0</b> &lt; q) (hq1 : q &lt; <b class="s005CC579B8FF">1</b>) (h : EigenvaluesBelow M q) :</span>
+<span data-line id="l172">    ∃ C, ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, ∀ n, ‖T^[n] x - x₀‖ ≤ C * q ^ n * ‖x - x₀‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l173">  obtain ⟨N, hN, hJ⟩ := exists_norm_pow_lt hq h</span>
+<span data-line id="l174">  exact rate_of_norm_pow_lt hfix hT hq hq1 hN hJ</span>
+<span data-line id="l175"></span>
+<span data-line id="l176"><b class="s6A737D6A737D">/-- If the messages can be ranked so that each depends on lower ones only, as on a tree, every</b></span>
+<span data-line id="l177"><b class="s6A737D6A737D">eigenvalue is `0`. -/</b></span>
+<span data-line id="l178"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eigenvaluesBelow_of_acyclic</b> {M : Matrix ι ι ℝ} (rank : ι → ℕ) (h : ∀ i j, M i j ≠ <b class="s005CC579B8FF">0</b> → rank j &lt; rank i)</span>
+<span data-line id="l179">    {q : ℝ} (hq : <b class="s005CC579B8FF">0</b> &lt; q) : EigenvaluesBelow M q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l180">  intro μ hμ</span>
+<span data-line id="l181">  obtain ⟨v, hv, he⟩ := mem_spectrum_iff.<b class="s005CC579B8FF">1</b> hμ</span>
+<span data-line id="l182">  by_contra hq&#039;</span>
+<span data-line id="l183">  <b class="sD73A49F97583">have</b> hμ0 : μ ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h0 =&gt; hq&#039; (<b class="sD73A49F97583">by</b> simpa [h0] using hq)</span>
+<span data-line id="l184">  refine hv (funext <b class="sD73A49F97583">fun</b> i =&gt; ?_)</span>
+<span data-line id="l185">  induction hi : rank i using Nat.strong_induction_on generalizing i <b class="sD73A49F97583">with</b></span>
+<span data-line id="l186">  | _ r ih =&gt;</span>
+<span data-line id="l187">    <b class="sD73A49F97583">have</b> h1 := congrFun he i</span>
+<span data-line id="l188">    <b class="sD73A49F97583">have</b> h2 : (M.map Complex.ofReal *ᵥ v) i = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l189">      refine Finset.sum_eq_zero <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l190">      by_cases hj : M i j = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l191">      · simp [hj]</span>
+<span data-line id="l192">      · <b class="sD73A49F97583">have</b> : v j = <b class="s005CC579B8FF">0</b> := ih _ (hi ▸ h i j hj) j rfl</span>
+<span data-line id="l193">        simp [this]</span>
+<span data-line id="l194">    rw [h2] at h1</span>
+<span data-line id="l195">    simpa [hμ0] using h1.symm</span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="sD73A49F97583">end</b> Eigenvalues</span>
+<span data-line id="l198"></span>
+<span data-line id="l199"><b class="s6A737D6A737D">/-! ### Damping -/</b></span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="sD73A49F97583">section</b> Damping</span>
+<span data-line id="l202"></span>
+<span data-line id="l203"><b class="s6A737D6A737D">/-- Relaxation of a map: `x + D (T x - x)`. With `D = α` it damps every message by the same amount. -/</b></span>
+<span data-line id="l204"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">relax</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [NormedSpace ℝ E] (D : E →L[ℝ] E) (T : E → E) (x : E) : E :=</span>
+<span data-line id="l205">  x + D (T x - x)</span>
+<span data-line id="l206"></span>
+<span data-line id="l207"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">relax_eq_self_iff</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [NormedSpace ℝ E] {D : E →L[ℝ] E}</span>
+<span data-line id="l208">    (hD : Function.Injective D) {T : E → E} {x : E} : relax D T x = x ↔ T x = x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l209">  rw [relax, add_eq_left, map_eq_zero_iff D hD, sub_eq_zero]</span>
+<span data-line id="l210"></span>
+<span data-line id="l211"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [DecidableEq ι]</span>
+<span data-line id="l212"></span>
+<span data-line id="l213"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mem_eigenvalues_uniform</b> {M : Matrix ι ι ℝ} {α : ℝ} (hα : α ≠ <b class="s005CC579B8FF">0</b>) {μ : ℂ} :</span>
+<span data-line id="l214">    <b class="s005CC579B8FF">1</b> - α + α * μ ∈ eigenvalues ((<b class="s005CC579B8FF">1</b> - α) • (<b class="s005CC579B8FF">1</b> : Matrix ι ι ℝ) + α • M) ↔ μ ∈ eigenvalues M := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l215">  <b class="sD73A49F97583">have</b> hα&#039; : (α : ℂ) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> exact_mod_cast hα</span>
+<span data-line id="l216">  <b class="sD73A49F97583">have</b> h : ((<b class="s005CC579B8FF">1</b> - α) • (<b class="s005CC579B8FF">1</b> : Matrix ι ι ℝ) + α • M).map Complex.ofReal =</span>
+<span data-line id="l217">      (<b class="s005CC579B8FF">1</b> - α : ℂ) • (<b class="s005CC579B8FF">1</b> : Matrix ι ι ℂ) + (α : ℂ) • M.map Complex.ofReal := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l218">    ext i j; by_cases hij : i = j &lt;;&gt; simp [hij]</span>
+<span data-line id="l219">  unfold eigenvalues</span>
+<span data-line id="l220">  rw [h, mem_spectrum_iff, mem_spectrum_iff]</span>
+<span data-line id="l221">  refine exists_congr <b class="sD73A49F97583">fun</b> v =&gt; and_congr_right <b class="sD73A49F97583">fun</b> _ =&gt; ?_</span>
+<span data-line id="l222">  rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, add_smul, add_right_inj,</span>
+<span data-line id="l223">    mul_smul]</span>
+<span data-line id="l224">  exact ⟨<b class="sD73A49F97583">fun</b> h =&gt; smul_right_injective _ hα&#039; h, <b class="sD73A49F97583">fun</b> h =&gt; <b class="sD73A49F97583">by</b> rw [h]⟩</span>
+<span data-line id="l225"></span>
+<span data-line id="l226"><b class="s6A737D6A737D">/-- **Uniform damping** can make a fixed point stable exactly when every eigenvalue has real part below</b></span>
+<span data-line id="l227"><b class="s6A737D6A737D">`1`. The size of the eigenvalues does not matter. -/</b></span>
+<span data-line id="l228"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_uniform_damping_iff</b> {M : Matrix ι ι ℝ} :</span>
+<span data-line id="l229">    (∃ α : ℝ, <b class="s005CC579B8FF">0</b> &lt; α ∧ α ≤ <b class="s005CC579B8FF">1</b> ∧ EigenvaluesBelow ((<b class="s005CC579B8FF">1</b> - α) • (<b class="s005CC579B8FF">1</b> : Matrix ι ι ℝ) + α • M) <b class="s005CC579B8FF">1</b>) ↔</span>
+<span data-line id="l230">      ∀ μ ∈ eigenvalues M, μ.re &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l231">  constructor</span>
+<span data-line id="l232">  · rintro ⟨α, hα, -, h⟩ μ hμ</span>
+<span data-line id="l233">    <b class="sD73A49F97583">have</b> h0 : <b class="s005CC579B8FF">1</b> - (α : ℂ) + α * μ ∈ eigenvalues ((<b class="s005CC579B8FF">1</b> - α) • (<b class="s005CC579B8FF">1</b> : Matrix ι ι ℝ) + α • M) :=</span>
+<span data-line id="l234">      (mem_eigenvalues_uniform hα.ne&#039;).<b class="s005CC579B8FF">2</b> hμ</span>
+<span data-line id="l235">    <b class="sD73A49F97583">have</b> h1 := (Complex.re_le_norm (<b class="s005CC579B8FF">1</b> - (α : ℂ) + α * μ)).trans_lt (h _ h0)</span>
+<span data-line id="l236">    simp at h1</span>
+<span data-line id="l237">    nlinarith</span>
+<span data-line id="l238">  · intro h</span>
+<span data-line id="l239">    <b class="sD73A49F97583">have</b> h1 : ∀ᶠ α <b class="sD73A49F97583">in</b> 𝓝[&gt;] (<b class="s005CC579B8FF">0</b> : ℝ), ∀ μ ∈ eigenvalues M, α * ((<b class="s005CC579B8FF">1</b> - μ.re) ^ <b class="s005CC579B8FF">2</b> + μ.im ^ <b class="s005CC579B8FF">2</b>) &lt; <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - μ.re) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l240">      refine (eventually_all_finite (finite_eigenvalues M)).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> μ hμ =&gt; nhdsWithin_le_nhds ?_</span>
+<span data-line id="l241">      <b class="sD73A49F97583">have</b> hc : Tendsto (<b class="sD73A49F97583">fun</b> α : ℝ =&gt; α * ((<b class="s005CC579B8FF">1</b> - μ.re) ^ <b class="s005CC579B8FF">2</b> + μ.im ^ <b class="s005CC579B8FF">2</b>)) (𝓝 <b class="s005CC579B8FF">0</b>) (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l242">        <b class="sD73A49F97583">have</b> hc&#039; : Continuous <b class="sD73A49F97583">fun</b> t : ℝ =&gt; t * ((<b class="s005CC579B8FF">1</b> - μ.re) ^ <b class="s005CC579B8FF">2</b> + μ.im ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l243">        simpa using hc&#039;.tendsto <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l244">      exact hc.eventually (gt_mem_nhds (<b class="sD73A49F97583">by</b> linarith [h μ hμ]))</span>
+<span data-line id="l245">    obtain ⟨α, h2, h3, h4⟩ := (h1.and (Ioo_mem_nhdsGT (zero_lt_one&#039; ℝ))).exists</span>
+<span data-line id="l246">    refine ⟨α, h3, h4.le, <b class="sD73A49F97583">fun</b> μ&#039; hμ&#039; =&gt; ?_⟩</span>
+<span data-line id="l247">    <b class="sD73A49F97583">have</b> hα&#039; : (α : ℂ) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> exact_mod_cast h3.ne&#039;</span>
+<span data-line id="l248">    obtain ⟨μ, rfl⟩ : ∃ μ : ℂ, μ&#039; = <b class="s005CC579B8FF">1</b> - α + α * μ := ⟨(μ&#039; - (<b class="s005CC579B8FF">1</b> - α)) / α, <b class="sD73A49F97583">by</b> field_simp; ring⟩</span>
+<span data-line id="l249">    <b class="sD73A49F97583">have</b> h5 := h2 μ ((mem_eigenvalues_uniform h3.ne&#039;).<b class="s005CC579B8FF">1</b> hμ&#039;)</span>
+<span data-line id="l250">    rw [← sq_lt_one_iff₀ (norm_nonneg _), ← Complex.normSq_eq_norm_sq, Complex.normSq_apply]</span>
+<span data-line id="l251">    simp</span>
+<span data-line id="l252">    nlinarith</span>
+<span data-line id="l253"></span>
+<span data-line id="l254"><b class="sD73A49F97583">variable</b> {m n : <b class="sD73A49F97583">Type</b>*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]</span>
+<span data-line id="l255"></span>
+<span data-line id="l256"><b class="s6A737D6A737D">/-- The Jacobian of a flooding sweep. The factor-to-variable messages (indices `m`) are computed from the</b></span>
+<span data-line id="l257"><b class="s6A737D6A737D">variable-to-factor ones (indices `n`) and the other way round, all from the previous sweep. -/</b></span>
+<span data-line id="l258"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">sweepJacobian</b> (B : Matrix m n ℝ) (C : Matrix n m ℝ) : Matrix (m ⊕ n) (m ⊕ n) ℝ := fromBlocks <b class="s005CC579B8FF">0</b> B C <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l259"></span>
+<span data-line id="l260"><b class="s6A737D6A737D">/-- The Jacobian if only the factor-to-variable messages are damped, with weight `δ` on the new message:</b></span>
+<span data-line id="l261"><b class="s6A737D6A737D">`δ = 1 - damping` in Mycelium. -/</b></span>
+<span data-line id="l262"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">dampedJacobian</b> (δ : ℝ) (B : Matrix m n ℝ) (C : Matrix n m ℝ) : Matrix (m ⊕ n) (m ⊕ n) ℝ :=</span>
+<span data-line id="l263">  fromBlocks ((<b class="s005CC579B8FF">1</b> - δ) • <b class="s005CC579B8FF">1</b>) (δ • B) C <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l264"></span>
+<span data-line id="l265"><b class="s6A737D6A737D">/-- It is the Jacobian of the relaxed sweep, with the weight `δ` on the first block and `1` on the other. -/</b></span>
+<span data-line id="l266"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">dampedJacobian_eq</b> (δ : ℝ) (B : Matrix m n ℝ) (C : Matrix n m ℝ) :</span>
+<span data-line id="l267">    dampedJacobian δ B C = <b class="s005CC579B8FF">1</b> + fromBlocks (δ • <b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">0 0 1</b> * (sweepJacobian B C - <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l268">  <b class="sD73A49F97583">have</b> h : (<b class="s005CC579B8FF">1</b> : Matrix (m ⊕ n) (m ⊕ n) ℝ) = fromBlocks <b class="s005CC579B8FF">1 0 0 1</b> := fromBlocks_one.symm</span>
+<span data-line id="l269">  rw [h, sweepJacobian, sub_eq_add_neg, fromBlocks_neg, fromBlocks_add, fromBlocks_multiply, fromBlocks_add,</span>
+<span data-line id="l270">    dampedJacobian]</span>
+<span data-line id="l271">  congr <b class="s005CC579B8FF">1</b> &lt;;&gt; simp [add_smul, sub_eq_add_neg]</span>
+<span data-line id="l272"></span>
+<span data-line id="l273">omit [Fintype m] [Fintype n] [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l274"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">dampedJacobian_one</b> (B : Matrix m n ℝ) (C : Matrix n m ℝ) : dampedJacobian <b class="s005CC579B8FF">1</b> B C = sweepJacobian B C := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l275">  simp [dampedJacobian, sweepJacobian]</span>
+<span data-line id="l276"></span>
+<span data-line id="l277"><b class="s6A737D6A737D">/-- **The spectrum of the damped sweep.** A number `μ ≠ 0` is an eigenvalue exactly when</b></span>
+<span data-line id="l278"><b class="s6A737D6A737D">`μ² - (1 - δ) μ = δ ν` for an eigenvalue `ν` of the round trip `B C`. -/</b></span>
+<span data-line id="l279"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mem_eigenvalues_dampedJacobian</b> {δ : ℝ} (hδ : δ ≠ <b class="s005CC579B8FF">0</b>) (B : Matrix m n ℝ) (C : Matrix n m ℝ) {μ : ℂ}</span>
+<span data-line id="l280">    (hμ : μ ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l281">    μ ∈ eigenvalues (dampedJacobian δ B C) ↔ ∃ ν ∈ eigenvalues (B * C), μ ^ <b class="s005CC579B8FF">2</b> - (<b class="s005CC579B8FF">1</b> - δ) * μ = δ * ν := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l282">  <b class="sD73A49F97583">have</b> hδ&#039; : (δ : ℂ) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> exact_mod_cast hδ</span>
+<span data-line id="l283">  set B&#039; : Matrix m n ℂ := B.map Complex.ofReal</span>
+<span data-line id="l284">  set C&#039; : Matrix n m ℂ := C.map Complex.ofReal</span>
+<span data-line id="l285">  <b class="sD73A49F97583">have</b> h1 : (dampedJacobian δ B C).map Complex.ofReal = fromBlocks ((<b class="s005CC579B8FF">1</b> - δ : ℂ) • <b class="s005CC579B8FF">1</b>) ((δ : ℂ) • B&#039;) C&#039; <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l286">    rw [dampedJacobian, fromBlocks_map]</span>
+<span data-line id="l287">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l288">    · ext i j; by_cases hij : i = j &lt;;&gt; simp [hij]</span>
+<span data-line id="l289">    · ext i j; simp [B&#039;]</span>
+<span data-line id="l290">  <b class="sD73A49F97583">have</b> h2 : (B * C).map Complex.ofReal = B&#039; * C&#039; := Matrix.map_mul (f := Complex.ofRealHom)</span>
+<span data-line id="l291">  unfold eigenvalues</span>
+<span data-line id="l292">  rw [h1, h2]</span>
+<span data-line id="l293">  constructor</span>
+<span data-line id="l294">  · intro h</span>
+<span data-line id="l295">    obtain ⟨w, hw, he⟩ := mem_spectrum_iff.<b class="s005CC579B8FF">1</b> h</span>
+<span data-line id="l296">    set u := w ∘ Sum.inl</span>
+<span data-line id="l297">    set v := w ∘ Sum.inr</span>
+<span data-line id="l298">    rw [fromBlocks_mulVec] at he</span>
+<span data-line id="l299">    <b class="sD73A49F97583">have</b> e1 : (<b class="s005CC579B8FF">1</b> - δ : ℂ) • u + (δ : ℂ) • B&#039; *ᵥ v = μ • u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l300">      ext i; simpa [Matrix.smul_mulVec, u, v] using congrFun he (Sum.inl i)</span>
+<span data-line id="l301">    <b class="sD73A49F97583">have</b> e2 : C&#039; *ᵥ u = μ • v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l302">      ext i; simpa [u, v] using congrFun he (Sum.inr i)</span>
+<span data-line id="l303">    <b class="sD73A49F97583">have</b> hu : u ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> hu =&gt; hw &lt;| <b class="sD73A49F97583">by</b></span>
+<span data-line id="l304">      <b class="sD73A49F97583">have</b> hv : v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l305">        rw [hu, Matrix.mulVec_zero] at e2</span>
+<span data-line id="l306">        exact (smul_eq_zero.<b class="s005CC579B8FF">1</b> e2.symm).resolve_left hμ</span>
+<span data-line id="l307">      ext (i | i)</span>
+<span data-line id="l308">      · exact congrFun hu i</span>
+<span data-line id="l309">      · exact congrFun hv i</span>
+<span data-line id="l310">    refine ⟨(μ ^ <b class="s005CC579B8FF">2</b> - (<b class="s005CC579B8FF">1</b> - δ) * μ) / δ, mem_spectrum_iff.<b class="s005CC579B8FF">2</b> ⟨u, hu, ?_⟩, <b class="sD73A49F97583">by</b> field_simp⟩</span>
+<span data-line id="l311">    rw [← Matrix.mulVec_mulVec, e2, Matrix.mulVec_smul]</span>
+<span data-line id="l312">    ext i</span>
+<span data-line id="l313">    <b class="sD73A49F97583">have</b> := congrFun e1 i</span>
+<span data-line id="l314">    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at this ⊢</span>
+<span data-line id="l315">    field_simp</span>
+<span data-line id="l316">    linear_combination this</span>
+<span data-line id="l317">  · rintro ⟨ν, hν, h⟩</span>
+<span data-line id="l318">    obtain ⟨u, hu, he⟩ := mem_spectrum_iff.<b class="s005CC579B8FF">1</b> hν</span>
+<span data-line id="l319">    refine mem_spectrum_iff.<b class="s005CC579B8FF">2</b> ⟨Sum.elim u (μ⁻¹ • C&#039; *ᵥ u), <b class="sD73A49F97583">fun</b> h0 =&gt; hu ?_, ?_⟩</span>
+<span data-line id="l320">    · ext i; exact congrFun h0 (Sum.inl i)</span>
+<span data-line id="l321">    · rw [fromBlocks_mulVec]</span>
+<span data-line id="l322">      rw [← Matrix.mulVec_mulVec] at he</span>
+<span data-line id="l323">      ext (i | i)</span>
+<span data-line id="l324">      · <b class="sD73A49F97583">have</b> := congrFun he i</span>
+<span data-line id="l325">        rw [Matrix.mulVec_mulVec] at this</span>
+<span data-line id="l326">        simp only [Pi.smul_apply, smul_eq_mul] at this</span>
+<span data-line id="l327">        simp [Matrix.smul_mulVec, Matrix.mulVec_smul]</span>
+<span data-line id="l328">        field_simp</span>
+<span data-line id="l329">        linear_combination (-u i) * h + δ * this</span>
+<span data-line id="l330">      · simp [hμ]</span>
+<span data-line id="l331"></span>
+<span data-line id="l332"><b class="s6A737D6A737D">/-- The Jacobian of a sequential sweep: first all factor-to-variable messages, then all variable-to-factor messages</b></span>
+<span data-line id="l333"><b class="s6A737D6A737D">from the new ones. It costs as many messages as one flooding sweep. -/</b></span>
+<span data-line id="l334"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">sequentialJacobian</b> (B : Matrix m n ℝ) (C : Matrix n m ℝ) : Matrix (m ⊕ n) (m ⊕ n) ℝ := fromBlocks <b class="s005CC579B8FF">0</b> B <b class="s005CC579B8FF">0</b> (C * B)</span>
+<span data-line id="l335"></span>
+<span data-line id="l336"><b class="s6A737D6A737D">/-- Its nonzero eigenvalues are those of the round trip. -/</b></span>
+<span data-line id="l337"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mem_eigenvalues_sequentialJacobian</b> (B : Matrix m n ℝ) (C : Matrix n m ℝ) {μ : ℂ} (hμ : μ ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l338">    μ ∈ eigenvalues (sequentialJacobian B C) ↔ μ ∈ eigenvalues (B * C) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l339">  set B&#039; : Matrix m n ℂ := B.map Complex.ofReal</span>
+<span data-line id="l340">  set C&#039; : Matrix n m ℂ := C.map Complex.ofReal</span>
+<span data-line id="l341">  <b class="sD73A49F97583">have</b> h2 : (C * B).map Complex.ofReal = C&#039; * B&#039; := Matrix.map_mul (f := Complex.ofRealHom)</span>
+<span data-line id="l342">  <b class="sD73A49F97583">have</b> h3 : (B * C).map Complex.ofReal = B&#039; * C&#039; := Matrix.map_mul (f := Complex.ofRealHom)</span>
+<span data-line id="l343">  <b class="sD73A49F97583">have</b> h1 : (sequentialJacobian B C).map Complex.ofReal = fromBlocks <b class="s005CC579B8FF">0</b> B&#039; <b class="s005CC579B8FF">0</b> (C&#039; * B&#039;) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l344">    rw [sequentialJacobian, fromBlocks_map, h2]</span>
+<span data-line id="l345">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l346">  unfold eigenvalues</span>
+<span data-line id="l347">  rw [h1, h3]</span>
+<span data-line id="l348">  constructor</span>
+<span data-line id="l349">  · intro h</span>
+<span data-line id="l350">    obtain ⟨w, hw, he⟩ := mem_spectrum_iff.<b class="s005CC579B8FF">1</b> h</span>
+<span data-line id="l351">    set u := w ∘ Sum.inl</span>
+<span data-line id="l352">    set v := w ∘ Sum.inr</span>
+<span data-line id="l353">    rw [fromBlocks_mulVec] at he</span>
+<span data-line id="l354">    <b class="sD73A49F97583">have</b> e1 : B&#039; *ᵥ v = μ • u := <b class="sD73A49F97583">by</b> ext i; simpa [u, v] using congrFun he (Sum.inl i)</span>
+<span data-line id="l355">    <b class="sD73A49F97583">have</b> e2 : C&#039; *ᵥ (B&#039; *ᵥ v) = μ • v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l356">      ext i; simpa [u, v, Matrix.mulVec_mulVec] using congrFun he (Sum.inr i)</span>
+<span data-line id="l357">    <b class="sD73A49F97583">have</b> hu : u ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> hu =&gt; hw &lt;| <b class="sD73A49F97583">by</b></span>
+<span data-line id="l358">      <b class="sD73A49F97583">have</b> hv : v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l359">        rw [e1, hu, smul_zero, Matrix.mulVec_zero] at e2</span>
+<span data-line id="l360">        exact (smul_eq_zero.<b class="s005CC579B8FF">1</b> e2.symm).resolve_left hμ</span>
+<span data-line id="l361">      ext (i | i)</span>
+<span data-line id="l362">      · exact congrFun hu i</span>
+<span data-line id="l363">      · exact congrFun hv i</span>
+<span data-line id="l364">    refine mem_spectrum_iff.<b class="s005CC579B8FF">2</b> ⟨u, hu, smul_right_injective _ hμ ?_⟩</span>
+<span data-line id="l365">    change μ • ((B&#039; * C&#039;) *ᵥ u) = μ • (μ • u)</span>
+<span data-line id="l366">    rw [← Matrix.mulVec_smul, ← e1, ← Matrix.mulVec_mulVec, e2, Matrix.mulVec_smul]</span>
+<span data-line id="l367">  · intro h</span>
+<span data-line id="l368">    obtain ⟨u, hu, he⟩ := mem_spectrum_iff.<b class="s005CC579B8FF">1</b> h</span>
+<span data-line id="l369">    rw [← Matrix.mulVec_mulVec] at he</span>
+<span data-line id="l370">    refine mem_spectrum_iff.<b class="s005CC579B8FF">2</b> ⟨Sum.elim u (C&#039; *ᵥ u), <b class="sD73A49F97583">fun</b> h0 =&gt; hu ?_, ?_⟩</span>
+<span data-line id="l371">    · ext i; exact congrFun h0 (Sum.inl i)</span>
+<span data-line id="l372">    · rw [fromBlocks_mulVec]</span>
+<span data-line id="l373">      <b class="sD73A49F97583">have</b> e2 : (C&#039; * B&#039;) *ᵥ (C&#039; *ᵥ u) = μ • (C&#039; *ᵥ u) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l374">        rw [← Matrix.mulVec_mulVec, he, Matrix.mulVec_smul]</span>
+<span data-line id="l375">      ext (i | i)</span>
+<span data-line id="l376">      · simpa using congrFun he i</span>
+<span data-line id="l377">      · simpa using congrFun e2 i</span>
+<span data-line id="l378"></span>
+<span data-line id="l379"><b class="s6A737D6A737D">/-- **A sequential sweep does the work of two flooding sweeps**: its spectral radius is the square of theirs. -/</b></span>
+<span data-line id="l380"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eigenvaluesBelow_sequential_iff</b> (B : Matrix m n ℝ) (C : Matrix n m ℝ) {q : ℝ} (hq : <b class="s005CC579B8FF">0</b> &lt; q) :</span>
+<span data-line id="l381">    EigenvaluesBelow (sequentialJacobian B C) (q ^ <b class="s005CC579B8FF">2</b>) ↔ EigenvaluesBelow (sweepJacobian B C) q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l382">  <b class="sD73A49F97583">have</b> key : ∀ l : ℂ, l ≠ <b class="s005CC579B8FF">0</b> → (l ∈ eigenvalues (sweepJacobian B C) ↔ l ^ <b class="s005CC579B8FF">2</b> ∈ eigenvalues (sequentialJacobian B C)) :=</span>
+<span data-line id="l383">    <b class="sD73A49F97583">fun</b> l hl =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l384">      rw [mem_eigenvalues_sequentialJacobian B C (pow_ne_zero <b class="s005CC579B8FF">2</b> hl), ← dampedJacobian_one,</span>
+<span data-line id="l385">        mem_eigenvalues_dampedJacobian one_ne_zero B C hl]</span>
+<span data-line id="l386">      simp</span>
+<span data-line id="l387">  constructor</span>
+<span data-line id="l388">  · intro h l hl</span>
+<span data-line id="l389">    rcases eq_or_ne l <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> rfl | h0</span>
+<span data-line id="l390">    · simpa using hq</span>
+<span data-line id="l391">    · <b class="sD73A49F97583">have</b> h1 := h _ ((key l h0).<b class="s005CC579B8FF">1</b> hl)</span>
+<span data-line id="l392">      rw [norm_pow] at h1</span>
+<span data-line id="l393">      exact lt_of_pow_lt_pow_left₀ <b class="s005CC579B8FF">2</b> hq.le h1</span>
+<span data-line id="l394">  · intro h μ hμ</span>
+<span data-line id="l395">    rcases eq_or_ne μ <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> rfl | h0</span>
+<span data-line id="l396">    · simpa using pow_pos hq <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l397">    · obtain ⟨l, rfl⟩ := IsAlgClosed.exists_pow_nat_eq μ (zero_lt_two&#039; ℕ)</span>
+<span data-line id="l398">      <b class="sD73A49F97583">have</b> hl : l ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h1 =&gt; h0 (<b class="sD73A49F97583">by</b> simp [h1])</span>
+<span data-line id="l399">      rw [norm_pow]</span>
+<span data-line id="l400">      exact pow_lt_pow_left₀ (h l ((key l hl).<b class="s005CC579B8FF">2</b> hμ)) (norm_nonneg _) two_ne_zero</span>
+<span data-line id="l401"></span>
+<span data-line id="l402"><b class="s6A737D6A737D">/-- **One-sided damping keeps a stable fixed point stable**, whatever its strength. -/</b></span>
+<span data-line id="l403"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eigenvaluesBelow_dampedSweep</b> {B : Matrix m n ℝ} {C : Matrix n m ℝ}</span>
+<span data-line id="l404">    (h : EigenvaluesBelow (sweepJacobian B C) <b class="s005CC579B8FF">1</b>) {δ : ℝ} (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) (hδ1 : δ ≤ <b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l405">    EigenvaluesBelow (dampedJacobian δ B C) <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l406">  intro μ hμ</span>
+<span data-line id="l407">  by_contra! h1</span>
+<span data-line id="l408">  <b class="sD73A49F97583">have</b> hμ0 : μ ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h0 =&gt; <b class="sD73A49F97583">by</b> simp [h0] at h1; linarith</span>
+<span data-line id="l409">  obtain ⟨ν, hν, he⟩ := (mem_eigenvalues_dampedJacobian hδ.ne&#039; B C hμ0).<b class="s005CC579B8FF">1</b> hμ</span>
+<span data-line id="l410">  <b class="sD73A49F97583">have</b> hν1 : ‖ν‖ &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l411">    rcases eq_or_ne ν <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> rfl | hν0</span>
+<span data-line id="l412">    · simp</span>
+<span data-line id="l413">    obtain ⟨l, hl⟩ := IsAlgClosed.exists_pow_nat_eq ν (zero_lt_two&#039; ℕ)</span>
+<span data-line id="l414">    <b class="sD73A49F97583">have</b> hl0 : l ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h0 =&gt; hν0 (<b class="sD73A49F97583">by</b> simp [← hl, h0])</span>
+<span data-line id="l415">    <b class="sD73A49F97583">have</b> h2 := h l (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l416">      rw [← dampedJacobian_one]</span>
+<span data-line id="l417">      exact (mem_eigenvalues_dampedJacobian one_ne_zero B C hl0).<b class="s005CC579B8FF">2</b> ⟨ν, hν, <b class="sD73A49F97583">by</b> simp [hl]⟩)</span>
+<span data-line id="l418">    rw [← hl, norm_pow]</span>
+<span data-line id="l419">    exact pow_lt_one₀ (norm_nonneg _) h2 two_ne_zero</span>
+<span data-line id="l420">  <b class="sD73A49F97583">have</b> h3 : ‖μ‖ ^ <b class="s005CC579B8FF">2</b> ≤ (<b class="s005CC579B8FF">1</b> - δ) * ‖μ‖ + δ * ‖ν‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l421">    <b class="sD73A49F97583">have</b> : μ ^ <b class="s005CC579B8FF">2</b> = ((<b class="s005CC579B8FF">1</b> - δ : ℝ) : ℂ) * μ + (δ : ℂ) * ν := <b class="sD73A49F97583">by</b> push_cast; linear_combination he</span>
+<span data-line id="l422">    rw [← norm_pow, this]</span>
+<span data-line id="l423">    refine (norm_add_le _ _).trans_eq ?_</span>
+<span data-line id="l424">    rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg (<b class="sD73A49F97583">by</b> linarith),</span>
+<span data-line id="l425">      Real.norm_of_nonneg hδ.le]</span>
+<span data-line id="l426">  nlinarith</span>
+<span data-line id="l427"></span>
+<span data-line id="l428"><b class="s6A737D6A737D">/-- **One-sided damping** can make a fixed point stable exactly when every eigenvalue of the round trip</b></span>
+<span data-line id="l429"><b class="s6A737D6A737D">has real part below `1`. -/</b></span>
+<span data-line id="l430"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_oneSided_damping_iff</b> {B : Matrix m n ℝ} {C : Matrix n m ℝ} :</span>
+<span data-line id="l431">    (∃ δ : ℝ, <b class="s005CC579B8FF">0</b> &lt; δ ∧ δ ≤ <b class="s005CC579B8FF">1</b> ∧ EigenvaluesBelow (dampedJacobian δ B C) <b class="s005CC579B8FF">1</b>) ↔ ∀ ν ∈ eigenvalues (B * C), ν.re &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l432">  constructor</span>
+<span data-line id="l433">  · rintro ⟨δ, hδ, -, h⟩ ν hν</span>
+<span data-line id="l434">    -- both roots of <b class="s6F42C1B392F0">`r²</b> - (<b class="s005CC579B8FF">1</b> - δ) r = δ ν<b class="s6F42C1B392F0">` are </b><b class="sD73A49F97583">in</b> the disk</span>
+<span data-line id="l435">    obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq ((<b class="s005CC579B8FF">1</b> - δ : ℂ) ^ <b class="s005CC579B8FF">2</b> + <b class="s005CC579B8FF">4</b> * δ * ν) (zero_lt_two&#039; ℕ)</span>
+<span data-line id="l436">    <b class="sD73A49F97583">have</b> hroot : ∀ r : ℂ, r ^ <b class="s005CC579B8FF">2</b> - (<b class="s005CC579B8FF">1</b> - δ) * r = δ * ν → ‖r‖ &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> r hr =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l437">      rcases eq_or_ne r <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> rfl | hr0</span>
+<span data-line id="l438">      · simp</span>
+<span data-line id="l439">      · exact h r ((mem_eigenvalues_dampedJacobian hδ.ne&#039; B C hr0).<b class="s005CC579B8FF">2</b> ⟨ν, hν, hr⟩)</span>
+<span data-line id="l440">    set r₁ : ℂ := (<b class="s005CC579B8FF">1</b> - δ + s) / <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">with</b> hr₁</span>
+<span data-line id="l441">    set r₂ : ℂ := (<b class="s005CC579B8FF">1</b> - δ - s) / <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">with</b> hr₂</span>
+<span data-line id="l442">    <b class="sD73A49F97583">have</b> h1 := (Complex.re_le_norm _).trans_lt (hroot r₁ (<b class="sD73A49F97583">by</b> rw [hr₁]; linear_combination hs / <b class="s005CC579B8FF">4</b>))</span>
+<span data-line id="l443">    <b class="sD73A49F97583">have</b> h2 := (Complex.re_le_norm _).trans_lt (hroot r₂ (<b class="sD73A49F97583">by</b> rw [hr₂]; linear_combination hs / <b class="s005CC579B8FF">4</b>))</span>
+<span data-line id="l444">    <b class="sD73A49F97583">have</b> h3 : r₁ + r₂ = ((<b class="s005CC579B8FF">1</b> - δ : ℝ) : ℂ) := <b class="sD73A49F97583">by</b> rw [hr₁, hr₂]; push_cast; ring</span>
+<span data-line id="l445">    <b class="sD73A49F97583">have</b> h4 : (<b class="s005CC579B8FF">1</b> - r₁) * (<b class="s005CC579B8FF">1</b> - r₂) = (δ : ℂ) * (<b class="s005CC579B8FF">1</b> - ν) := <b class="sD73A49F97583">by</b> rw [hr₁, hr₂]; linear_combination (-<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) * hs</span>
+<span data-line id="l446">    <b class="sD73A49F97583">have</b> h5 := congrArg Complex.im h3</span>
+<span data-line id="l447">    <b class="sD73A49F97583">have</b> h6 := congrArg Complex.re h4</span>
+<span data-line id="l448">    simp only [Complex.add_im, Complex.ofReal_im] at h5</span>
+<span data-line id="l449">    simp only [Complex.mul_re, Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im, Complex.ofReal_re,</span>
+<span data-line id="l450">      Complex.ofReal_im] at h6</span>
+<span data-line id="l451">    <b class="sD73A49F97583">have</b> h7 : r₂.im = -r₁.im := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l452">    rw [h7] at h6</span>
+<span data-line id="l453">    <b class="sD73A49F97583">have</b> h8 : <b class="s005CC579B8FF">0</b> &lt; δ * (<b class="s005CC579B8FF">1</b> - ν.re) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l454">      <b class="sD73A49F97583">have</b> := mul_pos (sub_pos.<b class="s005CC579B8FF">2</b> h1) (sub_pos.<b class="s005CC579B8FF">2</b> h2)</span>
+<span data-line id="l455">      nlinarith [sq_nonneg r₁.im]</span>
+<span data-line id="l456">    linarith [pos_of_mul_pos_right h8 hδ.le]</span>
+<span data-line id="l457">  · intro h</span>
+<span data-line id="l458">    <b class="sD73A49F97583">have</b> h1 : ∀ᶠ δ <b class="sD73A49F97583">in</b> 𝓝[&gt;] (<b class="s005CC579B8FF">0</b> : ℝ), ∀ ν ∈ eigenvalues (B * C),</span>
+<span data-line id="l459">        δ * (<b class="s005CC579B8FF">2</b> * ‖ν‖ * (‖ν‖ + <b class="s005CC579B8FF">1</b>) + (‖ν‖ + <b class="s005CC579B8FF">1</b>) ^ <b class="s005CC579B8FF">2</b>) &lt; <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - ν.re) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l460">      refine (eventually_all_finite (finite_eigenvalues _)).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> ν hν =&gt; nhdsWithin_le_nhds ?_</span>
+<span data-line id="l461">      <b class="sD73A49F97583">have</b> hc : Tendsto (<b class="sD73A49F97583">fun</b> δ : ℝ =&gt; δ * (<b class="s005CC579B8FF">2</b> * ‖ν‖ * (‖ν‖ + <b class="s005CC579B8FF">1</b>) + (‖ν‖ + <b class="s005CC579B8FF">1</b>) ^ <b class="s005CC579B8FF">2</b>)) (𝓝 <b class="s005CC579B8FF">0</b>) (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l462">        <b class="sD73A49F97583">have</b> hc&#039; : Continuous <b class="sD73A49F97583">fun</b> t : ℝ =&gt; t * (<b class="s005CC579B8FF">2</b> * ‖ν‖ * (‖ν‖ + <b class="s005CC579B8FF">1</b>) + (‖ν‖ + <b class="s005CC579B8FF">1</b>) ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l463">        simpa using hc&#039;.tendsto <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l464">      exact hc.eventually (gt_mem_nhds (<b class="sD73A49F97583">by</b> linarith [h ν hν]))</span>
+<span data-line id="l465">    obtain ⟨δ, h2, h3, h4⟩ := (h1.and (Ioo_mem_nhdsGT (zero_lt_one&#039; ℝ))).exists</span>
+<span data-line id="l466">    refine ⟨δ, h3, h4.le, <b class="sD73A49F97583">fun</b> μ hμ =&gt; ?_⟩</span>
+<span data-line id="l467">    by_contra! hge</span>
+<span data-line id="l468">    <b class="sD73A49F97583">have</b> hμ0 : μ ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h0 =&gt; <b class="sD73A49F97583">by</b> simp [h0] at hge; linarith</span>
+<span data-line id="l469">    obtain ⟨ν, hν, he⟩ := (mem_eigenvalues_dampedJacobian h3.ne&#039; B C hμ0).<b class="s005CC579B8FF">1</b> hμ</span>
+<span data-line id="l470">    <b class="sD73A49F97583">have</b> h5 := h2 ν hν</span>
+<span data-line id="l471">    -- `μ = <b class="s005CC579B8FF">1</b> + δ w<b class="s6F42C1B392F0">` with</b> `w = ν / μ - <b class="s005CC579B8FF">1</b>`, and <b class="s6F42C1B392F0">`w`</b> is close to `ν - <b class="s005CC579B8FF">1</b>`</span>
+<span data-line id="l472">    set w : ℂ := ν / μ - <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">with</b> hw</span>
+<span data-line id="l473">    <b class="sD73A49F97583">have</b> h6 : μ = <b class="s005CC579B8FF">1</b> + δ * w := <b class="sD73A49F97583">by</b> rw [hw]; field_simp; linear_combination he</span>
+<span data-line id="l474">    <b class="sD73A49F97583">have</b> hdiv : ∀ x : ℂ, ‖x / μ‖ ≤ ‖x‖ := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l475">      rw [norm_div]; exact div_le_self (norm_nonneg _) hge</span>
+<span data-line id="l476">    <b class="sD73A49F97583">have</b> h7 : ‖w‖ ≤ ‖ν‖ + <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l477">      refine (norm_sub_le _ _).trans ?_</span>
+<span data-line id="l478">      rw [norm_one]; linarith [hdiv ν]</span>
+<span data-line id="l479">    <b class="sD73A49F97583">have</b> h8 : w.re ≤ ν.re - <b class="s005CC579B8FF">1</b> + ‖ν‖ * (δ * (‖ν‖ + <b class="s005CC579B8FF">1</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l480">      <b class="sD73A49F97583">have</b> e : w = ν - <b class="s005CC579B8FF">1</b> + ν * (-(δ * w)) / μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l481">        <b class="sD73A49F97583">have</b> : -(δ * w) = <b class="s005CC579B8FF">1</b> - μ := <b class="sD73A49F97583">by</b> linear_combination h6</span>
+<span data-line id="l482">        rw [this, hw]; field_simp; ring</span>
+<span data-line id="l483">      <b class="sD73A49F97583">have</b> e1 := (Complex.re_le_norm (ν * (-(δ * w)) / μ)).trans (hdiv _)</span>
+<span data-line id="l484">      rw [norm_mul, norm_neg, norm_mul, Complex.norm_real, Real.norm_of_nonneg h3.le] at e1</span>
+<span data-line id="l485">      <b class="sD73A49F97583">have</b> e2 : ‖ν‖ * (δ * ‖w‖) ≤ ‖ν‖ * (δ * (‖ν‖ + <b class="s005CC579B8FF">1</b>)) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l486">      <b class="sD73A49F97583">have</b> e3 := congrArg Complex.re e</span>
+<span data-line id="l487">      simp only [Complex.add_re, Complex.sub_re, Complex.one_re] at e3</span>
+<span data-line id="l488">      linarith</span>
+<span data-line id="l489">    <b class="sD73A49F97583">have</b> h9 : ‖μ‖ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * δ * w.re + δ ^ <b class="s005CC579B8FF">2</b> * ‖w‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l490">      rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq, h6, Complex.normSq_apply, Complex.normSq_apply]</span>
+<span data-line id="l491">      simp; ring</span>
+<span data-line id="l492">    <b class="sD73A49F97583">have</b> h10 : ‖w‖ ^ <b class="s005CC579B8FF">2</b> ≤ (‖ν‖ + <b class="s005CC579B8FF">1</b>) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l493">    <b class="sD73A49F97583">have</b> h11 : <b class="s005CC579B8FF">1</b> ≤ ‖μ‖ ^ <b class="s005CC579B8FF">2</b> := one_le_pow₀ hge</span>
+<span data-line id="l494">    <b class="sD73A49F97583">have</b> h12 := mul_le_mul_of_nonneg_left h8 (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">2</b> * δ)</span>
+<span data-line id="l495">    <b class="sD73A49F97583">have</b> h13 := mul_le_mul_of_nonneg_left h10 (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ δ ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l496">    <b class="sD73A49F97583">have</b> h14 := mul_lt_mul_of_pos_left h5 h3</span>
+<span data-line id="l497">    nlinarith</span>
+<span data-line id="l498"></span>
+<span data-line id="l499"><b class="s6A737D6A737D">/-- What uniform damping can stabilise, one-sided damping can. -/</b></span>
+<span data-line id="l500"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">re_roundTrip_lt_one_of_uniform</b> {B : Matrix m n ℝ} {C : Matrix n m ℝ}</span>
+<span data-line id="l501">    (h : ∀ μ ∈ eigenvalues (sweepJacobian B C), μ.re &lt; <b class="s005CC579B8FF">1</b>) : ∀ ν ∈ eigenvalues (B * C), ν.re &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l502">  intro ν hν</span>
+<span data-line id="l503">  rcases eq_or_ne ν <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> rfl | hν0</span>
+<span data-line id="l504">  · simp</span>
+<span data-line id="l505">  obtain ⟨l, hl⟩ := IsAlgClosed.exists_pow_nat_eq ν (zero_lt_two&#039; ℕ)</span>
+<span data-line id="l506">  <b class="sD73A49F97583">have</b> hl0 : l ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h0 =&gt; hν0 (<b class="sD73A49F97583">by</b> simp [← hl, h0])</span>
+<span data-line id="l507">  <b class="sD73A49F97583">have</b> key : ∀ x : ℂ, x ≠ <b class="s005CC579B8FF">0</b> → x ^ <b class="s005CC579B8FF">2</b> = ν → x.re &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> x hx hx2 =&gt; h x (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l508">    rw [← dampedJacobian_one]</span>
+<span data-line id="l509">    exact (mem_eigenvalues_dampedJacobian one_ne_zero B C hx).<b class="s005CC579B8FF">2</b> ⟨ν, hν, <b class="sD73A49F97583">by</b> simp [hx2]⟩)</span>
+<span data-line id="l510">  <b class="sD73A49F97583">have</b> h1 := key l hl0 hl</span>
+<span data-line id="l511">  <b class="sD73A49F97583">have</b> h2 := key (-l) (neg_ne_zero.<b class="s005CC579B8FF">2</b> hl0) (<b class="sD73A49F97583">by</b> rw [neg_sq, hl])</span>
+<span data-line id="l512">  rw [Complex.neg_re] at h2</span>
+<span data-line id="l513">  rw [← hl, sq, Complex.mul_re]</span>
+<span data-line id="l514">  nlinarith [sq_nonneg l.im]</span>
+<span data-line id="l515"></span>
+<span data-line id="l516"><b class="s6A737D6A737D">/-- **The two results together.** If every eigenvalue of the round trip has real part below `1`, some</b></span>
+<span data-line id="l517"><b class="s6A737D6A737D">damping of the factor-to-variable messages makes the sweeps converge linearly from every start near</b></span>
+<span data-line id="l518"><b class="s6A737D6A737D">the fixed point, which damping does not move. -/</b></span>
+<span data-line id="l519"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_damping_linear_rate</b> {T : (m ⊕ n → ℝ) → m ⊕ n → ℝ} {B : Matrix m n ℝ} {C : Matrix n m ℝ}</span>
+<span data-line id="l520">    {x₀ : m ⊕ n → ℝ} (hfix : T x₀ = x₀) (hT : HasFDerivAt T (toCLM (sweepJacobian B C)) x₀)</span>
+<span data-line id="l521">    (h : ∀ ν ∈ eigenvalues (B * C), ν.re &lt; <b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l522">    ∃ δ : ℝ, <b class="s005CC579B8FF">0</b> &lt; δ ∧ δ ≤ <b class="s005CC579B8FF">1</b> ∧ ∃ q : ℝ, <b class="s005CC579B8FF">0</b> &lt; q ∧ q &lt; <b class="s005CC579B8FF">1</b> ∧ ∃ K, ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, ∀ k,</span>
+<span data-line id="l523">      ‖(relax (toCLM (fromBlocks (δ • <b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">0 0 1</b>)) T)^[k] x - x₀‖ ≤ K * q ^ k * ‖x - x₀‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l524">  obtain ⟨δ, hδ, hδ1, hb⟩ := exists_oneSided_damping_iff.<b class="s005CC579B8FF">2</b> h</span>
+<span data-line id="l525">  obtain ⟨q, hq, hq1, hb&#039;⟩ := hb.exists_lt</span>
+<span data-line id="l526">  refine ⟨δ, hδ, hδ1, q, hq, hq1, linear_rate (M := dampedJacobian δ B C) (<b class="sD73A49F97583">by</b> simp [relax, hfix]) ?_ hq hq1 hb&#039;⟩</span>
+<span data-line id="l527">  set D := toCLM (fromBlocks (δ • (<b class="s005CC579B8FF">1</b> : Matrix m m ℝ)) <b class="s005CC579B8FF">0 0</b> (<b class="s005CC579B8FF">1</b> : Matrix n n ℝ))</span>
+<span data-line id="l528">  <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (relax D T)</span>
+<span data-line id="l529">      (ContinuousLinearMap.id ℝ _ + D.comp (toCLM (sweepJacobian B C) - ContinuousLinearMap.id ℝ _)) x₀ :=</span>
+<span data-line id="l530">    (hasFDerivAt_id x₀).add (D.hasFDerivAt.comp x₀ (hT.sub (hasFDerivAt_id x₀)))</span>
+<span data-line id="l531">  refine h1.congr_fderiv ?_</span>
+<span data-line id="l532">  rw [dampedJacobian_eq]</span>
+<span data-line id="l533">  refine ContinuousLinearMap.ext <b class="sD73A49F97583">fun</b> v =&gt; ?_</span>
+<span data-line id="l534">  change v + _ *ᵥ (sweepJacobian B C *ᵥ v - v) = (<b class="s005CC579B8FF">1</b> + _ * (sweepJacobian B C - <b class="s005CC579B8FF">1</b>)) *ᵥ v</span>
+<span data-line id="l535">  rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec]</span>
+<span data-line id="l536"></span>
+<span data-line id="l537"><b class="sD73A49F97583">end</b> Damping</span>
+<span data-line id="l538"></span>
+<span data-line id="l539"><b class="s6A737D6A737D">/-! ### Pairwise models with binary variables -/</b></span>
+<span data-line id="l540"></span>
+<span data-line id="l541"><b class="sD73A49F97583">section</b> Pairwise</span>
+<span data-line id="l542"></span>
+<span data-line id="l543"><b class="s6A737D6A737D">/-- The message of a factor `exp(J s t)` to `t = ±1` in log-odds form, `½ log (m(+1) / m(-1))` with</b></span>
+<span data-line id="l544"><b class="s6A737D6A737D">`m(t) = ∑ₛ exp(J s t + h s)`, when the variable `s = ±1` sends the **half** log-odds</b></span>
+<span data-line id="l545"><b class="s6A737D6A737D">`h = ½ log (p(+1) / p(-1))`. -/</b></span>
+<span data-line id="l546"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">pairMessage</b> (J h : ℝ) : ℝ :=</span>
+<span data-line id="l547">  <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * Real.log ((Real.exp (J + h) + Real.exp (-J - h)) / (Real.exp (-J + h) + Real.exp (J - h)))</span>
+<span data-line id="l548"></span>
+<span data-line id="l549"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pairMessage_eq</b> (J h : ℝ) :</span>
+<span data-line id="l550">    pairMessage J h = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * (Real.log (Real.cosh (h + J)) - Real.log (Real.cosh (h - J))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l551">  <b class="sD73A49F97583">have</b> h1 : Real.exp (J + h) + Real.exp (-J - h) = <b class="s005CC579B8FF">2</b> * Real.cosh (h + J) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l552">    rw [Real.cosh_eq]; ring_nf</span>
+<span data-line id="l553">  <b class="sD73A49F97583">have</b> h2 : Real.exp (-J + h) + Real.exp (J - h) = <b class="s005CC579B8FF">2</b> * Real.cosh (h - J) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l554">    rw [Real.cosh_eq]; ring_nf</span>
+<span data-line id="l555">  rw [pairMessage, h1, h2, mul_div_mul_left _ _ two_ne_zero,</span>
+<span data-line id="l556">    Real.log_div (Real.cosh_pos _).ne&#039; (Real.cosh_pos _).ne&#039;]</span>
+<span data-line id="l557"></span>
+<span data-line id="l558"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_pairMessage</b> (J h : ℝ) :</span>
+<span data-line id="l559">    HasDerivAt (pairMessage J) (Real.sinh (<b class="s005CC579B8FF">2</b> * J) / (<b class="s005CC579B8FF">2</b> * (Real.cosh (h + J) * Real.cosh (h - J)))) h := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l560">  <b class="sD73A49F97583">have</b> h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> h =&gt; Real.log (Real.cosh (h + J))) (Real.sinh (h + J) / Real.cosh (h + J)) h := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l561">    simpa using (((hasDerivAt_id h).add_const J).cosh).log (Real.cosh_pos _).ne&#039;</span>
+<span data-line id="l562">  <b class="sD73A49F97583">have</b> h2 : HasDerivAt (<b class="sD73A49F97583">fun</b> h =&gt; Real.log (Real.cosh (h - J))) (Real.sinh (h - J) / Real.cosh (h - J)) h := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l563">    simpa using (((hasDerivAt_id h).sub_const J).cosh).log (Real.cosh_pos _).ne&#039;</span>
+<span data-line id="l564">  refine (((h1.sub h2).const_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)).congr_of_eventuallyEq</span>
+<span data-line id="l565">    (.of_forall <b class="sD73A49F97583">fun</b> h =&gt; pairMessage_eq J h)).congr_deriv ?_</span>
+<span data-line id="l566">  <b class="sD73A49F97583">have</b> h3 := (Real.cosh_pos (h + J)).ne&#039;</span>
+<span data-line id="l567">  <b class="sD73A49F97583">have</b> h4 := (Real.cosh_pos (h - J)).ne&#039;</span>
+<span data-line id="l568">  <b class="sD73A49F97583">have</b> h5 : Real.sinh (<b class="s005CC579B8FF">2</b> * J) = Real.sinh (h + J) * Real.cosh (h - J) - Real.cosh (h + J) * Real.sinh (h - J) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l569">    rw [← Real.sinh_sub]; ring_nf</span>
+<span data-line id="l570">  rw [h5]</span>
+<span data-line id="l571">  field_simp</span>
+<span data-line id="l572"></span>
+<span data-line id="l573"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">abs_deriv_pairMessage_le</b> (J h : ℝ) :</span>
+<span data-line id="l574">    |Real.sinh (<b class="s005CC579B8FF">2</b> * J) / (<b class="s005CC579B8FF">2</b> * (Real.cosh (h + J) * Real.cosh (h - J)))| ≤ Real.tanh |J| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l575">  <b class="sD73A49F97583">have</b> h1 : Real.cosh (h + J) * Real.cosh (h - J) = Real.cosh J ^ <b class="s005CC579B8FF">2</b> + Real.sinh h ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l576">    rw [Real.cosh_add, Real.cosh_sub]</span>
+<span data-line id="l577">    nlinarith [Real.cosh_sq h, Real.cosh_sq J]</span>
+<span data-line id="l578">  <b class="sD73A49F97583">have</b> hc := Real.cosh_pos J</span>
+<span data-line id="l579">  <b class="sD73A49F97583">have</b> h2 : |Real.sinh (<b class="s005CC579B8FF">2</b> * J)| = <b class="s005CC579B8FF">2</b> * (Real.sinh |J| * Real.cosh J) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l580">    rw [Real.sinh_two_mul, abs_mul, abs_mul, abs_two, abs_of_pos hc, Real.abs_sinh, mul_assoc]</span>
+<span data-line id="l581">  <b class="sD73A49F97583">have</b> hs : <b class="s005CC579B8FF">0</b> ≤ Real.sinh |J| := Real.sinh_nonneg_iff.<b class="s005CC579B8FF">2</b> (abs_nonneg _)</span>
+<span data-line id="l582">  rw [h1, abs_div, h2, abs_of_pos (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">2</b> * (Real.cosh J ^ <b class="s005CC579B8FF">2</b> + Real.sinh h ^ <b class="s005CC579B8FF">2</b>)),</span>
+<span data-line id="l583">    Real.tanh_eq_sinh_div_cosh, Real.cosh_abs, div_le_div_iff₀ (<b class="sD73A49F97583">by</b> positivity) hc]</span>
+<span data-line id="l584">  nlinarith [mul_nonneg hs (sq_nonneg (Real.sinh h))]</span>
+<span data-line id="l585"></span>
+<span data-line id="l586"><b class="s6A737D6A737D">/-- A coupling `J` passes on at most the fraction `tanh |J|` of a change. -/</b></span>
+<span data-line id="l587"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">abs_pairMessage_sub_le</b> (J h h&#039; : ℝ) :</span>
+<span data-line id="l588">    |pairMessage J h - pairMessage J h&#039;| ≤ Real.tanh |J| * |h - h&#039;| :=</span>
+<span data-line id="l589">  convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le</span>
+<span data-line id="l590">    (<b class="sD73A49F97583">fun</b> x _ =&gt; (hasDerivAt_pairMessage J x).hasDerivWithinAt) (<b class="sD73A49F97583">fun</b> x _ =&gt; abs_deriv_pairMessage_le J x)</span>
+<span data-line id="l591">    (Set.mem_univ h&#039;) (Set.mem_univ h)</span>
+<span data-line id="l592"></span>
+<span data-line id="l593"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>*} [Fintype V] [DecidableEq V]</span>
+<span data-line id="l594"></span>
+<span data-line id="l595"><b class="s6A737D6A737D">/-- The neighbours of `i` except `j`: those whose messages `i` adds up when it answers `j`. -/</b></span>
+<span data-line id="l596"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">others</b> (J : V → V → ℝ) (i j : V) : Finset V := {k | k ≠ j ∧ J k i ≠ <b class="s005CC579B8FF">0</b>}</span>
+<span data-line id="l597"></span>
+<span data-line id="l598"><b class="s6A737D6A737D">/-- One flooding sweep for `p(s) ∝ exp(∑_{i&lt;j} J i j sᵢ sⱼ + ∑ θ i sᵢ)` in half log-odds, for a **symmetric `J`</b></span>
+<span data-line id="l599"><b class="s6A737D6A737D">with a zero diagonal**; the definition does not enforce either, and a nonzero diagonal would add messages of a variable</b></span>
+<span data-line id="l600"><b class="s6A737D6A737D">to itself. `J i j = 0` means no edge. The state is a pair: `u i j` is the message to the variable `j` from the factor between `i` and</b></span>
+<span data-line id="l601"><b class="s6A737D6A737D">`j`, and `h i j` the message of the variable `i` to that factor, the sum of its field and of what it hears from</b></span>
+<span data-line id="l602"><b class="s6A737D6A737D">its other neighbours. -/</b></span>
+<span data-line id="l603"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">flood</b> (J : V → V → ℝ) (θ : V → ℝ) (x : (V → V → ℝ) × (V → V → ℝ)) :</span>
+<span data-line id="l604">    (V → V → ℝ) × (V → V → ℝ) :=</span>
+<span data-line id="l605">  (<b class="sD73A49F97583">fun</b> i j =&gt; pairMessage (J i j) (x.<b class="s005CC579B8FF">2</b> i j), <b class="sD73A49F97583">fun</b> i j =&gt; θ i + ∑ k ∈ others J i j, x.<b class="s005CC579B8FF">1</b> k i)</span>
+<span data-line id="l606"></span>
+<span data-line id="l607"><b class="s6A737D6A737D">/-- Two sweeps, seen at the factor-to-variable messages. -/</b></span>
+<span data-line id="l608"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">roundTrip</b> (J : V → V → ℝ) (θ : V → ℝ) (u : V → V → ℝ) : V → V → ℝ :=</span>
+<span data-line id="l609">  <b class="sD73A49F97583">fun</b> i j =&gt; pairMessage (J i j) (θ i + ∑ k ∈ others J i j, u k i)</span>
+<span data-line id="l610"></span>
+<span data-line id="l611"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">flood_iterate_fst</b> (J : V → V → ℝ) (θ : V → ℝ) (n : ℕ) (x : (V → V → ℝ) × (V → V → ℝ)) :</span>
+<span data-line id="l612">    ((flood J θ)^[<b class="s005CC579B8FF">2</b> * n] x).<b class="s005CC579B8FF">1</b> = (roundTrip J θ)^[n] x.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l613">  induction n generalizing x <b class="sD73A49F97583">with</b></span>
+<span data-line id="l614">  | zero =&gt; rfl</span>
+<span data-line id="l615">  | succ n ih =&gt;</span>
+<span data-line id="l616">    rw [Nat.mul_succ, Function.iterate_add_apply, ih, Function.iterate_succ_apply]</span>
+<span data-line id="l617">    rfl</span>
+<span data-line id="l618"></span>
+<span data-line id="l619"><b class="s6A737D6A737D">/-- The round trip contracts the sum of the absolute changes. -/</b></span>
+<span data-line id="l620"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_abs_roundTrip_sub_le</b> {J : V → V → ℝ} {θ : V → ℝ} {c : ℝ}</span>
+<span data-line id="l621">    (hc0 : <b class="s005CC579B8FF">0</b> ≤ c) (hc : ∀ k i, J k i ≠ <b class="s005CC579B8FF">0</b> → ∑ j ∈ Finset.univ.erase k, Real.tanh |J i j| ≤ c) (u u&#039; : V → V → ℝ) :</span>
+<span data-line id="l622">    ∑ i, ∑ j, |roundTrip J θ u i j - roundTrip J θ u&#039; i j| ≤ c * ∑ i, ∑ j, |u i j - u&#039; i j| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l623">  <b class="sD73A49F97583">have</b> ht : ∀ i j, <b class="s005CC579B8FF">0</b> ≤ Real.tanh |J i j| := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l624">    rw [Real.tanh_eq_sinh_div_cosh]</span>
+<span data-line id="l625">    exact div_nonneg (Real.sinh_nonneg_iff.<b class="s005CC579B8FF">2</b> (abs_nonneg _)) (Real.cosh_pos _).le</span>
+<span data-line id="l626">  <b class="sD73A49F97583">have</b> h1 : ∀ i j, |roundTrip J θ u i j - roundTrip J θ u&#039; i j| ≤</span>
+<span data-line id="l627">      ∑ k, <b class="sD73A49F97583">if</b> k ≠ j ∧ J k i ≠ <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> Real.tanh |J i j| * |u k i - u&#039; k i| <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l628">    refine (abs_pairMessage_sub_le _ _ _).trans ?_</span>
+<span data-line id="l629">    rw [add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib, ← Finset.sum_filter, ← Finset.mul_sum]</span>
+<span data-line id="l630">    exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (ht i j)</span>
+<span data-line id="l631">  <b class="sD73A49F97583">calc</b> _ ≤ ∑ i, ∑ j, ∑ k, (<b class="sD73A49F97583">if</b> k ≠ j ∧ J k i ≠ <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> Real.tanh |J i j| * |u k i - u&#039; k i| <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) :=</span>
+<span data-line id="l632">        Finset.sum_le_sum <b class="sD73A49F97583">fun</b> i _ =&gt; Finset.sum_le_sum <b class="sD73A49F97583">fun</b> j _ =&gt; h1 i j</span>
+<span data-line id="l633">    _ = ∑ i, ∑ k, ∑ j, (<b class="sD73A49F97583">if</b> k ≠ j ∧ J k i ≠ <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> Real.tanh |J i j| * |u k i - u&#039; k i| <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) :=</span>
+<span data-line id="l634">        Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; Finset.sum_comm</span>
+<span data-line id="l635">    _ ≤ ∑ i, ∑ k, c * |u k i - u&#039; k i| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l636">        refine Finset.sum_le_sum <b class="sD73A49F97583">fun</b> i _ =&gt; Finset.sum_le_sum <b class="sD73A49F97583">fun</b> k _ =&gt; ?_</span>
+<span data-line id="l637">        by_cases hk : J k i = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l638">        · simp only [hk, ne_eq, not_true_eq_false, and_false, ite_false, Finset.sum_const_zero]</span>
+<span data-line id="l639">          exact mul_nonneg hc0 (abs_nonneg _)</span>
+<span data-line id="l640">        · refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right (hc k i hk) (abs_nonneg _))</span>
+<span data-line id="l641">          rw [← Finset.sum_filter, Finset.sum_mul]</span>
+<span data-line id="l642">          refine Finset.sum_congr ?_ <b class="sD73A49F97583">fun</b> _ _ =&gt; rfl</span>
+<span data-line id="l643">          ext j; simp [hk, eq_comm]</span>
+<span data-line id="l644">    _ = _ := <b class="sD73A49F97583">by</b> rw [Finset.sum_comm]; simp only [Finset.mul_sum]</span>
+<span data-line id="l645"></span>
+<span data-line id="l646"><b class="s6A737D6A737D">/-- **A condition on the couplings alone.** If at every variable `i` the numbers `tanh |J i j|` over all</b></span>
+<span data-line id="l647"><b class="s6A737D6A737D">neighbours but one, whichever it is, add up to at most `c &lt; 1`, flooding converges from **every** start, to a unique fixed</b></span>
+<span data-line id="l648"><b class="s6A737D6A737D">point, and two sweeps shrink the error by the factor `c`. -/</b></span>
+<span data-line id="l649"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">flood_converges</b> (J : V → V → ℝ) (θ : V → ℝ) {c : ℝ} (hc0 : <b class="s005CC579B8FF">0</b> ≤ c) (hc1 : c &lt; <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l650">    (hc : ∀ k i, J k i ≠ <b class="s005CC579B8FF">0</b> → ∑ j ∈ Finset.univ.erase k, Real.tanh |J i j| ≤ c) :</span>
+<span data-line id="l651">    ∃! u₀, roundTrip J θ u₀ = u₀ ∧ ∀ x n,</span>
+<span data-line id="l652">      ∑ i, ∑ j, |((flood J θ)^[<b class="s005CC579B8FF">2</b> * n] x).<b class="s005CC579B8FF">1</b> i j - u₀ i j| ≤ c ^ n * ∑ i, ∑ j, |x.<b class="s005CC579B8FF">1</b> i j - u₀ i j| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l653">  -- Banach&#039;s fixed-point <b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">in the sum norm</b></span>
+<span data-line id="l654">  <b class="s6F42C1B392F0">let S</b> : PiLp <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> _ : V × V =&gt; ℝ) → PiLp <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> _ : V × V =&gt; ℝ) := <b class="sD73A49F97583">fun</b> x =&gt;</span>
+<span data-line id="l655">    WithLp.toLp <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">fun</b> p =&gt; roundTrip J θ (<b class="sD73A49F97583">fun</b> i j =&gt; x (i, j)) p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l656">  <b class="sD73A49F97583">have</b> hd : ∀ x y : PiLp <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> _ : V × V =&gt; ℝ), dist x y = ∑ i, ∑ j, |x (i, j) - y (i, j)| := <b class="sD73A49F97583">fun</b> x y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l657">    rw [PiLp.dist_eq_of_L1, Fintype.sum_prod_type]; rfl</span>
+<span data-line id="l658">  <b class="sD73A49F97583">have</b> hS : ContractingWith ⟨c, hc0⟩ S := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l659">    refine ⟨hc1, LipschitzWith.of_dist_le_mul <b class="sD73A49F97583">fun</b> x y =&gt; ?_⟩</span>
+<span data-line id="l660">    <b class="sD73A49F97583">have</b> h := sum_abs_roundTrip_sub_le (θ := θ) hc0 hc (<b class="sD73A49F97583">fun</b> i j =&gt; x (i, j)) (<b class="sD73A49F97583">fun</b> i j =&gt; y (i, j))</span>
+<span data-line id="l661">    rw [hd, hd]</span>
+<span data-line id="l662">    exact h</span>
+<span data-line id="l663">  set f := ContractingWith.fixedPoint S hS</span>
+<span data-line id="l664">  <b class="sD73A49F97583">have</b> hf : roundTrip J θ (<b class="sD73A49F97583">fun</b> i j =&gt; f (i, j)) = <b class="sD73A49F97583">fun</b> i j =&gt; f (i, j) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l665">    <b class="sD73A49F97583">have</b> h := hS.fixedPoint_isFixedPt</span>
+<span data-line id="l666">    funext i j</span>
+<span data-line id="l667">    exact congrArg (<b class="sD73A49F97583">fun</b> x : PiLp <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> _ : V × V =&gt; ℝ) =&gt; x (i, j)) h</span>
+<span data-line id="l668">  <b class="sD73A49F97583">have</b> hrate : ∀ (u₀ : V → V → ℝ), roundTrip J θ u₀ = u₀ → ∀ u n,</span>
+<span data-line id="l669">      ∑ i, ∑ j, |(roundTrip J θ)^[n] u i j - u₀ i j| ≤ c ^ n * ∑ i, ∑ j, |u i j - u₀ i j| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l670">    intro u₀ hu₀ u n</span>
+<span data-line id="l671">    induction n <b class="sD73A49F97583">with</b></span>
+<span data-line id="l672">    | zero =&gt; simp</span>
+<span data-line id="l673">    | succ n ih =&gt;</span>
+<span data-line id="l674">      <b class="sD73A49F97583">have</b> h := sum_abs_roundTrip_sub_le (θ := θ) hc0 hc ((roundTrip J θ)^[n] u) u₀</span>
+<span data-line id="l675">      rw [hu₀, ← Function.iterate_succ_apply&#039; (roundTrip J θ)] at h</span>
+<span data-line id="l676">      refine h.trans ?_</span>
+<span data-line id="l677">      rw [pow_succ&#039;, mul_assoc]</span>
+<span data-line id="l678">      exact mul_le_mul_of_nonneg_left ih hc0</span>
+<span data-line id="l679">  refine ⟨<b class="sD73A49F97583">fun</b> i j =&gt; f (i, j), ⟨hf, <b class="sD73A49F97583">fun</b> x n =&gt; <b class="sD73A49F97583">by</b> rw [flood_iterate_fst]; exact hrate _ hf _ n⟩, ?_⟩</span>
+<span data-line id="l680">  rintro u ⟨hu, -⟩</span>
+<span data-line id="l681">  <b class="sD73A49F97583">have</b> hu&#039; : S (WithLp.toLp <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">fun</b> p =&gt; u p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) = WithLp.toLp <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">fun</b> p =&gt; u p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l682">    ext p; exact congrFun (congrFun hu p.<b class="s005CC579B8FF">1</b>) p.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l683">  <b class="sD73A49F97583">have</b> := hS.fixedPoint_unique hu&#039;</span>
+<span data-line id="l684">  funext i j</span>
+<span data-line id="l685">  exact congrArg (<b class="sD73A49F97583">fun</b> x : PiLp <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> _ : V × V =&gt; ℝ) =&gt; x (i, j)) this</span>
+<span data-line id="l686"></span>
+<span data-line id="l687"><b class="s6A737D6A737D">/-- **A single loop, or any graph with at most two neighbours each**: flooding converges from every start,</b></span>
+<span data-line id="l688"><b class="s6A737D6A737D">whatever the couplings and the fields. -/</b></span>
+<span data-line id="l689"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">flood_converges_of_two_neighbours</b> (J : V → V → ℝ) (θ : V → ℝ) (hsymm : ∀ i j, J i j = J j i)</span>
+<span data-line id="l690">    (hdeg : ∀ i, (Finset.univ.filter <b class="sD73A49F97583">fun</b> j =&gt; J i j ≠ <b class="s005CC579B8FF">0</b>).card ≤ <b class="s005CC579B8FF">2</b>) :</span>
+<span data-line id="l691">    ∃ c, <b class="s005CC579B8FF">0</b> ≤ c ∧ c &lt; <b class="s005CC579B8FF">1</b> ∧ ∃! u₀, roundTrip J θ u₀ = u₀ ∧ ∀ x n,</span>
+<span data-line id="l692">      ∑ i, ∑ j, |((flood J θ)^[<b class="s005CC579B8FF">2</b> * n] x).<b class="s005CC579B8FF">1</b> i j - u₀ i j| ≤ c ^ n * ∑ i, ∑ j, |x.<b class="s005CC579B8FF">1</b> i j - u₀ i j| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l693">  <b class="sD73A49F97583">have</b> hlt : ∀ x : ℝ, <b class="s005CC579B8FF">0</b> ≤ Real.tanh |x| ∧ Real.tanh |x| &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l694">    rw [Real.tanh_eq_sinh_div_cosh]</span>
+<span data-line id="l695">    exact ⟨div_nonneg (Real.sinh_nonneg_iff.<b class="s005CC579B8FF">2</b> (abs_nonneg _)) (Real.cosh_pos _).le,</span>
+<span data-line id="l696">      (div_lt_one (Real.cosh_pos _)).<b class="s005CC579B8FF">2</b> (Real.sinh_lt_cosh _)⟩</span>
+<span data-line id="l697">  obtain ⟨c, hc0, hc1, hc⟩ : ∃ c : ℝ, <b class="s005CC579B8FF">0</b> ≤ c ∧ c &lt; <b class="s005CC579B8FF">1</b> ∧ ∀ p : V × V, Real.tanh |J p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>| ≤ c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l698">    <b class="sD73A49F97583">have</b> h : ∀ᶠ c <b class="sD73A49F97583">in</b> 𝓝[&lt;] (<b class="s005CC579B8FF">1</b> : ℝ), ∀ p : V × V, Real.tanh |J p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>| &lt; c :=</span>
+<span data-line id="l699">      eventually_all.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> p =&gt; nhdsWithin_le_nhds (lt_mem_nhds (hlt _).<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l700">    obtain ⟨c, h1, h2, h3⟩ := (h.and (Ioo_mem_nhdsLT (zero_lt_one&#039; ℝ))).exists</span>
+<span data-line id="l701">    exact ⟨c, h2.le, h3, <b class="sD73A49F97583">fun</b> p =&gt; (h1 p).le⟩</span>
+<span data-line id="l702">  refine ⟨c, hc0, hc1, flood_converges J θ hc0 hc1 <b class="sD73A49F97583">fun</b> k i hk =&gt; ?_⟩</span>
+<span data-line id="l703">  <b class="sD73A49F97583">have</b> hsub : ∑ j ∈ Finset.univ.erase k, Real.tanh |J i j| =</span>
+<span data-line id="l704">      ∑ j ∈ (Finset.univ.filter <b class="sD73A49F97583">fun</b> j =&gt; J i j ≠ <b class="s005CC579B8FF">0</b>).erase k, Real.tanh |J i j| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l705">    refine (Finset.sum_subset (Finset.erase_subset_erase _ (Finset.filter_subset _ _)) <b class="sD73A49F97583">fun</b> j hj hj&#039; =&gt; ?_).symm</span>
+<span data-line id="l706">    <b class="sD73A49F97583">have</b> : J i j = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l707">      by_contra h0</span>
+<span data-line id="l708">      exact hj&#039; (Finset.mem_erase.<b class="s005CC579B8FF">2</b> ⟨(Finset.mem_erase.<b class="s005CC579B8FF">1</b> hj).<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">by</b> simp [h0]⟩)</span>
+<span data-line id="l709">    simp [this]</span>
+<span data-line id="l710">  <b class="sD73A49F97583">have</b> hcard : ((Finset.univ.filter <b class="sD73A49F97583">fun</b> j =&gt; J i j ≠ <b class="s005CC579B8FF">0</b>).erase k).card ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l711">    rw [Finset.card_erase_of_mem (<b class="sD73A49F97583">by</b> simpa [hsymm i k] using hk)]</span>
+<span data-line id="l712">    <b class="sD73A49F97583">have</b> := hdeg i</span>
+<span data-line id="l713">    omega</span>
+<span data-line id="l714">  rw [hsub]</span>
+<span data-line id="l715">  <b class="sD73A49F97583">calc</b> _ ≤ ∑ j ∈ (Finset.univ.filter <b class="sD73A49F97583">fun</b> j =&gt; J i j ≠ <b class="s005CC579B8FF">0</b>).erase k, c := Finset.sum_le_sum <b class="sD73A49F97583">fun</b> j _ =&gt; hc (i, j)</span>
+<span data-line id="l716">    _ = (((Finset.univ.filter <b class="sD73A49F97583">fun</b> j =&gt; J i j ≠ <b class="s005CC579B8FF">0</b>).erase k).card : ℝ) * c := <b class="sD73A49F97583">by</b> rw [Finset.sum_const, nsmul_eq_mul]</span>
+<span data-line id="l717">    _ ≤ <b class="s005CC579B8FF">1</b> * c := mul_le_mul_of_nonneg_right (<b class="sD73A49F97583">by</b> exact_mod_cast hcard) hc0</span>
+<span data-line id="l718">    _ = c := one_mul c</span>
+<span data-line id="l719"></span>
+<span data-line id="l720"><b class="sD73A49F97583">end</b> Pairwise</span>
+<span data-line id="l721"></span>
+<span data-line id="l722"><b class="sD73A49F97583">end</b> Lenticulum.BeliefPropagation</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

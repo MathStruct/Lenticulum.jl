@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LearnedLoss.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="LearnedLoss.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/LearnedLoss.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/LearnedLoss.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">LearnedLoss.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/LearnedLoss.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/LearnedLoss.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.ComposingModifiers</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Probability.Moments.MGFAnalytic</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Why a learned loss must be anchored</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Structure and Regimes/The Regulariser and the Loss.md`, §3–§5.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `momentum_fixed_iff`, `nesterov_fixed_iff`: the optimisers rest exactly at the stationary points.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `fitEnergy_mono`, `hasDerivAt_fitEnergy`: the optimal tempered objective grows with the weight of the fit, so learning the weight by it gives `0`.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `value_le`, `le_value`, `penalty_antitone`, `hasDerivAt_value`: the same for the weight of a penalty, with the envelope theorem.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `normalised_interior`, `normalised_joint_unbounded`: the normalised penalty has one best precision for a parameter other than `0`, but the joint point objective</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">  has no lower bound.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `evidence_interior`, `evidence_boundary`: integrated over the parameter, the best prior variance is `|y|² / d - σ²` if this is positive, and else `0`.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `hypergradient`: the implicit function theorem for the nested problem.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Filter Topology Function</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">namespace</b> Lenticulum.LearnedLoss</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-! ### The optimisers -/</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">section</b> Optimisers</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [AddCommGroup E] [Module ℝ E]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- `Momentum η γ`, on the state `(θ, s)`. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">momentum</b> (η γ : ℝ) (g : E → E) (p : E × E) : E × E := (p.<b class="s005CC579B8FF">1</b> + (γ • p.<b class="s005CC579B8FF">2</b> - η • g p.<b class="s005CC579B8FF">1</b>), γ • p.<b class="s005CC579B8FF">2</b> - η • g p.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- `Nesterov η γ`: the gradient is taken at `θ + γ s`. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">nesterov</b> (η γ : ℝ) (g : E → E) (p : E × E) : E × E := (p.<b class="s005CC579B8FF">1</b> + (γ • p.<b class="s005CC579B8FF">2</b> - η • g (p.<b class="s005CC579B8FF">1</b> + γ • p.<b class="s005CC579B8FF">2</b>)), γ • p.<b class="s005CC579B8FF">2</b> - η • g (p.<b class="s005CC579B8FF">1</b> + γ • p.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">momentum_fixed_iff</b> {η : ℝ} (hη : η ≠ <b class="s005CC579B8FF">0</b>) (γ : ℝ) (g : E → E) (θ s : E) : IsFixedPt (momentum η γ g) (θ, s) ↔ g θ = <b class="s005CC579B8FF">0</b> ∧ s = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l36">  simp only [IsFixedPt, momentum, Prod.mk.injEq, add_eq_left]</span>
+<span data-line id="l37">  constructor</span>
+<span data-line id="l38">  · rintro ⟨h1, h2⟩</span>
+<span data-line id="l39">    <b class="sD73A49F97583">have</b> hs : s = <b class="s005CC579B8FF">0</b> := h2.symm.trans h1</span>
+<span data-line id="l40">    subst hs</span>
+<span data-line id="l41">    rw [smul_zero, zero_sub, neg_eq_zero] at h1</span>
+<span data-line id="l42">    exact ⟨(smul_eq_zero.<b class="s005CC579B8FF">1</b> h1).resolve_left hη, rfl⟩</span>
+<span data-line id="l43">  · rintro ⟨h1, rfl⟩; simp [h1]</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nesterov_fixed_iff</b> {η : ℝ} (hη : η ≠ <b class="s005CC579B8FF">0</b>) (γ : ℝ) (g : E → E) (θ s : E) : IsFixedPt (nesterov η γ g) (θ, s) ↔ g θ = <b class="s005CC579B8FF">0</b> ∧ s = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l46">  simp only [IsFixedPt, nesterov, Prod.mk.injEq, add_eq_left]</span>
+<span data-line id="l47">  constructor</span>
+<span data-line id="l48">  · rintro ⟨h1, h2⟩</span>
+<span data-line id="l49">    <b class="sD73A49F97583">have</b> hs : s = <b class="s005CC579B8FF">0</b> := h2.symm.trans h1</span>
+<span data-line id="l50">    subst hs</span>
+<span data-line id="l51">    rw [smul_zero, add_zero, zero_sub, neg_eq_zero] at h1</span>
+<span data-line id="l52">    exact ⟨(smul_eq_zero.<b class="s005CC579B8FF">1</b> h1).resolve_left hη, rfl⟩</span>
+<span data-line id="l53">  · rintro ⟨h1, rfl⟩; simp [h1]</span>
+<span data-line id="l54"></span>
+<span data-line id="l55"><b class="sD73A49F97583">end</b> Optimisers</span>
+<span data-line id="l56"></span>
+<span data-line id="l57"><b class="s6A737D6A737D">/-! ### The weight of the fit -/</b></span>
+<span data-line id="l58"></span>
+<span data-line id="l59"><b class="sD73A49F97583">section</b> Fit</span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="sD73A49F97583">variable</b> {Ω : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace Ω] {π : Measure Ω} {l : Ω → ℝ}</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="s6A737D6A737D">/-- The least value of the tempered objective, `-log ∫ exp (-w l) dπ`. -/</b></span>
+<span data-line id="l64"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">fitEnergy</b> (π : Measure Ω) (l : Ω → ℝ) (w : ℝ) : ℝ := -Real.log (∫ x, Real.exp (-(w * l x)) ∂π)</span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_exp</b> [IsFiniteMeasure π] (hl : AEStronglyMeasurable l π) (h0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ l x) {w : ℝ} (hw : <b class="s005CC579B8FF">0</b> ≤ w) : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.exp (-(w * l x))) π :=</span>
+<span data-line id="l67">  (integrable_const (<b class="s005CC579B8FF">1</b> : ℝ)).mono&#039; (Real.continuous_exp.comp_aestronglyMeasurable (hl.const_mul w).neg) (ae_of_all _ <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l68">    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]</span>
+<span data-line id="l69">    exact Real.exp_le_one_iff.<b class="s005CC579B8FF">2</b> (neg_nonpos.<b class="s005CC579B8FF">2</b> (mul_nonneg hw (h0 x))))</span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="s6A737D6A737D">/-- **It grows with the weight**, and it is `0` at the weight `0`: trust no data. -/</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fitEnergy_mono</b> [IsProbabilityMeasure π] (hl : AEStronglyMeasurable l π) (h0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ l x) {w w&#039; : ℝ} (hw : <b class="s005CC579B8FF">0</b> ≤ w) (hww : w ≤ w&#039;) :</span>
+<span data-line id="l73">    fitEnergy π l w ≤ fitEnergy π l w&#039; ∧ fitEnergy π l <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">  refine ⟨neg_le_neg (Real.log_le_log (integral_exp_pos (integrable_exp hl h0 (hw.trans hww))) ?_), <b class="sD73A49F97583">by</b> simp [fitEnergy]⟩</span>
+<span data-line id="l75">  exact integral_mono (integrable_exp hl h0 (hw.trans hww)) (integrable_exp hl h0 hw) <b class="sD73A49F97583">fun</b> x =&gt;</span>
+<span data-line id="l76">    Real.exp_le_exp.<b class="s005CC579B8FF">2</b> (neg_le_neg (mul_le_mul_of_nonneg_right hww (h0 x)))</span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="s6A737D6A737D">/-- **Its derivative is the expected loss** under the tempered posterior. -/</b></span>
+<span data-line id="l79"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_fitEnergy</b> [IsProbabilityMeasure π] (hl : AEStronglyMeasurable l π) (h0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ l x) {w : ℝ} (hw : <b class="s005CC579B8FF">0</b> &lt; w) :</span>
+<span data-line id="l80">    HasDerivAt (fitEnergy π l) ((∫ x, l x * Real.exp (-(w * l x)) ∂π) / ∫ x, Real.exp (-(w * l x)) ∂π) w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l81">  <b class="sD73A49F97583">have</b> hint : w ∈ interior (integrableExpSet (<b class="sD73A49F97583">fun</b> x =&gt; -l x) π) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l82">    refine mem_interior.<b class="s005CC579B8FF">2</b> ⟨Set.Ioi <b class="s005CC579B8FF">0</b>, <b class="sD73A49F97583">fun</b> v hv =&gt; ?_, isOpen_Ioi, hw⟩</span>
+<span data-line id="l83">    simpa only [integrableExpSet, Set.mem_ofPred_eq, mul_neg] using integrable_exp hl h0 (le_of_lt hv)</span>
+<span data-line id="l84">  <b class="sD73A49F97583">have</b> h1 := ((hasDerivAt_mgf hint).log (mgf_pos (<b class="sD73A49F97583">by</b> simpa only [mul_neg] using integrable_exp hl h0 hw.le)).ne&#039;).neg</span>
+<span data-line id="l85">  <b class="sD73A49F97583">have</b> h2 : (<b class="sD73A49F97583">fun</b> v =&gt; -Real.log (mgf (<b class="sD73A49F97583">fun</b> x =&gt; -l x) π v)) = fitEnergy π l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l86">    funext v; simp only [fitEnergy, mgf, mul_neg]</span>
+<span data-line id="l87">  rw [<b class="sD73A49F97583">show</b> (-<b class="sD73A49F97583">fun</b> v =&gt; Real.log (mgf (<b class="sD73A49F97583">fun</b> x =&gt; -l x) π v)) = fitEnergy π l <b class="sD73A49F97583">from</b> h2] at h1</span>
+<span data-line id="l88">  refine h1.congr_deriv ?_</span>
+<span data-line id="l89">  simp only [mgf, mul_neg, neg_mul, integral_neg, neg_div, neg_neg]</span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="sD73A49F97583">end</b> Fit</span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="s6A737D6A737D">/-! ### The weight of a penalty -/</b></span>
+<span data-line id="l94"></span>
+<span data-line id="l95"><b class="sD73A49F97583">section</b> Penalty</span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="sD73A49F97583">variable</b> {Θ : <b class="sD73A49F97583">Type</b>*} {l R : Θ → ℝ}</span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="s6A737D6A737D">/-- `θ` is a minimiser of `l + c R`. -/</b></span>
+<span data-line id="l100"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsBest</b> (l R : Θ → ℝ) (c : ℝ) (θ : Θ) : <b class="sD73A49F97583">Prop</b> := ∀ θ&#039;, l θ + c * R θ ≤ l θ&#039; + c * R θ&#039;</span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="s6A737D6A737D">/-- The value at `c&#039;` is below the tangent at `c`. -/</b></span>
+<span data-line id="l103"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">value_le</b> {c c&#039; : ℝ} {θ θ&#039; : Θ} (h&#039; : IsBest l R c&#039; θ&#039;) : l θ&#039; + c&#039; * R θ&#039; ≤ l θ + c * R θ + (c&#039; - c) * R θ := <b class="sD73A49F97583">by</b> linarith [h&#039; θ]</span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="s6A737D6A737D">/-- **The value grows with the weight** of a penalty `R ≥ 0`: no regularisation is best. -/</b></span>
+<span data-line id="l106"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">le_value</b> {c c&#039; : ℝ} (hc : c ≤ c&#039;) {θ θ&#039; : Θ} (h : IsBest l R c θ) (hR : <b class="s005CC579B8FF">0</b> ≤ R θ&#039;) : l θ + c * R θ ≤ l θ&#039; + c&#039; * R θ&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l107">  linarith [h θ&#039;, mul_le_mul_of_nonneg_right hc hR]</span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="s6A737D6A737D">/-- The penalty at the minimiser falls with the weight. -/</b></span>
+<span data-line id="l110"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">penalty_antitone</b> {c c&#039; : ℝ} (hc : c &lt; c&#039;) {θ θ&#039; : Θ} (h : IsBest l R c θ) (h&#039; : IsBest l R c&#039; θ&#039;) : R θ&#039; ≤ R θ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l111">  <b class="sD73A49F97583">have</b> h1 := h θ&#039;</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> h2 := h&#039; θ</span>
+<span data-line id="l113">  by_contra h3</span>
+<span data-line id="l114">  nlinarith [mul_pos (sub_pos.<b class="s005CC579B8FF">2</b> hc) (sub_pos.<b class="s005CC579B8FF">2</b> (not_le.<b class="s005CC579B8FF">1</b> h3))]</span>
+<span data-line id="l115"></span>
+<span data-line id="l116"><b class="s6A737D6A737D">/-- **The envelope theorem.** It needs no derivative of `l`, `R` or the minimiser, only that the penalty at the minimiser is continuous. -/</b></span>
+<span data-line id="l117"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_value</b> {θ : ℝ → Θ} {c : ℝ} (h : ∀ᶠ t <b class="sD73A49F97583">in</b> 𝓝 c, IsBest l R t (θ t)) (hR : ContinuousAt (<b class="sD73A49F97583">fun</b> t =&gt; R (θ t)) c) :</span>
+<span data-line id="l118">    HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; l (θ t) + t * R (θ t)) (R (θ c)) c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">  rw [hasDerivAt_iff_isLittleO, Asymptotics.isLittleO_iff]</span>
+<span data-line id="l120">  intro ε hε</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hc : IsBest l R c (θ c) := h.self_of_nhds</span>
+<span data-line id="l122">  filter_upwards [h, Metric.continuousAt_iff&#039;.<b class="s005CC579B8FF">1</b> hR ε hε] <b class="sD73A49F97583">with</b> t ht hd</span>
+<span data-line id="l123">  rw [Real.dist_eq] at hd</span>
+<span data-line id="l124">  <b class="sD73A49F97583">have</b> h1 := value_le (c := c) (θ := θ c) ht</span>
+<span data-line id="l125">  <b class="sD73A49F97583">have</b> h2 := value_le (c := t) (θ := θ t) hc</span>
+<span data-line id="l126">  rw [smul_eq_mul, Real.norm_eq_abs, Real.norm_eq_abs]</span>
+<span data-line id="l127">  <b class="sD73A49F97583">have</b> h3 : |(t - c) * (R (θ t) - R (θ c))| ≤ ε * |t - c| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l128">    rw [abs_mul, mul_comm]; exact mul_le_mul_of_nonneg_right hd.le (abs_nonneg _)</span>
+<span data-line id="l129">  refine le_trans ?_ h3</span>
+<span data-line id="l130">  <b class="sD73A49F97583">have</b> h4 := neg_abs_le ((t - c) * (R (θ t) - R (θ c)))</span>
+<span data-line id="l131">  rw [abs_le]</span>
+<span data-line id="l132">  constructor &lt;;&gt; nlinarith [abs_nonneg ((t - c) * (R (θ t) - R (θ c)))]</span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="sD73A49F97583">end</b> Penalty</span>
+<span data-line id="l135"></span>
+<span data-line id="l136"><b class="s6A737D6A737D">/-! ### The normalised version -/</b></span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="s6A737D6A737D">/-- `c a / 2 - d / 2 log c` for a Gaussian prior of the precision `c` on `d` parameters with `|θ|² = a`. -/</b></span>
+<span data-line id="l139"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">priorEnergy</b> (d a c : ℝ) : ℝ := c * a / <b class="s005CC579B8FF">2</b> - d / <b class="s005CC579B8FF">2</b> * Real.log c</span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="s6A737D6A737D">/-- **For fixed `θ ≠ 0`** one precision is best, `d / |θ|²`. -/</b></span>
+<span data-line id="l142"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">normalised_interior</b> {d a c : ℝ} (hd : <b class="s005CC579B8FF">0</b> &lt; d) (ha : <b class="s005CC579B8FF">0</b> &lt; a) (hc : <b class="s005CC579B8FF">0</b> &lt; c) : priorEnergy d a (d / a) ≤ priorEnergy d a c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">  <b class="sD73A49F97583">have</b> h := Real.log_le_sub_one_of_pos (<b class="sD73A49F97583">show </b><b class="s005CC579B8FF">0</b> &lt; c * a / d <b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l144">  rw [<b class="sD73A49F97583">show</b> c * a / d = c / (d / a) <b class="sD73A49F97583">by</b> field_simp, Real.log_div hc.ne&#039; (<b class="sD73A49F97583">by</b> positivity)] at h</span>
+<span data-line id="l145">  <b class="sD73A49F97583">have</b> h1 := mul_le_mul_of_nonneg_left h (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ d / <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l146">  <b class="sD73A49F97583">have</b> h2 : d / <b class="s005CC579B8FF">2</b> * (c / (d / a) - <b class="s005CC579B8FF">1</b>) = c * a / <b class="s005CC579B8FF">2</b> - d / a * a / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l147">  rw [h2] at h1</span>
+<span data-line id="l148">  rw [priorEnergy, priorEnergy]</span>
+<span data-line id="l149">  linarith</span>
+<span data-line id="l150"></span>
+<span data-line id="l151"><b class="s6A737D6A737D">/-- **As points together they collapse**: at `θ = 0` the objective goes to `-∞` with the precision, whatever the fit costs there. -/</b></span>
+<span data-line id="l152"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">normalised_joint_unbounded</b> {d : ℝ} (hd : <b class="s005CC579B8FF">0</b> &lt; d) (l₀ : ℝ) : Tendsto (<b class="sD73A49F97583">fun</b> c =&gt; l₀ + priorEnergy d <b class="s005CC579B8FF">0</b> c) atTop atBot := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> h : Tendsto (<b class="sD73A49F97583">fun</b> c =&gt; -(d / <b class="s005CC579B8FF">2</b> * Real.log c)) atTop atBot := tendsto_neg_atTop_atBot.comp (Real.tendsto_log_atTop.const_mul_atTop (<b class="sD73A49F97583">by</b> positivity))</span>
+<span data-line id="l154">  refine (tendsto_atBot_add_const_left _ l₀ h).congr <b class="sD73A49F97583">fun</b> c =&gt; ?_</span>
+<span data-line id="l155">  rw [priorEnergy]; ring</span>
+<span data-line id="l156"></span>
+<span data-line id="l157"><b class="s6A737D6A737D">/-- Minus the log evidence of `y ~ N(θ, σ² I)`, `θ ~ N(0, t I)` in `d` dimensions with `|y|² = a`, up to a constant, as a function of `v = σ² + t`. -/</b></span>
+<span data-line id="l158"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">evidenceEnergy</b> (d a v : ℝ) : ℝ := d / <b class="s005CC579B8FF">2</b> * Real.log v + a / (<b class="s005CC579B8FF">2</b> * v)</span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">evidenceEnergy_strict</b> {d a v w : ℝ} (hd : <b class="s005CC579B8FF">0</b> &lt; d) (hv : <b class="s005CC579B8FF">0</b> &lt; v) (hav : a ≤ d * v) (hvw : v &lt; w) : evidenceEnergy d a v &lt; evidenceEnergy d a w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> hw := hv.trans hvw</span>
+<span data-line id="l162">  <b class="sD73A49F97583">have</b> h := Real.log_lt_sub_one_of_pos (div_pos hv hw) (div_lt_one hw |&gt;.<b class="s005CC579B8FF">2</b> hvw).ne</span>
+<span data-line id="l163">  rw [Real.log_div hv.ne&#039; hw.ne&#039;] at h</span>
+<span data-line id="l164">  <b class="sD73A49F97583">have</b> h1 := mul_lt_mul_of_pos_left h (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> &lt; d / <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> h2 : a / (<b class="s005CC579B8FF">2</b> * v) - a / (<b class="s005CC579B8FF">2</b> * w) ≤ d / <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - v / w) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l166">    <b class="sD73A49F97583">have</b> h3 : a / (<b class="s005CC579B8FF">2</b> * v) - a / (<b class="s005CC579B8FF">2</b> * w) = a / v * ((<b class="s005CC579B8FF">1</b> - v / w) / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l167">    <b class="sD73A49F97583">have</b> h4 : a / v ≤ d := (div_le_iff₀ hv).<b class="s005CC579B8FF">2</b> hav</span>
+<span data-line id="l168">    <b class="sD73A49F97583">have</b> h5 : <b class="s005CC579B8FF">0</b> ≤ (<b class="s005CC579B8FF">1</b> - v / w) / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by have</b> := (div_lt_one hw).<b class="s005CC579B8FF">2</b> hvw; linarith</span>
+<span data-line id="l169">    rw [h3]; nlinarith</span>
+<span data-line id="l170">  rw [evidenceEnergy, evidenceEnergy]</span>
+<span data-line id="l171">  linarith</span>
+<span data-line id="l172"></span>
+<span data-line id="l173"><b class="s6A737D6A737D">/-- **The evidence has an interior optimum if the data exceed the noise**, `d σ² &lt; |y|²`: the prior variance `|y|² / d - σ²`. -/</b></span>
+<span data-line id="l174"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">evidence_interior</b> {d a s t : ℝ} (hd : <b class="s005CC579B8FF">0</b> &lt; d) (ha : d * s &lt; a) (hs : <b class="s005CC579B8FF">0</b> &lt; s) (ht : <b class="s005CC579B8FF">0</b> ≤ t) :</span>
+<span data-line id="l175">    <b class="s005CC579B8FF">0</b> &lt; a / d - s ∧ evidenceEnergy d a (s + (a / d - s)) ≤ evidenceEnergy d a (s + t) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">  <b class="sD73A49F97583">have</b> ha0 : <b class="s005CC579B8FF">0</b> &lt; a := (mul_pos hd hs).trans ha</span>
+<span data-line id="l177">  refine ⟨sub_pos.<b class="s005CC579B8FF">2</b> ((lt_div_iff₀ hd).<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> linarith)), ?_⟩</span>
+<span data-line id="l178">  <b class="sD73A49F97583">have</b> hv : <b class="s005CC579B8FF">0</b> &lt; s + t := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l179">  <b class="sD73A49F97583">have</b> h := normalised_interior hd ha0 (inv_pos.<b class="s005CC579B8FF">2</b> hv)</span>
+<span data-line id="l180">  rw [add_sub_cancel, evidenceEnergy, evidenceEnergy]</span>
+<span data-line id="l181">  rw [priorEnergy, priorEnergy, Real.log_inv, <b class="sD73A49F97583">show</b> d / a = (a / d)⁻¹ <b class="sD73A49F97583">by</b> rw [inv_div], Real.log_inv] at h</span>
+<span data-line id="l182">  <b class="sD73A49F97583">have</b> e1 : a / (<b class="s005CC579B8FF">2</b> * (a / d)) = (a / d)⁻¹ * a / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l183">  <b class="sD73A49F97583">have</b> e2 : a / (<b class="s005CC579B8FF">2</b> * (s + t)) = (s + t)⁻¹ * a / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l184">  rw [e1, e2]; linarith</span>
+<span data-line id="l185"></span>
+<span data-line id="l186"><b class="s6A737D6A737D">/-- **Otherwise the best prior variance is `0`**, that is, an infinite precision: the parameter is switched off. -/</b></span>
+<span data-line id="l187"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">evidence_boundary</b> {d a s t : ℝ} (hd : <b class="s005CC579B8FF">0</b> &lt; d) (ha : a ≤ d * s) (hs : <b class="s005CC579B8FF">0</b> &lt; s) (ht : <b class="s005CC579B8FF">0</b> &lt; t) : evidenceEnergy d a (s + <b class="s005CC579B8FF">0</b>) &lt; evidenceEnergy d a (s + t) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l188">  rw [add_zero]; exact evidenceEnergy_strict hd hs ha (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l189"></span>
+<span data-line id="l190"><b class="s6A737D6A737D">/-! ### The nested problem -/</b></span>
+<span data-line id="l191"></span>
+<span data-line id="l192"><b class="sD73A49F97583">section</b> Hyper</span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="sD73A49F97583">variable</b> {Λ Θ F : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup Λ] [NormedSpace ℝ Λ] [CompleteSpace Λ] [NormedAddCommGroup Θ] [NormedSpace ℝ Θ] [CompleteSpace Θ] [NormedAddCommGroup F]</span>
+<span data-line id="l195">  [NormedSpace ℝ F] [CompleteSpace F]</span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="s6A737D6A737D">/-- **The hypergradient.** `G` is the gradient of the inner objective, `H` its derivative in `θ` (the Hessian) and `D` the one in `λ`. If `H` is invertible, the</b></span>
+<span data-line id="l198"><b class="s6A737D6A737D">solutions of `G (λ, θ) = 0` near the given one form a branch, and an outer loss has along it, at the given point `l₀` itself, the derivative `∂λ L - ∂θ L ∘ H⁻¹ ∘ D`. If the inner</b></span>
+<span data-line id="l199"><b class="s6A737D6A737D">problem has beliefs too, `Θ` has to contain them. -/</b></span>
+<span data-line id="l200"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hypergradient</b> {G : Λ × Θ → F} {l₀ : Λ} {θ₀ : Θ} {D : Λ →L[ℝ] F} {H : Θ ≃L[ℝ] F} (hG : HasStrictFDerivAt G (D.coprod (H : Θ →L[ℝ] F)) (l₀, θ₀))</span>
+<span data-line id="l201">    (h0 : G (l₀, θ₀) = <b class="s005CC579B8FF">0</b>) {L : Λ × Θ → ℝ} {Ll : Λ →L[ℝ] ℝ} {Lt : Θ →L[ℝ] ℝ} (hL : HasFDerivAt L (Ll.coprod Lt) (l₀, θ₀)) :</span>
+<span data-line id="l202">    ∃ θ : Λ → Θ, θ l₀ = θ₀ ∧ (∀ᶠ l <b class="sD73A49F97583">in</b> 𝓝 l₀, G (l, θ l) = <b class="s005CC579B8FF">0</b>) ∧ (∀ᶠ p <b class="sD73A49F97583">in</b> 𝓝 (l₀, θ₀), G p = <b class="s005CC579B8FF">0</b> → p.<b class="s005CC579B8FF">2</b> = θ p.<b class="s005CC579B8FF">1</b>) ∧</span>
+<span data-line id="l203">      HasFDerivAt (<b class="sD73A49F97583">fun</b> l =&gt; L (l, θ l)) (Ll - Lt ∘L (H.symm : F →L[ℝ] Θ) ∘L D) l₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l204">  <b class="sD73A49F97583">have</b> hr : (D.coprod (H : Θ →L[ℝ] F)) ∘L .inr ℝ Λ Θ = (H : Θ →L[ℝ] F) := <b class="sD73A49F97583">by</b> ext x; simp</span>
+<span data-line id="l205">  <b class="sD73A49F97583">have</b> hinv : ((D.coprod (H : Θ →L[ℝ] F)) ∘L .inr ℝ Λ Θ).IsInvertible := ⟨H, hr.symm⟩</span>
+<span data-line id="l206">  <b class="sD73A49F97583">have</b> hbase : hG.implicitFunctionOfProdDomain hinv l₀ = θ₀ := (hG.eventually_apply_eq_iff_implicitFunctionOfProdDomain hinv).self_of_nhds.mp rfl</span>
+<span data-line id="l207">  <b class="sD73A49F97583">have</b> hd := (hG.hasStrictFDerivAt_implicitFunctionOfProdDomain hinv).hasFDerivAt</span>
+<span data-line id="l208">  refine ⟨hG.implicitFunctionOfProdDomain hinv, hbase, ?_, ?_, ?_⟩</span>
+<span data-line id="l209">  · filter_upwards [hG.eventually_apply_implicitFunctionOfProdDomain hinv] <b class="sD73A49F97583">with</b> l hl</span>
+<span data-line id="l210">    exact hl.trans h0</span>
+<span data-line id="l211">  · filter_upwards [hG.eventually_apply_eq_iff_implicitFunctionOfProdDomain hinv] <b class="sD73A49F97583">with</b> p hp h</span>
+<span data-line id="l212">    exact (hp.<b class="s005CC579B8FF">1</b> (h.trans h0.symm)).symm</span>
+<span data-line id="l213">  · <b class="sD73A49F97583">have</b> h1 := (hasFDerivAt_id l₀).prodMk hd</span>
+<span data-line id="l214">    <b class="sD73A49F97583">have</b> h2 : HasFDerivAt L (Ll.coprod Lt) (id l₀, hG.implicitFunctionOfProdDomain hinv l₀) := <b class="sD73A49F97583">by</b> rw [hbase]; exact hL</span>
+<span data-line id="l215">    refine (h2.comp l₀ h1).congr_fderiv ?_</span>
+<span data-line id="l216">    rw [hr, ContinuousLinearMap.inverse_equiv]</span>
+<span data-line id="l217">    ext x</span>
+<span data-line id="l218">    simp [sub_eq_add_neg]</span>
+<span data-line id="l219"></span>
+<span data-line id="l220"><b class="sD73A49F97583">end</b> Hyper</span>
+<span data-line id="l221"></span>
+<span data-line id="l222"><b class="sD73A49F97583">end</b> Lenticulum.LearnedLoss</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

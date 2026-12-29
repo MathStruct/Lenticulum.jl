@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>grassmann.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="grassmann.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/AlgebraicFactors.jl/src/grassmann.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/AlgebraicFactors.jl/src/grassmann.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">grassmann.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/AlgebraicFactors.jl/src/grassmann.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/AlgebraicFactors.jl/src/grassmann.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l2"><b class="s032F629ECBFF">    Grassmann(k, m)</b></span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s032F629ECBFF">The real Grassmannian of `k`-dimensional subspaces of `ℝ^m`, with `1 ≤ k ≤ m`.</b></span>
+<span data-line id="l5"><b class="s032F629ECBFF">`Bool` dimensions are refused, as everywhere else in this package. A point is</b></span>
+<span data-line id="l6"><b class="s032F629ECBFF">represented by a real `k × m` matrix `Θ` with orthonormal rows.</b></span>
+<span data-line id="l7"><b class="s032F629ECBFF">Representatives `Θ` and `O * Θ` for orthogonal `O` describe the same point.</b></span>
+<span data-line id="l8"><b class="s032F629ECBFF">Geometry routines assume orthonormal input; use [`ispoint`](@ref) to check it.</b></span>
+<span data-line id="l9"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l10"><b class="sD73A49F97583">struct</b> Grassmann</span>
+<span data-line id="l11">    k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l12">    m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l13">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">Grassmann</b>(k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>, m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>)</span>
+<span data-line id="l14">        <b class="s6A737D6A737D"># Bool is a dimension nowhere in this package; refuse it here as</b></span>
+<span data-line id="l15">        <b class="s6A737D6A737D"># PolynomialFactor does (AF-L1-grassmann).</b></span>
+<span data-line id="l16">        k <b class="sD73A49F97583">isa</b> Bool <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;k must be an integer dimension&quot;</b>))</span>
+<span data-line id="l17">        m <b class="sD73A49F97583">isa</b> Bool <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;m must be an integer dimension&quot;</b>))</span>
+<span data-line id="l18">        <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&lt;=</b> k <b class="sD73A49F97583">&lt;=</b> m <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Grassmann requires 1 ≤ k ≤ m&quot;</b>))</span>
+<span data-line id="l19">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new</b>(k, m)</span>
+<span data-line id="l20">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l21"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_grassmann_size</b>(M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Grassmann</b>, A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>)</span>
+<span data-line id="l24">    <b class="s005CC579B8FF">size</b>(A) <b class="sD73A49F97583">==</b> (M<b class="sD73A49F97583">.</b>k, M<b class="sD73A49F97583">.</b>m) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l25">        <b class="s032F629ECBFF">&quot;expected a </b><b class="s005CC579B8FF">$(M</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">k)</b><b class="s032F629ECBFF"> × </b><b class="s005CC579B8FF">$(M</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">m)</b><b class="s032F629ECBFF"> matrix, got </b><b class="s005CC579B8FF">$(size(A))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l26">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l30"><b class="s032F629ECBFF">    ispoint(M::Grassmann, Θ; atol = 1e-8)</b></span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s032F629ECBFF">Check shape, finiteness and `Θ * Θ&#039; ≈ I` using absolute tolerance `atol`</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">(and zero relative tolerance). Negative or non-finite tolerances throw.</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ispoint</b>(M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Grassmann</b>, Θ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Real}</b>; atol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-8</b>)</span>
+<span data-line id="l36">    <b class="s005CC579B8FF">isfinite</b>(atol) <b class="sD73A49F97583">&amp;&amp;</b> atol <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;atol must be finite and non-negative&quot;</b>))</span>
+<span data-line id="l37">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">size</b>(Θ) <b class="sD73A49F97583">==</b> (M<b class="sD73A49F97583">.</b>k, M<b class="sD73A49F97583">.</b>m) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(isfinite, Θ) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l38">           <b class="s005CC579B8FF">isapprox</b>(Θ <b class="sD73A49F97583">*</b> Θ<b class="sD73A49F97583">&#039;</b>, LinearAlgebra<b class="sD73A49F97583">.</b>I; atol, rtol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l39"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">    project_tangent(M::Grassmann, Θ, G)</b></span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="s032F629ECBFF">Return `G - (G * Θ&#039;) * Θ`. This is the horizontal lift of the Grassmann</b></span>
+<span data-line id="l45"><b class="s032F629ECBFF">tangent space at the orthonormal representative `Θ`: `Δ * Θ&#039; = 0`.</b></span>
+<span data-line id="l46"><b class="s032F629ECBFF">It removes the vertical (row-basis rotation) directions from the Stiefel</b></span>
+<span data-line id="l47"><b class="s032F629ECBFF">tangent space; it is not the full Stiefel tangent projection.</b></span>
+<span data-line id="l48"><b class="s032F629ECBFF">Uses the Frobenius metric on horizontal lifts, with cost `O(k²m)`.</b></span>
+<span data-line id="l49"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">project_tangent</b>(M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Grassmann</b>, Θ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Real}</b>, G<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Real}</b>)</span>
+<span data-line id="l51">    <b class="s005CC579B8FF">_grassmann_size</b>(M, Θ)</span>
+<span data-line id="l52">    <b class="s005CC579B8FF">_grassmann_size</b>(M, G)</span>
+<span data-line id="l53">    <b class="sD73A49F97583">return</b> G <b class="sD73A49F97583">-</b> (G <b class="sD73A49F97583">*</b> Θ<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">*</b> Θ</span>
+<span data-line id="l54"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="s6A737D6A737D"># A thin Q, without materialising an m × m orthogonal matrix. Fix the QR</b></span>
+<span data-line id="l57"><b class="s6A737D6A737D"># ambiguity by multiplying Q&#039;s columns by sign(diag(R)), so the new R is positive.</b></span>
+<span data-line id="l58"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_grassmann_qrows</b>(M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Grassmann</b>, A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Real}</b>)</span>
+<span data-line id="l59">    <b class="s005CC579B8FF">all</b>(isfinite, A) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;QR input must be finite&quot;</b>))</span>
+<span data-line id="l60">    F <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">qr</b>(<b class="s005CC579B8FF">float</b>.(A))</span>
+<span data-line id="l61">    d <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">diag</b>(F<b class="sD73A49F97583">.</b>R)</span>
+<span data-line id="l62">    threshold <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(M<b class="sD73A49F97583">.</b>k, M<b class="sD73A49F97583">.</b>m) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">eltype</b>(d)) <b class="sD73A49F97583">*</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(F<b class="sD73A49F97583">.</b>R, <b class="s005CC579B8FF">Inf</b>)</span>
+<span data-line id="l63">    <b class="s005CC579B8FF">all</b>(x <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">abs</b>(x) <b class="sD73A49F97583">&gt;</b> threshold, d) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l64">        <b class="s032F629ECBFF">&quot;QR input is numerically rank-deficient (diagonal tolerance </b><b class="s005CC579B8FF">$threshold</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l65">    Q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix</b>(F<b class="sD73A49F97583">.</b>Q <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">Matrix{eltype(d)}</b>(LinearAlgebra<b class="sD73A49F97583">.</b>I, M<b class="sD73A49F97583">.</b>m, M<b class="sD73A49F97583">.</b>k))</span>
+<span data-line id="l66">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Matrix</b>(<b class="s005CC579B8FF">transpose</b>(Q <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">reshape</b>(<b class="s005CC579B8FF">sign</b>.(d), <b class="s005CC579B8FF">1</b>, :)))</span>
+<span data-line id="l67"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l70"><b class="s032F629ECBFF">    retract(M::Grassmann, Θ, Δ)</b></span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s032F629ECBFF">Orthonormalise the rows of `Θ + Δ` by thin QR of its transpose, fixing signs</b></span>
+<span data-line id="l73"><b class="s032F629ECBFF">so `diag(R) &gt; 0`. Thus `retract(M, Θ, zero(Θ)) ≈ Θ`. For a retraction step,</b></span>
+<span data-line id="l74"><b class="s032F629ECBFF">`Θ` must be orthonormal and `Δ` horizontal (see [`project_tangent`](@ref));</b></span>
+<span data-line id="l75"><b class="s032F629ECBFF">arbitrary displacements are also accepted as row orthonormalisation.</b></span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="s032F629ECBFF">Throws `ArgumentError` on non-finite or numerically rank-deficient input:</b></span>
+<span data-line id="l78"><b class="s032F629ECBFF">any `abs(R[i,i]) ≤ max(k,m) * eps(T) * norm(R, Inf)` is rejected, where</b></span>
+<span data-line id="l79"><b class="s032F629ECBFF">`T` is the QR element type. This is a floating-point QR diagonal criterion,</b></span>
+<span data-line id="l80"><b class="s032F629ECBFF">not an exact rank certificate. Dense real CPU arrays are the supported use.</b></span>
+<span data-line id="l81"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l82"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">retract</b>(M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Grassmann</b>, Θ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Real}</b>, Δ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Real}</b>)</span>
+<span data-line id="l83">    <b class="s005CC579B8FF">_grassmann_size</b>(M, Θ)</span>
+<span data-line id="l84">    <b class="s005CC579B8FF">_grassmann_size</b>(M, Δ)</span>
+<span data-line id="l85">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_grassmann_qrows</b>(M, <b class="s005CC579B8FF">transpose</b>(Θ <b class="sD73A49F97583">+</b> Δ))</span>
+<span data-line id="l86"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l87"></span>
+<span data-line id="l88"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l89"><b class="s032F629ECBFF">    rand(rng::AbstractRNG, M::Grassmann)</b></span>
+<span data-line id="l90"><b class="s032F629ECBFF">    rand(M::Grassmann)</b></span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="s032F629ECBFF">Draw a Haar-random Grassmann point, represented by orthonormal rows, using</b></span>
+<span data-line id="l93"><b class="s032F629ECBFF">thin QR of an `m × k` standard Gaussian matrix with positive-diagonal R.</b></span>
+<span data-line id="l94"><b class="s032F629ECBFF">Returns a dense Float64 matrix.</b></span>
+<span data-line id="l95"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l96">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rand</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Grassmann</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l97">    <b class="s005CC579B8FF">_grassmann_qrows</b>(M, <b class="s005CC579B8FF">randn</b>(rng, M<b class="sD73A49F97583">.</b>m, M<b class="sD73A49F97583">.</b>k))</span>
+<span data-line id="l98">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rand</b>(M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Grassmann</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">rand</b>(Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">default_rng</b>(), M)</span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l101"><b class="s032F629ECBFF">    Retracted(rule, M::Grassmann) &lt;: Mycelium.AbstractUpdateRule</b></span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s032F629ECBFF">Wrap `Mycelium.GradientDescent` or `Mycelium.Momentum` with horizontal</b></span>
+<span data-line id="l104"><b class="s032F629ECBFF">projection and QR retraction. All other rules throw `ArgumentError`.</b></span>
+<span data-line id="l105"><b class="s032F629ECBFF">Nesterov is excluded because its look-ahead leaves the manifold; a retracted</b></span>
+<span data-line id="l106"><b class="s032F629ECBFF">look-ahead and consistent gradient transport would need a separate contract.</b></span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="s032F629ECBFF">`rule_get(r, state, Θ) = Θ`. `rule_put` projects the gradient, calls the inner</b></span>
+<span data-line id="l109"><b class="s032F629ECBFF">rule, projects its candidate displacement, and retracts. Momentum&#039;s new state</b></span>
+<span data-line id="l110"><b class="s032F629ECBFF">is the inner rule&#039;s plain `k × m` velocity matrix, transported by horizontal</b></span>
+<span data-line id="l111"><b class="s032F629ECBFF">projection at the new representative. It uses Mycelium&#039;s recurrence</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">`s′ = γ*s - η*grad` (heavy-ball momentum).</b></span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s032F629ECBFF">Mycelium has no rule-state initializer: supply `nothing` for gradient descent</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">(its state is passed through unchanged), or `zero(Θ)` for momentum. Works with</b></span>
+<span data-line id="l116"><b class="s032F629ECBFF">`Mycelium.OptimiserFactor(:θ, r)` and `Mycelium.optimiser_step` directly;</b></span>
+<span data-line id="l117"><b class="s032F629ECBFF">message emission uses `st = (p = Θ, state = state)` as in Mycelium.</b></span>
+<span data-line id="l118"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l119"><b class="sD73A49F97583">struct</b> Retracted{R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Mycelium.AbstractUpdateRule</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">Mycelium.AbstractUpdateRule</b></span>
+<span data-line id="l120">    rule<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b></span>
+<span data-line id="l121">    manifold<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Grassmann</b></span>
+<span data-line id="l122">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">Retracted</b>(rule<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b>, M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Grassmann</b>) <b class="sD73A49F97583">where</b> {R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Mycelium.AbstractUpdateRule</b>}</span>
+<span data-line id="l123">        rule <b class="sD73A49F97583">isa</b> Union{Mycelium<b class="sD73A49F97583">.</b>GradientDescent,Mycelium<b class="sD73A49F97583">.</b>Momentum} <b class="sD73A49F97583">||</b></span>
+<span data-line id="l124">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Retracted supports only GradientDescent and Momentum; Nesterov&#039;s look-ahead leaves the manifold&quot;</b>))</span>
+<span data-line id="l125">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new{R}</b>(rule, M)</span>
+<span data-line id="l126">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l127"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l128"></span>
+<span data-line id="l129">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rule_get</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Retracted</b>, state, Θ) <b class="sD73A49F97583">=</b> Θ</span>
+<span data-line id="l130"></span>
+<span data-line id="l131"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">rule_put</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Retracted</b>, state, Θ, G)</span>
+<span data-line id="l132">    grad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">project_tangent</b>(r<b class="sD73A49F97583">.</b>manifold, Θ, G)</span>
+<span data-line id="l133">    state′, candidate <b class="sD73A49F97583">=</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">rule_put</b>(r<b class="sD73A49F97583">.</b>rule, state, Θ, grad)</span>
+<span data-line id="l134">    Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">project_tangent</b>(r<b class="sD73A49F97583">.</b>manifold, Θ, candidate <b class="sD73A49F97583">-</b> Θ)</span>
+<span data-line id="l135">    Θ′ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">retract</b>(r<b class="sD73A49F97583">.</b>manifold, Θ, Δ)</span>
+<span data-line id="l136">    <b class="sD73A49F97583">if</b> r<b class="sD73A49F97583">.</b>rule <b class="sD73A49F97583">isa</b> Mycelium<b class="sD73A49F97583">.</b>Momentum</span>
+<span data-line id="l137">        state′ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">project_tangent</b>(r<b class="sD73A49F97583">.</b>manifold, Θ′, state′)</span>
+<span data-line id="l138">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l139">    <b class="sD73A49F97583">return</b> state′, Θ′</span>
+<span data-line id="l140"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l141"></span>
+<span data-line id="l142">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> Retracted</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

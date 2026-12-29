@@ -1,0 +1,519 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AncestralSteps.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="AncestralSteps.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/AncestralSteps.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/AncestralSteps.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">AncestralSteps.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/AncestralSteps.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/AncestralSteps.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GaussianInversion</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Ancestral steps with an exact denoiser</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">Vault note: `Relation and Clock Experiments`, §6 (F23). The clean law is `N(m₀, S₀)` on `ℝⁿ`, every coordinate has its own clock, and the decays `α i = exp (-u i / 2)`</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">say how much of coordinate `i` is left: `x = α x₀ + √(1 - α²) ε`. A reverse step goes from decays `α` to larger ones `a`.</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `gaussian_bayes`: when an affine Gaussian kernel inverts another one.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `denoise_exact`: the posterior of `x₀` given `x`, with mean `denoised`; `bridge_exact`: the law of `x_a` given `x_α` and `x₀`.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `ancestralStep` puts the denoised state into the bridge; `exactStep_exact`: the exact reverse kernel has the same mean and a larger covariance.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `ancestral_chain`: along every path the composed ancestral steps have the exact conditional mean of the end given the start, and a covariance that</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">  is at most the exact one.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Matrix Complex</span>
+<span data-line id="l17"><b class="sD73A49F97583">open scoped</b> InnerProductSpace MatrixOrder</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">variable</b> {ι κ : <b class="sD73A49F97583">Type</b>} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-! ### Affine Gaussian kernels -/</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s6A737D6A737D">/-- A matrix as a linear map of Euclidean spaces. -/</b></span>
+<span data-line id="l26"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">matMap</b> (M : Matrix κ ι ℝ) (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ κ := WithLp.toLp <b class="s005CC579B8FF">2</b> (M *ᵥ x.ofLp)</span>
+<span data-line id="l27"></span>
+<span data-line id="l28">omit [DecidableEq ι] [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inner_matMap</b> (M : Matrix κ ι ℝ) (t : EuclideanSpace ℝ κ) (x : EuclideanSpace ℝ ι) : ⟪t, matMap M x⟫_ℝ = ⟪matMap Mᵀ t, x⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l30">  simp only [EuclideanSpace.inner_eq_star_dotProduct, matMap, star_trivial]</span>
+<span data-line id="l31">  rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_comm]</span>
+<span data-line id="l32"></span>
+<span data-line id="l33">omit [DecidableEq ι] [Fintype κ] [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l34"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_matMap</b> (M : Matrix κ ι ℝ) : Continuous (matMap M) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l35">  unfold matMap</span>
+<span data-line id="l36">  exact (PiLp.continuous_toLp <b class="s005CC579B8FF">2</b> _).comp (continuous_const.matrix_mulVec (PiLp.continuous_ofLp <b class="s005CC579B8FF">2</b> _))</span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_multivariateGaussian_left</b> (S : Matrix κ κ ℝ) : Measurable <b class="sD73A49F97583">fun</b> m : EuclideanSpace ℝ κ =&gt; multivariateGaussian m S :=</span>
+<span data-line id="l39">  (measurable_multivariateGaussian (ι := κ)).of_uncurry_right</span>
+<span data-line id="l40"></span>
+<span data-line id="l41">omit [DecidableEq ι] [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_matMap_add</b> (M : Matrix κ ι ℝ) (c : EuclideanSpace ℝ κ) : Measurable <b class="sD73A49F97583">fun</b> x =&gt; matMap M x + c :=</span>
+<span data-line id="l43">  (continuous_matMap M).measurable.add_const c</span>
+<span data-line id="l44"></span>
+<span data-line id="l45">omit [DecidableEq ι] [Fintype κ] [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">matMap_add</b> (M : Matrix κ ι ℝ) (x y : EuclideanSpace ℝ ι) : matMap M (x + y) = matMap M x + matMap M y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l47">  simp [matMap, Matrix.mulVec_add]</span>
+<span data-line id="l48"></span>
+<span data-line id="l49">omit [DecidableEq ι] [Fintype κ] [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">matMap_sub</b> (M : Matrix κ ι ℝ) (x y : EuclideanSpace ℝ ι) : matMap M (x - y) = matMap M x - matMap M y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l51">  simp [matMap, Matrix.mulVec_sub]</span>
+<span data-line id="l52"></span>
+<span data-line id="l53">omit [DecidableEq ι] [Fintype κ] [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l54"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">add_matMap</b> (M N : Matrix κ ι ℝ) (x : EuclideanSpace ℝ ι) : matMap (M + N) x = matMap M x + matMap N x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l55">  simp [matMap, Matrix.add_mulVec]</span>
+<span data-line id="l56"></span>
+<span data-line id="l57">omit [DecidableEq ι] [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l58"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">matMap_matMap</b> {l : <b class="sD73A49F97583">Type</b>} (M : Matrix l κ ℝ) (N : Matrix κ ι ℝ) (x : EuclideanSpace ℝ ι) : matMap M (matMap N x) = matMap (M * N) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l59">  simp [matMap, Matrix.mulVec_mulVec]</span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="s6A737D6A737D">/-- The kernel `x ↦ N(M x + c, S)`. -/</b></span>
+<span data-line id="l62"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">affineGaussian</b> (M : Matrix κ ι ℝ) (c : EuclideanSpace ℝ κ) (S : Matrix κ κ ℝ) : Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ κ) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l63">  toFun x := multivariateGaussian (matMap M x + c) S</span>
+<span data-line id="l64">  measurable&#039; := (measurable_multivariateGaussian_left S).comp (measurable_matMap_add M c)</span>
+<span data-line id="l65"></span>
+<span data-line id="l66">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l67"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">affineGaussian_apply</b> (M : Matrix κ ι ℝ) (c : EuclideanSpace ℝ κ) (S : Matrix κ κ ℝ) (x : EuclideanSpace ℝ ι) :</span>
+<span data-line id="l68">    affineGaussian M c S x = multivariateGaussian (matMap M x + c) S := rfl</span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="sD73A49F97583">instance</b> (M : Matrix κ ι ℝ) (c : EuclideanSpace ℝ κ) (S : Matrix κ κ ℝ) : IsMarkovKernel (affineGaussian M c S) :=</span>
+<span data-line id="l71">  ⟨<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> rw [affineGaussian_apply]; infer_instance⟩</span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="s6A737D6A737D">/-- The characteristic function of a prior followed by an affine Gaussian kernel. -/</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_exp_affineGaussian</b> {m : EuclideanSpace ℝ ι} {S : Matrix ι ι ℝ} (hS : S.PosSemidef) (F : Matrix κ ι ℝ) (c : EuclideanSpace ℝ κ)</span>
+<span data-line id="l75">    {N : Matrix κ κ ℝ} (hN : N.PosSemidef) (s : EuclideanSpace ℝ ι) (t : EuclideanSpace ℝ κ) :</span>
+<span data-line id="l76">    ∫ x, ∫ y, cexp ((⟪s, x⟫_ℝ + ⟪t, y⟫_ℝ : ℝ) * I) ∂affineGaussian F c N x ∂multivariateGaussian m S =</span>
+<span data-line id="l77">      cexp ((⟪s, m⟫_ℝ + ⟪t, matMap F m + c⟫_ℝ : ℝ) * I -</span>
+<span data-line id="l78">        ((s + matMap Fᵀ t).ofLp ⬝ᵥ S *ᵥ (s + matMap Fᵀ t).ofLp + t.ofLp ⬝ᵥ N *ᵥ t.ofLp : ℝ) / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l79">  <b class="sD73A49F97583">have</b> h1 : ∀ x, ∫ y, cexp ((⟪s, x⟫_ℝ + ⟪t, y⟫_ℝ : ℝ) * I) ∂affineGaussian F c N x =</span>
+<span data-line id="l80">      cexp ((⟪s + matMap Fᵀ t, x⟫_ℝ : ℝ) * I) * cexp ((⟪t, c⟫_ℝ : ℝ) * I - (t.ofLp ⬝ᵥ N *ᵥ t.ofLp : ℝ) / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l81">    <b class="sD73A49F97583">have</b> h2 := charFun_multivariateGaussian (μ := matMap F x + c) hN t</span>
+<span data-line id="l82">    rw [charFun_apply] at h2</span>
+<span data-line id="l83">    <b class="sD73A49F97583">have</b> h3 : ∀ y : EuclideanSpace ℝ κ, cexp ((⟪s, x⟫_ℝ + ⟪t, y⟫_ℝ : ℝ) * I) = cexp ((⟪s, x⟫_ℝ : ℝ) * I) * cexp ((⟪y, t⟫_ℝ : ℝ) * I) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">      rw [← Complex.exp_add, real_inner_comm y t]; congr <b class="s005CC579B8FF">1</b>; push_cast; ring</span>
+<span data-line id="l85">    simp only [h3]</span>
+<span data-line id="l86">    rw [integral_const_mul, affineGaussian_apply, h2, ← Complex.exp_add, ← Complex.exp_add, inner_add_right, inner_matMap, inner_add_left]</span>
+<span data-line id="l87">    congr <b class="s005CC579B8FF">1</b>; push_cast; ring</span>
+<span data-line id="l88">  simp only [h1]</span>
+<span data-line id="l89">  rw [integral_mul_const]</span>
+<span data-line id="l90">  <b class="sD73A49F97583">have</b> h2 := charFun_multivariateGaussian (μ := m) hS (s + matMap Fᵀ t)</span>
+<span data-line id="l91">  rw [charFun_apply] at h2</span>
+<span data-line id="l92">  simp only [real_inner_comm (s + matMap Fᵀ t)] at h2</span>
+<span data-line id="l93">  rw [<b class="sD73A49F97583">show</b> (∫ x : EuclideanSpace ℝ ι, cexp ((⟪s + matMap Fᵀ t, x⟫_ℝ : ℝ) * I) ∂multivariateGaussian m S) = _ <b class="sD73A49F97583">from</b> h2, ← Complex.exp_add,</span>
+<span data-line id="l94">    inner_add_right, inner_matMap, inner_add_left]</span>
+<span data-line id="l95">  congr <b class="s005CC579B8FF">1</b>; push_cast; ring</span>
+<span data-line id="l96"></span>
+<span data-line id="l97">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l98"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">transpose_of_posSemidef</b> {S : Matrix ι ι ℝ} (hS : S.PosSemidef) : Sᵀ = S := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l99">  rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact hS.isHermitian</span>
+<span data-line id="l100"></span>
+<span data-line id="l101">omit [DecidableEq ι] [DecidableEq κ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l102"><b class="s6A737D6A737D">/-- The quadratic forms on the two sides of Bayes&#039; rule agree. -/</b></span>
+<span data-line id="l103"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">quadratic_bayes</b> {S V : Matrix ι ι ℝ} {N S&#039; : Matrix κ κ ℝ} {F : Matrix κ ι ℝ} {G : Matrix ι κ ℝ} (hS : Sᵀ = S)</span>
+<span data-line id="l104">    (hS&#039; : S&#039; = F * S * Fᵀ + N) (hN : Nᵀ = N) (hG : G * S&#039; = S * Fᵀ) (hVe : V = S - G * S&#039; * Gᵀ) (s : ι → ℝ) (t : κ → ℝ) :</span>
+<span data-line id="l105">    (s + Fᵀ *ᵥ t) ⬝ᵥ S *ᵥ (s + Fᵀ *ᵥ t) + t ⬝ᵥ N *ᵥ t = (t + Gᵀ *ᵥ s) ⬝ᵥ S&#039; *ᵥ (t + Gᵀ *ᵥ s) + s ⬝ᵥ V *ᵥ s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> hS&#039;t : S&#039;ᵀ = S&#039; := <b class="sD73A49F97583">by</b> rw [hS&#039;]; simp [Matrix.transpose_mul, hS, hN, Matrix.mul_assoc]</span>
+<span data-line id="l107">  <b class="sD73A49F97583">have</b> hG&#039; : S&#039; * Gᵀ = F * S := <b class="sD73A49F97583">by have</b> := congrArg transpose hG; simpa [Matrix.transpose_mul, hS, hS&#039;t] using this</span>
+<span data-line id="l108">  <b class="sD73A49F97583">have</b> a1 : (Fᵀ *ᵥ t) ⬝ᵥ S *ᵥ s = t ⬝ᵥ (F * S) *ᵥ s := <b class="sD73A49F97583">by</b> rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec t F, ← Matrix.mulVec_transpose]</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> a2 : s ⬝ᵥ S *ᵥ (Fᵀ *ᵥ t) = t ⬝ᵥ (F * S) *ᵥ s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">    rw [← a1, Matrix.dotProduct_mulVec s S, ← Matrix.mulVec_transpose, hS, dotProduct_comm]</span>
+<span data-line id="l111">  <b class="sD73A49F97583">have</b> a3 : (Fᵀ *ᵥ t) ⬝ᵥ S *ᵥ (Fᵀ *ᵥ t) = t ⬝ᵥ (F * S * Fᵀ) *ᵥ t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l112">    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec t F, ← Matrix.mulVec_transpose]</span>
+<span data-line id="l113">  <b class="sD73A49F97583">have</b> b1 : t ⬝ᵥ S&#039; *ᵥ (Gᵀ *ᵥ s) = t ⬝ᵥ (F * S) *ᵥ s := <b class="sD73A49F97583">by</b> rw [Matrix.mulVec_mulVec, hG&#039;]</span>
+<span data-line id="l114">  <b class="sD73A49F97583">have</b> b2 : (Gᵀ *ᵥ s) ⬝ᵥ S&#039; *ᵥ t = t ⬝ᵥ (F * S) *ᵥ s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l115">    rw [← b1, Matrix.dotProduct_mulVec t S&#039;, ← Matrix.mulVec_transpose, hS&#039;t, dotProduct_comm]</span>
+<span data-line id="l116">  <b class="sD73A49F97583">have</b> b3 : (Gᵀ *ᵥ s) ⬝ᵥ S&#039; *ᵥ (Gᵀ *ᵥ s) = s ⬝ᵥ (G * S&#039; * Gᵀ) *ᵥ s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l117">    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec s G, ← Matrix.mulVec_transpose]</span>
+<span data-line id="l118">  simp only [Matrix.mulVec_add, add_dotProduct, dotProduct_add, a1, a2, a3, b1, b2, b3, hVe, Matrix.sub_mulVec, dotProduct_sub]</span>
+<span data-line id="l119">  rw [hS&#039;, Matrix.add_mulVec, dotProduct_add]</span>
+<span data-line id="l120">  ring</span>
+<span data-line id="l121"></span>
+<span data-line id="l122"><b class="s6A737D6A737D">/-- **Bayes&#039; rule for affine Gaussian kernels.** With the prior `N(m, S)` and the likelihood `y ~ N(F x + c, N)`, the kernel `N(G y + h, V)` is the</b></span>
+<span data-line id="l123"><b class="s6A737D6A737D">exact inversion if `G` is the regression matrix, `h` corrects the mean and `V` is the remaining covariance. -/</b></span>
+<span data-line id="l124"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gaussian_bayes</b> {m h : EuclideanSpace ℝ ι} {c : EuclideanSpace ℝ κ} {S V : Matrix ι ι ℝ} {N : Matrix κ κ ℝ} {F : Matrix κ ι ℝ} {G : Matrix ι κ ℝ}</span>
+<span data-line id="l125">    {S&#039; : Matrix κ κ ℝ} (hS : S.PosSemidef) (hN : N.PosSemidef) (hV : V.PosSemidef) (hS&#039; : S&#039; = F * S * Fᵀ + N) (hG : G * S&#039; = S * Fᵀ)</span>
+<span data-line id="l126">    (hh : matMap G (matMap F m + c) + h = m) (hVe : V = S - G * S&#039; * Gᵀ) :</span>
+<span data-line id="l127">    multivariateGaussian m S ⊗ₘ affineGaussian F c N =</span>
+<span data-line id="l128">      (multivariateGaussian (matMap F m + c) S&#039; ⊗ₘ affineGaussian G h V).map Prod.swap := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l129">  <b class="sD73A49F97583">have</b> hS&#039;p : S&#039;.PosSemidef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l130">    rw [hS&#039;]; exact Matrix.PosSemidef.add (<b class="sD73A49F97583">by</b> simpa using hS.mul_mul_conjTranspose_same F) hN</span>
+<span data-line id="l131">  refine Measure.ext_of_charFunDual (funext <b class="sD73A49F97583">fun</b> L =&gt; ?_)</span>
+<span data-line id="l132">  obtain ⟨s, t, hL⟩ : ∃ (s : EuclideanSpace ℝ ι) (t : EuclideanSpace ℝ κ), ∀ x y, L (x, y) = ⟪s, x⟫_ℝ + ⟪t, y⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l133">    refine ⟨(InnerProductSpace.toDual ℝ _).symm (L.comp (.inl ℝ _ _)), (InnerProductSpace.toDual ℝ _).symm (L.comp (.inr ℝ _ _)), <b class="sD73A49F97583">fun</b> x y =&gt; ?_⟩</span>
+<span data-line id="l134">    simp only [InnerProductSpace.toDual_symm_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply, ContinuousLinearMap.inr_apply,</span>
+<span data-line id="l135">      ← map_add, Prod.mk_add_mk, add_zero, zero_add]</span>
+<span data-line id="l136">  <b class="sD73A49F97583">have</b> hb : ∀ (ρ : Measure (EuclideanSpace ℝ ι × EuclideanSpace ℝ κ)) [IsFiniteMeasure ρ], Integrable (<b class="sD73A49F97583">fun</b> z =&gt; cexp (L z * I)) ρ := <b class="sD73A49F97583">fun</b> ρ _ =&gt;</span>
+<span data-line id="l137">    Integrable.of_bound (<b class="sD73A49F97583">by</b> fun_prop) <b class="s005CC579B8FF">1</b> (.of_forall <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> rw [Complex.norm_exp_ofReal_mul_I])</span>
+<span data-line id="l138">  <b class="sD73A49F97583">have</b> hb&#039; : Integrable (<b class="sD73A49F97583">fun</b> z : EuclideanSpace ℝ κ × EuclideanSpace ℝ ι =&gt; cexp (L z.swap * I))</span>
+<span data-line id="l139">      (multivariateGaussian (matMap F m + c) S&#039; ⊗ₘ affineGaussian G h V) :=</span>
+<span data-line id="l140">    Integrable.of_bound (<b class="sD73A49F97583">by</b> fun_prop) <b class="s005CC579B8FF">1</b> (.of_forall <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> rw [Complex.norm_exp_ofReal_mul_I])</span>
+<span data-line id="l141">  rw [charFunDual_apply, charFunDual_apply, integral_map (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop), Measure.integral_compProd (hb _), Measure.integral_compProd hb&#039;]</span>
+<span data-line id="l142">  simp only [Prod.swap_prod_mk, hL]</span>
+<span data-line id="l143">  rw [integral_exp_affineGaussian hS F c hN]</span>
+<span data-line id="l144">  simp only [<b class="sD73A49F97583">fun</b> (x : EuclideanSpace ℝ ι) (y : EuclideanSpace ℝ κ) =&gt; add_comm ⟪s, x⟫_ℝ ⟪t, y⟫_ℝ]</span>
+<span data-line id="l145">  rw [integral_exp_affineGaussian hS&#039;p G h hV, hh]</span>
+<span data-line id="l146">  <b class="sD73A49F97583">have</b> hq := quadratic_bayes (transpose_of_posSemidef hS) hS&#039; (transpose_of_posSemidef hN) hG hVe s.ofLp t.ofLp</span>
+<span data-line id="l147">  <b class="sD73A49F97583">have</b> e1 : (s + matMap Fᵀ t).ofLp = s.ofLp + Fᵀ *ᵥ t.ofLp := rfl</span>
+<span data-line id="l148">  <b class="sD73A49F97583">have</b> e2 : (t + matMap Gᵀ s).ofLp = t.ofLp + Gᵀ *ᵥ s.ofLp := rfl</span>
+<span data-line id="l149">  rw [e1, e2, hq]</span>
+<span data-line id="l150"></span>
+<span data-line id="l151">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l152"><b class="s6A737D6A737D">/-- **Two affine Gaussian kernels compose.** -/</b></span>
+<span data-line id="l153"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">affineGaussian_comp</b> {l : <b class="sD73A49F97583">Type</b>} [Fintype l] [DecidableEq l] (M : Matrix κ ι ℝ) (c : EuclideanSpace ℝ κ) {S : Matrix κ κ ℝ} (hS : S.PosSemidef)</span>
+<span data-line id="l154">    (M&#039; : Matrix l κ ℝ) (c&#039; : EuclideanSpace ℝ l) {S&#039; : Matrix l l ℝ} (hS&#039; : S&#039;.PosSemidef) :</span>
+<span data-line id="l155">    affineGaussian M&#039; c&#039; S&#039; ∘ₖ affineGaussian M c S = affineGaussian (M&#039; * M) (matMap M&#039; c + c&#039;) (M&#039; * S * M&#039;ᵀ + S&#039;) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> hp : (M&#039; * S * M&#039;ᵀ + S&#039;).PosSemidef := Matrix.PosSemidef.add (<b class="sD73A49F97583">by</b> simpa using hS.mul_mul_conjTranspose_same M&#039;) hS&#039;</span>
+<span data-line id="l157">  ext1 x</span>
+<span data-line id="l158">  refine Measure.ext_of_charFun (funext <b class="sD73A49F97583">fun</b> t =&gt; ?_)</span>
+<span data-line id="l159">  <b class="sD73A49F97583">have</b> h := integral_exp_affineGaussian (m := matMap M x + c) hS M&#039; c&#039; hS&#039; <b class="s005CC579B8FF">0</b> t</span>
+<span data-line id="l160">  simp only [inner_zero_left, zero_add] at h</span>
+<span data-line id="l161">  rw [affineGaussian_apply, charFun_multivariateGaussian hp, charFun_apply, ProbabilityTheory.Kernel.integral_comp (Integrable.of_bound (<b class="sD73A49F97583">by</b> fun_prop) <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l162">    (.of_forall <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> rw [Complex.norm_exp_ofReal_mul_I]))]</span>
+<span data-line id="l163">  simp only [real_inner_comm t]</span>
+<span data-line id="l164">  refine h.trans ?_</span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> e1 : (matMap M&#039;ᵀ t).ofLp = M&#039;ᵀ *ᵥ t.ofLp := rfl</span>
+<span data-line id="l166">  <b class="sD73A49F97583">have</b> e2 : (M&#039;ᵀ *ᵥ t.ofLp) ⬝ᵥ S *ᵥ (M&#039;ᵀ *ᵥ t.ofLp) = t.ofLp ⬝ᵥ (M&#039; * S * M&#039;ᵀ) *ᵥ t.ofLp := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l167">    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec t.ofLp M&#039;, ← Matrix.mulVec_transpose]</span>
+<span data-line id="l168">  rw [e1, e2, matMap_add, matMap_matMap, Matrix.add_mulVec, dotProduct_add, add_assoc]</span>
+<span data-line id="l169"></span>
+<span data-line id="l170"><b class="s6A737D6A737D">/-! ### Clocks, the denoiser and the bridge -/</b></span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="sD73A49F97583">section</b> Ring</span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="sD73A49F97583">variable</b> {R : <b class="sD73A49F97583">Type</b>*} [Ring R]</span>
+<span data-line id="l175"></span>
+<span data-line id="l176"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ring_schur</b> {P Q K T Kt SD DS : R} (e1 : K * T = SD) (e2 : T * Kt = DS) :</span>
+<span data-line id="l177">    (P + Q * K) * T * (P + Kt * Q) = P * T * P + P * DS * Q + Q * SD * P + Q * (K * T * Kt) * Q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l178">  rw [← e1, ← e2]; noncomm_ring</span>
+<span data-line id="l179"></span>
+<span data-line id="l180"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ring_joseph</b> (K D S T Kt : R) :</span>
+<span data-line id="l181">    (<b class="s005CC579B8FF">1</b> - K * D) * S * (<b class="s005CC579B8FF">1</b> - D * Kt) + K * (T - D * S * D) * Kt = S - K * (D * S) - S * D * Kt + K * (T * Kt) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l182">  noncomm_ring</span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="sD73A49F97583">end</b> Ring</span>
+<span data-line id="l185"></span>
+<span data-line id="l186"><b class="sD73A49F97583">section</b> Steps</span>
+<span data-line id="l187"></span>
+<span data-line id="l188"><b class="sD73A49F97583">variable</b> (m₀ : EuclideanSpace ℝ ι) (S₀ : Matrix ι ι ℝ) (α a : ι → ℝ)</span>
+<span data-line id="l189"></span>
+<span data-line id="l190"><b class="s6A737D6A737D">/-- The covariance of the noise at the decays `α`. -/</b></span>
+<span data-line id="l191"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">noiseCov</b> : Matrix ι ι ℝ := diagonal <b class="sD73A49F97583">fun</b> i =&gt; <b class="s005CC579B8FF">1</b> - α i ^ <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l192"></span>
+<span data-line id="l193"><b class="s6A737D6A737D">/-- The covariance of the noisy state. -/</b></span>
+<span data-line id="l194"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">noisyCov</b> : Matrix ι ι ℝ := diagonal α * S₀ * diagonal α + noiseCov α</span>
+<span data-line id="l195"></span>
+<span data-line id="l196"><b class="s6A737D6A737D">/-- The law of the state at the decays `α`. -/</b></span>
+<span data-line id="l197"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">noisyLaw</b> : Measure (EuclideanSpace ℝ ι) := multivariateGaussian (matMap (diagonal α) m₀) (noisyCov S₀ α)</span>
+<span data-line id="l198"></span>
+<span data-line id="l199"><b class="s6A737D6A737D">/-- Diffusion from the clean state to the decays `α`. -/</b></span>
+<span data-line id="l200"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">diffuse</b> : Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι) := affineGaussian (diagonal α) <b class="s005CC579B8FF">0</b> (noiseCov α)</span>
+<span data-line id="l201"></span>
+<span data-line id="l202"><b class="s6A737D6A737D">/-- The decays left between `a` and `α`. -/</b></span>
+<span data-line id="l203"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">ratio</b> : ι → ℝ := <b class="sD73A49F97583">fun</b> i =&gt; α i / a i</span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="s6A737D6A737D">/-- The gain of the denoiser. -/</b></span>
+<span data-line id="l206"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">denoiseGain</b> : Matrix ι ι ℝ := S₀ * diagonal α * (noisyCov S₀ α)⁻¹</span>
+<span data-line id="l207"></span>
+<span data-line id="l208"><b class="s6A737D6A737D">/-- The exact denoiser `E[x₀ | x]`, see `denoise_exact`. -/</b></span>
+<span data-line id="l209"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">denoised</b> (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=</span>
+<span data-line id="l210">  matMap (denoiseGain S₀ α) x + (m₀ - matMap (denoiseGain S₀ α * diagonal α) m₀)</span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="s6A737D6A737D">/-- The covariance of `x₀` given `x`. -/</b></span>
+<span data-line id="l213"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">denoiseCov</b> : Matrix ι ι ℝ := S₀ - denoiseGain S₀ α * noisyCov S₀ α * (denoiseGain S₀ α)ᵀ</span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="s6A737D6A737D">/-- The weight of the noisy state in the bridge. -/</b></span>
+<span data-line id="l216"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">bridgeNoisy</b> : Matrix ι ι ℝ := diagonal <b class="sD73A49F97583">fun</b> i =&gt; ratio α a i * (<b class="s005CC579B8FF">1</b> - a i ^ <b class="s005CC579B8FF">2</b>) / (<b class="s005CC579B8FF">1</b> - α i ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l217"></span>
+<span data-line id="l218"><b class="s6A737D6A737D">/-- The weight of the clean state in the bridge. -/</b></span>
+<span data-line id="l219"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">bridgeClean</b> : Matrix ι ι ℝ := diagonal <b class="sD73A49F97583">fun</b> i =&gt; a i * (<b class="s005CC579B8FF">1</b> - ratio α a i ^ <b class="s005CC579B8FF">2</b>) / (<b class="s005CC579B8FF">1</b> - α i ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l220"></span>
+<span data-line id="l221"><b class="s6A737D6A737D">/-- The covariance of the bridge. -/</b></span>
+<span data-line id="l222"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">bridgeCov</b> : Matrix ι ι ℝ := diagonal <b class="sD73A49F97583">fun</b> i =&gt; (<b class="s005CC579B8FF">1</b> - a i ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> - ratio α a i ^ <b class="s005CC579B8FF">2</b>) / (<b class="s005CC579B8FF">1</b> - α i ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l223"></span>
+<span data-line id="l224"><b class="s6A737D6A737D">/-- The linear part of a reverse step. -/</b></span>
+<span data-line id="l225"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">stepGain</b> : Matrix ι ι ℝ := bridgeNoisy α a + bridgeClean α a * denoiseGain S₀ α</span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="s6A737D6A737D">/-- The constant part of a reverse step. -/</b></span>
+<span data-line id="l228"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">stepShift</b> : EuclideanSpace ℝ ι := matMap (bridgeClean α a) (m₀ - matMap (denoiseGain S₀ α * diagonal α) m₀)</span>
+<span data-line id="l229"></span>
+<span data-line id="l230"><b class="s6A737D6A737D">/-- The covariance of the exact reverse step. -/</b></span>
+<span data-line id="l231"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">exactCov</b> : Matrix ι ι ℝ := bridgeCov α a + bridgeClean α a * denoiseCov S₀ α * bridgeClean α a</span>
+<span data-line id="l232"></span>
+<span data-line id="l233"><b class="s6A737D6A737D">/-- **The ancestral step** from the decays `α` to `a`; see `ancestralStep_apply`. -/</b></span>
+<span data-line id="l234"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">ancestralStep</b> : Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι) := affineGaussian (stepGain S₀ α a) (stepShift m₀ S₀ α a) (bridgeCov α a)</span>
+<span data-line id="l235"></span>
+<span data-line id="l236"><b class="s6A737D6A737D">/-- The exact reverse step; see `exactStep_exact`. -/</b></span>
+<span data-line id="l237"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">exactStep</b> : Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι) := affineGaussian (stepGain S₀ α a) (stepShift m₀ S₀ α a) (exactCov S₀ α a)</span>
+<span data-line id="l238"></span>
+<span data-line id="l239"><b class="s6A737D6A737D">/-- The ancestral step puts the denoised state into the bridge. -/</b></span>
+<span data-line id="l240"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ancestralStep_apply</b> (x : EuclideanSpace ℝ ι) :</span>
+<span data-line id="l241">    ancestralStep m₀ S₀ α a x = multivariateGaussian (matMap (bridgeNoisy α a) x + matMap (bridgeClean α a) (denoised m₀ S₀ α x)) (bridgeCov α a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l242">  rw [ancestralStep, affineGaussian_apply, stepGain, stepShift, denoised, add_matMap, matMap_add, matMap_matMap, add_assoc]</span>
+<span data-line id="l243"></span>
+<span data-line id="l244"><b class="s6A737D6A737D">/-- Two consecutive decays of a path: the start is noisy in every coordinate, and no clock goes back. -/</b></span>
+<span data-line id="l245"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">IsStep</b> : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l246">  pos : ∀ i, <b class="s005CC579B8FF">0</b> &lt; α i</span>
+<span data-line id="l247">  lt : ∀ i, α i &lt; <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l248">  le : ∀ i, α i ≤ a i</span>
+<span data-line id="l249">  le_one : ∀ i, a i ≤ <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l250"></span>
+<span data-line id="l251"><b class="sD73A49F97583">variable</b> {m₀ S₀ α a}</span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="sD73A49F97583">namespace</b> IsStep</span>
+<span data-line id="l254"></span>
+<span data-line id="l255"><b class="sD73A49F97583">variable</b> (h : IsStep α a)</span>
+<span data-line id="l256">include h</span>
+<span data-line id="l257"></span>
+<span data-line id="l258">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l259"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">noise_pos</b> (i : ι) : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - α i ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> nlinarith [h.pos i, h.lt i]</span>
+<span data-line id="l260">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l261"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">noise_nonneg</b> (i : ι) : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> - a i ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> nlinarith [h.pos i, h.le i, h.le_one i]</span>
+<span data-line id="l262">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l263"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pos&#039;</b> (i : ι) : <b class="s005CC579B8FF">0</b> &lt; a i := (h.pos i).trans_le (h.le i)</span>
+<span data-line id="l264">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l265"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ratio_mul</b> (i : ι) : ratio α a i * a i = α i := div_mul_cancel₀ _ (h.pos&#039; i).ne&#039;</span>
+<span data-line id="l266">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l267"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ratio_nonneg</b> (i : ι) : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> - ratio α a i ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l268">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">0</b> ≤ ratio α a i := (div_pos (h.pos i) (h.pos&#039; i)).le</span>
+<span data-line id="l269">  <b class="sD73A49F97583">have</b> h2 : ratio α a i ≤ <b class="s005CC579B8FF">1</b> := (div_le_one (h.pos&#039; i)).<b class="s005CC579B8FF">2</b> (h.le i)</span>
+<span data-line id="l270">  nlinarith</span>
+<span data-line id="l271"></span>
+<span data-line id="l272"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bridge_mean</b> : bridgeNoisy α a * diagonal α + bridgeClean α a = diagonal a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l273">  rw [bridgeNoisy, bridgeClean, diagonal_mul_diagonal, diagonal_add]</span>
+<span data-line id="l274">  congr <b class="s005CC579B8FF">1</b>; funext i</span>
+<span data-line id="l275">  <b class="sD73A49F97583">have</b> := (h.noise_pos i).ne&#039;</span>
+<span data-line id="l276">  rw [← h.ratio_mul i] at this ⊢</span>
+<span data-line id="l277">  rw [div_mul_eq_mul_div, ← add_div, div_eq_iff this]; ring</span>
+<span data-line id="l278"></span>
+<span data-line id="l279"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bridge_gain</b> : bridgeNoisy α a * noiseCov α = noiseCov a * diagonal (ratio α a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l280">  rw [bridgeNoisy, noiseCov, noiseCov, diagonal_mul_diagonal, diagonal_mul_diagonal]</span>
+<span data-line id="l281">  congr <b class="s005CC579B8FF">1</b>; funext i</span>
+<span data-line id="l282">  rw [div_mul_cancel₀ _ (h.noise_pos i).ne&#039;, mul_comm]</span>
+<span data-line id="l283"></span>
+<span data-line id="l284"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bridge_cov</b> : noiseCov a = bridgeCov α a + bridgeNoisy α a * noiseCov α * bridgeNoisy α a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l285">  rw [h.bridge_gain, bridgeNoisy, bridgeCov, noiseCov, diagonal_mul_diagonal, diagonal_mul_diagonal, diagonal_add]</span>
+<span data-line id="l286">  congr <b class="s005CC579B8FF">1</b>; funext i</span>
+<span data-line id="l287">  <b class="sD73A49F97583">have</b> := (h.noise_pos i).ne&#039;</span>
+<span data-line id="l288">  rw [← h.ratio_mul i] at this ⊢</span>
+<span data-line id="l289">  rw [mul_div_assoc&#039;, ← add_div, eq_div_iff this]; ring</span>
+<span data-line id="l290"></span>
+<span data-line id="l291"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ratio_decay</b> : diagonal a * diagonal (ratio α a) = diagonal α := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l292">  rw [diagonal_mul_diagonal]; congr <b class="s005CC579B8FF">1</b>; funext i; rw [mul_comm, h.ratio_mul]</span>
+<span data-line id="l293"></span>
+<span data-line id="l294"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ratio_decay&#039;</b> : diagonal (ratio α a) * diagonal a = diagonal α := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l295">  rw [diagonal_mul_diagonal]; congr <b class="s005CC579B8FF">1</b>; funext i; rw [h.ratio_mul]</span>
+<span data-line id="l296"></span>
+<span data-line id="l297"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">noise_step</b> : noiseCov α = diagonal (ratio α a) * noiseCov a * diagonal (ratio α a) + noiseCov (ratio α a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l298">  rw [noiseCov, noiseCov, noiseCov, diagonal_mul_diagonal, diagonal_mul_diagonal, diagonal_add]</span>
+<span data-line id="l299">  congr <b class="s005CC579B8FF">1</b>; funext i</span>
+<span data-line id="l300">  rw [← h.ratio_mul i]; ring</span>
+<span data-line id="l301"></span>
+<span data-line id="l302"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posDef_noisyCov</b> (hS : S₀.PosSemidef) : (noisyCov S₀ α).PosDef :=</span>
+<span data-line id="l303">  Matrix.PosDef.posSemidef_add (<b class="sD73A49F97583">by</b> simpa using hS.mul_mul_conjTranspose_same (diagonal α)) (Matrix.PosDef.diagonal h.noise_pos)</span>
+<span data-line id="l304"></span>
+<span data-line id="l305">omit [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l306"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posSemidef_noise</b> : (noiseCov α).PosSemidef := Matrix.PosSemidef.diagonal <b class="sD73A49F97583">fun</b> i =&gt; (h.noise_pos i).le</span>
+<span data-line id="l307">omit [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l308"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posSemidef_noise&#039;</b> : (noiseCov a).PosSemidef := Matrix.PosSemidef.diagonal h.noise_nonneg</span>
+<span data-line id="l309">omit [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l310"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posSemidef_ratio</b> : (noiseCov (ratio α a)).PosSemidef := Matrix.PosSemidef.diagonal h.ratio_nonneg</span>
+<span data-line id="l311">omit [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l312"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posSemidef_bridgeCov</b> : (bridgeCov α a).PosSemidef := Matrix.PosSemidef.diagonal <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l313">  div_nonneg (mul_nonneg (h.noise_nonneg i) (h.ratio_nonneg i)) (h.noise_pos i).le</span>
+<span data-line id="l314"></span>
+<span data-line id="l315"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posSemidef_noisyCov&#039;</b> (hS : S₀.PosSemidef) : (noisyCov S₀ a).PosSemidef :=</span>
+<span data-line id="l316">  Matrix.PosSemidef.add (<b class="sD73A49F97583">by</b> simpa using hS.mul_mul_conjTranspose_same (diagonal a)) h.posSemidef_noise&#039;</span>
+<span data-line id="l317"></span>
+<span data-line id="l318"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">denoiseGain_mul</b> (hS : S₀.PosSemidef) : denoiseGain S₀ α * noisyCov S₀ α = S₀ * diagonal α := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l319">  rw [denoiseGain, Matrix.mul_assoc, Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).<b class="s005CC579B8FF">1</b> (h.posDef_noisyCov hS).isUnit), Matrix.mul_one]</span>
+<span data-line id="l320"></span>
+<span data-line id="l321">omit h <b class="sD73A49F97583">in</b></span>
+<span data-line id="l322"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">noisyCov_transpose</b> (hS : S₀.PosSemidef) : (noisyCov S₀ α)ᵀ = noisyCov S₀ α := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l323">  simp only [noisyCov, noiseCov, transpose_add, transpose_mul, diagonal_transpose, transpose_of_posSemidef hS, Matrix.mul_assoc]</span>
+<span data-line id="l324"></span>
+<span data-line id="l325"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mul_denoiseGain_transpose</b> (hS : S₀.PosSemidef) : noisyCov S₀ α * (denoiseGain S₀ α)ᵀ = diagonal α * S₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l326">  <b class="sD73A49F97583">have</b> := congrArg transpose (h.denoiseGain_mul hS)</span>
+<span data-line id="l327">  simpa only [transpose_mul, diagonal_transpose, transpose_of_posSemidef hS, noisyCov_transpose hS] using this</span>
+<span data-line id="l328"></span>
+<span data-line id="l329"><b class="s6A737D6A737D">/-- The gain of a reverse step is the regression of the earlier state on the later one. -/</b></span>
+<span data-line id="l330"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stepGain_mul</b> (hS : S₀.PosSemidef) : stepGain S₀ α a * noisyCov S₀ α = noisyCov S₀ a * diagonal (ratio α a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l331">  rw [stepGain, Matrix.add_mul, Matrix.mul_assoc _ (denoiseGain S₀ α), h.denoiseGain_mul hS, noisyCov, noisyCov, Matrix.add_mul, Matrix.mul_assoc _ (diagonal a), h.ratio_decay,</span>
+<span data-line id="l332">    Matrix.mul_add, h.bridge_gain, ← h.bridge_mean]</span>
+<span data-line id="l333">  noncomm_ring</span>
+<span data-line id="l334"></span>
+<span data-line id="l335"><b class="s6A737D6A737D">/-- The exact covariance of a step is the Schur complement. -/</b></span>
+<span data-line id="l336"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exactCov_eq</b> (hS : S₀.PosSemidef) : exactCov S₀ α a = noisyCov S₀ a - stepGain S₀ α a * noisyCov S₀ α * (stepGain S₀ α a)ᵀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l337">  <b class="sD73A49F97583">have</b> e1 := h.denoiseGain_mul hS</span>
+<span data-line id="l338">  <b class="sD73A49F97583">have</b> e2 := h.mul_denoiseGain_transpose hS</span>
+<span data-line id="l339">  <b class="sD73A49F97583">have</b> tP : (bridgeNoisy α a)ᵀ = bridgeNoisy α a := diagonal_transpose _</span>
+<span data-line id="l340">  <b class="sD73A49F97583">have</b> tQ : (bridgeClean α a)ᵀ = bridgeClean α a := diagonal_transpose _</span>
+<span data-line id="l341">  <b class="sD73A49F97583">have</b> e3 : stepGain S₀ α a * noisyCov S₀ α * (stepGain S₀ α a)ᵀ = bridgeNoisy α a * noisyCov S₀ α * bridgeNoisy α a +</span>
+<span data-line id="l342">      bridgeNoisy α a * (diagonal α * S₀) * bridgeClean α a + bridgeClean α a * (S₀ * diagonal α) * bridgeNoisy α a +</span>
+<span data-line id="l343">      bridgeClean α a * (denoiseGain S₀ α * noisyCov S₀ α * (denoiseGain S₀ α)ᵀ) * bridgeClean α a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l344">    rw [stepGain, transpose_add, transpose_mul, tP, tQ, ring_schur e1 e2]</span>
+<span data-line id="l345">  <b class="sD73A49F97583">have</b> c1 : diagonal α * bridgeNoisy α a = bridgeNoisy α a * diagonal α := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l346">    simp only [bridgeNoisy, diagonal_mul_diagonal, mul_comm]</span>
+<span data-line id="l347">  <b class="sD73A49F97583">have</b> e4 : diagonal a * S₀ * diagonal a = (bridgeNoisy α a * diagonal α + bridgeClean α a) * S₀ * (diagonal α * bridgeNoisy α a + bridgeClean α a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l348">    rw [c1, h.bridge_mean]</span>
+<span data-line id="l349">  <b class="sD73A49F97583">have</b> e5 : noisyCov S₀ a = diagonal a * S₀ * diagonal a + noiseCov a := rfl</span>
+<span data-line id="l350">  <b class="sD73A49F97583">have</b> e6 : bridgeNoisy α a * noisyCov S₀ α * bridgeNoisy α a = bridgeNoisy α a * (diagonal α * S₀ * diagonal α) * bridgeNoisy α a +</span>
+<span data-line id="l351">      bridgeNoisy α a * noiseCov α * bridgeNoisy α a := <b class="sD73A49F97583">by</b> rw [noisyCov, Matrix.mul_add, Matrix.add_mul]</span>
+<span data-line id="l352">  rw [e3, exactCov, denoiseCov, e5, e4, h.bridge_cov, e6]</span>
+<span data-line id="l353">  noncomm_ring</span>
+<span data-line id="l354"></span>
+<span data-line id="l355"><b class="s6A737D6A737D">/-- The remaining covariance of the clean state is positive semidefinite. -/</b></span>
+<span data-line id="l356"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posSemidef_denoiseCov</b> (hS : S₀.PosSemidef) : (denoiseCov S₀ α).PosSemidef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l357">  <b class="sD73A49F97583">have</b> e : denoiseCov S₀ α = (<b class="s005CC579B8FF">1</b> - denoiseGain S₀ α * diagonal α) * S₀ * (<b class="s005CC579B8FF">1</b> - denoiseGain S₀ α * diagonal α)ᵀ +</span>
+<span data-line id="l358">      denoiseGain S₀ α * noiseCov α * (denoiseGain S₀ α)ᵀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l359">    <b class="sD73A49F97583">have</b> e1 := h.denoiseGain_mul hS</span>
+<span data-line id="l360">    <b class="sD73A49F97583">have</b> e2 := h.mul_denoiseGain_transpose hS</span>
+<span data-line id="l361">    <b class="sD73A49F97583">have</b> e3 : denoiseGain S₀ α * (noisyCov S₀ α * (denoiseGain S₀ α)ᵀ) = S₀ * diagonal α * (denoiseGain S₀ α)ᵀ := <b class="sD73A49F97583">by</b> rw [← Matrix.mul_assoc, e1]</span>
+<span data-line id="l362">    <b class="sD73A49F97583">have</b> e4 : noiseCov α = noisyCov S₀ α - diagonal α * S₀ * diagonal α := <b class="sD73A49F97583">by</b> rw [noisyCov]; abel</span>
+<span data-line id="l363">    <b class="sD73A49F97583">have</b> e5 : denoiseGain S₀ α * (diagonal α * S₀) = S₀ * diagonal α * (denoiseGain S₀ α)ᵀ := <b class="sD73A49F97583">by</b> rw [← e3, e2]</span>
+<span data-line id="l364">    rw [denoiseCov, e4, transpose_sub, transpose_one, transpose_mul, diagonal_transpose]</span>
+<span data-line id="l365">    rw [ring_joseph, e5, Matrix.mul_assoc (denoiseGain S₀ α) (noisyCov S₀ α), e3]</span>
+<span data-line id="l366">    abel</span>
+<span data-line id="l367">  rw [e]</span>
+<span data-line id="l368">  <b class="sD73A49F97583">have</b> p1 := hS.mul_mul_conjTranspose_same (<b class="s005CC579B8FF">1</b> - denoiseGain S₀ α * diagonal α)</span>
+<span data-line id="l369">  <b class="sD73A49F97583">have</b> p2 := h.posSemidef_noise.mul_mul_conjTranspose_same (denoiseGain S₀ α)</span>
+<span data-line id="l370">  rw [conjTranspose_eq_transpose_of_trivial] at p1 p2</span>
+<span data-line id="l371">  exact p1.add p2</span>
+<span data-line id="l372"></span>
+<span data-line id="l373"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posSemidef_exactCov</b> (hS : S₀.PosSemidef) : (exactCov S₀ α a).PosSemidef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l374">  <b class="sD73A49F97583">have</b> tQ : (bridgeClean α a)ᵀ = bridgeClean α a := diagonal_transpose _</span>
+<span data-line id="l375">  exact Matrix.PosSemidef.add h.posSemidef_bridgeCov (<b class="sD73A49F97583">by</b> simpa [tQ] using (h.posSemidef_denoiseCov hS).mul_mul_conjTranspose_same (bridgeClean α a))</span>
+<span data-line id="l376"></span>
+<span data-line id="l377">include h <b class="sD73A49F97583">in</b></span>
+<span data-line id="l378"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">noisyCov_step</b> : noisyCov S₀ α = diagonal (ratio α a) * noisyCov S₀ a * (diagonal (ratio α a))ᵀ + noiseCov (ratio α a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l379">  <b class="sD73A49F97583">have</b> e : diagonal α * S₀ * diagonal α = diagonal (ratio α a) * (diagonal a * S₀ * diagonal a) * diagonal (ratio α a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l380">    rw [Matrix.mul_assoc (diagonal (ratio α a)), Matrix.mul_assoc (diagonal a * S₀), h.ratio_decay, ← Matrix.mul_assoc, ← Matrix.mul_assoc, h.ratio_decay&#039;]</span>
+<span data-line id="l381">  rw [diagonal_transpose, noisyCov, noisyCov, e, h.noise_step, Matrix.mul_add, Matrix.add_mul, add_assoc]</span>
+<span data-line id="l382"></span>
+<span data-line id="l383"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stepShift_eq</b> : stepShift m₀ S₀ α a = matMap (diagonal a) m₀ - matMap (stepGain S₀ α a * diagonal α) m₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l384">  rw [stepShift, ← h.bridge_mean, stepGain, matMap_sub, matMap_matMap, Matrix.add_mul, add_matMap, add_matMap, Matrix.mul_assoc]</span>
+<span data-line id="l385">  abel</span>
+<span data-line id="l386"></span>
+<span data-line id="l387"><b class="s6A737D6A737D">/-- **The denoiser is exact**: `denoised` and `denoiseCov` are the posterior mean and covariance of the clean state. -/</b></span>
+<span data-line id="l388"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">denoise_exact</b> (hS : S₀.PosSemidef) :</span>
+<span data-line id="l389">    multivariateGaussian m₀ S₀ ⊗ₘ diffuse α = (noisyLaw m₀ S₀ α ⊗ₘ</span>
+<span data-line id="l390">      affineGaussian (denoiseGain S₀ α) (m₀ - matMap (denoiseGain S₀ α * diagonal α) m₀) (denoiseCov S₀ α)).map Prod.swap := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l391">  <b class="sD73A49F97583">have</b> := gaussian_bayes (m := m₀) (h := m₀ - matMap (denoiseGain S₀ α * diagonal α) m₀) (c := <b class="s005CC579B8FF">0</b>) (F := diagonal α) (G := denoiseGain S₀ α)</span>
+<span data-line id="l392">    (S&#039; := noisyCov S₀ α) (V := denoiseCov S₀ α) hS h.posSemidef_noise (h.posSemidef_denoiseCov hS) (<b class="sD73A49F97583">by</b> rw [diagonal_transpose, noisyCov])</span>
+<span data-line id="l393">    (<b class="sD73A49F97583">by</b> rw [diagonal_transpose, h.denoiseGain_mul hS]) (<b class="sD73A49F97583">by</b> rw [add_zero, matMap_matMap]; abel) rfl</span>
+<span data-line id="l394">  rw [add_zero] at this</span>
+<span data-line id="l395">  exact this</span>
+<span data-line id="l396"></span>
+<span data-line id="l397"><b class="s6A737D6A737D">/-- **The bridge is exact**: given the clean state `x₀` and the state `x` at the decays `α`, the state at the decays `a` is `N(P x + Q x₀, D)`. -/</b></span>
+<span data-line id="l398"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bridge_exact</b> (x₀ : EuclideanSpace ℝ ι) :</span>
+<span data-line id="l399">    diffuse a x₀ ⊗ₘ diffuse (ratio α a) =</span>
+<span data-line id="l400">      (diffuse α x₀ ⊗ₘ affineGaussian (bridgeNoisy α a) (matMap (bridgeClean α a) x₀) (bridgeCov α a)).map Prod.swap := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l401">  <b class="sD73A49F97583">have</b> tP : (bridgeNoisy α a)ᵀ = bridgeNoisy α a := diagonal_transpose _</span>
+<span data-line id="l402">  <b class="sD73A49F97583">have</b> := gaussian_bayes (m := matMap (diagonal a) x₀) (h := matMap (bridgeClean α a) x₀) (c := <b class="s005CC579B8FF">0</b>) (F := diagonal (ratio α a)) (G := bridgeNoisy α a)</span>
+<span data-line id="l403">    (S&#039; := noiseCov α) (V := bridgeCov α a) h.posSemidef_noise&#039; h.posSemidef_ratio h.posSemidef_bridgeCov (<b class="sD73A49F97583">by</b> rw [diagonal_transpose, ← h.noise_step])</span>
+<span data-line id="l404">    (<b class="sD73A49F97583">by</b> rw [diagonal_transpose, h.bridge_gain]) (<b class="sD73A49F97583">by</b> simp only [add_zero, matMap_matMap, h.ratio_decay&#039;]; rw [← add_matMap, h.bridge_mean])</span>
+<span data-line id="l405">    (<b class="sD73A49F97583">by</b> rw [tP]; exact eq_sub_of_add_eq h.bridge_cov.symm)</span>
+<span data-line id="l406">  rw [add_zero, matMap_matMap, h.ratio_decay&#039;] at this</span>
+<span data-line id="l407">  simpa only [diffuse, affineGaussian_apply, add_zero] using this</span>
+<span data-line id="l408"></span>
+<span data-line id="l409"><b class="s6A737D6A737D">/-- **The exact reverse step inverts the diffusion** from the decays `a` to `α`. -/</b></span>
+<span data-line id="l410"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exactStep_exact</b> (hS : S₀.PosSemidef) :</span>
+<span data-line id="l411">    noisyLaw m₀ S₀ a ⊗ₘ diffuse (ratio α a) = (noisyLaw m₀ S₀ α ⊗ₘ exactStep m₀ S₀ α a).map Prod.swap := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l412">  <b class="sD73A49F97583">have</b> := gaussian_bayes (m := matMap (diagonal a) m₀) (h := stepShift m₀ S₀ α a) (c := <b class="s005CC579B8FF">0</b>) (F := diagonal (ratio α a)) (G := stepGain S₀ α a)</span>
+<span data-line id="l413">    (S&#039; := noisyCov S₀ α) (V := exactCov S₀ α a) (h.posSemidef_noisyCov&#039; hS) h.posSemidef_ratio (h.posSemidef_exactCov hS) h.noisyCov_step</span>
+<span data-line id="l414">    (<b class="sD73A49F97583">by</b> rw [diagonal_transpose, h.stepGain_mul hS]) (<b class="sD73A49F97583">by</b> rw [h.stepShift_eq]; simp only [add_zero, matMap_matMap, h.ratio_decay&#039;]; abel)</span>
+<span data-line id="l415">    (h.exactCov_eq hS)</span>
+<span data-line id="l416">  rw [add_zero, matMap_matMap, h.ratio_decay&#039;] at this</span>
+<span data-line id="l417">  exact this</span>
+<span data-line id="l418"></span>
+<span data-line id="l419"><b class="sD73A49F97583">end</b> IsStep</span>
+<span data-line id="l420"></span>
+<span data-line id="l421"><b class="s6A737D6A737D">/-! ### Paths -/</b></span>
+<span data-line id="l422"></span>
+<span data-line id="l423"><b class="sD73A49F97583">variable</b> {b : ι → ℝ}</span>
+<span data-line id="l424"></span>
+<span data-line id="l425">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l426"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsStep.trans</b> (h : IsStep α a) (h&#039; : IsStep a b) : IsStep α b := ⟨h.pos, h.lt, <b class="sD73A49F97583">fun</b> i =&gt; (h.le i).trans (h&#039;.le i), h&#039;.le_one⟩</span>
+<span data-line id="l427"></span>
+<span data-line id="l428"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stepGain_trans</b> (h : IsStep α a) (h&#039; : IsStep a b) (hS : S₀.PosSemidef) : stepGain S₀ a b * stepGain S₀ α a = stepGain S₀ α b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l429">  <b class="sD73A49F97583">have</b> hu : IsUnit (noisyCov S₀ α).det := (Matrix.isUnit_iff_isUnit_det _).<b class="s005CC579B8FF">1</b> (h.posDef_noisyCov hS).isUnit</span>
+<span data-line id="l430">  <b class="sD73A49F97583">have</b> e : diagonal (ratio a b) * diagonal (ratio α a) = diagonal (ratio α b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l431">    rw [diagonal_mul_diagonal]; congr <b class="s005CC579B8FF">1</b>; funext i</span>
+<span data-line id="l432">    simp only [ratio]; field_simp [(h.pos&#039; i).ne&#039;, (h&#039;.pos&#039; i).ne&#039;]</span>
+<span data-line id="l433">  <b class="sD73A49F97583">have</b> e2 : stepGain S₀ a b * stepGain S₀ α a * noisyCov S₀ α = stepGain S₀ α b * noisyCov S₀ α := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l434">    rw [Matrix.mul_assoc, h.stepGain_mul hS, ← Matrix.mul_assoc, h&#039;.stepGain_mul hS, (h.trans h&#039;).stepGain_mul hS, Matrix.mul_assoc, e]</span>
+<span data-line id="l435">  <b class="sD73A49F97583">have</b> := congrArg (· * (noisyCov S₀ α)⁻¹) e2</span>
+<span data-line id="l436">  simpa only [Matrix.mul_nonsing_inv_cancel_right _ _ hu] using this</span>
+<span data-line id="l437"></span>
+<span data-line id="l438"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stepShift_trans</b> (h : IsStep α a) (h&#039; : IsStep a b) (hS : S₀.PosSemidef) :</span>
+<span data-line id="l439">    matMap (stepGain S₀ a b) (stepShift m₀ S₀ α a) + stepShift m₀ S₀ a b = stepShift m₀ S₀ α b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l440">  rw [h.stepShift_eq, h&#039;.stepShift_eq, (h.trans h&#039;).stepShift_eq, matMap_sub, matMap_matMap, matMap_matMap, ← Matrix.mul_assoc, stepGain_trans h h&#039; hS]</span>
+<span data-line id="l441">  abel</span>
+<span data-line id="l442"></span>
+<span data-line id="l443"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exactCov_trans</b> (h : IsStep α a) (h&#039; : IsStep a b) (hS : S₀.PosSemidef) :</span>
+<span data-line id="l444">    stepGain S₀ a b * exactCov S₀ α a * (stepGain S₀ a b)ᵀ + exactCov S₀ a b = exactCov S₀ α b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l445">  rw [h.exactCov_eq hS, h&#039;.exactCov_eq hS, (h.trans h&#039;).exactCov_eq hS, ← stepGain_trans h h&#039; hS, transpose_mul]</span>
+<span data-line id="l446">  noncomm_ring</span>
+<span data-line id="l447"></span>
+<span data-line id="l448"><b class="s6A737D6A737D">/-- **Exact reverse steps do not see the path**: two of them are the exact step from the first to the last decays. -/</b></span>
+<span data-line id="l449"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exactStep_comp</b> (h : IsStep α a) (h&#039; : IsStep a b) (hS : S₀.PosSemidef) :</span>
+<span data-line id="l450">    exactStep m₀ S₀ a b ∘ₖ exactStep m₀ S₀ α a = exactStep m₀ S₀ α b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l451">  rw [exactStep, exactStep, affineGaussian_comp _ _ (h.posSemidef_exactCov hS) _ _ (h&#039;.posSemidef_exactCov hS), stepGain_trans h h&#039; hS,</span>
+<span data-line id="l452">    stepShift_trans h h&#039; hS, exactCov_trans h h&#039; hS, exactStep]</span>
+<span data-line id="l453"></span>
+<span data-line id="l454"><b class="s6A737D6A737D">/-- The composed ancestral steps along the decays `c 0, …, c (n + 1)`. -/</b></span>
+<span data-line id="l455"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">ancestralChain</b> (m₀ : EuclideanSpace ℝ ι) (S₀ : Matrix ι ι ℝ) (c : ℕ → ι → ℝ) : ℕ → Kernel (EuclideanSpace ℝ ι) (EuclideanSpace ℝ ι)</span>
+<span data-line id="l456">  | <b class="s005CC579B8FF">0</b> =&gt; ancestralStep m₀ S₀ (c <b class="s005CC579B8FF">0</b>) (c <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l457">  | n + <b class="s005CC579B8FF">1</b> =&gt; ancestralStep m₀ S₀ (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)) ∘ₖ ancestralChain m₀ S₀ c n</span>
+<span data-line id="l458"></span>
+<span data-line id="l459">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l460"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isStep_path</b> {c : ℕ → ι → ℝ} : ∀ {n : ℕ}, (∀ k ≤ n, IsStep (c k) (c (k + <b class="s005CC579B8FF">1</b>))) → IsStep (c <b class="s005CC579B8FF">0</b>) (c (n + <b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l461">  | <b class="s005CC579B8FF">0</b>, h =&gt; h <b class="s005CC579B8FF">0</b> le_rfl</span>
+<span data-line id="l462">  | n + <b class="s005CC579B8FF">1</b>, h =&gt; (isStep_path <b class="sD73A49F97583">fun</b> k hk =&gt; h k (hk.trans n.le_succ)).trans (h (n + <b class="s005CC579B8FF">1</b>) le_rfl)</span>
+<span data-line id="l463"></span>
+<span data-line id="l464"><b class="s6A737D6A737D">/-- **Ancestral steps with an exact denoiser.** Along every path of the clocks the composed steps are an affine Gaussian kernel whose mean, for every</b></span>
+<span data-line id="l465"><b class="s6A737D6A737D">start, is that of the exact reverse kernel from the first to the last decays. Its covariance is at most the exact one. -/</b></span>
+<span data-line id="l466"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ancestral_chain</b> {c : ℕ → ι → ℝ} (hS : S₀.PosSemidef) : ∀ {n : ℕ}, (∀ k ≤ n, IsStep (c k) (c (k + <b class="s005CC579B8FF">1</b>))) →</span>
+<span data-line id="l467">    ∃ V : Matrix ι ι ℝ, V.PosSemidef ∧ (exactCov S₀ (c <b class="s005CC579B8FF">0</b>) (c (n + <b class="s005CC579B8FF">1</b>)) - V).PosSemidef ∧</span>
+<span data-line id="l468">      ancestralChain m₀ S₀ c n = affineGaussian (stepGain S₀ (c <b class="s005CC579B8FF">0</b>) (c (n + <b class="s005CC579B8FF">1</b>))) (stepShift m₀ S₀ (c <b class="s005CC579B8FF">0</b>) (c (n + <b class="s005CC579B8FF">1</b>))) V</span>
+<span data-line id="l469">  | <b class="s005CC579B8FF">0</b>, h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l470">    <b class="sD73A49F97583">have</b> h0 := h <b class="s005CC579B8FF">0</b> le_rfl</span>
+<span data-line id="l471">    refine ⟨bridgeCov (c <b class="s005CC579B8FF">0</b>) (c <b class="s005CC579B8FF">1</b>), h0.posSemidef_bridgeCov, ?_, rfl⟩</span>
+<span data-line id="l472">    <b class="sD73A49F97583">have</b> tQ : (bridgeClean (c <b class="s005CC579B8FF">0</b>) (c <b class="s005CC579B8FF">1</b>))ᵀ = bridgeClean (c <b class="s005CC579B8FF">0</b>) (c <b class="s005CC579B8FF">1</b>) := diagonal_transpose _</span>
+<span data-line id="l473">    rw [zero_add, exactCov, add_sub_cancel_left]</span>
+<span data-line id="l474">    simpa [tQ] using (h0.posSemidef_denoiseCov hS).mul_mul_conjTranspose_same (bridgeClean (c <b class="s005CC579B8FF">0</b>) (c <b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l475">  | n + <b class="s005CC579B8FF">1</b>, h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l476">    obtain ⟨V, hV, hle, he⟩ := ancestral_chain (c := c) hS (n := n) <b class="sD73A49F97583">fun</b> k hk =&gt; h k (hk.trans n.le_succ)</span>
+<span data-line id="l477">    <b class="sD73A49F97583">have</b> h1 := isStep_path (c := c) (n := n) <b class="sD73A49F97583">fun</b> k hk =&gt; h k (hk.trans n.le_succ)</span>
+<span data-line id="l478">    <b class="sD73A49F97583">have</b> h2 := h (n + <b class="s005CC579B8FF">1</b>) le_rfl</span>
+<span data-line id="l479">    set G := stepGain S₀ (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">with</b> hG</span>
+<span data-line id="l480">    refine ⟨G * V * Gᵀ + bridgeCov (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)),</span>
+<span data-line id="l481">      Matrix.PosSemidef.add (<b class="sD73A49F97583">by</b> simpa using hV.mul_mul_conjTranspose_same G) h2.posSemidef_bridgeCov, ?_, ?_⟩</span>
+<span data-line id="l482">    · <b class="sD73A49F97583">have</b> tQ : (bridgeClean (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)))ᵀ = bridgeClean (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)) := diagonal_transpose _</span>
+<span data-line id="l483">      <b class="sD73A49F97583">have</b> e : exactCov S₀ (c <b class="s005CC579B8FF">0</b>) (c (n + <b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">1</b>)) - (G * V * Gᵀ + bridgeCov (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>))) =</span>
+<span data-line id="l484">          G * (exactCov S₀ (c <b class="s005CC579B8FF">0</b>) (c (n + <b class="s005CC579B8FF">1</b>)) - V) * Gᵀ +</span>
+<span data-line id="l485">            bridgeClean (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)) * denoiseCov S₀ (c (n + <b class="s005CC579B8FF">1</b>)) * bridgeClean (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l486">        <b class="sD73A49F97583">have</b> e0 : exactCov S₀ (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)) = bridgeCov (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)) +</span>
+<span data-line id="l487">          bridgeClean (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)) * denoiseCov S₀ (c (n + <b class="s005CC579B8FF">1</b>)) * bridgeClean (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>)) := rfl</span>
+<span data-line id="l488">        rw [← exactCov_trans h1 h2 hS, ← hG, e0]</span>
+<span data-line id="l489">        noncomm_ring</span>
+<span data-line id="l490">      rw [e]</span>
+<span data-line id="l491">      exact Matrix.PosSemidef.add (<b class="sD73A49F97583">by</b> simpa using hle.mul_mul_conjTranspose_same G)</span>
+<span data-line id="l492">        (<b class="sD73A49F97583">by</b> simpa [tQ] using (h2.posSemidef_denoiseCov hS).mul_mul_conjTranspose_same (bridgeClean (c (n + <b class="s005CC579B8FF">1</b>)) (c (n + <b class="s005CC579B8FF">2</b>))))</span>
+<span data-line id="l493">    · rw [ancestralChain, he, ancestralStep, affineGaussian_comp _ _ hV _ _ h2.posSemidef_bridgeCov, stepGain_trans h1 h2 hS, stepShift_trans h1 h2 hS]</span>
+<span data-line id="l494"></span>
+<span data-line id="l495"><b class="sD73A49F97583">end</b> Steps</span>
+<span data-line id="l496"></span>
+<span data-line id="l497"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

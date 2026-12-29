@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>polarity_resolution.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="polarity_resolution.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/Mycelium.jl/src/polarity_resolution.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/Mycelium.jl/src/polarity_resolution.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">polarity_resolution.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/Mycelium.jl/src/polarity_resolution.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/Mycelium.jl/src/polarity_resolution.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Turning &quot;which message am I computing?&quot; into a `Polarity`.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># This is the step that has no counterpart in Lux. A Lux layer knows its direction; a</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># Lenticulum factor does not, and the graph must decide it per message:</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#     target channel                              -&gt; Unobserved()   (what we infer)</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#     channels with an available incoming message -&gt; Observed()     (what we clamp)</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#     everything else                             -&gt; Latent()       (marginal / scratch)</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># Then `LenticulumCore.assemble(factor, polarity)` produces the lens and the message is an</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># inversion. See `polarity_resolution.md` and `Messages are Inversions.md`.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l16"><b class="s032F629ECBFF">    PolarityError(factor, channel, reason)</b></span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="s032F629ECBFF">Raised when a requested message is not legal: the edge direction forbids it, or the factor</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">does not support the resulting polarity.</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l21"><b class="sD73A49F97583">struct</b> PolarityError <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">Exception</b></span>
+<span data-line id="l22">    factor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l23">    channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l24">    reason<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">String</b></span>
+<span data-line id="l25"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l26">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">showerror</b>(io<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">IO</b>, e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolarityError</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l27">    <b class="s005CC579B8FF">print</b>(io, <b class="s032F629ECBFF">&quot;PolarityError: factor :&quot;</b>, e<b class="sD73A49F97583">.</b>factor, <b class="s032F629ECBFF">&quot;, channel :&quot;</b>, e<b class="sD73A49F97583">.</b>channel, <b class="s032F629ECBFF">&quot; — &quot;</b>, e<b class="sD73A49F97583">.</b>reason)</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l30"><b class="s032F629ECBFF">    validate(g::FactorGraph)</b></span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s032F629ECBFF">Structural checks that must hold before any message can be scheduled. Throws on failure,</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">returns `g` on success.</b></span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s032F629ECBFF">Checks:</b></span>
+<span data-line id="l36"><b class="s032F629ECBFF">1. every edge&#039;s channel is declared by its factor (`LenticulumCore.channels`);</b></span>
+<span data-line id="l37"><b class="s032F629ECBFF">2. every factor has at least one edge (an isolated factor contributes energy nobody reads);</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">3. every variable has at least one edge;</b></span>
+<span data-line id="l39"><b class="s032F629ECBFF">4. no variable is written by two `Emitting` edges *and* read by none — a variable that is</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">   only ever produced is a dangling output, which is legal but almost always a wiring bug,</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">   so it is reported as a warning rather than an error;</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">5. a channel and its variable agree in dimension where both declare one, and a `DataFactor`&#039;s</b></span>
+<span data-line id="l43"><b class="s032F629ECBFF">   vector has its variable&#039;s length.</b></span>
+<span data-line id="l44"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l45"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">validate</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>)</span>
+<span data-line id="l46">    <b class="sD73A49F97583">for</b> (i, e) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(g<b class="sD73A49F97583">.</b>edges)</span>
+<span data-line id="l47">        fn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factornode</b>(g, e<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l48">        decl <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">hasmethod</b>(LenticulumCore<b class="sD73A49F97583">.</b>channels, Tuple{<b class="s005CC579B8FF">typeof</b>(fn<b class="sD73A49F97583">.</b>factor)}) <b class="sD73A49F97583">?</b></span>
+<span data-line id="l49">            <b class="s005CC579B8FF">Tuple</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channelname</b>(c) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channels</b>(fn<b class="sD73A49F97583">.</b>factor)) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l50">            <b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l51">        <b class="sD73A49F97583">if</b> decl <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; !</b>(e<b class="sD73A49F97583">.</b>channel <b class="sD73A49F97583">in</b> decl)</span>
+<span data-line id="l52">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">PolarityError</b>(fn<b class="sD73A49F97583">.</b>name, e<b class="sD73A49F97583">.</b>channel,</span>
+<span data-line id="l53">                <b class="s032F629ECBFF">&quot;not a declared channel of this factor; declared: </b><b class="s005CC579B8FF">$(decl)</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l54">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l55">        <b class="s005CC579B8FF">_check_dimension</b>(g, fn, e)</span>
+<span data-line id="l56">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l57">    <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors</span>
+<span data-line id="l58">        <b class="s005CC579B8FF">isempty</b>(g<b class="sD73A49F97583">.</b>edges_of_factor[f<b class="sD73A49F97583">.</b>id]) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l59">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;factor :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">name)</b><b class="s032F629ECBFF"> has no edges&quot;</b>))</span>
+<span data-line id="l60">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l61">    <b class="sD73A49F97583">for</b> v <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>variables</span>
+<span data-line id="l62">        <b class="s005CC579B8FF">isempty</b>(g<b class="sD73A49F97583">.</b>edges_of_variable[v<b class="sD73A49F97583">.</b>id]) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l63">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;variable :</b><b class="s005CC579B8FF">$(v</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">name)</b><b class="s032F629ECBFF"> has no edges&quot;</b>))</span>
+<span data-line id="l64">        n_emit <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">count</b>(ei <b class="sD73A49F97583">-&gt;</b> g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>direction <b class="sD73A49F97583">isa</b> Emitting, g<b class="sD73A49F97583">.</b>edges_of_variable[v<b class="sD73A49F97583">.</b>id])</span>
+<span data-line id="l65">        n_abs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">count</b>(ei <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">can_absorb</b>(g, ei), g<b class="sD73A49F97583">.</b>edges_of_variable[v<b class="sD73A49F97583">.</b>id])</span>
+<span data-line id="l66">        <b class="sD73A49F97583">if</b> n_emit <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">&amp;&amp;</b> n_abs <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l67">            <b class="s005CC579B8FF">@warn </b><b class="s032F629ECBFF">&quot;variable :</b><b class="s005CC579B8FF">$(v</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">name)</b><b class="s032F629ECBFF"> is written by </b><b class="s005CC579B8FF">$n_emit</b><b class="s032F629ECBFF"> Emitting edges and read by none (dangling output)&quot;</b></span>
+<span data-line id="l68">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l69">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l70">    <b class="sD73A49F97583">return</b> g</span>
+<span data-line id="l71"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="s6A737D6A737D"># A channel and its variable must agree in dimension when both declare one (an integer space), and</b></span>
+<span data-line id="l74"><b class="s6A737D6A737D"># a `DataFactor`&#039;s vector must have the variable&#039;s length: a mismatch otherwise broadcasts</b></span>
+<span data-line id="l75"><b class="s6A737D6A737D"># silently inside a message.</b></span>
+<span data-line id="l76"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_dimension</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, fn<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorNode</b>, e<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Edge</b>)</span>
+<span data-line id="l77">    sv <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>variables[e<b class="sD73A49F97583">.</b>variable]<b class="sD73A49F97583">.</b>space</span>
+<span data-line id="l78">    sv <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l79">    vname <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>variables[e<b class="sD73A49F97583">.</b>variable]<b class="sD73A49F97583">.</b>name</span>
+<span data-line id="l80">    <b class="sD73A49F97583">if</b> fn<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">isa</b> DataFactor</span>
+<span data-line id="l81">        v <b class="sD73A49F97583">=</b> fn<b class="sD73A49F97583">.</b>factor<b class="sD73A49F97583">.</b>value</span>
+<span data-line id="l82">        v <b class="sD73A49F97583">isa</b> AbstractVector <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(v) <b class="sD73A49F97583">!=</b> sv <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l83">            <b class="s032F629ECBFF">&quot;data factor :</b><b class="s005CC579B8FF">$(fn</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">name)</b><b class="s032F629ECBFF"> holds </b><b class="s005CC579B8FF">$(length(v))</b><b class="s032F629ECBFF"> values, variable :</b><b class="s005CC579B8FF">$vname</b><b class="s032F629ECBFF"> has dimension </b><b class="s005CC579B8FF">$sv</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l84">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l85">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l86">    <b class="s005CC579B8FF">hasmethod</b>(LenticulumCore<b class="sD73A49F97583">.</b>channels, Tuple{<b class="s005CC579B8FF">typeof</b>(fn<b class="sD73A49F97583">.</b>factor)}) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l87">    <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channels</b>(fn<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l88">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channelname</b>(c) <b class="sD73A49F97583">===</b> e<b class="sD73A49F97583">.</b>channel <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l89">        sc <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channelspace</b>(c)</span>
+<span data-line id="l90">        sc <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">&amp;&amp;</b> sc <b class="sD73A49F97583">!=</b> sv <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l91">            <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$(e</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channel)</b><b class="s032F629ECBFF"> of factor :</b><b class="s005CC579B8FF">$(fn</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">name)</b><b class="s032F629ECBFF"> has dimension </b><b class="s005CC579B8FF">$sc</b><b class="s032F629ECBFF">, variable :</b><b class="s005CC579B8FF">$vname</b><b class="s032F629ECBFF"> has dimension </b><b class="s005CC579B8FF">$sv</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l92">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l93">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l94"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l95"></span>
+<span data-line id="l96"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l97"><b class="s032F629ECBFF">    can_emit(g, edge_index) -&gt; Bool</b></span>
+<span data-line id="l98"><b class="s032F629ECBFF">    can_absorb(g, edge_index) -&gt; Bool</b></span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="s032F629ECBFF">Whether the edge&#039;s direction permits a factor → variable (resp. variable → factor) message.</b></span>
+<span data-line id="l101"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l102"><b class="s6F42C1B392F0">can_emit</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, ei<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">emits</b>(g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>direction)</span>
+<span data-line id="l103"><b class="s6F42C1B392F0">can_absorb</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, ei<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">absorbs</b>(g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>direction)</span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l106"><b class="s032F629ECBFF">    resolve_polarity(g, fid, target_channel, available_channels) -&gt; Polarity</b></span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="s032F629ECBFF">Build the `Polarity` for the message that infers `target_channel` from the channels in</b></span>
+<span data-line id="l109"><b class="s032F629ECBFF">`available_channels`.</b></span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s032F629ECBFF">`available_channels` is the set of channels for which an incoming (variable → factor)</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">message exists *and* whose edge absorbs. Every other declared channel of the factor becomes</b></span>
+<span data-line id="l113"><b class="s032F629ECBFF">`Latent()`.</b></span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s032F629ECBFF">Precisely one channel is `Unobserved()`. That is a deliberate restriction for v0: a message</b></span>
+<span data-line id="l116"><b class="s032F629ECBFF">addresses one variable. Joint messages over several channels at once are the correct</b></span>
+<span data-line id="l117"><b class="s032F629ECBFF">generalisation (and the only way to keep correlations between them — cf. the mean-field</b></span>
+<span data-line id="l118"><b class="s032F629ECBFF">laxness of `Composition of Bayesian Lenses.md` Remark 16), and are noted as future work in</b></span>
+<span data-line id="l119"><b class="s032F629ECBFF">`polarity_resolution.md`.</b></span>
+<span data-line id="l120"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l121"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">resolve_polarity</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, fid<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, available)</span>
+<span data-line id="l122">    <b class="s6A737D6A737D"># Cached per factor: the graph and its factors are immutable, so the answer for one key does not</b></span>
+<span data-line id="l123">    <b class="s6A737D6A737D"># change. Only a successful resolution is stored; an invalid key throws on every call.</b></span>
+<span data-line id="l124">    key <b class="sD73A49F97583">=</b> (target, available <b class="sD73A49F97583">isa</b> Tuple <b class="sD73A49F97583">?</b> available <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">Tuple</b>(available))</span>
+<span data-line id="l125">    cache <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>polarities[fid]</span>
+<span data-line id="l126">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">@lock</b> g<b class="sD73A49F97583">.</b>polarity_lock <b class="s005CC579B8FF">get!</b>(() <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_resolve_polarity</b>(g, fid, target, available), cache, key)</span>
+<span data-line id="l127"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_resolve_polarity</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, fid<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, available)</span>
+<span data-line id="l130">    fn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factornode</b>(g, fid)</span>
+<span data-line id="l131">    decl <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channelname</b>(c) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channels</b>(fn<b class="sD73A49F97583">.</b>factor))</span>
+<span data-line id="l132">    target <b class="sD73A49F97583">in</b> decl <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">PolarityError</b>(fn<b class="sD73A49F97583">.</b>name, target, <b class="s032F629ECBFF">&quot;not a declared channel&quot;</b>))</span>
+<span data-line id="l133">    avail <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set{Symbol}</b>(available)</span>
+<span data-line id="l134">    target <b class="sD73A49F97583">in</b> avail <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">PolarityError</b>(fn<b class="sD73A49F97583">.</b>name, target,</span>
+<span data-line id="l135">        <b class="s032F629ECBFF">&quot;the target channel cannot also be observed&quot;</b>))</span>
+<span data-line id="l136">    vals <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(decl) <b class="sD73A49F97583">do</b> c</span>
+<span data-line id="l137">        c <b class="sD73A49F97583">===</b> target        <b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>() <b class="sD73A49F97583">:</b></span>
+<span data-line id="l138">        c <b class="sD73A49F97583">in</b> avail          <b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>()   <b class="sD73A49F97583">:</b></span>
+<span data-line id="l139">                              LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Latent</b>()</span>
+<span data-line id="l140">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l141">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{decl}</b>(vals))</span>
+<span data-line id="l142"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l145"><b class="s032F629ECBFF">    check_legal(g, fid, polarity)</b></span>
+<span data-line id="l146"></span>
+<span data-line id="l147"><b class="s032F629ECBFF">Verify that a polarity is compatible with the *edge directions* of this graph, and with the</b></span>
+<span data-line id="l148"><b class="s032F629ECBFF">factor&#039;s own `supports_polarity`. Throws a [`PolarityError`](@ref) naming the offending</b></span>
+<span data-line id="l149"><b class="s032F629ECBFF">channel.</b></span>
+<span data-line id="l150"></span>
+<span data-line id="l151"><b class="s032F629ECBFF">The two checks are genuinely different:</b></span>
+<span data-line id="l152"></span>
+<span data-line id="l153"><b class="s032F629ECBFF">- **edge direction** is a property of the *wiring*: an `Emitting` edge may not be</b></span>
+<span data-line id="l154"><b class="s032F629ECBFF">  `Observed()`, an `Absorbing` edge may not be `Unobserved()`;</b></span>
+<span data-line id="l155"><b class="s032F629ECBFF">- **`supports_polarity`** is a property of the *factor*: can it be run this way at all?</b></span>
+<span data-line id="l156"></span>
+<span data-line id="l157"><b class="s032F629ECBFF">Together they are the replacement for Lux&#039;s acyclicity restriction. A Lux `Chain` is</b></span>
+<span data-line id="l158"><b class="s032F629ECBFF">well-formed iff the wiring is a DAG; a Mycelium graph is well-formed iff every scheduled</b></span>
+<span data-line id="l159"><b class="s032F629ECBFF">message passes both checks.</b></span>
+<span data-line id="l160"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l161"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">check_legal</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, fid<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>)</span>
+<span data-line id="l162">    fn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factornode</b>(g, fid)</span>
+<span data-line id="l163">    <b class="sD73A49F97583">for</b> ei <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_factor[fid]</span>
+<span data-line id="l164">        e <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges[ei]</span>
+<span data-line id="l165">        pol <b class="sD73A49F97583">=</b> p[e<b class="sD73A49F97583">.</b>channel]</span>
+<span data-line id="l166">        <b class="sD73A49F97583">if</b> pol <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Observed <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">absorbs</b>(e<b class="sD73A49F97583">.</b>direction)</span>
+<span data-line id="l167">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">PolarityError</b>(fn<b class="sD73A49F97583">.</b>name, e<b class="sD73A49F97583">.</b>channel,</span>
+<span data-line id="l168">                <b class="s032F629ECBFF">&quot;edge is </b><b class="s005CC579B8FF">$(nameof(typeof(e</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">direction)))</b><b class="s032F629ECBFF">, so this channel cannot be Observed&quot;</b>))</span>
+<span data-line id="l169">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l170">        <b class="sD73A49F97583">if</b> pol <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">emits</b>(e<b class="sD73A49F97583">.</b>direction)</span>
+<span data-line id="l171">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">PolarityError</b>(fn<b class="sD73A49F97583">.</b>name, e<b class="sD73A49F97583">.</b>channel,</span>
+<span data-line id="l172">                <b class="s032F629ECBFF">&quot;edge is </b><b class="s005CC579B8FF">$(nameof(typeof(e</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">direction)))</b><b class="s032F629ECBFF">, so this channel cannot be Unobserved&quot;</b>))</span>
+<span data-line id="l173">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l174">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l175">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">supports_polarity</b>(fn<b class="sD73A49F97583">.</b>factor, p) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">PolarityError</b>(</span>
+<span data-line id="l176">        fn<b class="sD73A49F97583">.</b>name, <b class="s005CC579B8FF">first</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(p)),</span>
+<span data-line id="l177">        <b class="s032F629ECBFF">&quot;factor does not support this polarity (supports_polarity returned false)&quot;</b>))</span>
+<span data-line id="l178">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l179"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l180"></span>
+<span data-line id="l181"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l182"><b class="s032F629ECBFF">    legal_targets(g, fid) -&gt; Vector{Symbol}</b></span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="s032F629ECBFF">The channels of factor `fid` on which it could ever emit, given the edge directions alone.</b></span>
+<span data-line id="l185"><b class="s032F629ECBFF">A factor with exactly one legal target is unidirectional *in this graph*, which is a weaker</b></span>
+<span data-line id="l186"><b class="s032F629ECBFF">and more useful notion than `LenticulumCore.isunidirectional` (a property of the factor).</b></span>
+<span data-line id="l187"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l188"><b class="s6F42C1B392F0">legal_targets</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, fid<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l189">    [g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>channel <b class="sD73A49F97583">for</b> ei <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_factor[fid] <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">can_emit</b>(g, ei)]</span>
+<span data-line id="l190"></span>
+<span data-line id="l191"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l192"><b class="s032F629ECBFF">    legal_sources(g, fid) -&gt; Vector{Symbol}</b></span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="s032F629ECBFF">The channels of factor `fid` from which it could ever read.</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l196"><b class="s6F42C1B392F0">legal_sources</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, fid<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l197">    [g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>channel <b class="sD73A49F97583">for</b> ei <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_factor[fid] <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">can_absorb</b>(g, ei)]</span>
+<span data-line id="l198"></span>
+<span data-line id="l199"><b class="s6A737D6A737D"># --- Parameter trees (review of 2026-11-04, LP-023) -----------------------------------------</b></span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l202"><b class="s032F629ECBFF">    validate_parameters(g, ps) -&gt; nothing</b></span>
+<span data-line id="l203"></span>
+<span data-line id="l204"><b class="s032F629ECBFF">Checks a graph-wide parameter tree before inference or training, which otherwise read a missing</b></span>
+<span data-line id="l205"><b class="s032F629ECBFF">key as an empty tree (`_subtree`) and fail later or not at all:</b></span>
+<span data-line id="l206"></span>
+<span data-line id="l207"><b class="s032F629ECBFF">- every node whose `LuxCore.initialparameters` is not empty has its parameter key in `ps`;</b></span>
+<span data-line id="l208"><b class="s032F629ECBFF">- that entry has the same names (recursively) and array sizes as the initial parameters (it is not</b></span>
+<span data-line id="l209"><b class="s032F629ECBFF">  compared by value; a declared `output` coefficient passed as a parameter is caught here);</b></span>
+<span data-line id="l210"><b class="s032F629ECBFF">- every frozen path of a node exists in its entry.</b></span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="s032F629ECBFF">Throws an `ArgumentError` listing every problem. Keys of `ps` that no node reads are reported in</b></span>
+<span data-line id="l213"><b class="s032F629ECBFF">a warning (a misspelt key, say), not an error.</b></span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="s032F629ECBFF">`propagate!`, and with it `infer!` and `solve!`, checks by itself, as do `fit_em` and `train!`, that no key is missing (L6). Names and</b></span>
+<span data-line id="l216"><b class="s032F629ECBFF">sizes inside the entries are checked only here, since that needs every node&#039;s initial parameters.</b></span>
+<span data-line id="l217"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l218"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">validate_parameters</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, ps)</span>
+<span data-line id="l219">    problems <b class="sD73A49F97583">=</b> String[]</span>
+<span data-line id="l220">    seen <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set{Symbol}</b>()</span>
+<span data-line id="l221">    <b class="sD73A49F97583">for</b> fn <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors</span>
+<span data-line id="l222">        fn<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">in</b> seen <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l223">        <b class="s005CC579B8FF">push!</b>(seen, fn<b class="sD73A49F97583">.</b>params)</span>
+<span data-line id="l224">        p0 <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialparameters</b>(Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Xoshiro</b>(<b class="s005CC579B8FF">0</b>), fn<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l225">        has <b class="sD73A49F97583">=</b> ps <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">haskey</b>(ps, fn<b class="sD73A49F97583">.</b>params)</span>
+<span data-line id="l226">        <b class="sD73A49F97583">if !</b>has</span>
+<span data-line id="l227">            <b class="s005CC579B8FF">_isempty_tree</b>(p0) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">push!</b>(problems, <b class="s032F629ECBFF">&quot;no parameters for :</b><b class="s005CC579B8FF">$(fn</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">params)</b><b class="s032F629ECBFF"> (</b><b class="s005CC579B8FF">$(nameof(typeof(fn</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">factor)))</b><b class="s032F629ECBFF"> node :</b><b class="s005CC579B8FF">$(fn</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">name)</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l228">            <b class="sD73A49F97583">continue</b></span>
+<span data-line id="l229">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l230">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(ps, fn<b class="sD73A49F97583">.</b>params)</span>
+<span data-line id="l231">        <b class="s005CC579B8FF">_shape_problems!</b>(problems, <b class="s005CC579B8FF">string</b>(fn<b class="sD73A49F97583">.</b>params), p, p0)</span>
+<span data-line id="l232">        paths <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_freeze_paths</b>(fn<b class="sD73A49F97583">.</b>freeze)</span>
+<span data-line id="l233">        paths <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:all </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l234">        <b class="sD73A49F97583">for</b> path <b class="sD73A49F97583">in</b> paths</span>
+<span data-line id="l235">            <b class="s005CC579B8FF">_has_path</b>(p, path) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">push!</b>(problems, <b class="s032F629ECBFF">&quot;frozen path </b><b class="s005CC579B8FF">$(path)</b><b class="s032F629ECBFF"> of :</b><b class="s005CC579B8FF">$(fn</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">name)</b><b class="s032F629ECBFF"> is not in its parameters&quot;</b>)</span>
+<span data-line id="l236">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l237">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l238">    <b class="s005CC579B8FF">isempty</b>(problems) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;validate_parameters: &quot; </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">join</b>(problems, <b class="s032F629ECBFF">&quot;; &quot;</b>)))</span>
+<span data-line id="l239">    extra <b class="sD73A49F97583">=</b> ps <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">?</b> [k <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">keys</b>(ps) <b class="sD73A49F97583">if !</b>(k <b class="sD73A49F97583">in</b> seen)] <b class="sD73A49F97583">:</b> Symbol[]</span>
+<span data-line id="l240">    <b class="s005CC579B8FF">isempty</b>(extra) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">@warn </b><b class="s032F629ECBFF">&quot;validate_parameters: keys no node reads: </b><b class="s005CC579B8FF">$(join(extra, </b><b class="s032F629ECBFF">&quot;, &quot;</b><b class="s005CC579B8FF">))</b><b class="s032F629ECBFF">&quot;</b></span>
+<span data-line id="l241">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l242"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l243"><b class="s6A737D6A737D"># The part of it that inference runs itself: a missing key is read as an empty tree, and the factor then fails on a</b></span>
+<span data-line id="l244"><b class="s6A737D6A737D"># field it does not find. A factor without a `parameterlength` is left alone.</b></span>
+<span data-line id="l245"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_parameter_keys</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, <b class="s005CC579B8FF">@nospecialize</b>(ps<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>))</span>
+<span data-line id="l246">    have <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set{Symbol}</b>(<b class="s005CC579B8FF">keys</b>(ps))</span>
+<span data-line id="l247">    missed <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unique!</b>(Symbol[fn<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">for</b> fn <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">if !</b>(fn<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">in</b> have) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_needs_parameters</b>(fn<b class="sD73A49F97583">.</b>factor)])</span>
+<span data-line id="l248">    <b class="s005CC579B8FF">isempty</b>(missed) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l249">    unread <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">setdiff</b>(have, Symbol[fn<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">for</b> fn <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors])</span>
+<span data-line id="l250">    <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;no parameters for </b><b class="s005CC579B8FF">$(join((repr(k) </b><b class="sD73A49F97583">for</b><b class="s005CC579B8FF"> k </b><b class="sD73A49F97583">in</b><b class="s005CC579B8FF"> first(missed, 5)), </b><b class="s032F629ECBFF">&quot;, &quot;</b><b class="s005CC579B8FF">))</b><b class="s032F629ECBFF">&quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l251">        (<b class="s005CC579B8FF">length</b>(missed) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">5 </b><b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot; and </b><b class="s005CC579B8FF">$(length(missed) </b><b class="sD73A49F97583">-</b><b class="s005CC579B8FF"> 5)</b><b class="s032F629ECBFF"> more&quot; </b><b class="sD73A49F97583">: </b><b class="s032F629ECBFF">&quot;&quot;</b>) <b class="sD73A49F97583">* </b><b class="s032F629ECBFF">&quot;; `LuxCore.setup(rng, g)` gives a full tree&quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l252">        (<b class="s005CC579B8FF">isempty</b>(unread) <b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot;&quot; </b><b class="sD73A49F97583">: </b><b class="s032F629ECBFF">&quot;. Keys that no node reads: </b><b class="s005CC579B8FF">$(join((repr(k) </b><b class="sD73A49F97583">for</b><b class="s005CC579B8FF"> k </b><b class="sD73A49F97583">in</b><b class="s005CC579B8FF"> first(sort!(collect(unread)), 5)), </b><b class="s032F629ECBFF">&quot;, &quot;</b><b class="s005CC579B8FF">))</b><b class="s032F629ECBFF">&quot;</b>)))</span>
+<span data-line id="l253"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l254"><b class="s6F42C1B392F0">_check_parameter_keys</b>(g, <b class="s005CC579B8FF">@nospecialize</b>(ps)) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing        </b><b class="s6A737D6A737D"># another container of parameters: left to the factors</b></span>
+<span data-line id="l255"><b class="s6F42C1B392F0">_needs_parameters</b>(<b class="s005CC579B8FF">@nospecialize</b>(f)) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">applicable</b>(LuxCore<b class="sD73A49F97583">.</b>parameterlength, f) <b class="sD73A49F97583">&amp;&amp;</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">parameterlength</b>(f) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l256"><b class="s6F42C1B392F0">_isempty_tree</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(_isempty_tree, <b class="s005CC579B8FF">values</b>(x))</span>
+<span data-line id="l257"><b class="s6F42C1B392F0">_isempty_tree</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(_isempty_tree, x)</span>
+<span data-line id="l258"><b class="s6F42C1B392F0">_isempty_tree</b>(_) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l259"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_shape_problems!</b>(out, <b class="sD73A49F97583">where</b>, p, p0)</span>
+<span data-line id="l260">    <b class="sD73A49F97583">if</b> p0 <b class="sD73A49F97583">isa</b> NamedTuple</span>
+<span data-line id="l261">        p <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">push!</b>(out, <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$where</b><b class="s032F629ECBFF"> should be a NamedTuple with keys </b><b class="s005CC579B8FF">$(keys(p0))</b><b class="s032F629ECBFF">; got </b><b class="s005CC579B8FF">$(typeof(p))</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l262">        <b class="s005CC579B8FF">Set</b>(<b class="s005CC579B8FF">keys</b>(p)) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">Set</b>(<b class="s005CC579B8FF">keys</b>(p0)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">push!</b>(out, <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$where</b><b class="s032F629ECBFF"> has keys </b><b class="s005CC579B8FF">$(keys(p))</b><b class="s032F629ECBFF">; expected </b><b class="s005CC579B8FF">$(keys(p0))</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l263">        <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">keys</b>(p0)</span>
+<span data-line id="l264">            <b class="s005CC579B8FF">haskey</b>(p, k) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_shape_problems!</b>(out, <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$where</b><b class="s032F629ECBFF">.</b><b class="s005CC579B8FF">$k</b><b class="s032F629ECBFF">&quot;</b>, <b class="s005CC579B8FF">getfield</b>(p, k), <b class="s005CC579B8FF">getfield</b>(p0, k))</span>
+<span data-line id="l265">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l266">    <b class="sD73A49F97583">elseif</b> p0 <b class="sD73A49F97583">isa</b> AbstractArray</span>
+<span data-line id="l267">        p <b class="sD73A49F97583">isa</b> AbstractArray <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">size</b>(p) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(p0) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">push!</b>(out, <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$where</b><b class="s032F629ECBFF"> has size </b><b class="s005CC579B8FF">$(p </b><b class="sD73A49F97583">isa</b><b class="s005CC579B8FF"> AbstractArray </b><b class="sD73A49F97583">?</b><b class="s005CC579B8FF"> size(p) </b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF"> typeof(p))</b><b class="s032F629ECBFF">; expected </b><b class="s005CC579B8FF">$(size(p0))</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l268">    <b class="sD73A49F97583">elseif</b> p0 <b class="sD73A49F97583">isa</b> Number</span>
+<span data-line id="l269">        p <b class="sD73A49F97583">isa</b> Number <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">push!</b>(out, <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$where</b><b class="s032F629ECBFF"> should be a number; got </b><b class="s005CC579B8FF">$(typeof(p))</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l270">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l271">    <b class="sD73A49F97583">return</b> out</span>
+<span data-line id="l272"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l273"><b class="s6F42C1B392F0">_has_path</b>(x, path) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(path) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">true </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l274">    (x <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">&amp;&amp;</b> path[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">isa</b> Symbol <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">haskey</b>(x, path[<b class="s005CC579B8FF">1</b>]) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_has_path</b>(<b class="s005CC579B8FF">getfield</b>(x, path[<b class="s005CC579B8FF">1</b>]), Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">tail</b>(path))) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l275">    (x <b class="sD73A49F97583">isa</b> Tuple <b class="sD73A49F97583">&amp;&amp;</b> path[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">isa</b> Int <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&lt;=</b> path[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_has_path</b>(x[path[<b class="s005CC579B8FF">1</b>]], Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">tail</b>(path)))</span>
+<span data-line id="l276"></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

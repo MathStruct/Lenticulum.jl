@@ -1,0 +1,520 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VectorLoop.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="VectorLoop.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/VectorLoop.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/VectorLoop.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">VectorLoop.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/VectorLoop.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/VectorLoop.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Complex.MeanValue</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Matrix.PosDef</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Tactic</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Gaussian belief propagation on a loop of vector variables</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`. The loop of `LoopVariance.lean` with matrices as entries: it is cut at one variable with the</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">diagonal block `D`, and what is left is a list of pairs (edge block, diagonal block) and a last edge `A₀`. All blocks are complex, so that an edge can be multiplied by a phase. A</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">real loop is the case of real entries.</b></span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `ports`, `energies_isLeast`, `exact_isLeast`: the elimination of the inner variables. `ports_phase`: a phase on the last edge multiplies `R` and nothing else.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `leftward_eq`, `rightward_eq`: the messages around the loop.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `twisted_inv`: the exact covariances for all phases in terms of the covariance of belief propagation and the transport around the loop.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `covariance_eq_average`: **the covariance of belief propagation is the average of the exact covariances over all phases**.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `covariance_error`, `exact_iff_transport`, `exact_though_coupled`: when it is exact, and a loop with couplings where it is.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> Matrix Metric</span>
+<span data-line id="l20"><b class="sD73A49F97583">open scoped</b> ComplexOrder</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">namespace</b> Lenticulum.VectorLoop</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">variable</b> {n : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n]</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">local notation </b><b class="s032F629ECBFF">&quot;Mat&quot;</b> =&gt; Matrix n n ℂ</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-! ### Two facts on inverses -/</b></span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">woodbury</b> {X Y U T : Mat} (hX : IsUnit X.det) (hY : IsUnit Y.det) (hT : T = Y - Uᴴ * X⁻¹ * U) (hu : IsUnit T.det) :</span>
+<span data-line id="l31">    (X - U * Y⁻¹ * Uᴴ)⁻¹ = X⁻¹ + X⁻¹ * U * T⁻¹ * Uᴴ * X⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l32">  refine inv_eq_right_inv ?_</span>
+<span data-line id="l33">  <b class="sD73A49F97583">have</b> h1 : Uᴴ * X⁻¹ * U = Y - T := <b class="sD73A49F97583">by</b> rw [hT]; abel</span>
+<span data-line id="l34">  <b class="sD73A49F97583">have</b> e : (X - U * Y⁻¹ * Uᴴ) * (X⁻¹ + X⁻¹ * U * T⁻¹ * Uᴴ * X⁻¹) =</span>
+<span data-line id="l35">      X * X⁻¹ + (X * X⁻¹) * U * T⁻¹ * Uᴴ * X⁻¹ - U * Y⁻¹ * Uᴴ * X⁻¹ - U * Y⁻¹ * (Uᴴ * X⁻¹ * U) * T⁻¹ * Uᴴ * X⁻¹ := <b class="sD73A49F97583">by</b> noncomm_ring</span>
+<span data-line id="l36">  rw [e, h1, mul_nonsing_inv _ hX]</span>
+<span data-line id="l37">  <b class="sD73A49F97583">have</b> e2 : U * Y⁻¹ * (Y - T) * T⁻¹ * Uᴴ * X⁻¹ = U * (Y⁻¹ * Y) * T⁻¹ * Uᴴ * X⁻¹ - U * Y⁻¹ * (T * T⁻¹) * Uᴴ * X⁻¹ := <b class="sD73A49F97583">by</b> noncomm_ring</span>
+<span data-line id="l38">  rw [e2, nonsing_inv_mul _ hY, mul_nonsing_inv _ hu]; noncomm_ring</span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">det_unit</b> {X : Mat} (h : X.PosDef) : IsUnit X.det := (isUnit_iff_isUnit_det _).<b class="s005CC579B8FF">1</b> h.isUnit</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="s6A737D6A737D">/-- The other Schur complement is positive too. -/</b></span>
+<span data-line id="l43"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">schur_posDef</b> {X Y U : Mat} (hX : X.PosDef) (hY : Y.PosDef) (hT : (Y - Uᴴ * X⁻¹ * U).PosDef) : (X - U * Y⁻¹ * Uᴴ).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l44">  <b class="sD73A49F97583">have</b> h := woodbury (det_unit hX) (det_unit hY) rfl (det_unit hT)</span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> h1 : (X⁻¹ + X⁻¹ * U * (Y - Uᴴ * X⁻¹ * U)⁻¹ * Uᴴ * X⁻¹).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l46">    refine hX.inv.add_posSemidef ?_</span>
+<span data-line id="l47">    <b class="sD73A49F97583">have</b> := hT.inv.posSemidef.mul_mul_conjTranspose_same (X⁻¹ * U)</span>
+<span data-line id="l48">    rwa [conjTranspose_mul, hX.inv.isHermitian.eq, ← Matrix.mul_assoc] at this</span>
+<span data-line id="l49">  rw [← h] at h1</span>
+<span data-line id="l50">  exact posDef_inv_iff.<b class="s005CC579B8FF">1</b> h1</span>
+<span data-line id="l51"></span>
+<span data-line id="l52"><b class="s6A737D6A737D">/-! ### Elimination -/</b></span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="s6A737D6A737D">/-- What the inner variables leave: `(P, Q, R)`. -/</b></span>
+<span data-line id="l55"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">ports</b> : List (Mat × Mat) → Mat → Mat × Mat × Mat</span>
+<span data-line id="l56">  | [], A₀ =&gt; (<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>, A₀)</span>
+<span data-line id="l57">  | (A, D) :: L, A₀ =&gt; (A * (D - (ports L A₀).<b class="s005CC579B8FF">1</b>)⁻¹ * Aᴴ, (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> + (ports L A₀).<b class="s005CC579B8FF">2</b>.2ᴴ * (D - (ports L A₀).<b class="s005CC579B8FF">1</b>)⁻¹ * (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>,</span>
+<span data-line id="l58">      -(A * (D - (ports L A₀).<b class="s005CC579B8FF">1</b>)⁻¹ * (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l59"></span>
+<span data-line id="l60"><b class="s6A737D6A737D">/-- All pivots of the elimination are positive definite. -/</b></span>
+<span data-line id="l61"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Good</b> : List (Mat × Mat) → Mat → <b class="sD73A49F97583">Prop</b></span>
+<span data-line id="l62">  | [], _ =&gt; True</span>
+<span data-line id="l63">  | (_, D) :: L, A₀ =&gt; (D - (ports L A₀).<b class="s005CC579B8FF">1</b>).PosDef ∧ Good L A₀</span>
+<span data-line id="l64"></span>
+<span data-line id="l65"><b class="s6A737D6A737D">/-- The form `x* M y`. -/</b></span>
+<span data-line id="l66"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">form</b> (M : Mat) (x y : n → ℂ) : ℂ := star x ⬝ᵥ (M *ᵥ y)</span>
+<span data-line id="l67"></span>
+<span data-line id="l68"><b class="s6A737D6A737D">/-- The values of twice the energy of the chain over the inner variables, for ends `x` and `z`. -/</b></span>
+<span data-line id="l69"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">energies</b> : List (Mat × Mat) → Mat → (n → ℂ) → (n → ℂ) → Set ℝ</span>
+<span data-line id="l70">  | [], A₀, x, z =&gt; {<b class="s005CC579B8FF">2</b> * (form A₀ x z).re}</span>
+<span data-line id="l71">  | (A, D) :: L, A₀, x, z =&gt; {v | ∃ y, ∃ e ∈ energies L A₀ y z, v = <b class="s005CC579B8FF">2</b> * (form A x y).re + (form D y y).re + e}</span>
+<span data-line id="l72"></span>
+<span data-line id="l73">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form_conj</b> (M : Mat) (x y : n → ℂ) : (form Mᴴ y x).re = (form M x y).re := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l75">  <b class="sD73A49F97583">have</b> h : form Mᴴ y x = star (form M x y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l76">    rw [form, form, dotProduct_mulVec, ← star_mulVec, star_dotProduct]</span>
+<span data-line id="l77">  rw [h]; exact Complex.conj_re _</span>
+<span data-line id="l78"></span>
+<span data-line id="l79">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l80"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form_add_left</b> (M : Mat) (x x&#039; y : n → ℂ) : form M (x + x&#039;) y = form M x y + form M x&#039; y := <b class="sD73A49F97583">by</b> simp only [form, star_add, add_dotProduct]</span>
+<span data-line id="l81"></span>
+<span data-line id="l82">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l83"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form_add_right</b> (M : Mat) (x y y&#039; : n → ℂ) : form M x (y + y&#039;) = form M x y + form M x y&#039; := <b class="sD73A49F97583">by</b> simp only [form, mulVec_add, dotProduct_add]</span>
+<span data-line id="l84"></span>
+<span data-line id="l85">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l86"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form_mul_right</b> (M N : Mat) (x y : n → ℂ) : form M x (N *ᵥ y) = form (M * N) x y := <b class="sD73A49F97583">by</b> simp only [form, mulVec_mulVec]</span>
+<span data-line id="l87"></span>
+<span data-line id="l88">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l89"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form_mul_left</b> (M N : Mat) (x y : n → ℂ) : form M (N *ᵥ x) y = form (Nᴴ * M) x y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">  rw [form, form, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec]</span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="s6A737D6A737D">/-- Completing the square. -/</b></span>
+<span data-line id="l93"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">square</b> {Δ A R : Mat} (hΔ : Δ.PosDef) (x y z : n → ℂ) :</span>
+<span data-line id="l94">    <b class="s005CC579B8FF">2</b> * (form A x y).re + (form Δ y y).re + <b class="s005CC579B8FF">2</b> * (form R y z).re =</span>
+<span data-line id="l95">      (form Δ (y + ((Δ⁻¹ * Aᴴ) *ᵥ x + (Δ⁻¹ * R) *ᵥ z)) (y + ((Δ⁻¹ * Aᴴ) *ᵥ x + (Δ⁻¹ * R) *ᵥ z))).re - (form (A * Δ⁻¹ * Aᴴ) x x).re</span>
+<span data-line id="l96">        - (form (Rᴴ * Δ⁻¹ * R) z z).re - <b class="s005CC579B8FF">2</b> * (form (A * Δ⁻¹ * R) x z).re := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l97">  <b class="sD73A49F97583">have</b> hu := det_unit hΔ</span>
+<span data-line id="l98">  <b class="sD73A49F97583">have</b> h1 : Δ * (Δ⁻¹ * Aᴴ) = Aᴴ := <b class="sD73A49F97583">by</b> rw [← Matrix.mul_assoc, mul_nonsing_inv _ hu, Matrix.one_mul]</span>
+<span data-line id="l99">  <b class="sD73A49F97583">have</b> h2 : Δ * (Δ⁻¹ * R) = R := <b class="sD73A49F97583">by</b> rw [← Matrix.mul_assoc, mul_nonsing_inv _ hu, Matrix.one_mul]</span>
+<span data-line id="l100">  <b class="sD73A49F97583">have</b> h3 : (Δ⁻¹ * Aᴴ)ᴴ = A * Δ⁻¹ := <b class="sD73A49F97583">by</b> rw [conjTranspose_mul, conjTranspose_conjTranspose, hΔ.inv.isHermitian.eq]</span>
+<span data-line id="l101">  <b class="sD73A49F97583">have</b> h4 : (Δ⁻¹ * R)ᴴ = Rᴴ * Δ⁻¹ := <b class="sD73A49F97583">by</b> rw [conjTranspose_mul, hΔ.inv.isHermitian.eq]</span>
+<span data-line id="l102">  <b class="sD73A49F97583">have</b> h5 : A * Δ⁻¹ * Δ = A := <b class="sD73A49F97583">by</b> rw [Matrix.mul_assoc, nonsing_inv_mul _ hu, Matrix.mul_one]</span>
+<span data-line id="l103">  <b class="sD73A49F97583">have</b> h6 : Rᴴ * Δ⁻¹ * Δ = Rᴴ := <b class="sD73A49F97583">by</b> rw [Matrix.mul_assoc, nonsing_inv_mul _ hu, Matrix.mul_one]</span>
+<span data-line id="l104">  simp only [form_add_left, form_add_right, form_mul_right, form_mul_left, h1, h2, h3, h4, h5, h6, Complex.add_re]</span>
+<span data-line id="l105">  <b class="sD73A49F97583">have</b> e1 := form_conj A x y</span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> e2 := form_conj R y z</span>
+<span data-line id="l107">  <b class="sD73A49F97583">have</b> e3 := form_conj (A * Δ⁻¹ * R) x z</span>
+<span data-line id="l108">  rw [conjTranspose_mul, conjTranspose_mul, hΔ.inv.isHermitian.eq] at e3</span>
+<span data-line id="l109">  simp only [Matrix.mul_assoc] at *</span>
+<span data-line id="l110">  linarith</span>
+<span data-line id="l111"></span>
+<span data-line id="l112"><b class="s6A737D6A737D">/-- **Elimination**: the least energy for given ends. -/</b></span>
+<span data-line id="l113"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">energies_isLeast</b> : ∀ {L : List (Mat × Mat)} {A₀ : Mat}, Good L A₀ → ∀ x z : n → ℂ,</span>
+<span data-line id="l114">    IsLeast (energies L A₀ x z) (-(form (ports L A₀).<b class="s005CC579B8FF">1</b> x x).re - (form (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> z z).re + <b class="s005CC579B8FF">2</b> * (form (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> x z).re)</span>
+<span data-line id="l115">  | [], A₀, _, x, z =&gt; <b class="sD73A49F97583">by</b> simp [energies, ports, form]</span>
+<span data-line id="l116">  | (A, D) :: L, A₀, h, x, z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l117">    obtain ⟨hD, hL⟩ := h</span>
+<span data-line id="l118">    <b class="sD73A49F97583">have</b> ih := energies_isLeast hL</span>
+<span data-line id="l119">    simp only [ports, energies]</span>
+<span data-line id="l120">    generalize (ports L A₀).<b class="s005CC579B8FF">1</b> = P at *</span>
+<span data-line id="l121">    generalize (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> = Q at *</span>
+<span data-line id="l122">    generalize (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> = R at *</span>
+<span data-line id="l123">    <b class="sD73A49F97583">have</b> hs := <b class="sD73A49F97583">fun</b> y =&gt; square (A := A) (R := R) hD x y z</span>
+<span data-line id="l124">    <b class="sD73A49F97583">have</b> a1 : ∀ y, (form (D - P) y y).re = (form D y y).re - (form P y y).re := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> simp only [form, sub_mulVec, dotProduct_sub, Complex.sub_re]</span>
+<span data-line id="l125">    <b class="sD73A49F97583">have</b> a2 : (form (Q + Rᴴ * (D - P)⁻¹ * R) z z).re = (form Q z z).re + (form (Rᴴ * (D - P)⁻¹ * R) z z).re := <b class="sD73A49F97583">by</b> simp only [form, add_mulVec, dotProduct_add, Complex.add_re]</span>
+<span data-line id="l126">    <b class="sD73A49F97583">have</b> a3 : (form (-(A * (D - P)⁻¹ * R)) x z).re = -(form (A * (D - P)⁻¹ * R) x z).re := <b class="sD73A49F97583">by</b> simp only [form, neg_mulVec, dotProduct_neg, Complex.neg_re]</span>
+<span data-line id="l127">    rw [a2, a3]</span>
+<span data-line id="l128">    constructor</span>
+<span data-line id="l129">    · refine ⟨-(((D - P)⁻¹ * Aᴴ) *ᵥ x + ((D - P)⁻¹ * R) *ᵥ z), _, (ih _ z).<b class="s005CC579B8FF">1</b>, ?_⟩</span>
+<span data-line id="l130">      <b class="sD73A49F97583">have</b> h1 := hs (-(((D - P)⁻¹ * Aᴴ) *ᵥ x + ((D - P)⁻¹ * R) *ᵥ z))</span>
+<span data-line id="l131">      rw [neg_add_cancel, a1, <b class="sD73A49F97583">show</b> form (D - P) <b class="s005CC579B8FF">0 0</b> = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">by</b> simp [form], Complex.zero_re] at h1</span>
+<span data-line id="l132">      linarith</span>
+<span data-line id="l133">    · rintro _ ⟨y, e, hy, rfl⟩</span>
+<span data-line id="l134">      <b class="sD73A49F97583">have</b> h1 := (ih y z).<b class="s005CC579B8FF">2</b> hy</span>
+<span data-line id="l135">      <b class="sD73A49F97583">have</b> h2 := hs y</span>
+<span data-line id="l136">      <b class="sD73A49F97583">have</b> h3 := hD.posSemidef.re_dotProduct_nonneg (y + (((D - P)⁻¹ * Aᴴ) *ᵥ x + ((D - P)⁻¹ * R) *ᵥ z))</span>
+<span data-line id="l137">      change <b class="s005CC579B8FF">0</b> ≤ (form (D - P) _ _).re at h3</span>
+<span data-line id="l138">      rw [a1 y] at h2</span>
+<span data-line id="l139">      linarith</span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="s6A737D6A737D">/-- The exact precision of the cut variable, whose own diagonal block is `D`. -/</b></span>
+<span data-line id="l142"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">exact</b> (L : List (Mat × Mat)) (A₀ D : Mat) : Mat := D - (ports L A₀).<b class="s005CC579B8FF">1</b> - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> + (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> + (ports L A₀).<b class="s005CC579B8FF">2</b>.2ᴴ</span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="s6A737D6A737D">/-- **It is the exact one**: the least energy of the closed loop with the value `x` at the cut variable. -/</b></span>
+<span data-line id="l145"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exact_isLeast</b> {L : List (Mat × Mat)} {A₀ : Mat} (h : Good L A₀) (D : Mat) (x : n → ℂ) :</span>
+<span data-line id="l146">    IsLeast ((<b class="sD73A49F97583">fun</b> e =&gt; (form D x x).re + e) &#039;&#039; energies L A₀ x x) (form (exact L A₀ D) x x).re := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l147">  <b class="sD73A49F97583">have</b> h1 := energies_isLeast h x x</span>
+<span data-line id="l148">  <b class="sD73A49F97583">have</b> h2 : (form (exact L A₀ D) x x).re = (form D x x).re + (-(form (ports L A₀).<b class="s005CC579B8FF">1</b> x x).re - (form (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> x x).re + <b class="s005CC579B8FF">2</b> * (form (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> x x).re) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l149">    <b class="sD73A49F97583">have</b> h3 := form_conj (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> x x</span>
+<span data-line id="l150">    simp only [form, exact, add_mulVec, sub_mulVec, dotProduct_add, dotProduct_sub, Complex.add_re, Complex.sub_re] at h3 ⊢</span>
+<span data-line id="l151">    linarith</span>
+<span data-line id="l152">  rw [h2]</span>
+<span data-line id="l153">  exact ⟨⟨_, h1.<b class="s005CC579B8FF">1</b>, rfl⟩, <b class="sD73A49F97583">by</b> rintro _ ⟨e, he, rfl⟩; exact add_le_add_right (h1.<b class="s005CC579B8FF">2</b> he) _⟩</span>
+<span data-line id="l154"></span>
+<span data-line id="l155"><b class="s6A737D6A737D">/-- **A phase on the last edge** multiplies `R` and changes nothing else. -/</b></span>
+<span data-line id="l156"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ports_phase</b> {z : ℂ} (hz : star z * z = <b class="s005CC579B8FF">1</b>) : ∀ (L : List (Mat × Mat)) (A₀ : Mat), ports L (z • A₀) = ((ports L A₀).<b class="s005CC579B8FF">1</b>, (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, z • (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l157">  | [], A₀ =&gt; rfl</span>
+<span data-line id="l158">  | (A, D) :: L, A₀ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l159">    simp only [ports, ports_phase hz L A₀, conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, smul_neg]</span>
+<span data-line id="l160">    rw [mul_comm z (star z), hz, one_smul]</span>
+<span data-line id="l161"></span>
+<span data-line id="l162"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">good_phase</b> {z : ℂ} (hz : star z * z = <b class="s005CC579B8FF">1</b>) : ∀ {L : List (Mat × Mat)} {A₀ : Mat}, Good L A₀ → Good L (z • A₀)</span>
+<span data-line id="l163">  | [], _, _ =&gt; trivial</span>
+<span data-line id="l164">  | (_, _) :: L, A₀, h =&gt; ⟨<b class="sD73A49F97583">by</b> rw [ports_phase hz]; exact h.<b class="s005CC579B8FF">1</b>, good_phase hz h.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l165"></span>
+<span data-line id="l166"><b class="s6A737D6A737D">/-! ### Messages -/</b></span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="s6A737D6A737D">/-- The message that arrives at the first end, if the variable at the other end sends the precision `X` into the last edge. -/</b></span>
+<span data-line id="l169"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">leftward</b> : List (Mat × Mat) → Mat → Mat → Mat</span>
+<span data-line id="l170">  | [], A₀, X =&gt; A₀ * X⁻¹ * A₀ᴴ</span>
+<span data-line id="l171">  | (A, D) :: L, A₀, X =&gt; A * (D - leftward L A₀ X)⁻¹ * Aᴴ</span>
+<span data-line id="l172"></span>
+<span data-line id="l173"><b class="s6A737D6A737D">/-- The same in the other direction. -/</b></span>
+<span data-line id="l174"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">rightward</b> : List (Mat × Mat) → Mat → Mat → Mat</span>
+<span data-line id="l175">  | [], A₀, X =&gt; A₀ᴴ * X⁻¹ * A₀</span>
+<span data-line id="l176">  | (A, D) :: L, A₀, X =&gt; rightward L A₀ (D - Aᴴ * X⁻¹ * A)</span>
+<span data-line id="l177"></span>
+<span data-line id="l178"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">leftward_eq</b> : ∀ {L : List (Mat × Mat)} {A₀ X : Mat}, Good L A₀ → (X - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>).PosDef →</span>
+<span data-line id="l179">    leftward L A₀ X = (ports L A₀).<b class="s005CC579B8FF">1</b> + (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> * (X - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)⁻¹ * (ports L A₀).<b class="s005CC579B8FF">2</b>.2ᴴ</span>
+<span data-line id="l180">  | [], A₀, X, _, _ =&gt; <b class="sD73A49F97583">by</b> simp [leftward, ports]</span>
+<span data-line id="l181">  | (A, D) :: L, A₀, X, h, hX =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l182">    obtain ⟨hD, hL⟩ := h</span>
+<span data-line id="l183">    <b class="sD73A49F97583">have</b> ih := @leftward_eq L A₀ X hL</span>
+<span data-line id="l184">    simp only [ports, leftward] at hX ⊢</span>
+<span data-line id="l185">    generalize (ports L A₀).<b class="s005CC579B8FF">1</b> = P at *</span>
+<span data-line id="l186">    generalize (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> = Q at *</span>
+<span data-line id="l187">    generalize (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> = R at *</span>
+<span data-line id="l188">    <b class="sD73A49F97583">have</b> h1 : (X - Q).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l189">      <b class="sD73A49F97583">have</b> := hX.add_posSemidef (hD.inv.posSemidef.conjTranspose_mul_mul_same R)</span>
+<span data-line id="l190">      rwa [<b class="sD73A49F97583">show</b> X - (Q + Rᴴ * (D - P)⁻¹ * R) + Rᴴ * (D - P)⁻¹ * R = X - Q <b class="sD73A49F97583">by</b> abel] at this</span>
+<span data-line id="l191">    rw [ih h1, ← sub_sub, woodbury (det_unit hD) (det_unit h1) (T := X - (Q + Rᴴ * (D - P)⁻¹ * R)) (<b class="sD73A49F97583">by</b> abel) (det_unit hX)]</span>
+<span data-line id="l192">    simp only [conjTranspose_neg, conjTranspose_mul, hD.inv.isHermitian.eq]</span>
+<span data-line id="l193">    noncomm_ring</span>
+<span data-line id="l194"></span>
+<span data-line id="l195"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">rightward_eq</b> : ∀ {L : List (Mat × Mat)} {A₀ X : Mat}, Good L A₀ → X.PosDef → (X - (ports L A₀).<b class="s005CC579B8FF">1</b>).PosDef →</span>
+<span data-line id="l196">    rightward L A₀ X = (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> + (ports L A₀).<b class="s005CC579B8FF">2</b>.2ᴴ * (X - (ports L A₀).<b class="s005CC579B8FF">1</b>)⁻¹ * (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l197">  | [], A₀, X, _, _, _ =&gt; <b class="sD73A49F97583">by</b> simp [rightward, ports]</span>
+<span data-line id="l198">  | (A, D) :: L, A₀, X, h, h0, hX =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l199">    obtain ⟨hD, hL⟩ := h</span>
+<span data-line id="l200">    <b class="sD73A49F97583">have</b> ih := @rightward_eq L A₀ (D - Aᴴ * X⁻¹ * A) hL</span>
+<span data-line id="l201">    <b class="sD73A49F97583">have</b> hP : (ports L A₀).<b class="s005CC579B8FF">1</b>.PosSemidef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l202">      cases L <b class="sD73A49F97583">with</b></span>
+<span data-line id="l203">      | nil =&gt; exact PosSemidef.zero</span>
+<span data-line id="l204">      | cons e L =&gt; exact hL.<b class="s005CC579B8FF">1</b>.inv.posSemidef.mul_mul_conjTranspose_same e.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l205">    simp only [ports, rightward] at hX ⊢</span>
+<span data-line id="l206">    generalize (ports L A₀).<b class="s005CC579B8FF">1</b> = P at *</span>
+<span data-line id="l207">    generalize (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> = Q at *</span>
+<span data-line id="l208">    generalize (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> = R at *</span>
+<span data-line id="l209">    <b class="sD73A49F97583">have</b> h1 : (D - P - Aᴴ * X⁻¹ * A).PosDef := <b class="sD73A49F97583">by</b> simpa using schur_posDef (U := Aᴴ) hD h0 (<b class="sD73A49F97583">by</b> simpa using hX)</span>
+<span data-line id="l210">    <b class="sD73A49F97583">have</b> h2 : D - Aᴴ * X⁻¹ * A - P = D - P - Aᴴ * X⁻¹ * A := <b class="sD73A49F97583">by</b> abel</span>
+<span data-line id="l211">    rw [h2] at ih</span>
+<span data-line id="l212">    <b class="sD73A49F97583">have</b> h3 : (D - Aᴴ * X⁻¹ * A).PosDef := <b class="sD73A49F97583">by have</b> := h1.add_posSemidef hP; rwa [<b class="sD73A49F97583">show</b> D - P - Aᴴ * X⁻¹ * A + P = D - Aᴴ * X⁻¹ * A <b class="sD73A49F97583">by</b> abel] at this</span>
+<span data-line id="l213">    <b class="sD73A49F97583">have</b> h4 := woodbury (U := Aᴴ) (det_unit hD) (det_unit h0) (T := X - A * (D - P)⁻¹ * Aᴴ) (<b class="sD73A49F97583">by</b> simp) (det_unit hX)</span>
+<span data-line id="l214">    rw [conjTranspose_conjTranspose] at h4</span>
+<span data-line id="l215">    rw [ih h3 h1, h4]</span>
+<span data-line id="l216">    simp only [conjTranspose_neg, conjTranspose_mul, hD.inv.isHermitian.eq]</span>
+<span data-line id="l217">    noncomm_ring</span>
+<span data-line id="l218"></span>
+<span data-line id="l219"><b class="s6A737D6A737D">/-- A fixed point of the messages around the loop, with the own diagonal block `D` at the cut variable: `m` and `m&#039;` arrive in the two directions. -/</b></span>
+<span data-line id="l220"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">Fixed</b> (L : List (Mat × Mat)) (A₀ D m m&#039; : Mat) : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l221">  left : leftward L A₀ (D - m) = m</span>
+<span data-line id="l222">  right : rightward L A₀ (D - m&#039;) = m&#039;</span>
+<span data-line id="l223">  pos : (D - m&#039;).PosDef</span>
+<span data-line id="l224">  cavity : (D - m - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>).PosDef</span>
+<span data-line id="l225">  cavity&#039; : (D - m&#039; - (ports L A₀).<b class="s005CC579B8FF">1</b>).PosDef</span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="s6A737D6A737D">/-! ### All phases -/</b></span>
+<span data-line id="l228"></span>
+<span data-line id="l229"><b class="s6A737D6A737D">/-- The transport of the mean once around the loop. -/</b></span>
+<span data-line id="l230"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">transport</b> (V R : Mat) : Mat := -(V⁻¹ * Rᴴ)</span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="sD73A49F97583">section</b> Factor</span>
+<span data-line id="l233"></span>
+<span data-line id="l234"><b class="sD73A49F97583">variable</b> {T V V&#039; R : Matrix n n ℂ}</span>
+<span data-line id="l235"></span>
+<span data-line id="l236"><b class="s6A737D6A737D">/-- The two cavity precisions determine the covariance by one equation. -/</b></span>
+<span data-line id="l237"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stein</b> (hV : V.PosDef) (hV&#039; : V&#039;.PosDef) (h : V + R * V⁻¹ * Rᴴ = T) (h&#039; : V&#039; + Rᴴ * V&#039;⁻¹ * R = T) (hB : (V + V&#039; - T).PosDef) :</span>
+<span data-line id="l238">    V⁻¹ = (V + V&#039; - T)⁻¹ - transport V R * (V + V&#039; - T)⁻¹ * (transport V R)ᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l239">  <b class="sD73A49F97583">have</b> e1 : V + V&#039; - T = V - Rᴴ * V&#039;⁻¹ * R := <b class="sD73A49F97583">by</b> rw [← h&#039;]; abel</span>
+<span data-line id="l240">  <b class="sD73A49F97583">have</b> e2 : V + V&#039; - T = V&#039; - R * V⁻¹ * Rᴴ := <b class="sD73A49F97583">by</b> rw [← h]; abel</span>
+<span data-line id="l241">  <b class="sD73A49F97583">have</b> hw := woodbury (X := V) (Y := V&#039;) (U := Rᴴ) (T := V + V&#039; - T) (det_unit hV) (det_unit hV&#039;) (<b class="sD73A49F97583">by</b> rw [conjTranspose_conjTranspose]; exact e2) (det_unit hB)</span>
+<span data-line id="l242">  rw [conjTranspose_conjTranspose, ← e1] at hw</span>
+<span data-line id="l243">  rw [transport, conjTranspose_neg, conjTranspose_mul, conjTranspose_conjTranspose, hV.inv.isHermitian.eq]</span>
+<span data-line id="l244">  rw [eq_sub_iff_add_eq]</span>
+<span data-line id="l245">  refine Eq.trans ?_ hw.symm</span>
+<span data-line id="l246">  noncomm_ring</span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="s6A737D6A737D">/-- `1 - w A` is invertible on the closed unit disc. -/</b></span>
+<span data-line id="l249"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">det_ne_zero</b> {A W K : Mat} (hW : W.PosDef) (hK : K.PosDef) (h : K = W - A * W * Aᴴ) {w : ℂ} (hw : ‖w‖ ≤ <b class="s005CC579B8FF">1</b>) : (<b class="s005CC579B8FF">1</b> - w • A).det ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l250">  intro h0</span>
+<span data-line id="l251">  obtain ⟨v, hv, hv0⟩ := exists_vecMul_eq_zero_iff.<b class="s005CC579B8FF">2</b> h0</span>
+<span data-line id="l252">  set u := star v <b class="sD73A49F97583">with</b> hu</span>
+<span data-line id="l253">  <b class="sD73A49F97583">have</b> hu0 : u ≠ <b class="s005CC579B8FF">0</b> := star_ne_zero.<b class="s005CC579B8FF">2</b> hv</span>
+<span data-line id="l254">  <b class="sD73A49F97583">have</b> hv1 : v = w • (v ᵥ* A) := <b class="sD73A49F97583">by</b> rw [vecMul_sub, vecMul_one, vecMul_smul, sub_eq_zero] at hv0; exact hv0</span>
+<span data-line id="l255">  <b class="sD73A49F97583">have</b> h1 : (form W u u).re = ‖w‖ ^ <b class="s005CC579B8FF">2</b> * (form (A * W * Aᴴ) u u).re := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l256">    <b class="sD73A49F97583">have</b> e : form (A * W * Aᴴ) u u = form W (Aᴴ *ᵥ u) (Aᴴ *ᵥ u) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l257">      rw [form_mul_right, form_mul_left, conjTranspose_conjTranspose, Matrix.mul_assoc]</span>
+<span data-line id="l258">    <b class="sD73A49F97583">have</b> e2 : u = star w • (Aᴴ *ᵥ u) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l259">      rw [hu, mulVec_conjTranspose, star_star, ← star_smul]; exact congrArg star hv1</span>
+<span data-line id="l260">    <b class="sD73A49F97583">have</b> e3 : form W (star w • (Aᴴ *ᵥ u)) (star w • (Aᴴ *ᵥ u)) = ((‖w‖ ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) * form W (Aᴴ *ᵥ u) (Aᴴ *ᵥ u) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l261">      simp only [form, star_smul, star_star, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul]</span>
+<span data-line id="l262">      rw [← mul_assoc]; congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l263">      rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]</span>
+<span data-line id="l264">    rw [e, ← Complex.re_ofReal_mul, ← e3, ← e2]</span>
+<span data-line id="l265">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; (form K u u).re := hK.re_dotProduct_pos hu0</span>
+<span data-line id="l266">  <b class="sD73A49F97583">have</b> h3 : (form K u u).re = (form W u u).re - (form (A * W * Aᴴ) u u).re := <b class="sD73A49F97583">by</b> rw [h]; simp only [form, sub_mulVec, dotProduct_sub, Complex.sub_re]</span>
+<span data-line id="l267">  <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">0</b> ≤ (form (A * W * Aᴴ) u u).re := (hW.posSemidef.mul_mul_conjTranspose_same A).re_dotProduct_nonneg u</span>
+<span data-line id="l268">  <b class="sD73A49F97583">have</b> h5 : ‖w‖ ^ <b class="s005CC579B8FF">2</b> ≤ <b class="s005CC579B8FF">1</b> := pow_le_one₀ (norm_nonneg _) hw</span>
+<span data-line id="l269">  nlinarith</span>
+<span data-line id="l270"></span>
+<span data-line id="l271"><b class="s6A737D6A737D">/-- What a phase adds. -/</b></span>
+<span data-line id="l272"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">shift</b> (A W : Mat) (w : ℂ) : Mat := w • (A * (<b class="s005CC579B8FF">1</b> - w • A)⁻¹ * W)</span>
+<span data-line id="l273"></span>
+<span data-line id="l274"><b class="s6A737D6A737D">/-- **The exact covariance for the phase `z`** is that of belief propagation, plus a term of the transport and its adjoint. -/</b></span>
+<span data-line id="l275"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">twisted_inv</b> (hV : V.PosDef) (hV&#039; : V&#039;.PosDef) (h : V + R * V⁻¹ * Rᴴ = T) (h&#039; : V&#039; + Rᴴ * V&#039;⁻¹ * R = T) (hB : (V + V&#039; - T).PosDef) {z : ℂ} (hz : ‖z‖ = <b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l276">    (T + z • R + star z • Rᴴ)⁻¹ = (V + V&#039; - T)⁻¹ + shift (transport V R) (V + V&#039; - T)⁻¹ (star z) + (shift (transport V R) (V + V&#039; - T)⁻¹ (star z))ᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l277">  <b class="sD73A49F97583">have</b> hS := stein hV hV&#039; h h&#039; hB</span>
+<span data-line id="l278">  <b class="sD73A49F97583">have</b> hVu := det_unit hV</span>
+<span data-line id="l279">  <b class="sD73A49F97583">have</b> hzz : z * star z = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hz]; norm_num</span>
+<span data-line id="l280">  <b class="sD73A49F97583">have</b> hd := det_ne_zero (w := star z) hB.inv hV.inv hS (<b class="sD73A49F97583">by</b> rw [norm_star, hz])</span>
+<span data-line id="l281">  <b class="sD73A49F97583">have</b> hWs : ((V + V&#039; - T)⁻¹)ᴴ = (V + V&#039; - T)⁻¹ := hB.inv.isHermitian.eq</span>
+<span data-line id="l282">  <b class="sD73A49F97583">have</b> hVs : Vᴴ = V := hV.isHermitian.eq</span>
+<span data-line id="l283">  <b class="sD73A49F97583">have</b> hVA : V * transport V R = -Rᴴ := <b class="sD73A49F97583">by</b> rw [transport, Matrix.mul_neg, ← Matrix.mul_assoc, mul_nonsing_inv _ hVu, Matrix.one_mul]</span>
+<span data-line id="l284">  <b class="sD73A49F97583">have</b> hAV : (transport V R)ᴴ * V = -R := <b class="sD73A49F97583">by have</b> := congrArg conjTranspose hVA; rwa [conjTranspose_mul, hVs, conjTranspose_neg, conjTranspose_conjTranspose] at this</span>
+<span data-line id="l285">  <b class="sD73A49F97583">have</b> hAVA : (transport V R)ᴴ * V * transport V R = R * V⁻¹ * Rᴴ := <b class="sD73A49F97583">by</b> rw [hAV, transport]; noncomm_ring</span>
+<span data-line id="l286">  generalize (V + V&#039; - T)⁻¹ = W at *</span>
+<span data-line id="l287">  generalize transport V R = A at *</span>
+<span data-line id="l288">  <b class="sD73A49F97583">have</b> hf : T + z • R + star z • Rᴴ = (<b class="s005CC579B8FF">1</b> - star z • A)ᴴ * V * (<b class="s005CC579B8FF">1</b> - star z • A) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l289">    rw [conjTranspose_sub, conjTranspose_one, conjTranspose_smul, star_star]</span>
+<span data-line id="l290">    <b class="sD73A49F97583">have</b> e : (<b class="s005CC579B8FF">1</b> - z • Aᴴ) * V * (<b class="s005CC579B8FF">1</b> - star z • A) = V - z • (Aᴴ * V) - star z • (V * A) + (z * star z) • (Aᴴ * V * A) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l291">      simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_sub, smul_smul]</span>
+<span data-line id="l292">      rw [mul_comm z (star z)]; abel</span>
+<span data-line id="l293">    rw [e, hzz, hAVA, hAV, hVA, ← h, one_smul, smul_neg, smul_neg]; abel</span>
+<span data-line id="l294">  <b class="sD73A49F97583">have</b> hu : IsUnit (<b class="s005CC579B8FF">1</b> - star z • A).det := isUnit_iff_ne_zero.<b class="s005CC579B8FF">2</b> hd</span>
+<span data-line id="l295">  <b class="sD73A49F97583">have</b> hS&#039; : V⁻¹ = W - (star z • A) * W * (star z • A)ᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l296">    rw [hS, conjTranspose_smul, star_star, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_comm, hzz, one_smul]</span>
+<span data-line id="l297">  <b class="sD73A49F97583">have</b> hsh : shift A W (star z) = (star z • A) * (<b class="s005CC579B8FF">1</b> - star z • A)⁻¹ * W := <b class="sD73A49F97583">by</b> rw [shift, Matrix.smul_mul, Matrix.smul_mul]</span>
+<span data-line id="l298">  rw [hf, hsh, Matrix.mul_inv_rev, Matrix.mul_inv_rev, hS&#039;, ← conjTranspose_nonsing_inv]</span>
+<span data-line id="l299">  generalize star z • A = a at *</span>
+<span data-line id="l300">  <b class="sD73A49F97583">have</b> g1 : (<b class="s005CC579B8FF">1</b> - a)⁻¹ * (<b class="s005CC579B8FF">1</b> - a) = <b class="s005CC579B8FF">1</b> := nonsing_inv_mul _ hu</span>
+<span data-line id="l301">  <b class="sD73A49F97583">have</b> g2 : (<b class="s005CC579B8FF">1</b> - a) * (<b class="s005CC579B8FF">1</b> - a)⁻¹ = <b class="s005CC579B8FF">1</b> := mul_nonsing_inv _ hu</span>
+<span data-line id="l302">  generalize (<b class="s005CC579B8FF">1</b> - a)⁻¹ = G at *</span>
+<span data-line id="l303">  <b class="sD73A49F97583">have</b> g3 : a * G = G - <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [Matrix.sub_mul, Matrix.one_mul] at g2; rw [← g2]; abel</span>
+<span data-line id="l304">  <b class="sD73A49F97583">have</b> g4 : G * a = G - <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [Matrix.mul_sub, Matrix.mul_one] at g1; rw [← g1]; abel</span>
+<span data-line id="l305">  <b class="sD73A49F97583">have</b> g5 : aᴴ * Gᴴ = Gᴴ - <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by have</b> := congrArg conjTranspose g4; rwa [conjTranspose_mul, conjTranspose_sub, conjTranspose_one] at this</span>
+<span data-line id="l306">  rw [conjTranspose_mul, g3, conjTranspose_sub, conjTranspose_one, hWs]</span>
+<span data-line id="l307">  <b class="sD73A49F97583">have</b> e : G * ((W - a * W * aᴴ) * Gᴴ) = G * W * Gᴴ - (G * a) * W * (aᴴ * Gᴴ) := <b class="sD73A49F97583">by</b> noncomm_ring</span>
+<span data-line id="l308">  rw [e, g4, g5]; noncomm_ring</span>
+<span data-line id="l309"></span>
+<span data-line id="l310"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">differentiableAt_shift</b> (A W : Mat) {w : ℂ} (h : (<b class="s005CC579B8FF">1</b> - w • A).det ≠ <b class="s005CC579B8FF">0</b>) (i j : n) : DifferentiableAt ℂ (<b class="sD73A49F97583">fun</b> w =&gt; shift A W w i j) w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l311">  <b class="sD73A49F97583">have</b> hent : ∀ i j, DifferentiableAt ℂ (<b class="sD73A49F97583">fun</b> w : ℂ =&gt; (<b class="s005CC579B8FF">1</b> - w • A) i j) w := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l312">    change DifferentiableAt ℂ (<b class="sD73A49F97583">fun</b> w : ℂ =&gt; (<b class="s005CC579B8FF">1</b> : Mat) i j - w * A i j) w</span>
+<span data-line id="l313">    fun_prop</span>
+<span data-line id="l314">  <b class="sD73A49F97583">have</b> hdet : ∀ M : ℂ → Mat, (∀ i j, DifferentiableAt ℂ (<b class="sD73A49F97583">fun</b> w =&gt; M w i j) w) → DifferentiableAt ℂ (<b class="sD73A49F97583">fun</b> w =&gt; (M w).det) w := <b class="sD73A49F97583">fun</b> M hM =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l315">    simp only [det_apply]</span>
+<span data-line id="l316">    exact DifferentiableAt.fun_sum <b class="sD73A49F97583">fun</b> σ _ =&gt; (DifferentiableAt.fun_finsetProd <b class="sD73A49F97583">fun</b> k _ =&gt; hM _ _).const_smul _</span>
+<span data-line id="l317">  <b class="sD73A49F97583">have</b> hadj : ∀ i j, DifferentiableAt ℂ (<b class="sD73A49F97583">fun</b> w : ℂ =&gt; (<b class="s005CC579B8FF">1</b> - w • A).adjugate i j) w := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l318">    simp only [adjugate_apply]</span>
+<span data-line id="l319">    refine hdet _ <b class="sD73A49F97583">fun</b> k l =&gt; ?_</span>
+<span data-line id="l320">    simp only [updateRow_apply]</span>
+<span data-line id="l321">    split_ifs</span>
+<span data-line id="l322">    · exact differentiableAt_const _</span>
+<span data-line id="l323">    · exact hent k l</span>
+<span data-line id="l324">  <b class="sD73A49F97583">have</b> hinv : ∀ i j, DifferentiableAt ℂ (<b class="sD73A49F97583">fun</b> w : ℂ =&gt; (<b class="s005CC579B8FF">1</b> - w • A)⁻¹ i j) w := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l325">    simp only [inv_def, Ring.inverse_eq_inv&#039;]</span>
+<span data-line id="l326">    exact ((hdet _ hent).inv h).mul (hadj i j)</span>
+<span data-line id="l327">  simp only [shift]</span>
+<span data-line id="l328">  refine differentiableAt_id.mul (DifferentiableAt.fun_sum <b class="sD73A49F97583">fun</b> k _ =&gt; DifferentiableAt.mul_const (DifferentiableAt.fun_sum <b class="sD73A49F97583">fun</b> l _ =&gt; ?_) _)</span>
+<span data-line id="l329">  exact (hinv l k).const_mul _</span>
+<span data-line id="l330"></span>
+<span data-line id="l331"><b class="s6A737D6A737D">/-- Two terms without an average, one of them conjugated, do not count. -/</b></span>
+<span data-line id="l332"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">average_aux</b> {f F G : ℂ → ℂ} {c : ℂ} (hf : ∀ z : ℂ, ‖z‖ = <b class="s005CC579B8FF">1</b> → f z = c + F (star z) + star (G (star z))) (hF : ContinuousOn F (sphere <b class="s005CC579B8FF">0</b> |<b class="s005CC579B8FF">1</b>|))</span>
+<span data-line id="l333">    (hG : ContinuousOn G (sphere <b class="s005CC579B8FF">0</b> |<b class="s005CC579B8FF">1</b>|)) (aF : Real.circleAverage F <b class="s005CC579B8FF">0 1</b> = <b class="s005CC579B8FF">0</b>) (aG : Real.circleAverage G <b class="s005CC579B8FF">0 1</b> = <b class="s005CC579B8FF">0</b>) : Real.circleAverage f <b class="s005CC579B8FF">0 1</b> = c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l334">  set G&#039; : ℂ → ℂ := <b class="sD73A49F97583">fun</b> w =&gt; Complex.conjCLE (G w) <b class="sD73A49F97583">with</b> hG&#039;</span>
+<span data-line id="l335">  <b class="sD73A49F97583">have</b> iF : CircleIntegrable F <b class="s005CC579B8FF">0 1</b> := hF.circleIntegrable&#039;</span>
+<span data-line id="l336">  <b class="sD73A49F97583">have</b> iG : CircleIntegrable G <b class="s005CC579B8FF">0 1</b> := hG.circleIntegrable&#039;</span>
+<span data-line id="l337">  <b class="sD73A49F97583">have</b> iG&#039; : CircleIntegrable G&#039; <b class="s005CC579B8FF">0 1</b> := (Complex.conjCLE.continuous.comp_continuousOn hG).circleIntegrable&#039;</span>
+<span data-line id="l338">  <b class="sD73A49F97583">have</b> aG&#039; : Real.circleAverage G&#039; <b class="s005CC579B8FF">0 1</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l339">    <b class="sD73A49F97583">have</b> h2 := (Complex.conjCLE : ℂ →L[ℝ] ℂ).circleAverage_comp_comm iG</span>
+<span data-line id="l340">    rw [aG, map_zero] at h2</span>
+<span data-line id="l341">    exact h2</span>
+<span data-line id="l342">  <b class="sD73A49F97583">have</b> ic : CircleIntegrable (<b class="sD73A49F97583">fun</b> _ : ℂ =&gt; c) <b class="s005CC579B8FF">0 1</b> := circleIntegrable_const _ _ _</span>
+<span data-line id="l343">  <b class="sD73A49F97583">have</b> e : Set.EqOn f (<b class="sD73A49F97583">fun</b> z =&gt; ((<b class="sD73A49F97583">fun</b> _ =&gt; c : ℂ → ℂ) + F + G&#039;) z⁻¹) (sphere <b class="s005CC579B8FF">0</b> |<b class="s005CC579B8FF">1</b>|) := <b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l344">    <b class="sD73A49F97583">have</b> hz1 : ‖z‖ = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> simpa using hz</span>
+<span data-line id="l345">    <b class="sD73A49F97583">have</b> hz2 : z⁻¹ = star z := <b class="sD73A49F97583">by</b> rw [Complex.inv_def, Complex.normSq_eq_norm_sq, hz1]; simp</span>
+<span data-line id="l346">    rw [hf z hz1]</span>
+<span data-line id="l347">    simp only [hz2, Pi.add_apply]</span>
+<span data-line id="l348">    rfl</span>
+<span data-line id="l349">  clear_value G&#039;</span>
+<span data-line id="l350">  rw [Real.circleAverage_congr_sphere e, Real.circleAverage_zero_one_congr_inv (f := (<b class="sD73A49F97583">fun</b> _ =&gt; c : ℂ → ℂ) + F + G&#039;), Real.circleAverage_add (ic.add iF) iG&#039;, Real.circleAverage_add ic iF,</span>
+<span data-line id="l351">    aF, aG&#039;, Real.circleAverage_const, add_zero, add_zero]</span>
+<span data-line id="l352"></span>
+<span data-line id="l353"><b class="s6A737D6A737D">/-- **The average over all phases** of the exact covariances is the covariance of belief propagation. -/</b></span>
+<span data-line id="l354"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">average</b> (hV : V.PosDef) (hV&#039; : V&#039;.PosDef) (h : V + R * V⁻¹ * Rᴴ = T) (h&#039; : V&#039; + Rᴴ * V&#039;⁻¹ * R = T) (hB : (V + V&#039; - T).PosDef) (i j : n) :</span>
+<span data-line id="l355">    Real.circleAverage (<b class="sD73A49F97583">fun</b> z =&gt; (T + z • R + star z • Rᴴ)⁻¹ i j) <b class="s005CC579B8FF">0 1</b> = (V + V&#039; - T)⁻¹ i j := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l356">  <b class="sD73A49F97583">have</b> hS := stein hV hV&#039; h h&#039; hB</span>
+<span data-line id="l357">  <b class="sD73A49F97583">have</b> hd : ∀ w : ℂ, ‖w‖ ≤ <b class="s005CC579B8FF">1</b> → ∀ i j, DifferentiableAt ℂ (<b class="sD73A49F97583">fun</b> w =&gt; shift (transport V R) (V + V&#039; - T)⁻¹ w i j) w := <b class="sD73A49F97583">fun</b> w hw i j =&gt;</span>
+<span data-line id="l358">    differentiableAt_shift _ _ (det_ne_zero hB.inv hV.inv hS hw) i j</span>
+<span data-line id="l359">  <b class="sD73A49F97583">have</b> hc : ∀ i j, ContinuousOn (<b class="sD73A49F97583">fun</b> w =&gt; shift (transport V R) (V + V&#039; - T)⁻¹ w i j) (sphere <b class="s005CC579B8FF">0</b> |<b class="s005CC579B8FF">1</b>|) := <b class="sD73A49F97583">fun</b> i j w hw =&gt;</span>
+<span data-line id="l360">    (hd w (<b class="sD73A49F97583">by</b> simpa using (mem_sphere_zero_iff_norm.<b class="s005CC579B8FF">1</b> hw).le) i j).continuousAt.continuousWithinAt</span>
+<span data-line id="l361">  <b class="sD73A49F97583">have</b> h0 : ∀ i j, Real.circleAverage (<b class="sD73A49F97583">fun</b> w =&gt; shift (transport V R) (V + V&#039; - T)⁻¹ w i j) <b class="s005CC579B8FF">0 1</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> i j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l362">    refine (DiffContOnCl.circleAverage ?_).trans (<b class="sD73A49F97583">by</b> simp [shift])</span>
+<span data-line id="l363">    refine DifferentiableOn.diffContOnCl <b class="sD73A49F97583">fun</b> w hw =&gt; (hd w ?_ i j).differentiableWithinAt</span>
+<span data-line id="l364">    <b class="sD73A49F97583">have</b> := closure_ball_subset_closedBall hw</span>
+<span data-line id="l365">    simpa using this</span>
+<span data-line id="l366">  exact average_aux (<b class="sD73A49F97583">fun</b> z hz =&gt; congrFun (congrFun (twisted_inv hV hV&#039; h h&#039; hB hz) i) j) (hc i j) (hc j i)</span>
+<span data-line id="l367">    (h0 i j) (h0 j i)</span>
+<span data-line id="l368"></span>
+<span data-line id="l369"><b class="s6A737D6A737D">/-- **When it is exact**: the terms of the transport have to cancel. -/</b></span>
+<span data-line id="l370"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exact_iff_transport</b> (hV : V.PosDef) (hV&#039; : V&#039;.PosDef) (h : V + R * V⁻¹ * Rᴴ = T) (h&#039; : V&#039; + Rᴴ * V&#039;⁻¹ * R = T) (hB : (V + V&#039; - T).PosDef) :</span>
+<span data-line id="l371">    T + R + Rᴴ = V + V&#039; - T ↔ shift (transport V R) (V + V&#039; - T)⁻¹ <b class="s005CC579B8FF">1</b> + (shift (transport V R) (V + V&#039; - T)⁻¹ <b class="s005CC579B8FF">1</b>)ᴴ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l372">  <b class="sD73A49F97583">have</b> h1 := twisted_inv hV hV&#039; h h&#039; hB (z := <b class="s005CC579B8FF">1</b>) norm_one</span>
+<span data-line id="l373">  simp only [star_one, one_smul] at h1</span>
+<span data-line id="l374">  constructor</span>
+<span data-line id="l375">  · intro e</span>
+<span data-line id="l376">    rw [e, add_assoc _ (shift _ _ _), left_eq_add] at h1; exact h1</span>
+<span data-line id="l377">  · intro e</span>
+<span data-line id="l378">    rw [add_assoc _ (shift _ _ _), e, add_zero] at h1</span>
+<span data-line id="l379">    <b class="sD73A49F97583">have</b> hu : IsUnit (T + R + Rᴴ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l380">      rw [← isUnit_nonsing_inv_iff, h1]; exact hB.inv.isUnit</span>
+<span data-line id="l381">    <b class="sD73A49F97583">have</b> h2 := congrArg Inv.inv h1</span>
+<span data-line id="l382">    rwa [nonsing_inv_nonsing_inv _ ((isUnit_iff_isUnit_det _).<b class="s005CC579B8FF">1</b> hu), nonsing_inv_nonsing_inv _ (det_unit hB)] at h2</span>
+<span data-line id="l383"></span>
+<span data-line id="l384"><b class="sD73A49F97583">end</b> Factor</span>
+<span data-line id="l385"></span>
+<span data-line id="l386"><b class="s6A737D6A737D">/-! ### Back to the loop -/</b></span>
+<span data-line id="l387"></span>
+<span data-line id="l388"><b class="sD73A49F97583">section</b> Loop</span>
+<span data-line id="l389"></span>
+<span data-line id="l390"><b class="sD73A49F97583">variable</b> {L : List (Matrix n n ℂ × Matrix n n ℂ)} {A₀ D m m&#039; : Matrix n n ℂ}</span>
+<span data-line id="l391"></span>
+<span data-line id="l392"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Fixed.equations</b> (h : Good L A₀) (hf : Fixed L A₀ D m m&#039;) :</span>
+<span data-line id="l393">    (D - m - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) + (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> * (D - m - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)⁻¹ * (ports L A₀).<b class="s005CC579B8FF">2</b>.2ᴴ = D - (ports L A₀).<b class="s005CC579B8FF">1</b> - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> ∧</span>
+<span data-line id="l394">    (D - m&#039; - (ports L A₀).<b class="s005CC579B8FF">1</b>) + (ports L A₀).<b class="s005CC579B8FF">2</b>.2ᴴ * (D - m&#039; - (ports L A₀).<b class="s005CC579B8FF">1</b>)⁻¹ * (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> = D - (ports L A₀).<b class="s005CC579B8FF">1</b> - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l395">  <b class="sD73A49F97583">have</b> h1 := leftward_eq h hf.cavity</span>
+<span data-line id="l396">  <b class="sD73A49F97583">have</b> h2 := rightward_eq h hf.pos hf.cavity&#039;</span>
+<span data-line id="l397">  rw [hf.left] at h1</span>
+<span data-line id="l398">  rw [hf.right] at h2</span>
+<span data-line id="l399">  constructor</span>
+<span data-line id="l400">  · rw [← sub_eq_iff_eq_add&#039;.<b class="s005CC579B8FF">2</b> h1]; abel</span>
+<span data-line id="l401">  · rw [← sub_eq_iff_eq_add&#039;.<b class="s005CC579B8FF">2</b> h2]; abel</span>
+<span data-line id="l402"></span>
+<span data-line id="l403">omit [Fintype n] [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l404"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_eq</b> (P Q : Mat) : (D - m - Q) + (D - m&#039; - P) - (D - P - Q) = D - m - m&#039; := <b class="sD73A49F97583">by</b> abel</span>
+<span data-line id="l405"></span>
+<span data-line id="l406"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exact_phase</b> (D : Mat) {z : ℂ} (hz : ‖z‖ = <b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l407">    exact L (z • A₀) D = D - (ports L A₀).<b class="s005CC579B8FF">1</b> - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> + z • (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> + star z • (ports L A₀).<b class="s005CC579B8FF">2</b>.2ᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l408">  <b class="sD73A49F97583">have</b> hzz : star z * z = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hz]; norm_num</span>
+<span data-line id="l409">  rw [exact, ports_phase hzz, conjTranspose_smul]</span>
+<span data-line id="l410"></span>
+<span data-line id="l411"><b class="s6A737D6A737D">/-- **Belief propagation averages over all phases.** At a fixed point with a positive definite precision `D - m - m&#039;`, its covariance of the cut variable is the average, over all phases</b></span>
+<span data-line id="l412"><b class="s6A737D6A737D">`z` on one edge, of the exact covariance. -/</b></span>
+<span data-line id="l413"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">covariance_eq_average</b> (h : Good L A₀) (hf : Fixed L A₀ D m m&#039;) (hB : (D - m - m&#039;).PosDef) (i j : n) :</span>
+<span data-line id="l414">    (D - m - m&#039;)⁻¹ i j = Real.circleAverage (<b class="sD73A49F97583">fun</b> z =&gt; (exact L (z • A₀) D)⁻¹ i j) <b class="s005CC579B8FF">0 1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l415">  obtain ⟨h1, h2⟩ := hf.equations h</span>
+<span data-line id="l416">  rw [← sum_eq (ports L A₀).<b class="s005CC579B8FF">1</b> (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>] at hB ⊢</span>
+<span data-line id="l417">  rw [← average hf.cavity hf.cavity&#039; h1 h2 hB i j]</span>
+<span data-line id="l418">  refine Real.circleAverage_congr_sphere <b class="sD73A49F97583">fun</b> z hz =&gt; ?_</span>
+<span data-line id="l419">  simp only [exact_phase D (<b class="sD73A49F97583">show</b> ‖z‖ = <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">by</b> simpa using hz)]</span>
+<span data-line id="l420"></span>
+<span data-line id="l421"><b class="s6A737D6A737D">/-- **The error**: the exact covariance minus that of belief propagation. -/</b></span>
+<span data-line id="l422"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">covariance_error</b> (h : Good L A₀) (hf : Fixed L A₀ D m m&#039;) (hB : (D - m - m&#039;).PosDef) :</span>
+<span data-line id="l423">    (exact L A₀ D)⁻¹ - (D - m - m&#039;)⁻¹ = shift (transport (D - m - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) (D - m - m&#039;)⁻¹ <b class="s005CC579B8FF">1</b> +</span>
+<span data-line id="l424">      (shift (transport (D - m - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>) (D - m - m&#039;)⁻¹ <b class="s005CC579B8FF">1</b>)ᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l425">  obtain ⟨h1, h2⟩ := hf.equations h</span>
+<span data-line id="l426">  rw [← sum_eq (ports L A₀).<b class="s005CC579B8FF">1</b> (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>] at hB ⊢</span>
+<span data-line id="l427">  <b class="sD73A49F97583">have</b> h3 := twisted_inv hf.cavity hf.cavity&#039; h1 h2 hB (z := <b class="s005CC579B8FF">1</b>) norm_one</span>
+<span data-line id="l428">  simp only [star_one, one_smul] at h3</span>
+<span data-line id="l429">  rw [exact, h3]; abel</span>
+<span data-line id="l430"></span>
+<span data-line id="l431"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inv_smul_one</b> {c : ℂ} (hc : c ≠ <b class="s005CC579B8FF">0</b>) : (c • (<b class="s005CC579B8FF">1</b> : Matrix n n ℂ))⁻¹ = c⁻¹ • <b class="s005CC579B8FF">1</b> :=</span>
+<span data-line id="l432">  inv_eq_right_inv (<b class="sD73A49F97583">by</b> rw [Matrix.smul_mul, Matrix.one_mul, smul_smul, mul_inv_cancel₀ hc, one_smul])</span>
+<span data-line id="l433"></span>
+<span data-line id="l434">omit [Fintype n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l435"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posDef_smul_one</b> {c : ℝ} (hc : <b class="s005CC579B8FF">0</b> &lt; c) : ((c : ℂ) • (<b class="s005CC579B8FF">1</b> : Matrix n n ℂ)).PosDef := PosDef.one.smul (<b class="sD73A49F97583">by</b> exact_mod_cast hc)</span>
+<span data-line id="l436"></span>
+<span data-line id="l437"><b class="s6A737D6A737D">/-- **Exact although coupled.** A real loop of three variables in the plane: diagonal blocks `190`, `2`, `2`, edges `3`, `1` and `15` times a rotation with the cosine `-3/5`. The precision `16` of</b></span>
+<span data-line id="l438"><b class="s6A737D6A737D">belief propagation is exact. With the sign of an edge flipped the exact precision is `52`. For scalars this happens only if an edge is missing. -/</b></span>
+<span data-line id="l439"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exact_though_coupled</b> :</span>
+<span data-line id="l440">    <b class="sD73A49F97583">let</b> one : Matrix (Fin <b class="s005CC579B8FF">2</b>) (Fin <b class="s005CC579B8FF">2</b>) ℂ := <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l441">    <b class="sD73A49F97583">let</b> L := [((<b class="s005CC579B8FF">3</b> : ℂ) • one, (<b class="s005CC579B8FF">2</b> : ℂ) • one), (one, (<b class="s005CC579B8FF">2</b> : ℂ) • one)]</span>
+<span data-line id="l442">    <b class="sD73A49F97583">let</b> A₀ : Matrix (Fin <b class="s005CC579B8FF">2</b>) (Fin <b class="s005CC579B8FF">2</b>) ℂ := !![-<b class="s005CC579B8FF">9</b>, -<b class="s005CC579B8FF">12</b>; <b class="s005CC579B8FF">12</b>, -<b class="s005CC579B8FF">9</b>]</span>
+<span data-line id="l443">    <b class="sD73A49F97583">let</b> D := (<b class="s005CC579B8FF">190</b> : ℂ) • one</span>
+<span data-line id="l444">    Good L A₀ ∧ Fixed L A₀ D ((<b class="s005CC579B8FF">15</b> : ℂ) • one) ((<b class="s005CC579B8FF">159</b> : ℂ) • one) ∧ D - (<b class="s005CC579B8FF">15</b> : ℂ) • one - (<b class="s005CC579B8FF">159</b> : ℂ) • one = (<b class="s005CC579B8FF">16</b> : ℂ) • one ∧</span>
+<span data-line id="l445">      exact L A₀ D = (<b class="s005CC579B8FF">16</b> : ℂ) • one ∧ exact L (-A₀) D = (<b class="s005CC579B8FF">52</b> : ℂ) • one := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l446">  intro one L A₀ D</span>
+<span data-line id="l447">  <b class="sD73A49F97583">have</b> hA : A₀ᴴ * A₀ = (<b class="s005CC579B8FF">225</b> : ℂ) • one := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l448">    ext i j; fin_cases i &lt;;&gt; fin_cases j &lt;;&gt; simp [A₀, one, Matrix.mul_apply, Fin.sum_univ_two, Complex.conj_ofNat] &lt;;&gt; norm_num</span>
+<span data-line id="l449">  <b class="sD73A49F97583">have</b> hA&#039; : A₀ * A₀ᴴ = (<b class="s005CC579B8FF">225</b> : ℂ) • one := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l450">    ext i j; fin_cases i &lt;;&gt; fin_cases j &lt;;&gt; simp [A₀, one, Matrix.mul_apply, Fin.sum_univ_two, Complex.conj_ofNat] &lt;;&gt; norm_num</span>
+<span data-line id="l451">  <b class="sD73A49F97583">have</b> hS : A₀ + A₀ᴴ = (-<b class="s005CC579B8FF">18</b> : ℂ) • one := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l452">    ext i j; fin_cases i &lt;;&gt; fin_cases j &lt;;&gt; simp [A₀, one] &lt;;&gt; norm_num</span>
+<span data-line id="l453">  clear_value A₀</span>
+<span data-line id="l454">  <b class="sD73A49F97583">have</b> c1 : ∀ a b : ℂ, a • one - b • one = (a - b) • one := <b class="sD73A49F97583">fun</b> a b =&gt; (sub_smul a b one).symm</span>
+<span data-line id="l455">  <b class="sD73A49F97583">have</b> c2 : ∀ a b : ℂ, a • one + b • one = (a + b) • one := <b class="sD73A49F97583">fun</b> a b =&gt; (add_smul a b one).symm</span>
+<span data-line id="l456">  <b class="sD73A49F97583">have</b> p1 : ports [(one, (<b class="s005CC579B8FF">2</b> : ℂ) • one)] A₀ = ((<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℂ) • one, (<b class="s005CC579B8FF">225</b> / <b class="s005CC579B8FF">2</b> : ℂ) • one, -((<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℂ) • A₀)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l457">    simp only [ports, sub_zero, zero_add, one, inv_smul_one (two_ne_zero&#039; ℂ), conjTranspose_one, Matrix.one_mul, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_smul]</span>
+<span data-line id="l458">    rw [hA, smul_smul]; norm_num [one]</span>
+<span data-line id="l459">  <b class="sD73A49F97583">have</b> p2 : ports L A₀ = ((<b class="s005CC579B8FF">6</b> : ℂ) • one, (<b class="s005CC579B8FF">150</b> : ℂ) • one, A₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l460">    change ports (((<b class="s005CC579B8FF">3</b> : ℂ) • one, (<b class="s005CC579B8FF">2</b> : ℂ) • one) :: [(one, (<b class="s005CC579B8FF">2</b> : ℂ) • one)]) A₀ = _</span>
+<span data-line id="l461">    rw [ports, p1]</span>
+<span data-line id="l462">    <b class="sD73A49F97583">have</b> e : (<b class="s005CC579B8FF">2</b> : ℂ) • one - (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℂ) • one = (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">2</b> : ℂ) • one := <b class="sD73A49F97583">by</b> rw [c1]; norm_num</span>
+<span data-line id="l463">    simp only [e, one, inv_smul_one (<b class="sD73A49F97583">show</b> (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">2</b> : ℂ) ≠ <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">by</b> norm_num)]</span>
+<span data-line id="l464">    simp only [conjTranspose_smul, conjTranspose_neg, conjTranspose_one, Matrix.neg_mul, Matrix.mul_neg, neg_neg, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one,</span>
+<span data-line id="l465">      hA, smul_smul]</span>
+<span data-line id="l466">    refine Prod.ext ?_ (Prod.ext ?_ ?_)</span>
+<span data-line id="l467">    · simp only [Complex.star_def, map_ofNat]; norm_num</span>
+<span data-line id="l468">    · change _ + _ = _</span>
+<span data-line id="l469">      rw [smul_neg, neg_neg, smul_smul, ← add_smul, Complex.star_def, map_div₀, map_one, map_ofNat]; norm_num [one]</span>
+<span data-line id="l470">    · norm_num</span>
+<span data-line id="l471">  <b class="sD73A49F97583">have</b> hG : Good L A₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l472">    refine ⟨?_, ?_, trivial⟩</span>
+<span data-line id="l473">    · rw [p1, c1]</span>
+<span data-line id="l474">      <b class="sD73A49F97583">have</b> := posDef_smul_one (n := Fin <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">show</b> (<b class="s005CC579B8FF">0</b> : ℝ) &lt; <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l475">      convert this using <b class="s005CC579B8FF">2</b>; norm_num</span>
+<span data-line id="l476">    · change ((<b class="s005CC579B8FF">2</b> : ℂ) • one - <b class="s005CC579B8FF">0</b>).PosDef</span>
+<span data-line id="l477">      rw [sub_zero]; exact_mod_cast posDef_smul_one (n := Fin <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">show</b> (<b class="s005CC579B8FF">0</b> : ℝ) &lt; <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l478">  <b class="sD73A49F97583">have</b> q1 : (D - (<b class="s005CC579B8FF">15</b> : ℂ) • one - (ports L A₀).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) = (<b class="s005CC579B8FF">25</b> : ℂ) • one := <b class="sD73A49F97583">by</b> rw [p2, c1, c1]; norm_num</span>
+<span data-line id="l479">  <b class="sD73A49F97583">have</b> q2 : (D - (<b class="s005CC579B8FF">159</b> : ℂ) • one - (ports L A₀).<b class="s005CC579B8FF">1</b>) = (<b class="s005CC579B8FF">25</b> : ℂ) • one := <b class="sD73A49F97583">by</b> rw [p2, c1, c1]; norm_num</span>
+<span data-line id="l480">  <b class="sD73A49F97583">have</b> q0 : D - (<b class="s005CC579B8FF">159</b> : ℂ) • one = (<b class="s005CC579B8FF">31</b> : ℂ) • one := <b class="sD73A49F97583">by</b> rw [c1]; norm_num</span>
+<span data-line id="l481">  <b class="sD73A49F97583">have</b> h25 : ((<b class="s005CC579B8FF">25</b> : ℂ) • one).PosDef := <b class="sD73A49F97583">by</b> exact_mod_cast posDef_smul_one (n := Fin <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">show</b> (<b class="s005CC579B8FF">0</b> : ℝ) &lt; <b class="s005CC579B8FF">25 </b><b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l482">  <b class="sD73A49F97583">have</b> h31 : (D - (<b class="s005CC579B8FF">159</b> : ℂ) • one).PosDef := <b class="sD73A49F97583">by</b> rw [q0]; exact_mod_cast posDef_smul_one (n := Fin <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">show</b> (<b class="s005CC579B8FF">0</b> : ℝ) &lt; <b class="s005CC579B8FF">31 </b><b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l483">  <b class="sD73A49F97583">have</b> i25 : ((<b class="s005CC579B8FF">25</b> : ℂ) • one)⁻¹ = (<b class="s005CC579B8FF">25</b> : ℂ)⁻¹ • one := inv_smul_one (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l484">  refine ⟨hG, ⟨?_, ?_, h31, q1 ▸ h25, q2 ▸ h25⟩, ?_, ?_, ?_⟩</span>
+<span data-line id="l485">  · rw [leftward_eq hG (q1 ▸ h25), q1, i25, p2]</span>
+<span data-line id="l486">    simp only [Matrix.mul_smul, Matrix.smul_mul, one, Matrix.mul_one, hA&#039;, smul_smul, ← add_smul]; norm_num</span>
+<span data-line id="l487">  · rw [rightward_eq hG h31 (q2 ▸ h25), q2, i25, p2]</span>
+<span data-line id="l488">    simp only [Matrix.mul_smul, Matrix.smul_mul, one, Matrix.mul_one, hA, smul_smul, ← add_smul]; norm_num</span>
+<span data-line id="l489">  · rw [c1, c1]; norm_num</span>
+<span data-line id="l490">  · rw [exact, p2, add_assoc]</span>
+<span data-line id="l491">    simp only [hS, D, c1, c2]; norm_num</span>
+<span data-line id="l492">  · <b class="sD73A49F97583">have</b> hz : star (-<b class="s005CC579B8FF">1</b> : ℂ) * (-<b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l493">    rw [← neg_one_smul ℂ A₀, exact, ports_phase hz, p2, add_assoc, conjTranspose_smul, star_neg, star_one, ← smul_add, hS, smul_smul]</span>
+<span data-line id="l494">    simp only [D, c1, c2]; norm_num</span>
+<span data-line id="l495"></span>
+<span data-line id="l496"><b class="sD73A49F97583">end</b> Loop</span>
+<span data-line id="l497"></span>
+<span data-line id="l498"><b class="sD73A49F97583">end</b> Lenticulum.VectorLoop</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

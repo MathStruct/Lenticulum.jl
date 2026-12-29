@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BornJoint.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BornJoint.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/BornJoint.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/BornJoint.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BornJoint.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BornJoint.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/BornJoint.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Convex.StrictConvexBetween</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.PiL2</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Normed.Module.Connected</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Geometry.Euclidean.Sphere.Basic</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional</span>
+<span data-line id="l6"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Matrix.PosDef</span>
+<span data-line id="l7"><b class="sD73A49F97583">import</b> Mathlib.Tactic</span>
+<span data-line id="l8"><b class="sD73A49F97583">import</b> Mathlib.Topology.Separation.Connected</span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># What measurements add to a factor graph, and what they do not</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="s6A737D6A737D">`vault/Design/Composing Stochastic Factors.md` §2, &quot;The quantum reading, done properly&quot;. `z̃ = (1, z)` is the homogeneous coordinate, and a positive semidefinite</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">quadratic `z̃ᵀ E z̃` is written as `|L z̃|²`.</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `born_marginal`: the marginal of a Born joint does not depend on the measurement. `born_marginal_weighted`: with weighted outcomes it is one quadratic tilt.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `rank_one_zero`, `mixture_pos`: an outcome can have density zero on a hyperplane, where a mixture of positive densities is positive.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `zeroSet_affine`: the zeros of such a quadratic form an affine subspace. `cover_circle`: finitely many affine subspaces that cover a circle in the plane include the</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">  whole plane.</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">* `product_not_circle`, `amplitude_circle`: so no product of such quadratics, whatever its length, vanishes on a circle without vanishing everywhere. The square of one</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">  polynomial does.</b></span>
+<span data-line id="l22"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">open</b> Finset</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">namespace</b> Lenticulum.BornJoint</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-! ### The marginal -/</b></span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="sD73A49F97583">section</b> Marginal</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="sD73A49F97583">variable</b> {n κ : <b class="sD73A49F97583">Type</b>*} [Fintype n] [Fintype κ]</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s6A737D6A737D">/-- **The marginal does not see the measurement**: if the effects sum to one, the outcomes sum to `|z̃|²`. -/</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">born_marginal</b> [DecidableEq n] {E : κ → Matrix n n ℝ} (hE : ∑ k, E k = <b class="s005CC579B8FF">1</b>) (g : ℝ) (z : n → ℝ) : ∑ k, g * dotProduct z ((E k).mulVec z) = g * dotProduct z z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l36">  rw [← mul_sum, ← dotProduct_sum, ← Matrix.sum_mulVec, hE, Matrix.one_mulVec]</span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="s6A737D6A737D">/-- With weighted outcomes it is one quadratic tilt, with the matrix `∑ k, w k • E k`. -/</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">born_marginal_weighted</b> (E : κ → Matrix n n ℝ) (w : κ → ℝ) (g : ℝ) (z : n → ℝ) :</span>
+<span data-line id="l40">    ∑ k, w k * (g * dotProduct z ((E k).mulVec z)) = g * dotProduct z ((∑ k, w k • E k).mulVec z) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l41">  rw [Matrix.sum_mulVec, dotProduct_sum, mul_sum]</span>
+<span data-line id="l42">  exact sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]; ring</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="sD73A49F97583">end</b> Marginal</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="s6A737D6A737D">/-! ### Zeros -/</b></span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="sD73A49F97583">section</b> Zeros</span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="sD73A49F97583">variable</b> {E F : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]</span>
+<span data-line id="l51"></span>
+<span data-line id="l52"><b class="s6A737D6A737D">/-- The quadratic `|L (1, z)|²`. -/</b></span>
+<span data-line id="l53"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">quad</b> (L : ℝ × E →ₗ[ℝ] F) (z : E) : ℝ := ‖L (<b class="s005CC579B8FF">1</b>, z)‖ ^ <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l54"></span>
+<span data-line id="l55"><b class="s6A737D6A737D">/-- **A rank-one outcome has density zero exactly where `⟪a, z⟫ = c`**, a hyperplane if `a ≠ 0`. -/</b></span>
+<span data-line id="l56"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">rank_one_zero</b> (a : E) (c : ℝ) {g : ℝ} (hg : <b class="s005CC579B8FF">0</b> &lt; g) (z : E) : g * (inner ℝ a z - c) ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ↔ inner ℝ a z = c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l57">  rw [mul_eq_zero, or_iff_right hg.ne&#039;, pow_eq_zero_iff two_ne_zero, sub_eq_zero]</span>
+<span data-line id="l58"></span>
+<span data-line id="l59"><b class="s6A737D6A737D">/-- A mixture of positive densities has no zero. -/</b></span>
+<span data-line id="l60"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mixture_pos</b> {κ Z : <b class="sD73A49F97583">Type</b>*} [Fintype κ] {w : κ → ℝ} (hw : ∀ k, <b class="s005CC579B8FF">0</b> ≤ w k) (hw1 : ∑ k, w k = <b class="s005CC579B8FF">1</b>) {p : κ → Z → ℝ} (hp : ∀ k z, <b class="s005CC579B8FF">0</b> &lt; p k z) (z : Z) :</span>
+<span data-line id="l61">    <b class="s005CC579B8FF">0</b> &lt; ∑ k, w k * p k z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l62">  obtain ⟨k, hk⟩ : ∃ k, <b class="s005CC579B8FF">0</b> &lt; w k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l63">    by_contra h</span>
+<span data-line id="l64">    push Not at h</span>
+<span data-line id="l65">    <b class="sD73A49F97583">have</b> : ∑ k, w k ≤ <b class="s005CC579B8FF">0</b> := sum_nonpos <b class="sD73A49F97583">fun</b> k _ =&gt; h k</span>
+<span data-line id="l66">    linarith</span>
+<span data-line id="l67">  exact sum_pos&#039; (<b class="sD73A49F97583">fun</b> j _ =&gt; mul_nonneg (hw j) (hp j z).le) ⟨k, mem_univ k, mul_pos hk (hp k z)⟩</span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="s6A737D6A737D">/-- **The zeros of a positive semidefinite quadratic** form an affine subspace. -/</b></span>
+<span data-line id="l70"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">zeroSet</b> (L : ℝ × E →ₗ[ℝ] F) : AffineSubspace ℝ E <b class="sD73A49F97583">where</b></span>
+<span data-line id="l71">  carrier := {z | L (<b class="s005CC579B8FF">1</b>, z) = <b class="s005CC579B8FF">0</b>}</span>
+<span data-line id="l72">  smul_vsub_vadd_mem&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l73">    intro c x y z hx hy hz</span>
+<span data-line id="l74">    simp only [Set.mem_ofPred_eq] at hx hy hz ⊢</span>
+<span data-line id="l75">    <b class="sD73A49F97583">have</b> h : ((<b class="s005CC579B8FF">1</b> : ℝ), c • (x -ᵥ y) +ᵥ z) = c • ((<b class="s005CC579B8FF">1</b>, x) - (<b class="s005CC579B8FF">1</b>, y) : ℝ × E) + (<b class="s005CC579B8FF">1</b>, z) := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l76">    rw [h, map_add, map_smul, map_sub, hx, hy, hz]; simp</span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">zeroSet_affine</b> (L : ℝ × E →ₗ[ℝ] F) (z : E) : quad L z = <b class="s005CC579B8FF">0</b> ↔ z ∈ zeroSet L := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l79">  rw [quad, pow_eq_zero_iff two_ne_zero, norm_eq_zero]; rfl</span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="s6A737D6A737D">/-- **Finitely many affine subspaces that cover a circle** in the plane include the whole plane: any three points of a circle span it. -/</b></span>
+<span data-line id="l82"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cover_circle</b> [FiniteDimensional ℝ E] (hE : Module.finrank ℝ E = <b class="s005CC579B8FF">2</b>) {ι : <b class="sD73A49F97583">Type</b>*} (s : Finset ι) (A : ι → AffineSubspace ℝ E) (c : E) {r : ℝ} (hr : <b class="s005CC579B8FF">0</b> &lt; r)</span>
+<span data-line id="l83">    (h : ∀ z, dist z c = r → ∃ i ∈ s, z ∈ A i) : ∃ i ∈ s, A i = ⊤ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">  <b class="sD73A49F97583">have</b> hinf : (Metric.sphere c r).Infinite := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l85">    <b class="sD73A49F97583">have</b> hrank : <b class="s005CC579B8FF">1</b> &lt; Module.rank ℝ E := <b class="sD73A49F97583">by</b> rw [← Module.finrank_eq_rank, hE]; norm_num</span>
+<span data-line id="l86">    <b class="sD73A49F97583">have</b> : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (<b class="sD73A49F97583">by</b> rw [hE]; norm_num)</span>
+<span data-line id="l87">    obtain ⟨v, hv⟩ := exists_norm_eq E hr.le</span>
+<span data-line id="l88">    refine (isPreconnected_sphere hrank c r).infinite_of_nontrivial ⟨c + v, <b class="sD73A49F97583">by</b> simp [hv], c - v, <b class="sD73A49F97583">by</b> simp [hv], <b class="sD73A49F97583">fun</b> he =&gt; ?_⟩</span>
+<span data-line id="l89">    <b class="sD73A49F97583">have</b> h1 : v + v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">      <b class="sD73A49F97583">have</b> h2 : c + v - (c - v) = <b class="s005CC579B8FF">0</b> := sub_eq_zero.<b class="s005CC579B8FF">2</b> he</span>
+<span data-line id="l91">      rw [← h2]; abel</span>
+<span data-line id="l92">    <b class="sD73A49F97583">have</b> h2 : v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [← two_smul ℝ v] at h1; exact (smul_eq_zero.<b class="s005CC579B8FF">1</b> h1).resolve_left two_ne_zero</span>
+<span data-line id="l93">    rw [h2, norm_zero] at hv</span>
+<span data-line id="l94">    exact hr.ne hv</span>
+<span data-line id="l95">  obtain ⟨i, hi, hAi⟩ : ∃ i ∈ s, (Metric.sphere c r ∩ (A i : Set E)).Infinite := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l96">    by_contra hc</span>
+<span data-line id="l97">    push Not at hc</span>
+<span data-line id="l98">    refine hinf ((s.finite_toSet.biUnion <b class="sD73A49F97583">fun</b> i hi =&gt; hc i hi).subset <b class="sD73A49F97583">fun</b> z hz =&gt; ?_)</span>
+<span data-line id="l99">    obtain ⟨i, hi, hz&#039;⟩ := h z hz</span>
+<span data-line id="l100">    exact Set.mem_biUnion hi ⟨hz, hz&#039;⟩</span>
+<span data-line id="l101">  refine ⟨i, hi, ?_⟩</span>
+<span data-line id="l102">  classical</span>
+<span data-line id="l103">  obtain ⟨t, ht, hcard⟩ := hAi.exists_subset_card_eq <b class="s005CC579B8FF">3</b></span>
+<span data-line id="l104">  obtain ⟨p, q, u, hpq, hpu, hqu, rfl⟩ := Finset.card_eq_three.<b class="s005CC579B8FF">1</b> hcard</span>
+<span data-line id="l105">  <b class="sD73A49F97583">have</b> hp := ht (<b class="sD73A49F97583">show</b> p ∈ (({p, q, u} : Finset E) : Set E) <b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> hq := ht (<b class="sD73A49F97583">show</b> q ∈ (({p, q, u} : Finset E) : Set E) <b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l107">  <b class="sD73A49F97583">have</b> hu := ht (<b class="sD73A49F97583">show</b> u ∈ (({p, q, u} : Finset E) : Set E) <b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l108">  <b class="sD73A49F97583">have</b> hcos : EuclideanGeometry.Cospherical ({p, q, u} : Set E) := ⟨c, r, <b class="sD73A49F97583">by</b> rintro x (rfl | rfl | rfl) &lt;;&gt; [exact hp.<b class="s005CC579B8FF">1</b>; exact hq.<b class="s005CC579B8FF">1</b>; exact hu.<b class="s005CC579B8FF">1</b>]⟩</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> hind := hcos.affineIndependent_of_ne hpq hpu hqu</span>
+<span data-line id="l110">  <b class="sD73A49F97583">have</b> hspan : affineSpan ℝ (Set.range ![p, q, u]) = ⊤ := hind.affineSpan_eq_top_iff_card_eq_finrank_add_one.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> simp [hE])</span>
+<span data-line id="l111">  rw [eq_top_iff, ← hspan, affineSpan_le]</span>
+<span data-line id="l112">  rintro _ ⟨j, rfl⟩</span>
+<span data-line id="l113">  fin_cases j &lt;;&gt; [exact hp.<b class="s005CC579B8FF">2</b>; exact hq.<b class="s005CC579B8FF">2</b>; exact hu.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s6A737D6A737D">/-- **No product of measurements that are linear in `(1, z)` has a circle of zeros** (with other features, such as `|z|²`, it can): a product of positive semidefinite quadratics and a function without zeros that vanishes on a circle in the</b></span>
+<span data-line id="l116"><b class="s6A737D6A737D">plane vanishes everywhere. -/</b></span>
+<span data-line id="l117"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">product_not_circle</b> [FiniteDimensional ℝ E] (hE : Module.finrank ℝ E = <b class="s005CC579B8FF">2</b>) {ι : <b class="sD73A49F97583">Type</b>*} (s : Finset ι) (L : ι → ℝ × E →ₗ[ℝ] F) {g : E → ℝ} (hg : ∀ z, <b class="s005CC579B8FF">0</b> &lt; g z) (c : E)</span>
+<span data-line id="l118">    {r : ℝ} (hr : <b class="s005CC579B8FF">0</b> &lt; r) (h : ∀ z, dist z c = r → g z * ∏ i ∈ s, quad (L i) z = <b class="s005CC579B8FF">0</b>) (z : E) : g z * ∏ i ∈ s, quad (L i) z = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">  obtain ⟨i, hi, hA⟩ := cover_circle hE s (<b class="sD73A49F97583">fun</b> i =&gt; zeroSet (L i)) c hr <b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l120">    obtain ⟨i, hi, h1⟩ := prod_eq_zero_iff.<b class="s005CC579B8FF">1</b> ((mul_eq_zero.<b class="s005CC579B8FF">1</b> (h z hz)).resolve_left (hg z).ne&#039;)</span>
+<span data-line id="l121">    exact ⟨i, hi, (zeroSet_affine _ _).<b class="s005CC579B8FF">1</b> h1⟩</span>
+<span data-line id="l122">  rw [prod_eq_zero (f := <b class="sD73A49F97583">fun</b> i =&gt; quad (L i) z) hi ((zeroSet_affine _ _).<b class="s005CC579B8FF">2</b> (hA ▸ AffineSubspace.mem_top ℝ E z)), mul_zero]</span>
+<span data-line id="l123"></span>
+<span data-line id="l124">omit [InnerProductSpace ℝ E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l125"><b class="s6A737D6A737D">/-- **One squared amplitude has it**: `g (|z - c|² - r²)²` vanishes exactly on the circle. -/</b></span>
+<span data-line id="l126"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">amplitude_circle</b> {g : E → ℝ} (hg : ∀ z, <b class="s005CC579B8FF">0</b> &lt; g z) (c : E) {r : ℝ} (hr : <b class="s005CC579B8FF">0</b> ≤ r) (z : E) : g z * (‖z - c‖ ^ <b class="s005CC579B8FF">2</b> - r ^ <b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ↔ dist z c = r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l127">  rw [mul_eq_zero, or_iff_right (hg z).ne&#039;, pow_eq_zero_iff two_ne_zero, sub_eq_zero, dist_eq_norm, sq_eq_sq₀ (norm_nonneg _) hr]</span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="sD73A49F97583">end</b> Zeros</span>
+<span data-line id="l130"></span>
+<span data-line id="l131"><b class="sD73A49F97583">end</b> Lenticulum.BornJoint</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

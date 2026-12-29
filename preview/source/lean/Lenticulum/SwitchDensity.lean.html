@@ -1,0 +1,575 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SwitchDensity.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="SwitchDensity.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/SwitchDensity.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/SwitchDensity.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">SwitchDensity.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/SwitchDensity.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/SwitchDensity.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.SoftSwitch</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.MeasureTheory.Function.SimpleFuncDense</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.MeasureTheory.Measure.Haar.NormedSpace</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.Topology.TietzeExtension</span>
+<span data-line id="l6"><b class="sD73A49F97583">import</b> Mathlib.Topology.UrysohnsLemma</span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># Switching quadratics approximate every continuous energy</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">`vault/Foundations/Universal Approximation by Switching Quadratics.md` §2–§5. The branches `quad c l a z = c i + l / 2 * ‖z - a i‖²` share one</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">curvature `l`.</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `convexOn_overlay`, `convexOn_partialMin`, `convex_minimisers`, `double_well_error`: affine wiring and partial minimisation keep convexity,</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">  so convex parts cannot approximate `(z² - 1)²` within less than `1/2`.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `exists_hardSwitch`: minima of such branches are dense in the continuous functions on a compact set. `hardSwitch_lipschitz`: explicit</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">  constants for a Lipschitz target.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `le_softMin`, `softMin_le`: the soft minimum is within `T log N` of the hard one.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">* `exists_softSwitch`: soft minima are dense at any fixed temperature. The proof smooths `exp (-f / T)` with a Gaussian and replaces the</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">  integral by a finite sum with positive weights.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">* `CurvatureCap`, `error_of_cap`: with curvatures of at most `L`, both kinds miss a steeper parabola by a fixed amount.</b></span>
+<span data-line id="l22"><b class="s6A737D6A737D">* `gibbs_ratio`: an energy error `ε` changes normalised Gibbs densities by a factor of at most `exp (2 ε / T)`.</b></span>
+<span data-line id="l23"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">open</b> Finset Filter Topology MeasureTheory Lenticulum.SoftSwitch</span>
+<span data-line id="l26"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="sD73A49F97583">namespace</b> Lenticulum.SwitchDensity</span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s6A737D6A737D">/-! ### Convex parts -/</b></span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="sD73A49F97583">section</b> Convex</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [AddCommGroup E] [Module ℝ E]</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s6A737D6A737D">/-- **Affine wiring keeps convexity.** -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">convexOn_overlay</b> {I : <b class="sD73A49F97583">Type</b>*} [Fintype I] {G : I → <b class="sD73A49F97583">Type</b>*} [∀ i, AddCommGroup (G i)] [∀ i, Module ℝ (G i)] (A : ∀ i, E →ᵃ[ℝ] G i)</span>
+<span data-line id="l38">    {f : ∀ i, G i → ℝ} (hf : ∀ i, ConvexOn ℝ Set.univ (f i)) : ConvexOn ℝ Set.univ <b class="sD73A49F97583">fun</b> z =&gt; ∑ i, f i (A i z) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l39">  refine ⟨convex_univ, <b class="sD73A49F97583">fun</b> x _ y _ a b ha hb hab =&gt; ?_⟩</span>
+<span data-line id="l40">  simp only [smul_eq_mul, mul_sum, ← sum_add_distrib]</span>
+<span data-line id="l41">  refine sum_le_sum <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l42">  rw [Convex.combo_affine_apply hab]</span>
+<span data-line id="l43">  exact (hf i).<b class="s005CC579B8FF">2</b> trivial trivial ha hb hab</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="s6A737D6A737D">/-- **Partial minimisation keeps joint convexity**, where the infimum is finite. -/</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">convexOn_partialMin</b> {H : <b class="sD73A49F97583">Type</b>*} [AddCommGroup H] [Module ℝ H] {f : E × H → ℝ} (hf : ConvexOn ℝ Set.univ f)</span>
+<span data-line id="l47">    (hb : ∀ x, BddBelow (Set.range <b class="sD73A49F97583">fun</b> h =&gt; f (x, h))) : ConvexOn ℝ Set.univ <b class="sD73A49F97583">fun</b> x =&gt; ⨅ h, f (x, h) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l48">  refine ⟨convex_univ, <b class="sD73A49F97583">fun</b> x _ y _ a b ha hb&#039; hab =&gt; le_of_forall_pos_le_add <b class="sD73A49F97583">fun</b> ε hε =&gt; ?_⟩</span>
+<span data-line id="l49">  obtain ⟨h, h1⟩ := exists_lt_of_ciInf_lt (lt_add_of_pos_right (⨅ h, f (x, h)) hε)</span>
+<span data-line id="l50">  obtain ⟨k, h2⟩ := exists_lt_of_ciInf_lt (lt_add_of_pos_right (⨅ h, f (y, h)) hε)</span>
+<span data-line id="l51">  <b class="sD73A49F97583">have</b> h3 := hf.<b class="s005CC579B8FF">2</b> (Set.mem_univ (x, h)) (Set.mem_univ (y, k)) ha hb&#039; hab</span>
+<span data-line id="l52">  <b class="sD73A49F97583">have</b> h4 := ciInf_le (hb (a • x + b • y)) (a • h + b • k)</span>
+<span data-line id="l53">  simp only [smul_eq_mul, Prod.smul_mk, Prod.mk_add_mk] at h3 h4 ⊢</span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> h5 := mul_le_mul_of_nonneg_left h1.le ha</span>
+<span data-line id="l55">  <b class="sD73A49F97583">have</b> h6 := mul_le_mul_of_nonneg_left h2.le hb&#039;</span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> h7 : a * ε + b * ε = ε := <b class="sD73A49F97583">by</b> rw [← add_mul, hab, one_mul]</span>
+<span data-line id="l57">  linarith</span>
+<span data-line id="l58"></span>
+<span data-line id="l59"><b class="s6A737D6A737D">/-- The global minima of a convex energy form a convex set. -/</b></span>
+<span data-line id="l60"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">convex_minimisers</b> {f : E → ℝ} (hf : ConvexOn ℝ Set.univ f) : Convex ℝ {x | ∀ y, f x ≤ f y} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l61">  intro x hx y hy a b ha hb hab z</span>
+<span data-line id="l62">  <b class="sD73A49F97583">have</b> h := hf.<b class="s005CC579B8FF">2</b> (Set.mem_univ x) (Set.mem_univ y) ha hb hab</span>
+<span data-line id="l63">  simp only [smul_eq_mul] at h</span>
+<span data-line id="l64">  <b class="sD73A49F97583">have</b> h1 := mul_le_mul_of_nonneg_left (hx z) ha</span>
+<span data-line id="l65">  <b class="sD73A49F97583">have</b> h2 := mul_le_mul_of_nonneg_left (hy z) hb</span>
+<span data-line id="l66">  <b class="sD73A49F97583">have</b> h3 : a * f z + b * f z = f z := <b class="sD73A49F97583">by</b> rw [← add_mul, hab, one_mul]</span>
+<span data-line id="l67">  linarith</span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="s6A737D6A737D">/-- **Convex energies miss the double well** `(z² - 1)²` on `[-1, 1]` by at least `1/2`. -/</b></span>
+<span data-line id="l70"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">double_well_error</b> {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Icc (-<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">1</b>) f) {ε : ℝ}</span>
+<span data-line id="l71">    (h : ∀ z ∈ Set.Icc (-<b class="s005CC579B8FF">1</b> : ℝ) <b class="s005CC579B8FF">1</b>, |f z - (z ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>) ^ <b class="s005CC579B8FF">2</b>| ≤ ε) : <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> ≤ ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l72">  <b class="sD73A49F97583">have</b> h1 := hf.<b class="s005CC579B8FF">2</b> (x := -<b class="s005CC579B8FF">1</b>) (y := <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> simp) (<b class="sD73A49F97583">by</b> simp) (<b class="sD73A49F97583">by</b> norm_num : (<b class="s005CC579B8FF">0</b> : ℝ) ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> norm_num : (<b class="s005CC579B8FF">0</b> : ℝ) ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l73">  <b class="sD73A49F97583">have</b> h2 := abs_le.mp (h (-<b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> simp))</span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> h3 := abs_le.mp (h <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">by</b> simp))</span>
+<span data-line id="l75">  <b class="sD73A49F97583">have</b> h4 := abs_le.mp (h <b class="s005CC579B8FF">0</b> (<b class="sD73A49F97583">by</b> simp))</span>
+<span data-line id="l76">  norm_num at h1 h2 h3 h4</span>
+<span data-line id="l77">  linarith [h1, h2.<b class="s005CC579B8FF">2</b>, h3.<b class="s005CC579B8FF">2</b>, h4.<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="sD73A49F97583">end</b> Convex</span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="s6A737D6A737D">/-! ### Hard switches -/</b></span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="sD73A49F97583">section</b> Hard</span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] {ι : <b class="sD73A49F97583">Type</b>*}</span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="s6A737D6A737D">/-- Quadratic branches with the common curvature `l`. -/</b></span>
+<span data-line id="l88"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">quad</b> (c : ι → ℝ) (l : ℝ) (a : ι → E) (z : E) (i : ι) : ℝ := c i + l / <b class="s005CC579B8FF">2</b> * ‖z - a i‖ ^ <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="sD73A49F97583">variable</b> [Fintype ι]</span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">iInf_le_quad</b> (e : ι → ℝ) (i : ι) : ⨅ j, e j ≤ e i := ciInf_le (Set.finite_range e).bddBelow i</span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="sD73A49F97583">variable</b> [Nonempty ι]</span>
+<span data-line id="l95"></span>
+<span data-line id="l96"><b class="s6A737D6A737D">/-- **Hard switches are dense**: on a nonempty compact set, minima of finitely many quadratics of one curvature approximate every continuous</b></span>
+<span data-line id="l97"><b class="s6A737D6A737D">function. The centres can be taken in the set and the offsets as the values there. -/</b></span>
+<span data-line id="l98"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_hardSwitch</b> {K : Set E} (hK : IsCompact K) (hne : K.Nonempty) {f : E → ℝ} (hf : ContinuousOn f K) {ε : ℝ} (hε : <b class="s005CC579B8FF">0</b> &lt; ε) :</span>
+<span data-line id="l99">    ∃ s : Finset E, s.Nonempty ∧ (s : Set E) ⊆ K ∧ ∃ l &gt; <b class="s005CC579B8FF">0</b>, ∀ z ∈ K,</span>
+<span data-line id="l100">      |(⨅ i, quad (<b class="sD73A49F97583">fun</b> a : s =&gt; f a) l (<b class="sD73A49F97583">fun</b> a : s =&gt; (a : E)) z i) - f z| &lt; ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l101">  obtain ⟨δ, hδ, hosc⟩ := Metric.uniformContinuousOn_iff.mp (hK.uniformContinuousOn_of_continuous hf) (ε / <b class="s005CC579B8FF">2</b>) (half_pos hε)</span>
+<span data-line id="l102">  obtain ⟨p, hp, hmin⟩ := hK.exists_isMinOn hne hf</span>
+<span data-line id="l103">  obtain ⟨q, hq, hmax⟩ := hK.exists_isMaxOn hne hf</span>
+<span data-line id="l104">  <b class="sD73A49F97583">have</b> hD : <b class="s005CC579B8FF">0</b> ≤ f q - f p := sub_nonneg.mpr (hmin hq)</span>
+<span data-line id="l105">  set l := <b class="s005CC579B8FF">2</b> * (f q - f p + <b class="s005CC579B8FF">1</b>) / δ ^ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">with</b> hl</span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> hl0 : <b class="s005CC579B8FF">0</b> &lt; l := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l107">  <b class="sD73A49F97583">have</b> hlδ : l / <b class="s005CC579B8FF">2</b> * δ ^ <b class="s005CC579B8FF">2</b> = f q - f p + <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [hl]; field_simp</span>
+<span data-line id="l108">  -- a net so fine that a quadratic stays below `ε / <b class="s005CC579B8FF">2</b>`</span>
+<span data-line id="l109">  obtain ⟨r, hr, hrδ, hrl⟩ : ∃ r &gt; <b class="s005CC579B8FF">0</b>, r ≤ δ ∧ l / <b class="s005CC579B8FF">2</b> * r ^ <b class="s005CC579B8FF">2</b> ≤ ε / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">    refine ⟨min δ √(ε / l), lt_min hδ (Real.sqrt_pos.mpr (<b class="sD73A49F97583">by</b> positivity)), min_le_left _ _, ?_⟩</span>
+<span data-line id="l111">    <b class="sD73A49F97583">have</b> h1 : min δ √(ε / l) ^ <b class="s005CC579B8FF">2</b> ≤ ε / l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l112">      <b class="sD73A49F97583">calc</b> _ ≤ √(ε / l) ^ <b class="s005CC579B8FF">2</b> := pow_le_pow_left₀ (le_min hδ.le (Real.sqrt_nonneg _)) (min_le_right _ _) <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l113">        _ = _ := Real.sq_sqrt (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l114">    <b class="sD73A49F97583">calc</b> _ ≤ l / <b class="s005CC579B8FF">2</b> * (ε / l) := mul_le_mul_of_nonneg_left h1 (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l115">      _ = _ := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l116">  obtain ⟨t, htK, htf, hcov⟩ := hK.finite_cover_balls hr</span>
+<span data-line id="l117">  <b class="sD73A49F97583">have</b> hts : t.Nonempty := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l118">    obtain ⟨a, ha, -⟩ := Set.mem_iUnion₂.mp (hcov hp); exact ⟨a, ha⟩</span>
+<span data-line id="l119">  refine ⟨htf.toFinset, <b class="sD73A49F97583">by</b> simpa using hts, <b class="sD73A49F97583">by</b> simpa using htK, l, hl0, <b class="sD73A49F97583">fun</b> z hz =&gt; ?_⟩</span>
+<span data-line id="l120">  <b class="sD73A49F97583">have</b> : Nonempty htf.toFinset := <b class="sD73A49F97583">by</b> obtain ⟨a, ha⟩ := hts; exact ⟨⟨a, <b class="sD73A49F97583">by</b> simpa using ha⟩⟩</span>
+<span data-line id="l121">  obtain ⟨a, ha, hza⟩ := Set.mem_iUnion₂.mp (hcov hz)</span>
+<span data-line id="l122">  <b class="sD73A49F97583">have</b> hza&#039; : ‖z - a‖ &lt; r := <b class="sD73A49F97583">by</b> rwa [Metric.mem_ball, dist_eq_norm] at hza</span>
+<span data-line id="l123">  rw [abs_lt]</span>
+<span data-line id="l124">  constructor</span>
+<span data-line id="l125">  · <b class="sD73A49F97583">have</b> h1 : f z - ε / <b class="s005CC579B8FF">2</b> ≤ ⨅ i, quad (<b class="sD73A49F97583">fun</b> a : htf.toFinset =&gt; f a) l (<b class="sD73A49F97583">fun</b> a : htf.toFinset =&gt; (a : E)) z i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l126">      refine le_ciInf <b class="sD73A49F97583">fun</b> i =&gt; ?_</span>
+<span data-line id="l127">      <b class="sD73A49F97583">have</b> hi : (i : E) ∈ K := htK (htf.mem_toFinset.mp i.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l128">      unfold quad</span>
+<span data-line id="l129">      rcases lt_or_ge ‖z - i‖ δ <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l130">      · <b class="sD73A49F97583">have</b> h2 := hosc z hz i hi (<b class="sD73A49F97583">by</b> rwa [dist_eq_norm])</span>
+<span data-line id="l131">        rw [Real.dist_eq, abs_lt] at h2</span>
+<span data-line id="l132">        <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">0</b> ≤ l / <b class="s005CC579B8FF">2</b> * ‖z - i‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l133">        linarith [h2.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l134">      · <b class="sD73A49F97583">have</b> h2 : l / <b class="s005CC579B8FF">2</b> * δ ^ <b class="s005CC579B8FF">2</b> ≤ l / <b class="s005CC579B8FF">2</b> * ‖z - i‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l135">        <b class="sD73A49F97583">have</b> h3 : f p ≤ f i := hmin hi</span>
+<span data-line id="l136">        <b class="sD73A49F97583">have</b> h4 : f z ≤ f q := hmax hz</span>
+<span data-line id="l137">        linarith</span>
+<span data-line id="l138">    linarith</span>
+<span data-line id="l139">  · <b class="sD73A49F97583">have</b> h1 := iInf_le_quad (quad (<b class="sD73A49F97583">fun</b> a : htf.toFinset =&gt; f a) l (<b class="sD73A49F97583">fun</b> a : htf.toFinset =&gt; (a : E)) z) ⟨a, <b class="sD73A49F97583">by</b> simpa using ha⟩</span>
+<span data-line id="l140">    <b class="sD73A49F97583">have</b> h2 := hosc a (htK ha) z hz (<b class="sD73A49F97583">by</b> rw [dist_comm, dist_eq_norm]; exact hza&#039;.trans_le hrδ)</span>
+<span data-line id="l141">    rw [Real.dist_eq, abs_lt] at h2</span>
+<span data-line id="l142">    <b class="sD73A49F97583">have</b> h3 : l / <b class="s005CC579B8FF">2</b> * ‖z - a‖ ^ <b class="s005CC579B8FF">2</b> ≤ l / <b class="s005CC579B8FF">2</b> * r ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l143">    simp only [quad] at h1 ⊢</span>
+<span data-line id="l144">    linarith [h2.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l145"></span>
+<span data-line id="l146"><b class="s6A737D6A737D">/-- **Explicit constants** for a target with Lipschitz constant `L &gt; 0`: the curvature `L² / ε` and a net of mesh `ε / (2 L)`. -/</b></span>
+<span data-line id="l147"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hardSwitch_lipschitz</b> {K : Set E} {f : E → ℝ} {L ε : ℝ} (hL : <b class="s005CC579B8FF">0</b> &lt; L) (hε : <b class="s005CC579B8FF">0</b> &lt; ε) (hf : ∀ x ∈ K, ∀ y ∈ K, |f x - f y| ≤ L * ‖x - y‖)</span>
+<span data-line id="l148">    {a : ι → E} (ha : ∀ i, a i ∈ K) (hnet : ∀ z ∈ K, ∃ i, ‖z - a i‖ ≤ ε / (<b class="s005CC579B8FF">2</b> * L)) {z : E} (hz : z ∈ K) :</span>
+<span data-line id="l149">    |(⨅ i, quad (<b class="sD73A49F97583">fun</b> i =&gt; f (a i)) (L ^ <b class="s005CC579B8FF">2</b> / ε) a z i) - f z| &lt; ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l150">  <b class="sD73A49F97583">have</b> h1 : f z - ε / <b class="s005CC579B8FF">2</b> ≤ ⨅ i, quad (<b class="sD73A49F97583">fun</b> i =&gt; f (a i)) (L ^ <b class="s005CC579B8FF">2</b> / ε) a z i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l151">    refine le_ciInf <b class="sD73A49F97583">fun</b> i =&gt; ?_</span>
+<span data-line id="l152">    <b class="sD73A49F97583">have</b> h2 := (abs_le.mp (hf z hz _ (ha i))).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l153">    <b class="sD73A49F97583">have</b> h3 : L ^ <b class="s005CC579B8FF">2</b> / ε / <b class="s005CC579B8FF">2</b> * ‖z - a i‖ ^ <b class="s005CC579B8FF">2</b> - L * ‖z - a i‖ + ε / <b class="s005CC579B8FF">2</b> = (L * ‖z - a i‖ - ε) ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * ε) := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l154">    <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">0</b> ≤ (L * ‖z - a i‖ - ε) ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * ε) := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l155">    unfold quad</span>
+<span data-line id="l156">    linarith</span>
+<span data-line id="l157">  obtain ⟨i, hi⟩ := hnet z hz</span>
+<span data-line id="l158">  <b class="sD73A49F97583">have</b> h2 := iInf_le_quad (quad (<b class="sD73A49F97583">fun</b> i =&gt; f (a i)) (L ^ <b class="s005CC579B8FF">2</b> / ε) a z) i</span>
+<span data-line id="l159">  <b class="sD73A49F97583">have</b> h3 := (abs_le.mp (hf z hz _ (ha i))).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> h4 : L * ‖z - a i‖ ≤ ε / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l161">    <b class="sD73A49F97583">calc</b> _ ≤ L * (ε / (<b class="s005CC579B8FF">2</b> * L)) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l162">      _ = _ := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l163">  <b class="sD73A49F97583">have</b> h5 : L ^ <b class="s005CC579B8FF">2</b> / ε / <b class="s005CC579B8FF">2</b> * ‖z - a i‖ ^ <b class="s005CC579B8FF">2</b> = (L * ‖z - a i‖) ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * ε) := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l164">  <b class="sD73A49F97583">have</b> h6 : (L * ‖z - a i‖) ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * ε) ≤ ε / <b class="s005CC579B8FF">8</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l165">    rw [div_le_iff₀ (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l166">    nlinarith [mul_nonneg hL.le (norm_nonneg (z - a i))]</span>
+<span data-line id="l167">  simp only [quad] at h1 h2 ⊢</span>
+<span data-line id="l168">  rw [h5] at h2</span>
+<span data-line id="l169">  rw [abs_lt]</span>
+<span data-line id="l170">  constructor &lt;;&gt; linarith</span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="s6A737D6A737D">/-! ### Soft and hard minimum -/</b></span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="s6A737D6A737D">/-- The soft minimum is below the hard one. -/</b></span>
+<span data-line id="l175"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">softMin_le</b> {T : ℝ} (hT : <b class="s005CC579B8FF">0</b> &lt; T) (e : ι → ℝ) : softMin T e ≤ ⨅ i, e i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">  refine le_ciInf <b class="sD73A49F97583">fun</b> i =&gt; ?_</span>
+<span data-line id="l177">  <b class="sD73A49F97583">have</b> h1 : Real.exp (-e i / T) ≤ SoftSwitch.partition T e := single_le_sum (f := <b class="sD73A49F97583">fun</b> i =&gt; Real.exp (-e i / T)) (<b class="sD73A49F97583">fun</b> _ _ =&gt; (Real.exp_pos _).le) (mem_univ i)</span>
+<span data-line id="l178">  <b class="sD73A49F97583">have</b> h2 := (Real.le_log_iff_exp_le (partition_pos T e)).mpr h1</span>
+<span data-line id="l179">  rw [div_le_iff₀ hT] at h2</span>
+<span data-line id="l180">  unfold softMin</span>
+<span data-line id="l181">  linarith</span>
+<span data-line id="l182"></span>
+<span data-line id="l183"><b class="s6A737D6A737D">/-- It is at most `T log N` below, for `N` branches. -/</b></span>
+<span data-line id="l184"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">le_softMin</b> {T : ℝ} (hT : <b class="s005CC579B8FF">0</b> &lt; T) (e : ι → ℝ) : (⨅ i, e i) - T * Real.log (Fintype.card ι) ≤ softMin T e := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l185">  <b class="sD73A49F97583">have</b> h1 : SoftSwitch.partition T e ≤ Fintype.card ι * Real.exp (-(⨅ i, e i) / T) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l186">    <b class="sD73A49F97583">calc</b> _ ≤ ∑ _i : ι, Real.exp (-(⨅ i, e i) / T) := sum_le_sum <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l187">          <b class="sD73A49F97583">have</b> := iInf_le_quad e i; gcongr</span>
+<span data-line id="l188">      _ = _ := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l189">  <b class="sD73A49F97583">have</b> hN : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; Fintype.card ι := <b class="sD73A49F97583">by</b> exact_mod_cast Fintype.card_pos</span>
+<span data-line id="l190">  <b class="sD73A49F97583">have</b> h2 := Real.log_le_log (partition_pos T e) h1</span>
+<span data-line id="l191">  rw [Real.log_mul hN.ne&#039; (Real.exp_pos _).ne&#039;, Real.log_exp] at h2</span>
+<span data-line id="l192">  <b class="sD73A49F97583">have</b> h3 := mul_le_mul_of_nonneg_left h2 hT.le</span>
+<span data-line id="l193">  rw [mul_add, mul_div_cancel₀ _ hT.ne&#039;] at h3</span>
+<span data-line id="l194">  unfold softMin</span>
+<span data-line id="l195">  linarith</span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="sD73A49F97583">end</b> Hard</span>
+<span data-line id="l198"></span>
+<span data-line id="l199"><b class="s6A737D6A737D">/-! ### Soft switches at a fixed temperature -/</b></span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="sD73A49F97583">section</b> Soft</span>
+<span data-line id="l202"></span>
+<span data-line id="l203"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E]</span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="s6A737D6A737D">/-- The Gaussian bump `exp (-b ‖v‖²)`. -/</b></span>
+<span data-line id="l206"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">bump</b> (b : ℝ) (v : E) : ℝ := Real.exp (-b * ‖v‖ ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l207"></span>
+<span data-line id="l208"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_bump</b> (b : ℝ) : Continuous (bump b : E → ℝ) := <b class="sD73A49F97583">by</b> unfold bump; fun_prop</span>
+<span data-line id="l209"></span>
+<span data-line id="l210"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bump_pos</b> (b : ℝ) (v : E) : <b class="s005CC579B8FF">0</b> &lt; bump b v := Real.exp_pos _</span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="sD73A49F97583">variable</b> [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]</span>
+<span data-line id="l213"></span>
+<span data-line id="l214"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_bump</b> {b : ℝ} (hb : <b class="s005CC579B8FF">0</b> &lt; b) : Integrable (bump b : E → ℝ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l215">  <b class="sD73A49F97583">have</b> h := (GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (V := E) (b := (b : ℂ)) (<b class="sD73A49F97583">by</b> simpa using hb) <b class="s005CC579B8FF">0 0</b>).norm</span>
+<span data-line id="l216">  refine h.congr (Eventually.of_forall <b class="sD73A49F97583">fun</b> v =&gt; ?_)</span>
+<span data-line id="l217">  simp only [Complex.norm_exp, bump, zero_mul, add_zero]</span>
+<span data-line id="l218">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l219">  rw [← Complex.ofReal_pow, ← Complex.ofReal_neg, ← Complex.ofReal_mul, Complex.ofReal_re]</span>
+<span data-line id="l220"></span>
+<span data-line id="l221"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_bump_pos</b> {b : ℝ} (hb : <b class="s005CC579B8FF">0</b> &lt; b) : <b class="s005CC579B8FF">0</b> &lt; ∫ v : E, bump b v :=</span>
+<span data-line id="l222">  integral_pos_of_integrable_nonneg_ne_zero (continuous_bump b) (integrable_bump hb) (<b class="sD73A49F97583">fun</b> v =&gt; (bump_pos b v).le) (bump_pos b <b class="s005CC579B8FF">0</b>).ne&#039;</span>
+<span data-line id="l223"></span>
+<span data-line id="l224"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_norm_mul_bump</b> {b : ℝ} (hb : <b class="s005CC579B8FF">0</b> &lt; b) : Integrable <b class="sD73A49F97583">fun</b> v : E =&gt; ‖v‖ * bump b v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l225">  refine ((integrable_bump (E := E) (half_pos hb)).const_mul (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">1</b> / b)).mono&#039;</span>
+<span data-line id="l226">    (continuous_norm.mul (continuous_bump b)).aestronglyMeasurable (Eventually.of_forall <b class="sD73A49F97583">fun</b> v =&gt; ?_)</span>
+<span data-line id="l227">  rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (bump_pos _ _).le)]</span>
+<span data-line id="l228">  <b class="sD73A49F97583">have</b> h1 : bump b v = bump (b / <b class="s005CC579B8FF">2</b>) v * bump (b / <b class="s005CC579B8FF">2</b>) v := <b class="sD73A49F97583">by</b> unfold bump; rw [← Real.exp_add]; ring_nf</span>
+<span data-line id="l229">  <b class="sD73A49F97583">have</b> h2 : ‖v‖ * bump (b / <b class="s005CC579B8FF">2</b>) v ≤ <b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">1</b> / b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l230">    <b class="sD73A49F97583">have</b> h3 : b / <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b> + <b class="s005CC579B8FF">1</b> ≤ Real.exp (b / <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b>) := Real.add_one_le_exp _</span>
+<span data-line id="l231">    <b class="sD73A49F97583">have</b> h4 : ‖v‖ ≤ (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">1</b> / b) * (b / <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b> + <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l232">      <b class="sD73A49F97583">have</b> h5 : (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">1</b> / b) * (b / <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b> + <b class="s005CC579B8FF">1</b>) = b / <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b> + ‖v‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> + <b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">1</b> / b := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l233">      <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">0</b> ≤ b / <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l234">      <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> / b := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l235">      nlinarith [sq_nonneg (‖v‖ - <b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l236">    <b class="sD73A49F97583">have</b> h5 : bump (b / <b class="s005CC579B8FF">2</b>) v * Real.exp (b / <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b>) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> unfold bump; rw [← Real.exp_add]; simp</span>
+<span data-line id="l237">    <b class="sD73A49F97583">calc</b> _ ≤ ((<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">1</b> / b) * Real.exp (b / <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b>)) * bump (b / <b class="s005CC579B8FF">2</b>) v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l238">          gcongr</span>
+<span data-line id="l239">          · exact (bump_pos _ _).le</span>
+<span data-line id="l240">          · exact h4.trans (<b class="sD73A49F97583">by</b> gcongr)</span>
+<span data-line id="l241">      _ = (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">1</b> / b) * (bump (b / <b class="s005CC579B8FF">2</b>) v * Real.exp (b / <b class="s005CC579B8FF">2</b> * ‖v‖ ^ <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l242">      _ = _ := <b class="sD73A49F97583">by</b> rw [h5, mul_one]</span>
+<span data-line id="l243">  rw [h1, ← mul_assoc]</span>
+<span data-line id="l244">  exact mul_le_mul_of_nonneg_right h2 (bump_pos _ _).le</span>
+<span data-line id="l245"></span>
+<span data-line id="l246"><b class="s6A737D6A737D">/-- The mean length under a narrow bump is small. -/</b></span>
+<span data-line id="l247"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_norm_mul_bump</b> {R : ℝ} (hR : <b class="s005CC579B8FF">0</b> &lt; R) :</span>
+<span data-line id="l248">    ∫ v : E, ‖v‖ * bump (R ^ <b class="s005CC579B8FF">2</b>) v = (∫ v : E, ‖v‖ * bump <b class="s005CC579B8FF">1</b> v) / (∫ v : E, bump <b class="s005CC579B8FF">1</b> v) / R * ∫ v : E, bump (R ^ <b class="s005CC579B8FF">2</b>) v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l249">  <b class="sD73A49F97583">have</b> h0 : ∀ v : E, bump (R ^ <b class="s005CC579B8FF">2</b>) v = bump <b class="s005CC579B8FF">1</b> (R • v) := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l250">    unfold bump; rw [norm_smul, Real.norm_of_nonneg hR.le]; ring_nf</span>
+<span data-line id="l251">  <b class="sD73A49F97583">have</b> h1 : ∀ v : E, ‖v‖ * bump (R ^ <b class="s005CC579B8FF">2</b>) v = R⁻¹ * (‖R • v‖ * bump <b class="s005CC579B8FF">1</b> (R • v)) := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l252">    rw [h0, norm_smul, Real.norm_of_nonneg hR.le]; field_simp</span>
+<span data-line id="l253">  <b class="sD73A49F97583">have</b> h2 := (integral_bump_pos (E := E) one_pos).ne&#039;</span>
+<span data-line id="l254">  simp_rw [h1, h0]</span>
+<span data-line id="l255">  rw [integral_const_mul, Measure.integral_comp_smul volume (<b class="sD73A49F97583">fun</b> v : E =&gt; ‖v‖ * bump <b class="s005CC579B8FF">1</b> v) R, Measure.integral_comp_smul volume (bump <b class="s005CC579B8FF">1</b> : E → ℝ) R,</span>
+<span data-line id="l256">    smul_eq_mul, smul_eq_mul]</span>
+<span data-line id="l257">  field_simp</span>
+<span data-line id="l258"></span>
+<span data-line id="l259"><b class="s6A737D6A737D">/-- **Smoothing**: the mean of a continuous `g` with compact support under a narrow bump is uniformly close to `g`. -/</b></span>
+<span data-line id="l260"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_smoothing</b> {g : E → ℝ} (hg : Continuous g) (hgs : HasCompactSupport g) {η : ℝ} (hη : <b class="s005CC579B8FF">0</b> &lt; η) :</span>
+<span data-line id="l261">    ∃ R &gt; <b class="s005CC579B8FF">0</b>, ∀ z, |(∫ y, g y * bump (R ^ <b class="s005CC579B8FF">2</b>) (z - y)) - g z * ∫ v : E, bump (R ^ <b class="s005CC579B8FF">2</b>) v| ≤ η * ∫ v : E, bump (R ^ <b class="s005CC579B8FF">2</b>) v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l262">  obtain ⟨M, hM⟩ := hg.bounded_above_of_compact_support hgs</span>
+<span data-line id="l263">  <b class="sD73A49F97583">have</b> hM0 : <b class="s005CC579B8FF">0</b> ≤ M := (norm_nonneg _).trans (hM <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l264">  obtain ⟨δ, hδ, hosc⟩ := Metric.uniformContinuous_iff.mp (hgs.uniformContinuous_of_continuous hg) (η / <b class="s005CC579B8FF">2</b>) (half_pos hη)</span>
+<span data-line id="l265">  set κ := (∫ v : E, ‖v‖ * bump <b class="s005CC579B8FF">1</b> v) / (∫ v : E, bump <b class="s005CC579B8FF">1</b> v) <b class="sD73A49F97583">with</b> hκ</span>
+<span data-line id="l266">  <b class="sD73A49F97583">have</b> hκ0 : <b class="s005CC579B8FF">0</b> ≤ κ := div_nonneg (integral_nonneg <b class="sD73A49F97583">fun</b> v =&gt; mul_nonneg (norm_nonneg _) (bump_pos _ _).le) (integral_bump_pos one_pos).le</span>
+<span data-line id="l267">  set C := <b class="s005CC579B8FF">2</b> * M / δ <b class="sD73A49F97583">with</b> hC</span>
+<span data-line id="l268">  <b class="sD73A49F97583">have</b> hC0 : <b class="s005CC579B8FF">0</b> ≤ C := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l269">  set R := <b class="s005CC579B8FF">2</b> * C * κ / η + <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">with</b> hRdef</span>
+<span data-line id="l270">  <b class="sD73A49F97583">have</b> hR : <b class="s005CC579B8FF">0</b> &lt; R := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l271">  <b class="sD73A49F97583">have</b> hR2 : <b class="s005CC579B8FF">0</b> &lt; R ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l272">  refine ⟨R, hR, <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l273">  <b class="sD73A49F97583">have</b> h1 : ∫ y, g y * bump (R ^ <b class="s005CC579B8FF">2</b>) (z - y) = ∫ v, g (z - v) * bump (R ^ <b class="s005CC579B8FF">2</b>) v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l274">    rw [← integral_sub_left_eq_self (<b class="sD73A49F97583">fun</b> v =&gt; g (z - v) * bump (R ^ <b class="s005CC579B8FF">2</b>) v) volume z]</span>
+<span data-line id="l275">    simp</span>
+<span data-line id="l276">  <b class="sD73A49F97583">have</b> hi1 : Integrable <b class="sD73A49F97583">fun</b> v =&gt; g (z - v) * bump (R ^ <b class="s005CC579B8FF">2</b>) v :=</span>
+<span data-line id="l277">    (integrable_bump hR2).bdd_mul (c := M) (hg.comp (continuous_const.sub continuous_id)).aestronglyMeasurable (Eventually.of_forall <b class="sD73A49F97583">fun</b> v =&gt; hM _)</span>
+<span data-line id="l278">  rw [h1, ← integral_const_mul, ← integral_sub hi1 ((integrable_bump hR2).const_mul _)]</span>
+<span data-line id="l279">  <b class="sD73A49F97583">have</b> hpt : ∀ v, ‖g (z - v) * bump (R ^ <b class="s005CC579B8FF">2</b>) v - g z * bump (R ^ <b class="s005CC579B8FF">2</b>) v‖ ≤ η / <b class="s005CC579B8FF">2</b> * bump (R ^ <b class="s005CC579B8FF">2</b>) v + C * (‖v‖ * bump (R ^ <b class="s005CC579B8FF">2</b>) v) := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l280">    rw [← sub_mul, norm_mul, Real.norm_of_nonneg (bump_pos _ _).le, ← mul_assoc, ← add_mul]</span>
+<span data-line id="l281">    refine mul_le_mul_of_nonneg_right ?_ (bump_pos _ _).le</span>
+<span data-line id="l282">    rcases lt_or_ge ‖v‖ δ <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l283">    · <b class="sD73A49F97583">have</b> h2 := hosc (a := z - v) (b := z) (<b class="sD73A49F97583">by</b> rw [dist_eq_norm]; simpa using h)</span>
+<span data-line id="l284">      rw [dist_eq_norm] at h2</span>
+<span data-line id="l285">      <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">0</b> ≤ C * ‖v‖ := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l286">      linarith</span>
+<span data-line id="l287">    · <b class="sD73A49F97583">have</b> h2 : ‖g (z - v) - g z‖ ≤ <b class="s005CC579B8FF">2</b> * M := (norm_sub_le _ _).trans (<b class="sD73A49F97583">by</b> linarith [hM (z - v), hM z])</span>
+<span data-line id="l288">      <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">2</b> * M ≤ C * ‖v‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l289">        rw [hC, div_mul_eq_mul_div, le_div_iff₀ hδ]; gcongr</span>
+<span data-line id="l290">      linarith</span>
+<span data-line id="l291">  <b class="sD73A49F97583">have</b> hi2 := (integrable_bump (E := E) hR2).const_mul (η / <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l292">  <b class="sD73A49F97583">have</b> hi3 := (integrable_norm_mul_bump (E := E) hR2).const_mul C</span>
+<span data-line id="l293">  refine (norm_integral_le_of_norm_le (hi2.add hi3) (Eventually.of_forall hpt)).trans ?_</span>
+<span data-line id="l294">  <b class="sD73A49F97583">have</b> h4 : ∫ v : E, (η / <b class="s005CC579B8FF">2</b> * bump (R ^ <b class="s005CC579B8FF">2</b>) v + C * (‖v‖ * bump (R ^ <b class="s005CC579B8FF">2</b>) v)) =</span>
+<span data-line id="l295">      (η / <b class="s005CC579B8FF">2</b> + C * (κ / R)) * ∫ v : E, bump (R ^ <b class="s005CC579B8FF">2</b>) v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l296">    rw [integral_add hi2 hi3, integral_const_mul, integral_const_mul, integral_norm_mul_bump hR]; ring</span>
+<span data-line id="l297">  refine h4.le.trans (mul_le_mul_of_nonneg_right ?_ (integral_bump_pos hR2).le)</span>
+<span data-line id="l298">  <b class="sD73A49F97583">have</b> h5 : C * (κ / R) ≤ η / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l299">    rw [← mul_div_assoc, div_le_iff₀ hR, hRdef]</span>
+<span data-line id="l300">    <b class="sD73A49F97583">have</b> : η / <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">2</b> * C * κ / η + <b class="s005CC579B8FF">1</b>) = C * κ + η / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l301">    linarith</span>
+<span data-line id="l302">  linarith</span>
+<span data-line id="l303"></span>
+<span data-line id="l304"><b class="s6A737D6A737D">/-- **From an integral to a finite sum** with nonnegative weights, uniformly over all shifts of the bump. -/</b></span>
+<span data-line id="l305"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_finite_sum</b> {g : E → ℝ} (hg : Continuous g) (hgs : HasCompactSupport g) (hg0 : ∀ y, <b class="s005CC579B8FF">0</b> ≤ g y) {b : ℝ} (hb : <b class="s005CC579B8FF">0</b> &lt; b)</span>
+<span data-line id="l306">    {η : ℝ} (hη : <b class="s005CC579B8FF">0</b> &lt; η) :</span>
+<span data-line id="l307">    ∃ (N : ℕ) (a : ℕ → E) (w : ℕ → ℝ), (∀ n, <b class="s005CC579B8FF">0</b> ≤ w n) ∧ ∀ z, |(∑ n ∈ range (N + <b class="s005CC579B8FF">1</b>), w n * bump b (z - a n)) - ∫ y, g y * bump b (z - y)| ≤ η := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l308">  <b class="sD73A49F97583">have</b> hint : Integrable g := hg.integrable_of_hasCompactSupport hgs</span>
+<span data-line id="l309">  set m := ∫ y, g y <b class="sD73A49F97583">with</b> hm</span>
+<span data-line id="l310">  <b class="sD73A49F97583">have</b> hm0 : <b class="s005CC579B8FF">0</b> ≤ m := integral_nonneg hg0</span>
+<span data-line id="l311">  <b class="sD73A49F97583">have</b> hlim : Tendsto (bump b : E → ℝ) (cocompact E) (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l312">    refine Real.tendsto_exp_atBot.comp ?_</span>
+<span data-line id="l313">    <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> v : E =&gt; b * ‖v‖ ^ <b class="s005CC579B8FF">2</b>) (cocompact E) atTop :=</span>
+<span data-line id="l314">      ((tendsto_pow_atTop two_ne_zero).comp (tendsto_norm_cocompact_atTop)).const_mul_atTop hb</span>
+<span data-line id="l315">    exact (tendsto_neg_atTop_atBot.comp h1).congr <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l316">  obtain ⟨δ, hδ, hosc⟩ := Metric.uniformContinuous_iff.mp ((continuous_bump b).uniformContinuous_of_tendsto_cocompact hlim) (η / (m + <b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l317">  -- a finite net of the support, as a sequence</span>
+<span data-line id="l318">  obtain ⟨t, -, htf, hcov⟩ := hgs.isCompact.finite_cover_balls hδ</span>
+<span data-line id="l319">  obtain ⟨a, ha⟩ : ∃ a : ℕ → E, t ⊆ Set.range a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l320">    rcases t.eq_empty_or_nonempty <b class="sD73A49F97583">with</b> rfl | ht</span>
+<span data-line id="l321">    · exact ⟨<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">0</b>, <b class="sD73A49F97583">by</b> simp⟩</span>
+<span data-line id="l322">    · obtain ⟨a, ha⟩ := htf.countable.exists_eq_range ht; exact ⟨a, ha.subset⟩</span>
+<span data-line id="l323">  obtain ⟨N, hN⟩ : ∃ N, ∀ x ∈ t, ∃ n ≤ N, a n = x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l324">    choose! k hk using <b class="sD73A49F97583">fun</b> x (hx : x ∈ t) =&gt; ha hx</span>
+<span data-line id="l325">    obtain ⟨N, hN⟩ := (htf.image k).bddAbove</span>
+<span data-line id="l326">    exact ⟨N, <b class="sD73A49F97583">fun</b> x hx =&gt; ⟨k x, hN ⟨x, hx, rfl⟩, hk x hx⟩⟩</span>
+<span data-line id="l327">  <b class="sD73A49F97583">let</b> ind := SimpleFunc.nearestPtInd a N</span>
+<span data-line id="l328">  <b class="sD73A49F97583">have</b> hnear : ∀ y, g y ≠ <b class="s005CC579B8FF">0</b> → dist (a (ind y)) y &lt; δ := <b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l329">    obtain ⟨x, hx, hxy⟩ := Set.mem_iUnion₂.mp (hcov (subset_tsupport g hy))</span>
+<span data-line id="l330">    obtain ⟨n, hn, rfl⟩ := hN x hx</span>
+<span data-line id="l331">    <b class="sD73A49F97583">have</b> h1 := SimpleFunc.edist_nearestPt_le a y hn</span>
+<span data-line id="l332">    <b class="sD73A49F97583">have</b> h2 : edist (a (ind y)) y ≤ edist (a n) y := h1</span>
+<span data-line id="l333">    rw [edist_dist, edist_dist, ENNReal.ofReal_le_ofReal_iff dist_nonneg] at h2</span>
+<span data-line id="l334">    exact h2.trans_lt (<b class="sD73A49F97583">by</b> rwa [dist_comm])</span>
+<span data-line id="l335">  <b class="sD73A49F97583">have</b> hms : ∀ n, MeasurableSet (ind ⁻¹&#039; {n}) := <b class="sD73A49F97583">fun</b> n =&gt; ind.measurableSet_fiber n</span>
+<span data-line id="l336">  refine ⟨N, a, <b class="sD73A49F97583">fun</b> n =&gt; ∫ y <b class="sD73A49F97583">in</b> ind ⁻¹&#039; {n}, g y, <b class="sD73A49F97583">fun</b> n =&gt; integral_nonneg hg0, <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l337">  <b class="sD73A49F97583">have</b> hsum : ∑ n ∈ range (N + <b class="s005CC579B8FF">1</b>), (∫ y <b class="sD73A49F97583">in</b> ind ⁻¹&#039; {n}, g y) * bump b (z - a n) = ∫ y, g y * bump b (z - a (ind y)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l338">    <b class="sD73A49F97583">have</b> h1 : ∀ y, g y * bump b (z - a (ind y)) = ∑ n ∈ range (N + <b class="s005CC579B8FF">1</b>), (ind ⁻¹&#039; {n}).indicator (<b class="sD73A49F97583">fun</b> y =&gt; g y * bump b (z - a n)) y := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l339">      rw [sum_eq_single (ind y)]</span>
+<span data-line id="l340">      · simp</span>
+<span data-line id="l341">      · intro n _ hn; exact Set.indicator_of_notMem (<b class="sD73A49F97583">fun</b> h =&gt; hn (<b class="sD73A49F97583">by</b> simpa using h.symm)) _</span>
+<span data-line id="l342">      · intro h; exact absurd (mem_range.mpr (Nat.lt_succ_of_le (SimpleFunc.nearestPtInd_le a N y))) h</span>
+<span data-line id="l343">    simp_rw [h1]</span>
+<span data-line id="l344">    rw [integral_finsetSum _ <b class="sD73A49F97583">fun</b> n _ =&gt; (hint.mul_const _).indicator (hms n)]</span>
+<span data-line id="l345">    refine sum_congr rfl <b class="sD73A49F97583">fun</b> n _ =&gt; ?_</span>
+<span data-line id="l346">    rw [integral_indicator (hms n), integral_mul_const]</span>
+<span data-line id="l347">  <b class="sD73A49F97583">have</b> hb1 : ∀ v : E, ‖bump b v‖ ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l348">    rw [Real.norm_of_nonneg (bump_pos _ _).le]</span>
+<span data-line id="l349">    exact Real.exp_le_one_iff.mpr (<b class="sD73A49F97583">by</b> nlinarith [sq_nonneg ‖v‖])</span>
+<span data-line id="l350">  <b class="sD73A49F97583">have</b> hmeas : Measurable <b class="sD73A49F97583">fun</b> y =&gt; bump b (z - a (ind y)) :=</span>
+<span data-line id="l351">    (continuous_bump b).measurable.comp (measurable_const.sub ((measurable_from_nat (f := a)).comp ind.measurable))</span>
+<span data-line id="l352">  <b class="sD73A49F97583">have</b> hi1 : Integrable <b class="sD73A49F97583">fun</b> y =&gt; g y * bump b (z - a (ind y)) :=</span>
+<span data-line id="l353">    hint.mul_bdd (c := <b class="s005CC579B8FF">1</b>) hmeas.aestronglyMeasurable (Eventually.of_forall <b class="sD73A49F97583">fun</b> _ =&gt; hb1 _)</span>
+<span data-line id="l354">  <b class="sD73A49F97583">have</b> hi2 : Integrable <b class="sD73A49F97583">fun</b> y =&gt; g y * bump b (z - y) :=</span>
+<span data-line id="l355">    hint.mul_bdd (c := <b class="s005CC579B8FF">1</b>) ((continuous_bump b).comp (continuous_const.sub continuous_id)).aestronglyMeasurable (Eventually.of_forall <b class="sD73A49F97583">fun</b> _ =&gt; hb1 _)</span>
+<span data-line id="l356">  rw [hsum, ← integral_sub hi1 hi2]</span>
+<span data-line id="l357">  <b class="sD73A49F97583">have</b> hpt : ∀ y, ‖g y * bump b (z - a (ind y)) - g y * bump b (z - y)‖ ≤ g y * (η / (m + <b class="s005CC579B8FF">1</b>)) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l358">    rw [← mul_sub, norm_mul, Real.norm_of_nonneg (hg0 y)]</span>
+<span data-line id="l359">    by_cases hy : g y = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l360">    · simp [hy]</span>
+<span data-line id="l361">    · refine mul_le_mul_of_nonneg_left ?_ (hg0 y)</span>
+<span data-line id="l362">      <b class="sD73A49F97583">have</b> := hosc (a := z - a (ind y)) (b := z - y) (<b class="sD73A49F97583">by</b> rw [dist_sub_left]; exact hnear y hy)</span>
+<span data-line id="l363">      rw [dist_eq_norm] at this</span>
+<span data-line id="l364">      exact this.le</span>
+<span data-line id="l365">  refine (norm_integral_le_of_norm_le (hint.mul_const _) (Eventually.of_forall hpt)).trans ?_</span>
+<span data-line id="l366">  rw [integral_mul_const, ← hm, ← mul_div_assoc, div_le_iff₀ (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l367">  nlinarith</span>
+<span data-line id="l368"></span>
+<span data-line id="l369"><b class="s6A737D6A737D">/-- **Soft switches are dense at any fixed temperature** `T &gt; 0`: soft minima of finitely many quadratics of one curvature approximate every</b></span>
+<span data-line id="l370"><b class="s6A737D6A737D">continuous function on a compact set. The curvature and the number of branches depend on the accuracy. -/</b></span>
+<span data-line id="l371"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_softSwitch</b> {K : Set E} (hK : IsCompact K) (hne : K.Nonempty) {f : E → ℝ} (hf : ContinuousOn f K) {T : ℝ} (hT : <b class="s005CC579B8FF">0</b> &lt; T)</span>
+<span data-line id="l372">    {ε : ℝ} (hε : <b class="s005CC579B8FF">0</b> &lt; ε) :</span>
+<span data-line id="l373">    ∃ (ι : <b class="sD73A49F97583">Type</b>) (_ : Fintype ι) (_ : Nonempty ι) (c : ι → ℝ) (a : ι → E) (l : ℝ), <b class="s005CC579B8FF">0</b> &lt; l ∧</span>
+<span data-line id="l374">      ∀ z ∈ K, |softMin T (quad c l a z) - f z| &lt; ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l375">  -- a continuous extension <b class="sD73A49F97583">with</b> compact support of <b class="s6F42C1B392F0">`exp</b> (-f / T)`</span>
+<span data-line id="l376">  obtain ⟨F, hF⟩ := ContinuousMap.exists_restrict_eq hK.isClosed ⟨K.domRestrict f, hf.domRestrict⟩</span>
+<span data-line id="l377">  <b class="sD73A49F97583">have</b> hF&#039; : ∀ z ∈ K, F z = f z := <b class="sD73A49F97583">fun</b> z hz =&gt; congrArg (<b class="sD73A49F97583">fun</b> h =&gt; h ⟨z, hz⟩) hF</span>
+<span data-line id="l378">  obtain ⟨χ, hχ1, hχs, -, hχ⟩ := exists_continuousMap_one_of_isCompact_subset_isOpen hK isOpen_univ K.subset_univ</span>
+<span data-line id="l379">  <b class="sD73A49F97583">let</b> g : E → ℝ := <b class="sD73A49F97583">fun</b> z =&gt; χ z * Real.exp (-F z / T)</span>
+<span data-line id="l380">  <b class="sD73A49F97583">have</b> hg : Continuous g := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l381">  <b class="sD73A49F97583">have</b> hgs : HasCompactSupport g := HasCompactSupport.mul_right hχs</span>
+<span data-line id="l382">  <b class="sD73A49F97583">have</b> hg0 : ∀ y, <b class="s005CC579B8FF">0</b> ≤ g y := <b class="sD73A49F97583">fun</b> y =&gt; mul_nonneg (hχ y).<b class="s005CC579B8FF">1</b> (Real.exp_pos _).le</span>
+<span data-line id="l383">  <b class="sD73A49F97583">have</b> hgK : ∀ z ∈ K, g z = Real.exp (-f z / T) := <b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l384">    simp only [g, hF&#039; z hz, hχ1 hz, Pi.one_apply, one_mul]</span>
+<span data-line id="l385">  obtain ⟨p, hp, hmin⟩ := hK.exists_isMinOn hne hg.continuousOn</span>
+<span data-line id="l386">  set m := g p <b class="sD73A49F97583">with</b> hm</span>
+<span data-line id="l387">  <b class="sD73A49F97583">have</b> hm0 : <b class="s005CC579B8FF">0</b> &lt; m := <b class="sD73A49F97583">by</b> rw [hm, hgK p hp]; exact Real.exp_pos _</span>
+<span data-line id="l388">  -- the accuracy that the logarithm needs</span>
+<span data-line id="l389">  obtain ⟨η, hη, hηm, hηε⟩ : ∃ η &gt; <b class="s005CC579B8FF">0</b>, η ≤ m / <b class="s005CC579B8FF">2</b> ∧ T * (<b class="s005CC579B8FF">2</b> * η / m) &lt; ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l390">    refine ⟨min (m / <b class="s005CC579B8FF">2</b>) (ε * m / (<b class="s005CC579B8FF">4</b> * T)), <b class="sD73A49F97583">by</b> positivity, min_le_left _ _, ?_⟩</span>
+<span data-line id="l391">    <b class="sD73A49F97583">calc</b> _ ≤ T * (<b class="s005CC579B8FF">2</b> * (ε * m / (<b class="s005CC579B8FF">4</b> * T)) / m) := <b class="sD73A49F97583">by</b> gcongr; exact min_le_right _ _</span>
+<span data-line id="l392">      _ = ε / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> field_simp; norm_num</span>
+<span data-line id="l393">      _ &lt; ε := half_lt_self hε</span>
+<span data-line id="l394">  obtain ⟨R, hR, hsm⟩ := exists_smoothing hg hgs (half_pos hη)</span>
+<span data-line id="l395">  <b class="sD73A49F97583">have</b> hR2 : <b class="s005CC579B8FF">0</b> &lt; R ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l396">  set Z := ∫ v : E, bump (R ^ <b class="s005CC579B8FF">2</b>) v <b class="sD73A49F97583">with</b> hZ</span>
+<span data-line id="l397">  <b class="sD73A49F97583">have</b> hZ0 : <b class="s005CC579B8FF">0</b> &lt; Z := integral_bump_pos hR2</span>
+<span data-line id="l398">  obtain ⟨N, a, w, hw, hfin⟩ := exists_finite_sum hg hgs hg0 hR2 (mul_pos (half_pos hη) hZ0)</span>
+<span data-line id="l399">  <b class="sD73A49F97583">let</b> P : E → ℝ := <b class="sD73A49F97583">fun</b> z =&gt; ∑ n ∈ range (N + <b class="s005CC579B8FF">1</b>), w n / Z * bump (R ^ <b class="s005CC579B8FF">2</b>) (z - a n)</span>
+<span data-line id="l400">  <b class="sD73A49F97583">have</b> hP : ∀ z, |P z - g z| ≤ η := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l401">    <b class="sD73A49F97583">have</b> h1 : P z * Z = ∑ n ∈ range (N + <b class="s005CC579B8FF">1</b>), w n * bump (R ^ <b class="s005CC579B8FF">2</b>) (z - a n) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l402">      simp only [P, sum_mul]; exact sum_congr rfl <b class="sD73A49F97583">fun</b> n _ =&gt; <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l403">    <b class="sD73A49F97583">have</b> h2 := abs_le.mp (hsm z)</span>
+<span data-line id="l404">    <b class="sD73A49F97583">have</b> h3 := abs_le.mp (hfin z)</span>
+<span data-line id="l405">    rw [← h1] at h3</span>
+<span data-line id="l406">    rw [abs_le]</span>
+<span data-line id="l407">    constructor &lt;;&gt; refine le_of_mul_le_mul_right ?_ hZ0 &lt;;&gt; linarith [h2.<b class="s005CC579B8FF">1</b>, h2.<b class="s005CC579B8FF">2</b>, h3.<b class="s005CC579B8FF">1</b>, h3.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l408">  -- drop the branches of weight <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l409">  <b class="sD73A49F97583">let</b> s := (range (N + <b class="s005CC579B8FF">1</b>)).filter <b class="sD73A49F97583">fun</b> n =&gt; <b class="s005CC579B8FF">0</b> &lt; w n</span>
+<span data-line id="l410">  <b class="sD73A49F97583">have</b> hPs : ∀ z, P z = ∑ n : s, w n / Z * bump (R ^ <b class="s005CC579B8FF">2</b>) (z - a n) := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l411">    rw [sum_coe_sort s <b class="sD73A49F97583">fun</b> n =&gt; w n / Z * bump (R ^ <b class="s005CC579B8FF">2</b>) (z - a n), sum_filter]</span>
+<span data-line id="l412">    refine sum_congr rfl <b class="sD73A49F97583">fun</b> n _ =&gt; ?_</span>
+<span data-line id="l413">    split_ifs <b class="sD73A49F97583">with</b> h</span>
+<span data-line id="l414">    · rfl</span>
+<span data-line id="l415">    · rw [le_antisymm (not_lt.mp h) (hw n)]; simp</span>
+<span data-line id="l416">  <b class="sD73A49F97583">have</b> hPpos : ∀ z ∈ K, m / <b class="s005CC579B8FF">2</b> ≤ P z := <b class="sD73A49F97583">fun</b> z hz =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l417">    <b class="sD73A49F97583">have</b> h1 : m ≤ g z := hmin hz</span>
+<span data-line id="l418">    linarith [(abs_le.mp (hP z)).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l419">  <b class="sD73A49F97583">have</b> hsne : Nonempty s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l420">    by_contra h</span>
+<span data-line id="l421">    rw [not_nonempty_iff] at h</span>
+<span data-line id="l422">    <b class="sD73A49F97583">have</b> h1 := hPpos p hp</span>
+<span data-line id="l423">    rw [hPs, Fintype.sum_empty] at h1</span>
+<span data-line id="l424">    linarith</span>
+<span data-line id="l425">  refine ⟨s, inferInstance, hsne, <b class="sD73A49F97583">fun</b> n =&gt; -T * Real.log (w n / Z), <b class="sD73A49F97583">fun</b> n =&gt; a n, <b class="s005CC579B8FF">2</b> * T * R ^ <b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> positivity, <b class="sD73A49F97583">fun</b> z hz =&gt; ?_⟩</span>
+<span data-line id="l426">  <b class="sD73A49F97583">have</b> hpart : SoftSwitch.partition T (quad (<b class="sD73A49F97583">fun</b> n : s =&gt; -T * Real.log (w n / Z)) (<b class="s005CC579B8FF">2</b> * T * R ^ <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">fun</b> n =&gt; a n) z) = P z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l427">    rw [hPs]</span>
+<span data-line id="l428">    refine sum_congr rfl <b class="sD73A49F97583">fun</b> n _ =&gt; ?_</span>
+<span data-line id="l429">    <b class="sD73A49F97583">have</b> hwn : <b class="s005CC579B8FF">0</b> &lt; w n / Z := div_pos (mem_filter.mp n.<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">2</b> hZ0</span>
+<span data-line id="l430">    rw [quad, <b class="sD73A49F97583">show</b> -(-T * Real.log (w n / Z) + <b class="s005CC579B8FF">2</b> * T * R ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> * ‖z - a n‖ ^ <b class="s005CC579B8FF">2</b>) / T = Real.log (w n / Z) + -R ^ <b class="s005CC579B8FF">2</b> * ‖z - a n‖ ^ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b></span>
+<span data-line id="l431">      field_simp; ring, Real.exp_add, Real.exp_log hwn, bump]</span>
+<span data-line id="l432">  <b class="sD73A49F97583">have</b> h1 := abs_le.mp (hP z)</span>
+<span data-line id="l433">  <b class="sD73A49F97583">have</b> h2 : m ≤ g z := hmin hz</span>
+<span data-line id="l434">  <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">0</b> &lt; P z := <b class="sD73A49F97583">by</b> linarith [hPpos z hz]</span>
+<span data-line id="l435">  <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">0</b> &lt; g z := hm0.trans_le h2</span>
+<span data-line id="l436">  <b class="sD73A49F97583">have</b> hlog : Real.log (g z) = -f z / T := <b class="sD73A49F97583">by</b> rw [hgK z hz, Real.log_exp]</span>
+<span data-line id="l437">  <b class="sD73A49F97583">have</b> h5 : Real.log (P z) - Real.log (g z) ≤ <b class="s005CC579B8FF">2</b> * η / m := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l438">    rw [← Real.log_div h3.ne&#039; h4.ne&#039;]</span>
+<span data-line id="l439">    refine (Real.log_le_sub_one_of_pos (div_pos h3 h4)).trans ?_</span>
+<span data-line id="l440">    rw [div_sub_one h4.ne&#039;, div_le_div_iff₀ h4 hm0]</span>
+<span data-line id="l441">    nlinarith [h1.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l442">  <b class="sD73A49F97583">have</b> h6 : Real.log (g z) - Real.log (P z) ≤ <b class="s005CC579B8FF">2</b> * η / m := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l443">    rw [← Real.log_div h4.ne&#039; h3.ne&#039;]</span>
+<span data-line id="l444">    refine (Real.log_le_sub_one_of_pos (div_pos h4 h3)).trans ?_</span>
+<span data-line id="l445">    rw [div_sub_one h3.ne&#039;, div_le_div_iff₀ h3 hm0]</span>
+<span data-line id="l446">    nlinarith [h1.<b class="s005CC579B8FF">1</b>, hPpos z hz]</span>
+<span data-line id="l447">  <b class="sD73A49F97583">have</b> h7 : softMin T (quad (<b class="sD73A49F97583">fun</b> n : s =&gt; -T * Real.log (w n / Z)) (<b class="s005CC579B8FF">2</b> * T * R ^ <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">fun</b> n =&gt; a n) z) - f z =</span>
+<span data-line id="l448">      -T * (Real.log (P z) - Real.log (g z)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l449">    rw [softMin, hpart, hlog]; field_simp; ring</span>
+<span data-line id="l450">  rw [h7, abs_mul, abs_neg, abs_of_pos hT]</span>
+<span data-line id="l451">  exact (mul_le_mul_of_nonneg_left (abs_le.mpr ⟨<b class="sD73A49F97583">by</b> linarith, h5⟩) hT.le).trans_lt hηε</span>
+<span data-line id="l452"></span>
+<span data-line id="l453"><b class="sD73A49F97583">end</b> Soft</span>
+<span data-line id="l454"></span>
+<span data-line id="l455"><b class="s6A737D6A737D">/-! ### A bound on the curvature -/</b></span>
+<span data-line id="l456"></span>
+<span data-line id="l457"><b class="sD73A49F97583">section</b> Cap</span>
+<span data-line id="l458"></span>
+<span data-line id="l459"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [Nonempty ι]</span>
+<span data-line id="l460"></span>
+<span data-line id="l461"><b class="s6A737D6A737D">/-- `f - L / 2 ‖z‖²` is concave at midpoints. -/</b></span>
+<span data-line id="l462"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">CurvatureCap</b> (L : ℝ) (f : E → ℝ) : <b class="sD73A49F97583">Prop</b> := ∀ x y, (f x + f y) / <b class="s005CC579B8FF">2</b> - L / <b class="s005CC579B8FF">8</b> * ‖x - y‖ ^ <b class="s005CC579B8FF">2</b> ≤ f ((<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • (x + y))</span>
+<span data-line id="l463"></span>
+<span data-line id="l464"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_midpoint_sq</b> (x y a : E) : ‖(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • (x + y) - a‖ ^ <b class="s005CC579B8FF">2</b> = (‖x - a‖ ^ <b class="s005CC579B8FF">2</b> + ‖y - a‖ ^ <b class="s005CC579B8FF">2</b>) / <b class="s005CC579B8FF">2</b> - ‖x - y‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">4</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l465">  <b class="sD73A49F97583">have</b> h1 : (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • (x + y) - a = (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • ((x - a) + (y - a)) := <b class="sD73A49F97583">by</b> module</span>
+<span data-line id="l466">  <b class="sD73A49F97583">have</b> h2 : x - y = (x - a) - (y - a) := <b class="sD73A49F97583">by</b> abel</span>
+<span data-line id="l467">  <b class="sD73A49F97583">have</b> h3 := parallelogram_law_with_norm ℝ (x - a) (y - a)</span>
+<span data-line id="l468">  rw [← h2] at h3</span>
+<span data-line id="l469">  rw [h1, norm_smul, mul_pow]</span>
+<span data-line id="l470">  norm_num</span>
+<span data-line id="l471">  linarith</span>
+<span data-line id="l472"></span>
+<span data-line id="l473">omit [Fintype ι] [Nonempty ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l474"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">quad_midpoint</b> (c : ι → ℝ) (l : ℝ) (a : ι → E) (x y : E) (i : ι) :</span>
+<span data-line id="l475">    quad c l a ((<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • (x + y)) i = (quad c l a x i + quad c l a y i) / <b class="s005CC579B8FF">2</b> - l / <b class="s005CC579B8FF">8</b> * ‖x - y‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l476">  unfold quad; rw [norm_midpoint_sq]; ring</span>
+<span data-line id="l477"></span>
+<span data-line id="l478"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cap_hard</b> {c : ι → ℝ} {l L : ℝ} (hl : l ≤ L) (a : ι → E) : CurvatureCap L <b class="sD73A49F97583">fun</b> z =&gt; ⨅ i, quad c l a z i := <b class="sD73A49F97583">fun</b> x y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l479">  refine le_ciInf <b class="sD73A49F97583">fun</b> i =&gt; ?_</span>
+<span data-line id="l480">  rw [quad_midpoint]</span>
+<span data-line id="l481">  <b class="sD73A49F97583">have</b> h1 := iInf_le_quad (quad c l a x) i</span>
+<span data-line id="l482">  <b class="sD73A49F97583">have</b> h2 := iInf_le_quad (quad c l a y) i</span>
+<span data-line id="l483">  <b class="sD73A49F97583">have</b> h3 : l / <b class="s005CC579B8FF">8</b> * ‖x - y‖ ^ <b class="s005CC579B8FF">2</b> ≤ L / <b class="s005CC579B8FF">8</b> * ‖x - y‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l484">  linarith</span>
+<span data-line id="l485"></span>
+<span data-line id="l486"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cap_soft</b> {T : ℝ} (hT : <b class="s005CC579B8FF">0</b> &lt; T) {c : ι → ℝ} {l L : ℝ} (hl : l ≤ L) (a : ι → E) :</span>
+<span data-line id="l487">    CurvatureCap L <b class="sD73A49F97583">fun</b> z =&gt; softMin T (quad c l a z) := <b class="sD73A49F97583">fun</b> x y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l488">  set s := l / <b class="s005CC579B8FF">8</b> * ‖x - y‖ ^ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">with</b> hs</span>
+<span data-line id="l489">  <b class="sD73A49F97583">have</b> h3 : s ≤ L / <b class="s005CC579B8FF">8</b> * ‖x - y‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [hs]; gcongr</span>
+<span data-line id="l490">  <b class="sD73A49F97583">have</b> hx := partition_pos T (quad c l a x)</span>
+<span data-line id="l491">  <b class="sD73A49F97583">have</b> hy := partition_pos T (quad c l a y)</span>
+<span data-line id="l492">  <b class="sD73A49F97583">have</b> h1 : SoftSwitch.partition T (quad c l a ((<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • (x + y))) ≤</span>
+<span data-line id="l493">      Real.exp (s / T) * (√(SoftSwitch.partition T (quad c l a x)) * √(SoftSwitch.partition T (quad c l a y))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l494">    <b class="sD73A49F97583">have</b> h2 := Real.sum_sqrt_mul_sqrt_le univ (f := <b class="sD73A49F97583">fun</b> i =&gt; Real.exp (-quad c l a x i / T)) (g := <b class="sD73A49F97583">fun</b> i =&gt; Real.exp (-quad c l a y i / T))</span>
+<span data-line id="l495">      (<b class="sD73A49F97583">fun</b> _ =&gt; (Real.exp_pos _).le) (<b class="sD73A49F97583">fun</b> _ =&gt; (Real.exp_pos _).le)</span>
+<span data-line id="l496">    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left h2 (Real.exp_pos _).le)</span>
+<span data-line id="l497">    rw [mul_sum]</span>
+<span data-line id="l498">    refine sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l499">    rw [quad_midpoint, ← hs, ← Real.exp_half, ← Real.exp_half, ← Real.exp_add, ← Real.exp_add]</span>
+<span data-line id="l500">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l501">    ring</span>
+<span data-line id="l502">  <b class="sD73A49F97583">have</b> h2 := Real.log_le_log (partition_pos T _) h1</span>
+<span data-line id="l503">  rw [Real.log_mul (Real.exp_pos _).ne&#039; (<b class="sD73A49F97583">by</b> positivity), Real.log_exp, Real.log_mul (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">by</b> positivity), Real.log_sqrt hx.le,</span>
+<span data-line id="l504">    Real.log_sqrt hy.le] at h2</span>
+<span data-line id="l505">  <b class="sD73A49F97583">have</b> h4 := mul_le_mul_of_nonneg_left h2 hT.le</span>
+<span data-line id="l506">  rw [mul_add, mul_div_cancel₀ _ hT.ne&#039;] at h4</span>
+<span data-line id="l507">  simp only [softMin]</span>
+<span data-line id="l508">  linarith</span>
+<span data-line id="l509"></span>
+<span data-line id="l510"><b class="s6A737D6A737D">/-- **More branches do not replace curvature.** With the cap `L`, the error against the parabola `m / 2 ‖z‖²` is at least</b></span>
+<span data-line id="l511"><b class="s6A737D6A737D">`(m - L) ‖x - y‖² / 16` on any set that contains `x`, `y` and their midpoint. -/</b></span>
+<span data-line id="l512"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">error_of_cap</b> {L m ε : ℝ} {f : E → ℝ} (hf : CurvatureCap L f) {K : Set E} {x y : E} (hx : x ∈ K) (hy : y ∈ K)</span>
+<span data-line id="l513">    (hxy : (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • (x + y) ∈ K) (h : ∀ z ∈ K, |f z - m / <b class="s005CC579B8FF">2</b> * ‖z‖ ^ <b class="s005CC579B8FF">2</b>| ≤ ε) : (m - L) * ‖x - y‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">16</b> ≤ ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l514">  <b class="sD73A49F97583">have</b> h1 := hf x y</span>
+<span data-line id="l515">  <b class="sD73A49F97583">have</b> h2 := norm_midpoint_sq x y <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l516">  simp only [sub_zero] at h2</span>
+<span data-line id="l517">  <b class="sD73A49F97583">have</b> h3 := (abs_le.mp (h _ hxy)).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l518">  rw [h2] at h3</span>
+<span data-line id="l519">  linarith [(abs_le.mp (h x hx)).<b class="s005CC579B8FF">1</b>, (abs_le.mp (h y hy)).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l520"></span>
+<span data-line id="l521"><b class="sD73A49F97583">end</b> Cap</span>
+<span data-line id="l522"></span>
+<span data-line id="l523"><b class="s6A737D6A737D">/-! ### Gibbs densities -/</b></span>
+<span data-line id="l524"></span>
+<span data-line id="l525"><b class="s6A737D6A737D">/-- **An energy error of `ε`** changes the normalised density `exp (-f / T) / Z` by a factor between `exp (-2 ε / T)` and `exp (2 ε / T)`. By</b></span>
+<span data-line id="l526"><b class="s6A737D6A737D">symmetry one bound is enough. -/</b></span>
+<span data-line id="l527"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gibbs_ratio</b> {X : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace X] {μ : Measure X} [NeZero μ] {f g : X → ℝ} {T ε : ℝ} (hT : <b class="s005CC579B8FF">0</b> &lt; T) (h : ∀ x, |f x - g x| ≤ ε)</span>
+<span data-line id="l528">    (hf : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.exp (-f x / T)) μ) (hg : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.exp (-g x / T)) μ) (x : X) :</span>
+<span data-line id="l529">    Real.exp (-f x / T) / ∫ x, Real.exp (-f x / T) ∂μ ≤</span>
+<span data-line id="l530">      Real.exp (<b class="s005CC579B8FF">2</b> * ε / T) * (Real.exp (-g x / T) / ∫ x, Real.exp (-g x / T) ∂μ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l531">  <b class="sD73A49F97583">have</b> hZ : ∀ {k : X → ℝ}, Integrable (<b class="sD73A49F97583">fun</b> x =&gt; Real.exp (-k x / T)) μ → <b class="s005CC579B8FF">0</b> &lt; ∫ x, Real.exp (-k x / T) ∂μ := <b class="sD73A49F97583">fun</b> hk =&gt; integral_exp_pos hk</span>
+<span data-line id="l532">  <b class="sD73A49F97583">have</b> h1 : ∀ x, Real.exp (-f x / T) ≤ Real.exp (ε / T) * Real.exp (-g x / T) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l533">    rw [← Real.exp_add, ← add_div]</span>
+<span data-line id="l534">    <b class="sD73A49F97583">have</b> := (abs_le.mp (h x)).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l535">    gcongr</span>
+<span data-line id="l536">    linarith</span>
+<span data-line id="l537">  <b class="sD73A49F97583">have</b> h2 : ∀ x, Real.exp (-g x / T) ≤ Real.exp (ε / T) * Real.exp (-f x / T) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l538">    rw [← Real.exp_add, ← add_div]</span>
+<span data-line id="l539">    <b class="sD73A49F97583">have</b> := (abs_le.mp (h x)).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l540">    gcongr</span>
+<span data-line id="l541">    linarith</span>
+<span data-line id="l542">  <b class="sD73A49F97583">have</b> h3 : ∫ x, Real.exp (-g x / T) ∂μ ≤ Real.exp (ε / T) * ∫ x, Real.exp (-f x / T) ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l543">    rw [← integral_const_mul]</span>
+<span data-line id="l544">    exact integral_mono hg (hf.const_mul _) h2</span>
+<span data-line id="l545">  rw [<b class="sD73A49F97583">show </b><b class="s005CC579B8FF">2</b> * ε / T = ε / T + ε / T <b class="sD73A49F97583">by</b> ring, Real.exp_add, div_le_iff₀ (hZ hf)]</span>
+<span data-line id="l546">  <b class="sD73A49F97583">have</b> hg&#039; := hZ hg</span>
+<span data-line id="l547">  <b class="sD73A49F97583">calc</b> _ ≤ Real.exp (ε / T) * Real.exp (-g x / T) := h1 x</span>
+<span data-line id="l548">    _ = Real.exp (ε / T) * (Real.exp (-g x / T) / ∫ x, Real.exp (-g x / T) ∂μ) * ∫ x, Real.exp (-g x / T) ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l549">        rw [mul_assoc, div_mul_cancel₀ _ hg&#039;.ne&#039;]</span>
+<span data-line id="l550">    _ ≤ Real.exp (ε / T) * (Real.exp (-g x / T) / ∫ x, Real.exp (-g x / T) ∂μ) * (Real.exp (ε / T) * ∫ x, Real.exp (-f x / T) ∂μ) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l551">    _ = _ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l552"></span>
+<span data-line id="l553"><b class="sD73A49F97583">end</b> Lenticulum.SwitchDensity</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

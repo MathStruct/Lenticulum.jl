@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>polyfit.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="polyfit.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/AlgebraicFactors.jl/src/polyfit.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/AlgebraicFactors.jl/src/polyfit.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">polyfit.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/AlgebraicFactors.jl/src/polyfit.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/AlgebraicFactors.jl/src/polyfit.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l2"><b class="s032F629ECBFF">    fit_nullspace(tab, X, k; rtol=1e-12)</b></span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s032F629ECBFF">Fit the bottom k right singular vectors of V (points are columns of N×n X;</b></span>
+<span data-line id="l5"><b class="s032F629ECBFF">V[i,:]=veronese(tab,X[:,i])). No centring, column scaling or normalisation.</b></span>
+<span data-line id="l6"><b class="s032F629ECBFF">Returns `(Θ, singular_values, numerical_rank, nullity, threshold)`. The m singular</b></span>
+<span data-line id="l7"><b class="s032F629ECBFF">values are descending, padded with structural zeros when n&lt;m. `nullity` counts</b></span>
+<span data-line id="l8"><b class="s032F629ECBFF">values ≤ rtol*σmax, including exact zeros when σmax=0. Θ has orthonormal rows.</b></span>
+<span data-line id="l9"><b class="s032F629ECBFF">The rank decision is diagnostic; k remains the caller&#039;s choice.</b></span>
+<span data-line id="l10"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l11"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">fit_nullspace</b>(tab<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExponentTable</b>, X<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Real}</b>, k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>; rtol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-12</b>)</span>
+<span data-line id="l12">    <b class="s005CC579B8FF">_polyfit_data</b>(tab,X,k)</span>
+<span data-line id="l13">    <b class="s005CC579B8FF">isfinite</b>(rtol) <b class="sD73A49F97583">&amp;&amp;</b> rtol<b class="sD73A49F97583">&gt;=</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;rtol must be finite and nonnegative&quot;</b>))</span>
+<span data-line id="l14">    V <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">permutedims</b>(<b class="s005CC579B8FF">reduce</b>(hcat,[<b class="s005CC579B8FF">veronese</b>(tab,<b class="s005CC579B8FF">float</b>.(X[:,i])) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(X,<b class="s005CC579B8FF">2</b>)]))</span>
+<span data-line id="l15">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(V,<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l16">    F <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">svd</b>(V;full<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">size</b>(V,<b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">&lt;</b>m)</span>
+<span data-line id="l17">    s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">vcat</b>(F<b class="sD73A49F97583">.</b>S,<b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(F<b class="sD73A49F97583">.</b>S),m<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">length</b>(F<b class="sD73A49F97583">.</b>S)))</span>
+<span data-line id="l18">    threshold <b class="sD73A49F97583">=</b> rtol<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">first</b>(s)</span>
+<span data-line id="l19">    nullity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">count</b>(t<b class="sD73A49F97583">-&gt;</b>t<b class="sD73A49F97583">&lt;=</b>threshold,s)</span>
+<span data-line id="l20">    <b class="sD73A49F97583">return</b> (Θ<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">Matrix</b>(F<b class="sD73A49F97583">.</b>Vt[<b class="s005CC579B8FF">end</b><b class="sD73A49F97583">-</b>k<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">end</b>,:]),singular_values<b class="sD73A49F97583">=</b>s,</span>
+<span data-line id="l21">            numerical_rank<b class="sD73A49F97583">=</b>m<b class="sD73A49F97583">-</b>nullity,nullity,threshold)</span>
+<span data-line id="l22"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polyfit_data</b>(tab,X,k)</span>
+<span data-line id="l25">    <b class="s005CC579B8FF">size</b>(X,<b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(tab<b class="sD73A49F97583">.</b>exponents,<b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;X must be N×n, with points in columns&quot;</b>))</span>
+<span data-line id="l26">    <b class="s005CC579B8FF">size</b>(X,<b class="s005CC579B8FF">2</b>)<b class="sD73A49F97583">&gt;</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(isfinite,X) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;X must contain finite, nonempty data&quot;</b>))</span>
+<span data-line id="l27">    k <b class="sD73A49F97583">isa</b> Bool <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;k must be an integer dimension&quot;</b>))</span>
+<span data-line id="l28">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Grassmann</b>(k,<b class="s005CC579B8FF">size</b>(tab<b class="sD73A49F97583">.</b>exponents,<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l29"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s6A737D6A737D"># Cache polynomial evaluations and data-space pushed covariances, independent of Θ.</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sampson_data</b>(tab,X,Σ,λ)</span>
+<span data-line id="l33">    N <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(X,<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l34">    <b class="s6A737D6A737D"># A uniform Σ materialises in the data&#039;s arithmetic (AF-L1-sampson): Float32</b></span>
+<span data-line id="l35">    <b class="s6A737D6A737D"># points give Float32 metrics. The scaling promotes, so an explicitly wider</b></span>
+<span data-line id="l36">    <b class="s6A737D6A737D"># Σ.λ still widens; the identity `I` (Int) does not.</b></span>
+<span data-line id="l37">    cov <b class="sD73A49F97583">=</b> Σ <b class="sD73A49F97583">isa</b> LinearAlgebra<b class="sD73A49F97583">.</b>UniformScaling <b class="sD73A49F97583">?</b></span>
+<span data-line id="l38">        <b class="s005CC579B8FF">_polynomial_covariance</b>(<b class="s005CC579B8FF">Matrix{promote_type(float(eltype(X)),typeof(Σ.λ))}</b>(Σ,N,N), N) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l39">        <b class="s005CC579B8FF">_polynomial_covariance</b>(Σ,N)</span>
+<span data-line id="l40">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">axes</b>(X,<b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">do</b> i</span>
+<span data-line id="l41">        x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(X[:,i])</span>
+<span data-line id="l42">        v,D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">veronese</b>(tab,x),<b class="s005CC579B8FF">veronese_jacobian</b>(tab,x)</span>
+<span data-line id="l43">        B <b class="sD73A49F97583">=</b> cov <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> D<b class="sD73A49F97583">*</b>D<b class="sD73A49F97583">&#039; :</b> D<b class="sD73A49F97583">*</b>cov<b class="sD73A49F97583">*</b>D<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l44">        <b class="sD73A49F97583">return</b> v, B<b class="sD73A49F97583">+</b>λ<b class="sD73A49F97583">*</b>LinearAlgebra<b class="sD73A49F97583">.</b>I</span>
+<span data-line id="l45">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sampson_cost_gradient</b>(Θ,data)</span>
+<span data-line id="l49">    G <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(Θ)</span>
+<span data-line id="l50">    cost <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">eltype</b>(Θ))</span>
+<span data-line id="l51">    <b class="sD73A49F97583">for</b> (i,(v,B)) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(data)</span>
+<span data-line id="l52">        A <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(Θ<b class="sD73A49F97583">*</b>B<b class="sD73A49F97583">*</b>Θ<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l53">        ev <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigvals</b>(A)</span>
+<span data-line id="l54">        threshold <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(ev)<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">eltype</b>(ev))<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">maximum</b>(ev)</span>
+<span data-line id="l55">        <b class="s005CC579B8FF">all</b>(isfinite,ev) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">minimum</b>(ev)<b class="sD73A49F97583">&gt;</b>threshold <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l56">            <b class="s032F629ECBFF">&quot;Sampson covariance at point </b><b class="s005CC579B8FF">$i</b><b class="s032F629ECBFF"> is numerically singular; use positive λ damping&quot;</b>))</span>
+<span data-line id="l57">        u <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cholesky</b>(A)<b class="sD73A49F97583">\</b>(Θ<b class="sD73A49F97583">*</b>v)</span>
+<span data-line id="l58">        cost <b class="sD73A49F97583">+=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(Θ<b class="sD73A49F97583">*</b>v,u)<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l59">        G <b class="sD73A49F97583">+=</b> u<b class="sD73A49F97583">*</b>v<b class="sD73A49F97583">&#039; -</b> (u<b class="sD73A49F97583">*</b>u<b class="sD73A49F97583">&#039;</b>)<b class="sD73A49F97583">*</b>Θ<b class="sD73A49F97583">*</b>B</span>
+<span data-line id="l60">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l61">    <b class="sD73A49F97583">return</b> cost,G</span>
+<span data-line id="l62"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l65"><b class="s032F629ECBFF">    AbstractSampsonMethod</b></span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s032F629ECBFF">Solver interface for [`fit_sampson`](@ref). Implement</b></span>
+<span data-line id="l68"><b class="s032F629ECBFF">[`sampson_solve`](@ref) for a subtype to supply another optimiser.</b></span>
+<span data-line id="l69"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l70"><b class="sD73A49F97583">abstract type</b> AbstractSampsonMethod <b class="sD73A49F97583">end</b></span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l73"><b class="s032F629ECBFF">    RiemannianGradient(; c=1e-4, shrink=0.5, max_backtracks=60, initial_step=1.0)</b></span>
+<span data-line id="l74"></span>
+<span data-line id="l75"><b class="s032F629ECBFF">Horizontal gradient descent with QR retraction and Armijo sufficient decrease</b></span>
+<span data-line id="l76"><b class="s032F629ECBFF">`c ∈ (0,1)`. Backtracking multiplies the step by `shrink ∈ (0,1)` at most</b></span>
+<span data-line id="l77"><b class="s032F629ECBFF">`max_backtracks ≥ 1` times. Each search starts at twice the last accepted step,</b></span>
+<span data-line id="l78"><b class="s032F629ECBFF">capped at finite positive `initial_step`. Defaults reproduce `:riemannian`.</b></span>
+<span data-line id="l79"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l80"><b class="sD73A49F97583">struct</b> RiemannianGradient <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractSampsonMethod</b></span>
+<span data-line id="l81">    c<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l82">    shrink<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l83">    max_backtracks<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l84">    initial_step<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l85">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">RiemannianGradient</b>(;c<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-4</b>,shrink<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">0.5</b>,</span>
+<span data-line id="l86">                                max_backtracks<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">60</b>,initial_step<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1.0</b>)</span>
+<span data-line id="l87">        <b class="s005CC579B8FF">isfinite</b>(c) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">&lt;</b>c<b class="sD73A49F97583">&lt;</b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;c must lie in (0,1)&quot;</b>))</span>
+<span data-line id="l88">        <b class="s005CC579B8FF">isfinite</b>(shrink) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">&lt;</b>shrink<b class="sD73A49F97583">&lt;</b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;shrink must lie in (0,1)&quot;</b>))</span>
+<span data-line id="l89">        max_backtracks <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">&amp;&amp;</b> max_backtracks<b class="sD73A49F97583">&gt;=</b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; !</b>(max_backtracks <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;max_backtracks must be a positive integer&quot;</b>))</span>
+<span data-line id="l90">        <b class="s005CC579B8FF">isfinite</b>(initial_step) <b class="sD73A49F97583">&amp;&amp;</b> initial_step<b class="sD73A49F97583">&gt;</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;initial_step must be finite and positive&quot;</b>))</span>
+<span data-line id="l91">        <b class="s005CC579B8FF">new</b>(c,shrink,max_backtracks,initial_step)</span>
+<span data-line id="l92">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l93"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l94"></span>
+<span data-line id="l95"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l96"><b class="s032F629ECBFF">    FNS()</b></span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s032F629ECBFF">One-equation Fundamental Numerical Scheme of Chojnacki et al. (2000), §4.2,</b></span>
+<span data-line id="l99"><b class="s032F629ECBFF">Fig. 1. No tunable keywords. Uses the eigenvector with eigenvalue closest to</b></span>
+<span data-line id="l100"><b class="s032F629ECBFF">zero, with sign alignment; stops on the full Sampson gradient norm. Only k=1</b></span>
+<span data-line id="l101"><b class="s032F629ECBFF">is supported. This iteration need not decrease the cost monotonically.</b></span>
+<span data-line id="l102"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l103"><b class="sD73A49F97583">struct</b> FNS <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractSampsonMethod </b><b class="sD73A49F97583">end</b></span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l106"><b class="s032F629ECBFF">    RiemannianTrustRegion(; Δ0=1.0, Δmax=100.0, ρ_accept=0.1,</b></span>
+<span data-line id="l107"><b class="s032F629ECBFF">                          tcg_maxiter=100, κ=0.1, θ=1.0)</b></span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="s032F629ECBFF">Riemannian trust regions with Steihaug–Toint truncated conjugate gradients,</b></span>
+<span data-line id="l110"><b class="s032F629ECBFF">Frobenius metric on horizontal Grassmann lifts, and the existing QR retraction.</b></span>
+<span data-line id="l111"><b class="s032F629ECBFF">Uses analytic Riemannian Hessian-vector products (no finite-difference step).</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">See Absil, Mahony &amp; Sepulchre (2008), Chapter 7, Algorithms 10–11.</b></span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s032F629ECBFF">Finite radii satisfy `0 &lt; Δ0 ≤ Δmax`. Accept a step when actual/predicted cost</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">reduction exceeds `ρ_accept ∈ [0,1/4)`. Ratios below 1/4 quarter the radius;</b></span>
+<span data-line id="l116"><b class="s032F629ECBFF">ratios above 3/4 double it (up to Δmax) if CG reached the boundary. CG takes at</b></span>
+<span data-line id="l117"><b class="s032F629ECBFF">most `tcg_maxiter ≥ 1` iterations and stops when its residual is at most</b></span>
+<span data-line id="l118"><b class="s032F629ECBFF">`norm(grad)*min(κ,norm(grad)^θ)`, with finite `κ ∈ (0,1)` and `θ &gt; 0`.</b></span>
+<span data-line id="l119"><b class="s032F629ECBFF">Negative curvature and boundary crossings truncate CG at the trust sphere.</b></span>
+<span data-line id="l120"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l121"><b class="sD73A49F97583">struct</b> RiemannianTrustRegion <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractSampsonMethod</b></span>
+<span data-line id="l122">    Δ0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l123">    Δmax<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l124">    ρ_accept<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l125">    tcg_maxiter<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l126">    κ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l127">    θ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l128">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">RiemannianTrustRegion</b>(;Δ0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1.0</b>,Δmax<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">100.0</b>,ρ_accept<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">0.1</b>,</span>
+<span data-line id="l129">                                   tcg_maxiter<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">100</b>,κ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">0.1</b>,θ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1.0</b>)</span>
+<span data-line id="l130">        <b class="s005CC579B8FF">isfinite</b>(Δ0) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(Δmax) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">&lt;</b>Δ0<b class="sD73A49F97583">&lt;=</b>Δmax <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;radii must satisfy 0 &lt; Δ0 ≤ Δmax &lt; Inf&quot;</b>))</span>
+<span data-line id="l131">        <b class="s005CC579B8FF">isfinite</b>(ρ_accept) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">&lt;=</b>ρ_accept<b class="sD73A49F97583">&lt;</b><b class="s005CC579B8FF">0.25 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;ρ_accept must lie in [0,1/4)&quot;</b>))</span>
+<span data-line id="l132">        tcg_maxiter <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">&amp;&amp;</b> tcg_maxiter<b class="sD73A49F97583">&gt;=</b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; !</b>(tcg_maxiter <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;tcg_maxiter must be a positive integer&quot;</b>))</span>
+<span data-line id="l133">        <b class="s005CC579B8FF">isfinite</b>(κ) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">&lt;</b>κ<b class="sD73A49F97583">&lt;</b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;κ must lie in (0,1)&quot;</b>))</span>
+<span data-line id="l134">        <b class="s005CC579B8FF">isfinite</b>(θ) <b class="sD73A49F97583">&amp;&amp;</b> θ<b class="sD73A49F97583">&gt;</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;θ must be finite and positive&quot;</b>))</span>
+<span data-line id="l135">        <b class="s005CC579B8FF">new</b>(Δ0,Δmax,ρ_accept,tcg_maxiter,κ,θ)</span>
+<span data-line id="l136">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l137"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l138"></span>
+<span data-line id="l139"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l140"><b class="s032F629ECBFF">    SampsonProblem</b></span>
+<span data-line id="l141"></span>
+<span data-line id="l142"><b class="s032F629ECBFF">Problem supplied by `fit_sampson` to [`sampson_solve`](@ref). Public fields:</b></span>
+<span data-line id="l143"><b class="s032F629ECBFF">`manifold::Grassmann`, `cost_gradient(Θ)` returning `(cost, Euclidean_gradient)`,</b></span>
+<span data-line id="l144"><b class="s032F629ECBFF">and `hessian_vector(Θ, ξ)` returning the horizontal Riemannian Hessian action</b></span>
+<span data-line id="l145"><b class="s032F629ECBFF">for horizontal ξ. Use `project_tangent(problem.manifold, Θ, G)` and</b></span>
+<span data-line id="l146"><b class="s032F629ECBFF">`retract(problem.manifold, Θ, ξ)` for geometry. Data are cached once per fit;</b></span>
+<span data-line id="l147"><b class="s032F629ECBFF">solvers must not mutate the problem or the supplied initial Θ.</b></span>
+<span data-line id="l148"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l149"><b class="sD73A49F97583">struct</b> SampsonProblem{F,H,D}</span>
+<span data-line id="l150">    manifold<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Grassmann</b></span>
+<span data-line id="l151">    cost_gradient<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l152">    hessian_vector<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">H</b></span>
+<span data-line id="l153">    data<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">D</b></span>
+<span data-line id="l154"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l155"></span>
+<span data-line id="l156"><b class="s6A737D6A737D"># Differentiate u=A⁻¹Θv, then G=uv′−uu′ΘB; include the Grassmann curvature term.</b></span>
+<span data-line id="l157"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sampson_hessian</b>(M,Θ,ξ,data)</span>
+<span data-line id="l158">    _,G <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sampson_cost_gradient</b>(Θ,data) <b class="s6A737D6A737D"># same indexed SPD validation as the cost</b></span>
+<span data-line id="l159">    DG <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(Θ)</span>
+<span data-line id="l160">    <b class="sD73A49F97583">for</b> (v,B) <b class="sD73A49F97583">in</b> data</span>
+<span data-line id="l161">        F <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cholesky</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(Θ<b class="sD73A49F97583">*</b>B<b class="sD73A49F97583">*</b>Θ<b class="sD73A49F97583">&#039;</b>))</span>
+<span data-line id="l162">        u <b class="sD73A49F97583">=</b> F<b class="sD73A49F97583">\</b>(Θ<b class="sD73A49F97583">*</b>v)</span>
+<span data-line id="l163">        du <b class="sD73A49F97583">=</b> F<b class="sD73A49F97583">\</b>(ξ<b class="sD73A49F97583">*</b>v<b class="sD73A49F97583">-</b>(ξ<b class="sD73A49F97583">*</b>B<b class="sD73A49F97583">*</b>Θ<b class="sD73A49F97583">&#039;+</b>Θ<b class="sD73A49F97583">*</b>B<b class="sD73A49F97583">*</b>ξ<b class="sD73A49F97583">&#039;</b>)<b class="sD73A49F97583">*</b>u)</span>
+<span data-line id="l164">        DG <b class="sD73A49F97583">+=</b> du<b class="sD73A49F97583">*</b>v<b class="sD73A49F97583">&#039;-</b>(du<b class="sD73A49F97583">*</b>u<b class="sD73A49F97583">&#039;+</b>u<b class="sD73A49F97583">*</b>du<b class="sD73A49F97583">&#039;</b>)<b class="sD73A49F97583">*</b>Θ<b class="sD73A49F97583">*</b>B<b class="sD73A49F97583">-</b>(u<b class="sD73A49F97583">*</b>u<b class="sD73A49F97583">&#039;</b>)<b class="sD73A49F97583">*</b>ξ<b class="sD73A49F97583">*</b>B</span>
+<span data-line id="l165">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l166">    normal <b class="sD73A49F97583">=</b> (G<b class="sD73A49F97583">*</b>Θ<b class="sD73A49F97583">&#039;+</b>Θ<b class="sD73A49F97583">*</b>G<b class="sD73A49F97583">&#039;</b>)<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l167">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">project_tangent</b>(M,Θ,DG<b class="sD73A49F97583">-</b>normal<b class="sD73A49F97583">*</b>ξ)</span>
+<span data-line id="l168"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l169"></span>
+<span data-line id="l170"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l171"><b class="s032F629ECBFF">    sampson_solve(method::AbstractSampsonMethod, problem::SampsonProblem, Θ0;</b></span>
+<span data-line id="l172"><b class="s032F629ECBFF">                  tol, maxiter)</b></span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="s032F629ECBFF">Extension hook: implement this function for a user method subtype, accepting</b></span>
+<span data-line id="l175"><b class="s032F629ECBFF">positive gradient tolerance `tol` and nonnegative iteration budget `maxiter`.</b></span>
+<span data-line id="l176"><b class="s032F629ECBFF">`fit_sampson` validates the data and initial orthonormal representative first.</b></span>
+<span data-line id="l177"><b class="s032F629ECBFF">Use the problem&#039;s callable fields and Grassmann geometry (see [`SampsonProblem`](@ref)).</b></span>
+<span data-line id="l178"><b class="s032F629ECBFF">Return a named tuple containing `Θ`, `cost`, `gradient_norm`, `converged`,</b></span>
+<span data-line id="l179"><b class="s032F629ECBFF">`iterations`; extra fields are allowed. Θ must have orthonormal rows, cost is</b></span>
+<span data-line id="l180"><b class="s032F629ECBFF">the summed half squared Sampson objective there, gradient_norm is its horizontal</b></span>
+<span data-line id="l181"><b class="s032F629ECBFF">Frobenius norm, converged means gradient_norm ≤ tol, and iterations ≤ maxiter.</b></span>
+<span data-line id="l182"><b class="s032F629ECBFF">At maxiter=0 evaluate Θ0 without taking a step. Singular covariances throw;</b></span>
+<span data-line id="l183"><b class="s032F629ECBFF">solvers must not silently regularise them. No global optimum is promised.</b></span>
+<span data-line id="l184"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l185"><b class="sD73A49F97583">function</b> sampson_solve <b class="sD73A49F97583">end</b></span>
+<span data-line id="l186"></span>
+<span data-line id="l187"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l188"><b class="s032F629ECBFF">    fit_sampson(tab, X, k; Σ=I, Θ0=nothing, method=RiemannianTrustRegion(),</b></span>
+<span data-line id="l189"><b class="s032F629ECBFF">                tol=1e-7, maxiter=10000, λ=0)</b></span>
+<span data-line id="l190"></span>
+<span data-line id="l191"><b class="s032F629ECBFF">Minimise summed half squared Sampson distance on Grassmann(k,m). Initialisation</b></span>
+<span data-line id="l192"><b class="s032F629ECBFF">uses `fit_nullspace`; supplied Θ0 must have orthonormal rows. No data or column</b></span>
+<span data-line id="l193"><b class="s032F629ECBFF">scaling. The default method is [`RiemannianTrustRegion`](@ref) (since 2026-10-26;</b></span>
+<span data-line id="l194"><b class="s032F629ECBFF">before, Armijo descent, now `RiemannianGradient()`). `method` accepts an [`AbstractSampsonMethod`](@ref) instance; symbols</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">`:riemannian`, `:fns`, `:trust_region` alias default [`RiemannianGradient`](@ref),</b></span>
+<span data-line id="l196"><b class="s032F629ECBFF">[`FNS`](@ref), [`RiemannianTrustRegion`](@ref) respectively. User methods implement</b></span>
+<span data-line id="l197"><b class="s032F629ECBFF">[`sampson_solve`](@ref). All built-in methods stop only at horizontal Frobenius</b></span>
+<span data-line id="l198"><b class="s032F629ECBFF">gradient norm ≤ tol. Return `(Θ,cost,gradient_norm,converged,iterations)`; RTR</b></span>
+<span data-line id="l199"><b class="s032F629ECBFF">also reports `hessian_products`. For RTR, iterations count attempted outer steps</b></span>
+<span data-line id="l200"><b class="s032F629ECBFF">(including rejected steps); for gradient descent and FNS, completed updates.</b></span>
+<span data-line id="l201"><b class="s032F629ECBFF">Singular current or trial covariances throw with point index. Explicit λ≥0 adds</b></span>
+<span data-line id="l202"><b class="s032F629ECBFF">λΘΘ′ to each pushed covariance. Dense real CPU data only; no global optimality.</b></span>
+<span data-line id="l203"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l204"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">fit_sampson</b>(tab<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExponentTable</b>,X<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{&lt;:Real}</b>,k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>;</span>
+<span data-line id="l205">                     Σ<b class="sD73A49F97583">=</b>LinearAlgebra<b class="sD73A49F97583">.</b>I,Θ0<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>,method<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">RiemannianTrustRegion</b>(),</span>
+<span data-line id="l206">                     tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-7</b>,maxiter<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">10000</b>,λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l207">    M <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polyfit_data</b>(tab,X,k)</span>
+<span data-line id="l208">    <b class="sD73A49F97583">if</b> method <b class="sD73A49F97583">isa</b> Symbol</span>
+<span data-line id="l209">        method <b class="sD73A49F97583">=</b> method <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:riemannian </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">RiemannianGradient</b>() <b class="sD73A49F97583">:</b></span>
+<span data-line id="l210">                 method <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:fns </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">FNS</b>() <b class="sD73A49F97583">:</b> method <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:trust_region </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">RiemannianTrustRegion</b>() <b class="sD73A49F97583">:</b></span>
+<span data-line id="l211">                 <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unknown method </b><b class="s005CC579B8FF">$method</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l212">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l213">    method <b class="sD73A49F97583">isa</b> AbstractSampsonMethod <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;method must be an AbstractSampsonMethod or supported Symbol&quot;</b>))</span>
+<span data-line id="l214">    method <b class="sD73A49F97583">isa</b> FNS <b class="sD73A49F97583">&amp;&amp;</b> k <b class="sD73A49F97583">!= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;FNS supports k=1 only&quot;</b>))</span>
+<span data-line id="l215">    <b class="s005CC579B8FF">isfinite</b>(tol) <b class="sD73A49F97583">&amp;&amp;</b> tol<b class="sD73A49F97583">&gt;</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;tol must be finite and positive&quot;</b>))</span>
+<span data-line id="l216">    maxiter<b class="sD73A49F97583">&gt;=</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; !</b>(maxiter <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;maxiter must be nonnegative&quot;</b>))</span>
+<span data-line id="l217">    <b class="s005CC579B8FF">isfinite</b>(λ) <b class="sD73A49F97583">&amp;&amp;</b> λ<b class="sD73A49F97583">&gt;=</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;λ must be finite and nonnegative&quot;</b>))</span>
+<span data-line id="l218">    Θ <b class="sD73A49F97583">=</b> Θ0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">fit_nullspace</b>(tab,X,k)<b class="sD73A49F97583">.</b>Θ <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">float</b>.(<b class="s005CC579B8FF">copy</b>(Θ0))</span>
+<span data-line id="l219">    Θ <b class="sD73A49F97583">isa</b> AbstractMatrix{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">ispoint</b>(M,Θ) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Θ0 must be an orthonormal Grassmann representative&quot;</b>))</span>
+<span data-line id="l220">    data <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sampson_data</b>(tab,X,Σ,λ)</span>
+<span data-line id="l221">    problem <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">SampsonProblem</b>(M, Θ<b class="sD73A49F97583">-&gt;</b><b class="s005CC579B8FF">_sampson_cost_gradient</b>(Θ,data),</span>
+<span data-line id="l222">                             (Θ,ξ)<b class="sD73A49F97583">-&gt;</b><b class="s005CC579B8FF">_sampson_hessian</b>(M,Θ,ξ,data), data)</span>
+<span data-line id="l223">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">sampson_solve</b>(method,problem,Θ;tol,maxiter)</span>
+<span data-line id="l224"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l225"></span>
+<span data-line id="l226"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">sampson_solve</b>(method<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{RiemannianGradient,FNS}</b>,problem<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SampsonProblem</b>,Θ;</span>
+<span data-line id="l227">                       tol,maxiter)</span>
+<span data-line id="l228">    M,data <b class="sD73A49F97583">=</b> problem<b class="sD73A49F97583">.</b>manifold,problem<b class="sD73A49F97583">.</b>data</span>
+<span data-line id="l229">    cost,G <b class="sD73A49F97583">=</b> problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cost_gradient</b>(Θ)</span>
+<span data-line id="l230">    grad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">project_tangent</b>(M,Θ,G)</span>
+<span data-line id="l231">    step <b class="sD73A49F97583">=</b> method <b class="sD73A49F97583">isa</b> RiemannianGradient <b class="sD73A49F97583">?</b> method<b class="sD73A49F97583">.</b>initial_step <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">1.0</b></span>
+<span data-line id="l232">    iterations <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l233">    <b class="sD73A49F97583">while</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(grad)<b class="sD73A49F97583">&gt;</b>tol <b class="sD73A49F97583">&amp;&amp;</b> iterations<b class="sD73A49F97583">&lt;</b>maxiter</span>
+<span data-line id="l234">        <b class="sD73A49F97583">if</b> method <b class="sD73A49F97583">isa</b> FNS</span>
+<span data-line id="l235">            H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(Θ),M<b class="sD73A49F97583">.</b>m,M<b class="sD73A49F97583">.</b>m)</span>
+<span data-line id="l236">            <b class="sD73A49F97583">for</b> (v,B) <b class="sD73A49F97583">in</b> data</span>
+<span data-line id="l237">                a <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">only</b>(Θ<b class="sD73A49F97583">*</b>B<b class="sD73A49F97583">*</b>Θ<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l238">                r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">only</b>(Θ<b class="sD73A49F97583">*</b>v)</span>
+<span data-line id="l239">                H <b class="sD73A49F97583">+=</b> v<b class="sD73A49F97583">*</b>v<b class="sD73A49F97583">&#039;/</b>a <b class="sD73A49F97583">-</b> (r<b class="sD73A49F97583">/</b>a)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b><b class="sD73A49F97583">*</b>B</span>
+<span data-line id="l240">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l241">            F <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigen</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(H))</span>
+<span data-line id="l242">            candidate <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix</b>(<b class="s005CC579B8FF">transpose</b>(F<b class="sD73A49F97583">.</b>vectors[:,<b class="s005CC579B8FF">argmin</b>(<b class="s005CC579B8FF">abs</b>.(F<b class="sD73A49F97583">.</b>values))]))</span>
+<span data-line id="l243">            LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(candidate,Θ)<b class="sD73A49F97583">&lt;</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp;</b> (candidate <b class="sD73A49F97583">= -</b>candidate)</span>
+<span data-line id="l244">            cost,G <b class="sD73A49F97583">=</b> problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cost_gradient</b>(candidate)</span>
+<span data-line id="l245">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l246">            accepted <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l247">            step <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">min</b>(method<b class="sD73A49F97583">.</b>initial_step,<b class="s005CC579B8FF">2</b>step)</span>
+<span data-line id="l248">            <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>method<b class="sD73A49F97583">.</b>max_backtracks</span>
+<span data-line id="l249">                candidate <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">retract</b>(M,Θ,<b class="sD73A49F97583">-</b>step<b class="sD73A49F97583">*</b>grad)</span>
+<span data-line id="l250">                trial,Gtrial <b class="sD73A49F97583">=</b> problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cost_gradient</b>(candidate)</span>
+<span data-line id="l251">                <b class="sD73A49F97583">if</b> trial <b class="sD73A49F97583">&lt;=</b> cost<b class="sD73A49F97583">-</b>method<b class="sD73A49F97583">.</b>c<b class="sD73A49F97583">*</b>step<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">sum</b>(abs2,grad)</span>
+<span data-line id="l252">                    cost,G <b class="sD73A49F97583">=</b> trial,Gtrial</span>
+<span data-line id="l253">                    accepted <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l254">                    <b class="sD73A49F97583">break</b></span>
+<span data-line id="l255">                <b class="sD73A49F97583">end</b></span>
+<span data-line id="l256">                step <b class="sD73A49F97583">*=</b> method<b class="sD73A49F97583">.</b>shrink</span>
+<span data-line id="l257">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l258">            accepted <b class="sD73A49F97583">|| break</b></span>
+<span data-line id="l259">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l260">        Θ <b class="sD73A49F97583">=</b> candidate</span>
+<span data-line id="l261">        grad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">project_tangent</b>(M,Θ,G)</span>
+<span data-line id="l262">        iterations <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l263">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l264">    gradient_norm <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(grad)</span>
+<span data-line id="l265">    <b class="sD73A49F97583">return</b> (;Θ,cost,gradient_norm,converged<b class="sD73A49F97583">=</b>gradient_norm<b class="sD73A49F97583">&lt;=</b>tol,iterations)</span>
+<span data-line id="l266"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l267"></span>
+<span data-line id="l268"><b class="s6A737D6A737D"># Positive intersection of η+τd with the sphere. Stable quadratic-root evaluation.</b></span>
+<span data-line id="l269"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_trust_boundary</b>(η,d,Δ)</span>
+<span data-line id="l270">    a,b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(abs2,d),LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(η,d)</span>
+<span data-line id="l271">    c <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(abs2,η)<b class="sD73A49F97583">-</b>Δ<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l272">    root <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">zero</b>(a),b<b class="sD73A49F97583">*</b>b<b class="sD73A49F97583">-</b>a<b class="sD73A49F97583">*</b>c))</span>
+<span data-line id="l273">    τ <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">&gt;=</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? -</b>c<b class="sD73A49F97583">/</b>(b<b class="sD73A49F97583">+</b>root) <b class="sD73A49F97583">:</b> (root<b class="sD73A49F97583">-</b>b)<b class="sD73A49F97583">/</b>a</span>
+<span data-line id="l274">    <b class="sD73A49F97583">return</b> η<b class="sD73A49F97583">+</b>τ<b class="sD73A49F97583">*</b>d</span>
+<span data-line id="l275"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l276"></span>
+<span data-line id="l277"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sampson_tcg</b>(method,grad,H,Δ)</span>
+<span data-line id="l278">    η,r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(grad),<b class="s005CC579B8FF">copy</b>(grad)</span>
+<span data-line id="l279">    d <b class="sD73A49F97583">= -</b>r</span>
+<span data-line id="l280">    rr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(abs2,r)</span>
+<span data-line id="l281">    target <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(rr)<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">min</b>(method<b class="sD73A49F97583">.</b>κ,<b class="s005CC579B8FF">sqrt</b>(rr)<b class="sD73A49F97583">^</b>method<b class="sD73A49F97583">.</b>θ)</span>
+<span data-line id="l282">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>method<b class="sD73A49F97583">.</b>tcg_maxiter</span>
+<span data-line id="l283">        Hd <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">H</b>(d)</span>
+<span data-line id="l284">        curvature <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(d,Hd)</span>
+<span data-line id="l285">        curvature<b class="sD73A49F97583">&lt;=</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_trust_boundary</b>(η,d,Δ),<b class="s005CC579B8FF">true</b></span>
+<span data-line id="l286">        α <b class="sD73A49F97583">=</b> rr<b class="sD73A49F97583">/</b>curvature</span>
+<span data-line id="l287">        candidate <b class="sD73A49F97583">=</b> η<b class="sD73A49F97583">+</b>α<b class="sD73A49F97583">*</b>d</span>
+<span data-line id="l288">        LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(candidate)<b class="sD73A49F97583">&gt;=</b>Δ <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_trust_boundary</b>(η,d,Δ),<b class="s005CC579B8FF">true</b></span>
+<span data-line id="l289">        η <b class="sD73A49F97583">=</b> candidate</span>
+<span data-line id="l290">        r <b class="sD73A49F97583">+=</b> α<b class="sD73A49F97583">*</b>Hd</span>
+<span data-line id="l291">        rrnew <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(abs2,r)</span>
+<span data-line id="l292">        <b class="s005CC579B8FF">sqrt</b>(rrnew)<b class="sD73A49F97583">&lt;=</b>target <b class="sD73A49F97583">&amp;&amp; return</b> η,<b class="s005CC579B8FF">false</b></span>
+<span data-line id="l293">        d <b class="sD73A49F97583">= -</b>r<b class="sD73A49F97583">+</b>(rrnew<b class="sD73A49F97583">/</b>rr)<b class="sD73A49F97583">*</b>d</span>
+<span data-line id="l294">        rr <b class="sD73A49F97583">=</b> rrnew</span>
+<span data-line id="l295">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l296">    <b class="sD73A49F97583">return</b> η,<b class="s005CC579B8FF">false</b></span>
+<span data-line id="l297"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l298"></span>
+<span data-line id="l299"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">sampson_solve</b>(method<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RiemannianTrustRegion</b>,problem<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SampsonProblem</b>,Θ;tol,maxiter)</span>
+<span data-line id="l300">    M <b class="sD73A49F97583">=</b> problem<b class="sD73A49F97583">.</b>manifold</span>
+<span data-line id="l301">    cost,G <b class="sD73A49F97583">=</b> problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cost_gradient</b>(Θ)</span>
+<span data-line id="l302">    grad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">project_tangent</b>(M,Θ,G)</span>
+<span data-line id="l303">    Δ <b class="sD73A49F97583">=</b> method<b class="sD73A49F97583">.</b>Δ0</span>
+<span data-line id="l304">    iterations,hessian_products <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>,<b class="s005CC579B8FF">0</b></span>
+<span data-line id="l305">    <b class="sD73A49F97583">while</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(grad)<b class="sD73A49F97583">&gt;</b>tol <b class="sD73A49F97583">&amp;&amp;</b> iterations<b class="sD73A49F97583">&lt;</b>maxiter</span>
+<span data-line id="l306">        H <b class="sD73A49F97583">=</b> ξ<b class="sD73A49F97583">-&gt;begin</b></span>
+<span data-line id="l307">            hessian_products <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l308">            problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">hessian_vector</b>(Θ,ξ)</span>
+<span data-line id="l309">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l310">        η,boundary <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sampson_tcg</b>(method,grad,H,Δ)</span>
+<span data-line id="l311">        predicted <b class="sD73A49F97583">= -</b>LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(grad,η)<b class="sD73A49F97583">-</b>LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(η,<b class="s005CC579B8FF">H</b>(η))<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l312">        predicted<b class="sD73A49F97583">&gt;</b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(predicted) <b class="sD73A49F97583">|| break</b></span>
+<span data-line id="l313">        candidate <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">retract</b>(M,Θ,η)</span>
+<span data-line id="l314">        trial,Gtrial <b class="sD73A49F97583">=</b> problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cost_gradient</b>(candidate)</span>
+<span data-line id="l315">        ρ <b class="sD73A49F97583">=</b> (cost<b class="sD73A49F97583">-</b>trial)<b class="sD73A49F97583">/</b>predicted</span>
+<span data-line id="l316">        <b class="sD73A49F97583">if</b> ρ<b class="sD73A49F97583">&lt;</b><b class="s005CC579B8FF">0.25</b></span>
+<span data-line id="l317">            Δ <b class="sD73A49F97583">/= </b><b class="s005CC579B8FF">4</b></span>
+<span data-line id="l318">        <b class="sD73A49F97583">elseif</b> ρ<b class="sD73A49F97583">&gt;</b><b class="s005CC579B8FF">0.75 </b><b class="sD73A49F97583">&amp;&amp;</b> boundary</span>
+<span data-line id="l319">            Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">min</b>(<b class="s005CC579B8FF">2</b>Δ,method<b class="sD73A49F97583">.</b>Δmax)</span>
+<span data-line id="l320">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l321">        <b class="sD73A49F97583">if</b> ρ<b class="sD73A49F97583">&gt;</b>method<b class="sD73A49F97583">.</b>ρ_accept</span>
+<span data-line id="l322">            Θ,cost,G <b class="sD73A49F97583">=</b> candidate,trial,Gtrial</span>
+<span data-line id="l323">            grad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">project_tangent</b>(M,Θ,G)</span>
+<span data-line id="l324">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l325">        iterations <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l326">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l327">    gradient_norm <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(grad)</span>
+<span data-line id="l328">    <b class="sD73A49F97583">return</b> (;Θ,cost,gradient_norm,converged<b class="sD73A49F97583">=</b>gradient_norm<b class="sD73A49F97583">&lt;=</b>tol,iterations,hessian_products)</span>
+<span data-line id="l329"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

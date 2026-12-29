@@ -1,0 +1,484 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BetheExistence.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BetheExistence.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/BetheExistence.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/BetheExistence.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BetheExistence.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BetheExistence.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/BetheExistence.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.BetheStationary</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Belief propagation has a fixed point</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">Vault note: `Bethe Free Energy`, &quot;On a loopy graph&quot;. The setting is that of `BetheStationary.lean`, with</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">potentials `&gt; 0`.</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `exists_isMinOn_localPolytope`: the Bethe free energy has a global minimum among the locally consistent</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">  beliefs.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `pos_of_isMinOn`: every global minimum has positive beliefs.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `exists_isFixedPoint`: so belief propagation has a fixed point with positive messages, whose beliefs are a</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">  global minimum.</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="s6A737D6A737D">Nothing is said about whether a sweep finds it, or about how many fixed points there are.</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s6A737D6A737D">For the second part a belief with a zero is moved towards another one. If `b_v(t) = 0`, all mass of `v` is</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">moved towards `t` in every factor of `v`, with the other variables kept: the entropies change by `-r log r` in</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">each of the `d_v` factors and by the same at the variable, which counts `1 - d_v` times, so once in total. If</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">only a factor belief has a zero, it is moved towards the product of its variable beliefs.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">open</b> Finset Filter Topology Asymptotics</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {F V : <b class="sD73A49F97583">Type</b>*} [Fintype F] [Fintype V] [DecidableEq F] [DecidableEq V]</span>
+<span data-line id="l28">  {X : V → <b class="sD73A49F97583">Type</b>*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]</span>
+<span data-line id="l29">  {s : F → Finset V} {ψ : ∀ f, (∀ v : s f, X v) → ℝ} {bF uF : ∀ f, (∀ v : s f, X v) → ℝ}</span>
+<span data-line id="l30">  {bV uV : ∀ v, X v → ℝ}</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- The local polytope: the nonnegative, locally consistent beliefs. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">localPolytope</b> (s : F → Finset V) (X : V → <b class="sD73A49F97583">Type</b>*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] :</span>
+<span data-line id="l34">    Set ((∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ)) :=</span>
+<span data-line id="l35">  {b | (∀ f a, <b class="s005CC579B8FF">0</b> ≤ b.<b class="s005CC579B8FF">1</b> f a) ∧ (∀ v t, <b class="s005CC579B8FF">0</b> ≤ b.<b class="s005CC579B8FF">2</b> v t) ∧ LocallyConsistent s b.<b class="s005CC579B8FF">1</b> b.<b class="s005CC579B8FF">2</b>}</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s6A737D6A737D">/-! ### A global minimum -/</b></span>
+<span data-line id="l38"></span>
+<span data-line id="l39">omit [DecidableEq F] [∀ v, DecidableEq (X v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l40"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_betheFreeEnergy</b> :</span>
+<span data-line id="l41">    Continuous <b class="sD73A49F97583">fun</b> b : (∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ) =&gt; betheFreeEnergy s ψ b.<b class="s005CC579B8FF">1</b> b.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l42">  <b class="sD73A49F97583">have</b> h1 : ∀ f a, Continuous <b class="sD73A49F97583">fun</b> b : (∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ) =&gt; b.<b class="s005CC579B8FF">1</b> f a :=</span>
+<span data-line id="l43">    <b class="sD73A49F97583">fun</b> f a =&gt; (continuous_apply a).comp ((continuous_apply f).comp continuous_fst)</span>
+<span data-line id="l44">  <b class="sD73A49F97583">have</b> h2 : ∀ v t, Continuous <b class="sD73A49F97583">fun</b> b : (∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ) =&gt; b.<b class="s005CC579B8FF">2</b> v t :=</span>
+<span data-line id="l45">    <b class="sD73A49F97583">fun</b> v t =&gt; (continuous_apply t).comp ((continuous_apply v).comp continuous_snd)</span>
+<span data-line id="l46">  unfold betheFreeEnergy entropy</span>
+<span data-line id="l47">  refine (continuous_finsetSum _ <b class="sD73A49F97583">fun</b> f _ =&gt; ((continuous_finsetSum _ <b class="sD73A49F97583">fun</b> a _ =&gt; (h1 f a).mul_const _).sub</span>
+<span data-line id="l48">    (continuous_finsetSum _ <b class="sD73A49F97583">fun</b> a _ =&gt; Real.continuous_negMulLog.comp (h1 f a)))).add</span>
+<span data-line id="l49">    (continuous_finsetSum _ <b class="sD73A49F97583">fun</b> v _ =&gt; ((continuous_finsetSum _ <b class="sD73A49F97583">fun</b> t _ =&gt;</span>
+<span data-line id="l50">      Real.continuous_negMulLog.comp (h2 v t)).neg.const_mul _))</span>
+<span data-line id="l51"></span>
+<span data-line id="l52">omit [Fintype F] [Fintype V] [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l53"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isCompact_localPolytope</b> : IsCompact (localPolytope s X) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> h1 : ∀ f a, Continuous <b class="sD73A49F97583">fun</b> b : (∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ) =&gt; b.<b class="s005CC579B8FF">1</b> f a :=</span>
+<span data-line id="l55">    <b class="sD73A49F97583">fun</b> f a =&gt; (continuous_apply a).comp ((continuous_apply f).comp continuous_fst)</span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> h2 : ∀ v t, Continuous <b class="sD73A49F97583">fun</b> b : (∀ f, (∀ v : s f, X v) → ℝ) × (∀ v, X v → ℝ) =&gt; b.<b class="s005CC579B8FF">2</b> v t :=</span>
+<span data-line id="l57">    <b class="sD73A49F97583">fun</b> v t =&gt; (continuous_apply t).comp ((continuous_apply v).comp continuous_snd)</span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> hbox : IsCompact ((Set.univ.pi <b class="sD73A49F97583">fun</b> f =&gt; Set.univ.pi <b class="sD73A49F97583">fun</b> _ : (∀ v : s f, X v) =&gt; Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) ×ˢ</span>
+<span data-line id="l59">      (Set.univ.pi <b class="sD73A49F97583">fun</b> v =&gt; Set.univ.pi <b class="sD73A49F97583">fun</b> _ : X v =&gt; Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>)) :=</span>
+<span data-line id="l60">    (isCompact_univ_pi <b class="sD73A49F97583">fun</b> _ =&gt; isCompact_univ_pi <b class="sD73A49F97583">fun</b> _ =&gt; isCompact_Icc).prod</span>
+<span data-line id="l61">      (isCompact_univ_pi <b class="sD73A49F97583">fun</b> _ =&gt; isCompact_univ_pi <b class="sD73A49F97583">fun</b> _ =&gt; isCompact_Icc)</span>
+<span data-line id="l62">  refine hbox.of_isClosed_subset ?_ ?_</span>
+<span data-line id="l63">  · <b class="sD73A49F97583">have</b> e : localPolytope s X = {b | ∀ f a, <b class="s005CC579B8FF">0</b> ≤ b.<b class="s005CC579B8FF">1</b> f a} ∩ {b | ∀ v t, <b class="s005CC579B8FF">0</b> ≤ b.<b class="s005CC579B8FF">2</b> v t} ∩</span>
+<span data-line id="l64">        {b | ∀ f, ∑ a, b.<b class="s005CC579B8FF">1</b> f a = <b class="s005CC579B8FF">1</b>} ∩ {b | ∀ v, ∑ t, b.<b class="s005CC579B8FF">2</b> v t = <b class="s005CC579B8FF">1</b>} ∩</span>
+<span data-line id="l65">        {b | ∀ f (v : s f) t, tableMarginal (b.<b class="s005CC579B8FF">1</b> f) v t = b.<b class="s005CC579B8FF">2</b> v t} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l66">      ext b</span>
+<span data-line id="l67">      exact ⟨<b class="sD73A49F97583">fun</b> h =&gt; ⟨⟨⟨⟨h.<b class="s005CC579B8FF">1</b>, h.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>⟩, h.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>⟩, h.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>⟩, h.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">3</b>⟩,</span>
+<span data-line id="l68">        <b class="sD73A49F97583">fun</b> h =&gt; ⟨h.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, h.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, h.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, h.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, h.<b class="s005CC579B8FF">2</b>⟩⟩</span>
+<span data-line id="l69">    rw [e]</span>
+<span data-line id="l70">    simp only [Set.ofPred_forall]</span>
+<span data-line id="l71">    refine (((IsClosed.inter ?_ ?_).inter ?_).inter ?_).inter ?_</span>
+<span data-line id="l72">    · exact isClosed_iInter <b class="sD73A49F97583">fun</b> f =&gt; isClosed_iInter <b class="sD73A49F97583">fun</b> a =&gt; isClosed_le continuous_const (h1 f a)</span>
+<span data-line id="l73">    · exact isClosed_iInter <b class="sD73A49F97583">fun</b> v =&gt; isClosed_iInter <b class="sD73A49F97583">fun</b> t =&gt; isClosed_le continuous_const (h2 v t)</span>
+<span data-line id="l74">    · exact isClosed_iInter <b class="sD73A49F97583">fun</b> f =&gt;</span>
+<span data-line id="l75">        isClosed_eq (continuous_finsetSum _ <b class="sD73A49F97583">fun</b> a _ =&gt; h1 f a) continuous_const</span>
+<span data-line id="l76">    · exact isClosed_iInter <b class="sD73A49F97583">fun</b> v =&gt;</span>
+<span data-line id="l77">        isClosed_eq (continuous_finsetSum _ <b class="sD73A49F97583">fun</b> t _ =&gt; h2 v t) continuous_const</span>
+<span data-line id="l78">    · refine isClosed_iInter <b class="sD73A49F97583">fun</b> f =&gt; isClosed_iInter <b class="sD73A49F97583">fun</b> v =&gt; isClosed_iInter <b class="sD73A49F97583">fun</b> t =&gt;</span>
+<span data-line id="l79">        isClosed_eq (continuous_finsetSum _ <b class="sD73A49F97583">fun</b> a _ =&gt; ?_) (h2 v t)</span>
+<span data-line id="l80">      split_ifs</span>
+<span data-line id="l81">      · exact h1 f a</span>
+<span data-line id="l82">      · exact continuous_const</span>
+<span data-line id="l83">  · rintro b ⟨hF, hV, hb⟩</span>
+<span data-line id="l84">    refine ⟨<b class="sD73A49F97583">fun</b> f _ a _ =&gt; ⟨hF f a, ?_⟩, <b class="sD73A49F97583">fun</b> v _ t _ =&gt; ⟨hV v t, ?_⟩⟩</span>
+<span data-line id="l85">    · rw [← hb.sum_factor f]</span>
+<span data-line id="l86">      exact single_le_sum (f := b.<b class="s005CC579B8FF">1</b> f) (<b class="sD73A49F97583">fun</b> a _ =&gt; hF f a) (mem_univ a)</span>
+<span data-line id="l87">    · rw [← hb.sum_var v]</span>
+<span data-line id="l88">      exact single_le_sum (f := b.<b class="s005CC579B8FF">2</b> v) (<b class="sD73A49F97583">fun</b> t _ =&gt; hV v t) (mem_univ t)</span>
+<span data-line id="l89"></span>
+<span data-line id="l90">omit [Fintype F] [Fintype V] [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l91"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">localPolytope_nonempty</b> [∀ v, Nonempty (X v)] : (localPolytope s X).Nonempty := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l92">  <b class="sD73A49F97583">let</b> x : ∀ v, X v := <b class="sD73A49F97583">fun</b> v =&gt; Classical.arbitrary _</span>
+<span data-line id="l93">  refine ⟨(<b class="sD73A49F97583">fun</b> f a =&gt; <b class="sD73A49F97583">if</b> a = (s f).restrict x <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>, <b class="sD73A49F97583">fun</b> v t =&gt; <b class="sD73A49F97583">if</b> t = x v <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>),</span>
+<span data-line id="l94">    <b class="sD73A49F97583">fun</b> f a =&gt; ?_, <b class="sD73A49F97583">fun</b> v t =&gt; ?_, <b class="sD73A49F97583">fun</b> f =&gt; ?_, <b class="sD73A49F97583">fun</b> v =&gt; ?_, <b class="sD73A49F97583">fun</b> f v t =&gt; ?_⟩</span>
+<span data-line id="l95">  · dsimp only; split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l96">  · dsimp only; split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l97">  · simp</span>
+<span data-line id="l98">  · simp</span>
+<span data-line id="l99">  · simp only [tableMarginal]</span>
+<span data-line id="l100">    rw [sum_eq_single ((s f).restrict x) (<b class="sD73A49F97583">fun</b> a _ ha =&gt; <b class="sD73A49F97583">by</b> simp [ha]) (<b class="sD73A49F97583">by</b> simp)]</span>
+<span data-line id="l101">    simp [eq_comm]</span>
+<span data-line id="l102"></span>
+<span data-line id="l103">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_isMinOn_localPolytope</b> [∀ v, Nonempty (X v)] :</span>
+<span data-line id="l105">    ∃ b ∈ localPolytope s X, IsMinOn (<b class="sD73A49F97583">fun</b> b =&gt; betheFreeEnergy s ψ b.<b class="s005CC579B8FF">1</b> b.<b class="s005CC579B8FF">2</b>) (localPolytope s X) b :=</span>
+<span data-line id="l106">  isCompact_localPolytope.exists_isMinOn localPolytope_nonempty continuous_betheFreeEnergy.continuousOn</span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="s6A737D6A737D">/-! ### Moving away from a zero -/</b></span>
+<span data-line id="l109"></span>
+<span data-line id="l110"><b class="s6A737D6A737D">/-- Near `r = 0` an entropy term changes by `O(r)`, but by `-y r log r` more if it starts at 0. -/</b></span>
+<span data-line id="l111"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">negMulLog_segment</b> (x y : ℝ) :</span>
+<span data-line id="l112">    (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; Real.negMulLog (x + r * (y - x)) - Real.negMulLog x +</span>
+<span data-line id="l113">      (<b class="sD73A49F97583">if</b> x = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> y <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * (r * Real.log r)) =O[𝓝[&gt;] <b class="s005CC579B8FF">0</b>] <b class="sD73A49F97583">fun</b> r =&gt; r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l114">  by_cases hx : x = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l115">  · subst hx</span>
+<span data-line id="l116">    by_cases hy : y = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l117">    · subst hy; simpa using isBigO_zero _ _</span>
+<span data-line id="l118">    · refine IsBigO.congr&#039; (f₁ := <b class="sD73A49F97583">fun</b> r =&gt; (-(y * Real.log y)) * r) (isBigO_const_mul_self _ _ _) ?_ .rfl</span>
+<span data-line id="l119">      filter_upwards [self_mem_nhdsWithin] <b class="sD73A49F97583">with</b> r hr</span>
+<span data-line id="l120">      <b class="sD73A49F97583">have</b> hr0 : r ≠ <b class="s005CC579B8FF">0</b> := (Set.mem_Ioi.mp hr).ne&#039;</span>
+<span data-line id="l121">      simp only [zero_add, sub_zero, ite_true, Real.negMulLog]</span>
+<span data-line id="l122">      rw [Real.log_mul hr0 hy]</span>
+<span data-line id="l123">      ring</span>
+<span data-line id="l124">  · <b class="sD73A49F97583">have</b> h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; x + r * (y - x)) (y - x) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l125">      simpa using ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).mul_const (y - x)).const_add x</span>
+<span data-line id="l126">    <b class="sD73A49F97583">have</b> h2 : HasDerivAt Real.negMulLog (-Real.log x - <b class="s005CC579B8FF">1</b>) (x + <b class="s005CC579B8FF">0</b> * (y - x)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l127">      rw [zero_mul, add_zero]; exact Real.hasDerivAt_negMulLog hx</span>
+<span data-line id="l128">    <b class="sD73A49F97583">have</b> h3 : HasDerivAt (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; Real.negMulLog (x + r * (y - x))) ((-Real.log x - <b class="s005CC579B8FF">1</b>) * (y - x)) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l129">      HasDerivAt.comp (h₂ := Real.negMulLog) (<b class="s005CC579B8FF">0</b> : ℝ) h2 h1</span>
+<span data-line id="l130">    <b class="sD73A49F97583">have</b> h4 := h3.isBigO_sub.mono (nhdsWithin_le_nhds (s := Set.Ioi (<b class="s005CC579B8FF">0</b> : ℝ)))</span>
+<span data-line id="l131">    simp only [zero_mul, add_zero, sub_zero] at h4</span>
+<span data-line id="l132">    simpa only [hx, ite_false, zero_mul, add_zero] using h4</span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="s6A737D6A737D">/-- The rate of `r log r` in the Bethe free energy when the beliefs `b` move towards `u`. -/</b></span>
+<span data-line id="l135"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">zeroRate</b> (s : F → Finset V) (bF uF : ∀ f, (∀ v : s f, X v) → ℝ) (bV uV : ∀ v, X v → ℝ)</span>
+<span data-line id="l136">    [∀ f, DecidablePred <b class="sD73A49F97583">fun</b> a =&gt; bF f a = <b class="s005CC579B8FF">0</b>] [∀ v, DecidablePred <b class="sD73A49F97583">fun</b> t =&gt; bV v t = <b class="s005CC579B8FF">0</b>] : ℝ :=</span>
+<span data-line id="l137">  ∑ f, ∑ a, (<b class="sD73A49F97583">if</b> bF f a = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uF f a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) +</span>
+<span data-line id="l138">    ∑ v, (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * ∑ t, <b class="sD73A49F97583">if</b> bV v t = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uV v t <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l139"></span>
+<span data-line id="l140">omit [DecidableEq F] [∀ v, DecidableEq (X v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l141"><b class="sD73A49F97583">open</b> Classical <b class="sD73A49F97583">in</b></span>
+<span data-line id="l142"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">betheFreeEnergy_segment</b> :</span>
+<span data-line id="l143">    (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; betheFreeEnergy s ψ (bF + r • (uF - bF)) (bV + r • (uV - bV)) - betheFreeEnergy s ψ bF bV -</span>
+<span data-line id="l144">      zeroRate s bF uF bV uV * (r * Real.log r)) =O[𝓝[&gt;] <b class="s005CC579B8FF">0</b>] <b class="sD73A49F97583">fun</b> r =&gt; r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l145">  <b class="sD73A49F97583">have</b> h1 : ∀ f a, (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; r * (uF f a - bF f a) * -Real.log (ψ f a) -</span>
+<span data-line id="l146">      (Real.negMulLog (bF f a + r * (uF f a - bF f a)) - Real.negMulLog (bF f a) +</span>
+<span data-line id="l147">        (<b class="sD73A49F97583">if</b> bF f a = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uF f a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * (r * Real.log r))) =O[𝓝[&gt;] <b class="s005CC579B8FF">0</b>] <b class="sD73A49F97583">fun</b> r =&gt; r := <b class="sD73A49F97583">fun</b> f a =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l148">    refine IsBigO.sub ?_ (negMulLog_segment _ _)</span>
+<span data-line id="l149">    exact (isBigO_const_mul_self ((uF f a - bF f a) * -Real.log (ψ f a)) _ _).congr_left <b class="sD73A49F97583">fun</b> r =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l150">  <b class="sD73A49F97583">have</b> h2 : ∀ v t, (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) *</span>
+<span data-line id="l151">      -(Real.negMulLog (bV v t + r * (uV v t - bV v t)) - Real.negMulLog (bV v t) +</span>
+<span data-line id="l152">        (<b class="sD73A49F97583">if</b> bV v t = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uV v t <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * (r * Real.log r))) =O[𝓝[&gt;] <b class="s005CC579B8FF">0</b>] <b class="sD73A49F97583">fun</b> r =&gt; r := <b class="sD73A49F97583">fun</b> v t =&gt;</span>
+<span data-line id="l153">    (negMulLog_segment _ _).neg_left.const_mul_left _</span>
+<span data-line id="l154">  <b class="sD73A49F97583">have</b> h3 := (IsBigO.fun_sum <b class="sD73A49F97583">fun</b> f (_ : f ∈ univ) =&gt; IsBigO.fun_sum <b class="sD73A49F97583">fun</b> a (_ : a ∈ univ) =&gt; h1 f a).add</span>
+<span data-line id="l155">    (IsBigO.fun_sum <b class="sD73A49F97583">fun</b> v (_ : v ∈ univ) =&gt; IsBigO.fun_sum <b class="sD73A49F97583">fun</b> t (_ : t ∈ univ) =&gt; h2 v t)</span>
+<span data-line id="l156">  refine h3.congr_left <b class="sD73A49F97583">fun</b> r =&gt; ?_</span>
+<span data-line id="l157">  <b class="sD73A49F97583">have</b> e1 : ∀ f, ∑ a, (r * (uF f a - bF f a) * -Real.log (ψ f a) -</span>
+<span data-line id="l158">      (Real.negMulLog (bF f a + r * (uF f a - bF f a)) - Real.negMulLog (bF f a) +</span>
+<span data-line id="l159">        (<b class="sD73A49F97583">if</b> bF f a = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uF f a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * (r * Real.log r))) =</span>
+<span data-line id="l160">      (∑ a, (bF f a + r * (uF f a - bF f a)) * -Real.log (ψ f a) -</span>
+<span data-line id="l161">        ∑ a, Real.negMulLog (bF f a + r * (uF f a - bF f a))) -</span>
+<span data-line id="l162">      (∑ a, bF f a * -Real.log (ψ f a) - ∑ a, Real.negMulLog (bF f a)) -</span>
+<span data-line id="l163">      (∑ a, <b class="sD73A49F97583">if</b> bF f a = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uF f a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * (r * Real.log r) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l164">    intro f</span>
+<span data-line id="l165">    simp only [sum_mul, ← sum_sub_distrib]</span>
+<span data-line id="l166">    exact sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l167">  <b class="sD73A49F97583">have</b> e2 : ∀ v, ∑ t, (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) *</span>
+<span data-line id="l168">      -(Real.negMulLog (bV v t + r * (uV v t - bV v t)) - Real.negMulLog (bV v t) +</span>
+<span data-line id="l169">        (<b class="sD73A49F97583">if</b> bV v t = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uV v t <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * (r * Real.log r)) =</span>
+<span data-line id="l170">      (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * -∑ t, Real.negMulLog (bV v t + r * (uV v t - bV v t)) -</span>
+<span data-line id="l171">      (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * -∑ t, Real.negMulLog (bV v t) -</span>
+<span data-line id="l172">      ((<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * ∑ t, <b class="sD73A49F97583">if</b> bV v t = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uV v t <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) * (r * Real.log r) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l173">    intro v</span>
+<span data-line id="l174">    simp only [mul_sum, sum_mul, ← sum_neg_distrib, ← sum_sub_distrib]</span>
+<span data-line id="l175">    exact sum_congr rfl <b class="sD73A49F97583">fun</b> t _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l176">  simp only [e1, e2, sum_sub_distrib, ← sum_mul, betheFreeEnergy, entropy, zeroRate, Pi.add_apply,</span>
+<span data-line id="l177">    Pi.smul_apply, Pi.sub_apply, smul_eq_mul]</span>
+<span data-line id="l178">  ring</span>
+<span data-line id="l179"></span>
+<span data-line id="l180">omit [DecidableEq F] [∀ v, DecidableEq (X v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l181"><b class="sD73A49F97583">open</b> Classical <b class="sD73A49F97583">in</b></span>
+<span data-line id="l182"><b class="s6A737D6A737D">/-- With a positive rate the free energy falls. -/</b></span>
+<span data-line id="l183"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_lt_of_zeroRate_pos</b> (h : <b class="s005CC579B8FF">0</b> &lt; zeroRate s bF uF bV uV) :</span>
+<span data-line id="l184">    ∃ r : ℝ, <b class="s005CC579B8FF">0</b> &lt; r ∧ r &lt; <b class="s005CC579B8FF">1</b> ∧</span>
+<span data-line id="l185">      betheFreeEnergy s ψ (bF + r • (uF - bF)) (bV + r • (uV - bV)) &lt; betheFreeEnergy s ψ bF bV := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l186">  obtain ⟨K, hK⟩ := (betheFreeEnergy_segment (s := s) (ψ := ψ) (bF := bF) (uF := uF) (bV := bV)</span>
+<span data-line id="l187">    (uV := uV)).bound</span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> h1 := Real.tendsto_log_nhdsGT_zero.eventually (eventually_lt_atBot (-K / zeroRate s bF uF bV uV))</span>
+<span data-line id="l189">  obtain ⟨r, ⟨h2, h3⟩, h4⟩ := ((hK.and h1).and (Ioo_mem_nhdsGT (zero_lt_one&#039; ℝ))).exists</span>
+<span data-line id="l190">  refine ⟨r, h4.<b class="s005CC579B8FF">1</b>, h4.<b class="s005CC579B8FF">2</b>, ?_⟩</span>
+<span data-line id="l191">  rw [lt_div_iff₀ h] at h3</span>
+<span data-line id="l192">  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos h4.<b class="s005CC579B8FF">1</b>] at h2</span>
+<span data-line id="l193">  <b class="sD73A49F97583">have</b> h5 := (abs_le.mp h2).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l194">  <b class="sD73A49F97583">have</b> h6 := mul_lt_mul_of_pos_left h3 h4.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l195">  nlinarith</span>
+<span data-line id="l196"></span>
+<span data-line id="l197">omit [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l198"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tableMarginal_segment</b> {A : Finset V} (b u : (∀ v : A, X v) → ℝ) (r : ℝ) (v : A) (t : X v) :</span>
+<span data-line id="l199">    tableMarginal (b + r • (u - b)) v t =</span>
+<span data-line id="l200">      tableMarginal b v t + r * (tableMarginal u v t - tableMarginal b v t) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l201">  simp only [tableMarginal, mul_sub, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]</span>
+<span data-line id="l202">  refine sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l203">  split_ifs &lt;;&gt; simp [mul_sub]</span>
+<span data-line id="l204"></span>
+<span data-line id="l205">omit [Fintype F] [Fintype V] [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l206"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">segment_mem</b> (hb : (bF, bV) ∈ localPolytope s X) (hu : (uF, uV) ∈ localPolytope s X) {r : ℝ}</span>
+<span data-line id="l207">    (h0 : <b class="s005CC579B8FF">0</b> &lt; r) (h1 : r &lt; <b class="s005CC579B8FF">1</b>) : (bF + r • (uF - bF), bV + r • (uV - bV)) ∈ localPolytope s X := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l208">  obtain ⟨hF, hV, hb⟩ := hb</span>
+<span data-line id="l209">  obtain ⟨hF&#039;, hV&#039;, hu⟩ := hu</span>
+<span data-line id="l210">  <b class="sD73A49F97583">have</b> key : ∀ x y : ℝ, <b class="s005CC579B8FF">0</b> ≤ x → <b class="s005CC579B8FF">0</b> ≤ y → <b class="s005CC579B8FF">0</b> ≤ x + r * (y - x) := <b class="sD73A49F97583">fun</b> x y hx hy =&gt; <b class="sD73A49F97583">by</b> nlinarith</span>
+<span data-line id="l211">  refine ⟨<b class="sD73A49F97583">fun</b> f a =&gt; key _ _ (hF f a) (hF&#039; f a), <b class="sD73A49F97583">fun</b> v t =&gt; key _ _ (hV v t) (hV&#039; v t), <b class="sD73A49F97583">fun</b> f =&gt; ?_,</span>
+<span data-line id="l212">    <b class="sD73A49F97583">fun</b> v =&gt; ?_, <b class="sD73A49F97583">fun</b> f v t =&gt; ?_⟩</span>
+<span data-line id="l213">  · <b class="sD73A49F97583">have</b> e1 := hb.sum_factor f</span>
+<span data-line id="l214">    <b class="sD73A49F97583">have</b> e2 := hu.sum_factor f</span>
+<span data-line id="l215">    simp only [Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, sum_add_distrib, ← mul_sum,</span>
+<span data-line id="l216">      sum_sub_distrib] at e1 e2 ⊢</span>
+<span data-line id="l217">    rw [e1, e2]; ring</span>
+<span data-line id="l218">  · <b class="sD73A49F97583">have</b> e1 := hb.sum_var v</span>
+<span data-line id="l219">    <b class="sD73A49F97583">have</b> e2 := hu.sum_var v</span>
+<span data-line id="l220">    simp only [Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, sum_add_distrib, ← mul_sum,</span>
+<span data-line id="l221">      sum_sub_distrib] at e1 e2 ⊢</span>
+<span data-line id="l222">    rw [e1, e2]; ring</span>
+<span data-line id="l223">  · <b class="sD73A49F97583">have</b> := tableMarginal_segment (bF f) (uF f) r v t</span>
+<span data-line id="l224">    rw [hb.marginal f v t, hu.marginal f v t] at this</span>
+<span data-line id="l225">    exact this</span>
+<span data-line id="l226"></span>
+<span data-line id="l227">omit [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l228"><b class="s6A737D6A737D">/-- Moving all mass of `u` to the value `t₀`. -/</b></span>
+<span data-line id="l229"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_concentrate</b> {A : Finset V} (g : (∀ v : A, X v) → ℝ) (u : A) (t₀ : X u) :</span>
+<span data-line id="l230">    ∑ a : ∀ v : A, X v, (<b class="sD73A49F97583">if</b> a u = t₀ <b class="sD73A49F97583">then</b> ∑ t, g (Function.update a u t) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = ∑ a, g a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l231">  <b class="sD73A49F97583">have</b> h := sum_swap (V := A) (X := <b class="sD73A49F97583">fun</b> v =&gt; X v) u <b class="sD73A49F97583">fun</b> y t =&gt; <b class="sD73A49F97583">if</b> t = t₀ <b class="sD73A49F97583">then</b> g y <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l232">  simp only [sum_ite_eq&#039;, mem_univ, ite_true] at h</span>
+<span data-line id="l233">  rw [← h]</span>
+<span data-line id="l234">  refine sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l235">  split_ifs &lt;;&gt; simp</span>
+<span data-line id="l236"></span>
+<span data-line id="l237">omit [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l238"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_tableMarginal</b> {A : Finset V} (b : (∀ v : A, X v) → ℝ) (v : A) :</span>
+<span data-line id="l239">    ∑ t, tableMarginal b v t = ∑ a, b a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l240">  simpa using (sum_mul_apply b v <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>).symm</span>
+<span data-line id="l241"></span>
+<span data-line id="l242">omit [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l243"><b class="s6A737D6A737D">/-- A minimum has no zero in a variable belief. -/</b></span>
+<span data-line id="l244"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">varBelief_pos_of_isMinOn</b> (hb : (bF, bV) ∈ localPolytope s X)</span>
+<span data-line id="l245">    (hmin : IsMinOn (<b class="sD73A49F97583">fun</b> b =&gt; betheFreeEnergy s ψ b.<b class="s005CC579B8FF">1</b> b.<b class="s005CC579B8FF">2</b>) (localPolytope s X) (bF, bV)) (v₀ : V) (t₀ : X v₀) :</span>
+<span data-line id="l246">    <b class="s005CC579B8FF">0</b> &lt; bV v₀ t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l247">  classical</span>
+<span data-line id="l248">  <b class="sD73A49F97583">have</b> hF : ∀ f a, <b class="s005CC579B8FF">0</b> ≤ bF f a := hb.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l249">  <b class="sD73A49F97583">have</b> hV : ∀ v t, <b class="s005CC579B8FF">0</b> ≤ bV v t := hb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l250">  <b class="sD73A49F97583">have</b> hc : LocallyConsistent s bF bV := hb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l251">  refine (hV v₀ t₀).lt_of_ne&#039; <b class="sD73A49F97583">fun</b> h0 =&gt; ?_</span>
+<span data-line id="l252">  set uF : ∀ f, (∀ v : s f, X v) → ℝ := <b class="sD73A49F97583">fun</b> f a =&gt;</span>
+<span data-line id="l253">    <b class="sD73A49F97583">if</b> h : v₀ ∈ s f <b class="sD73A49F97583">then if</b> a ⟨v₀, h⟩ = t₀ <b class="sD73A49F97583">then</b> ∑ t, bF f (Function.update a ⟨v₀, h⟩ t) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b> bF f a</span>
+<span data-line id="l254">    <b class="sD73A49F97583">with</b> huF</span>
+<span data-line id="l255">  set uV : ∀ v, X v → ℝ := Function.update bV v₀ <b class="sD73A49F97583">fun</b> t =&gt; <b class="sD73A49F97583">if</b> t = t₀ <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> huV</span>
+<span data-line id="l256">  <b class="sD73A49F97583">have</b> hsum : ∀ f, ∑ a, uF f a = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l257">    intro f</span>
+<span data-line id="l258">    by_cases h : v₀ ∈ s f</span>
+<span data-line id="l259">    · simp only [huF, h, dite_true]</span>
+<span data-line id="l260">      rw [sum_concentrate (bF f) ⟨v₀, h⟩ t₀, hc.sum_factor]</span>
+<span data-line id="l261">    · simp only [huF, h, dite_false, hc.sum_factor]</span>
+<span data-line id="l262">  <b class="sD73A49F97583">have</b> hu : (uF, uV) ∈ localPolytope s X := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l263">    refine ⟨<b class="sD73A49F97583">fun</b> f a =&gt; ?_, <b class="sD73A49F97583">fun</b> v t =&gt; ?_, hsum, <b class="sD73A49F97583">fun</b> v =&gt; ?_, <b class="sD73A49F97583">fun</b> f v t =&gt; ?_⟩</span>
+<span data-line id="l264">    · simp only [huF]</span>
+<span data-line id="l265">      split_ifs</span>
+<span data-line id="l266">      · exact sum_nonneg <b class="sD73A49F97583">fun</b> t _ =&gt; hF _ _</span>
+<span data-line id="l267">      · exact le_rfl</span>
+<span data-line id="l268">      · exact hF _ _</span>
+<span data-line id="l269">    · by_cases hv : v = v₀</span>
+<span data-line id="l270">      · subst hv; simp only [huV, Function.update_self]; split_ifs &lt;;&gt; norm_num</span>
+<span data-line id="l271">      · simp only [huV, Function.update_of_ne hv, hV]</span>
+<span data-line id="l272">    · by_cases hv : v = v₀</span>
+<span data-line id="l273">      · subst hv; simp [huV]</span>
+<span data-line id="l274">      · simp only [huV, Function.update_of_ne hv, hc.sum_var]</span>
+<span data-line id="l275">    · by_cases h : v₀ ∈ s f</span>
+<span data-line id="l276">      · by_cases hv : v = ⟨v₀, h⟩</span>
+<span data-line id="l277">        · subst hv</span>
+<span data-line id="l278">          simp only [huV, Function.update_self]</span>
+<span data-line id="l279">          by_cases ht : t = t₀</span>
+<span data-line id="l280">          · subst ht</span>
+<span data-line id="l281">            rw [ite_eq_left rfl, ← hsum f, tableMarginal]</span>
+<span data-line id="l282">            refine sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l283">            simp only [huF, h, dite_true]</span>
+<span data-line id="l284">            split_ifs &lt;;&gt; rfl</span>
+<span data-line id="l285">          · rw [ite_eq_right ht, tableMarginal]</span>
+<span data-line id="l286">            refine sum_eq_zero <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l287">            simp only [huF, h, dite_true]</span>
+<span data-line id="l288">            split_ifs <b class="sD73A49F97583">with</b> h1 h2</span>
+<span data-line id="l289">            · exact absurd (h1.symm.trans h2) ht</span>
+<span data-line id="l290">            · rfl</span>
+<span data-line id="l291">            · rfl</span>
+<span data-line id="l292">        · <b class="sD73A49F97583">have</b> hv&#039; : (v : V) ≠ v₀ := <b class="sD73A49F97583">fun</b> e =&gt; hv (Subtype.ext e)</span>
+<span data-line id="l293">          simp only [huV, Function.update_of_ne hv&#039;]</span>
+<span data-line id="l294">          rw [← hc.marginal f v t, tableMarginal, tableMarginal,</span>
+<span data-line id="l295">            ← sum_concentrate (<b class="sD73A49F97583">fun</b> a =&gt; <b class="sD73A49F97583">if</b> a v = t <b class="sD73A49F97583">then</b> bF f a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) ⟨v₀, h⟩ t₀]</span>
+<span data-line id="l296">          refine sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l297">          simp only [huF, h, dite_true, Function.update_of_ne hv]</span>
+<span data-line id="l298">          split_ifs &lt;;&gt; simp</span>
+<span data-line id="l299">      · <b class="sD73A49F97583">have</b> hv&#039; : (v : V) ≠ v₀ := <b class="sD73A49F97583">fun</b> e =&gt; h (e ▸ v.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l300">        simp only [huV, Function.update_of_ne hv&#039;, ← hc.marginal f v t, tableMarginal, huF, h, dite_false]</span>
+<span data-line id="l301">  <b class="sD73A49F97583">have</b> hrate : zeroRate s bF uF bV uV = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l302">    <b class="sD73A49F97583">have</b> e1 : ∀ f, ∑ a, (<b class="sD73A49F97583">if</b> bF f a = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uF f a <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = <b class="sD73A49F97583">if</b> v₀ ∈ s f <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l303">      intro f</span>
+<span data-line id="l304">      by_cases h : v₀ ∈ s f</span>
+<span data-line id="l305">      · rw [ite_eq_left h, ← hsum f]</span>
+<span data-line id="l306">        refine sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l307">        by_cases ha : a ⟨v₀, h⟩ = t₀</span>
+<span data-line id="l308">        · -- the belief of the factor vanishes there <b class="sD73A49F97583">with</b> that of the <b class="sD73A49F97583">variable</b></span>
+<span data-line id="l309">          <b class="sD73A49F97583">have</b> h1 := hc.marginal f ⟨v₀, h⟩ t₀</span>
+<span data-line id="l310">          rw [<b class="sD73A49F97583">show</b> bV (⟨v₀, h⟩ : s f) t₀ = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">from</b> h0, tableMarginal, sum_eq_zero_iff_of_nonneg</span>
+<span data-line id="l311">            <b class="sD73A49F97583">fun</b> a _ =&gt; <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; simp [hF]] at h1</span>
+<span data-line id="l312">          <b class="sD73A49F97583">have</b> h2 := h1 a (mem_univ a)</span>
+<span data-line id="l313">          rw [ite_eq_left ha] at h2</span>
+<span data-line id="l314">          rw [ite_eq_left h2]</span>
+<span data-line id="l315">        · simp [huF, h, ha]</span>
+<span data-line id="l316">      · rw [ite_eq_right h]</span>
+<span data-line id="l317">        refine sum_eq_zero <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l318">        simp only [huF, h, dite_false]</span>
+<span data-line id="l319">        split_ifs <b class="sD73A49F97583">with</b> h1</span>
+<span data-line id="l320">        · exact h1</span>
+<span data-line id="l321">        · rfl</span>
+<span data-line id="l322">    <b class="sD73A49F97583">have</b> e2 : ∑ v, (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * ∑ t, (<b class="sD73A49F97583">if</b> bV v t = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uV v t <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) =</span>
+<span data-line id="l323">        <b class="s005CC579B8FF">1</b> - (factorDegree s v₀ : ℝ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l324">      rw [sum_eq_single v₀]</span>
+<span data-line id="l325">      · <b class="sD73A49F97583">have</b> : ∑ t, (<b class="sD73A49F97583">if</b> bV v₀ t = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> uV v₀ t <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l326">          rw [sum_eq_single t₀] &lt;;&gt; simp +contextual [huV, h0]</span>
+<span data-line id="l327">        rw [this, mul_one]</span>
+<span data-line id="l328">      · intro v _ hv</span>
+<span data-line id="l329">        rw [sum_eq_zero, mul_zero]</span>
+<span data-line id="l330">        intro t _</span>
+<span data-line id="l331">        simp only [huV, Function.update_of_ne hv]</span>
+<span data-line id="l332">        split_ifs <b class="sD73A49F97583">with</b> h1</span>
+<span data-line id="l333">        · exact h1</span>
+<span data-line id="l334">        · rfl</span>
+<span data-line id="l335">      · simp</span>
+<span data-line id="l336">    rw [zeroRate, e2, sum_congr rfl <b class="sD73A49F97583">fun</b> f _ =&gt; e1 f, factorDegree, card_filter]</span>
+<span data-line id="l337">    push_cast</span>
+<span data-line id="l338">    ring</span>
+<span data-line id="l339">  obtain ⟨r, hr0, hr1, hlt⟩ := exists_lt_of_zeroRate_pos (ψ := ψ) (hrate ▸ one_pos)</span>
+<span data-line id="l340">  exact absurd (hmin (segment_mem hb hu hr0 hr1)) (not_le.mpr hlt)</span>
+<span data-line id="l341"></span>
+<span data-line id="l342">omit [Fintype V] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l343"><b class="s6A737D6A737D">/-- The product of variable beliefs has them as marginals. -/</b></span>
+<span data-line id="l344"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tableMarginal_prod</b> {A : Finset V} {b : ∀ v, X v → ℝ} (hb : ∀ v, ∑ t, b v t = <b class="s005CC579B8FF">1</b>) (v : A) (t : X v) :</span>
+<span data-line id="l345">    tableMarginal (<b class="sD73A49F97583">fun</b> a : ∀ v : A, X v =&gt; ∏ w : A, b w (a w)) v t = b v t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l346">  <b class="sD73A49F97583">have</b> h1 : tableMarginal (<b class="sD73A49F97583">fun</b> a : ∀ v : A, X v =&gt; ∏ w : A, b w (a w)) v t =</span>
+<span data-line id="l347">      ∏ w : A, ∑ x, Function.update (<b class="sD73A49F97583">fun</b> w : A =&gt; b w) v (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x = t <b class="sD73A49F97583">then</b> b v x <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) w x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l348">    rw [prod_univ_sum, Fintype.piFinset_univ, tableMarginal]</span>
+<span data-line id="l349">    refine sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l350">    rw [← mul_prod_erase univ (<b class="sD73A49F97583">fun</b> w : A =&gt; b w (a w)) (mem_univ v), ← mul_prod_erase univ _ (mem_univ v),</span>
+<span data-line id="l351">      Function.update_self]</span>
+<span data-line id="l352">    <b class="sD73A49F97583">have</b> : ∏ w ∈ univ.erase v,</span>
+<span data-line id="l353">        Function.update (<b class="sD73A49F97583">fun</b> w : A =&gt; b w) v (<b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">if</b> x = t <b class="sD73A49F97583">then</b> b v x <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) w (a w) =</span>
+<span data-line id="l354">        ∏ w ∈ univ.erase v, b (w : A) (a w) :=</span>
+<span data-line id="l355">      prod_congr rfl <b class="sD73A49F97583">fun</b> w hw =&gt; <b class="sD73A49F97583">by</b> rw [Function.update_of_ne (ne_of_mem_erase hw)]</span>
+<span data-line id="l356">    rw [this]</span>
+<span data-line id="l357">    split_ifs &lt;;&gt; simp</span>
+<span data-line id="l358">  rw [h1, prod_eq_single v]</span>
+<span data-line id="l359">  · simp</span>
+<span data-line id="l360">  · intro w _ hw</span>
+<span data-line id="l361">    rw [Function.update_of_ne hw, hb]</span>
+<span data-line id="l362">  · simp</span>
+<span data-line id="l363"></span>
+<span data-line id="l364"><b class="s6A737D6A737D">/-- **A global minimum of the Bethe free energy has positive beliefs.** The potentials enter only through</b></span>
+<span data-line id="l365"><b class="s6A737D6A737D">`Real.log`, so they may be 0 here, but then this energy is not the intended one. -/</b></span>
+<span data-line id="l366"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pos_of_isMinOn</b> (hb : (bF, bV) ∈ localPolytope s X)</span>
+<span data-line id="l367">    (hmin : IsMinOn (<b class="sD73A49F97583">fun</b> b =&gt; betheFreeEnergy s ψ b.<b class="s005CC579B8FF">1</b> b.<b class="s005CC579B8FF">2</b>) (localPolytope s X) (bF, bV)) :</span>
+<span data-line id="l368">    (∀ f a, <b class="s005CC579B8FF">0</b> &lt; bF f a) ∧ ∀ v t, <b class="s005CC579B8FF">0</b> &lt; bV v t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l369">  classical</span>
+<span data-line id="l370">  <b class="sD73A49F97583">have</b> hV0 := varBelief_pos_of_isMinOn hb hmin</span>
+<span data-line id="l371">  refine ⟨<b class="sD73A49F97583">fun</b> f₀ a₀ =&gt; ?_, hV0⟩</span>
+<span data-line id="l372">  <b class="sD73A49F97583">have</b> hF : ∀ f a, <b class="s005CC579B8FF">0</b> ≤ bF f a := hb.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l373">  <b class="sD73A49F97583">have</b> hV : ∀ v t, <b class="s005CC579B8FF">0</b> ≤ bV v t := hb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l374">  <b class="sD73A49F97583">have</b> hc : LocallyConsistent s bF bV := hb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l375">  refine (hF f₀ a₀).lt_of_ne&#039; <b class="sD73A49F97583">fun</b> h0 =&gt; ?_</span>
+<span data-line id="l376">  set P : (∀ v : s f₀, X v) → ℝ := <b class="sD73A49F97583">fun</b> a =&gt; ∏ w : s f₀, bV w (a w) <b class="sD73A49F97583">with</b> hP</span>
+<span data-line id="l377">  <b class="sD73A49F97583">have</b> hP0 : ∀ a, <b class="s005CC579B8FF">0</b> &lt; P a := <b class="sD73A49F97583">fun</b> a =&gt; prod_pos <b class="sD73A49F97583">fun</b> (w : s f₀) _ =&gt; hV0 w (a w)</span>
+<span data-line id="l378">  <b class="sD73A49F97583">have</b> hu : (Function.update bF f₀ P, bV) ∈ localPolytope s X := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l379">    refine ⟨<b class="sD73A49F97583">fun</b> f a =&gt; ?_, hV, <b class="sD73A49F97583">fun</b> f =&gt; ?_, hc.sum_var, <b class="sD73A49F97583">fun</b> f v t =&gt; ?_⟩</span>
+<span data-line id="l380">    · by_cases hf : f = f₀</span>
+<span data-line id="l381">      · subst hf; simpa using (hP0 a).le</span>
+<span data-line id="l382">      · simpa [Function.update_of_ne hf] using hF f a</span>
+<span data-line id="l383">    · by_cases hf : f = f₀</span>
+<span data-line id="l384">      · subst hf</span>
+<span data-line id="l385">        simp only [Function.update_self, hP]</span>
+<span data-line id="l386">        rw [← Fintype.piFinset_univ, ← prod_univ_sum]</span>
+<span data-line id="l387">        exact prod_eq_one <b class="sD73A49F97583">fun</b> w _ =&gt; hc.sum_var w</span>
+<span data-line id="l388">      · simp only [Function.update_of_ne hf, hc.sum_factor]</span>
+<span data-line id="l389">    · by_cases hf : f = f₀</span>
+<span data-line id="l390">      · subst hf</span>
+<span data-line id="l391">        simp only [Function.update_self, hP]</span>
+<span data-line id="l392">        exact tableMarginal_prod hc.sum_var v t</span>
+<span data-line id="l393">      · simp only [Function.update_of_ne hf, hc.marginal]</span>
+<span data-line id="l394">  <b class="sD73A49F97583">have</b> hrate : <b class="s005CC579B8FF">0</b> &lt; zeroRate s bF (Function.update bF f₀ P) bV bV := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l395">    <b class="sD73A49F97583">have</b> e2 : ∑ v, (<b class="s005CC579B8FF">1</b> - (factorDegree s v : ℝ)) * ∑ t, (<b class="sD73A49F97583">if</b> bV v t = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then</b> bV v t <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l396">      sum_eq_zero <b class="sD73A49F97583">fun</b> v _ =&gt; <b class="sD73A49F97583">by</b> simp [(hV0 v _).ne&#039;]</span>
+<span data-line id="l397">    rw [zeroRate, e2, add_zero]</span>
+<span data-line id="l398">    refine sum_pos&#039; (<b class="sD73A49F97583">fun</b> f _ =&gt; sum_nonneg <b class="sD73A49F97583">fun</b> a _ =&gt; ?_) ⟨f₀, mem_univ _, ?_⟩</span>
+<span data-line id="l399">    · split_ifs</span>
+<span data-line id="l400">      · exact hu.<b class="s005CC579B8FF">1</b> f a</span>
+<span data-line id="l401">      · exact le_rfl</span>
+<span data-line id="l402">    · refine sum_pos&#039; (<b class="sD73A49F97583">fun</b> a _ =&gt; ?_) ⟨a₀, mem_univ _, ?_⟩</span>
+<span data-line id="l403">      · split_ifs</span>
+<span data-line id="l404">        · exact hu.<b class="s005CC579B8FF">1</b> f₀ a</span>
+<span data-line id="l405">        · exact le_rfl</span>
+<span data-line id="l406">      · simpa [h0] using hP0 a₀</span>
+<span data-line id="l407">  obtain ⟨r, hr0, hr1, hlt⟩ := exists_lt_of_zeroRate_pos (ψ := ψ) hrate</span>
+<span data-line id="l408">  exact absurd (hmin (segment_mem hb hu hr0 hr1)) (not_le.mpr hlt)</span>
+<span data-line id="l409"></span>
+<span data-line id="l410"><b class="s6A737D6A737D">/-! ### The fixed point -/</b></span>
+<span data-line id="l411"></span>
+<span data-line id="l412">omit [Fintype F] [Fintype V] [DecidableEq F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l413"><b class="s6A737D6A737D">/-- Locally consistent beliefs stay so along a tangent direction. -/</b></span>
+<span data-line id="l414"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">LocallyConsistent.add_smul</b> (hc : LocallyConsistent s bF bV) {dF : ∀ f, (∀ v : s f, X v) → ℝ}</span>
+<span data-line id="l415">    {dV : ∀ v, X v → ℝ} (hd : IsTangent s ψ dF dV) (r : ℝ) :</span>
+<span data-line id="l416">    LocallyConsistent s (bF + r • dF) (bV + r • dV) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l417">  refine ⟨<b class="sD73A49F97583">fun</b> f =&gt; ?_, <b class="sD73A49F97583">fun</b> v =&gt; ?_, <b class="sD73A49F97583">fun</b> f v t =&gt; ?_⟩</span>
+<span data-line id="l418">  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, sum_add_distrib, ← mul_sum]</span>
+<span data-line id="l419">    rw [hc.sum_factor, hd.sum_factor]; ring</span>
+<span data-line id="l420">  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, sum_add_distrib, ← mul_sum]</span>
+<span data-line id="l421">    rw [hc.sum_var, hd.sum_var]; ring</span>
+<span data-line id="l422">  · <b class="sD73A49F97583">have</b> e : tableMarginal (bF f + r • dF f) v t = tableMarginal (bF f) v t + r * tableMarginal (dF f) v t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l423">      simp only [tableMarginal, mul_sum, ← sum_add_distrib]</span>
+<span data-line id="l424">      exact sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; simp</span>
+<span data-line id="l425">    rw [hc.marginal, hd.marginal] at e</span>
+<span data-line id="l426">    exact e</span>
+<span data-line id="l427"></span>
+<span data-line id="l428"><b class="s6A737D6A737D">/-- A positive minimum is stationary. -/</b></span>
+<span data-line id="l429"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isStationary_of_isMinOn</b> (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ f a) (hb : (bF, bV) ∈ localPolytope s X)</span>
+<span data-line id="l430">    (hmin : IsMinOn (<b class="sD73A49F97583">fun</b> b =&gt; betheFreeEnergy s ψ b.<b class="s005CC579B8FF">1</b> b.<b class="s005CC579B8FF">2</b>) (localPolytope s X) (bF, bV)) :</span>
+<span data-line id="l431">    IsStationary s ψ bF bV := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l432">  obtain ⟨hF, hV⟩ := pos_of_isMinOn hb hmin</span>
+<span data-line id="l433">  intro dF dV hd</span>
+<span data-line id="l434">  <b class="sD73A49F97583">have</b> h := hasDerivAt_line ((sameSupport_iff_of_pos hψ).mpr hF) hV hd</span>
+<span data-line id="l435">  <b class="sD73A49F97583">have</b> hnear : ∀ x y : ℝ, <b class="s005CC579B8FF">0</b> &lt; x → ∀ᶠ r : ℝ <b class="sD73A49F97583">in</b> 𝓝 <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b> ≤ x + r * y := <b class="sD73A49F97583">fun</b> x y hx =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l436">    <b class="sD73A49F97583">have</b> hc : Continuous <b class="sD73A49F97583">fun</b> r : ℝ =&gt; x + r * y := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l437">    exact (hc.tendsto <b class="s005CC579B8FF">0</b>).eventually (le_mem_nhds (<b class="sD73A49F97583">by</b> simpa using hx))</span>
+<span data-line id="l438">  <b class="sD73A49F97583">have</b> hmem : ∀ᶠ r : ℝ <b class="sD73A49F97583">in</b> 𝓝 <b class="s005CC579B8FF">0</b>, (bF + r • dF, bV + r • dV) ∈ localPolytope s X := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l439">    <b class="sD73A49F97583">have</b> h1 : ∀ᶠ r : ℝ <b class="sD73A49F97583">in</b> 𝓝 <b class="s005CC579B8FF">0</b>, ∀ f a, <b class="s005CC579B8FF">0</b> ≤ bF f a + r * dF f a :=</span>
+<span data-line id="l440">      eventually_all.mpr <b class="sD73A49F97583">fun</b> f =&gt; eventually_all.mpr <b class="sD73A49F97583">fun</b> a =&gt; hnear _ _ (hF f a)</span>
+<span data-line id="l441">    <b class="sD73A49F97583">have</b> h2 : ∀ᶠ r : ℝ <b class="sD73A49F97583">in</b> 𝓝 <b class="s005CC579B8FF">0</b>, ∀ v t, <b class="s005CC579B8FF">0</b> ≤ bV v t + r * dV v t :=</span>
+<span data-line id="l442">      eventually_all.mpr <b class="sD73A49F97583">fun</b> v =&gt; eventually_all.mpr <b class="sD73A49F97583">fun</b> t =&gt; hnear _ _ (hV v t)</span>
+<span data-line id="l443">    filter_upwards [h1, h2] <b class="sD73A49F97583">with</b> r h1 h2</span>
+<span data-line id="l444">    exact ⟨h1, h2, hb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.add_smul hd r⟩</span>
+<span data-line id="l445">  <b class="sD73A49F97583">have</b> hloc : IsLocalMin (<b class="sD73A49F97583">fun</b> r : ℝ =&gt; betheFreeEnergy s ψ (bF + r • dF) (bV + r • dV)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l446">    filter_upwards [hmem] <b class="sD73A49F97583">with</b> r hr</span>
+<span data-line id="l447">    simpa using hmin hr</span>
+<span data-line id="l448">  rwa [hloc.hasDerivAt_eq_zero h] at h</span>
+<span data-line id="l449"></span>
+<span data-line id="l450"><b class="s6A737D6A737D">/-- **Belief propagation has a fixed point with positive messages**, on every factor graph with positive</b></span>
+<span data-line id="l451"><b class="s6A737D6A737D">potentials, whose beliefs are a global minimum of the Bethe free energy. -/</b></span>
+<span data-line id="l452"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_isFixedPoint</b> [∀ v, Nonempty (X v)] (hψ : ∀ f a, <b class="s005CC579B8FF">0</b> &lt; ψ f a) :</span>
+<span data-line id="l453">    ∃ toVar toFac, IsFixedPoint s ψ toVar toFac ∧</span>
+<span data-line id="l454">      IsMinOn (<b class="sD73A49F97583">fun</b> b =&gt; betheFreeEnergy s ψ b.<b class="s005CC579B8FF">1</b> b.<b class="s005CC579B8FF">2</b>) (localPolytope s X)</span>
+<span data-line id="l455">        (factorBeliefOf s ψ toFac, varBeliefOf s toVar) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l456">  obtain ⟨⟨bF, bV⟩, hb, hmin⟩ := exists_isMinOn_localPolytope (s := s) (ψ := ψ)</span>
+<span data-line id="l457">  obtain ⟨hF, hV⟩ := pos_of_isMinOn hb hmin</span>
+<span data-line id="l458">  obtain ⟨toVar, toFac, h, rfl, rfl⟩ := (isStationary_iff_exists_isFixedPoint hψ).mp</span>
+<span data-line id="l459">    ⟨hF, hV, hb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, isStationary_of_isMinOn hψ hb hmin⟩</span>
+<span data-line id="l460">  exact ⟨toVar, toFac, h, hmin⟩</span>
+<span data-line id="l461"></span>
+<span data-line id="l462"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

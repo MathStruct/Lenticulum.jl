@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WideEdge.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="WideEdge.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/WideEdge.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/WideEdge.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">WideEdge.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/WideEdge.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/WideEdge.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.DampingVector</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.FrequencyNumbers</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># The inequality for one edge at one frequency</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">For `WideDamping.lean`. The two ends of an edge are taken together, as in `DampingEdge.lean`: `P` is the matrix of the two cavity precisions, `K` the coupling as a Hermitian matrix and `μ` the two means. The messages `z` solve the</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">equation of an eigenvector for the eigenvalue `1 - i ω`, up to an error `e`.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `coordinate`: the inequality in one coordinate, where `P` is the identity and `K` is a number `l`.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `edge_frequency`: the inequality for the edge. It holds for couplings up to `7 / 20` and keeps a part of the size of `z`, at the cost of a multiple of the size of `e`.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="sD73A49F97583">open</b> Matrix</span>
+<span data-line id="l15"><b class="sD73A49F97583">open scoped</b> ComplexOrder MatrixOrder</span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">namespace</b> Lenticulum.WideEdge</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> DampingEdge DampingVector</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s6A737D6A737D">/-- **One coordinate.** -/</b></span>
+<span data-line id="l22"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coordinate</b> {c l ω : ℝ} {x z e : ℂ} (hc : <b class="s005CC579B8FF">0</b> &lt; c) (hc1 : c ≤ <b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">20</b>) (hl : |l| ≤ <b class="s005CC579B8FF">2</b> * c) (h : z + (l : ℂ) * (x - (l : ℂ) ^ <b class="s005CC579B8FF">2</b> * x - z) + e = ((ω : ℂ) * Complex.I) * z) :</span>
+<span data-line id="l23">    (l * (<b class="s005CC579B8FF">1</b> - l ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">16</b> * (<b class="s005CC579B8FF">1</b> - l) - <b class="s005CC579B8FF">1</b>) - c / <b class="s005CC579B8FF">8</b>) * (<b class="s005CC579B8FF">1</b> / ((<b class="s005CC579B8FF">1</b> - l) ^ <b class="s005CC579B8FF">2</b> + ω ^ <b class="s005CC579B8FF">2</b>)) * Complex.normSq x + <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c * Complex.normSq z ≤</span>
+<span data-line id="l24">      (<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - l) - <b class="s005CC579B8FF">16</b>) * (star x * z).re + <b class="s005CC579B8FF">2049</b> / <b class="s005CC579B8FF">2</b> / c * Complex.normSq e := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l25">  obtain ⟨l1, l2⟩ := abs_le.<b class="s005CC579B8FF">1</b> hl</span>
+<span data-line id="l26">  obtain ⟨s, hs⟩ : ∃ s, s = <b class="s005CC579B8FF">1</b> - l := ⟨_, rfl⟩</span>
+<span data-line id="l27">  obtain ⟨p, hp⟩ : ∃ p, p = l * (<b class="s005CC579B8FF">1</b> - l ^ <b class="s005CC579B8FF">2</b>) := ⟨_, rfl⟩</span>
+<span data-line id="l28">  obtain ⟨N, hN⟩ : ∃ N, N = s ^ <b class="s005CC579B8FF">2</b> + ω ^ <b class="s005CC579B8FF">2</b> := ⟨_, rfl⟩</span>
+<span data-line id="l29">  <b class="sD73A49F97583">have</b> s0 : <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">10</b> ≤ s := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l30">  <b class="sD73A49F97583">have</b> N0 : <b class="s005CC579B8FF">9</b> / <b class="s005CC579B8FF">100</b> ≤ N := <b class="sD73A49F97583">by</b> rw [hN]; nlinarith [sq_nonneg ω]</span>
+<span data-line id="l31">  <b class="sD73A49F97583">have</b> Np : <b class="s005CC579B8FF">0</b> &lt; N := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l32">  <b class="sD73A49F97583">have</b> p2 : p ^ <b class="s005CC579B8FF">2</b> ≤ <b class="s005CC579B8FF">4</b> * c ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l33">    <b class="sD73A49F97583">have</b> a1 : l ^ <b class="s005CC579B8FF">2</b> ≤ <b class="s005CC579B8FF">4</b> * c ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> nlinarith</span>
+<span data-line id="l34">    <b class="sD73A49F97583">have</b> a2 : (<b class="s005CC579B8FF">1</b> - l ^ <b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b> ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l35">      <b class="sD73A49F97583">have</b> : l ^ <b class="s005CC579B8FF">2</b> ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> nlinarith</span>
+<span data-line id="l36">      nlinarith [sq_nonneg l]</span>
+<span data-line id="l37">    rw [hp, mul_pow]; nlinarith [sq_nonneg l, sq_nonneg (<b class="s005CC579B8FF">1</b> - l ^ <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l38">  -- the two parts of <b class="s6F42C1B392F0">`z`</b></span>
+<span data-line id="l39">  <b class="sD73A49F97583">have</b> r1 := congrArg Complex.re h</span>
+<span data-line id="l40">  <b class="sD73A49F97583">have</b> r2 := congrArg Complex.im h</span>
+<span data-line id="l41">  obtain ⟨xr, xi⟩ := x</span>
+<span data-line id="l42">  obtain ⟨zr, zi⟩ := z</span>
+<span data-line id="l43">  obtain ⟨er, ei⟩ := e</span>
+<span data-line id="l44">  simp [← Complex.ofReal_pow] at r1 r2</span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> r1 : s * zr + p * xr + er = -(ω * zi) := <b class="sD73A49F97583">by</b> rw [hs, hp]; linarith</span>
+<span data-line id="l46">  <b class="sD73A49F97583">have</b> r2 : s * zi + p * xi + ei = ω * zr := <b class="sD73A49F97583">by</b> rw [hs, hp]; linarith</span>
+<span data-line id="l47">  <b class="sD73A49F97583">have</b> z1 : N * zr = -(s * (p * xr + er) - ω * (p * xi + ei)) := <b class="sD73A49F97583">by</b> rw [hN]; linear_combination s * r1 - ω * r2</span>
+<span data-line id="l48">  <b class="sD73A49F97583">have</b> z2 : N * zi = -(s * (p * xi + ei) + ω * (p * xr + er)) := <b class="sD73A49F97583">by</b> rw [hN]; linear_combination s * r2 + ω * r1</span>
+<span data-line id="l49">  simp only [Complex.normSq_apply, ← sq, Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im]</span>
+<span data-line id="l50">  obtain ⟨X, hX⟩ : ∃ X, X = xr ^ <b class="s005CC579B8FF">2</b> + xi ^ <b class="s005CC579B8FF">2</b> := ⟨_, rfl⟩</span>
+<span data-line id="l51">  obtain ⟨Y, hY⟩ : ∃ Y, Y = er ^ <b class="s005CC579B8FF">2</b> + ei ^ <b class="s005CC579B8FF">2</b> := ⟨_, rfl⟩</span>
+<span data-line id="l52">  obtain ⟨Z, hZ⟩ : ∃ Z, Z = zr ^ <b class="s005CC579B8FF">2</b> + zi ^ <b class="s005CC579B8FF">2</b> := ⟨_, rfl⟩</span>
+<span data-line id="l53">  obtain ⟨D, hD⟩ : ∃ D, D = xr * zr + xi * zi := ⟨_, rfl⟩</span>
+<span data-line id="l54">  obtain ⟨F, hF⟩ : ∃ F, F = s * (xr * er + xi * ei) + ω * (xi * er - xr * ei) := ⟨_, rfl⟩</span>
+<span data-line id="l55">  <b class="sD73A49F97583">have</b> X0 : <b class="s005CC579B8FF">0</b> ≤ X := <b class="sD73A49F97583">by</b> rw [hX]; positivity</span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> Y0 : <b class="s005CC579B8FF">0</b> ≤ Y := <b class="sD73A49F97583">by</b> rw [hY]; positivity</span>
+<span data-line id="l57">  <b class="sD73A49F97583">have</b> eD : N * D = -(p * s * X + F) := <b class="sD73A49F97583">by</b> rw [hD, hF, hX]; linear_combination xr * z1 + xi * z2</span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> eZ : N * Z ≤ <b class="s005CC579B8FF">2</b> * p ^ <b class="s005CC579B8FF">2</b> * X + <b class="s005CC579B8FF">2</b> * Y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l59">    <b class="sD73A49F97583">have</b> a1 : N * (N * Z) = N * ((p * xr + er) ^ <b class="s005CC579B8FF">2</b> + (p * xi + ei) ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l60">      <b class="sD73A49F97583">have</b> : N * (N * Z) = (N * zr) ^ <b class="s005CC579B8FF">2</b> + (N * zi) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [hZ]; ring</span>
+<span data-line id="l61">      rw [this, z1, z2, hN]; ring</span>
+<span data-line id="l62">    rw [mul_left_cancel₀ Np.ne&#039; a1, hX, hY]</span>
+<span data-line id="l63">    nlinarith [sq_nonneg (p * xr - er), sq_nonneg (p * xi - ei)]</span>
+<span data-line id="l64">  <b class="sD73A49F97583">have</b> eF : F ^ <b class="s005CC579B8FF">2</b> ≤ N * (X * Y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l65">    <b class="sD73A49F97583">have</b> : N * (X * Y) - F ^ <b class="s005CC579B8FF">2</b> = (s * (xi * er - xr * ei) - ω * (xr * er + xi * ei)) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [hF, hN, hX, hY]; ring</span>
+<span data-line id="l66">    linarith [sq_nonneg (s * (xi * er - xr * ei) - ω * (xr * er + xi * ei))]</span>
+<span data-line id="l67">  <b class="sD73A49F97583">have</b> F1 : (<b class="s005CC579B8FF">16</b> - <b class="s005CC579B8FF">1</b> / s) * |F| ≤ c / <b class="s005CC579B8FF">16</b> * X + <b class="s005CC579B8FF">1024</b> / c * (N * Y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l68">    <b class="sD73A49F97583">have</b> a1 : (<b class="s005CC579B8FF">16</b> - <b class="s005CC579B8FF">1</b> / s) * |F| ≤ <b class="s005CC579B8FF">16</b> * |F| := mul_le_mul_of_nonneg_right (<b class="sD73A49F97583">by</b> linarith [<b class="sD73A49F97583">show </b><b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> / s <b class="sD73A49F97583">by</b> positivity]) (abs_nonneg _)</span>
+<span data-line id="l69">    refine a1.trans (abs_le_of_sq_le_sq&#039; ?_ (<b class="sD73A49F97583">by</b> positivity)).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l70">    rw [mul_pow, sq_abs]</span>
+<span data-line id="l71">    <b class="sD73A49F97583">have</b> a2 : (c / <b class="s005CC579B8FF">16</b> * X + <b class="s005CC579B8FF">1024</b> / c * (N * Y)) ^ <b class="s005CC579B8FF">2</b> = (c / <b class="s005CC579B8FF">16</b> * X - <b class="s005CC579B8FF">1024</b> / c * (N * Y)) ^ <b class="s005CC579B8FF">2</b> + <b class="s005CC579B8FF">256</b> * (N * (X * Y)) := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l72">    rw [a2]; linarith [sq_nonneg (c / <b class="s005CC579B8FF">16</b> * X - <b class="s005CC579B8FF">1024</b> / c * (N * Y))]</span>
+<span data-line id="l73">  <b class="sD73A49F97583">have</b> F2 : -((<b class="s005CC579B8FF">16</b> - <b class="s005CC579B8FF">1</b> / s) * |F|) ≤ (<b class="s005CC579B8FF">16</b> - <b class="s005CC579B8FF">1</b> / s) * F := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">    <b class="sD73A49F97583">have</b> a1 : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">16</b> - <b class="s005CC579B8FF">1</b> / s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l75">      <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">1</b> / s ≤ <b class="s005CC579B8FF">10</b> / <b class="s005CC579B8FF">3</b> := <b class="sD73A49F97583">by</b> rw [div_le_iff₀ (<b class="sD73A49F97583">by</b> linarith)]; linarith</span>
+<span data-line id="l76">      linarith</span>
+<span data-line id="l77">    <b class="sD73A49F97583">have</b> := mul_le_mul_of_nonneg_left (neg_abs_le F) a1</span>
+<span data-line id="l78">    linarith</span>
+<span data-line id="l79">  <b class="sD73A49F97583">have</b> Z1 : <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c * (N * Z) ≤ c / <b class="s005CC579B8FF">16</b> * X + <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> / c * (N * Y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l80">    <b class="sD73A49F97583">have</b> a1 := mul_le_mul_of_nonneg_left eZ (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c)</span>
+<span data-line id="l81">    <b class="sD73A49F97583">have</b> a2 : <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c * (<b class="s005CC579B8FF">2</b> * p ^ <b class="s005CC579B8FF">2</b> * X) ≤ c / <b class="s005CC579B8FF">16</b> * X := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l82">      <b class="sD73A49F97583">have</b> := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right p2 X0) (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">64</b> / c)</span>
+<span data-line id="l83">      <b class="sD73A49F97583">have</b> e1 : <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">64</b> / c * (<b class="s005CC579B8FF">4</b> * c ^ <b class="s005CC579B8FF">2</b> * X) = c / <b class="s005CC579B8FF">16</b> * X := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l84">      <b class="sD73A49F97583">have</b> e2 : <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c * (<b class="s005CC579B8FF">2</b> * p ^ <b class="s005CC579B8FF">2</b> * X) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">64</b> / c * (p ^ <b class="s005CC579B8FF">2</b> * X) := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l85">      rw [e2, ← e1]; exact this</span>
+<span data-line id="l86">    <b class="sD73A49F97583">have</b> a3 : <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c * (<b class="s005CC579B8FF">2</b> * Y) ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> / c * (N * Y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l87">      <b class="sD73A49F97583">have</b> := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right N0 Y0) (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> / c)</span>
+<span data-line id="l88">      <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> / c * Y := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l89">      <b class="sD73A49F97583">have</b> e1 : <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c * (<b class="s005CC579B8FF">2</b> * Y) = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">64</b> * (<b class="s005CC579B8FF">1</b> / c * Y) := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l90">      <b class="sD73A49F97583">have</b> e2 : <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> / c * (<b class="s005CC579B8FF">9</b> / <b class="s005CC579B8FF">100</b> * Y) = <b class="s005CC579B8FF">9</b> / <b class="s005CC579B8FF">200</b> * (<b class="s005CC579B8FF">1</b> / c * Y) := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l91">      linarith</span>
+<span data-line id="l92">    linarith</span>
+<span data-line id="l93">  rw [← hX, ← hY, ← hZ, ← hs, ← hN, ← hp, <b class="sD73A49F97583">show</b> xr * zr - -xi * zi = D <b class="sD73A49F97583">by</b> rw [hD]; ring]</span>
+<span data-line id="l94">  refine le_of_mul_le_mul_left ?_ Np</span>
+<span data-line id="l95">  <b class="sD73A49F97583">have</b> g1 : N * ((p * (<b class="s005CC579B8FF">16</b> * s - <b class="s005CC579B8FF">1</b>) - c / <b class="s005CC579B8FF">8</b>) * (<b class="s005CC579B8FF">1</b> / N) * X + <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c * Z) = (p * (<b class="s005CC579B8FF">16</b> * s - <b class="s005CC579B8FF">1</b>) - c / <b class="s005CC579B8FF">8</b>) * X + <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c * (N * Z) := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l96">  <b class="sD73A49F97583">have</b> g2 : N * ((<b class="s005CC579B8FF">1</b> / s - <b class="s005CC579B8FF">16</b>) * D + <b class="s005CC579B8FF">2049</b> / <b class="s005CC579B8FF">2</b> / c * Y) = (<b class="s005CC579B8FF">16</b> - <b class="s005CC579B8FF">1</b> / s) * (p * s * X + F) + <b class="s005CC579B8FF">2049</b> / <b class="s005CC579B8FF">2</b> / c * (N * Y) := <b class="sD73A49F97583">by</b> linear_combination (<b class="s005CC579B8FF">1</b> / s - <b class="s005CC579B8FF">16</b>) * eD</span>
+<span data-line id="l97">  <b class="sD73A49F97583">have</b> g3 : (<b class="s005CC579B8FF">16</b> - <b class="s005CC579B8FF">1</b> / s) * (p * s * X) = p * (<b class="s005CC579B8FF">16</b> * s - <b class="s005CC579B8FF">1</b>) * X := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l98">    <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">1</b> / s * s = <b class="s005CC579B8FF">1</b> := one_div_mul_cancel (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l99">    linear_combination -(p * X) * this</span>
+<span data-line id="l100">  rw [g1, g2, mul_add, g3]</span>
+<span data-line id="l101">  <b class="sD73A49F97583">have</b> g4 : <b class="s005CC579B8FF">2049</b> / <b class="s005CC579B8FF">2</b> / c * (N * Y) = <b class="s005CC579B8FF">1024</b> / c * (N * Y) + <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> / c * (N * Y) := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l102">  rw [g4]; linarith</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="sD73A49F97583">variable</b> {n : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n]</span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="s6A737D6A737D">/-- **The inequality for one edge at the frequency `ω`.** `K` is the coupling, `P` the cavity precisions, `μ` the means, `z` the messages and `e` the error. -/</b></span>
+<span data-line id="l107"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">edge_frequency</b> {P K : Matrix n n ℂ} {c ω : ℝ} (hc : <b class="s005CC579B8FF">0</b> &lt; c) (hc1 : c ≤ <b class="s005CC579B8FF">7</b> / <b class="s005CC579B8FF">20</b>) (hω : ω ≠ <b class="s005CC579B8FF">0</b>) (hP : P.PosDef) (hK : K.IsHermitian) (p1 : ∀ x, len2 x ≤ <b class="s005CC579B8FF">2</b> * rf P x x) (p2 : ∀ x, rf P x x ≤ len2 x)</span>
+<span data-line id="l108">    (k1 : ∀ x, |rf K x x| ≤ c * len2 x) {μ z w v u e : n → ℂ} (hw : P *ᵥ w = z + K *ᵥ w) (hv : P *ᵥ v = K *ᵥ μ) (hu : P *ᵥ u = P *ᵥ μ - K *ᵥ v - z) (he : z + K *ᵥ u + e = ((ω : ℂ) * Complex.I) • z) :</span>
+<span data-line id="l109">    <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c * len2 z ≤ (star μ ⬝ᵥ (z + K *ᵥ w)).re + <b class="s005CC579B8FF">2049</b> / c * len2 e + <b class="s005CC579B8FF">16</b> * (c * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> + c) * len2 μ - (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> - c) * rf K μ μ - (star μ ⬝ᵥ (K *ᵥ v)).re - (star μ ⬝ᵥ z).re) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">  obtain ⟨T, l, t1, t2, t3⟩ := simultaneous hP hK</span>
+<span data-line id="l111">  <b class="sD73A49F97583">have</b> t4 : T * (Tᴴ * P) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [← Matrix.mul_assoc, t3, nonsing_inv_mul _ (VectorLoop.det_unit hP)]</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> back : ∀ y, y = T *ᵥ ((Tᴴ * P) *ᵥ y) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [mulVec_mulVec, t4, one_mulVec]</span>
+<span data-line id="l113">  <b class="sD73A49F97583">have</b> TP : ∀ y, Tᴴ *ᵥ (P *ᵥ (T *ᵥ y)) = y := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [mulVec_mulVec, mulVec_mulVec, t1, one_mulVec]</span>
+<span data-line id="l114">  <b class="sD73A49F97583">have</b> TK : ∀ y, Tᴴ *ᵥ (K *ᵥ (T *ᵥ y)) = <b class="sD73A49F97583">fun</b> i =&gt; (l i : ℂ) * y i := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [mulVec_mulVec, mulVec_mulVec, t2]; funext i; rw [mulVec_diagonal]</span>
+<span data-line id="l115">  <b class="sD73A49F97583">have</b> dot : ∀ x y, star (T *ᵥ x) ⬝ᵥ y = star x ⬝ᵥ (Tᴴ *ᵥ y) := <b class="sD73A49F97583">fun</b> x y =&gt; <b class="sD73A49F97583">by</b> rw [star_mulVec, ← dotProduct_mulVec]</span>
+<span data-line id="l116">  -- the bounds <b class="sD73A49F97583">for </b><b class="s6F42C1B392F0">`Tᴴ</b> * T`</span>
+<span data-line id="l117">  <b class="sD73A49F97583">have</b> formP : ∀ y, rf P (T *ᵥ y) (T *ᵥ y) = len2 y := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [rf, dot, TP, len2_eq]</span>
+<span data-line id="l118">  <b class="sD73A49F97583">have</b> formG : ∀ y, rf (Tᴴ * T) y y = len2 (T *ᵥ y) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [rf, ← mulVec_mulVec, ← dot, len2_eq]</span>
+<span data-line id="l119">  <b class="sD73A49F97583">have</b> formK : ∀ y, rf K (T *ᵥ y) (T *ᵥ y) = ∑ i, l i * Complex.normSq (y i) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l120">    rw [rf, dot, TK]; simp only [dotProduct, Complex.re_sum, Pi.star_apply]</span>
+<span data-line id="l121">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> simp [Complex.normSq_apply]; ring</span>
+<span data-line id="l122">  <b class="sD73A49F97583">have</b> g1 : ∀ y, len2 y ≤ rf (Tᴴ * T) y y := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [formG]; <b class="sD73A49F97583">have</b> := p2 (T *ᵥ y); rwa [formP] at this</span>
+<span data-line id="l123">  <b class="sD73A49F97583">have</b> g2 : ∀ y, rf (Tᴴ * T) y y ≤ <b class="s005CC579B8FF">2</b> * len2 y := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [formG]; <b class="sD73A49F97583">have</b> := p1 (T *ᵥ y); rwa [formP] at this</span>
+<span data-line id="l124">  <b class="sD73A49F97583">have</b> g3 : ∀ y, |∑ i, l i * Complex.normSq (y i)| ≤ c * rf (Tᴴ * T) y y := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [formG, ← formK]; exact k1 _</span>
+<span data-line id="l125">  -- the coordinates</span>
+<span data-line id="l126">  obtain ⟨x, hx⟩ : ∃ x, μ = T *ᵥ x := ⟨_, back μ⟩</span>
+<span data-line id="l127">  obtain ⟨w&#039;, hw&#039;⟩ : ∃ x, w = T *ᵥ x := ⟨_, back w⟩</span>
+<span data-line id="l128">  obtain ⟨v&#039;, hv&#039;⟩ : ∃ x, v = T *ᵥ x := ⟨_, back v⟩</span>
+<span data-line id="l129">  obtain ⟨u&#039;, hu&#039;⟩ : ∃ x, u = T *ᵥ x := ⟨_, back u⟩</span>
+<span data-line id="l130">  obtain ⟨ζ, hζ⟩ : ∃ ζ, ζ = Tᴴ *ᵥ z := ⟨_, rfl⟩</span>
+<span data-line id="l131">  obtain ⟨ε, hε⟩ : ∃ ε, ε = Tᴴ *ᵥ e := ⟨_, rfl⟩</span>
+<span data-line id="l132">  <b class="sD73A49F97583">have</b> cw : ∀ i, w&#039; i = ζ i + l i * w&#039; i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by have</b> := congrFun (congrArg (Tᴴ *ᵥ ·) hw) i; simpa only [hw&#039;, TP, mulVec_add, TK, ← hζ, Pi.add_apply] using this</span>
+<span data-line id="l133">  <b class="sD73A49F97583">have</b> cv : ∀ i, v&#039; i = l i * x i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by have</b> := congrFun (congrArg (Tᴴ *ᵥ ·) hv) i; simpa only [hv&#039;, hx, TP, TK] using this</span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> cu : ∀ i, u&#039; i = x i - l i * v&#039; i - ζ i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by have</b> := congrFun (congrArg (Tᴴ *ᵥ ·) hu) i; simpa only [hu&#039;, hv&#039;, hx, TP, mulVec_sub, TK, ← hζ, Pi.sub_apply] using this</span>
+<span data-line id="l135">  <b class="sD73A49F97583">have</b> ce : ∀ i, ζ i + l i * u&#039; i + ε i = ((ω : ℂ) * Complex.I) * ζ i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l136">    <b class="sD73A49F97583">have</b> := congrFun (congrArg (Tᴴ *ᵥ ·) he) i; simpa only [hu&#039;, mulVec_add, TK, ← hζ, ← hε, Pi.add_apply, mulVec_smul, Pi.smul_apply, smul_eq_mul] using this</span>
+<span data-line id="l137">  <b class="sD73A49F97583">have</b> hl := numbers_le hc g2 g3</span>
+<span data-line id="l138">  <b class="sD73A49F97583">have</b> l1 : ∀ i, <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - l i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> linarith [(abs_le.<b class="s005CC579B8FF">1</b> (hl i)).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l139">  -- the sizes of <b class="s6F42C1B392F0">`z`</b> and <b class="s6F42C1B392F0">`e`</b></span>
+<span data-line id="l140">  <b class="sD73A49F97583">have</b> cs : ∀ a b : n → ℂ, (star a ⬝ᵥ b).re ≤ len a * len b := <b class="sD73A49F97583">fun</b> a b =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l141">    <b class="sD73A49F97583">have</b> h := norm_inner_le_norm (𝕜 := ℂ) (WithLp.toLp <b class="s005CC579B8FF">2</b> a) (WithLp.toLp <b class="s005CC579B8FF">2</b> b)</span>
+<span data-line id="l142">    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h</span>
+<span data-line id="l143">    exact (Complex.re_le_norm _).trans h</span>
+<span data-line id="l144">  <b class="sD73A49F97583">have</b> sz : len2 z ≤ len2 ζ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l145">    obtain ⟨y, hy⟩ : ∃ y, z = T *ᵥ y := ⟨_, back z⟩</span>
+<span data-line id="l146">    <b class="sD73A49F97583">have</b> h1 : len y ≤ len z := <b class="sD73A49F97583">by have</b> := g1 y; rw [formG, ← hy, ← len_sq, ← len_sq] at this; exact le_of_sq_le_sq this (len_nonneg _)</span>
+<span data-line id="l147">    <b class="sD73A49F97583">have</b> h2 : len z ^ <b class="s005CC579B8FF">2</b> ≤ len y * len ζ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l148">      rw [len_sq, ← len2_eq]; nth_rewrite <b class="s005CC579B8FF">1</b> [hy]; rw [dot, ← hζ]; exact cs _ _</span>
+<span data-line id="l149">    <b class="sD73A49F97583">have</b> h3 : len z ≤ len ζ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l150">      rcases (len_nonneg z).eq_or_lt <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l151">      · rw [← h]; exact len_nonneg _</span>
+<span data-line id="l152">      · refine le_of_mul_le_mul_left ?_ h</span>
+<span data-line id="l153">        rw [← sq]; exact h2.trans (mul_le_mul_of_nonneg_right h1 (len_nonneg _))</span>
+<span data-line id="l154">    rw [← len_sq, ← len_sq]; exact pow_le_pow_left₀ (len_nonneg _) h3 <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l155">  <b class="sD73A49F97583">have</b> se : len2 ε ≤ <b class="s005CC579B8FF">2</b> * len2 e := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l156">    <b class="sD73A49F97583">have</b> h1 := g2 ε</span>
+<span data-line id="l157">    rw [formG, ← len_sq, ← len_sq] at h1</span>
+<span data-line id="l158">    <b class="sD73A49F97583">have</b> h2 : len ε ^ <b class="s005CC579B8FF">2</b> ≤ len (T *ᵥ ε) * len e := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l159">      rw [len_sq, ← len2_eq]; nth_rewrite <b class="s005CC579B8FF">2</b> [hε]; rw [← dot]; exact cs _ _</span>
+<span data-line id="l160">    <b class="sD73A49F97583">have</b> h3 := pow_le_pow_left₀ (sq_nonneg _) h2 <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l161">    rw [mul_pow] at h3</span>
+<span data-line id="l162">    <b class="sD73A49F97583">have</b> h4 := mul_le_mul_of_nonneg_right h1 (sq_nonneg (len e))</span>
+<span data-line id="l163">    rw [← len_sq, ← len_sq]</span>
+<span data-line id="l164">    rcases (sq_nonneg (len ε)).eq_or_lt <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l165">    · rw [← h]; positivity</span>
+<span data-line id="l166">    · refine le_of_mul_le_mul_left ?_ h; linarith</span>
+<span data-line id="l167">  -- the weights</span>
+<span data-line id="l168">  obtain ⟨a, b, d, ha, hb, hd, habd, H⟩ := FrequencyNumbers.numbers hc hc1 hω</span>
+<span data-line id="l169">  obtain ⟨σ, hσ⟩ : ∃ σ : n → ℝ, σ = <b class="sD73A49F97583">fun</b> i =&gt; -(l i) / c := ⟨_, rfl⟩</span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> hσ1 : ∀ i, l i = -(c * σ i) := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> rw [hσ]; field_simp</span>
+<span data-line id="l171">  <b class="sD73A49F97583">have</b> hσ2 : ∀ i, -<b class="s005CC579B8FF">2</b> ≤ σ i ∧ σ i ≤ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l172">    <b class="sD73A49F97583">have</b> h1 := abs_le.<b class="s005CC579B8FF">1</b> (hl i)</span>
+<span data-line id="l173">    rw [hσ1] at h1</span>
+<span data-line id="l174">    constructor &lt;;&gt; nlinarith</span>
+<span data-line id="l175">  obtain ⟨k, hk⟩ : ∃ k : n → ℝ, k = <b class="sD73A49F97583">fun</b> i =&gt; (l i * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> - c) + l i ^ <b class="s005CC579B8FF">2</b> - (l i * (<b class="s005CC579B8FF">1</b> - l i ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">16</b> * (<b class="s005CC579B8FF">1</b> - l i) - <b class="s005CC579B8FF">1</b>) - c / <b class="s005CC579B8FF">8</b>) * (<b class="s005CC579B8FF">1</b> / ((<b class="s005CC579B8FF">1</b> - l i) ^ <b class="s005CC579B8FF">2</b> + ω ^ <b class="s005CC579B8FF">2</b>)) / <b class="s005CC579B8FF">16</b>) / c := ⟨_, rfl⟩</span>
+<span data-line id="l176">  <b class="sD73A49F97583">have</b> key := three_bounds (k := k) (m := <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> + c) hc (<b class="sD73A49F97583">by</b> linarith) hσ1 g1 g2 g3 ha hb hd habd (<b class="sD73A49F97583">fun</b> i =&gt; ⟨(H _ (hσ2 i).<b class="s005CC579B8FF">1</b> (hσ2 i).<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">1</b>, (H _ (hσ2 i).<b class="s005CC579B8FF">1</b> (hσ2 i).<b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">2</b>.trans_eq (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l177">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l178">    simp only [hk]</span>
+<span data-line id="l179">    rw [hσ1, <b class="sD73A49F97583">show </b><b class="s005CC579B8FF">1</b> - -(c * σ i) = <b class="s005CC579B8FF">1</b> + c * σ i <b class="sD73A49F97583">by</b> ring]</span>
+<span data-line id="l180">    generalize <b class="s005CC579B8FF">1</b> / ((<b class="s005CC579B8FF">1</b> + c * σ i) ^ <b class="s005CC579B8FF">2</b> + ω ^ <b class="s005CC579B8FF">2</b>) = Y</span>
+<span data-line id="l181">    field_simp; ring)⟩) x</span>
+<span data-line id="l182">  <b class="sD73A49F97583">have</b> parts := Finset.sum_le_sum <b class="sD73A49F97583">fun</b> i (_ : i ∈ Finset.univ) =&gt; coordinate (x := x i) (z := ζ i) (e := ε i) hc hc1 (hl i) (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l183">    <b class="sD73A49F97583">have</b> h1 := ce i; rw [cu, cv] at h1; rw [← h1]; ring)</span>
+<span data-line id="l184">  -- everything <b class="sD73A49F97583">in</b> coordinates</span>
+<span data-line id="l185">  <b class="sD73A49F97583">have</b> e1 : (star μ ⬝ᵥ (z + K *ᵥ w)).re = ∑ i, <b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - l i) * (star (x i) * ζ i).re := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l186">    rw [hx, dot, mulVec_add, ← hζ, hw&#039;, TK, dotProduct, Complex.re_sum]</span>
+<span data-line id="l187">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l188">    <b class="sD73A49F97583">have</b> h1 : ζ i + l i * w&#039; i = ((<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - l i) : ℝ) : ℂ) * ζ i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l189">      <b class="sD73A49F97583">have</b> h2 : ((<b class="s005CC579B8FF">1</b> - l i : ℝ) : ℂ) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> exact_mod_cast (l1 i).ne&#039;</span>
+<span data-line id="l190">      rw [← cw, Complex.ofReal_div, Complex.ofReal_one, one_div_mul_eq_div, eq_div_iff h2]</span>
+<span data-line id="l191">      <b class="sD73A49F97583">have</b> := cw i</span>
+<span data-line id="l192">      push_cast; linear_combination this</span>
+<span data-line id="l193">    rw [Pi.add_apply, h1, Pi.star_apply, mul_left_comm, Complex.re_ofReal_mul]</span>
+<span data-line id="l194">  <b class="sD73A49F97583">have</b> e2 : (star μ ⬝ᵥ (K *ᵥ v)).re = ∑ i, l i ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l195">    rw [hx, dot, hv&#039;, TK, dotProduct, Complex.re_sum]</span>
+<span data-line id="l196">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> rw [cv]; simp [Complex.normSq_apply]; ring</span>
+<span data-line id="l197">  <b class="sD73A49F97583">have</b> e3 : (star μ ⬝ᵥ z).re = ∑ i, (star (x i) * ζ i).re := <b class="sD73A49F97583">by</b> rw [hx, dot, ← hζ, dotProduct, Complex.re_sum]; rfl</span>
+<span data-line id="l198">  <b class="sD73A49F97583">have</b> e4 : rf K μ μ = ∑ i, l i * Complex.normSq (x i) := <b class="sD73A49F97583">by</b> rw [hx, formK]</span>
+<span data-line id="l199">  <b class="sD73A49F97583">have</b> e5 : len2 μ = rf (Tᴴ * T) x x := <b class="sD73A49F97583">by</b> rw [formG, ← hx]</span>
+<span data-line id="l200">  rw [e1, e2, e3, e4, e5]</span>
+<span data-line id="l201">  <b class="sD73A49F97583">have</b> e6 : ∑ i, (l i * (<b class="s005CC579B8FF">1</b> - l i ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">16</b> * (<b class="s005CC579B8FF">1</b> - l i) - <b class="s005CC579B8FF">1</b>) - c / <b class="s005CC579B8FF">8</b>) * (<b class="s005CC579B8FF">1</b> / ((<b class="s005CC579B8FF">1</b> - l i) ^ <b class="s005CC579B8FF">2</b> + ω ^ <b class="s005CC579B8FF">2</b>)) * Complex.normSq (x i) =</span>
+<span data-line id="l202">      <b class="s005CC579B8FF">16</b> * ((<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> - c) * ∑ i, l i * Complex.normSq (x i) + ∑ i, l i ^ <b class="s005CC579B8FF">2</b> * Complex.normSq (x i)) - <b class="s005CC579B8FF">16</b> * c * ∑ i, k i * Complex.normSq (x i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l203">    simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]</span>
+<span data-line id="l204">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l205">    simp only [hk]</span>
+<span data-line id="l206">    generalize <b class="s005CC579B8FF">1</b> / ((<b class="s005CC579B8FF">1</b> - l i) ^ <b class="s005CC579B8FF">2</b> + ω ^ <b class="s005CC579B8FF">2</b>) = Y</span>
+<span data-line id="l207">    field_simp; ring</span>
+<span data-line id="l208">  simp only [Finset.sum_add_distrib, sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum] at parts e6</span>
+<span data-line id="l209">  rw [← len2, ← len2] at parts</span>
+<span data-line id="l210">  <b class="sD73A49F97583">have</b> h1 := mul_le_mul_of_nonneg_left key (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">16</b> * c)</span>
+<span data-line id="l211">  <b class="sD73A49F97583">have</b> h2 := mul_le_mul_of_nonneg_left sz (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">128</b> / c)</span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> h3 := mul_le_mul_of_nonneg_left se (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">2049</b> / <b class="s005CC579B8FF">2</b> / c)</span>
+<span data-line id="l213">  <b class="sD73A49F97583">have</b> h4 : <b class="s005CC579B8FF">2049</b> / <b class="s005CC579B8FF">2</b> / c * (<b class="s005CC579B8FF">2</b> * len2 e) = <b class="s005CC579B8FF">2049</b> / c * len2 e := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l214">  linarith</span>
+<span data-line id="l215"></span>
+<span data-line id="l216"><b class="sD73A49F97583">end</b> Lenticulum.WideEdge</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

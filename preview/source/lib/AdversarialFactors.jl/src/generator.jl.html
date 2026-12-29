@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>generator.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="generator.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/AdversarialFactors.jl/src/generator.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/AdversarialFactors.jl/src/generator.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">generator.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/AdversarialFactors.jl/src/generator.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/AdversarialFactors.jl/src/generator.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># The implicit generative model of Mohamed &amp; Lakshminarayanan (arXiv:1610.03483):</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D">#     z ~ q(z),   x = G_θ(z)</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># You can SAMPLE x. You cannot EVALUATE p_θ(x). That is the paper&#039;s definition of implicit,</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># and it is a different sense from the one `README.md` means — see `Three Senses of Implicit.md`.</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># For this project the operational content is one line:</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">#     this is the first factor that produces a `SampleBelief`.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># `LenticulumCore` has declared `SampleBelief` since the beginning and nothing has ever</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D"># constructed one. A generator is what it was for.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D"># See `generator.md` and `Implicit Generative Models.md`.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">    NoiseSource(channel, dim; nsamples = 64, rng = Random.default_rng(), dist = _std_normal)</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s032F629ECBFF">The latent prior ``q(z)`` as an emitting factor: draws `nsamples` particles and hands them on</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">as a [`LenticulumCore.SampleBelief`](@ref).</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s032F629ECBFF">This is the ``p(z)`` node of every GAN diagram, and it is a factor rather than a property of</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">the variable because of [[Everything is a Factor]] — a variable is a wire and has no content</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">of its own. Non-learnable, arity one, emitting only, exactly like `Mycelium.DataFactor`; the</b></span>
+<span data-line id="l28"><b class="s032F629ECBFF">difference is that a `DataFactor` clamps a point and this scatters a cloud.</b></span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s032F629ECBFF">`dist(rng, dim, n)` may be replaced to sample from something other than a standard normal;</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">the default `_std_normal` draws `n` independent `dim`-vectors from ``N(0,I)``. Only the</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">default supplies an exact density: its unconditional entropy is `dim*(1+log(2π))/2` and its</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">free energy the negative, and a custom `dist` has no entropy law, so the game quantities</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">that need one throw.</b></span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s032F629ECBFF">A stored explicit `rng` (any `AbstractRNG`, e.g. a seeded `Xoshiro`) belongs to the factor</b></span>
+<span data-line id="l37"><b class="s032F629ECBFF">and is **serialised**: every draw is taken under the source&#039;s lock, so tasks drawing from</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">the same source concurrently lose no draw and duplicate none, at the price of one stream</b></span>
+<span data-line id="l39"><b class="s032F629ECBFF">whose interleaving order is the scheduler&#039;s. The default `Random.default_rng()` is</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">task-local and takes no lock. Use a call-site or task-local RNG where independent</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">reproducible per-task streams are wanted.</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l43"><b class="sD73A49F97583">struct</b> NoiseSource{R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractRNG</b>,D} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l44">    channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l45">    dim<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l46">    nsamples<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l47">    rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b></span>
+<span data-line id="l48">    dist<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">D</b></span>
+<span data-line id="l49">    rng_lock<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ReentrantLock</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l51"></span>
+<span data-line id="l52"><b class="s6F42C1B392F0">_std_normal</b>(rng, d, n) <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">randn</b>(rng, d) <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n]</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">NoiseSource</b>(channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, dim<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>; nsamples<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">64</b>,</span>
+<span data-line id="l55">                     rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG </b><b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">default_rng</b>(), dist <b class="sD73A49F97583">=</b> _std_normal)</span>
+<span data-line id="l56">    dim <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;dim must be positive; got </b><b class="s005CC579B8FF">$dim</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l57">    nsamples <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;nsamples must be positive; got </b><b class="s005CC579B8FF">$nsamples</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l58">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NoiseSource</b>(channel, dim, nsamples, rng, dist, <b class="s005CC579B8FF">ReentrantLock</b>())</span>
+<span data-line id="l59"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="s6A737D6A737D"># The lock guards the stored stream; it is not part of the source&#039;s value (LP-111&#039;s REDDiff</b></span>
+<span data-line id="l62"><b class="s6A737D6A737D"># pattern). The stream compares by identity, as the default `==` did before the lock existed.</b></span>
+<span data-line id="l63"><b class="sD73A49F97583">const</b> _NOISE_VALUE_FIELDS <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">:channel</b>, <b class="s005CC579B8FF">:dim</b>, <b class="s005CC579B8FF">:nsamples</b>, <b class="s005CC579B8FF">:dist</b>)</span>
+<span data-line id="l64">Base.:(<b class="sD73A49F97583">==</b>)(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l65">    a<b class="sD73A49F97583">.</b>rng <b class="sD73A49F97583">===</b> b<b class="sD73A49F97583">.</b>rng <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">getfield</b>(a, n) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">getfield</b>(b, n), _NOISE_VALUE_FIELDS)</span>
+<span data-line id="l66">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">isequal</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l67">    a<b class="sD73A49F97583">.</b>rng <b class="sD73A49F97583">===</b> b<b class="sD73A49F97583">.</b>rng <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">isequal</b>(<b class="s005CC579B8FF">getfield</b>(a, n), <b class="s005CC579B8FF">getfield</b>(b, n)), _NOISE_VALUE_FIELDS)</span>
+<span data-line id="l68">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">hash</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, h<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">UInt</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l69">    <b class="s005CC579B8FF">hash</b>(<b class="s005CC579B8FF">objectid</b>(a<b class="sD73A49F97583">.</b>rng), <b class="s005CC579B8FF">foldr</b>((n, k) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">hash</b>(<b class="s005CC579B8FF">getfield</b>(a, n), k), _NOISE_VALUE_FIELDS;</span>
+<span data-line id="l70">                                init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">hash</b>(NoiseSource, h)))</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s6A737D6A737D"># One draw from the configured stream. An explicit stored RNG is shared state: concurrent</b></span>
+<span data-line id="l73"><b class="s6A737D6A737D"># tasks serialise on it. The task-local default needs no lock and takes none.</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_draw</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>)</span>
+<span data-line id="l75">    f<b class="sD73A49F97583">.</b>rng <b class="sD73A49F97583">isa</b> Random<b class="sD73A49F97583">.</b>TaskLocalRNG <b class="sD73A49F97583">&amp;&amp; return</b> f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dist</b>(f<b class="sD73A49F97583">.</b>rng, f<b class="sD73A49F97583">.</b>dim, f<b class="sD73A49F97583">.</b>nsamples)</span>
+<span data-line id="l76">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">lock</b>(() <b class="sD73A49F97583">-&gt;</b> f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dist</b>(f<b class="sD73A49F97583">.</b>rng, f<b class="sD73A49F97583">.</b>dim, f<b class="sD73A49F97583">.</b>nsamples), f<b class="sD73A49F97583">.</b>rng_lock)</span>
+<span data-line id="l77"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l78"></span>
+<span data-line id="l79">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>) <b class="sD73A49F97583">=</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(f<b class="sD73A49F97583">.</b>channel, f<b class="sD73A49F97583">.</b>dim),)</span>
+<span data-line id="l80">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l81">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{(f.channel,)}</b>((LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>(),))),)</span>
+<span data-line id="l82">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l83">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> (f<b class="sD73A49F97583">.</b>channel,) <b class="sD73A49F97583">&amp;&amp;</b> p[f<b class="sD73A49F97583">.</b>channel] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved</span>
+<span data-line id="l84">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l85">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l86">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l87">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energyspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>()</span>
+<span data-line id="l88">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, x, a, y, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="sD73A49F97583">struct</b> NoiseSourceModel{F<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">NoiseSource</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractOpenModel</b></span>
+<span data-line id="l91">    factor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l92"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l93">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">ispure</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSourceModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l94">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">latentspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSourceModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l95"></span>
+<span data-line id="l96">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">assemble</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l97">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">BayesianLens</b>(<b class="s005CC579B8FF">NoiseSourceModel</b>(f), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialInversion</b>()), st)</span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">invert</b>(</span>
+<span data-line id="l100">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:NoiseSourceModel,LenticulumCore.TrivialInversion}</b>,</span>
+<span data-line id="l101">    <b class="s005CC579B8FF">π</b>, inputs, ps, st,</span>
+<span data-line id="l102">)</span>
+<span data-line id="l103">    f <b class="sD73A49F97583">=</b> lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>factor</span>
+<span data-line id="l104">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SampleBelief</b>(<b class="s005CC579B8FF">_draw</b>(f)), st)</span>
+<span data-line id="l105"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, _, _, _, ps, st)</span>
+<span data-line id="l108">    target <b class="sD73A49F97583">===</b> f<b class="sD73A49F97583">.</b>channel <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l109">        <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF"> is not a channel of this NoiseSource (has :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">channel)</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l110">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SampleBelief</b>(<b class="s005CC579B8FF">_draw</b>(f)), st)</span>
+<span data-line id="l111"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s6A737D6A737D"># Keep the known unconditional entropy constant; point/particle contributions retain</b></span>
+<span data-line id="l114"><b class="s6A737D6A737D"># their conditional forward-accounting convention.</b></span>
+<span data-line id="l115"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, msgs, ps, st)</span>
+<span data-line id="l116">    b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_get</b>(msgs,f<b class="sD73A49F97583">.</b>channel)</span>
+<span data-line id="l117">    (b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>TrivialBelief) <b class="sD73A49F97583">&amp;&amp;</b> f<b class="sD73A49F97583">.</b>dist <b class="sD73A49F97583">===</b> _std_normal <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l118">        <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">free_energy</b>(f,LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>(),<b class="s005CC579B8FF">nothing</b>,ps,st)</span>
+<span data-line id="l119">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">0.0</b>, st</span>
+<span data-line id="l120"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l121"></span>
+<span data-line id="l122"><b class="s6A737D6A737D"># =========================================================================== #</b></span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l125"><b class="s032F629ECBFF">    GeneratorFactor(net, dims::NamedTuple; channels = (:z, :x), input = identity)</b></span>
+<span data-line id="l126"></span>
+<span data-line id="l127"><b class="s032F629ECBFF">``x = G_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta(z)`` — an **implicit generative model**: samples come out, densities do not.</b></span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="s032F629ECBFF">`net` is any `LuxCore.AbstractLuxLayer` mapping a latent to a sample. `dims` names the two</b></span>
+<span data-line id="l130"><b class="s032F629ECBFF">channels and their dimensions. Parameters and state are the net&#039;s, untouched. The factor</b></span>
+<span data-line id="l131"><b class="s032F629ECBFF">samples nothing itself: the particle count is whatever the incoming belief has, and the</b></span>
+<span data-line id="l132"><b class="s032F629ECBFF">stream belongs to the [`NoiseSource`](@ref) that owns the prior cloud.</b></span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="s032F629ECBFF">```julia</b></span>
+<span data-line id="l135"><b class="s032F629ECBFF">g = GeneratorFactor(my_decoder, (z = 8, x = 2))</b></span>
+<span data-line id="l136"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="s032F629ECBFF">!!! warning &quot;Unidirectional, and honestly so&quot;</b></span>
+<span data-line id="l139"><b class="s032F629ECBFF">    `supported_polarities` returns **one** element. Inverting ``G_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta`` — recovering the</b></span>
+<span data-line id="l140"><b class="s032F629ECBFF">    latent that produced a given sample — is the &quot;GAN inversion&quot; problem and is generally</b></span>
+<span data-line id="l141"><b class="s032F629ECBFF">    intractable; there is no residual to solve, because a generator is a *function* with no</b></span>
+<span data-line id="l142"><b class="s032F629ECBFF">    relation behind it. Contrast `ImplicitLayers.DEQFactor`, which has two.</b></span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="s032F629ECBFF">    That is not a limitation of this wrapper. It is what &quot;implicit&quot; means in Mohamed &amp;</b></span>
+<span data-line id="l145"><b class="s032F629ECBFF">    Lakshminarayanan&#039;s sense as opposed to `README.md`&#039;s sense — see</b></span>
+<span data-line id="l146"><b class="s032F629ECBFF">    `Three Senses of Implicit.md`.</b></span>
+<span data-line id="l147"></span>
+<span data-line id="l148"><b class="s032F629ECBFF">!!! note &quot;It emits particles, not a point&quot;</b></span>
+<span data-line id="l149"><b class="s032F629ECBFF">    The message is a [`LenticulumCore.SampleBelief`](@ref) — the first one anything in this project has ever</b></span>
+<span data-line id="l150"><b class="s032F629ECBFF">    produced. And `Mycelium.combine` throws on two of those, which is `messages.md` §1&#039;s</b></span>
+<span data-line id="l151"><b class="s032F629ECBFF">    recorded main gap. [`RatioFactor`](@ref) is the route around it.</b></span>
+<span data-line id="l152"></span>
+<span data-line id="l153"><b class="s032F629ECBFF">!!! warning &quot;Deprecated keywords&quot;</b></span>
+<span data-line id="l154"><b class="s032F629ECBFF">    The `nsamples` and `rng` keywords of earlier versions were stored and never read, and</b></span>
+<span data-line id="l155"><b class="s032F629ECBFF">    the fields are gone. Both are still accepted, with a deprecation warning, and `nsamples`</b></span>
+<span data-line id="l156"><b class="s032F629ECBFF">    keeps its positive-value check; pass them to the [`NoiseSource`](@ref) instead.</b></span>
+<span data-line id="l157"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l158"><b class="sD73A49F97583">struct</b> GeneratorFactor{names,D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Tuple</b>,N,F} <b class="sD73A49F97583">&lt;</b>:</span>
+<span data-line id="l159">       LenticulumCore<b class="sD73A49F97583">.</b>AbstractLenticulumFactor</span>
+<span data-line id="l160">    dims<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple{names,D}</b></span>
+<span data-line id="l161">    net<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">N</b></span>
+<span data-line id="l162">    input<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l163"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l164"></span>
+<span data-line id="l165"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">GeneratorFactor</b>(</span>
+<span data-line id="l166">    net, dims<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>;</span>
+<span data-line id="l167">    nsamples<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">64</b>,</span>
+<span data-line id="l168">    rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG </b><b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">default_rng</b>(),</span>
+<span data-line id="l169">    channels<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple{Symbol,Symbol} </b><b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">:z</b>, <b class="s005CC579B8FF">:x</b>),</span>
+<span data-line id="l170">    input <b class="sD73A49F97583">=</b> identity,</span>
+<span data-line id="l171">)</span>
+<span data-line id="l172">    <b class="s005CC579B8FF">length</b>(dims) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l173">        <b class="s032F629ECBFF">&quot;a GeneratorFactor has exactly two channels (latent and sample); got </b><b class="s005CC579B8FF">$(keys(dims))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l174">    <b class="s005CC579B8FF">keys</b>(dims) <b class="sD73A49F97583">==</b> channels <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l175">        <b class="s032F629ECBFF">&quot;dims keys </b><b class="s005CC579B8FF">$(keys(dims))</b><b class="s032F629ECBFF"> must match channels </b><b class="s005CC579B8FF">$channels</b><b class="s032F629ECBFF">, in order&quot;</b>))</span>
+<span data-line id="l176">    <b class="s005CC579B8FF">all</b>(d <b class="sD73A49F97583">-&gt;</b> d <b class="sD73A49F97583">isa</b> Int <b class="sD73A49F97583">&amp;&amp;</b> d <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">values</b>(dims)) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l177">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;channel dimensions must be positive Ints; got </b><b class="s005CC579B8FF">$dims</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l178">    nsamples <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;nsamples must be positive; got </b><b class="s005CC579B8FF">$nsamples</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l179">    <b class="sD73A49F97583">if</b> nsamples <b class="sD73A49F97583">!= </b><b class="s005CC579B8FF">64 </b><b class="sD73A49F97583">||</b> rng <b class="sD73A49F97583">!==</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">default_rng</b>()</span>
+<span data-line id="l180">        Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">depwarn</b>(<b class="s032F629ECBFF">&quot;GeneratorFactor&#039;s nsamples and rng keywords are deprecated and ignored: \</b></span>
+<span data-line id="l181"><b class="s032F629ECBFF">                      the sample count and the stream belong to the NoiseSource. They will \</b></span>
+<span data-line id="l182"><b class="s032F629ECBFF">                      be removed.&quot;</b>, <b class="s005CC579B8FF">:GeneratorFactor</b>)</span>
+<span data-line id="l183">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l184">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">GeneratorFactor</b>(dims, net, input)</span>
+<span data-line id="l185"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l186"></span>
+<span data-line id="l187"><b class="s6F42C1B392F0">latentchannel</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b> names[<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l188"><b class="s6F42C1B392F0">samplechannel</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b> names[<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l189"><b class="s6F42C1B392F0">latentdim</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>) <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>dims[<b class="s005CC579B8FF">latentchannel</b>(f)]</span>
+<span data-line id="l190"><b class="s6F42C1B392F0">sampledim</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>) <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>dims[<b class="s005CC579B8FF">samplechannel</b>(f)]</span>
+<span data-line id="l191"></span>
+<span data-line id="l192">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l193">    LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialparameters</b>(rng, f<b class="sD73A49F97583">.</b>net)</span>
+<span data-line id="l194">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>, f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l195">    LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">initialstates</b>(rng, f<b class="sD73A49F97583">.</b>net)</span>
+<span data-line id="l196">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">parameterlength</b>(f<b class="sD73A49F97583">.</b>net)</span>
+<span data-line id="l197">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">statelength</b>(f<b class="sD73A49F97583">.</b>net)</span>
+<span data-line id="l198"></span>
+<span data-line id="l199">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l200">    <b class="s005CC579B8FF">map</b>((n, d) <b class="sD73A49F97583">-&gt;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(n, d), names, <b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>dims))</span>
+<span data-line id="l201">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l202"></span>
+<span data-line id="l203">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor{names}</b>) <b class="sD73A49F97583">where</b> {names} <b class="sD73A49F97583">=</b> (</span>
+<span data-line id="l204">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(</span>
+<span data-line id="l205">        (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>(), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>()))),</span>
+<span data-line id="l206">)</span>
+<span data-line id="l207"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(</span>
+<span data-line id="l208">    f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor{names}</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b></span>
+<span data-line id="l209">) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l210">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">==</b> names <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l211">    <b class="sD73A49F97583">return</b> p[<b class="s005CC579B8FF">latentchannel</b>(f)] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Observed <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l212">           p[<b class="s005CC579B8FF">samplechannel</b>(f)] <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Unobserved</span>
+<span data-line id="l213"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l214"></span>
+<span data-line id="l215"><b class="s6A737D6A737D"># A generator has no residual: it is a function, and every (z, G(z)) pair satisfies it</b></span>
+<span data-line id="l216"><b class="s6A737D6A737D"># exactly. The energy that matters lives on the RatioFactor, which is the whole point of</b></span>
+<span data-line id="l217"><b class="s6A737D6A737D"># `Implicit Generative Models.md` — learning by comparison rather than by likelihood.</b></span>
+<span data-line id="l218">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energyspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>()</span>
+<span data-line id="l219">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, x, a, y, ps, st) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l220"></span>
+<span data-line id="l221"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l222"><b class="s032F629ECBFF">    generate(f::GeneratorFactor, z, ps, st) -&gt; (x, st)</b></span>
+<span data-line id="l223"></span>
+<span data-line id="l224"><b class="s032F629ECBFF">One forward pass: ``G_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta(z)`` for a single latent.</b></span>
+<span data-line id="l225"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l226"><b class="s6F42C1B392F0">generate</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, z, ps, st) <b class="sD73A49F97583">=</b> LuxCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">apply</b>(f<b class="sD73A49F97583">.</b>net, f<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">input</b>(z), ps, st)</span>
+<span data-line id="l227"></span>
+<span data-line id="l228"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l229"><b class="s032F629ECBFF">    LenticulumCore.pushforward(f::GeneratorFactor, belief, ps, st) -&gt; (belief, st)</b></span>
+<span data-line id="l230"><b class="s032F629ECBFF">    LenticulumCore.pushforward(m::GeneratorModel, belief, ps, st) -&gt; (belief, st)</b></span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="s032F629ECBFF">Push a belief on the latent channel through ``G_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta`` — AutoBayes&#039; ``c_*</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">pi``.</b></span>
+<span data-line id="l233"></span>
+<span data-line id="l234"><b class="s032F629ECBFF">&gt; [!note] This is the first implementation of `pushforward` in the project</b></span>
+<span data-line id="l235"><b class="s032F629ECBFF">&gt; `LenticulumCore` has declared `forward`, `logdensity` and `pushforward` since the beginning</b></span>
+<span data-line id="l236"><b class="s032F629ECBFF">&gt; and nothing has implemented the last one. A generator is the case where it is *easy*: the</b></span>
+<span data-line id="l237"><b class="s032F629ECBFF">&gt; map is deterministic, so pushing a particle set forward is mapping over it, with no</b></span>
+<span data-line id="l238"><b class="s032F629ECBFF">&gt; marginalisation integral at all. `open_model.md` warns that `pushforward` is &quot;one of the two</b></span>
+<span data-line id="l239"><b class="s032F629ECBFF">&gt; expensive operations&quot;; for a sampler it is the cheap one, which is the whole appeal of</b></span>
+<span data-line id="l240"><b class="s032F629ECBFF">&gt; implicit generative models.</b></span>
+<span data-line id="l241"></span>
+<span data-line id="l242"><b class="s032F629ECBFF">| in | out | why |</b></span>
+<span data-line id="l243"><b class="s032F629ECBFF">|---|---|---|</b></span>
+<span data-line id="l244"><b class="s032F629ECBFF">| `DiracBelief` | `DiracBelief` | a function of a point is a point |</b></span>
+<span data-line id="l245"><b class="s032F629ECBFF">| `SampleBelief` | `SampleBelief` | map each particle; **weights are carried through unchanged** |</b></span>
+<span data-line id="l246"><b class="s032F629ECBFF">| `TrivialBelief` | `TrivialBelief` | no latent, no samples |</b></span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="s032F629ECBFF">The middle row is the interesting one and the weight-preservation is not a detail: pushing a</b></span>
+<span data-line id="l249"><b class="s032F629ECBFF">*weighted* particle set through a deterministic map leaves the weights alone, because the map</b></span>
+<span data-line id="l250"><b class="s032F629ECBFF">is a bijection on particle indices. That is why importance weights survive a generator and why</b></span>
+<span data-line id="l251"><b class="s032F629ECBFF">[`RatioFactor`](@ref) can be applied downstream of one.</b></span>
+<span data-line id="l252"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l253"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pushforward</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.SampleBelief</b>, ps, st)</span>
+<span data-line id="l254">    ys, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_push_particles</b>(f, <b class="s005CC579B8FF">_points</b>(b), ps, st)</span>
+<span data-line id="l255">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SampleBelief</b>(<b class="s005CC579B8FF">collect</b>(ys), b<b class="sD73A49F97583">.</b>weights), st)</span>
+<span data-line id="l256"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l257"></span>
+<span data-line id="l258"><b class="s6A737D6A737D"># State-threaded particle map. The Lux state flows through the particles in order, as the</b></span>
+<span data-line id="l259"><b class="s6A737D6A737D"># Dirac route&#039;s single pass does. A single `accumulate` scan (the same shape `_particle_logits`</b></span>
+<span data-line id="l260"><b class="s6A737D6A737D"># in ratio.jl uses, which `test/lp113.jl` already differentiates under Zygote) mutates no</b></span>
+<span data-line id="l261"><b class="s6A737D6A737D"># buffer — Zygote differentiates this path — infers its output element type, and wraps every</b></span>
+<span data-line id="l262"><b class="s6A737D6A737D"># sample with `_vec` as the Dirac route does, so a scalar sample reaches a vector-only layer</b></span>
+<span data-line id="l263"><b class="s6A737D6A737D"># as a one-coordinate vector (Q44, ADV-M4). A recursion over a tuple accumulator keeps the</b></span>
+<span data-line id="l264"><b class="s6A737D6A737D"># types concrete too but compiles per particle count: it did not finish 4000 particles.</b></span>
+<span data-line id="l265"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_push_particles</b>(f, pts, ps, st)</span>
+<span data-line id="l266">    pairs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">accumulate</b>(pts; init <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">nothing</b>, st)) <b class="sD73A49F97583">do</b> (_, state), point</span>
+<span data-line id="l267">        <b class="s005CC579B8FF">generate</b>(f, <b class="s005CC579B8FF">_vec</b>(point), ps, state)</span>
+<span data-line id="l268">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l269">    ys <b class="sD73A49F97583">=</b> [y <b class="sD73A49F97583">for</b> (y, _) <b class="sD73A49F97583">in</b> pairs]</span>
+<span data-line id="l270">    <b class="sD73A49F97583">return</b> ys, <b class="s005CC579B8FF">last</b>(pairs)[<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l271"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l272"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pushforward</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, ps, st)</span>
+<span data-line id="l273">    y, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">generate</b>(f, <b class="s005CC579B8FF">_vec</b>(b<b class="sD73A49F97583">.</b>value), ps, st)</span>
+<span data-line id="l274">    <b class="sD73A49F97583">return</b> (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">DiracBelief</b>(y), st)</span>
+<span data-line id="l275"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l276">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pushforward</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.TrivialBelief</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l277">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>(), st)</span>
+<span data-line id="l278">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pushforward</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l279">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>(), st)</span>
+<span data-line id="l280"></span>
+<span data-line id="l281"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l282"><b class="s032F629ECBFF">    GeneratorModel(factor)</b></span>
+<span data-line id="l283"></span>
+<span data-line id="l284"><b class="s032F629ECBFF">The open model: a deterministic map with the latent as its input. Pure — a generator hides</b></span>
+<span data-line id="l285"><b class="s032F629ECBFF">nothing *given* `z`; what it hides is the density of its own output, and that is not what</b></span>
+<span data-line id="l286"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">llbracket c</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rrbracket`` means.</b></span>
+<span data-line id="l287"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l288"><b class="sD73A49F97583">struct</b> GeneratorModel{F<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">GeneratorFactor</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractOpenModel</b></span>
+<span data-line id="l289">    factor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l290"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l291">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">ispure</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l292">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">latentspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l293"></span>
+<span data-line id="l294"><b class="s6A737D6A737D"># The canonical interface signature, `pushforward(model, π, ps, st)`.</b></span>
+<span data-line id="l295">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pushforward</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorModel</b>, <b class="s005CC579B8FF">π</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l296">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">pushforward</b>(m<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">π</b>, ps, st)</span>
+<span data-line id="l297"><b class="s6A737D6A737D"># Deterministic map, exact particle transport — no approximation anywhere.</b></span>
+<span data-line id="l298">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">isexact</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l299"></span>
+<span data-line id="l300"><b class="s6A737D6A737D"># `TrivialInversion` for the same reason `LuxFactor` gets it: there is nothing to invert.</b></span>
+<span data-line id="l301">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">assemble</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l302">    (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">BayesianLens</b>(<b class="s005CC579B8FF">GeneratorModel</b>(f), LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialInversion</b>()), st)</span>
+<span data-line id="l303"></span>
+<span data-line id="l304"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">invert</b>(</span>
+<span data-line id="l305">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:GeneratorModel,LenticulumCore.TrivialInversion}</b>,</span>
+<span data-line id="l306">    <b class="s005CC579B8FF">π</b>, inputs, ps, st,</span>
+<span data-line id="l307">)</span>
+<span data-line id="l308">    f <b class="sD73A49F97583">=</b> lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>factor</span>
+<span data-line id="l309">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">pushforward</b>(f, <b class="s005CC579B8FF">_get</b>(inputs, <b class="s005CC579B8FF">latentchannel</b>(f)), ps, st)</span>
+<span data-line id="l310"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l311"></span>
+<span data-line id="l312"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l313"><b class="s032F629ECBFF">    Mycelium.factor_message(f::GeneratorFactor, target, polarity, inputs, prior, ps, st)</b></span>
+<span data-line id="l314"></span>
+<span data-line id="l315"><b class="s032F629ECBFF">The pushforward of the latent belief. Asking for a message on the **latent** channel throws:</b></span>
+<span data-line id="l316"><b class="s032F629ECBFF">that is GAN inversion, and this factor cannot do it.</b></span>
+<span data-line id="l317"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l318"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_message</b>(</span>
+<span data-line id="l319">    f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor{names}</b>, target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, polarity, inputs, prior, ps, st</span>
+<span data-line id="l320">) <b class="sD73A49F97583">where</b> {names}</span>
+<span data-line id="l321">    <b class="sD73A49F97583">if</b> target <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">latentchannel</b>(f)</span>
+<span data-line id="l322">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l323">            <b class="s032F629ECBFF">&quot;a GeneratorFactor cannot emit on its latent channel :</b><b class="s005CC579B8FF">$(latentchannel(f))</b><b class="s032F629ECBFF"> — \</b></span>
+<span data-line id="l324"><b class="s032F629ECBFF">             inverting G_θ is the GAN-inversion problem and there is no residual to solve. \</b></span>
+<span data-line id="l325"><b class="s032F629ECBFF">             See `Three Senses of Implicit.md`.&quot;</b>))</span>
+<span data-line id="l326">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l327">    target <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">samplechannel</b>(f) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l328">        <b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF"> is not a channel of this GeneratorFactor (has </b><b class="s005CC579B8FF">$names</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l329">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">pushforward</b>(f, <b class="s005CC579B8FF">_get</b>(inputs, <b class="s005CC579B8FF">latentchannel</b>(f)), ps, st)</span>
+<span data-line id="l330"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l331"></span>
+<span data-line id="l332"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, msgs, ps, st)</span>
+<span data-line id="l333">    source <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_get</b>(msgs,<b class="s005CC579B8FF">latentchannel</b>(f))</span>
+<span data-line id="l334">    <b class="sD73A49F97583">if</b> source <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief</span>
+<span data-line id="l335">        output <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_get</b>(msgs,<b class="s005CC579B8FF">samplechannel</b>(f))</span>
+<span data-line id="l336">        <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">free_energy</b>(f,output,source,ps,st)</span>
+<span data-line id="l337">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l338">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">0.0</b>, st</span>
+<span data-line id="l339"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l340"></span>
+<span data-line id="l341"><b class="s6A737D6A737D"># Conditional point games. Exact affine Gaussian games are implemented in transport.jl;</b></span>
+<span data-line id="l342"><b class="s6A737D6A737D"># particle differential entropy cannot be recovered from samples.</b></span>
+<span data-line id="l343"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, <b class="s005CC579B8FF">π</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, ps, st)</span>
+<span data-line id="l344">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l345"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l346">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, <b class="s005CC579B8FF">π</b>, y<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l347">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">free_energy</b>(f, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l348"><b class="s6A737D6A737D"># A fixed draw is a point game; this neither samples nor claims the source density&#039;s entropy.</b></span>
+<span data-line id="l349"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, <b class="s005CC579B8FF">π</b><b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, y, ps, st)</span>
+<span data-line id="l350">    f<b class="sD73A49F97583">.</b>nsamples <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l351">        <b class="s032F629ECBFF">&quot;NoiseSource point-game quantities require nsamples = 1; a particle cloud has no supplied entropy&quot;</b>))</span>
+<span data-line id="l352">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">0.0</b>, st)</span>
+<span data-line id="l353"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l354">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, <b class="s005CC579B8FF">π</b><b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.DiracBelief</b>, y, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l355">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">free_energy</b>(f, <b class="s005CC579B8FF">π</b>, y, ps, st)</span>
+<span data-line id="l356"><b class="sD73A49F97583">for</b> op <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:free_energy</b>, <b class="s005CC579B8FF">:entropy</b>)</span>
+<span data-line id="l357">    <b class="s005CC579B8FF">@eval </b><b class="sD73A49F97583">begin</b></span>
+<span data-line id="l358">        LenticulumCore.<b class="sD73A49F97583">$</b><b class="s6F42C1B392F0">op</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GeneratorFactor</b>, <b class="s005CC579B8FF">π</b>, y, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l359">            <b class="s032F629ECBFF">&quot;GeneratorFactor game quantities require a fixed Dirac latent observation or the certified affine Gaussian law; particle differential entropy is unavailable&quot;</b>))</span>
+<span data-line id="l360">        LenticulumCore.<b class="sD73A49F97583">$</b><b class="s6F42C1B392F0">op</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoiseSource</b>, <b class="s005CC579B8FF">π</b>, y, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l361">            <b class="s032F629ECBFF">&quot;NoiseSource games require a fixed Dirac draw, or the unconditional built-in standard-normal law; custom samplers supply no density&quot;</b>))</span>
+<span data-line id="l362">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l363"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

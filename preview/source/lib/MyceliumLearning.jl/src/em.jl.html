@@ -1,0 +1,714 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>em.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="em.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/MyceliumLearning.jl/src/em.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/MyceliumLearning.jl/src/em.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">em.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/MyceliumLearning.jl/src/em.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/MyceliumLearning.jl/src/em.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Closed-form M-steps from cluster beliefs (expectation maximisation).</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># At a fixed belief b the free energy&#039;s parameter-dependent part is Σ_f E_b[−log f(θ_f)], which</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># separates over parameter keys. For a factor stated by a `cluster_form` (a conditionally linear-</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Gaussian term), E_b[−log f] depends on b only through the moment statistics of its continuous</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># channels per outcome: n_k = Σ_a q_a [k(a) = k], m_k = Σ_a q_a E[x | a] [k(a) = k] and</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D"># S_k = Σ_a q_a E[x xᵀ | a] [k(a) = k], x the factor&#039;s continuous channels stacked. `em_step`</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># collects them from every cluster node&#039;s exact belief (summed over tied nodes and replicas) and</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># hands them to the factor&#039;s `m_step`, which returns its maximiser. With exact beliefs (every</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># factor in a cluster node) one `em_step` after converged inference is one step of EM, so the</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># free energy, −log p of the data, does not increase.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D"># See `em.md`.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">    MomentStats{T}</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s032F629ECBFF">The moment statistics of one factor&#039;s continuous channels under a belief, per outcome `k` of the</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">factor (one outcome without a switch): `n[k]` the mass, `m[:, k]` the sum of the means, `S[:, :, k]`</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">the sum of the second moments ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb E[x x^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top]``, with `x` the channels `channels` (dimensions</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">`dims`) stacked in that order. Sums over the assignments of a cluster node&#039;s belief, the tied</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">nodes and the replicas of a plate. The three-argument constructor defaults to Float64;</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">`MomentStats{T}(channels, dims, K)` allocates in `T`. Read by [`m_step`](@ref).</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l27"><b class="sD73A49F97583">struct</b> MomentStats{T,N<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector{T}</b>,M<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix{T}</b>,S3<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractArray{T,3}</b>}</span>
+<span data-line id="l28">    channels<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Symbol}</b></span>
+<span data-line id="l29">    dims<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Int}</b></span>
+<span data-line id="l30">    n<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">N</b></span>
+<span data-line id="l31">    m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l32">    S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S3</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l34"><b class="s6F42C1B392F0">MomentStats</b>(chs, dims, K) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">MomentStats{Float64}</b>(chs, dims, K)</span>
+<span data-line id="l35"><b class="s6F42C1B392F0">MomentStats</b><b class="s005CC579B8FF">{T}</b>(chs, dims, n, m, S) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l36">    <b class="s005CC579B8FF">MomentStats</b>(<b class="s005CC579B8FF">convert</b>(Vector{Symbol}, chs), <b class="s005CC579B8FF">convert</b>(Vector{Int}, dims), <b class="s005CC579B8FF">T</b>.(n), <b class="s005CC579B8FF">T</b>.(m), <b class="s005CC579B8FF">T</b>.(S))</span>
+<span data-line id="l37"><b class="s6F42C1B392F0">MomentStats</b><b class="s005CC579B8FF">{T}</b>(chs, dims, K) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">=</b> (d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(dims; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>); <b class="s005CC579B8FF">MomentStats</b>(chs, dims, <b class="s005CC579B8FF">zeros</b>(T, K), <b class="s005CC579B8FF">zeros</b>(T, d, K), <b class="s005CC579B8FF">zeros</b>(T, d, d, K)))</span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_add!</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MomentStats</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MomentStats</b>)</span>
+<span data-line id="l40">    (a<b class="sD73A49F97583">.</b>channels <b class="sD73A49F97583">==</b> b<b class="sD73A49F97583">.</b>channels <b class="sD73A49F97583">&amp;&amp;</b> a<b class="sD73A49F97583">.</b>dims <b class="sD73A49F97583">==</b> b<b class="sD73A49F97583">.</b>dims <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(a<b class="sD73A49F97583">.</b>n) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>n)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l41">        <b class="s032F629ECBFF">&quot;em_step: tied factors with different channels or outcomes cannot pool their statistics&quot;</b>))</span>
+<span data-line id="l42">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(a<b class="sD73A49F97583">.</b>n), <b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>n))</span>
+<span data-line id="l43">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">eltype</b>(a<b class="sD73A49F97583">.</b>n) <b class="sD73A49F97583">!==</b> T</span>
+<span data-line id="l44">        a <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">MomentStats</b>(a<b class="sD73A49F97583">.</b>channels, a<b class="sD73A49F97583">.</b>dims, <b class="s005CC579B8FF">T</b>.(a<b class="sD73A49F97583">.</b>n), <b class="s005CC579B8FF">T</b>.(a<b class="sD73A49F97583">.</b>m), <b class="s005CC579B8FF">T</b>.(a<b class="sD73A49F97583">.</b>S))</span>
+<span data-line id="l45">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l46">    a<b class="sD73A49F97583">.</b>n <b class="sD73A49F97583">.+=</b> b<b class="sD73A49F97583">.</b>n; a<b class="sD73A49F97583">.</b>m <b class="sD73A49F97583">.+=</b> b<b class="sD73A49F97583">.</b>m; a<b class="sD73A49F97583">.</b>S <b class="sD73A49F97583">.+=</b> b<b class="sD73A49F97583">.</b>S</span>
+<span data-line id="l47">    <b class="sD73A49F97583">return</b> a</span>
+<span data-line id="l48"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="s6A737D6A737D"># times a plate&#039;s weight, in place</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_scale!</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MomentStats</b>, w)</span>
+<span data-line id="l52">    <b class="s005CC579B8FF">isone</b>(w) <b class="sD73A49F97583">&amp;&amp; return</b> a</span>
+<span data-line id="l53">    a<b class="sD73A49F97583">.</b>n <b class="sD73A49F97583">.*=</b> w; a<b class="sD73A49F97583">.</b>m <b class="sD73A49F97583">.*=</b> w; a<b class="sD73A49F97583">.</b>S <b class="sD73A49F97583">.*=</b> w</span>
+<span data-line id="l54">    <b class="sD73A49F97583">return</b> a</span>
+<span data-line id="l55"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l56"></span>
+<span data-line id="l57"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l58"><b class="s032F629ECBFF">    m_step(factor, stats::MomentStats, ps, frozen) -&gt; parameters or nothing</b></span>
+<span data-line id="l59"></span>
+<span data-line id="l60"><b class="s032F629ECBFF">The parameters of `factor` that minimise ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb E_b[-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">log f]`` given its moment statistics,</b></span>
+<span data-line id="l61"><b class="s032F629ECBFF">leaving the paths in `frozen` (`:all`, or a tuple of parameter paths relative to the factor) at</b></span>
+<span data-line id="l62"><b class="s032F629ECBFF">their values in `ps`. `nothing` (the default) means no closed form: [`em_step`](@ref) keeps `ps`.</b></span>
+<span data-line id="l63"><b class="s032F629ECBFF">Lenticulum implements it for its constraint factors.</b></span>
+<span data-line id="l64"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l65"><b class="s6F42C1B392F0">m_step</b>(factor, stats, ps, frozen) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l66"><b class="s6A737D6A737D"># Whether `factor` has an `m_step` for the arguments the call site will pass. Asking `which` with</b></span>
+<span data-line id="l67"><b class="s6A737D6A737D"># `Any` for the parameter and freeze arguments hides methods specialised on their type (GH-22), so</b></span>
+<span data-line id="l68"><b class="s6A737D6A737D"># the query is made with the concrete parameter tree and freeze list of the call.</b></span>
+<span data-line id="l69"><b class="s6F42C1B392F0">_has_m_step</b>(f, ps, frozen) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l70">    <b class="s005CC579B8FF">which</b>(m_step, Tuple{<b class="s005CC579B8FF">typeof</b>(f), MomentStats, <b class="s005CC579B8FF">typeof</b>(ps), <b class="s005CC579B8FF">typeof</b>(frozen)}) <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">which</b>(m_step, Tuple{Any, Any, Any, Any})</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s6A737D6A737D"># The statistics are a few numbers per outcome, accumulated on the host: a belief on a device is</b></span>
+<span data-line id="l73"><b class="s6A737D6A737D"># copied there first, in one transfer per array (the loops below index it per assignment and per</b></span>
+<span data-line id="l74"><b class="s6A737D6A737D"># class; on a device that was scalar indexing, LP-113, ML-H10).</b></span>
+<span data-line id="l75"><b class="s6F42C1B392F0">_host_belief</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FrozenClusterBelief</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">FrozenClusterBelief</b>(<b class="s005CC579B8FF">_host</b>(b<b class="sD73A49F97583">.</b>q), <b class="s005CC579B8FF">_host</b>(b<b class="sD73A49F97583">.</b>M), <b class="s005CC579B8FF">map</b>(_host, b<b class="sD73A49F97583">.</b>Σ), <b class="s005CC579B8FF">_host</b>(b<b class="sD73A49F97583">.</b>H),</span>
+<span data-line id="l76">    b<b class="sD73A49F97583">.</b>class, b<b class="sD73A49F97583">.</b>free, b<b class="sD73A49F97583">.</b>offset, <b class="s005CC579B8FF">_host_points</b>(b<b class="sD73A49F97583">.</b>points), b<b class="sD73A49F97583">.</b>assignments)</span>
+<span data-line id="l77"><b class="s6F42C1B392F0">_host_belief</b>(B<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FrozenClusterBeliefs</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">FrozenClusterBeliefs</b>(<b class="s005CC579B8FF">_host</b>(B<b class="sD73A49F97583">.</b>q), <b class="s005CC579B8FF">_host</b>(B<b class="sD73A49F97583">.</b>M), <b class="s005CC579B8FF">map</b>(_host, B<b class="sD73A49F97583">.</b>Σ), <b class="s005CC579B8FF">_host</b>(B<b class="sD73A49F97583">.</b>H),</span>
+<span data-line id="l78">    B<b class="sD73A49F97583">.</b>class, B<b class="sD73A49F97583">.</b>free, B<b class="sD73A49F97583">.</b>offset, <b class="s005CC579B8FF">_host_points</b>(B<b class="sD73A49F97583">.</b>points), B<b class="sD73A49F97583">.</b>assignments)</span>
+<span data-line id="l79"><b class="s6F42C1B392F0">_host</b>(x) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_host_values</b>(x)</span>
+<span data-line id="l80"><b class="s6F42C1B392F0">_host_points</b>(P) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_first_device</b>(<b class="s005CC579B8FF">values</b>(P)) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> P <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">Dict</b>(k <b class="sD73A49F97583">=&gt; </b><b class="s005CC579B8FF">_host</b>(v) <b class="sD73A49F97583">for</b> (k, v) <b class="sD73A49F97583">in</b> P)</span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="s6A737D6A737D"># The statistics of factor i of cluster node c under its belief b.</b></span>
+<span data-line id="l83"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_moment_stats</b>(c<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ClusterFactor</b>, i<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, <b class="s005CC579B8FF">@nospecialize</b>(F<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ClusterForm</b>), b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FrozenClusterBelief</b>)</span>
+<span data-line id="l84">    b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_host_belief</b>(b)</span>
+<span data-line id="l85">    w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict</b>(c<b class="sD73A49F97583">.</b>wiring[i])</span>
+<span data-line id="l86">    K <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(F<b class="sD73A49F97583">.</b>C, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l87">    chs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">keys</b>(F<b class="sD73A49F97583">.</b>A))</span>
+<span data-line id="l88">    dims <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">size</b>(<b class="s005CC579B8FF">getfield</b>(F<b class="sD73A49F97583">.</b>A, ch), <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">for</b> ch <b class="sD73A49F97583">in</b> chs]</span>
+<span data-line id="l89">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>q), <b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>M)))))</span>
+<span data-line id="l90">    st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">MomentStats{T}</b>(chs, dims, K)</span>
+<span data-line id="l91">    kcol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_switch_columns</b>(c, F, w, b<b class="sD73A49F97583">.</b>assignments)</span>
+<span data-line id="l92">    offs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cumsum</b>([<b class="s005CC579B8FF">0</b>; dims])</span>
+<span data-line id="l93">    <b class="s6A737D6A737D"># per class: the covariance of x (free channels only; points have none)</b></span>
+<span data-line id="l94">    Σx <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(b<b class="sD73A49F97583">.</b>Σ) <b class="sD73A49F97583">do</b> Σ</span>
+<span data-line id="l95">        X <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, <b class="s005CC579B8FF">sum</b>(dims; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">sum</b>(dims; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>))</span>
+<span data-line id="l96">        <b class="sD73A49F97583">for</b> (p, cp) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(chs), (r, cr) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(chs)</span>
+<span data-line id="l97">            vp, vr <b class="sD73A49F97583">=</b> w[cp], w[cr]</span>
+<span data-line id="l98">            (<b class="s005CC579B8FF">haskey</b>(b<b class="sD73A49F97583">.</b>offset, vp) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">haskey</b>(b<b class="sD73A49F97583">.</b>offset, vr)) <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l99">            X[(offs[p] <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>offs[p <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>], (offs[r] <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>offs[r <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>]] .<b class="sD73A49F97583">=</b> Σ[b<b class="sD73A49F97583">.</b>offset[vp], b<b class="sD73A49F97583">.</b>offset[vr]]</span>
+<span data-line id="l100">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l101">        X</span>
+<span data-line id="l102">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l103">    <b class="sD73A49F97583">for</b> a <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(b<b class="sD73A49F97583">.</b>q)</span>
+<span data-line id="l104">        qa <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>q[a]</span>
+<span data-line id="l105">        qa <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l106">        μ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(chs) <b class="sD73A49F97583">?</b> T[] <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">reduce</b>(vcat, [<b class="s005CC579B8FF">haskey</b>(b<b class="sD73A49F97583">.</b>points, w[ch]) <b class="sD73A49F97583">?</b> b<b class="sD73A49F97583">.</b>points[w[ch]] <b class="sD73A49F97583">:</b> b<b class="sD73A49F97583">.</b>M[b<b class="sD73A49F97583">.</b>offset[w[ch]], a] <b class="sD73A49F97583">for</b> ch <b class="sD73A49F97583">in</b> chs])</span>
+<span data-line id="l107">        k <b class="sD73A49F97583">=</b> kcol[a]</span>
+<span data-line id="l108">        st<b class="sD73A49F97583">.</b>n[k] <b class="sD73A49F97583">+=</b> qa</span>
+<span data-line id="l109">        st<b class="sD73A49F97583">.</b>m[:, k] <b class="sD73A49F97583">.+=</b> qa <b class="sD73A49F97583">.*</b> μ</span>
+<span data-line id="l110">        st<b class="sD73A49F97583">.</b>S[:, :, k] <b class="sD73A49F97583">.+=</b> qa <b class="sD73A49F97583">.*</b> (μ <b class="sD73A49F97583">*</b> μ<b class="sD73A49F97583">&#039; .+</b> Σx[b<b class="sD73A49F97583">.</b>class[a]])</span>
+<span data-line id="l111">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l112">    <b class="sD73A49F97583">return</b> st</span>
+<span data-line id="l113"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s6A737D6A737D"># The same over a plate row, from the stacked beliefs (`FrozenClusterBeliefs`: a covariance per</b></span>
+<span data-line id="l116"><b class="s6A737D6A737D"># precision class, the means replica-major, the points as columns): a few matrix products instead</b></span>
+<span data-line id="l117"><b class="s6A737D6A737D"># of a loop over replicas and assignments.</b></span>
+<span data-line id="l118"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_moment_stats</b>(c<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ClusterFactor</b>, i<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, <b class="s005CC579B8FF">@nospecialize</b>(F<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ClusterForm</b>), B<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FrozenClusterBeliefs</b>)</span>
+<span data-line id="l119">    B <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_host_belief</b>(B)</span>
+<span data-line id="l120">    w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict</b>(c<b class="sD73A49F97583">.</b>wiring[i])</span>
+<span data-line id="l121">    K <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(F<b class="sD73A49F97583">.</b>C, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l122">    chs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">keys</b>(F<b class="sD73A49F97583">.</b>A))</span>
+<span data-line id="l123">    dims <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">size</b>(<b class="s005CC579B8FF">getfield</b>(F<b class="sD73A49F97583">.</b>A, ch), <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">for</b> ch <b class="sD73A49F97583">in</b> chs]</span>
+<span data-line id="l124">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(B<b class="sD73A49F97583">.</b>q), <b class="s005CC579B8FF">eltype</b>(B<b class="sD73A49F97583">.</b>M)))))</span>
+<span data-line id="l125">    st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">MomentStats{T}</b>(chs, dims, K)</span>
+<span data-line id="l126">    nA, N <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(B<b class="sD73A49F97583">.</b>q)</span>
+<span data-line id="l127">    kk <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">repeat</b>(<b class="s005CC579B8FF">_switch_columns</b>(c, F, w, B<b class="sD73A49F97583">.</b>assignments), N)          <b class="s6A737D6A737D"># column (r - 1)·nA + a</b></span>
+<span data-line id="l128">    q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">vec</b>(B<b class="sD73A49F97583">.</b>q)</span>
+<span data-line id="l129">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isempty</b>(chs)</span>
+<span data-line id="l130">        <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>K</span>
+<span data-line id="l131">            st<b class="sD73A49F97583">.</b>n[k] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(q[kk <b class="sD73A49F97583">.==</b> k]; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T))</span>
+<span data-line id="l132">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l133">        <b class="sD73A49F97583">return</b> st</span>
+<span data-line id="l134">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l135">    X <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(vcat, [<b class="s005CC579B8FF">haskey</b>(B<b class="sD73A49F97583">.</b>points, w[ch]) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">repeat</b>(B<b class="sD73A49F97583">.</b>points[w[ch]]; inner <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">1</b>, nA)) <b class="sD73A49F97583">:</b> B<b class="sD73A49F97583">.</b>M[B<b class="sD73A49F97583">.</b>offset[w[ch]], :] <b class="sD73A49F97583">for</b> ch <b class="sD73A49F97583">in</b> chs])</span>
+<span data-line id="l136">    offs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cumsum</b>([<b class="s005CC579B8FF">0</b>; dims])</span>
+<span data-line id="l137">    Σx <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(B<b class="sD73A49F97583">.</b>Σ) <b class="sD73A49F97583">do</b> Σ</span>
+<span data-line id="l138">        S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, <b class="s005CC579B8FF">sum</b>(dims), <b class="s005CC579B8FF">sum</b>(dims))</span>
+<span data-line id="l139">        <b class="sD73A49F97583">for</b> (p, cp) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(chs), (r, cr) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(chs)</span>
+<span data-line id="l140">            (<b class="s005CC579B8FF">haskey</b>(B<b class="sD73A49F97583">.</b>offset, w[cp]) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">haskey</b>(B<b class="sD73A49F97583">.</b>offset, w[cr])) <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l141">            S[(offs[p] <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>offs[p <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>], (offs[r] <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>offs[r <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>]] .<b class="sD73A49F97583">=</b> Σ[B<b class="sD73A49F97583">.</b>offset[w[cp]], B<b class="sD73A49F97583">.</b>offset[w[cr]]]</span>
+<span data-line id="l142">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l143">        S</span>
+<span data-line id="l144">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l145">    cls <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">repeat</b>(B<b class="sD73A49F97583">.</b>class, N)</span>
+<span data-line id="l146">    <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>K</span>
+<span data-line id="l147">        idx <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(<b class="sD73A49F97583">==</b>(k), kk)</span>
+<span data-line id="l148">        wq <b class="sD73A49F97583">=</b> q[idx]</span>
+<span data-line id="l149">        Xk <b class="sD73A49F97583">=</b> X[:, idx]</span>
+<span data-line id="l150">        st<b class="sD73A49F97583">.</b>n[k] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(wq; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T))</span>
+<span data-line id="l151">        st<b class="sD73A49F97583">.</b>m[:, k] .<b class="sD73A49F97583">=</b> Xk <b class="sD73A49F97583">*</b> wq</span>
+<span data-line id="l152">        st<b class="sD73A49F97583">.</b>S[:, :, k] .<b class="sD73A49F97583">=</b> (Xk <b class="sD73A49F97583">.*</b> wq<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">*</b> Xk<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l153">        <b class="sD73A49F97583">for</b> κ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(Σx)</span>
+<span data-line id="l154">            st<b class="sD73A49F97583">.</b>S[:, :, k] <b class="sD73A49F97583">.+= </b><b class="s005CC579B8FF">sum</b>(wq[cls[idx] <b class="sD73A49F97583">.==</b> κ]; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T)) <b class="sD73A49F97583">.*</b> Σx[κ]</span>
+<span data-line id="l155">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l156">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l157">    <b class="sD73A49F97583">return</b> st</span>
+<span data-line id="l158"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="s6A737D6A737D"># a cluster node&#039;s freeze, for the factor under key k: :all, or its paths with k stripped</b></span>
+<span data-line id="l161"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_inner_freeze</b>(freeze, k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>)</span>
+<span data-line id="l162">    paths <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_freeze_paths</b>(freeze)</span>
+<span data-line id="l163">    paths <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:all </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">:all</b></span>
+<span data-line id="l164">    <b class="s005CC579B8FF">any</b>(p <b class="sD73A49F97583">-&gt;</b> p <b class="sD73A49F97583">==</b> (k,), paths) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">:all</b></span>
+<span data-line id="l165">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Tuple</b>(Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">tail</b>(p) <b class="sD73A49F97583">for</b> p <b class="sD73A49F97583">in</b> paths <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">length</b>(p) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp;</b> p[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">===</b> k)</span>
+<span data-line id="l166"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l169"><b class="s032F629ECBFF">    em_step(store, g, ps, st) -&gt; ps′</b></span>
+<span data-line id="l170"></span>
+<span data-line id="l171"><b class="s032F629ECBFF">One M-step: from every cluster node&#039;s exact belief under the store&#039;s messages, the moment</b></span>
+<span data-line id="l172"><b class="s032F629ECBFF">statistics of each clustered factor (pooled over tied nodes and plate replicas), and each factor&#039;s</b></span>
+<span data-line id="l173"><b class="s032F629ECBFF">closed-form [`m_step`](@ref); a factor without one keeps its parameters, as do frozen paths. A</b></span>
+<span data-line id="l174"><b class="s032F629ECBFF">node outside a cluster takes part when its belief is a [`FrozenClusterBelief`](@ref) (a factor</b></span>
+<span data-line id="l175"><b class="s032F629ECBFF">computed as a one-factor cluster, `as_cluster`). Run inference to convergence first: with exact</b></span>
+<span data-line id="l176"><b class="s032F629ECBFF">beliefs this is one step of EM and does not increase the free energy (`em.md`).</b></span>
+<span data-line id="l177"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l178"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">em_step</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMessageStore</b>, g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, <b class="s005CC579B8FF">@nospecialize</b>(ps), <b class="s005CC579B8FF">@nospecialize</b>(st))</span>
+<span data-line id="l179">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_m_steps</b>(<b class="s005CC579B8FF">moment_statistics</b>(s, g, ps, st), ps)</span>
+<span data-line id="l180"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l181"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_m_steps</b>(statistics, <b class="s005CC579B8FF">@nospecialize</b>(ps))</span>
+<span data-line id="l182">    out <b class="sD73A49F97583">=</b> ps</span>
+<span data-line id="l183">    <b class="sD73A49F97583">for</b> ((nk, fk), (f, stats, frozen)) <b class="sD73A49F97583">in</b> statistics</span>
+<span data-line id="l184">        frozen <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:all </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l185">        old <b class="sD73A49F97583">=</b> fk <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_subtree</b>(out, nk) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_subtree</b>(<b class="s005CC579B8FF">_subtree</b>(out, nk), fk)</span>
+<span data-line id="l186">        new <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">m_step</b>(f, stats, old, frozen)</span>
+<span data-line id="l187">        new <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l188">        node <b class="sD73A49F97583">=</b> fk <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> new <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">merge</b>(<b class="s005CC579B8FF">_subtree</b>(out, nk), <b class="s005CC579B8FF">NamedTuple{(fk,)}</b>((new,)))</span>
+<span data-line id="l189">        out <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">merge</b>(out, <b class="s005CC579B8FF">NamedTuple{(nk,)}</b>((node,)))</span>
+<span data-line id="l190">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l191">    <b class="sD73A49F97583">return</b> out</span>
+<span data-line id="l192"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">    moment_statistics(store, g, ps, st) -&gt; Dict</b></span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="s032F629ECBFF">The moment statistics [`em_step`](@ref) uses, for a caller with its own M-step (a</b></span>
+<span data-line id="l198"><b class="s032F629ECBFF">parameterisation with constraints the factors&#039; [`m_step`](@ref) do not know): a `Dict` from</b></span>
+<span data-line id="l199"><b class="s032F629ECBFF">`(node key, factor key)` (the factor key is `nothing` outside a cluster node) to</b></span>
+<span data-line id="l200"><b class="s032F629ECBFF">`(factor, stats::MomentStats, frozen)`, pooled over tied nodes and plate replicas. Only factors</b></span>
+<span data-line id="l201"><b class="s032F629ECBFF">with an `m_step` method are included. A plate row of cluster nodes whose replicas share their</b></span>
+<span data-line id="l202"><b class="s032F629ECBFF">structure is read from its stacked beliefs at once (`batched = false` takes every node alone).</b></span>
+<span data-line id="l203"><b class="s032F629ECBFF">The statistics of a weighted `Plate`&#039;s replicas are multiplied by its weight.</b></span>
+<span data-line id="l204"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l205"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">moment_statistics</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMessageStore</b>, g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, <b class="s005CC579B8FF">@nospecialize</b>(ps), <b class="s005CC579B8FF">@nospecialize</b>(st); batched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>,</span>
+<span data-line id="l206">                           skip <b class="sD73A49F97583">=</b> (), visit <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l207">    <b class="s6A737D6A737D"># internal, for `collapsed_em_step`: `skip` holds keys to leave out; `visit(fn, cluster, ps, belief, weight)` sees every cluster belief</b></span>
+<span data-line id="l208">    acc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}</b>()      <b class="s6A737D6A737D"># (node key, factor key) =&gt; (factor, stats, frozen)</b></span>
+<span data-line id="l209">    W <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_weights</b>(g)</span>
+<span data-line id="l210">    covered <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set{Int}</b>()</span>
+<span data-line id="l211">    pinned <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_frozen_keys</b>(g)                  <b class="s6A737D6A737D"># a key tied to a frozen factor is pinned for every node</b></span>
+<span data-line id="l212">    <b class="s6A737D6A737D"># plate rows of cluster nodes, or of factors whose batched beliefs are a one-factor cluster&#039;s</b></span>
+<span data-line id="l213">    <b class="s6A737D6A737D"># (`RegimeFactor`): their stacked beliefs, when the replicas share their structure</b></span>
+<span data-line id="l214">    <b class="sD73A49F97583">for</b> row <b class="sD73A49F97583">in</b> (batched <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_energy_rows</b>(s, g) <b class="sD73A49F97583">:</b> _EnergyRow[])</span>
+<span data-line id="l215">        f1 <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>factors[<b class="s005CC579B8FF">first</b>(row<b class="sD73A49F97583">.</b>fids)]</span>
+<span data-line id="l216">        alone <b class="sD73A49F97583">= !</b>(f1<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">isa</b> ClusterFactor)</span>
+<span data-line id="l217">        psn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_subtree</b>(ps, f1<b class="sD73A49F97583">.</b>params)</span>
+<span data-line id="l218">        (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(f1<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">&amp;&amp; !</b>(f1<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">in</b> pinned) <b class="sD73A49F97583">&amp;&amp;</b> f1<b class="sD73A49F97583">.</b>freeze <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">:all </b><b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l219">            (<b class="sD73A49F97583">!</b>alone <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_has_m_step</b>(f1<b class="sD73A49F97583">.</b>factor, psn, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_freeze_paths</b>(f1<b class="sD73A49F97583">.</b>freeze)))) <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l220">        msgs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_messages</b>(s, row)</span>
+<span data-line id="l221">        msgs <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l222">        cs <b class="sD73A49F97583">=</b> [g<b class="sD73A49F97583">.</b>factors[i]<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in</b> row<b class="sD73A49F97583">.</b>fids]</span>
+<span data-line id="l223">        B <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factor_beliefs</b>(cs, msgs, psn, <b class="s005CC579B8FF">_subtree</b>(st, f1<b class="sD73A49F97583">.</b>params))</span>
+<span data-line id="l224">        B <b class="sD73A49F97583">isa</b> FrozenClusterBeliefs <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l225">        <b class="sD73A49F97583">if</b> alone</span>
+<span data-line id="l226">            <b class="s005CC579B8FF">_push_stats!</b>(acc, (f1<b class="sD73A49F97583">.</b>params, <b class="s005CC579B8FF">nothing</b>), f1<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">_scale!</b>(<b class="s005CC579B8FF">_moment_stats</b>(<b class="s005CC579B8FF">as_cluster</b>(f1<b class="sD73A49F97583">.</b>factor), <b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">cluster_form</b>(f1<b class="sD73A49F97583">.</b>factor, psn), B), <b class="s005CC579B8FF">_node_weight</b>(W, <b class="s005CC579B8FF">:factors</b>, f1<b class="sD73A49F97583">.</b>id)),</span>
+<span data-line id="l227">                         LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_freeze_paths</b>(f1<b class="sD73A49F97583">.</b>freeze))</span>
+<span data-line id="l228">            <b class="s005CC579B8FF">union!</b>(covered, row<b class="sD73A49F97583">.</b>fids)</span>
+<span data-line id="l229">            <b class="sD73A49F97583">continue</b></span>
+<span data-line id="l230">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l231">        c <b class="sD73A49F97583">=</b> cs[<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l232">        visit <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">visit</b>(f1, c, psn, B, <b class="s005CC579B8FF">_node_weight</b>(W, <b class="s005CC579B8FF">:factors</b>, f1<b class="sD73A49F97583">.</b>id))</span>
+<span data-line id="l233">        <b class="sD73A49F97583">for</b> (i, f) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(c<b class="sD73A49F97583">.</b>factors)</span>
+<span data-line id="l234">            k <b class="sD73A49F97583">=</b> c<b class="sD73A49F97583">.</b>keys[i]</span>
+<span data-line id="l235">            (f1<b class="sD73A49F97583">.</b>params, k) <b class="sD73A49F97583">in</b> skip <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l236">            LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(f) <b class="sD73A49F97583">&amp;&amp; !</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isfrozen</b>(f) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_has_m_step</b>(f, <b class="s005CC579B8FF">_subtree</b>(psn, k), <b class="s005CC579B8FF">_inner_freeze</b>(f1<b class="sD73A49F97583">.</b>freeze, k)) <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l237">            <b class="s005CC579B8FF">_push_stats!</b>(acc, (f1<b class="sD73A49F97583">.</b>params, k), f, <b class="s005CC579B8FF">_scale!</b>(<b class="s005CC579B8FF">_moment_stats</b>(c, i, <b class="s005CC579B8FF">cluster_form</b>(f, <b class="s005CC579B8FF">_subtree</b>(psn, k)), B), <b class="s005CC579B8FF">_node_weight</b>(W, <b class="s005CC579B8FF">:factors</b>, f1<b class="sD73A49F97583">.</b>id)), <b class="s005CC579B8FF">_inner_freeze</b>(f1<b class="sD73A49F97583">.</b>freeze, k))</span>
+<span data-line id="l238">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l239">        <b class="s005CC579B8FF">union!</b>(covered, row<b class="sD73A49F97583">.</b>fids)</span>
+<span data-line id="l240">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l241">    <b class="sD73A49F97583">for</b> fn <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors</span>
+<span data-line id="l242">        fn<b class="sD73A49F97583">.</b>id <b class="sD73A49F97583">in</b> covered <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l243">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(fn<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l244">        fn<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">in</b> pinned <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l245">        fn<b class="sD73A49F97583">.</b>freeze <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:all </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l246">        psn, stn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_subtree</b>(ps, fn<b class="sD73A49F97583">.</b>params), <b class="s005CC579B8FF">_subtree</b>(st, fn<b class="sD73A49F97583">.</b>params)</span>
+<span data-line id="l247">        <b class="sD73A49F97583">if</b> fn<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">isa</b> ClusterFactor</span>
+<span data-line id="l248">            c <b class="sD73A49F97583">=</b> fn<b class="sD73A49F97583">.</b>factor</span>
+<span data-line id="l249">            b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factor_belief</b>(c, <b class="s005CC579B8FF">messages_into</b>(s, g, fn<b class="sD73A49F97583">.</b>id), psn, stn)</span>
+<span data-line id="l250">            visit <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">visit</b>(fn, c, psn, b, <b class="s005CC579B8FF">_node_weight</b>(W, <b class="s005CC579B8FF">:factors</b>, fn<b class="sD73A49F97583">.</b>id))</span>
+<span data-line id="l251">            <b class="sD73A49F97583">for</b> (i, f) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(c<b class="sD73A49F97583">.</b>factors)</span>
+<span data-line id="l252">                k <b class="sD73A49F97583">=</b> c<b class="sD73A49F97583">.</b>keys[i]</span>
+<span data-line id="l253">                (fn<b class="sD73A49F97583">.</b>params, k) <b class="sD73A49F97583">in</b> skip <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l254">                LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(f) <b class="sD73A49F97583">&amp;&amp; !</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isfrozen</b>(f) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_has_m_step</b>(f, <b class="s005CC579B8FF">_subtree</b>(psn, k), <b class="s005CC579B8FF">_inner_freeze</b>(fn<b class="sD73A49F97583">.</b>freeze, k)) <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l255">                F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cluster_form</b>(f, <b class="s005CC579B8FF">_subtree</b>(psn, k))</span>
+<span data-line id="l256">                <b class="s005CC579B8FF">_push_stats!</b>(acc, (fn<b class="sD73A49F97583">.</b>params, k), f, <b class="s005CC579B8FF">_scale!</b>(<b class="s005CC579B8FF">_moment_stats</b>(c, i, F, b), <b class="s005CC579B8FF">_node_weight</b>(W, <b class="s005CC579B8FF">:factors</b>, fn<b class="sD73A49F97583">.</b>id)), <b class="s005CC579B8FF">_inner_freeze</b>(fn<b class="sD73A49F97583">.</b>freeze, k))</span>
+<span data-line id="l257">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l258">        <b class="sD73A49F97583">elseif </b><b class="s005CC579B8FF">_has_m_step</b>(fn<b class="sD73A49F97583">.</b>factor, psn, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_freeze_paths</b>(fn<b class="sD73A49F97583">.</b>freeze))</span>
+<span data-line id="l259">            b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factor_belief</b>(fn<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">messages_into</b>(s, g, fn<b class="sD73A49F97583">.</b>id), psn, stn)</span>
+<span data-line id="l260">            b <b class="sD73A49F97583">isa</b> FrozenClusterBelief <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l261">            c <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">as_cluster</b>(fn<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l262">            F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cluster_form</b>(fn<b class="sD73A49F97583">.</b>factor, psn)</span>
+<span data-line id="l263">            <b class="s005CC579B8FF">_push_stats!</b>(acc, (fn<b class="sD73A49F97583">.</b>params, <b class="s005CC579B8FF">nothing</b>), fn<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">_scale!</b>(<b class="s005CC579B8FF">_moment_stats</b>(c, <b class="s005CC579B8FF">1</b>, F, b), <b class="s005CC579B8FF">_node_weight</b>(W, <b class="s005CC579B8FF">:factors</b>, fn<b class="sD73A49F97583">.</b>id)),</span>
+<span data-line id="l264">                         LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_freeze_paths</b>(fn<b class="sD73A49F97583">.</b>freeze))</span>
+<span data-line id="l265">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l266">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l267">    <b class="sD73A49F97583">return</b> acc</span>
+<span data-line id="l268"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l269"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l270"><b class="s032F629ECBFF">    m_step_signature(factor)</b></span>
+<span data-line id="l271"></span>
+<span data-line id="l272"><b class="s032F629ECBFF">What of a factor besides its parameters enters its `m_step`&#039;s minimiser (a fixed output</b></span>
+<span data-line id="l273"><b class="s032F629ECBFF">coefficient, say). Tied factors pool their statistics only when their signatures are equal;</b></span>
+<span data-line id="l274"><b class="s032F629ECBFF">`nothing` by default.</b></span>
+<span data-line id="l275"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l276"><b class="s6F42C1B392F0">m_step_signature</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Any</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l277"></span>
+<span data-line id="l278"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_push_stats!</b>(acc, key, f, stats, frozen)</span>
+<span data-line id="l279">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">haskey</b>(acc, key)</span>
+<span data-line id="l280">        <b class="s005CC579B8FF">isequal</b>(<b class="s005CC579B8FF">m_step_signature</b>(acc[key][<b class="s005CC579B8FF">1</b>]), <b class="s005CC579B8FF">m_step_signature</b>(f)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l281">            <b class="s032F629ECBFF">&quot;em_step: tied factors under :</b><b class="s005CC579B8FF">$(key[end] </b><b class="sD73A49F97583">===</b><b class="s005CC579B8FF"> nothing </b><b class="sD73A49F97583">?</b><b class="s005CC579B8FF"> key[1] </b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF"> key[end])</b><b class="s032F629ECBFF"> differ in fixed structure &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l282">            <b class="s032F629ECBFF">&quot;(</b><b class="s005CC579B8FF">$(m_step_signature(acc[key][1]))</b><b class="s032F629ECBFF"> against </b><b class="s005CC579B8FF">$(m_step_signature(f))</b><b class="s032F629ECBFF">); one M-step cannot serve both&quot;</b>))</span>
+<span data-line id="l283">        acc[key] <b class="sD73A49F97583">=</b> (acc[key][<b class="s005CC579B8FF">1</b>], <b class="s005CC579B8FF">_add!</b>(acc[key][<b class="s005CC579B8FF">2</b>], stats), acc[key][<b class="s005CC579B8FF">3</b>])</span>
+<span data-line id="l284">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l285">        acc[key] <b class="sD73A49F97583">=</b> (f, stats, frozen)</span>
+<span data-line id="l286">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l287"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l288"></span>
+<span data-line id="l289"><b class="s6A737D6A737D"># --- Stochastic EM (L20) -----------------------------------------------------------------</b></span>
+<span data-line id="l290"></span>
+<span data-line id="l291"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l292"><b class="s032F629ECBFF">    RunningStatistics(; decay = 0.7)</b></span>
+<span data-line id="l293"></span>
+<span data-line id="l294"><b class="s032F629ECBFF">The averaged moment statistics of stochastic EM on minibatches, for [`em_step!`](@ref): step ``t``</b></span>
+<span data-line id="l295"><b class="s032F629ECBFF">mixes the batch&#039;s statistics in with rate ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_t = t^{-</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{decay}}``,</b></span>
+<span data-line id="l296"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar s_t = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar s_{t-1} + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_t(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">hat s_t - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bar s_{t-1})`` (Cappé &amp; Moulines 2009). The first</b></span>
+<span data-line id="l297"><b class="s032F629ECBFF">step takes its batch whole. `decay` must lie in ``(1/2, 1]``, so that ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_t = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty`` and</b></span>
+<span data-line id="l298"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sum</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">gamma_t^2 &lt; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty``. A decay near 1/2 forgets the start sooner, one near 1 averages more.</b></span>
+<span data-line id="l299"></span>
+<span data-line id="l300"><b class="s032F629ECBFF">Not safe to use from several tasks at once; give each task its own.</b></span>
+<span data-line id="l301"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l302"><b class="sD73A49F97583">mutable struct</b> RunningStatistics</span>
+<span data-line id="l303">    <b class="sD73A49F97583">const</b> decay<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l304">    t<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l305">    statistics<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}</b></span>
+<span data-line id="l306">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">RunningStatistics</b>(; decay<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.7</b>)</span>
+<span data-line id="l307">        κ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(decay)                                <b class="s6A737D6A737D"># the value used is the one checked</b></span>
+<span data-line id="l308">        <b class="s005CC579B8FF">0.5 </b><b class="sD73A49F97583">&lt;</b> κ <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;RunningStatistics: decay must lie in (1/2, 1] as a Float64; got </b><b class="s005CC579B8FF">$decay</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l309">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new</b>(κ, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">Dict{Tuple{Symbol,Union{Symbol,Nothing}},Any}</b>())</span>
+<span data-line id="l310">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l311"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l312">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">show</b>(io<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">IO</b>, r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RunningStatistics</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">print</b>(io, <b class="s032F629ECBFF">&quot;RunningStatistics(decay = &quot;</b>, r<b class="sD73A49F97583">.</b>decay, <b class="s032F629ECBFF">&quot;, after &quot;</b>, r<b class="sD73A49F97583">.</b>t, <b class="s032F629ECBFF">&quot; steps)&quot;</b>)</span>
+<span data-line id="l313"></span>
+<span data-line id="l314"><b class="s6A737D6A737D"># a + γ(b − a) in new arrays, in the element type of the two</b></span>
+<span data-line id="l315"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_mix</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MomentStats</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MomentStats</b>, γ)</span>
+<span data-line id="l316">    (a<b class="sD73A49F97583">.</b>channels <b class="sD73A49F97583">==</b> b<b class="sD73A49F97583">.</b>channels <b class="sD73A49F97583">&amp;&amp;</b> a<b class="sD73A49F97583">.</b>dims <b class="sD73A49F97583">==</b> b<b class="sD73A49F97583">.</b>dims <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(a<b class="sD73A49F97583">.</b>n) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>n)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l317">        <b class="s032F629ECBFF">&quot;em_step!: a batch has other channels or outcomes than the batches before it&quot;</b>))</span>
+<span data-line id="l318">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(a<b class="sD73A49F97583">.</b>n), <b class="s005CC579B8FF">eltype</b>(b<b class="sD73A49F97583">.</b>n))</span>
+<span data-line id="l319">    <b class="s6F42C1B392F0">mix</b>(x, y) <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">T</b>(γ) <b class="sD73A49F97583">.*</b> (y <b class="sD73A49F97583">.-</b> x)</span>
+<span data-line id="l320">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">MomentStats</b>(a<b class="sD73A49F97583">.</b>channels, a<b class="sD73A49F97583">.</b>dims, <b class="s005CC579B8FF">mix</b>(a<b class="sD73A49F97583">.</b>n, b<b class="sD73A49F97583">.</b>n), <b class="s005CC579B8FF">mix</b>(a<b class="sD73A49F97583">.</b>m, b<b class="sD73A49F97583">.</b>m), <b class="s005CC579B8FF">mix</b>(a<b class="sD73A49F97583">.</b>S, b<b class="sD73A49F97583">.</b>S))</span>
+<span data-line id="l321"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l322"></span>
+<span data-line id="l323"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l324"><b class="s032F629ECBFF">    em_step!(running::RunningStatistics, store, g, ps, st) -&gt; ps′</b></span>
+<span data-line id="l325"></span>
+<span data-line id="l326"><b class="s032F629ECBFF">One step of stochastic EM: the [`moment_statistics`](@ref) of the batch in `g` under the store&#039;s</b></span>
+<span data-line id="l327"><b class="s032F629ECBFF">messages are mixed into `running`, and the M-step maximises for the running average. Run inference on</b></span>
+<span data-line id="l328"><b class="s032F629ECBFF">the batch at `ps` first. Give the batch&#039;s plate the weight ``N/B`` (`Mycelium.plate!`), so that the</b></span>
+<span data-line id="l329"><b class="s032F629ECBFF">average stands for the ``N`` points of the dataset; every batch&#039;s graph must have the same learned</b></span>
+<span data-line id="l330"><b class="s032F629ECBFF">factors. Unlike [`em_step`](@ref), a step may increase the free energy. `running` is unchanged if the</b></span>
+<span data-line id="l331"><b class="s032F629ECBFF">batch does not fit it or the M-step throws.</b></span>
+<span data-line id="l332"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l333"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">em_step!</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RunningStatistics</b>, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMessageStore</b>, g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, <b class="s005CC579B8FF">@nospecialize</b>(ps), <b class="s005CC579B8FF">@nospecialize</b>(st))</span>
+<span data-line id="l334">    batch <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">moment_statistics</b>(s, g, ps, st)</span>
+<span data-line id="l335">    new <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">empty</b>(r<b class="sD73A49F97583">.</b>statistics)</span>
+<span data-line id="l336">    <b class="sD73A49F97583">if</b> r<b class="sD73A49F97583">.</b>t <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l337">        <b class="s005CC579B8FF">merge!</b>(new, batch)</span>
+<span data-line id="l338">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l339">        <b class="s005CC579B8FF">keys</b>(batch) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">keys</b>(r<b class="sD73A49F97583">.</b>statistics) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l340">            <b class="s032F629ECBFF">&quot;em_step!: this batch learns </b><b class="s005CC579B8FF">$(sort!(collect(keys(batch)); by </b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF"> string))</b><b class="s032F629ECBFF">, the batches before it &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l341">            <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(sort!(collect(keys(r</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">statistics)); by </b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF"> string))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l342">        γ <b class="sD73A49F97583">=</b> (r<b class="sD73A49F97583">.</b>t <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">^</b>(<b class="sD73A49F97583">-</b>r<b class="sD73A49F97583">.</b>decay)</span>
+<span data-line id="l343">        <b class="sD73A49F97583">for</b> (key, (f, stats, frozen)) <b class="sD73A49F97583">in</b> batch</span>
+<span data-line id="l344">            f0, stats0, _ <b class="sD73A49F97583">=</b> r<b class="sD73A49F97583">.</b>statistics[key]</span>
+<span data-line id="l345">            <b class="s005CC579B8FF">isequal</b>(<b class="s005CC579B8FF">m_step_signature</b>(f0), <b class="s005CC579B8FF">m_step_signature</b>(f)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l346">                <b class="s032F629ECBFF">&quot;em_step!: the factor under </b><b class="s005CC579B8FF">$key</b><b class="s032F629ECBFF"> differs in fixed structure from that of the batches before it&quot;</b>))</span>
+<span data-line id="l347">            new[key] <b class="sD73A49F97583">=</b> (f, <b class="s005CC579B8FF">_mix</b>(stats0, stats, γ), frozen)</span>
+<span data-line id="l348">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l349">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l350">    out <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_m_steps</b>(new, ps)</span>
+<span data-line id="l351">    r<b class="sD73A49F97583">.</b>statistics, r<b class="sD73A49F97583">.</b>t <b class="sD73A49F97583">=</b> new, r<b class="sD73A49F97583">.</b>t <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l352">    <b class="sD73A49F97583">return</b> out</span>
+<span data-line id="l353"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l354"></span>
+<span data-line id="l355"><b class="s6A737D6A737D"># An extrapolated point can leave the domain (a covariance that is not positive definite); that is</b></span>
+<span data-line id="l356"><b class="s6A737D6A737D"># a rejected step. Anything else is an error and is not swallowed.</b></span>
+<span data-line id="l357"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_try_estep</b>(estep, p)</span>
+<span data-line id="l358">    <b class="sD73A49F97583">try</b></span>
+<span data-line id="l359">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">estep</b>(p)</span>
+<span data-line id="l360">    <b class="sD73A49F97583">catch</b> err</span>
+<span data-line id="l361">        err <b class="sD73A49F97583">isa</b> Union{ArgumentError,DomainError,LinearAlgebra<b class="sD73A49F97583">.</b>PosDefException,LinearAlgebra<b class="sD73A49F97583">.</b>SingularException} <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">rethrow</b>()</span>
+<span data-line id="l362">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Inf</b></span>
+<span data-line id="l363">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l364"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l365"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_try_mstep</b>(mstep, s, g, p, st)</span>
+<span data-line id="l366">    <b class="sD73A49F97583">try</b></span>
+<span data-line id="l367">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">mstep</b>(s, g, p, st)</span>
+<span data-line id="l368">    <b class="sD73A49F97583">catch</b> err</span>
+<span data-line id="l369">        err <b class="sD73A49F97583">isa</b> Union{DomainError,LinearAlgebra<b class="sD73A49F97583">.</b>PosDefException,LinearAlgebra<b class="sD73A49F97583">.</b>SingularException} <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">rethrow</b>()</span>
+<span data-line id="l370">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l371">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l372"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l373"></span>
+<span data-line id="l374"><b class="s6A737D6A737D"># A history starts at its first energy&#039;s type and widens if a later E-step is wider.</b></span>
+<span data-line id="l375"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_push_energy!</b>(Fs, F)</span>
+<span data-line id="l376">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(Fs), <b class="s005CC579B8FF">typeof</b>(F))</span>
+<span data-line id="l377">    out <b class="sD73A49F97583">=</b> T <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">eltype</b>(Fs) <b class="sD73A49F97583">?</b> Fs <b class="sD73A49F97583">:</b> T[Fs<b class="sD73A49F97583">...</b>]</span>
+<span data-line id="l378">    <b class="s005CC579B8FF">push!</b>(out, F)</span>
+<span data-line id="l379">    <b class="sD73A49F97583">return</b> out</span>
+<span data-line id="l380"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l381"></span>
+<span data-line id="l382"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l383"><b class="s032F629ECBFF">    fit_em(g, ps, st; schedule, sweeps = 2, iters = 100, tol = 1e-8, store = nothing, accelerate = false,</b></span>
+<span data-line id="l384"><b class="s032F629ECBFF">           mstep = em_step) -&gt; (ps, Fs, store)</b></span>
+<span data-line id="l385"></span>
+<span data-line id="l386"><b class="s032F629ECBFF">Expectation maximisation on `g`: `sweeps` sweeps of `schedule` (the E-step; exact when every</b></span>
+<span data-line id="l387"><b class="s032F629ECBFF">learned factor is in a cluster node on a forest), the free energy, then [`em_step`](@ref), until</b></span>
+<span data-line id="l388"><b class="s032F629ECBFF">the free energy changes by less than `tol` or `iters` steps. Returns the parameters, the free energy</b></span>
+<span data-line id="l389"><b class="s032F629ECBFF">before each M-step and, last, at the returned parameters (non-increasing for exact beliefs), and the</b></span>
+<span data-line id="l390"><b class="s032F629ECBFF">store, holding the messages at the returned parameters. A warm `store` is reused.</b></span>
+<span data-line id="l391"></span>
+<span data-line id="l392"><b class="s032F629ECBFF">With `accelerate = true` each step is a SQUAREM cycle (Varadhan &amp; Roland 2008, scheme S3): two EM</b></span>
+<span data-line id="l393"><b class="s032F629ECBFF">steps θ₁ = M(θ₀), θ₂ = M(θ₁), the extrapolation θ′ = θ₀ − 2αr + α²v with r = θ₁ − θ₀, v = θ₂ − 2θ₁ + θ₀,</b></span>
+<span data-line id="l394"><b class="s032F629ECBFF">α = −‖r‖/‖v‖ (at most −1), then one EM step from θ′; a cycle whose free energy exceeds θ₀&#039;s falls back</b></span>
+<span data-line id="l395"><b class="s032F629ECBFF">to θ₂. EM converges slowly when a latent variable is almost determined by the parameters (a switch</b></span>
+<span data-line id="l396"><b class="s032F629ECBFF">with small noise feeding a sum: each M-step moves the offsets by little), and the extrapolation</b></span>
+<span data-line id="l397"><b class="s032F629ECBFF">takes the long steps EM will not (`em.md`). `Fs` then holds one entry per cycle.</b></span>
+<span data-line id="l398"></span>
+<span data-line id="l399"><b class="s032F629ECBFF">`mstep(store, g, ps, st) -&gt; ps′` replaces [`em_step`](@ref), for a parameterisation with</b></span>
+<span data-line id="l400"><b class="s032F629ECBFF">constraints the factors&#039; `m_step`s do not know (built on [`moment_statistics`](@ref)); it must</b></span>
+<span data-line id="l401"><b class="s032F629ECBFF">return parameters of the same tree shape.</b></span>
+<span data-line id="l402"></span>
+<span data-line id="l403"><b class="s032F629ECBFF">`fit_em` is the wrapper of the problem/cache form: `fit_em(g, ps, st; kw...) =</b></span>
+<span data-line id="l404"><b class="s032F629ECBFF">solve(EMProblem(g, ps, st), EM(schedule; sweeps, accelerate, mstep); iters, tol, store)`, with</b></span>
+<span data-line id="l405"><b class="s032F629ECBFF">the same return value.</b></span>
+<span data-line id="l406"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l407"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">fit_em</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, ps, st; schedule, sweeps<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2</b>, iters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">100</b>, tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-8</b>,</span>
+<span data-line id="l408">                store <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, accelerate<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, mstep <b class="sD73A49F97583">=</b> em_step)</span>
+<span data-line id="l409">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">solve</b>(<b class="s005CC579B8FF">EMProblem</b>(g, ps, st),</span>
+<span data-line id="l410">        <b class="s005CC579B8FF">EM</b>(schedule; sweeps <b class="sD73A49F97583">=</b> sweeps, accelerate <b class="sD73A49F97583">=</b> accelerate, mstep <b class="sD73A49F97583">=</b> mstep);</span>
+<span data-line id="l411">        iters <b class="sD73A49F97583">=</b> iters, tol <b class="sD73A49F97583">=</b> tol, store <b class="sD73A49F97583">=</b> store)</span>
+<span data-line id="l412"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l413"></span>
+<span data-line id="l414"><b class="s6A737D6A737D"># --- The problem/cache form of EM (Q11c, C9) --------------------------------</b></span>
+<span data-line id="l415"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l416"><b class="s6A737D6A737D"># `init`, `solve!`, `solve` and `step!` are CommonSolve&#039;s verbs (not re-exported); `reinit!` is Mycelium&#039;s. `init` holds the store, the learnable keys (computed at `init` and again when `reinit!` changes the parameters, not</b></span>
+<span data-line id="l417"><b class="s6A737D6A737D"># per call), the energy history (the same growing vector `fit_em` used: it starts at `Union{}[]`</b></span>
+<span data-line id="l418"><b class="s6A737D6A737D"># and widens by promotion, so the returned `Fs` keeps its type), and the current parameters (the</b></span>
+<span data-line id="l419"><b class="s6A737D6A737D"># acceleration&#039;s flat vectors stay locals, as in `fit_em`). `step!` is one iteration of `fit_em`&#039;s loop body; `solve!` runs</b></span>
+<span data-line id="l420"><b class="s6A737D6A737D"># the loop to convergence with `fit_em`&#039;s rule, including its final E-step when the iteration</b></span>
+<span data-line id="l421"><b class="s6A737D6A737D"># budget runs out unconverged — so `step!` k times on a cache with `iters = k` is</b></span>
+<span data-line id="l422"><b class="s6A737D6A737D"># `fit_em(...; iters = k)`, and `solve!(init(...))` is `fit_em(...)` bitwise.</b></span>
+<span data-line id="l423"></span>
+<span data-line id="l424"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l425"><b class="s032F629ECBFF">    EMProblem(g, ps, st)</b></span>
+<span data-line id="l426"></span>
+<span data-line id="l427"><b class="s032F629ECBFF">Expectation maximisation on `g` from parameters `ps` and states `st`: the problem [`init`](@ref)</b></span>
+<span data-line id="l428"><b class="s032F629ECBFF">and [`solve!`](@ref) take, with an [`EM`](@ref) algorithm. `solve(EMProblem(g, ps, st), alg;</b></span>
+<span data-line id="l429"><b class="s032F629ECBFF">kw...)` is [`fit_em`](@ref).</b></span>
+<span data-line id="l430"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l431"><b class="sD73A49F97583">struct</b> EMProblem{G,P,S}</span>
+<span data-line id="l432">    g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">G</b></span>
+<span data-line id="l433">    ps<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l434">    st<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l435"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l436"></span>
+<span data-line id="l437"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l438"><b class="s032F629ECBFF">    EM(schedule; sweeps = 2, accelerate = false, mstep = em_step)</b></span>
+<span data-line id="l439"></span>
+<span data-line id="l440"><b class="s032F629ECBFF">The EM algorithm of [`fit_em`](@ref): `sweeps` sweeps of `schedule` per E-step, SQUAREM</b></span>
+<span data-line id="l441"><b class="s032F629ECBFF">acceleration when `accelerate = true`, and `mstep(store, g, ps, st) -&gt; ps′` as the M-step</b></span>
+<span data-line id="l442"><b class="s032F629ECBFF">([`em_step`](@ref) by default). Fewer than one sweep raises `ArgumentError`.</b></span>
+<span data-line id="l443"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l444"><b class="sD73A49F97583">struct</b> EM{S,M}</span>
+<span data-line id="l445">    schedule<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l446">    sweeps<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l447">    accelerate<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l448">    mstep<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l449"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l450"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">EM</b>(schedule; sweeps<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2</b>, accelerate<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, mstep <b class="sD73A49F97583">=</b> em_step)</span>
+<span data-line id="l451">    sweeps <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;EM needs at least one sweep per E-step&quot;</b>))</span>
+<span data-line id="l452">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">EM</b>(schedule, sweeps, accelerate, mstep)</span>
+<span data-line id="l453"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l454"></span>
+<span data-line id="l455"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l456"><b class="s032F629ECBFF">    EMCache</b></span>
+<span data-line id="l457"></span>
+<span data-line id="l458"><b class="s032F629ECBFF">The cache `init(EMProblem(g, ps, st), EM(...); iters, tol, store)` builds: the message store,</b></span>
+<span data-line id="l459"><b class="s032F629ECBFF">the algorithm, the learnable keys (recomputed by `reinit!` with new parameters), the energy history, the current parameters,</b></span>
+<span data-line id="l460"><b class="s032F629ECBFF">and the current factor state in `cache.st`. A rejected SQUAREM trial restores that state. [`step!`](@ref) runs one</b></span>
+<span data-line id="l461"><b class="s032F629ECBFF">iteration of the loop, [`solve!`](@ref) the whole loop, and [`reinit!`](@ref) replaces the data</b></span>
+<span data-line id="l462"><b class="s032F629ECBFF">for another run.</b></span>
+<span data-line id="l463"></span>
+<span data-line id="l464"><b class="s032F629ECBFF">Not safe to use from several tasks at once; give each task its own.</b></span>
+<span data-line id="l465"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l466"><b class="sD73A49F97583">mutable struct</b> EMCache{G,A,S}</span>
+<span data-line id="l467">    g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">G</b></span>
+<span data-line id="l468">    alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">A</b></span>
+<span data-line id="l469">    st</span>
+<span data-line id="l470">    store<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S                 </b><b class="s6A737D6A737D"># any store `sweep!` and `scalar_free_energy` accept, as `fit_em`&#039;s was</b></span>
+<span data-line id="l471">    iters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l472">    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b></span>
+<span data-line id="l473">    ps</span>
+<span data-line id="l474">    Fs</span>
+<span data-line id="l475">    lkeys<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b></span>
+<span data-line id="l476">    iter<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l477">    converged<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l478">    finalized<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l479"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l480"></span>
+<span data-line id="l481"><b class="s6A737D6A737D"># The E-step of `fit_em`&#039;s loop body, on the cache&#039;s store: `sweeps` sweeps, then the free energy.</b></span>
+<span data-line id="l482"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_em_estep</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EMCache</b>, θ)</span>
+<span data-line id="l483">    st <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>st</span>
+<span data-line id="l484">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>cache<b class="sD73A49F97583">.</b>alg<b class="sD73A49F97583">.</b>sweeps</span>
+<span data-line id="l485">        _, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sweep!</b>(cache<b class="sD73A49F97583">.</b>store, cache<b class="sD73A49F97583">.</b>g, cache<b class="sD73A49F97583">.</b>alg<b class="sD73A49F97583">.</b>schedule, θ, st)</span>
+<span data-line id="l486">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l487">    F, cache<b class="sD73A49F97583">.</b>st <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">scalar_free_energy</b>(cache<b class="sD73A49F97583">.</b>store, cache<b class="sD73A49F97583">.</b>g, θ, st)</span>
+<span data-line id="l488">    <b class="sD73A49F97583">return</b> F</span>
+<span data-line id="l489"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l490"></span>
+<span data-line id="l491"><b class="s6A737D6A737D"># The subtrees of the learnable nodes, flattened: `fit_em` extrapolates only those (flattening</b></span>
+<span data-line id="l492"><b class="s6A737D6A737D"># the whole tree compiles code the size of the graph for every new tree type, I20).</b></span>
+<span data-line id="l493"><b class="s6F42C1B392F0">_em_learned</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EMCache</b>, p) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple{cache.lkeys}</b>(<b class="s005CC579B8FF">map</b>(k <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">getfield</b>(p, k), cache<b class="sD73A49F97583">.</b>lkeys))</span>
+<span data-line id="l494"></span>
+<span data-line id="l495"><b class="s6A737D6A737D"># The SQUAREM extrapolation leaf by leaf, not on one flat vector (Q37): a flat vector widens a</b></span>
+<span data-line id="l496"><b class="s6A737D6A737D"># Float32 leaf next to a Float64 one, and concatenating a host leaf and a device leaf</b></span>
+<span data-line id="l497"><b class="s6A737D6A737D"># scalar-indexes. The step length α comes from norms summed over the leaves; each leaf is then</b></span>
+<span data-line id="l498"><b class="s6A737D6A737D"># extrapolated by broadcasting, on its own device, with α in its own element type. A leaf neither</b></span>
+<span data-line id="l499"><b class="s6A737D6A737D"># M-step changed (a frozen factor in a learnable cluster) is returned as it was. The norms are</b></span>
+<span data-line id="l500"><b class="s6A737D6A737D"># scaled by each leaf&#039;s largest entry, as `LinearAlgebra.norm` does, and `v` is taken as</b></span>
+<span data-line id="l501"><b class="s6A737D6A737D"># (θ₂ − θ₁) − r, not θ₂ − 2θ₁ + θ₀: squares of tiny or huge parameters, and 2θ₁, would underflow or</b></span>
+<span data-line id="l502"><b class="s6A737D6A737D"># overflow where the norms do not (review of Q37, Codex 1 and 2).</b></span>
+<span data-line id="l503"><b class="s6F42C1B392F0">_sq_map</b>(f, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NamedTuple,Tuple}</b>, ys<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((a, bs<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_sq_map</b>(f, a, bs<b class="sD73A49F97583">...</b>), x, ys<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l504"><b class="s6F42C1B392F0">_sq_map</b>(f, x, ys<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">f</b>(x, ys<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l505"><b class="s6F42C1B392F0">_sq_norm</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NamedTuple,Tuple}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">foldl</b>(hypot, <b class="s005CC579B8FF">map</b>(_sq_norm, <b class="s005CC579B8FF">values</b>(x)); init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l506"><b class="s6F42C1B392F0">_sq_norm</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Number</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">abs</b>(x)</span>
+<span data-line id="l507"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sq_norm</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray{&lt;:Number}</b>)</span>
+<span data-line id="l508">    <b class="s005CC579B8FF">isempty</b>(x) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l509">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(abs, x)                       <b class="s6A737D6A737D"># reduced on the leaf&#039;s device</b></span>
+<span data-line id="l510">    (<b class="s005CC579B8FF">iszero</b>(m) <b class="sD73A49F97583">|| !</b><b class="s005CC579B8FF">isfinite</b>(m)) <b class="sD73A49F97583">&amp;&amp; return</b> m</span>
+<span data-line id="l511">    <b class="sD73A49F97583">return</b> m <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">sum</b>(abs2, x <b class="sD73A49F97583">./</b> m))</span>
+<span data-line id="l512"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l513"><b class="s6F42C1B392F0">_sq_norm</b>(x) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l514"><b class="s6F42C1B392F0">_sq_r</b>(x0, x1) <b class="sD73A49F97583">=</b> x0 <b class="sD73A49F97583">isa</b> Union{Number,AbstractArray{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Number</b>}} <b class="sD73A49F97583">?</b> x1 <b class="sD73A49F97583">.-</b> x0 <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l515"><b class="s6F42C1B392F0">_sq_v</b>(x0, x1, x2) <b class="sD73A49F97583">=</b> x0 <b class="sD73A49F97583">isa</b> Union{Number,AbstractArray{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Number</b>}} <b class="sD73A49F97583">?</b> (x2 <b class="sD73A49F97583">.-</b> x1) <b class="sD73A49F97583">.-</b> (x1 <b class="sD73A49F97583">.-</b> x0) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l516"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sq_leaf</b>(x0, r, v, α)</span>
+<span data-line id="l517">    x0 <b class="sD73A49F97583">isa</b> Union{Number,AbstractArray{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Number</b>}} <b class="sD73A49F97583">|| return</b> x0</span>
+<span data-line id="l518">    <b class="s005CC579B8FF">iszero</b>(r) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">iszero</b>(v) <b class="sD73A49F97583">&amp;&amp; return</b> x0</span>
+<span data-line id="l519">    a <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">convert</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">real</b>(<b class="s005CC579B8FF">eltype</b>(x0))), α)</span>
+<span data-line id="l520">    <b class="sD73A49F97583">return</b> x0 <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">2</b>a <b class="sD73A49F97583">.*</b> r <b class="sD73A49F97583">.+</b> a<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.*</b> v</span>
+<span data-line id="l521"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l522"></span>
+<span data-line id="l523"><b class="s6A737D6A737D"># The messages of a `MessageStore`, kept to put back after a rejected extrapolation (Q37). The</b></span>
+<span data-line id="l524"><b class="s6A737D6A737D"># sweeps replace stored beliefs and never change one in place, so copying the vectors that hold</b></span>
+<span data-line id="l525"><b class="s6A737D6A737D"># them is enough. Another store type is not restored. An `AndersonSchedule`&#039;s memory for the store</b></span>
+<span data-line id="l526"><b class="s6A737D6A737D"># is put back with it (its entries are replaced, never changed in place), so the next sweep mixes</b></span>
+<span data-line id="l527"><b class="s6A737D6A737D"># with the plain steps&#039; history, as plain EM&#039;s would (review of Q37, Codex 5).</b></span>
+<span data-line id="l528"><b class="s6F42C1B392F0">_em_snapshot</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l529">    (<b class="s005CC579B8FF">map</b>(m <b class="sD73A49F97583">-&gt;</b> (<b class="s005CC579B8FF">copy</b>(m<b class="sD73A49F97583">.</b>beliefs), <b class="s005CC579B8FF">copy</b>(m<b class="sD73A49F97583">.</b>iterations), <b class="s005CC579B8FF">copy</b>(m<b class="sD73A49F97583">.</b>blocks)), (s<b class="sD73A49F97583">.</b>to_variable, s<b class="sD73A49F97583">.</b>to_factor)), s<b class="sD73A49F97583">.</b>iteration)</span>
+<span data-line id="l530"><b class="s6F42C1B392F0">_em_snapshot</b>(s) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l531"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_em_restore!</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, snap<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>)</span>
+<span data-line id="l532">    <b class="sD73A49F97583">for</b> (m, (b, it, bl)) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>((s<b class="sD73A49F97583">.</b>to_variable, s<b class="sD73A49F97583">.</b>to_factor), snap[<b class="s005CC579B8FF">1</b>])</span>
+<span data-line id="l533">        <b class="s005CC579B8FF">copyto!</b>(m<b class="sD73A49F97583">.</b>beliefs, b); <b class="s005CC579B8FF">copyto!</b>(m<b class="sD73A49F97583">.</b>iterations, it); <b class="s005CC579B8FF">copyto!</b>(m<b class="sD73A49F97583">.</b>blocks, bl)</span>
+<span data-line id="l534">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l535">    s<b class="sD73A49F97583">.</b>iteration <b class="sD73A49F97583">=</b> snap[<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l536">    <b class="sD73A49F97583">return</b> s</span>
+<span data-line id="l537"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l538"><b class="s6F42C1B392F0">_em_restore!</b>(s, snap) <b class="sD73A49F97583">=</b> s</span>
+<span data-line id="l539"><b class="s6F42C1B392F0">_em_schedule_snapshot</b>(sched, s) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l540"><b class="s6F42C1B392F0">_em_schedule_snapshot</b>(sched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.AndersonSchedule</b>, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l541">    (mem <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">get</b>(sched<b class="sD73A49F97583">.</b>memory, s, <b class="s005CC579B8FF">nothing</b>); mem <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l542">        (mem<b class="sD73A49F97583">.</b>layout, mem<b class="sD73A49F97583">.</b>w, <b class="s005CC579B8FF">copy</b>(mem<b class="sD73A49F97583">.</b>X), <b class="s005CC579B8FF">copy</b>(mem<b class="sD73A49F97583">.</b>G), mem<b class="sD73A49F97583">.</b>restarts))</span>
+<span data-line id="l543"><b class="s6F42C1B392F0">_em_schedule_restore!</b>(sched, s, snap) <b class="sD73A49F97583">=</b> sched</span>
+<span data-line id="l544"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_em_schedule_restore!</b>(sched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Mycelium.AndersonSchedule</b>, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, snap)</span>
+<span data-line id="l545">    <b class="sD73A49F97583">if</b> snap <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l546">        <b class="s005CC579B8FF">delete!</b>(sched<b class="sD73A49F97583">.</b>memory, s)</span>
+<span data-line id="l547">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l548">        sched<b class="sD73A49F97583">.</b>memory[s] <b class="sD73A49F97583">=</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_AndersonMemory</b>(snap<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l549">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l550">    <b class="sD73A49F97583">return</b> sched</span>
+<span data-line id="l551"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l552"></span>
+<span data-line id="l553"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l554"><b class="s032F629ECBFF">    init(problem::EMProblem, alg::EM; iters = 100, tol = 1e-8, store = nothing) -&gt; EMCache</b></span>
+<span data-line id="l555"></span>
+<span data-line id="l556"><b class="s032F629ECBFF">Build the EM cache for `problem` run by `alg`: the store (`MessageStore(g)` when `store` is</b></span>
+<span data-line id="l557"><b class="s032F629ECBFF">`nothing`, the caller&#039;s store — a warm start — otherwise), `iters` and `tol`, the current</b></span>
+<span data-line id="l558"><b class="s032F629ECBFF">parameters, the nonnegative iteration budget (a negative value raises `ArgumentError`), the learnable keys computed once, and the energy history (a fresh `Union{}[]`).</b></span>
+<span data-line id="l559"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l560"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">init</b>(prob<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EMProblem</b>, alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EM</b>; iters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">100</b>, tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-8</b>, store <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l561">    iters <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;EM iters must be nonnegative&quot;</b>))</span>
+<span data-line id="l562">    g, ps, st <b class="sD73A49F97583">=</b> prob<b class="sD73A49F97583">.</b>g, prob<b class="sD73A49F97583">.</b>ps, prob<b class="sD73A49F97583">.</b>st</span>
+<span data-line id="l563">    <b class="s005CC579B8FF">_check_parameter_keys</b>(g, ps)</span>
+<span data-line id="l564">    s <b class="sD73A49F97583">=</b> store <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">MessageStore</b>(g) <b class="sD73A49F97583">:</b> store</span>
+<span data-line id="l565">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">EMCache</b>(g, alg, st, s, iters, tol, ps, Union{}[], <b class="s005CC579B8FF">_learnable_keys</b>(g, ps), <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l566"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l567"></span>
+<span data-line id="l568"><b class="s6A737D6A737D"># `haskey` on the distinct keys, not per node: on a plate&#039;s tree that is O(nodes × keys) (I20).</b></span>
+<span data-line id="l569"><b class="s6F42C1B392F0">_node_frozen</b>(fn) <b class="sD73A49F97583">=</b> fn<b class="sD73A49F97583">.</b>freeze <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:all </b><b class="sD73A49F97583">||</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isfrozen</b>(fn<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l570">    (fn<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">isa</b> ClusterFactor <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(i <b class="sD73A49F97583">-&gt; !</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(fn<b class="sD73A49F97583">.</b>factor<b class="sD73A49F97583">.</b>factors[i]) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l571">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isfrozen</b>(fn<b class="sD73A49F97583">.</b>factor<b class="sD73A49F97583">.</b>factors[i]) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l572">        <b class="s005CC579B8FF">_inner_freeze</b>(fn<b class="sD73A49F97583">.</b>freeze, fn<b class="sD73A49F97583">.</b>factor<b class="sD73A49F97583">.</b>keys[i]) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:all</b>, <b class="s005CC579B8FF">eachindex</b>(fn<b class="sD73A49F97583">.</b>factor<b class="sD73A49F97583">.</b>factors)))</span>
+<span data-line id="l573"></span>
+<span data-line id="l574"><b class="s6A737D6A737D"># A parameter key shared by a frozen factor and a learnable one stays as it is: `isfrozen` pins</b></span>
+<span data-line id="l575"><b class="s6A737D6A737D"># the factor&#039;s parameters, and tied nodes share them (review of Q30b, Codex).</b></span>
+<span data-line id="l576"><b class="s6F42C1B392F0">_frozen_keys</b>(g) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set{Symbol}</b>(fn<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">for</b> fn <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">if</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isfrozen</b>(fn<b class="sD73A49F97583">.</b>factor))</span>
+<span data-line id="l577"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_learnable_keys</b>(g, ps)</span>
+<span data-line id="l578">    pinned <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_frozen_keys</b>(g)</span>
+<span data-line id="l579">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Tuple</b>(<b class="s005CC579B8FF">filter</b>(k <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">haskey</b>(ps, k) <b class="sD73A49F97583">&amp;&amp; !</b>(k <b class="sD73A49F97583">in</b> pinned),</span>
+<span data-line id="l580">        <b class="s005CC579B8FF">unique</b>(fn<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">for</b> fn <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">if</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(fn<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">_node_frozen</b>(fn))))</span>
+<span data-line id="l581"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l582"></span>
+<span data-line id="l583"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l584"><b class="s032F629ECBFF">    step!(cache::EMCache) -&gt; cache</b></span>
+<span data-line id="l585"></span>
+<span data-line id="l586"><b class="s032F629ECBFF">One iteration of `fit_em`&#039;s loop: the E-step (the free energy at the current parameters, pushed</b></span>
+<span data-line id="l587"><b class="s032F629ECBFF">onto the history), the convergence check (`|ΔF| &lt; tol`; a rise is not convergence), then the</b></span>
+<span data-line id="l588"><b class="s032F629ECBFF">M-step — `alg.mstep` directly, or the SQUAREM cycle when `alg.accelerate`. When the iteration</b></span>
+<span data-line id="l589"><b class="s032F629ECBFF">budget `iters` is exhausted unconverged, the final E-step of `fit_em` (the one that makes the</b></span>
+<span data-line id="l590"><b class="s032F629ECBFF">returned store and `Fs[end]` belong to the returned parameters) runs in the same call, once.</b></span>
+<span data-line id="l591"><b class="s032F629ECBFF">After convergence `step!` does nothing.</b></span>
+<span data-line id="l592"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l593"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">step!</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EMCache</b>)</span>
+<span data-line id="l594">    cache<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp; return</b> cache</span>
+<span data-line id="l595">    <b class="sD73A49F97583">if</b> cache<b class="sD73A49F97583">.</b>iter <b class="sD73A49F97583">&gt;=</b> cache<b class="sD73A49F97583">.</b>iters</span>
+<span data-line id="l596">        <b class="s6A737D6A737D"># `fit_em`&#039;s post-loop E-step, when the budget runs out unconverged</b></span>
+<span data-line id="l597">        <b class="sD73A49F97583">if !</b>cache<b class="sD73A49F97583">.</b>finalized</span>
+<span data-line id="l598">            cache<b class="sD73A49F97583">.</b>Fs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_push_energy!</b>(cache<b class="sD73A49F97583">.</b>Fs, <b class="s005CC579B8FF">_em_estep</b>(cache, cache<b class="sD73A49F97583">.</b>ps))</span>
+<span data-line id="l599">            cache<b class="sD73A49F97583">.</b>finalized <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l600">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l601">        <b class="sD73A49F97583">return</b> cache</span>
+<span data-line id="l602">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l603">    s, g, alg <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>store, cache<b class="sD73A49F97583">.</b>g, cache<b class="sD73A49F97583">.</b>alg</span>
+<span data-line id="l604">    ps <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>ps</span>
+<span data-line id="l605">    F <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_em_estep</b>(cache, ps)</span>
+<span data-line id="l606">    cache<b class="sD73A49F97583">.</b>Fs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_push_energy!</b>(cache<b class="sD73A49F97583">.</b>Fs, F)</span>
+<span data-line id="l607">    cache<b class="sD73A49F97583">.</b>iter <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l608">    <b class="s6A737D6A737D"># |ΔF| &lt; tol: with approximate beliefs F can rise, and a rise is not convergence (review of</b></span>
+<span data-line id="l609">    <b class="s6A737D6A737D"># 2026-11-05, Mistral)</b></span>
+<span data-line id="l610">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">length</b>(cache<b class="sD73A49F97583">.</b>Fs) <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">abs</b>(cache<b class="sD73A49F97583">.</b>Fs[<b class="s005CC579B8FF">end </b><b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">-</b> F) <b class="sD73A49F97583">&lt;</b> cache<b class="sD73A49F97583">.</b>tol</span>
+<span data-line id="l611">        cache<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l612">        <b class="sD73A49F97583">return</b> cache</span>
+<span data-line id="l613">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l614">    <b class="sD73A49F97583">if !</b>alg<b class="sD73A49F97583">.</b>accelerate</span>
+<span data-line id="l615">        cache<b class="sD73A49F97583">.</b>ps <b class="sD73A49F97583">=</b> alg<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">mstep</b>(s, g, ps, cache<b class="sD73A49F97583">.</b>st)</span>
+<span data-line id="l616">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l617">        p1 <b class="sD73A49F97583">=</b> alg<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">mstep</b>(s, g, ps, cache<b class="sD73A49F97583">.</b>st); <b class="s005CC579B8FF">_em_estep</b>(cache, p1)</span>
+<span data-line id="l618">        p2 <b class="sD73A49F97583">=</b> alg<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">mstep</b>(s, g, p1, cache<b class="sD73A49F97583">.</b>st)</span>
+<span data-line id="l619">        θ0, θ1, θ2 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_em_learned</b>(cache, ps), <b class="s005CC579B8FF">_em_learned</b>(cache, p1), <b class="s005CC579B8FF">_em_learned</b>(cache, p2)</span>
+<span data-line id="l620">        r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sq_map</b>(_sq_r, θ0, θ1)</span>
+<span data-line id="l621">        v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sq_map</b>(_sq_v, θ0, θ1, θ2)</span>
+<span data-line id="l622">        nv <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_sq_norm</b>(v)</span>
+<span data-line id="l623">        <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">iszero</b>(nv)</span>
+<span data-line id="l624">            cache<b class="sD73A49F97583">.</b>ps <b class="sD73A49F97583">=</b> p2</span>
+<span data-line id="l625">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l626">            α <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">min</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">_sq_norm</b>(r) <b class="sD73A49F97583">/</b> nv, <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">one</b>(nv))</span>
+<span data-line id="l627">            <b class="s6A737D6A737D"># the plain step&#039;s messages, put back when the cycle falls back to θ₂: with E-steps</b></span>
+<span data-line id="l628">            <b class="s6A737D6A737D"># that do not converge, the next M-step would otherwise see the extrapolated point&#039;s</b></span>
+<span data-line id="l629">            <b class="s6A737D6A737D"># cavities (Q37)</b></span>
+<span data-line id="l630">            snap, ssnap <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_em_snapshot</b>(s), <b class="s005CC579B8FF">_em_schedule_snapshot</b>(alg<b class="sD73A49F97583">.</b>schedule, s)</span>
+<span data-line id="l631">            accepted_state <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>st</span>
+<span data-line id="l632">            cache<b class="sD73A49F97583">.</b>st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">deepcopy</b>(accepted_state)</span>
+<span data-line id="l633">            pext <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">merge</b>(ps, <b class="s005CC579B8FF">_sq_map</b>((x0, ri, vi) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_sq_leaf</b>(x0, ri, vi, α), θ0, r, v))</span>
+<span data-line id="l634">            Fext <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_try_estep</b>(θ <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_em_estep</b>(cache, θ), pext)</span>
+<span data-line id="l635">            pnew <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isfinite</b>(Fext) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_try_mstep</b>(alg<b class="sD73A49F97583">.</b>mstep, s, g, pext, cache<b class="sD73A49F97583">.</b>st) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l636">            Fnew <b class="sD73A49F97583">=</b> pnew <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> Fext <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_try_estep</b>(θ <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_em_estep</b>(cache, θ), pnew)</span>
+<span data-line id="l637">            <b class="sD73A49F97583">if</b> pnew <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(Fnew) <b class="sD73A49F97583">&amp;&amp;</b> Fnew <b class="sD73A49F97583">&lt;=</b> F</span>
+<span data-line id="l638">                cache<b class="sD73A49F97583">.</b>ps <b class="sD73A49F97583">=</b> pnew</span>
+<span data-line id="l639">            <b class="sD73A49F97583">else                                        </b><b class="s6A737D6A737D"># the extrapolation went uphill: plain EM</b></span>
+<span data-line id="l640">                cache<b class="sD73A49F97583">.</b>ps <b class="sD73A49F97583">=</b> p2</span>
+<span data-line id="l641">                cache<b class="sD73A49F97583">.</b>st <b class="sD73A49F97583">=</b> accepted_state</span>
+<span data-line id="l642">                <b class="s005CC579B8FF">_em_restore!</b>(s, snap)</span>
+<span data-line id="l643">                <b class="s005CC579B8FF">_em_schedule_restore!</b>(alg<b class="sD73A49F97583">.</b>schedule, s, ssnap)</span>
+<span data-line id="l644">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l645">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l646">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l647">    <b class="sD73A49F97583">if !</b>cache<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> cache<b class="sD73A49F97583">.</b>iter <b class="sD73A49F97583">&gt;=</b> cache<b class="sD73A49F97583">.</b>iters</span>
+<span data-line id="l648">        cache<b class="sD73A49F97583">.</b>Fs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_push_energy!</b>(cache<b class="sD73A49F97583">.</b>Fs, <b class="s005CC579B8FF">_em_estep</b>(cache, cache<b class="sD73A49F97583">.</b>ps))</span>
+<span data-line id="l649">        cache<b class="sD73A49F97583">.</b>finalized <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l650">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l651">    <b class="sD73A49F97583">return</b> cache</span>
+<span data-line id="l652"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l653"></span>
+<span data-line id="l654"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l655"><b class="s032F629ECBFF">    solve!(cache::EMCache) -&gt; (ps, Fs, store)</b></span>
+<span data-line id="l656"></span>
+<span data-line id="l657"><b class="s032F629ECBFF">Run EM to convergence — `step!` until the free energy changes by less than `tol` or the budget</b></span>
+<span data-line id="l658"><b class="s032F629ECBFF">`iters` is used, with `fit_em`&#039;s final E-step when not converged — and return the parameters,</b></span>
+<span data-line id="l659"><b class="s032F629ECBFF">the free-energy history and the store holding the messages at the returned parameters.</b></span>
+<span data-line id="l660"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l661"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">solve!</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EMCache</b>)</span>
+<span data-line id="l662">    <b class="sD73A49F97583">while !</b>(cache<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">||</b> (cache<b class="sD73A49F97583">.</b>iter <b class="sD73A49F97583">&gt;=</b> cache<b class="sD73A49F97583">.</b>iters <b class="sD73A49F97583">&amp;&amp;</b> cache<b class="sD73A49F97583">.</b>finalized))</span>
+<span data-line id="l663">        <b class="s005CC579B8FF">step!</b>(cache)</span>
+<span data-line id="l664">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l665">    <b class="sD73A49F97583">return</b> cache<b class="sD73A49F97583">.</b>ps, cache<b class="sD73A49F97583">.</b>Fs, cache<b class="sD73A49F97583">.</b>store</span>
+<span data-line id="l666"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l667"></span>
+<span data-line id="l668"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l669"><b class="s032F629ECBFF">    reinit!(cache::EMCache; ps = cache.ps, st = cache.st, reset::Bool = true) -&gt; cache</b></span>
+<span data-line id="l670"></span>
+<span data-line id="l671"><b class="s032F629ECBFF">Replace the cache&#039;s data for another EM run on the same graph: the loop state (the energy</b></span>
+<span data-line id="l672"><b class="s032F629ECBFF">history, the iteration count, the flags) is reset, and with `reset = true` (the default) the</b></span>
+<span data-line id="l673"><b class="s032F629ECBFF">store&#039;s messages are cleared too ([`reset!`](@ref) keeps the pins); `reset = false` keeps them</b></span>
+<span data-line id="l674"><b class="s032F629ECBFF">as a warm start, as `fit_em`&#039;s `store` keyword does. `reset = true` needs a store with a</b></span>
+<span data-line id="l675"><b class="s032F629ECBFF">`reset!` method. After a `step!` that threw (an M-step&#039;s error, say), the cache&#039;s state is that of</b></span>
+<span data-line id="l676"><b class="s032F629ECBFF">the iteration in progress: `reinit!` it before solving again.</b></span>
+<span data-line id="l677"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l678"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">reinit!</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EMCache</b>; ps <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>ps, st <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>st, reset<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l679">    reset <b class="sD73A49F97583">&amp;&amp;</b> (<b class="s005CC579B8FF">reset!</b>(cache<b class="sD73A49F97583">.</b>store); Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_forget!</b>(cache<b class="sD73A49F97583">.</b>alg<b class="sD73A49F97583">.</b>schedule, cache<b class="sD73A49F97583">.</b>store))</span>
+<span data-line id="l680">    <b class="s6A737D6A737D"># the learnable keys follow the parameter tree (Codex&#039;s review of Q11c, finding 3)</b></span>
+<span data-line id="l681">    ps <b class="sD73A49F97583">===</b> cache<b class="sD73A49F97583">.</b>ps <b class="sD73A49F97583">||</b> (cache<b class="sD73A49F97583">.</b>lkeys <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_learnable_keys</b>(cache<b class="sD73A49F97583">.</b>g, ps))</span>
+<span data-line id="l682">    cache<b class="sD73A49F97583">.</b>ps <b class="sD73A49F97583">=</b> ps</span>
+<span data-line id="l683">    cache<b class="sD73A49F97583">.</b>st <b class="sD73A49F97583">=</b> st</span>
+<span data-line id="l684">    cache<b class="sD73A49F97583">.</b>Fs <b class="sD73A49F97583">=</b> Union{}[]</span>
+<span data-line id="l685">    cache<b class="sD73A49F97583">.</b>iter <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l686">    cache<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l687">    cache<b class="sD73A49F97583">.</b>finalized <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l688">    <b class="sD73A49F97583">return</b> cache</span>
+<span data-line id="l689"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l690"></span>
+<span data-line id="l691">Adapt<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">adapt_structure</b>(to, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MomentStats</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">MomentStats</b>(s<b class="sD73A49F97583">.</b>channels, s<b class="sD73A49F97583">.</b>dims,</span>
+<span data-line id="l692">    Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, s<b class="sD73A49F97583">.</b>n), Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, s<b class="sD73A49F97583">.</b>m), Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, s<b class="sD73A49F97583">.</b>S))</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

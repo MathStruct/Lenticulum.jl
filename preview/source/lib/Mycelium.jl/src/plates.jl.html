@@ -1,0 +1,886 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>plates.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="plates.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/Mycelium.jl/src/plates.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/Mycelium.jl/src/plates.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">plates.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/Mycelium.jl/src/plates.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/Mycelium.jl/src/plates.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s032F62DBEDFF{color:light-dark(#032F62,#DBEDFF)}.s22863A85E89D{color:light-dark(#22863A,#85E89D)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Plates: one template, replicated over n observations, with tied parameters.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># A plate is built by calling a template function once per replica on a `PlateBuilder`, which</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># names the replica&#039;s own variables and factors `name[i]` and resolves any other name to the</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># enclosing graph (a shared variable or factor). The graph is unrolled: every replica is an</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># ordinary set of nodes, so inference, the free energy and every gradient path are the ones of</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D"># any graph. What the plate adds:</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#   - parameter tying: a factor inside the plate reads the parameter entry of its template</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">#     name, so the replicas share one parameter vector and its gradient is their sum;</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">#   - a record of which node of which replica is which (`Plate`), checked to be the same</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">#     template in every replica;</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">#   - `plate_schedule`, which lifts a schedule of replica 1 to all replicas, as groups of the</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">#     same template task.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D"># See `plates.md`.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s6A737D6A737D"># `Plate` is defined in `graph.jl`, before the `FactorGraph` that holds it.</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">    PlateBuilder</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s032F629ECBFF">What the template function of [`plate!`](@ref) receives: [`variable!`](@ref),</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">[`factor!`](@ref) and [`connect!`](@ref) on it add one replica&#039;s nodes and edges to the</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">enclosing [`GraphBuilder`](@ref). Its `index` field is the replica number.</b></span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s032F629ECBFF">Not safe to use from several tasks at once; give each task its own.</b></span>
+<span data-line id="l30"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l31"><b class="sD73A49F97583">mutable struct</b> PlateBuilder</span>
+<span data-line id="l32">    builder<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GraphBuilder</b></span>
+<span data-line id="l33">    plate<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l34">    index<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l35">    variables<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Symbol}</b></span>
+<span data-line id="l36">    factors<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Symbol}</b></span>
+<span data-line id="l37">    signature<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Any}</b></span>
+<span data-line id="l38">    vids<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Int}</b></span>
+<span data-line id="l39">    fids<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Int}</b></span>
+<span data-line id="l40">    eids<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Int}</b></span>
+<span data-line id="l41">    created<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple{Set{Int},Set{Int}}</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l45"><b class="s032F629ECBFF">    replica_name(name::Symbol, i::Integer) -&gt; Symbol</b></span>
+<span data-line id="l46"></span>
+<span data-line id="l47"><b class="s032F629ECBFF">The graph name of replica `i` of a plate node declared as `name`: `Symbol(&quot;name[i]&quot;)`.</b></span>
+<span data-line id="l48"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l49"><b class="s6F42C1B392F0">replica_name</b>(name<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, i<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Symbol</b>(name, <b class="s032F629ECBFF">&quot;[&quot;</b>, i, <b class="s032F629ECBFF">&quot;]&quot;</b>)</span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l52"><b class="s032F629ECBFF">    variable!(p::PlateBuilder, name, space = nothing) -&gt; Int</b></span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="s032F629ECBFF">Add replica `p.index`&#039;s copy of the plate variable `name`, as [`replica_name`](@ref)`(name, i)`.</b></span>
+<span data-line id="l55"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l56"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">variable!</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PlateBuilder</b>, name<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, space <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l57">    name <b class="sD73A49F97583">in</b> p<b class="sD73A49F97583">.</b>variables <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;duplicate plate variable :</b><b class="s005CC579B8FF">$name</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l58">    id <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">variable!</b>(p<b class="sD73A49F97583">.</b>builder, <b class="s005CC579B8FF">replica_name</b>(name, p<b class="sD73A49F97583">.</b>index), space)</span>
+<span data-line id="l59">    <b class="s005CC579B8FF">push!</b>(p<b class="sD73A49F97583">.</b>variables, name); <b class="s005CC579B8FF">push!</b>(p<b class="sD73A49F97583">.</b>vids, id); <b class="s005CC579B8FF">push!</b>(p<b class="sD73A49F97583">.</b>created[<b class="s005CC579B8FF">1</b>], id)</span>
+<span data-line id="l60">    <b class="sD73A49F97583">return</b> id</span>
+<span data-line id="l61"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l64"><b class="s032F629ECBFF">    factor!(p::PlateBuilder, name, factor; params = name, tie = true, kwargs...) -&gt; Int</b></span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="s032F629ECBFF">Add replica `p.index`&#039;s copy of the plate factor `name`. With `tie = true` (the default) every</b></span>
+<span data-line id="l67"><b class="s032F629ECBFF">replica reads the parameter entry `params`, so the replicas share one parameter vector; with</b></span>
+<span data-line id="l68"><b class="s032F629ECBFF">`tie = false` each reads its own, `replica_name(params, i)`. Other keywords are those of</b></span>
+<span data-line id="l69"><b class="s032F629ECBFF">[`factor!`](@ref).</b></span>
+<span data-line id="l70"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l71"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">factor!</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PlateBuilder</b>, name<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, factor; params<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol </b><b class="sD73A49F97583">=</b> name, tie<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l72">    name <b class="sD73A49F97583">in</b> p<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;duplicate plate factor :</b><b class="s005CC579B8FF">$name</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l73">    key <b class="sD73A49F97583">=</b> tie <b class="sD73A49F97583">?</b> params <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">replica_name</b>(params, p<b class="sD73A49F97583">.</b>index)</span>
+<span data-line id="l74">    id <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factor!</b>(p<b class="sD73A49F97583">.</b>builder, <b class="s005CC579B8FF">replica_name</b>(name, p<b class="sD73A49F97583">.</b>index), factor; params <b class="sD73A49F97583">=</b> key, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l75">    <b class="s005CC579B8FF">push!</b>(p<b class="sD73A49F97583">.</b>factors, name); <b class="s005CC579B8FF">push!</b>(p<b class="sD73A49F97583">.</b>fids, id); <b class="s005CC579B8FF">push!</b>(p<b class="sD73A49F97583">.</b>created[<b class="s005CC579B8FF">2</b>], id)</span>
+<span data-line id="l76">    <b class="sD73A49F97583">return</b> id</span>
+<span data-line id="l77"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l80"><b class="s032F629ECBFF">    connect!(p::PlateBuilder, factor, channel, variable; kwargs...) -&gt; Int</b></span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="s032F629ECBFF">Connect inside a plate. A name declared in this replica (by `variable!(p, ...)` or</b></span>
+<span data-line id="l83"><b class="s032F629ECBFF">`factor!(p, ...)`) refers to the replica&#039;s own node; any other name refers to a node of the</b></span>
+<span data-line id="l84"><b class="s032F629ECBFF">enclosing graph, shared by all replicas. Other keywords are those of [`connect!`](@ref).</b></span>
+<span data-line id="l85"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l86"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">connect!</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PlateBuilder</b>, factor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, channel<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, variable<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>; kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l87">    fref, fname <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plate_ref</b>(p, factor, p<b class="sD73A49F97583">.</b>factors, p<b class="sD73A49F97583">.</b>builder<b class="sD73A49F97583">.</b>factor_index, <b class="s005CC579B8FF">2</b>, <b class="s032F629ECBFF">&quot;factor&quot;</b>)</span>
+<span data-line id="l88">    vref, vname <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plate_ref</b>(p, variable, p<b class="sD73A49F97583">.</b>variables, p<b class="sD73A49F97583">.</b>builder<b class="sD73A49F97583">.</b>variable_index, <b class="s005CC579B8FF">1</b>, <b class="s032F629ECBFF">&quot;variable&quot;</b>)</span>
+<span data-line id="l89">    fref[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:outer </b><b class="sD73A49F97583">&amp;&amp;</b> vref[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:outer </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l90">        <b class="s032F629ECBFF">&quot;connect!(p, :</b><b class="s005CC579B8FF">$factor</b><b class="s032F629ECBFF">, :</b><b class="s005CC579B8FF">$channel</b><b class="s032F629ECBFF">, :</b><b class="s005CC579B8FF">$variable</b><b class="s032F629ECBFF">) joins two nodes outside plate :</b><b class="s005CC579B8FF">$(p</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">plate)</b><b class="s032F629ECBFF">; \</b></span>
+<span data-line id="l91"><b class="s032F629ECBFF">         connect them on the GraphBuilder&quot;</b>))</span>
+<span data-line id="l92">    id <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">connect!</b>(p<b class="sD73A49F97583">.</b>builder, fname, channel, vname; kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l93">    e <b class="sD73A49F97583">=</b> p<b class="sD73A49F97583">.</b>builder<b class="sD73A49F97583">.</b>edges[id]</span>
+<span data-line id="l94">    <b class="s005CC579B8FF">push!</b>(p<b class="sD73A49F97583">.</b>signature, (fref, channel, vref, e<b class="sD73A49F97583">.</b>direction, e<b class="sD73A49F97583">.</b>coupling, e<b class="sD73A49F97583">.</b>detach))</span>
+<span data-line id="l95">    <b class="s005CC579B8FF">push!</b>(p<b class="sD73A49F97583">.</b>eids, id)</span>
+<span data-line id="l96">    <b class="sD73A49F97583">return</b> id</span>
+<span data-line id="l97"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_plate_ref</b>(p, name, locals, index, which, what)</span>
+<span data-line id="l100">    name <b class="sD73A49F97583">in</b> locals <b class="sD73A49F97583">&amp;&amp; return</b> (<b class="s005CC579B8FF">:local</b>, name), <b class="s005CC579B8FF">replica_name</b>(name, p<b class="sD73A49F97583">.</b>index)</span>
+<span data-line id="l101">    <b class="s005CC579B8FF">haskey</b>(index, name) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;no </b><b class="s005CC579B8FF">$what</b><b class="s032F629ECBFF"> :</b><b class="s005CC579B8FF">$name</b><b class="s032F629ECBFF"> in plate :</b><b class="s005CC579B8FF">$(p</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">plate)</b><b class="s032F629ECBFF"> or outside it&quot;</b>))</span>
+<span data-line id="l102">    index[name] <b class="sD73A49F97583">in</b> p<b class="sD73A49F97583">.</b>created[which] <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l103">        <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$what</b><b class="s032F629ECBFF"> :</b><b class="s005CC579B8FF">$name</b><b class="s032F629ECBFF"> belongs to another replica of plate :</b><b class="s005CC579B8FF">$(p</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">plate)</b><b class="s032F629ECBFF">; refer to plate nodes by their template names&quot;</b>))</span>
+<span data-line id="l104">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">:outer</b>, name), name</span>
+<span data-line id="l105"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l108"><b class="s032F629ECBFF">    plate!(template, b::GraphBuilder, name::Symbol, n::Integer; weight = 1) -&gt; Plate</b></span>
+<span data-line id="l109"></span>
+<span data-line id="l110"><b class="s032F629ECBFF">Replicate a template `n` times: `template(p, i)` is called for `i = 1:n` with a</b></span>
+<span data-line id="l111"><b class="s032F629ECBFF">[`PlateBuilder`](@ref) `p`, and adds replica `i`&#039;s nodes through `variable!(p, ...)`,</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">`factor!(p, ...)` and `connect!(p, ...)`. Use it as a `do` block:</b></span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s032F629ECBFF">```julia</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">plate!(b, :obs, N) do p, i</b></span>
+<span data-line id="l116"><b class="s032F629ECBFF">    variable!(p, :z, k); variable!(p, :x, d)</b></span>
+<span data-line id="l117"><b class="s032F629ECBFF">    factor!(p, :prior, GaussianPrior(:z, zeros(k), I(k)))</b></span>
+<span data-line id="l118"><b class="s032F629ECBFF">    factor!(p, :lik, LinearConstraintFactor((x = d, z = k), d))   # parameters :lik, shared</b></span>
+<span data-line id="l119"><b class="s032F629ECBFF">    factor!(p, :data, DataFactor(:x, X[:, i]))</b></span>
+<span data-line id="l120"><b class="s032F629ECBFF">    connect!(p, :prior, :z, :z); connect!(p, :lik, :z, :z); connect!(p, :lik, :x, :x)</b></span>
+<span data-line id="l121"><b class="s032F629ECBFF">    connect!(p, :data, :x, :x; direction = Emitting())</b></span>
+<span data-line id="l122"><b class="s032F629ECBFF">end</b></span>
+<span data-line id="l123"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l124"></span>
+<span data-line id="l125"><b class="s032F629ECBFF">Replica `i`&#039;s nodes are named [`replica_name`](@ref)`(name, i)` (`:x` becomes `Symbol(&quot;x[3]&quot;)`).</b></span>
+<span data-line id="l126"><b class="s032F629ECBFF">Factors are tied across replicas by default (`factor!(p, ...; tie)`), so their gradient is the</b></span>
+<span data-line id="l127"><b class="s032F629ECBFF">sum over replicas. A name not declared in the replica is a node of the enclosing graph, shared</b></span>
+<span data-line id="l128"><b class="s032F629ECBFF">by all replicas: a shared latent variable couples the replicas, a shared parameter does not.</b></span>
+<span data-line id="l129"><b class="s032F629ECBFF">Every replica must declare the same nodes and edges in the same order, with the same</b></span>
+<span data-line id="l130"><b class="s032F629ECBFF">directions, couplings and shared nodes; otherwise this throws. The data may differ. Plates do</b></span>
+<span data-line id="l131"><b class="s032F629ECBFF">not nest.</b></span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="s032F629ECBFF">For a minibatch of `n` points from a dataset of `N`, `weight = N//n` scales the replicas&#039; terms in</b></span>
+<span data-line id="l134"><b class="s032F629ECBFF">the scalar free energy, its parameter gradient and the EM statistics, so that they estimate those of</b></span>
+<span data-line id="l135"><b class="s032F629ECBFF">the whole dataset and nodes outside the plate keep their share ([`Plate`](@ref)). Messages and</b></span>
+<span data-line id="l136"><b class="s032F629ECBFF">beliefs are not scaled. The replicas may then share parameters only: [`build`](@ref) refuses a</b></span>
+<span data-line id="l137"><b class="s032F629ECBFF">weighted plate with an edge to a node outside it.</b></span>
+<span data-line id="l138"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l139"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">plate!</b>(template, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GraphBuilder</b>, name<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, n<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>; weight<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l140">    w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plate_weight_value</b>(weight)</span>
+<span data-line id="l141">    n <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;a plate needs n ≥ 1 replicas; got </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l142">    <b class="s005CC579B8FF">any</b>(pl <b class="sD73A49F97583">-&gt;</b> pl<b class="sD73A49F97583">.</b>name <b class="sD73A49F97583">===</b> name, b<b class="sD73A49F97583">.</b>plates) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;duplicate plate :</b><b class="s005CC579B8FF">$name</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l143">    created <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">Set{Int}</b>(), <b class="s005CC579B8FF">Set{Int}</b>())</span>
+<span data-line id="l144">    reps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n) <b class="sD73A49F97583">do</b> i</span>
+<span data-line id="l145">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">PlateBuilder</b>(b, name, i, Symbol[], Symbol[], Any[], Int[], Int[], Int[], created)</span>
+<span data-line id="l146">        <b class="s005CC579B8FF">template</b>(p, i)</span>
+<span data-line id="l147">        <b class="sD73A49F97583">return</b> p</span>
+<span data-line id="l148">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l149">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(reps)</span>
+<span data-line id="l150">    <b class="sD73A49F97583">for</b> p <b class="sD73A49F97583">in</b> reps</span>
+<span data-line id="l151">        p<b class="sD73A49F97583">.</b>variables <b class="sD73A49F97583">==</b> r<b class="sD73A49F97583">.</b>variables <b class="sD73A49F97583">&amp;&amp;</b> p<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">==</b> r<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isequal</b>(p<b class="sD73A49F97583">.</b>signature, r<b class="sD73A49F97583">.</b>signature) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l152">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;replica </b><b class="s005CC579B8FF">$(p</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">index)</b><b class="s032F629ECBFF"> of plate :</b><b class="s005CC579B8FF">$name</b><b class="s032F629ECBFF"> does not have replica 1&#039;s nodes and edges \</b></span>
+<span data-line id="l153"><b class="s032F629ECBFF">                                 (the same names, channels, directions, couplings and shared nodes, in order)&quot;</b>))</span>
+<span data-line id="l154">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l155">    <b class="s6F42C1B392F0">cols</b>(f) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reshape</b>(<b class="s005CC579B8FF">reduce</b>(vcat, <b class="s005CC579B8FF">map</b>(f, reps); init <b class="sD73A49F97583">=</b> Int[]), <b class="s005CC579B8FF">length</b>(<b class="s005CC579B8FF">f</b>(r)), n)</span>
+<span data-line id="l156">    pl <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Plate</b>(name, n, <b class="s005CC579B8FF">cols</b>(p <b class="sD73A49F97583">-&gt;</b> p<b class="sD73A49F97583">.</b>vids), <b class="s005CC579B8FF">cols</b>(p <b class="sD73A49F97583">-&gt;</b> p<b class="sD73A49F97583">.</b>fids), <b class="s005CC579B8FF">cols</b>(p <b class="sD73A49F97583">-&gt;</b> p<b class="sD73A49F97583">.</b>eids), w)</span>
+<span data-line id="l157">    <b class="s005CC579B8FF">push!</b>(b<b class="sD73A49F97583">.</b>plates, pl)</span>
+<span data-line id="l158">    <b class="sD73A49F97583">return</b> pl</span>
+<span data-line id="l159"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l160"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_plate_weight_value</b>(weight)</span>
+<span data-line id="l161">    <b class="s005CC579B8FF">isfinite</b>(weight) <b class="sD73A49F97583">&amp;&amp;</b> weight <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;a plate&#039;s weight must be positive and finite; got </b><b class="s005CC579B8FF">$weight</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l162">    w <b class="sD73A49F97583">= try</b></span>
+<span data-line id="l163">        weight <b class="sD73A49F97583">isa</b> AbstractFloat <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">rationalize</b>(Int, weight) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">Rational{Int}</b>(weight)</span>
+<span data-line id="l164">    <b class="sD73A49F97583">catch</b> err</span>
+<span data-line id="l165">        err <b class="sD73A49F97583">isa</b> Union{InexactError,OverflowError} <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">// </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">rethrow</b>()</span>
+<span data-line id="l166">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l167">    <b class="s6A737D6A737D"># The converted value is the one used: it must be a positive finite number, equal to `weight` up to rounding, and</b></span>
+<span data-line id="l168">    <b class="s6A737D6A737D"># 1 (no weight at all) only for 1.</b></span>
+<span data-line id="l169">    exact, tol <b class="sD73A49F97583">=</b> weight <b class="sD73A49F97583">isa</b> AbstractFloat <b class="sD73A49F97583">?</b> (<b class="s005CC579B8FF">rationalize</b>(BigInt, weight; tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">4eps</b>(<b class="s005CC579B8FF">typeof</b>(weight))) <b class="sD73A49F97583">:</b> (<b class="s005CC579B8FF">big</b>(<b class="s005CC579B8FF">Rational</b>(weight)), <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l170">    close <b class="sD73A49F97583">= !</b><b class="s005CC579B8FF">iszero</b>(w) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(w) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">abs</b>(<b class="s005CC579B8FF">big</b>(w) <b class="sD73A49F97583">/</b> exact <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">&lt;=</b> tol</span>
+<span data-line id="l171">    close <b class="sD73A49F97583">&amp;&amp;</b> (<b class="s005CC579B8FF">isone</b>(w) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">isone</b>(weight)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l172">        <b class="s032F629ECBFF">&quot;a plate&#039;s weight </b><b class="s005CC579B8FF">$weight</b><b class="s032F629ECBFF"> cannot be held as a Rational{Int}; give it as one, such as `N//B`&quot;</b>))</span>
+<span data-line id="l173">    <b class="sD73A49F97583">return</b> w</span>
+<span data-line id="l174"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l175"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l176"><b class="s032F629ECBFF">    as_plate(g, name::Symbol, n::Integer; weight = 1) -&gt; FactorGraph</b></span>
+<span data-line id="l177"></span>
+<span data-line id="l178"><b class="s032F629ECBFF">`g` with the nodes named [`replica_name`](@ref)`(base, i)`, `i = 1:n`, recorded as a plate `name`:</b></span>
+<span data-line id="l179"><b class="s032F629ECBFF">the graph [`plate!`](@ref) would build from a template declaring each `base`, with the same nodes,</b></span>
+<span data-line id="l180"><b class="s032F629ECBFF">factors, edges and parameter keys. Every other node is shared. A factor whose replicas read one</b></span>
+<span data-line id="l181"><b class="s032F629ECBFF">parameter key is tied; one whose replica `i` reads `replica_name(key, i)` is untied. The replicas</b></span>
+<span data-line id="l182"><b class="s032F629ECBFF">must be alike as `plate!` requires (checked by it), and an edge may not join two replicas.</b></span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="s032F629ECBFF">This is how a graph changed by structure edits (`GraphBuilder(g)`, which refuses plates) gets</b></span>
+<span data-line id="l185"><b class="s032F629ECBFF">its plate back, so that plate schedules and batched messages apply to it. `g` must have no plates.</b></span>
+<span data-line id="l186"><b class="s032F629ECBFF">`weight` is that of [`plate!`](@ref).</b></span>
+<span data-line id="l187"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l188"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">as_plate</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, name<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, n<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>; weight<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l189">    <b class="s005CC579B8FF">isempty</b>(g<b class="sD73A49F97583">.</b>plates) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;as_plate: the graph has plates already&quot;</b>))</span>
+<span data-line id="l190">    n <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;as_plate: a plate needs n ≥ 1 replicas; got </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l191">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">split</b>(nm<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>)</span>
+<span data-line id="l192">        m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">match</b>(<b class="s032F629ECBFF">r&quot;</b><b class="s032F62DBEDFF">^(.*)</b><b class="s22863A85E89D">\[</b><b class="s032F62DBEDFF">(</b><b class="s22863A85E89D">\d</b><b class="s032F62DBEDFF">+)</b><b class="s22863A85E89D">\]</b><b class="s032F62DBEDFF">$</b><b class="s032F629ECBFF">&quot;</b>, <b class="s005CC579B8FF">String</b>(nm))</span>
+<span data-line id="l193">        m <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l194">        i <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">parse</b>(Int, m<b class="sD73A49F97583">.</b>captures[<b class="s005CC579B8FF">2</b>])</span>
+<span data-line id="l195">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&lt;=</b> i <b class="sD73A49F97583">&lt;=</b> n <b class="sD73A49F97583">?</b> (<b class="s005CC579B8FF">Symbol</b>(m<b class="sD73A49F97583">.</b>captures[<b class="s005CC579B8FF">1</b>]), i) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l196">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l197">    vrep <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict</b>(v<b class="sD73A49F97583">.</b>id <b class="sD73A49F97583">=&gt; </b><b class="s005CC579B8FF">split</b>(v<b class="sD73A49F97583">.</b>name) <b class="sD73A49F97583">for</b> v <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>variables <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">split</b>(v<b class="sD73A49F97583">.</b>name) <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l198">    frep <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict</b>(f<b class="sD73A49F97583">.</b>id <b class="sD73A49F97583">=&gt; </b><b class="s005CC579B8FF">split</b>(f<b class="sD73A49F97583">.</b>name) <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">split</b>(f<b class="sD73A49F97583">.</b>name) <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l199">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">bases</b>(rep, what)</span>
+<span data-line id="l200">        bs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sort!</b>(<b class="s005CC579B8FF">unique</b>(<b class="s005CC579B8FF">first</b>.(<b class="s005CC579B8FF">values</b>(rep))))</span>
+<span data-line id="l201">        <b class="sD73A49F97583">for</b> b <b class="sD73A49F97583">in</b> bs</span>
+<span data-line id="l202">            <b class="s005CC579B8FF">count</b>(x <b class="sD73A49F97583">-&gt;</b> x[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">===</b> b, <b class="s005CC579B8FF">values</b>(rep)) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l203">                <b class="s032F629ECBFF">&quot;as_plate: </b><b class="s005CC579B8FF">$what</b><b class="s032F629ECBFF"> :</b><b class="s005CC579B8FF">$b</b><b class="s032F629ECBFF"> has </b><b class="s005CC579B8FF">$(count(x </b><b class="sD73A49F97583">-&gt;</b><b class="s005CC579B8FF"> x[1] </b><b class="sD73A49F97583">===</b><b class="s005CC579B8FF"> b, values(rep)))</b><b class="s032F629ECBFF"> replicas, not </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l204">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l205">        <b class="sD73A49F97583">return</b> bs</span>
+<span data-line id="l206">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l207">    vb, fb <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">bases</b>(vrep, <b class="s032F629ECBFF">&quot;variable&quot;</b>), <b class="s005CC579B8FF">bases</b>(frep, <b class="s032F629ECBFF">&quot;factor&quot;</b>)</span>
+<span data-line id="l208">    <b class="s6A737D6A737D"># tying: the key of each factor base</b></span>
+<span data-line id="l209">    keyof <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict{Symbol,Tuple{Symbol,Bool}}</b>()</span>
+<span data-line id="l210">    <b class="sD73A49F97583">for</b> base <b class="sD73A49F97583">in</b> fb</span>
+<span data-line id="l211">        ks <b class="sD73A49F97583">=</b> [g<b class="sD73A49F97583">.</b>factors[g<b class="sD73A49F97583">.</b>factor_index[<b class="s005CC579B8FF">replica_name</b>(base, i)]]<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n]</span>
+<span data-line id="l212">        <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">==</b>(ks[<b class="s005CC579B8FF">1</b>]), ks)</span>
+<span data-line id="l213">            keyof[base] <b class="sD73A49F97583">=</b> (ks[<b class="s005CC579B8FF">1</b>], <b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l214">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l215">            s1 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">split</b>(ks[<b class="s005CC579B8FF">1</b>])</span>
+<span data-line id="l216">            s1 <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(i <b class="sD73A49F97583">-&gt;</b> ks[i] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">replica_name</b>(s1[<b class="s005CC579B8FF">1</b>], i), <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l217">                <b class="s032F629ECBFF">&quot;as_plate: the replicas of :</b><b class="s005CC579B8FF">$base</b><b class="s032F629ECBFF"> read the keys </b><b class="s005CC579B8FF">$(unique(ks))</b><b class="s032F629ECBFF">, neither one key nor one per replica&quot;</b>))</span>
+<span data-line id="l218">            keyof[base] <b class="sD73A49F97583">=</b> (s1[<b class="s005CC579B8FF">1</b>], <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l219">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l220">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l221">    b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">GraphBuilder</b>()</span>
+<span data-line id="l222">    <b class="sD73A49F97583">for</b> v <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>variables</span>
+<span data-line id="l223">        <b class="s005CC579B8FF">haskey</b>(vrep, v<b class="sD73A49F97583">.</b>id) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">variable!</b>(b, v<b class="sD73A49F97583">.</b>name, v<b class="sD73A49F97583">.</b>space)</span>
+<span data-line id="l224">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l225">    <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors</span>
+<span data-line id="l226">        <b class="s005CC579B8FF">haskey</b>(frep, f<b class="sD73A49F97583">.</b>id) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">factor!</b>(b, f<b class="sD73A49F97583">.</b>name, f<b class="sD73A49F97583">.</b>factor; freeze <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>freeze, rule <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>rule, params <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>params)</span>
+<span data-line id="l227">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l228">    <b class="s6F42C1B392F0">conn</b>(b, fname, e, vname) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">connect!</b>(b, fname, e<b class="sD73A49F97583">.</b>channel, vname; direction <b class="sD73A49F97583">=</b> e<b class="sD73A49F97583">.</b>direction, coupling <b class="sD73A49F97583">=</b> e<b class="sD73A49F97583">.</b>coupling, detach <b class="sD73A49F97583">=</b> e<b class="sD73A49F97583">.</b>detach)</span>
+<span data-line id="l229">    <b class="sD73A49F97583">for</b> e <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges</span>
+<span data-line id="l230">        <b class="s005CC579B8FF">haskey</b>(frep, e<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">haskey</b>(vrep, e<b class="sD73A49F97583">.</b>variable) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">conn</b>(b, g<b class="sD73A49F97583">.</b>factors[e<b class="sD73A49F97583">.</b>factor]<b class="sD73A49F97583">.</b>name, e, g<b class="sD73A49F97583">.</b>variables[e<b class="sD73A49F97583">.</b>variable]<b class="sD73A49F97583">.</b>name)</span>
+<span data-line id="l231">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l232">    <b class="s005CC579B8FF">plate!</b>(b, name, n; weight) <b class="sD73A49F97583">do</b> p, i</span>
+<span data-line id="l233">        <b class="sD73A49F97583">for</b> base <b class="sD73A49F97583">in</b> vb</span>
+<span data-line id="l234">            <b class="s005CC579B8FF">variable!</b>(p, base, g<b class="sD73A49F97583">.</b>variables[g<b class="sD73A49F97583">.</b>variable_index[<b class="s005CC579B8FF">replica_name</b>(base, i)]]<b class="sD73A49F97583">.</b>space)</span>
+<span data-line id="l235">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l236">        <b class="sD73A49F97583">for</b> base <b class="sD73A49F97583">in</b> fb</span>
+<span data-line id="l237">            f <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>factors[g<b class="sD73A49F97583">.</b>factor_index[<b class="s005CC579B8FF">replica_name</b>(base, i)]]</span>
+<span data-line id="l238">            key, tie <b class="sD73A49F97583">=</b> keyof[base]</span>
+<span data-line id="l239">            <b class="s005CC579B8FF">factor!</b>(p, base, f<b class="sD73A49F97583">.</b>factor; params <b class="sD73A49F97583">=</b> key, tie <b class="sD73A49F97583">=</b> tie, freeze <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>freeze, rule <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>rule)</span>
+<span data-line id="l240">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l241">        es <b class="sD73A49F97583">=</b> [e <b class="sD73A49F97583">for</b> e <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">haskey</b>(frep, e<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">&amp;&amp;</b> frep[e<b class="sD73A49F97583">.</b>factor][<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">==</b> i]</span>
+<span data-line id="l242">        <b class="s005CC579B8FF">sort!</b>(es; by <b class="sD73A49F97583">=</b> e <b class="sD73A49F97583">-&gt;</b> (frep[e<b class="sD73A49F97583">.</b>factor][<b class="s005CC579B8FF">1</b>], e<b class="sD73A49F97583">.</b>channel))</span>
+<span data-line id="l243">        <b class="sD73A49F97583">for</b> e <b class="sD73A49F97583">in</b> es</span>
+<span data-line id="l244">            ref <b class="sD73A49F97583">= if </b><b class="s005CC579B8FF">haskey</b>(vrep, e<b class="sD73A49F97583">.</b>variable)</span>
+<span data-line id="l245">                vrep[e<b class="sD73A49F97583">.</b>variable][<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">==</b> i <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l246">                    <b class="s032F629ECBFF">&quot;as_plate: an edge joins replica </b><b class="s005CC579B8FF">$i</b><b class="s032F629ECBFF">&#039;s :</b><b class="s005CC579B8FF">$(frep[e</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">factor][1])</b><b class="s032F629ECBFF"> to replica </b><b class="s005CC579B8FF">$(vrep[e</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">variable][2])</b><b class="s032F629ECBFF">&#039;s :</b><b class="s005CC579B8FF">$(vrep[e</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">variable][1])</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l247">                vrep[e<b class="sD73A49F97583">.</b>variable][<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l248">            <b class="sD73A49F97583">else</b></span>
+<span data-line id="l249">                g<b class="sD73A49F97583">.</b>variables[e<b class="sD73A49F97583">.</b>variable]<b class="sD73A49F97583">.</b>name</span>
+<span data-line id="l250">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l251">            <b class="s005CC579B8FF">conn</b>(p, frep[e<b class="sD73A49F97583">.</b>factor][<b class="s005CC579B8FF">1</b>], e, ref)</span>
+<span data-line id="l252">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l253">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l254">    <b class="sD73A49F97583">for</b> e <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges     <b class="s6A737D6A737D"># shared factors to replica variables</b></span>
+<span data-line id="l255">        <b class="sD73A49F97583">!</b><b class="s005CC579B8FF">haskey</b>(frep, e<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">haskey</b>(vrep, e<b class="sD73A49F97583">.</b>variable) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">conn</b>(b, g<b class="sD73A49F97583">.</b>factors[e<b class="sD73A49F97583">.</b>factor]<b class="sD73A49F97583">.</b>name, e, g<b class="sD73A49F97583">.</b>variables[e<b class="sD73A49F97583">.</b>variable]<b class="sD73A49F97583">.</b>name)</span>
+<span data-line id="l256">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l257">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">build</b>(b)</span>
+<span data-line id="l258"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l259"></span>
+<span data-line id="l260"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l261"><b class="s032F629ECBFF">    plates(g) -&gt; Vector{Plate}</b></span>
+<span data-line id="l262"></span>
+<span data-line id="l263"><b class="s032F629ECBFF">The [`Plate`](@ref)s of a graph, in the order they were declared.</b></span>
+<span data-line id="l264"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l265"><b class="s6F42C1B392F0">plates</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>) <b class="sD73A49F97583">=</b> Plate[pl <b class="sD73A49F97583">for</b> pl <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>plates]</span>
+<span data-line id="l266"></span>
+<span data-line id="l267"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_plate</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, name)</span>
+<span data-line id="l268">    pls <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">plates</b>(g)</span>
+<span data-line id="l269">    <b class="s005CC579B8FF">isempty</b>(pls) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the graph has no plates&quot;</b>))</span>
+<span data-line id="l270">    name <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(pls) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">only</b>(pls)</span>
+<span data-line id="l271">    name <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the graph has </b><b class="s005CC579B8FF">$(length(pls))</b><b class="s032F629ECBFF"> plates; pass plate = name&quot;</b>))</span>
+<span data-line id="l272">    i <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findfirst</b>(pl <b class="sD73A49F97583">-&gt;</b> pl<b class="sD73A49F97583">.</b>name <b class="sD73A49F97583">===</b> name, pls)</span>
+<span data-line id="l273">    i <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;no plate :</b><b class="s005CC579B8FF">$name</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l274">    <b class="sD73A49F97583">return</b> pls[i]</span>
+<span data-line id="l275"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l276"></span>
+<span data-line id="l277"><b class="s6A737D6A737D"># --- Schedules ---------------------------------------------------------------</b></span>
+<span data-line id="l278"></span>
+<span data-line id="l279"><b class="sD73A49F97583">mutable struct</b> _OtherPlans</span>
+<span data-line id="l280">    <b class="s005CC579B8FF">@atomic</b> pair<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,Tuple{FactorGraph,Vector{Any}}}</b></span>
+<span data-line id="l281"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l282"></span>
+<span data-line id="l283"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l284"><b class="s032F629ECBFF">    PlateSchedule(groups)</b></span>
+<span data-line id="l285"></span>
+<span data-line id="l286"><b class="s032F629ECBFF">A static schedule of groups of tasks. A group is one template task of a plate lifted to every</b></span>
+<span data-line id="l287"><b class="s032F629ECBFF">replica (or a single task outside it). A sweep gives the same messages as the</b></span>
+<span data-line id="l288"><b class="s032F629ECBFF">[`SequentialSchedule`](@ref) of `tasks(sched)`. Where the members of a group are independent, a</b></span>
+<span data-line id="l289"><b class="s032F629ECBFF">group of factor → variable messages is computed in one call of [`factor_messages`](@ref), with</b></span>
+<span data-line id="l290"><b class="s032F629ECBFF">the polarity resolved once: a belief-propagation node, tied replicas (one parameter key), the</b></span>
+<span data-line id="l291"><b class="s032F629ECBFF">same available channels, and a different target variable for each member (a shared target</b></span>
+<span data-line id="l292"><b class="s032F629ECBFF">would see the earlier members&#039; messages in its prior). Otherwise the members run one by one.</b></span>
+<span data-line id="l293"><b class="s032F629ECBFF">Build one with [`plate_schedule`](@ref), which also finds each lifted group&#039;s structure once</b></span>
+<span data-line id="l294"><b class="s032F629ECBFF">(`plans`); the polarity of such a group is resolved and checked on its first member. A schedule</b></span>
+<span data-line id="l295"><b class="s032F629ECBFF">built from `groups` alone checks every group at run time.</b></span>
+<span data-line id="l296"></span>
+<span data-line id="l297"><b class="s032F629ECBFF">The plans hold the factors of the graph they were made for. A sweep over another graph of the same structure (other</b></span>
+<span data-line id="l298"><b class="s032F629ECBFF">data, another prior or noise, a device copy) makes its own plans, once until yet another graph is given.</b></span>
+<span data-line id="l299"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l300"><b class="sD73A49F97583">struct</b> PlateSchedule <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractSchedule</b></span>
+<span data-line id="l301">    groups<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Vector{MessageTask}}</b></span>
+<span data-line id="l302">    plans<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Any}            </b><b class="s6A737D6A737D"># per group: a `_GroupPlan`, or `nothing` (checked at run time)</b></span>
+<span data-line id="l303">    hybrid<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool                  </b><b class="s6A737D6A737D"># lifted from a hybrid schedule: `propagate!` converges on marginals</b></span>
+<span data-line id="l304">    graph<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,FactorGraph}   </b><b class="s6A737D6A737D"># the graph the plans were made for; `nothing` if unknown</b></span>
+<span data-line id="l305">    other<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_OtherPlans            </b><b class="s6A737D6A737D"># the plans for the last other graph swept</b></span>
+<span data-line id="l306"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l307"><b class="s6F42C1B392F0">PlateSchedule</b>(groups, plans, hybrid, graph <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">PlateSchedule</b>(groups, plans, hybrid, graph, <b class="s005CC579B8FF">_OtherPlans</b>(<b class="s005CC579B8FF">nothing</b>))</span>
+<span data-line id="l308"><b class="s6F42C1B392F0">PlateSchedule</b>(groups<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Vector{MessageTask}}</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">PlateSchedule</b>(groups, Any[<b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in</b> groups], <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l309"><b class="s6F42C1B392F0">PlateSchedule</b>(groups, plans) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">PlateSchedule</b>(groups, plans, <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l310"></span>
+<span data-line id="l311"><b class="s6A737D6A737D"># The plans to use on `g`. A plan holds factors, parameter keys and row numbers of its graph, so another</b></span>
+<span data-line id="l312"><b class="s6A737D6A737D"># graph needs its own (Q55); identity decides, as two graphs of one structure differ in their data.</b></span>
+<span data-line id="l313"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_plans_for</b>(sched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PlateSchedule</b>, g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>)</span>
+<span data-line id="l314">    (sched<b class="sD73A49F97583">.</b>graph <b class="sD73A49F97583">===</b> g <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">all</b>(isnothing, sched<b class="sD73A49F97583">.</b>plans)) <b class="sD73A49F97583">&amp;&amp; return</b> sched<b class="sD73A49F97583">.</b>plans</span>
+<span data-line id="l315">    known <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">@atomic</b> sched<b class="sD73A49F97583">.</b>other<b class="sD73A49F97583">.</b>pair</span>
+<span data-line id="l316">    known <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> known[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">===</b> g <b class="sD73A49F97583">&amp;&amp; return</b> known[<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l317">    index <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_index</b>(g)</span>
+<span data-line id="l318">    plans <b class="sD73A49F97583">=</b> Any[<b class="s005CC579B8FF">_group_plan</b>(g, grp, index) <b class="sD73A49F97583">for</b> grp <b class="sD73A49F97583">in</b> sched<b class="sD73A49F97583">.</b>groups]</span>
+<span data-line id="l319">    <b class="s005CC579B8FF">@atomic</b> sched<b class="sD73A49F97583">.</b>other<b class="sD73A49F97583">.</b>pair <b class="sD73A49F97583">=</b> (g, plans)          <b class="s6A737D6A737D"># one reference: a concurrent sweep sees a graph with its plans</b></span>
+<span data-line id="l320">    <b class="sD73A49F97583">return</b> plans</span>
+<span data-line id="l321"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l322"></span>
+<span data-line id="l323"><b class="s6A737D6A737D"># What a lifted group of factor -&gt; variable messages needs, found once when the schedule is</b></span>
+<span data-line id="l324"><b class="s6A737D6A737D"># built: member i&#039;s factor `factors[i]` (tied, belief propagation, one type) and its edge on</b></span>
+<span data-line id="l325"><b class="s6A737D6A737D"># channel `channels[j]` at `edges[j, i]`, the same channel layout and directions in every member,</b></span>
+<span data-line id="l326"><b class="s6A737D6A737D"># the target channel&#039;s position, and distinct targets.</b></span>
+<span data-line id="l327"><b class="s6A737D6A737D"># `rows[j]` is the block row (`blocks.jl`) that holds channel j&#039;s edges in member order, or 0.</b></span>
+<span data-line id="l328"><b class="s6A737D6A737D"># `keys` is `nothing` when the members are tied (one parameter key); otherwise each member&#039;s own</b></span>
+<span data-line id="l329"><b class="s6A737D6A737D"># key, allowed only for factors that are not learnable (data factors): such a group runs as one</b></span>
+<span data-line id="l330"><b class="s6A737D6A737D"># when every key&#039;s parameters and state are empty, checked each sweep (`_untied_empty`).</b></span>
+<span data-line id="l331"><b class="sD73A49F97583">struct</b> _CavityPlan</span>
+<span data-line id="l332">    target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l333">    others<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Int}</b></span>
+<span data-line id="l334"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l335"></span>
+<span data-line id="l336"><b class="sD73A49F97583">struct</b> _GroupPlan{F}</span>
+<span data-line id="l337">    factors<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{F}</b></span>
+<span data-line id="l338">    channels<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Symbol}</b></span>
+<span data-line id="l339">    edges<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{Int}</b></span>
+<span data-line id="l340">    target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l341">    rows<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Int}</b></span>
+<span data-line id="l342">    detach<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool              </b><b class="s6A737D6A737D"># a target edge is detached: commit per edge (`stop_gradient`)</b></span>
+<span data-line id="l343">    ep<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,_CavityPlan}   </b><b class="s6A737D6A737D"># expectation-propagation nodes: the targets&#039; cavity rows; else `nothing`</b></span>
+<span data-line id="l344">    keys<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,Vector{Symbol}}</b></span>
+<span data-line id="l345"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l346"></span>
+<span data-line id="l347"><b class="s6A737D6A737D"># A lifted group of variable -&gt; factor messages whose members&#039; variables have their edges in the</b></span>
+<span data-line id="l348"><b class="s6A737D6A737D"># same block rows, member i in column i: the messages are the combine of the rows `others`,</b></span>
+<span data-line id="l349"><b class="s6A737D6A737D"># written to the row `target`. No edge involved is detached.</b></span>
+<span data-line id="l350"></span>
+<span data-line id="l351"><b class="s6A737D6A737D"># The block row holding the edges `es` as its columns 1:n in this order, or 0.</b></span>
+<span data-line id="l352"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_row_of</b>(index<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EdgeMessages</b>, es)</span>
+<span data-line id="l353">    r <b class="sD73A49F97583">=</b> index<b class="sD73A49F97583">.</b>row[<b class="s005CC579B8FF">first</b>(es)]</span>
+<span data-line id="l354">    r <b class="sD73A49F97583">!= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(index<b class="sD73A49F97583">.</b>rows[r]) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(es) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(i <b class="sD73A49F97583">-&gt;</b> index<b class="sD73A49F97583">.</b>row[es[i]] <b class="sD73A49F97583">==</b> r <b class="sD73A49F97583">&amp;&amp;</b> index<b class="sD73A49F97583">.</b>col[es[i]] <b class="sD73A49F97583">==</b> i, <b class="s005CC579B8FF">eachindex</b>(es)) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l355">    <b class="sD73A49F97583">return</b> r</span>
+<span data-line id="l356"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l357"><b class="s6F42C1B392F0">_row_index</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">EdgeMessages</b>(<b class="s005CC579B8FF">nedges</b>(g), <b class="s005CC579B8FF">_block_rows</b>(g))</span>
+<span data-line id="l358"></span>
+<span data-line id="l359"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_cavity_plan</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, grp<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{MessageTask}</b>, index<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EdgeMessages</b>)</span>
+<span data-line id="l360">    <b class="s005CC579B8FF">length</b>(grp) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_to_factor_group</b>(g, grp) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l361">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_variable_rows</b>(g, [t<b class="sD73A49F97583">.</b>edge <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in</b> grp], index)</span>
+<span data-line id="l362"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l363"></span>
+<span data-line id="l364"><b class="s6A737D6A737D"># The rows of the other edges at each edge&#039;s variable, in the same order for every member, with</b></span>
+<span data-line id="l365"><b class="s6A737D6A737D"># `es` itself a row (member i in column i): what a cavity of these edges combines.</b></span>
+<span data-line id="l366"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_variable_rows</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, es<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Int}</b>, index<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EdgeMessages</b>)</span>
+<span data-line id="l367">    target <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_of</b>(index, es)</span>
+<span data-line id="l368">    target <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l369">    vs <b class="sD73A49F97583">=</b> [g<b class="sD73A49F97583">.</b>edges[e]<b class="sD73A49F97583">.</b>variable <b class="sD73A49F97583">for</b> e <b class="sD73A49F97583">in</b> es]</span>
+<span data-line id="l370">    <b class="s005CC579B8FF">allunique</b>(vs) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l371">    E1 <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges_of_variable[<b class="s005CC579B8FF">first</b>(vs)]</span>
+<span data-line id="l372">    seq <b class="sD73A49F97583">=</b> [index<b class="sD73A49F97583">.</b>row[e] <b class="sD73A49F97583">for</b> e <b class="sD73A49F97583">in</b> E1]</span>
+<span data-line id="l373">    <b class="sD73A49F97583">for</b> (i, v) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(vs)</span>
+<span data-line id="l374">        Ei <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges_of_variable[v]</span>
+<span data-line id="l375">        <b class="s005CC579B8FF">length</b>(Ei) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(E1) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l376">        <b class="sD73A49F97583">for</b> (k, e) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(Ei)</span>
+<span data-line id="l377">            index<b class="sD73A49F97583">.</b>row[e] <b class="sD73A49F97583">==</b> seq[k] <b class="sD73A49F97583">!= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp;</b> index<b class="sD73A49F97583">.</b>col[e] <b class="sD73A49F97583">==</b> i <b class="sD73A49F97583">&amp;&amp; !</b>g<b class="sD73A49F97583">.</b>edges[e]<b class="sD73A49F97583">.</b>detach <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l378">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l379">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l380">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_CavityPlan</b>(target, [r <b class="sD73A49F97583">for</b> r <b class="sD73A49F97583">in</b> seq <b class="sD73A49F97583">if</b> r <b class="sD73A49F97583">!=</b> target])</span>
+<span data-line id="l381"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l382"></span>
+<span data-line id="l383"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_group_plan</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, grp<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{MessageTask}</b>, index<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EdgeMessages </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_index</b>(g))</span>
+<span data-line id="l384">    <b class="s005CC579B8FF">length</b>(grp) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_to_factor_group</b>(g, grp) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_cavity_plan</b>(g, grp, index)</span>
+<span data-line id="l385">    <b class="s005CC579B8FF">length</b>(grp) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(t <b class="sD73A49F97583">-&gt;</b> t<b class="sD73A49F97583">.</b>kind <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:to_variable </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">can_emit</b>(g, t<b class="sD73A49F97583">.</b>edge), grp) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l386">    nodes <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">factornode</b>(g, g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in</b> grp]</span>
+<span data-line id="l387">    f1 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(nodes)</span>
+<span data-line id="l388">    <b class="s005CC579B8FF">_cavity_rule</b>(f1<b class="sD73A49F97583">.</b>rule) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(h <b class="sD73A49F97583">-&gt;</b> h<b class="sD73A49F97583">.</b>rule <b class="sD73A49F97583">===</b> f1<b class="sD73A49F97583">.</b>rule, nodes) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l389">    tied <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(h <b class="sD73A49F97583">-&gt;</b> h<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">===</b> f1<b class="sD73A49F97583">.</b>params, nodes)</span>
+<span data-line id="l390">    tied <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">all</b>(h <b class="sD73A49F97583">-&gt; !</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(h<b class="sD73A49F97583">.</b>factor), nodes) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l391">    <b class="s005CC579B8FF">allunique</b>(g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]<b class="sD73A49F97583">.</b>variable <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in</b> grp) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l392">    E1 <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges_of_factor[f1<b class="sD73A49F97583">.</b>id]</span>
+<span data-line id="l393">    <b class="s6F42C1B392F0">layout</b>(h) <b class="sD73A49F97583">=</b> [(g<b class="sD73A49F97583">.</b>edges[e]<b class="sD73A49F97583">.</b>channel, <b class="s005CC579B8FF">typeof</b>(g<b class="sD73A49F97583">.</b>edges[e]<b class="sD73A49F97583">.</b>direction)) <b class="sD73A49F97583">for</b> e <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_factor[h<b class="sD73A49F97583">.</b>id]]</span>
+<span data-line id="l394">    l1 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">layout</b>(f1)</span>
+<span data-line id="l395">    <b class="s005CC579B8FF">all</b>(h <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">layout</b>(h) <b class="sD73A49F97583">==</b> l1, nodes) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l396">    target <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findfirst</b>(<b class="sD73A49F97583">==</b>(<b class="s005CC579B8FF">first</b>(grp)<b class="sD73A49F97583">.</b>edge), E1)</span>
+<span data-line id="l397">    <b class="s005CC579B8FF">all</b>(((t, h),) <b class="sD73A49F97583">-&gt;</b> g<b class="sD73A49F97583">.</b>edges_of_factor[h<b class="sD73A49F97583">.</b>id][target] <b class="sD73A49F97583">==</b> t<b class="sD73A49F97583">.</b>edge, <b class="s005CC579B8FF">zip</b>(grp, nodes)) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l398">    edges <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reshape</b>(<b class="s005CC579B8FF">reduce</b>(hcat, [g<b class="sD73A49F97583">.</b>edges_of_factor[h<b class="sD73A49F97583">.</b>id] <b class="sD73A49F97583">for</b> h <b class="sD73A49F97583">in</b> nodes]), <b class="s005CC579B8FF">length</b>(E1), <b class="s005CC579B8FF">length</b>(nodes))</span>
+<span data-line id="l399">    factors <b class="sD73A49F97583">=</b> [h<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">for</b> h <b class="sD73A49F97583">in</b> nodes]</span>
+<span data-line id="l400">    rows <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_row_of</b>(index, edges[j, :]) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(edges, <b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l401">    ep <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l402">    <b class="sD73A49F97583">if</b> f1<b class="sD73A49F97583">.</b>rule <b class="sD73A49F97583">isa</b> ExpectationPropagationRule        <b class="s6A737D6A737D"># needs the targets&#039; cavities as rows, or no plan</b></span>
+<span data-line id="l403">        ep <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_variable_rows</b>(g, [t<b class="sD73A49F97583">.</b>edge <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in</b> grp], index)</span>
+<span data-line id="l404">        ep <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l405">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l406">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_GroupPlan</b>(<b class="s005CC579B8FF">identity</b>.(factors), <b class="s005CC579B8FF">first</b>.(l1), edges, target, rows, <b class="s005CC579B8FF">any</b>(t <b class="sD73A49F97583">-&gt;</b> g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]<b class="sD73A49F97583">.</b>detach, grp), ep,</span>
+<span data-line id="l407">                      tied <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">:</b> [h<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">for</b> h <b class="sD73A49F97583">in</b> nodes])</span>
+<span data-line id="l408"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l409"><b class="s6F42C1B392F0">tasks</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PlateSchedule</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(vcat, s<b class="sD73A49F97583">.</b>groups; init <b class="sD73A49F97583">=</b> MessageTask[])</span>
+<span data-line id="l410"></span>
+<span data-line id="l411"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l412"><b class="s032F629ECBFF">    plate_schedule(g, replica_tasks; plate = nothing) -&gt; PlateSchedule</b></span>
+<span data-line id="l413"><b class="s032F629ECBFF">    plate_schedule(g, sched::AbstractSchedule; plate = nothing) -&gt; PlateSchedule</b></span>
+<span data-line id="l414"><b class="s032F629ECBFF">    plate_schedule(g; plate = nothing) -&gt; PlateSchedule</b></span>
+<span data-line id="l415"></span>
+<span data-line id="l416"><b class="s032F629ECBFF">Lift a schedule written for replica 1 to every replica. Each task on an edge of replica 1 becomes</b></span>
+<span data-line id="l417"><b class="s032F629ECBFF">the group of the same template task in replicas `1:n`; a task on an edge outside the plate stays</b></span>
+<span data-line id="l418"><b class="s032F629ECBFF">a group of one; a task on another replica&#039;s edge throws.</b></span>
+<span data-line id="l419"></span>
+<span data-line id="l420"><b class="s032F629ECBFF">Without a schedule, each connected component gets its tree schedule, or its</b></span>
+<span data-line id="l421"><b class="s032F629ECBFF">[`hybrid_schedule`](@ref) when it has mean-field nodes, and replica 1&#039;s component is lifted.</b></span>
+<span data-line id="l422"><b class="s032F629ECBFF">This needs the replicas to be separate components (parameters shared, no shared variable) and</b></span>
+<span data-line id="l423"><b class="s032F629ECBFF">every component (or, for a hybrid one, every belief-propagation cluster) to be a tree; otherwise</b></span>
+<span data-line id="l424"><b class="s032F629ECBFF">it throws. A schedule lifted from a hybrid one converges on marginals in [`propagate!`](@ref). A graph with shared variables</b></span>
+<span data-line id="l425"><b class="s032F629ECBFF">can use `tree_schedule(g)` directly, or a hand-written replica schedule. `plate` names the plate</b></span>
+<span data-line id="l426"><b class="s032F629ECBFF">when the graph has more than one.</b></span>
+<span data-line id="l427"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l428"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">plate_schedule</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, replica_tasks<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{MessageTask}</b>; plate <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, hybrid<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l429">    pl <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plate</b>(g, plate)</span>
+<span data-line id="l430">    where_ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict{Int,Tuple{Int,Int}}</b>()</span>
+<span data-line id="l431">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>pl<b class="sD73A49F97583">.</b>n, k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(pl<b class="sD73A49F97583">.</b>edges, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l432">        where_[pl<b class="sD73A49F97583">.</b>edges[k, i]] <b class="sD73A49F97583">=</b> (k, i)</span>
+<span data-line id="l433">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l434">    groups <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(replica_tasks) <b class="sD73A49F97583">do</b> t</span>
+<span data-line id="l435">        <b class="s005CC579B8FF">haskey</b>(where_, t<b class="sD73A49F97583">.</b>edge) <b class="sD73A49F97583">|| return</b> [t]</span>
+<span data-line id="l436">        k, i <b class="sD73A49F97583">=</b> where_[t<b class="sD73A49F97583">.</b>edge]</span>
+<span data-line id="l437">        i <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l438">            <b class="s032F629ECBFF">&quot;task on edge </b><b class="s005CC579B8FF">$(t</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">edge)</b><b class="s032F629ECBFF"> belongs to replica </b><b class="s005CC579B8FF">$i</b><b class="s032F629ECBFF"> of plate :</b><b class="s005CC579B8FF">$(pl</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">name)</b><b class="s032F629ECBFF">; write the schedule for replica 1&quot;</b>))</span>
+<span data-line id="l439">        <b class="sD73A49F97583">return</b> [<b class="s005CC579B8FF">MessageTask</b>(pl<b class="sD73A49F97583">.</b>edges[k, j], t<b class="sD73A49F97583">.</b>kind) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>pl<b class="sD73A49F97583">.</b>n]</span>
+<span data-line id="l440">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l441">    index <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_index</b>(g)</span>
+<span data-line id="l442">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">PlateSchedule</b>(groups, Any[<b class="s005CC579B8FF">_group_plan</b>(g, grp, index) <b class="sD73A49F97583">for</b> grp <b class="sD73A49F97583">in</b> groups], hybrid, g)</span>
+<span data-line id="l443"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l444"><b class="s6F42C1B392F0">plate_schedule</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, sched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractSchedule</b>; plate <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l445">    <b class="s005CC579B8FF">plate_schedule</b>(g, <b class="s005CC579B8FF">tasks</b>(sched); plate, hybrid <b class="sD73A49F97583">=</b> sched <b class="sD73A49F97583">isa</b> HybridSchedule)</span>
+<span data-line id="l446"></span>
+<span data-line id="l447"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">plate_schedule</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>; plate <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l448">    pl <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_plate</b>(g, plate)</span>
+<span data-line id="l449">    replica_of <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict{Tuple{Symbol,Int},Int}</b>()</span>
+<span data-line id="l450">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>pl<b class="sD73A49F97583">.</b>n</span>
+<span data-line id="l451">        <b class="s005CC579B8FF">foreach</b>(v <b class="sD73A49F97583">-&gt;</b> replica_of[(<b class="s005CC579B8FF">:variable</b>, v)] <b class="sD73A49F97583">=</b> i, pl<b class="sD73A49F97583">.</b>variables[:, i])</span>
+<span data-line id="l452">        <b class="s005CC579B8FF">foreach</b>(f <b class="sD73A49F97583">-&gt;</b> replica_of[(<b class="s005CC579B8FF">:factor</b>, f)] <b class="sD73A49F97583">=</b> i, pl<b class="sD73A49F97583">.</b>factors[:, i])</span>
+<span data-line id="l453">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l454">    seen <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set{Tuple{Symbol,Int}}</b>()</span>
+<span data-line id="l455">    groups <b class="sD73A49F97583">=</b> Vector{MessageTask}[]</span>
+<span data-line id="l456">    plans <b class="sD73A49F97583">=</b> Any[]</span>
+<span data-line id="l457">    hybrid <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l458">    <b class="sD73A49F97583">for</b> node <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">vcat</b>([(<b class="s005CC579B8FF">:variable</b>, v) <b class="sD73A49F97583">for</b> v <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">nvariables</b>(g)], [(<b class="s005CC579B8FF">:factor</b>, f) <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">nfactors</b>(g)])</span>
+<span data-line id="l459">        node <b class="sD73A49F97583">in</b> seen <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l460">        comp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_component</b>(g, node)</span>
+<span data-line id="l461">        <b class="s005CC579B8FF">union!</b>(seen, comp)</span>
+<span data-line id="l462">        reps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unique</b>(<b class="s005CC579B8FF">get</b>(replica_of, c, <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> comp)</span>
+<span data-line id="l463">        <b class="s005CC579B8FF">length</b>(reps) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l464">            <b class="s032F629ECBFF">&quot;plate_schedule(g) needs plate :</b><b class="s005CC579B8FF">$(pl</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">name)</b><b class="s032F629ECBFF">&#039;s replicas to be separate components, but replicas \</b></span>
+<span data-line id="l465">             <b class="s005CC579B8FF">$(filter(</b><b class="sD73A49F97583">!=</b><b class="s005CC579B8FF">(0), reps))</b><b class="s032F629ECBFF"> share a variable or factor; use tree_schedule(g) or a replica schedule&quot;</b>))</span>
+<span data-line id="l466">        <b class="s005CC579B8FF">only</b>(reps) <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">&amp;&amp; continue                      </b><b class="s6A737D6A737D"># lifted from replica 1</b></span>
+<span data-line id="l467">        <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">any</b>(c <b class="sD73A49F97583">-&gt;</b> c[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:factor </b><b class="sD73A49F97583">&amp;&amp;</b> g<b class="sD73A49F97583">.</b>factors[c[<b class="s005CC579B8FF">2</b>]]<b class="sD73A49F97583">.</b>rule <b class="sD73A49F97583">isa</b> MeanField, comp)</span>
+<span data-line id="l468">            <b class="s6A737D6A737D"># a hybrid component: its belief-propagation clusters must be trees (checked there)</b></span>
+<span data-line id="l469">            ts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_hybrid_tasks</b>(g, [c[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> comp <b class="sD73A49F97583">if</b> c[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:variable</b>])</span>
+<span data-line id="l470">            hybrid <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l471">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l472">            ne <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sum</b>(c <b class="sD73A49F97583">-&gt;</b> c[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:factor </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">factor_degree</b>(g, c[<b class="s005CC579B8FF">2</b>]) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0</b>, comp)</span>
+<span data-line id="l473">            ne <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(comp) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l474">                <b class="s032F629ECBFF">&quot;a component of the graph has a loop; plate_schedule(g) builds tree schedules only&quot;</b>))</span>
+<span data-line id="l475">            root <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">something</b>(<b class="s005CC579B8FF">findfirst</b>(c <b class="sD73A49F97583">-&gt;</b> (c[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:variable </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">variable_degree</b>(g, c[<b class="s005CC579B8FF">2</b>]) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">factor_degree</b>(g, c[<b class="s005CC579B8FF">2</b>])) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b>, comp), <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l476">            ts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">tasks</b>(<b class="s005CC579B8FF">_tree_sweeps</b>(g, comp[root]))</span>
+<span data-line id="l477">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l478">        sub <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">plate_schedule</b>(g, ts; plate <b class="sD73A49F97583">=</b> pl<b class="sD73A49F97583">.</b>name)</span>
+<span data-line id="l479">        <b class="s005CC579B8FF">append!</b>(groups, sub<b class="sD73A49F97583">.</b>groups); <b class="s005CC579B8FF">append!</b>(plans, sub<b class="sD73A49F97583">.</b>plans)</span>
+<span data-line id="l480">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l481">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">PlateSchedule</b>(groups, plans, hybrid, g)</span>
+<span data-line id="l482"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l483"></span>
+<span data-line id="l484"><b class="s6A737D6A737D"># The nodes reachable from `node`, breadth first.</b></span>
+<span data-line id="l485"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_component</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, node)</span>
+<span data-line id="l486">    out <b class="sD73A49F97583">=</b> [node]; seen <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set</b>([node]); i <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l487">    <b class="sD73A49F97583">while</b> i <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">length</b>(out)</span>
+<span data-line id="l488">        kind, id <b class="sD73A49F97583">=</b> out[i]; i <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l489">        nbrs <b class="sD73A49F97583">=</b> kind <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:variable </b><b class="sD73A49F97583">?</b></span>
+<span data-line id="l490">            [(<b class="s005CC579B8FF">:factor</b>, g<b class="sD73A49F97583">.</b>edges[e]<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">for</b> e <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_variable[id]] <b class="sD73A49F97583">:</b></span>
+<span data-line id="l491">            [(<b class="s005CC579B8FF">:variable</b>, g<b class="sD73A49F97583">.</b>edges[e]<b class="sD73A49F97583">.</b>variable) <b class="sD73A49F97583">for</b> e <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_factor[id]]</span>
+<span data-line id="l492">        <b class="sD73A49F97583">for</b> m <b class="sD73A49F97583">in</b> nbrs</span>
+<span data-line id="l493">            m <b class="sD73A49F97583">in</b> seen <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l494">            <b class="s005CC579B8FF">push!</b>(seen, m); <b class="s005CC579B8FF">push!</b>(out, m)</span>
+<span data-line id="l495">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l496">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l497">    <b class="sD73A49F97583">return</b> out</span>
+<span data-line id="l498"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l499"></span>
+<span data-line id="l500"><b class="s6A737D6A737D"># --- Grouped execution ---------------------------------------------------------</b></span>
+<span data-line id="l501"></span>
+<span data-line id="l502"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">sweep!</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, sched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PlateSchedule</b>, <b class="s005CC579B8FF">@nospecialize</b>(ps), <b class="s005CC579B8FF">@nospecialize</b>(st); damping<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>)</span>
+<span data-line id="l503">    <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&lt;=</b> damping <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;damping must be in [0, 1); got </b><b class="s005CC579B8FF">$damping</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l504">    s<b class="sD73A49F97583">.</b>iteration <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l505">    maxres <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l506">    later <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_DeviceResiduals</b>(<b class="s005CC579B8FF">length</b>(sched<b class="sD73A49F97583">.</b>groups))</span>
+<span data-line id="l507">    ps, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_indexed</b>(ps), <b class="s005CC579B8FF">_statebuffer</b>(st)</span>
+<span data-line id="l508">    <b class="s6A737D6A737D"># The plans hold the block row numbers of `MessageStore(g)` (P22): a store numbered otherwise</b></span>
+<span data-line id="l509">    <b class="s6A737D6A737D"># runs the groups without them.</b></span>
+<span data-line id="l510">    planned <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_graph_layout</b>(s, g)</span>
+<span data-line id="l511">    <b class="sD73A49F97583">for</b> (grp, plan0) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(sched<b class="sD73A49F97583">.</b>groups, planned <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_plans_for</b>(sched, g) <b class="sD73A49F97583">:</b> sched<b class="sD73A49F97583">.</b>plans)</span>
+<span data-line id="l512">        plan <b class="sD73A49F97583">=</b> planned <b class="sD73A49F97583">?</b> plan0 <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l513">        res, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(grp) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_step_each!</b>(s, g, grp, ps, st, damping) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l514">                  plan <b class="sD73A49F97583">isa</b> _CavityPlan <b class="sD73A49F97583">?</b> (<b class="s005CC579B8FF">_step_cavity!</b>(s, g, grp, plan, later), st) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l515">                  <b class="s005CC579B8FF">_to_factor_group</b>(g, grp) <b class="sD73A49F97583">?</b> (<b class="s005CC579B8FF">_step_to_factor_group!</b>(s, g, grp), st) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l516">                  plan <b class="sD73A49F97583">isa</b> _GroupPlan <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_step_planned!</b>(s, g, grp, plan, ps, st, damping, later) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l517">                  <b class="s005CC579B8FF">_batchable</b>(s, g, grp) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_step_group!</b>(s, g, grp, ps, st, damping) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l518">                  <b class="s005CC579B8FF">_step_each!</b>(s, g, grp, ps, st, damping)</span>
+<span data-line id="l519">        maxres <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(maxres, res)</span>
+<span data-line id="l520">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l521">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">max</b>(maxres, <b class="s005CC579B8FF">_gather</b>(later)), <b class="s005CC579B8FF">_tree</b>(st)</span>
+<span data-line id="l522"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l523"></span>
+<span data-line id="l524"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_step_each!</b>(s, g, grp, ps, st, damping)</span>
+<span data-line id="l525">    maxres <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l526">    <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in</b> grp</span>
+<span data-line id="l527">        _, res, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">step!</b>(s, g, t, ps, st; damping)</span>
+<span data-line id="l528">        maxres <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(maxres, res)</span>
+<span data-line id="l529">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l530">    <b class="sD73A49F97583">return</b> maxres, st</span>
+<span data-line id="l531"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l532"></span>
+<span data-line id="l533"><b class="s6A737D6A737D"># Variable -&gt; factor messages: each is the product of the other messages at its variable, which</b></span>
+<span data-line id="l534"><b class="s6A737D6A737D"># no member of the group writes (they write variable -&gt; factor messages only).</b></span>
+<span data-line id="l535"><b class="s6F42C1B392F0">_to_factor_group</b>(g, grp) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(t <b class="sD73A49F97583">-&gt;</b> t<b class="sD73A49F97583">.</b>kind <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:to_factor </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">can_absorb</b>(g, t<b class="sD73A49F97583">.</b>edge), grp)</span>
+<span data-line id="l536"></span>
+<span data-line id="l537"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_step_to_factor_group!</b>(s, g, grp)</span>
+<span data-line id="l538">    maxres <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l539">    <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in</b> grp</span>
+<span data-line id="l540">        e <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]</span>
+<span data-line id="l541">        belief <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">excluded_marginal</b>(s, g, e<b class="sD73A49F97583">.</b>variable, t<b class="sD73A49F97583">.</b>edge)</span>
+<span data-line id="l542">        belief <b class="sD73A49F97583">=</b> e<b class="sD73A49F97583">.</b>detach <b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(belief) <b class="sD73A49F97583">:</b> belief</span>
+<span data-line id="l543">        maxres <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(maxres, <b class="s005CC579B8FF">_residual</b>(<b class="s005CC579B8FF">_belief</b>(s<b class="sD73A49F97583">.</b>to_factor, t<b class="sD73A49F97583">.</b>edge), belief))</span>
+<span data-line id="l544">        <b class="s005CC579B8FF">_put!</b>(s<b class="sD73A49F97583">.</b>to_factor, t<b class="sD73A49F97583">.</b>edge, belief, s<b class="sD73A49F97583">.</b>iteration)</span>
+<span data-line id="l545">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l546">    <b class="sD73A49F97583">return</b> maxres</span>
+<span data-line id="l547"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l548"></span>
+<span data-line id="l549"><b class="s6A737D6A737D"># Whether the store has the graph&#039;s block rows (a store built from vectors has none).</b></span>
+<span data-line id="l550"><b class="s6F42C1B392F0">_has_rows</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, g) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(s<b class="sD73A49F97583">.</b>to_variable<b class="sD73A49F97583">.</b>rows) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(s<b class="sD73A49F97583">.</b>to_factor<b class="sD73A49F97583">.</b>rows) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">sum</b>(pl <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">size</b>(pl<b class="sD73A49F97583">.</b>edges, <b class="s005CC579B8FF">1</b>), g<b class="sD73A49F97583">.</b>plates; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l551"><b class="s6F42C1B392F0">_has_rows</b>(s, g) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l552"></span>
+<span data-line id="l553"><b class="s6A737D6A737D"># Whether both directions of the store number their block rows as `MessageStore(g)` does</b></span>
+<span data-line id="l554"><b class="s6A737D6A737D"># (`_block_rows(g)`), which is what the plans of `plate_schedule` were built against. A store</b></span>
+<span data-line id="l555"><b class="s6A737D6A737D"># without rows has nothing a plan could write to wrongly. One pass over the plate edges per sweep.</b></span>
+<span data-line id="l556"><b class="s6F42C1B392F0">_graph_layout</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, g) <b class="sD73A49F97583">= !</b><b class="s005CC579B8FF">_has_rows</b>(s, g) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l557">    (<b class="s005CC579B8FF">_graph_layout</b>(s<b class="sD73A49F97583">.</b>to_variable, g) <b class="sD73A49F97583">&amp;&amp;</b> (s<b class="sD73A49F97583">.</b>to_factor<b class="sD73A49F97583">.</b>rows <b class="sD73A49F97583">===</b> s<b class="sD73A49F97583">.</b>to_variable<b class="sD73A49F97583">.</b>rows <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_graph_layout</b>(s<b class="sD73A49F97583">.</b>to_factor, g)))</span>
+<span data-line id="l558"><b class="s6F42C1B392F0">_graph_layout</b>(s, g) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l559"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_graph_layout</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">EdgeMessages</b>, g)</span>
+<span data-line id="l560">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l561">    <b class="sD73A49F97583">for</b> pl <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>plates, k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(pl<b class="sD73A49F97583">.</b>edges, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l562">        r <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l563">        r <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">length</b>(m<b class="sD73A49F97583">.</b>rows) <b class="sD73A49F97583">&amp;&amp;</b> m<b class="sD73A49F97583">.</b>rows[r] <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">view</b>(pl<b class="sD73A49F97583">.</b>edges, k, :) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l564">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l565">    <b class="sD73A49F97583">return</b> r <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(m<b class="sD73A49F97583">.</b>rows)</span>
+<span data-line id="l566"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l567"></span>
+<span data-line id="l568"><b class="s6A737D6A737D"># A cavity group on blocks: the combine of the other rows at each member&#039;s variable, one block</b></span>
+<span data-line id="l569"><b class="s6A737D6A737D"># operation per row. Falls back to the per-edge path when a variable is pinned or a row is</b></span>
+<span data-line id="l570"><b class="s6A737D6A737D"># partly filled.</b></span>
+<span data-line id="l571"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_step_cavity!</b>(s, g, grp, plan<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_CavityPlan</b>, later)</span>
+<span data-line id="l572">    <b class="s005CC579B8FF">_has_rows</b>(s, g) <b class="sD73A49F97583">&amp;&amp;</b> (<b class="s005CC579B8FF">isempty</b>(s<b class="sD73A49F97583">.</b>pins) <b class="sD73A49F97583">|| !</b><b class="s005CC579B8FF">any</b>(t <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_pin</b>(s, g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]<b class="sD73A49F97583">.</b>variable) <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b>, grp)) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l573">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_step_to_factor_group!</b>(s, g, grp)</span>
+<span data-line id="l574">    acc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">TrivialBlock</b>(<b class="s005CC579B8FF">length</b>(grp))</span>
+<span data-line id="l575">    <b class="sD73A49F97583">for</b> r <b class="sD73A49F97583">in</b> plan<b class="sD73A49F97583">.</b>others</span>
+<span data-line id="l576">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_block</b>(s<b class="sD73A49F97583">.</b>to_variable, r)</span>
+<span data-line id="l577">        b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l578">        b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">missing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_step_to_factor_group!</b>(s, g, grp)</span>
+<span data-line id="l579">        acc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">combine_blocks</b>(acc, b)</span>
+<span data-line id="l580">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l581">    old <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_block</b>(s<b class="sD73A49F97583">.</b>to_factor, plan<b class="sD73A49F97583">.</b>target)</span>
+<span data-line id="l582">    res <b class="sD73A49F97583">=</b> old <b class="sD73A49F97583">isa</b> BeliefBlock <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_deferred_distance!</b>(later, old, acc) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">Inf</b></span>
+<span data-line id="l583">    <b class="s005CC579B8FF">_set_block!</b>(s<b class="sD73A49F97583">.</b>to_factor, plan<b class="sD73A49F97583">.</b>target, acc, s<b class="sD73A49F97583">.</b>iteration)</span>
+<span data-line id="l584">    <b class="sD73A49F97583">return</b> res</span>
+<span data-line id="l585"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l586"></span>
+<span data-line id="l587"><b class="s6A737D6A737D"># Whether the group&#039;s factor -&gt; variable messages can be computed together (see `PlateSchedule`).</b></span>
+<span data-line id="l588"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_batchable</b>(s, g, grp)</span>
+<span data-line id="l589">    t1 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(grp)</span>
+<span data-line id="l590">    t1<b class="sD73A49F97583">.</b>kind <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:to_variable </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">can_emit</b>(g, t1<b class="sD73A49F97583">.</b>edge) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l591">    e1 <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges[t1<b class="sD73A49F97583">.</b>edge]</span>
+<span data-line id="l592">    fn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factornode</b>(g, e1<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l593">    fn<b class="sD73A49F97583">.</b>rule <b class="sD73A49F97583">isa</b> BeliefPropagation <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l594">    chans <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">available_channels</b>(s, g, e1<b class="sD73A49F97583">.</b>factor; skip <b class="sD73A49F97583">=</b> t1<b class="sD73A49F97583">.</b>edge)</span>
+<span data-line id="l595">    <b class="s6A737D6A737D"># no inputs and no method for that polarity: `step!` sends TrivialBelief() with a warning</b></span>
+<span data-line id="l596">    <b class="s005CC579B8FF">isempty</b>(chans) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">issink</b>(fn<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l597">        <b class="sD73A49F97583">!</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">supports_polarity</b>(fn<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">resolve_polarity</b>(g, e1<b class="sD73A49F97583">.</b>factor, e1<b class="sD73A49F97583">.</b>channel, chans)) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l598">    targets <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set{Int}</b>()</span>
+<span data-line id="l599">    <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in</b> grp</span>
+<span data-line id="l600">        t<b class="sD73A49F97583">.</b>kind <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:to_variable </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">can_emit</b>(g, t<b class="sD73A49F97583">.</b>edge) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l601">        e <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]</span>
+<span data-line id="l602">        h <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factornode</b>(g, e<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l603">        e<b class="sD73A49F97583">.</b>channel <b class="sD73A49F97583">===</b> e1<b class="sD73A49F97583">.</b>channel <b class="sD73A49F97583">&amp;&amp;</b> h<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">===</b> fn<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">&amp;&amp;</b> h<b class="sD73A49F97583">.</b>rule <b class="sD73A49F97583">isa</b> BeliefPropagation <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l604">        e<b class="sD73A49F97583">.</b>variable <b class="sD73A49F97583">in</b> targets <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l605">        <b class="s005CC579B8FF">push!</b>(targets, e<b class="sD73A49F97583">.</b>variable)</span>
+<span data-line id="l606">        <b class="s005CC579B8FF">available_channels</b>(s, g, e<b class="sD73A49F97583">.</b>factor; skip <b class="sD73A49F97583">=</b> t<b class="sD73A49F97583">.</b>edge) <b class="sD73A49F97583">==</b> chans <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l607">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l608">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l609"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l610"></span>
+<span data-line id="l611"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_step_group!</b>(s, g, grp, ps, st, damping)</span>
+<span data-line id="l612">    e1 <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges[<b class="s005CC579B8FF">first</b>(grp)<b class="sD73A49F97583">.</b>edge]</span>
+<span data-line id="l613">    fn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factornode</b>(g, e1<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l614">    chans <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">available_channels</b>(s, g, e1<b class="sD73A49F97583">.</b>factor; skip <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(grp)<b class="sD73A49F97583">.</b>edge)</span>
+<span data-line id="l615">    pol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">resolve_polarity</b>(g, e1<b class="sD73A49F97583">.</b>factor, e1<b class="sD73A49F97583">.</b>channel, chans)</span>
+<span data-line id="l616">    <b class="s005CC579B8FF">foreach</b>(t <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">check_legal</b>(g, g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]<b class="sD73A49F97583">.</b>factor, pol), grp)   <b class="s6A737D6A737D"># edge directions may differ</b></span>
+<span data-line id="l617">    psf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_factor_parameters</b>(fn, <b class="s005CC579B8FF">_subtree</b>(ps, fn<b class="sD73A49F97583">.</b>params))</span>
+<span data-line id="l618">    stf0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_stored</b>(st, fn<b class="sD73A49F97583">.</b>params); stf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">something</b>(stf0, <b class="s005CC579B8FF">NamedTuple</b>())</span>
+<span data-line id="l619">    inputs <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_inputs</b>(s, g, g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]<b class="sD73A49F97583">.</b>factor, chans) <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in</b> grp]</span>
+<span data-line id="l620">    priors <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_LazyPriors</b>(s, g, grp)</span>
+<span data-line id="l621">    factors <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">factornode</b>(g, g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]<b class="sD73A49F97583">.</b>factor)<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">for</b> t <b class="sD73A49F97583">in</b> grp]</span>
+<span data-line id="l622">    beliefs, stf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factor_messages</b>(factors, e1<b class="sD73A49F97583">.</b>channel, pol, inputs, priors, psf, stf)</span>
+<span data-line id="l623">    <b class="s005CC579B8FF">length</b>(beliefs) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(grp) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l624">        <b class="s032F629ECBFF">&quot;factor_messages of </b><b class="s005CC579B8FF">$(nameof(typeof(fn</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">factor)))</b><b class="s032F629ECBFF"> returned </b><b class="s005CC579B8FF">$(length(beliefs))</b><b class="s032F629ECBFF"> messages for </b><b class="s005CC579B8FF">$(length(grp))</b><b class="s032F629ECBFF"> replicas&quot;</b>))</span>
+<span data-line id="l625">    maxres <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l626">    <b class="sD73A49F97583">for</b> (t, belief) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(grp, beliefs)</span>
+<span data-line id="l627">        e <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]</span>
+<span data-line id="l628">        old <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_belief</b>(s<b class="sD73A49F97583">.</b>to_variable, t<b class="sD73A49F97583">.</b>edge)</span>
+<span data-line id="l629">        <b class="sD73A49F97583">if</b> old <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> damping <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l630">            belief <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">damp</b>(belief, old, <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> damping)</span>
+<span data-line id="l631">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l632">        belief <b class="sD73A49F97583">=</b> e<b class="sD73A49F97583">.</b>detach <b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(belief) <b class="sD73A49F97583">:</b> belief</span>
+<span data-line id="l633">        maxres <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(maxres, <b class="s005CC579B8FF">_residual</b>(old, belief))</span>
+<span data-line id="l634">        <b class="s005CC579B8FF">_put!</b>(s<b class="sD73A49F97583">.</b>to_variable, t<b class="sD73A49F97583">.</b>edge, belief, s<b class="sD73A49F97583">.</b>iteration)</span>
+<span data-line id="l635">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l636">    <b class="sD73A49F97583">return</b> maxres, <b class="s005CC579B8FF">_writeback</b>(st, fn<b class="sD73A49F97583">.</b>params, stf0, stf)</span>
+<span data-line id="l637"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l638"></span>
+<span data-line id="l639"><b class="s6A737D6A737D"># The `priors` of a group, computed when a factor reads them (most ignore them). Read before</b></span>
+<span data-line id="l640"><b class="s6A737D6A737D"># any member&#039;s message is committed, so they are the sequential schedule&#039;s priors.</b></span>
+<span data-line id="l641"><b class="sD73A49F97583">struct</b> _LazyPriors{S,G} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractVector{Any}</b></span>
+<span data-line id="l642">    s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l643">    g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">G</b></span>
+<span data-line id="l644">    grp<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{MessageTask}</b></span>
+<span data-line id="l645"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l646">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">size</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_LazyPriors</b>) <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">length</b>(p<b class="sD73A49F97583">.</b>grp),)</span>
+<span data-line id="l647">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">getindex</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_LazyPriors</b>, i<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">excluded_marginal</b>(p<b class="sD73A49F97583">.</b>s, p<b class="sD73A49F97583">.</b>g, p<b class="sD73A49F97583">.</b>g<b class="sD73A49F97583">.</b>edges[p<b class="sD73A49F97583">.</b>grp[i]<b class="sD73A49F97583">.</b>edge]<b class="sD73A49F97583">.</b>variable, p<b class="sD73A49F97583">.</b>grp[i]<b class="sD73A49F97583">.</b>edge)</span>
+<span data-line id="l648"></span>
+<span data-line id="l649"><b class="s6F42C1B392F0">_informative_input</b>(s, e) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">has_to_factor</b>(s, e) <b class="sD73A49F97583">&amp;&amp; !</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isuninformative</b>(<b class="s005CC579B8FF">_belief</b>(s<b class="sD73A49F97583">.</b>to_factor, e))</span>
+<span data-line id="l650"></span>
+<span data-line id="l651"><b class="s6A737D6A737D"># A group with a `_GroupPlan`: availability is read through the plan&#039;s edges, the polarity is</b></span>
+<span data-line id="l652"><b class="s6A737D6A737D"># resolved and checked on the first member only (the plan holds one layout of channels and</b></span>
+<span data-line id="l653"><b class="s6A737D6A737D"># directions, and one factor type), and the inputs are gathered without searching edges.</b></span>
+<span data-line id="l654"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_step_planned!</b>(s, g, grp, plan<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_GroupPlan</b>, <b class="s005CC579B8FF">@nospecialize</b>(ps), <b class="s005CC579B8FF">@nospecialize</b>(st), damping, later)</span>
+<span data-line id="l655">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">_has_rows</b>(s, g) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">!=</b>(<b class="s005CC579B8FF">0</b>), plan<b class="sD73A49F97583">.</b>rows)</span>
+<span data-line id="l656">        r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_step_blocks!</b>(s, g, grp, plan, ps, st, damping, later)</span>
+<span data-line id="l657">        r <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return</b> r</span>
+<span data-line id="l658">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l659">    <b class="s6A737D6A737D"># expectation propagation is batched on blocks only; otherwise each message goes through `step!`</b></span>
+<span data-line id="l660">    plan<b class="sD73A49F97583">.</b>ep <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">_step_each!</b>(s, g, grp, ps, st, damping)</span>
+<span data-line id="l661">    E, n, nc <b class="sD73A49F97583">=</b> plan<b class="sD73A49F97583">.</b>edges, <b class="s005CC579B8FF">length</b>(grp), <b class="s005CC579B8FF">length</b>(plan<b class="sD73A49F97583">.</b>channels)</span>
+<span data-line id="l662">    mask <b class="sD73A49F97583">=</b> [j <b class="sD73A49F97583">!=</b> plan<b class="sD73A49F97583">.</b>target <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_informative_input</b>(s, E[j, <b class="s005CC579B8FF">1</b>]) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>nc]</span>
+<span data-line id="l663">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">2</b><b class="sD73A49F97583">:</b>n, j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>nc</span>
+<span data-line id="l664">        j <b class="sD73A49F97583">==</b> plan<b class="sD73A49F97583">.</b>target <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l665">        <b class="s005CC579B8FF">_informative_input</b>(s, E[j, i]) <b class="sD73A49F97583">==</b> mask[j] <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">_step_each!</b>(s, g, grp, ps, st, damping)</span>
+<span data-line id="l666">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l667">    js <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(mask)</span>
+<span data-line id="l668">    chans <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(plan<b class="sD73A49F97583">.</b>channels[js])</span>
+<span data-line id="l669">    e1 <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges[<b class="s005CC579B8FF">first</b>(grp)<b class="sD73A49F97583">.</b>edge]</span>
+<span data-line id="l670">    fn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factornode</b>(g, e1<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l671">    pol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">resolve_polarity</b>(g, e1<b class="sD73A49F97583">.</b>factor, e1<b class="sD73A49F97583">.</b>channel, chans)</span>
+<span data-line id="l672">    <b class="s005CC579B8FF">isempty</b>(chans) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">issink</b>(fn<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">&amp;&amp; !</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">supports_polarity</b>(fn<b class="sD73A49F97583">.</b>factor, pol) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l673">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_step_each!</b>(s, g, grp, ps, st, damping)</span>
+<span data-line id="l674">    <b class="s005CC579B8FF">check_legal</b>(g, e1<b class="sD73A49F97583">.</b>factor, pol)</span>
+<span data-line id="l675">    trees <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_group_trees</b>(fn, plan<b class="sD73A49F97583">.</b>keys, ps, st)</span>
+<span data-line id="l676">    trees <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">_step_each!</b>(s, g, grp, ps, st, damping)</span>
+<span data-line id="l677">    psf, stf0, stf <b class="sD73A49F97583">=</b> trees</span>
+<span data-line id="l678">    inputs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_gather_inputs</b>(NamedTuple{chans}, s<b class="sD73A49F97583">.</b>to_factor, E, js)</span>
+<span data-line id="l679">    beliefs, stf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factor_messages</b>(plan<b class="sD73A49F97583">.</b>factors, e1<b class="sD73A49F97583">.</b>channel, pol, inputs, <b class="s005CC579B8FF">_LazyPriors</b>(s, g, grp), psf, stf)</span>
+<span data-line id="l680">    <b class="s005CC579B8FF">length</b>(beliefs) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l681">        <b class="s032F629ECBFF">&quot;factor_messages of </b><b class="s005CC579B8FF">$(nameof(typeof(fn</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">factor)))</b><b class="s032F629ECBFF"> returned </b><b class="s005CC579B8FF">$(length(beliefs))</b><b class="s032F629ECBFF"> messages for </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> replicas&quot;</b>))</span>
+<span data-line id="l682">    plan<b class="sD73A49F97583">.</b>keys <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_empty_graph_state</b>(stf) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">_step_each!</b>(s, g, grp, ps, st, damping)</span>
+<span data-line id="l683">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_commit_group!</b>(s, g, grp, beliefs, damping), <b class="s005CC579B8FF">_group_writeback</b>(st, fn, plan<b class="sD73A49F97583">.</b>keys, stf0, stf)</span>
+<span data-line id="l684"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l685"></span>
+<span data-line id="l686"><b class="s6A737D6A737D"># The planned group on blocks: inputs are the rows&#039; blocks, the result is one block for the target</b></span>
+<span data-line id="l687"><b class="s6A737D6A737D"># row. Returns `nothing` (nothing done) when a row is partly filled or partly uninformative.</b></span>
+<span data-line id="l688"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_step_blocks!</b>(s, g, grp, plan<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_GroupPlan</b>, <b class="s005CC579B8FF">@nospecialize</b>(ps), <b class="s005CC579B8FF">@nospecialize</b>(st), damping, later)</span>
+<span data-line id="l689">    n, nc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(grp), <b class="s005CC579B8FF">length</b>(plan<b class="sD73A49F97583">.</b>channels)</span>
+<span data-line id="l690">    blocks <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{Any}</b>(<b class="s005CC579B8FF">nothing</b>, nc)</span>
+<span data-line id="l691">    mask <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">falses</b>(nc)</span>
+<span data-line id="l692">    <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>nc</span>
+<span data-line id="l693">        j <b class="sD73A49F97583">==</b> plan<b class="sD73A49F97583">.</b>target <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l694">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_block</b>(s<b class="sD73A49F97583">.</b>to_factor, plan<b class="sD73A49F97583">.</b>rows[j])</span>
+<span data-line id="l695">        b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">missing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l696">        b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l697">        u <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_uninformative</b>(b)</span>
+<span data-line id="l698">        u <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">missing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l699">        u <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l700">        blocks[j], mask[j] <b class="sD73A49F97583">=</b> b, <b class="s005CC579B8FF">true</b></span>
+<span data-line id="l701">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l702">    js <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(mask)</span>
+<span data-line id="l703">    chans <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(plan<b class="sD73A49F97583">.</b>channels[js])</span>
+<span data-line id="l704">    e1 <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges[<b class="s005CC579B8FF">first</b>(grp)<b class="sD73A49F97583">.</b>edge]</span>
+<span data-line id="l705">    fn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factornode</b>(g, e1<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l706">    pol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">resolve_polarity</b>(g, e1<b class="sD73A49F97583">.</b>factor, e1<b class="sD73A49F97583">.</b>channel, chans)</span>
+<span data-line id="l707">    <b class="s005CC579B8FF">isempty</b>(chans) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">issink</b>(fn<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">&amp;&amp; !</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">supports_polarity</b>(fn<b class="sD73A49F97583">.</b>factor, pol) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l708">    <b class="s005CC579B8FF">check_legal</b>(g, e1<b class="sD73A49F97583">.</b>factor, pol)</span>
+<span data-line id="l709">    trees <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_group_trees</b>(fn, plan<b class="sD73A49F97583">.</b>keys, ps, st)</span>
+<span data-line id="l710">    trees <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l711">    psf, stf0, stf <b class="sD73A49F97583">=</b> trees</span>
+<span data-line id="l712">    inputs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple{chans}</b>(<b class="s005CC579B8FF">Tuple</b>(blocks[js]))</span>
+<span data-line id="l713">    <b class="sD73A49F97583">if</b> plan<b class="sD73A49F97583">.</b>ep <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing                 </b><b class="s6A737D6A737D"># an EP update would be skipped, or a pin: the per-edge path decides</b></span>
+<span data-line id="l714">        <b class="s005CC579B8FF">isempty</b>(s<b class="sD73A49F97583">.</b>pins) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">any</b>(_indefinite_block, blocks[js]) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l715">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l716">    out, stf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factor_messages</b>(plan<b class="sD73A49F97583">.</b>factors, e1<b class="sD73A49F97583">.</b>channel, pol, inputs, <b class="s005CC579B8FF">_LazyPriors</b>(s, g, grp), psf, stf)</span>
+<span data-line id="l717">    out <b class="sD73A49F97583">isa</b> BeliefBlock <b class="sD73A49F97583">||</b> (out <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">belief_block</b>(out))</span>
+<span data-line id="l718">    <b class="s005CC579B8FF">nreplicas</b>(out) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l719">        <b class="s032F629ECBFF">&quot;factor_messages of </b><b class="s005CC579B8FF">$(nameof(typeof(fn</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">factor)))</b><b class="s032F629ECBFF"> returned </b><b class="s005CC579B8FF">$(nreplicas(out))</b><b class="s032F629ECBFF"> messages for </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> replicas&quot;</b>))</span>
+<span data-line id="l720">    plan<b class="sD73A49F97583">.</b>keys <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_empty_graph_state</b>(stf) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l721">    <b class="sD73A49F97583">if</b> plan<b class="sD73A49F97583">.</b>ep <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l722">        cav <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_cavity_block</b>(s, plan<b class="sD73A49F97583">.</b>ep, n)</span>
+<span data-line id="l723">        cav <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l724">        out <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ep_block</b>(out, cav)</span>
+<span data-line id="l725">        out <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l726">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l727">    st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_group_writeback</b>(st, fn, plan<b class="sD73A49F97583">.</b>keys, stf0, stf)</span>
+<span data-line id="l728">    <b class="sD73A49F97583">if</b> damping <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">||</b> plan<b class="sD73A49F97583">.</b>detach</span>
+<span data-line id="l729">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_commit_group!</b>(s, g, grp, <b class="s005CC579B8FF">replicas</b>(out), damping), st</span>
+<span data-line id="l730">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l731">    r <b class="sD73A49F97583">=</b> plan<b class="sD73A49F97583">.</b>rows[plan<b class="sD73A49F97583">.</b>target]</span>
+<span data-line id="l732">    old <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_block</b>(s<b class="sD73A49F97583">.</b>to_variable, r)</span>
+<span data-line id="l733">    res <b class="sD73A49F97583">=</b> old <b class="sD73A49F97583">isa</b> BeliefBlock <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_deferred_distance!</b>(later, old, out) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">Inf</b></span>
+<span data-line id="l734">    <b class="s005CC579B8FF">_set_block!</b>(s<b class="sD73A49F97583">.</b>to_variable, r, out, s<b class="sD73A49F97583">.</b>iteration)</span>
+<span data-line id="l735">    <b class="sD73A49F97583">return</b> res, st</span>
+<span data-line id="l736"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l737"></span>
+<span data-line id="l738"><b class="s6A737D6A737D"># A planned group&#039;s parameters and state, `(psf, stf0, stf)`: the tied key&#039;s, or for untied members</b></span>
+<span data-line id="l739"><b class="s6A737D6A737D"># (`keys`) empty trees when every member&#039;s parameters and state are empty, else `nothing` (the</b></span>
+<span data-line id="l740"><b class="s6A737D6A737D"># group then goes edge by edge, as `step!` reads each member&#039;s own key).</b></span>
+<span data-line id="l741"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_group_trees</b>(fn, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, ps, st)</span>
+<span data-line id="l742">    psf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_factor_parameters</b>(fn, <b class="s005CC579B8FF">_subtree</b>(ps, fn<b class="sD73A49F97583">.</b>params))</span>
+<span data-line id="l743">    stf0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_stored</b>(st, fn<b class="sD73A49F97583">.</b>params)</span>
+<span data-line id="l744">    <b class="sD73A49F97583">return</b> psf, stf0, <b class="s005CC579B8FF">something</b>(stf0, <b class="s005CC579B8FF">NamedTuple</b>())</span>
+<span data-line id="l745"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l746"><b class="s6F42C1B392F0">_group_trees</b>(fn, keys<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Symbol}</b>, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_untied_empty</b>(keys, ps, st) <b class="sD73A49F97583">?</b> (<b class="s005CC579B8FF">NamedTuple</b>(), <b class="s005CC579B8FF">nothing</b>, <b class="s005CC579B8FF">NamedTuple</b>()) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l747"></span>
+<span data-line id="l748"><b class="s6F42C1B392F0">_untied_empty</b>(keys, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l749">    <b class="s005CC579B8FF">all</b>(k <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">isempty</b>(<b class="s005CC579B8FF">_subtree</b>(ps, k)) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_empty_graph_state</b>(<b class="s005CC579B8FF">something</b>(<b class="s005CC579B8FF">_stored</b>(st, k), <b class="s005CC579B8FF">NamedTuple</b>())), keys)</span>
+<span data-line id="l750"></span>
+<span data-line id="l751"><b class="s6A737D6A737D"># Untied members leave the state as it was (it is empty, and the factors returned an empty one).</b></span>
+<span data-line id="l752"><b class="s6F42C1B392F0">_group_writeback</b>(st, fn, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, stf0, stf) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_writeback</b>(st, fn<b class="sD73A49F97583">.</b>params, stf0, stf)</span>
+<span data-line id="l753"><b class="s6F42C1B392F0">_group_writeback</b>(st, fn, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Symbol}</b>, stf0, stf) <b class="sD73A49F97583">=</b> st</span>
+<span data-line id="l754"></span>
+<span data-line id="l755"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_gather_inputs</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{NT}</b>, tf, E, js) <b class="sD73A49F97583">where</b> {NT}</span>
+<span data-line id="l756">    <b class="sD73A49F97583">return</b> [<b class="s005CC579B8FF">NT</b>(<b class="s005CC579B8FF">Tuple</b>(<b class="s005CC579B8FF">_belief</b>(tf, E[j, i]) <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in</b> js)) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(E, <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l757"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l758"></span>
+<span data-line id="l759"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_commit_group!</b>(s, g, grp, beliefs, damping)</span>
+<span data-line id="l760">    maxres <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l761">    <b class="sD73A49F97583">for</b> (t, belief) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(grp, beliefs)</span>
+<span data-line id="l762">        e <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges[t<b class="sD73A49F97583">.</b>edge]</span>
+<span data-line id="l763">        old <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_belief</b>(s<b class="sD73A49F97583">.</b>to_variable, t<b class="sD73A49F97583">.</b>edge)</span>
+<span data-line id="l764">        <b class="sD73A49F97583">if</b> old <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> damping <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l765">            belief <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">damp</b>(belief, old, <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> damping)</span>
+<span data-line id="l766">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l767">        belief <b class="sD73A49F97583">=</b> e<b class="sD73A49F97583">.</b>detach <b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(belief) <b class="sD73A49F97583">:</b> belief</span>
+<span data-line id="l768">        maxres <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(maxres, <b class="s005CC579B8FF">_residual</b>(old, belief))</span>
+<span data-line id="l769">        <b class="s005CC579B8FF">_put!</b>(s<b class="sD73A49F97583">.</b>to_variable, t<b class="sD73A49F97583">.</b>edge, belief, s<b class="sD73A49F97583">.</b>iteration)</span>
+<span data-line id="l770">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l771">    <b class="sD73A49F97583">return</b> maxres</span>
+<span data-line id="l772"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l773"></span>
+<span data-line id="l774"><b class="s6F42C1B392F0">_default_criterion</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PlateSchedule</b>) <b class="sD73A49F97583">=</b> s<b class="sD73A49F97583">.</b>hybrid <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:marginals </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:messages</b></span>
+<span data-line id="l775"></span>
+<span data-line id="l776"><b class="s6A737D6A737D"># --- Expectation propagation on blocks ------------------------------------------------</b></span>
+<span data-line id="l777"></span>
+<span data-line id="l778"><b class="s6A737D6A737D"># The cavity block of a group&#039;s targets: the combine of the other rows at their variables, as</b></span>
+<span data-line id="l779"><b class="s6A737D6A737D"># `excluded_marginal` combines the other edges (a row without messages is skipped). `nothing`</b></span>
+<span data-line id="l780"><b class="s6A737D6A737D"># when a row is partly filled.</b></span>
+<span data-line id="l781"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_cavity_block</b>(s, plan<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_CavityPlan</b>, n)</span>
+<span data-line id="l782">    acc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">TrivialBlock</b>(n)</span>
+<span data-line id="l783">    <b class="sD73A49F97583">for</b> r <b class="sD73A49F97583">in</b> plan<b class="sD73A49F97583">.</b>others</span>
+<span data-line id="l784">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_block</b>(s<b class="sD73A49F97583">.</b>to_variable, r)</span>
+<span data-line id="l785">        b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">missing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l786">        b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l787">        acc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">combine_blocks</b>(acc, b)</span>
+<span data-line id="l788">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l789">    <b class="sD73A49F97583">return</b> acc</span>
+<span data-line id="l790"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l791"></span>
+<span data-line id="l792"><b class="s6F42C1B392F0">_indefinite_block</b>(b) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l793"><b class="s6F42C1B392F0">_indefinite_block</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GaussianBlock</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_shared</b>(b) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_indefinite</b>(<b class="s005CC579B8FF">replica</b>(b, <b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">any</b>(i <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_indefinite</b>(<b class="s005CC579B8FF">replica</b>(b, i)), <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">nreplicas</b>(b))</span>
+<span data-line id="l794"><b class="s6F42C1B392F0">_indefinite_block</b>(b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">VectorBlock</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">any</b>(_indefinite, b<b class="sD73A49F97583">.</b>beliefs)</span>
+<span data-line id="l795"></span>
+<span data-line id="l796"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l797"><b class="s032F629ECBFF">    ep_block(message::BeliefBlock, cavity::BeliefBlock) -&gt; BeliefBlock or nothing</b></span>
+<span data-line id="l798"></span>
+<span data-line id="l799"><b class="s032F629ECBFF">[`ep_message`](@ref) of every column, for a plate of `ExpectationPropagationRule()` nodes: a</b></span>
+<span data-line id="l800"><b class="s032F629ECBFF">block of mixtures of Gaussians with one precision times a Gaussian cavity block is projected and</b></span>
+<span data-line id="l801"><b class="s032F629ECBFF">divided in one pass; anything else goes column by column. `nothing` when some column&#039;s update</b></span>
+<span data-line id="l802"><b class="s032F629ECBFF">would be skipped, so the group takes the per-edge path and skips exactly those.</b></span>
+<span data-line id="l803"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l804"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ep_block</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BeliefBlock</b>, cav<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BeliefBlock</b>)</span>
+<span data-line id="l805">    m <b class="sD73A49F97583">isa</b> MixtureBlock <b class="sD73A49F97583">&amp;&amp;</b> cav <b class="sD73A49F97583">isa</b> GaussianBlock <b class="sD73A49F97583">&amp;&amp;</b> (r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_ep_mixture_block</b>(m, cav)) <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return</b> r</span>
+<span data-line id="l806">    out <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{Any}</b>(undef, <b class="s005CC579B8FF">nreplicas</b>(m))</span>
+<span data-line id="l807">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">nreplicas</b>(m)</span>
+<span data-line id="l808">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ep_message</b>(<b class="s005CC579B8FF">replica</b>(m, i), <b class="s005CC579B8FF">replica</b>(cav, i))</span>
+<span data-line id="l809">        b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l810">        out[i] <b class="sD73A49F97583">=</b> b</span>
+<span data-line id="l811">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l812">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">belief_block</b>(out)</span>
+<span data-line id="l813"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l814"><b class="s6F42C1B392F0">ep_block</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{TrivialBlock,PointBlock,GaussianBlock,CategoricalBlock}</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">BeliefBlock</b>) <b class="sD73A49F97583">=</b> m   <b class="s6A737D6A737D"># in their family</b></span>
+<span data-line id="l815"></span>
+<span data-line id="l816"><b class="s6A737D6A737D"># Tilted = cavity × mixture (one precision for every component, `combine_blocks`); its moments per</b></span>
+<span data-line id="l817"><b class="s6A737D6A737D"># replica; the site (moments)⁻¹ minus the cavity. Each replica gets its own precision, since the</b></span>
+<span data-line id="l818"><b class="s6A737D6A737D"># scatter of the component means differs. `nothing` falls back to the columns.</b></span>
+<span data-line id="l819"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_ep_mixture_block</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureBlock</b>, cav<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GaussianBlock</b>)</span>
+<span data-line id="l820">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nreplicas</b>(m)</span>
+<span data-line id="l821">    <b class="s005CC579B8FF">_first_device</b>((m<b class="sD73A49F97583">.</b>η, m<b class="sD73A49F97583">.</b>Λ, m<b class="sD73A49F97583">.</b>logw, cav<b class="sD73A49F97583">.</b>η, cav<b class="sD73A49F97583">.</b>Λ)) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l822">    <b class="s005CC579B8FF">_shared</b>(cav) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">any</b>(cav<b class="sD73A49F97583">.</b>improper) <b class="sD73A49F97583">&amp;&amp;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_precision_isproper</b>(cav<b class="sD73A49F97583">.</b>Λ) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l823">    t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">combine_blocks</b>(cav, m)</span>
+<span data-line id="l824">    t <b class="sD73A49F97583">isa</b> MixtureBlock <b class="sD73A49F97583">&amp;&amp; !</b>t<b class="sD73A49F97583">.</b>improper <b class="sD73A49F97583">&amp;&amp;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_precision_isproper</b>(t<b class="sD73A49F97583">.</b>Λ) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l825">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_ep_sites</b>(t, cav, n)            <b class="s6A737D6A737D"># a function barrier: `t` is typed concretely there</b></span>
+<span data-line id="l826"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l827"></span>
+<span data-line id="l828"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_ep_sites</b>(t<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MixtureBlock</b>, cav<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">GaussianBlock</b>, n)</span>
+<span data-line id="l829">    d, K, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(t<b class="sD73A49F97583">.</b>η)</span>
+<span data-line id="l830">    Ct <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_precision_factor</b>(t<b class="sD73A49F97583">.</b>Λ)</span>
+<span data-line id="l831">    Σt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(Ct)</span>
+<span data-line id="l832">    μ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reshape</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_precision_solve</b>(Ct, <b class="s005CC579B8FF">reshape</b>(t<b class="sD73A49F97583">.</b>η, d, K <b class="sD73A49F97583">*</b> n)), d, K, n)</span>
+<span data-line id="l833">    W <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(t<b class="sD73A49F97583">.</b>logw); W <b class="sD73A49F97583">=</b> W <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">sum</b>(W; dims <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l834">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(cav<b class="sD73A49F97583">.</b>η), <b class="s005CC579B8FF">eltype</b>(cav<b class="sD73A49F97583">.</b>Λ), <b class="s005CC579B8FF">eltype</b>(μ), <b class="s005CC579B8FF">eltype</b>(W), <b class="s005CC579B8FF">eltype</b>(Σt))</span>
+<span data-line id="l835">    η <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(cav<b class="sD73A49F97583">.</b>η, T, d, n)</span>
+<span data-line id="l836">    Λs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{Matrix{T}}</b>(undef, n)</span>
+<span data-line id="l837">    flags <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{Bool}</b>(undef, n)</span>
+<span data-line id="l838">    Σt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix{T}</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(Σt))</span>
+<span data-line id="l839">    S, μi, δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(Σt), <b class="s005CC579B8FF">zeros</b>(T, d), <b class="s005CC579B8FF">zeros</b>(T, d)</span>
+<span data-line id="l840">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n                                   <b class="s6A737D6A737D"># loops, not broadcasts: d and K are small, n is not</b></span>
+<span data-line id="l841">        <b class="s005CC579B8FF">fill!</b>(μi, <b class="s005CC579B8FF">zero</b>(T))</span>
+<span data-line id="l842">        <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>K, j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>d</span>
+<span data-line id="l843">            μi[j] <b class="sD73A49F97583">+=</b> W[k, i] <b class="sD73A49F97583">*</b> μ[j, k, i]</span>
+<span data-line id="l844">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l845">        <b class="s005CC579B8FF">copyto!</b>(S, Σt)</span>
+<span data-line id="l846">        <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>K</span>
+<span data-line id="l847">            w <b class="sD73A49F97583">=</b> W[k, i]</span>
+<span data-line id="l848">            <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>d</span>
+<span data-line id="l849">                δ[j] <b class="sD73A49F97583">=</b> μ[j, k, i] <b class="sD73A49F97583">-</b> μi[j]</span>
+<span data-line id="l850">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l851">            <b class="sD73A49F97583">for</b> b <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>d, a <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>d</span>
+<span data-line id="l852">                S[a, b] <b class="sD73A49F97583">+=</b> w <b class="sD73A49F97583">*</b> δ[a] <b class="sD73A49F97583">*</b> δ[b]</span>
+<span data-line id="l853">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l854">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l855">        C <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_small_cholesky!</b>(S; check <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l856">        LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l857">        Λp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(C)                                <b class="s6A737D6A737D"># as `ep_project`: from the factor of the moment test</b></span>
+<span data-line id="l858">        η[:, i] .<b class="sD73A49F97583">=</b> (C <b class="sD73A49F97583">\</b> μi) <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">view</b>(cav<b class="sD73A49F97583">.</b>η, :, i)</span>
+<span data-line id="l859">        Λp <b class="sD73A49F97583">.-=</b> cav<b class="sD73A49F97583">.</b>Λ                               <b class="s6A737D6A737D"># the site, `ep_divide`</b></span>
+<span data-line id="l860">        Λs[i] <b class="sD73A49F97583">=</b> Λp</span>
+<span data-line id="l861">        flags[i] <b class="sD73A49F97583">= !</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_small_isposdef</b>(Λp)</span>
+<span data-line id="l862">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l863">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">GaussianBlock</b>(η, Λs, flags)</span>
+<span data-line id="l864"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

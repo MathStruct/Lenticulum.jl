@@ -1,0 +1,393 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SmallMeans.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="SmallMeans.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/SmallMeans.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/SmallMeans.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">SmallMeans.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/SmallMeans.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/SmallMeans.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GraphMeans</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.SmallCouplings</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># The means converge for small couplings</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `GraphMeans.lean` and `SmallCouplings.lean`.</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `exists_weights`: weights on the messages for which one step of the scalar model shrinks by a factor below one.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `step_size`: so does the linear part of one step for the potentials, for all cavity precisions above those of the scalar model.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `small_means`: for small couplings and all starting potentials, propagation of precisions and potentials together converges to the exact mean.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="sD73A49F97583">open</b> Matrix Filter Topology</span>
+<span data-line id="l15"><b class="sD73A49F97583">open scoped</b> ComplexOrder MatrixOrder Matrix.Norms.L2Operator</span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">namespace</b> Lenticulum.SmallMeans</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> SeveralLoops LoopWords GraphWords GraphExistence GraphMeans SmallCouplings</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s6A737D6A737D">/-! ### The scalar model -/</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">section</b> Scalar</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">variable</b> {I : <b class="sD73A49F97583">Type</b>*} [Fintype I] [DecidableEq I] {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [DecidableEq ι] {s t : ι → I} {σ : I → ℝ} {r : ι → ℝ} {x : I → ℝ}</span>
+<span data-line id="l26"></span>
+<span data-line id="l27">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-- Couplings of size zero can be replaced by positive ones. -/</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Dominant.exists_pos</b> (h : Dominant s t σ r x) : ∃ r&#039; : ι → ℝ, (∀ i, <b class="s005CC579B8FF">0</b> &lt; r&#039; i) ∧ (∀ i, r i ≤ r&#039; i) ∧ Dominant s t σ r&#039; x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l30">  <b class="sD73A49F97583">have</b> h1 : ∀ v, ∀ᶠ e : ℝ <b class="sD73A49F97583">in</b> 𝓝[&gt;] <b class="s005CC579B8FF">0</b>, ∑ l : ι × Bool, (<b class="sD73A49F97583">if</b> start s t l = v <b class="sD73A49F97583">then</b> (r l.<b class="s005CC579B8FF">1</b> + e) * x (start s t (bar l)) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) &lt; σ v * x v := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l31">    <b class="sD73A49F97583">have</b> hc : Continuous <b class="sD73A49F97583">fun</b> e : ℝ =&gt; ∑ l : ι × Bool, (<b class="sD73A49F97583">if</b> start s t l = v <b class="sD73A49F97583">then</b> (r l.<b class="s005CC579B8FF">1</b> + e) * x (start s t (bar l)) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l32">      refine continuous_finsetSum _ <b class="sD73A49F97583">fun</b> l _ =&gt; ?_</span>
+<span data-line id="l33">      split_ifs &lt;;&gt; fun_prop</span>
+<span data-line id="l34">    <b class="sD73A49F97583">have</b> h2 := (hc.tendsto <b class="s005CC579B8FF">0</b>).eventually_lt_const (<b class="sD73A49F97583">by</b> simpa using h.dominant v)</span>
+<span data-line id="l35">    exact h2.filter_mono nhdsWithin_le_nhds</span>
+<span data-line id="l36">  obtain ⟨e, he, he0⟩ := ((eventually_all.<b class="s005CC579B8FF">2</b> h1).and self_mem_nhdsWithin).exists</span>
+<span data-line id="l37">  <b class="sD73A49F97583">have</b> he0 : <b class="s005CC579B8FF">0</b> &lt; e := he0</span>
+<span data-line id="l38">  exact ⟨<b class="sD73A49F97583">fun</b> i =&gt; r i + e, <b class="sD73A49F97583">fun</b> i =&gt; add_pos_of_nonneg_of_pos (h.size i) he0, <b class="sD73A49F97583">fun</b> i =&gt; le_add_of_nonneg_right he0.le, h.weight, <b class="sD73A49F97583">fun</b> i =&gt; (add_pos_of_nonneg_of_pos (h.size i) he0).le, he⟩</span>
+<span data-line id="l39"></span>
+<span data-line id="l40">omit [Fintype I] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- **Weights on the messages** that one step of the scalar model shrinks. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_weights</b> (h : Dominant s t σ r x) (hr : ∀ i, <b class="s005CC579B8FF">0</b> &lt; r i) {w : ι × Bool → ℝ} (hw : Cavity s t σ r x w) :</span>
+<span data-line id="l43">    ∃ (g : ι × Bool → ℝ) (q : ℝ), (∀ l, <b class="s005CC579B8FF">0</b> &lt; g l) ∧ <b class="s005CC579B8FF">0</b> ≤ q ∧ q &lt; <b class="s005CC579B8FF">1</b> ∧</span>
+<span data-line id="l44">      ∀ l, r l.<b class="s005CC579B8FF">1</b> / w (bar l) * ∑ l&#039; ∈ Finset.univ.erase (bar l), (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) ≤ q * g l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> hw0 := hw.pos h</span>
+<span data-line id="l46">  obtain ⟨g, hg⟩ : ∃ g : ι × Bool → ℝ, g = <b class="sD73A49F97583">fun</b> l =&gt; r l.<b class="s005CC579B8FF">1</b> * x (start s t (bar l)) - r l.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> / w (bar l) * x (start s t l) := ⟨_, rfl⟩</span>
+<span data-line id="l47">  <b class="sD73A49F97583">have</b> hg0 : ∀ l, <b class="s005CC579B8FF">0</b> &lt; g l := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l48">    <b class="sD73A49F97583">have</b> h1 := hw.large (bar l)</span>
+<span data-line id="l49">    rw [bar_bar] at h1</span>
+<span data-line id="l50">    change r l.<b class="s005CC579B8FF">1</b> * _ &lt; _ at h1</span>
+<span data-line id="l51">    <b class="sD73A49F97583">have</b> e : g l = r l.<b class="s005CC579B8FF">1</b> / w (bar l) * (w (bar l) * x (start s t (bar l)) - r l.<b class="s005CC579B8FF">1</b> * x (start s t l)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">      <b class="sD73A49F97583">have</b> := (hw0 (bar l)).ne&#039;</span>
+<span data-line id="l53">      rw [hg]; field_simp</span>
+<span data-line id="l54">    rw [e]; exact mul_pos (div_pos (hr _) (hw0 _)) (sub_pos.<b class="s005CC579B8FF">2</b> h1)</span>
+<span data-line id="l55">  <b class="sD73A49F97583">have</b> hlt : ∀ l, r l.<b class="s005CC579B8FF">1</b> / w (bar l) * ∑ l&#039; ∈ Finset.univ.erase (bar l), (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) &lt; g l := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l56">    <b class="sD73A49F97583">have</b> h1 := Finset.add_sum_erase Finset.univ (<b class="sD73A49F97583">fun</b> l&#039; =&gt; <b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) (Finset.mem_univ (bar l))</span>
+<span data-line id="l57">    simp only [ite_true] at h1</span>
+<span data-line id="l58">    <b class="sD73A49F97583">have</b> h2 : ∑ l&#039;, (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) =</span>
+<span data-line id="l59">        ∑ l&#039; : ι × Bool, (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> r l&#039;.<b class="s005CC579B8FF">1</b> * x (start s t (bar l&#039;)) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) -</span>
+<span data-line id="l60">          (∑ l&#039; : ι × Bool, (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> r l&#039;.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> / w (bar l&#039;) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>)) * x (start s t (bar l)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l61">      rw [Finset.sum_mul, ← Finset.sum_sub_distrib]</span>
+<span data-line id="l62">      refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> l&#039; _ =&gt; ?_</span>
+<span data-line id="l63">      split_ifs <b class="sD73A49F97583">with</b> h3</span>
+<span data-line id="l64">      · rw [hg]; simp only []; rw [h3]</span>
+<span data-line id="l65">      · ring</span>
+<span data-line id="l66">    <b class="sD73A49F97583">have</b> h3 := h.dominant (start s t (bar l))</span>
+<span data-line id="l67">    <b class="sD73A49F97583">have</b> h4 := hw.eq (bar l)</span>
+<span data-line id="l68">    <b class="sD73A49F97583">have</b> h5 : g (bar l) = r l.<b class="s005CC579B8FF">1</b> * x (start s t l) - r l.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> / w l * x (start s t (bar l)) := <b class="sD73A49F97583">by</b> rw [hg]; simp only [bar_bar]; rfl</span>
+<span data-line id="l69">    rw [bar_bar] at h4</span>
+<span data-line id="l70">    change _ = _ + r l.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> / w l at h4</span>
+<span data-line id="l71">    <b class="sD73A49F97583">have</b> h6 : ∑ l&#039; ∈ Finset.univ.erase (bar l), (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) &lt; w (bar l) * x (start s t (bar l)) - r l.<b class="s005CC579B8FF">1</b> * x (start s t l) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l72">      <b class="sD73A49F97583">have</b> h7 : w (bar l) * x (start s t (bar l)) = σ (start s t (bar l)) * x (start s t (bar l)) -</span>
+<span data-line id="l73">          (∑ l&#039; : ι × Bool, (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> r l&#039;.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> / w (bar l&#039;) <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>)) * x (start s t (bar l)) + r l.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> / w l * x (start s t (bar l)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">        conv_lhs =&gt; rw [h4]</span>
+<span data-line id="l75">        ring</span>
+<span data-line id="l76">      rw [h7]; linarith</span>
+<span data-line id="l77">    <b class="sD73A49F97583">have</b> e : g l = r l.<b class="s005CC579B8FF">1</b> / w (bar l) * (w (bar l) * x (start s t (bar l)) - r l.<b class="s005CC579B8FF">1</b> * x (start s t l)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l78">      <b class="sD73A49F97583">have</b> := (hw0 (bar l)).ne&#039;</span>
+<span data-line id="l79">      rw [hg]; field_simp</span>
+<span data-line id="l80">    rw [e]; exact mul_lt_mul_of_pos_left h6 (div_pos (hr _) (hw0 _))</span>
+<span data-line id="l81">  <b class="sD73A49F97583">have</b> hnn : ∀ l, <b class="s005CC579B8FF">0</b> ≤ r l.<b class="s005CC579B8FF">1</b> / w (bar l) * ∑ l&#039; ∈ Finset.univ.erase (bar l), (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">fun</b> l =&gt;</span>
+<span data-line id="l82">    mul_nonneg (div_pos (hr _) (hw0 _)).le (Finset.sum_nonneg <b class="sD73A49F97583">fun</b> l&#039; _ =&gt; <b class="sD73A49F97583">by</b> split_ifs; exacts [(hg0 _).le, le_rfl])</span>
+<span data-line id="l83">  rcases isEmpty_or_nonempty (ι × Bool) <b class="sD73A49F97583">with</b> he | he</span>
+<span data-line id="l84">  · exact ⟨g, <b class="s005CC579B8FF">0</b>, hg0, le_rfl, one_pos, <b class="sD73A49F97583">fun</b> l =&gt; (he.<b class="s005CC579B8FF">false</b> l).elim⟩</span>
+<span data-line id="l85">  · obtain ⟨k, hk⟩ := Finite.exists_max <b class="sD73A49F97583">fun</b> l =&gt; (r l.<b class="s005CC579B8FF">1</b> / w (bar l) * ∑ l&#039; ∈ Finset.univ.erase (bar l), (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>)) / g l</span>
+<span data-line id="l86">    exact ⟨g, _, hg0, div_nonneg (hnn k) (hg0 k).le, (div_lt_one (hg0 k)).<b class="s005CC579B8FF">2</b> (hlt k), <b class="sD73A49F97583">fun</b> l =&gt; (div_le_iff₀ (hg0 l)).<b class="s005CC579B8FF">1</b> (hk l)⟩</span>
+<span data-line id="l87"></span>
+<span data-line id="l88"><b class="s6A737D6A737D">/-- A sequence that shrinks up to a vanishing error vanishes. -/</b></span>
+<span data-line id="l89"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_of_shrink</b> {u e : ℕ → ℝ} {q : ℝ} (h0 : ∀ k, <b class="s005CC579B8FF">0</b> ≤ u k) (hq : <b class="s005CC579B8FF">0</b> ≤ q) (h1 : q &lt; <b class="s005CC579B8FF">1</b>) (h : ∀ k, u (k + <b class="s005CC579B8FF">1</b>) ≤ q * u k + e k) (he : Tendsto e atTop (𝓝 <b class="s005CC579B8FF">0</b>)) : Tendsto u atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">  refine Metric.tendsto_atTop.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> ε hε =&gt; ?_</span>
+<span data-line id="l91">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; ε / <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - q) := mul_pos (half_pos hε) (sub_pos.<b class="s005CC579B8FF">2</b> h1)</span>
+<span data-line id="l92">  obtain ⟨K, hK⟩ := eventually_atTop.<b class="s005CC579B8FF">1</b> (he.eventually_lt_const h2)</span>
+<span data-line id="l93">  <b class="sD73A49F97583">have</b> h3 : ∀ j, u (K + j) ≤ q ^ j * u K + ε / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l94">    induction j <b class="sD73A49F97583">with</b></span>
+<span data-line id="l95">    | zero =&gt; simp only [add_zero, pow_zero, one_mul]; linarith</span>
+<span data-line id="l96">    | succ j ih =&gt;</span>
+<span data-line id="l97">      <b class="sD73A49F97583">have</b> h4 := h (K + j)</span>
+<span data-line id="l98">      <b class="sD73A49F97583">have</b> h5 := hK (K + j) (Nat.le_add_right _ _)</span>
+<span data-line id="l99">      <b class="sD73A49F97583">have</b> h6 := mul_le_mul_of_nonneg_left ih hq</span>
+<span data-line id="l100">      rw [← add_assoc, pow_succ&#039;]</span>
+<span data-line id="l101">      nlinarith</span>
+<span data-line id="l102">  <b class="sD73A49F97583">have</b> h7 : Tendsto (<b class="sD73A49F97583">fun</b> j =&gt; q ^ j * u K) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b> simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq h1).mul_const (u K)</span>
+<span data-line id="l103">  obtain ⟨J, hJ⟩ := eventually_atTop.<b class="s005CC579B8FF">1</b> (h7.eventually_lt_const (half_pos hε))</span>
+<span data-line id="l104">  refine ⟨K + J, <b class="sD73A49F97583">fun</b> k hk =&gt; ?_⟩</span>
+<span data-line id="l105">  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le ((Nat.le_add_right K J).trans hk)</span>
+<span data-line id="l106">  rw [Real.dist_eq, sub_zero, abs_of_nonneg (h0 _)]</span>
+<span data-line id="l107">  linarith [h3 j, hJ j (<b class="sD73A49F97583">by</b> omega)]</span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="sD73A49F97583">end</b> Scalar</span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s6A737D6A737D">/-! ### The size of the messages -/</b></span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="sD73A49F97583">variable</b> {I : <b class="sD73A49F97583">Type</b>*} [Fintype I] [DecidableEq I] {m : I → <b class="sD73A49F97583">Type</b>*} [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [DecidableEq ι] {s t : ι → I}</span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s6A737D6A737D">/-- The message that arrives where the step `l` starts. -/</b></span>
+<span data-line id="l116"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">message</b> (ν : Potentials m s t) : ∀ l : ι × Bool, m (start s t l) → ℂ</span>
+<span data-line id="l117">  | (i, <b class="s005CC579B8FF">true</b>) =&gt; ν.<b class="s005CC579B8FF">1</b> i</span>
+<span data-line id="l118">  | (i, <b class="s005CC579B8FF">false</b>) =&gt; ν.<b class="s005CC579B8FF">2</b> i</span>
+<span data-line id="l119"></span>
+<span data-line id="l120"><b class="s6A737D6A737D">/-- Its euclidean norm. -/</b></span>
+<span data-line id="l121"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">mag</b> (ν : Potentials m s t) (l : ι × Bool) : ℝ := ‖WithLp.toLp <b class="s005CC579B8FF">2</b> (message ν l)‖</span>
+<span data-line id="l122"></span>
+<span data-line id="l123"><b class="s6A737D6A737D">/-- The largest message, relative to the weights `g`. -/</b></span>
+<span data-line id="l124"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">size</b> (g : ι × Bool → ℝ) (ν : Potentials m s t) : ℝ := ‖<b class="sD73A49F97583">fun</b> l =&gt; mag ν l / g l‖</span>
+<span data-line id="l125"></span>
+<span data-line id="l126">omit [Fintype I] [DecidableEq I] [∀ v, DecidableEq (m v)] [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l127"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mag_nonneg</b> (ν : Potentials m s t) (l : ι × Bool) : <b class="s005CC579B8FF">0</b> ≤ mag ν l := norm_nonneg _</span>
+<span data-line id="l128"></span>
+<span data-line id="l129">omit [Fintype I] [DecidableEq I] [∀ v, DecidableEq (m v)] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l130"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mag_le</b> {g : ι × Bool → ℝ} (hg : ∀ l, <b class="s005CC579B8FF">0</b> &lt; g l) (ν : Potentials m s t) (l : ι × Bool) : mag ν l ≤ size g ν * g l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">  <b class="sD73A49F97583">have</b> h1 := norm_le_pi_norm (<b class="sD73A49F97583">fun</b> l =&gt; mag ν l / g l) l</span>
+<span data-line id="l132">  rw [Real.norm_of_nonneg (div_nonneg (mag_nonneg ν l) (hg l).le)] at h1</span>
+<span data-line id="l133">  exact (div_le_iff₀ (hg l)).<b class="s005CC579B8FF">1</b> h1</span>
+<span data-line id="l134"></span>
+<span data-line id="l135">omit [Fintype I] [DecidableEq I] [∀ v, DecidableEq (m v)] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l136"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">size_le</b> {g : ι × Bool → ℝ} (hg : ∀ l, <b class="s005CC579B8FF">0</b> &lt; g l) {ν : Potentials m s t} {c : ℝ} (hc : <b class="s005CC579B8FF">0</b> ≤ c) (h : ∀ l, mag ν l ≤ c * g l) : size g ν ≤ c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">  refine (pi_norm_le_iff_of_nonneg hc).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> l =&gt; ?_</span>
+<span data-line id="l138">  rw [Real.norm_of_nonneg (div_nonneg (mag_nonneg ν l) (hg l).le)]</span>
+<span data-line id="l139">  exact (div_le_iff₀ (hg l)).<b class="s005CC579B8FF">2</b> (h l)</span>
+<span data-line id="l140"></span>
+<span data-line id="l141">omit [Fintype I] [DecidableEq I] [∀ v, DecidableEq (m v)] [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l142"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mag_add_le</b> (ν κ : Potentials m s t) (l : ι × Bool) : mag (ν + κ) l ≤ mag ν l + mag κ l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">  obtain ⟨i, b⟩ := l</span>
+<span data-line id="l144">  cases b &lt;;&gt; exact norm_add_le (WithLp.toLp <b class="s005CC579B8FF">2</b> _) (WithLp.toLp <b class="s005CC579B8FF">2</b> _)</span>
+<span data-line id="l145"></span>
+<span data-line id="l146">omit [Fintype I] [∀ v, DecidableEq (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l147"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">others_le</b> (ν : Potentials m s t) (l : ι × Bool) :</span>
+<span data-line id="l148">    ‖WithLp.toLp <b class="s005CC579B8FF">2</b> (loadPot ν (start s t l) - message ν l)‖ ≤ ∑ l&#039; ∈ Finset.univ.erase l, (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t l <b class="sD73A49F97583">then</b> mag ν l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l149">  <b class="sD73A49F97583">have</b> h1 : ∀ v, loadPot ν v = ∑ l&#039; : ι × Bool, (Pi.single (start s t l&#039;) (message ν l&#039;) : ∀ v, m v → ℂ) v := <b class="sD73A49F97583">fun</b> v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l150">    rw [loadPot, Fintype.sum_prod_type]</span>
+<span data-line id="l151">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l152">    rw [Fintype.sum_bool]; rfl</span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> h2 : loadPot ν (start s t l) - message ν l = ∑ l&#039; ∈ Finset.univ.erase l, (Pi.single (start s t l&#039;) (message ν l&#039;) : ∀ v, m v → ℂ) (start s t l) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l154">    rw [h1, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ l), Pi.single_eq_same, add_sub_cancel_left]</span>
+<span data-line id="l155">  rw [h2, WithLp.toLp_sum]</span>
+<span data-line id="l156">  refine (norm_sum_le _ _).trans (Finset.sum_le_sum <b class="sD73A49F97583">fun</b> l&#039; _ =&gt; ?_)</span>
+<span data-line id="l157">  split_ifs <b class="sD73A49F97583">with</b> h3</span>
+<span data-line id="l158">  · <b class="sD73A49F97583">have</b> key : ∀ (u v : I) (huv : u = v) (y : m u → ℂ), ‖WithLp.toLp <b class="s005CC579B8FF">2</b> ((Pi.single u y : ∀ v, m v → ℂ) v)‖ ≤ ‖WithLp.toLp <b class="s005CC579B8FF">2</b> y‖ := <b class="sD73A49F97583">fun</b> u v huv y =&gt; <b class="sD73A49F97583">by</b> subst huv; rw [Pi.single_eq_same]</span>
+<span data-line id="l159">    exact key _ _ h3 _</span>
+<span data-line id="l160">  · rw [Pi.single_eq_of_ne (Ne.symm h3)]; simp</span>
+<span data-line id="l161"></span>
+<span data-line id="l162"><b class="sD73A49F97583">variable</b> {S : ∀ v, Matrix (m v) (m v) ℂ} {R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ} {σ : I → ℝ} {r : ι → ℝ} {x : I → ℝ} {w : ι × Bool → ℝ}</span>
+<span data-line id="l163"></span>
+<span data-line id="l164">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l165"><b class="s6A737D6A737D">/-- One step for one message: the transport of the scalar model times all the others that arrive where it comes from. -/</b></span>
+<span data-line id="l166"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">step_mag</b> (h : Dominant s t σ r x) (hw : Cavity s t σ r x w) (hS : ∀ v, ((σ v : ℂ) • <b class="s005CC579B8FF">1</b> : Matrix (m v) (m v) ℂ) ≤ S v) (hR : ∀ i, ‖R i‖ ≤ r i)</span>
+<span data-line id="l167">    {y : Messages m s t} (h0 : <b class="s005CC579B8FF">0</b> ≤ y) (hy : y ≤ scalarMessages m s t r w) (δ : Potentials m s t) (l : ι × Bool) :</span>
+<span data-line id="l168">    mag (nextPot S R <b class="s005CC579B8FF">0</b> y δ) l ≤ r l.<b class="s005CC579B8FF">1</b> / w (bar l) * ‖WithLp.toLp <b class="s005CC579B8FF">2</b> (loadPot δ (start s t (bar l)) - message δ (bar l))‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l169">  <b class="sD73A49F97583">have</b> hw0 := hw.pos h</span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> hc := cavity_pos h0 (belief_pos (upper_scalar h hw hS hR).pos hy)</span>
+<span data-line id="l171">  obtain ⟨i, b⟩ := l</span>
+<span data-line id="l172">  <b class="sD73A49F97583">have</b> key : ∀ {u v : I} {X : Matrix (m v) (m v) ℂ} {A : Matrix (m u) (m v) ℂ} {c : ℝ}, X.PosDef → <b class="s005CC579B8FF">0</b> &lt; c → (c : ℂ) • <b class="s005CC579B8FF">1</b> ≤ X → ‖A‖ ≤ r i → ∀ z : m v → ℂ,</span>
+<span data-line id="l173">      ‖WithLp.toLp <b class="s005CC579B8FF">2</b> (-((A * X⁻¹) *ᵥ ((<b class="s005CC579B8FF">0</b> : ∀ v, m v → ℂ) v + z)))‖ ≤ r i / c * ‖WithLp.toLp <b class="s005CC579B8FF">2</b> z‖ := <b class="sD73A49F97583">fun</b> {u v X A c} hX hc hXc hA z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l174">    rw [Pi.zero_apply, zero_add, WithLp.toLp_neg, norm_neg, ← mulVec_mulVec]</span>
+<span data-line id="l175">    refine (l2_opNorm_mulVec _ _).trans ?_</span>
+<span data-line id="l176">    refine (mul_le_mul hA (inv_mulVec_le hX hc (le_iff.<b class="s005CC579B8FF">1</b> hXc) z) (norm_nonneg _) (h.size i)).trans (le_of_eq ?_)</span>
+<span data-line id="l177">    ring</span>
+<span data-line id="l178">  cases b</span>
+<span data-line id="l179">  · exact key (hc i).<b class="s005CC579B8FF">1</b> (hw0 (i, <b class="s005CC579B8FF">true</b>)) ((scalar_le hw hS i).<b class="s005CC579B8FF">1</b>.trans (cavity_anti hy i).<b class="s005CC579B8FF">1</b>) ((l2_opNorm_conjTranspose (R i)).le.trans (hR i)) _</span>
+<span data-line id="l180">  · exact key (hc i).<b class="s005CC579B8FF">2</b> (hw0 (i, <b class="s005CC579B8FF">false</b>)) ((scalar_le hw hS i).<b class="s005CC579B8FF">2</b>.trans (cavity_anti hy i).<b class="s005CC579B8FF">2</b>) (hR i) _</span>
+<span data-line id="l181"></span>
+<span data-line id="l182">omit [Fintype I] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l183"><b class="s6A737D6A737D">/-- **One step shrinks the potentials**, for all messages below those of the scalar model. -/</b></span>
+<span data-line id="l184"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">step_size</b> (h : Dominant s t σ r x) (hw : Cavity s t σ r x w) (hS : ∀ v, ((σ v : ℂ) • <b class="s005CC579B8FF">1</b> : Matrix (m v) (m v) ℂ) ≤ S v) (hR : ∀ i, ‖R i‖ ≤ r i) {g : ι × Bool → ℝ} {q : ℝ} (hg : ∀ l, <b class="s005CC579B8FF">0</b> &lt; g l)</span>
+<span data-line id="l185">    (hq : <b class="s005CC579B8FF">0</b> ≤ q) (hgq : ∀ l, r l.<b class="s005CC579B8FF">1</b> / w (bar l) * ∑ l&#039; ∈ Finset.univ.erase (bar l), (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) ≤ q * g l)</span>
+<span data-line id="l186">    {y : Messages m s t} (h0 : <b class="s005CC579B8FF">0</b> ≤ y) (hy : y ≤ scalarMessages m s t r w) (δ : Potentials m s t) : size g (nextPot S R <b class="s005CC579B8FF">0</b> y δ) ≤ q * size g δ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l187">  <b class="sD73A49F97583">have</b> hw0 := hw.pos h</span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> hsz : <b class="s005CC579B8FF">0</b> ≤ size g δ := norm_nonneg _</span>
+<span data-line id="l189">  <b class="sD73A49F97583">have</b> h1 : ∀ l, ‖WithLp.toLp <b class="s005CC579B8FF">2</b> (loadPot δ (start s t l) - message δ l)‖ ≤ size g δ * ∑ l&#039; ∈ Finset.univ.erase l, (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t l <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l190">    refine (others_le δ l).trans ?_</span>
+<span data-line id="l191">    rw [Finset.mul_sum]</span>
+<span data-line id="l192">    refine Finset.sum_le_sum <b class="sD73A49F97583">fun</b> l&#039; _ =&gt; ?_</span>
+<span data-line id="l193">    split_ifs</span>
+<span data-line id="l194">    · exact mag_le hg δ l&#039;</span>
+<span data-line id="l195">    · rw [mul_zero]</span>
+<span data-line id="l196">  <b class="sD73A49F97583">have</b> h2 := step_mag h hw hS hR h0 hy δ</span>
+<span data-line id="l197">  refine size_le hg (mul_nonneg hq hsz) <b class="sD73A49F97583">fun</b> l =&gt; (h2 l).trans ?_</span>
+<span data-line id="l198">  <b class="sD73A49F97583">calc</b> _ ≤ r l.<b class="s005CC579B8FF">1</b> / w (bar l) * (size g δ * ∑ l&#039; ∈ Finset.univ.erase (bar l), (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>)) :=</span>
+<span data-line id="l199">        mul_le_mul_of_nonneg_left (h1 _) (div_nonneg (h.size _) (hw0 _).le)</span>
+<span data-line id="l200">    _ = size g δ * (r l.<b class="s005CC579B8FF">1</b> / w (bar l) * ∑ l&#039; ∈ Finset.univ.erase (bar l), (<b class="sD73A49F97583">if</b> start s t l&#039; = start s t (bar l) <b class="sD73A49F97583">then</b> g l&#039; <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>)) := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l201">    _ ≤ size g δ * (q * g l) := mul_le_mul_of_nonneg_left (hgq l) hsz</span>
+<span data-line id="l202">    _ = _ := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l203"></span>
+<span data-line id="l204">omit [Fintype I] [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l205"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">loadPot_add</b> (ν κ : Potentials m s t) (v : I) : loadPot (ν + κ) v = loadPot ν v + loadPot κ v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l206">  simp only [loadPot, ← Finset.sum_add_distrib]</span>
+<span data-line id="l207">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l208">  rw [Prod.fst_add, Prod.snd_add, Pi.add_apply, Pi.add_apply, Pi.single_add, Pi.single_add, Pi.add_apply, Pi.add_apply]; abel</span>
+<span data-line id="l209"></span>
+<span data-line id="l210">omit [Fintype I] [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l211"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">loadPot_smul</b> (c : ℂ) (ν : Potentials m s t) (v : I) : loadPot (c • ν) v = c • loadPot ν v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l212">  simp only [loadPot, Finset.smul_sum]</span>
+<span data-line id="l213">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l214">  rw [Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, Pi.smul_apply, Pi.single_smul, Pi.single_smul, Pi.smul_apply, Pi.smul_apply, smul_add]</span>
+<span data-line id="l215"></span>
+<span data-line id="l216">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l217"><b class="s6A737D6A737D">/-- One step is affine in the messages for the potentials. -/</b></span>
+<span data-line id="l218"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nextPot_add</b> (h : ∀ v, m v → ℂ) (y : Messages m s t) (ν κ : Potentials m s t) : nextPot S R h y (ν + κ) = nextPot S R h y ν + nextPot S R <b class="s005CC579B8FF">0</b> y κ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l219">  refine Prod.ext (funext <b class="sD73A49F97583">fun</b> i =&gt; ?_) (funext <b class="sD73A49F97583">fun</b> i =&gt; ?_)</span>
+<span data-line id="l220">  · simp only [nextPot, loadPot_add, Prod.fst_add, Prod.snd_add, Pi.add_apply, Pi.zero_apply, zero_add, ← neg_add, ← mulVec_add]</span>
+<span data-line id="l221">    congr <b class="s005CC579B8FF">2</b>; abel</span>
+<span data-line id="l222">  · simp only [nextPot, loadPot_add, Prod.fst_add, Prod.snd_add, Pi.add_apply, Pi.zero_apply, zero_add, ← neg_add, ← mulVec_add]</span>
+<span data-line id="l223">    congr <b class="s005CC579B8FF">2</b>; abel</span>
+<span data-line id="l224"></span>
+<span data-line id="l225"><b class="s6A737D6A737D">/-- The linear part of a step. -/</b></span>
+<span data-line id="l226"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">linearStep</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (y : Messages m s t) : Potentials m s t →ₗ[ℂ] Potentials m s t <b class="sD73A49F97583">where</b></span>
+<span data-line id="l227">  toFun := nextPot S R <b class="s005CC579B8FF">0</b> y</span>
+<span data-line id="l228">  map_add&#039; := nextPot_add <b class="s005CC579B8FF">0</b> y</span>
+<span data-line id="l229">  map_smul&#039; c ν := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l230">    refine Prod.ext (funext <b class="sD73A49F97583">fun</b> i =&gt; ?_) (funext <b class="sD73A49F97583">fun</b> i =&gt; ?_)</span>
+<span data-line id="l231">    · simp only [nextPot, loadPot_smul, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, Pi.zero_apply, zero_add, ← smul_sub, mulVec_smul, ← smul_neg, RingHom.id_apply]</span>
+<span data-line id="l232">    · simp only [nextPot, loadPot_smul, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, Pi.zero_apply, zero_add, ← smul_sub, mulVec_smul, ← smul_neg, RingHom.id_apply]</span>
+<span data-line id="l233"></span>
+<span data-line id="l234">omit [Fintype I] [DecidableEq I] [∀ v, DecidableEq (m v)] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l235"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eq_zero_of_size</b> {g : ι × Bool → ℝ} (hg : ∀ l, <b class="s005CC579B8FF">0</b> &lt; g l) {ν : Potentials m s t} (h : size g ν ≤ <b class="s005CC579B8FF">0</b>) : ν = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l236">  <b class="sD73A49F97583">have</b> h1 : ∀ l, message ν l = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l237">    <b class="sD73A49F97583">have</b> h2 : mag ν l ≤ <b class="s005CC579B8FF">0</b> := (mag_le hg ν l).trans (mul_nonpos_of_nonpos_of_nonneg h (hg l).le)</span>
+<span data-line id="l238">    <b class="sD73A49F97583">have</b> h3 := norm_le_zero_iff.<b class="s005CC579B8FF">1</b> h2</span>
+<span data-line id="l239">    exact (WithLp.toLp_eq_zero <b class="s005CC579B8FF">2</b>).<b class="s005CC579B8FF">1</b> h3</span>
+<span data-line id="l240">  exact Prod.ext (funext <b class="sD73A49F97583">fun</b> i =&gt; h1 (i, <b class="s005CC579B8FF">true</b>)) (funext <b class="sD73A49F97583">fun</b> i =&gt; h1 (i, <b class="s005CC579B8FF">false</b>))</span>
+<span data-line id="l241"></span>
+<span data-line id="l242">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l243"><b class="s6A737D6A737D">/-- The potentials have a fixed point, for every `h`. -/</b></span>
+<span data-line id="l244"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_pot</b> {g : ι × Bool → ℝ} {q : ℝ} (hg : ∀ l, <b class="s005CC579B8FF">0</b> &lt; g l) (hq1 : q &lt; <b class="s005CC579B8FF">1</b>) {y : Messages m s t} (hstep : ∀ δ, size g (nextPot S R <b class="s005CC579B8FF">0</b> y δ) ≤ q * size g δ) (h : ∀ v, m v → ℂ) :</span>
+<span data-line id="l245">    ∃ ν, nextPot S R h y ν = ν := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l246">  <b class="sD73A49F97583">have</b> hinj : Function.Injective (LinearMap.id - linearStep S R y : Potentials m s t →ₗ[ℂ] Potentials m s t) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l247">    refine (injective_iff_map_eq_zero _).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> δ hδ =&gt; ?_</span>
+<span data-line id="l248">    <b class="sD73A49F97583">have</b> h1 : nextPot S R <b class="s005CC579B8FF">0</b> y δ = δ := (sub_eq_zero.<b class="s005CC579B8FF">1</b> hδ).symm</span>
+<span data-line id="l249">    <b class="sD73A49F97583">have</b> h2 := hstep δ</span>
+<span data-line id="l250">    rw [h1] at h2</span>
+<span data-line id="l251">    <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">0</b> ≤ size g δ := norm_nonneg _</span>
+<span data-line id="l252">    exact eq_zero_of_size hg (<b class="sD73A49F97583">by</b> nlinarith)</span>
+<span data-line id="l253">  obtain ⟨ν, hν⟩ := LinearMap.injective_iff_surjective.<b class="s005CC579B8FF">1</b> hinj (nextPot S R h y <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l254">  refine ⟨ν, ?_⟩</span>
+<span data-line id="l255">  <b class="sD73A49F97583">have</b> h1 := nextPot_add (S := S) (R := R) h y <b class="s005CC579B8FF">0</b> ν</span>
+<span data-line id="l256">  rw [zero_add] at h1</span>
+<span data-line id="l257">  rw [h1, ← hν]</span>
+<span data-line id="l258">  exact sub_add_cancel ν _</span>
+<span data-line id="l259"></span>
+<span data-line id="l260"><b class="s6A737D6A737D">/-! ### Convergence -/</b></span>
+<span data-line id="l261"></span>
+<span data-line id="l262">omit [Fintype I] [∀ v, DecidableEq (m v)] [DecidableEq ι] [∀ v, Fintype (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l263"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_loadPot</b> (v : I) : Continuous <b class="sD73A49F97583">fun</b> ν : Potentials m s t =&gt; loadPot ν v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l264">  refine continuous_finsetSum _ <b class="sD73A49F97583">fun</b> i _ =&gt; Continuous.add ?_ ?_</span>
+<span data-line id="l265">  · by_cases h : v = s i</span>
+<span data-line id="l266">    · subst h; simp only [Pi.single_eq_same]; fun_prop</span>
+<span data-line id="l267">    · simp only [Pi.single_eq_of_ne h]; fun_prop</span>
+<span data-line id="l268">  · by_cases h : v = t i</span>
+<span data-line id="l269">    · subst h; simp only [Pi.single_eq_same]; fun_prop</span>
+<span data-line id="l270">    · simp only [Pi.single_eq_of_ne h]; fun_prop</span>
+<span data-line id="l271"></span>
+<span data-line id="l272">omit [Fintype I] [∀ v, DecidableEq (m v)] [DecidableEq ι] [∀ v, Fintype (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l273"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_atStart</b> (i : ι) : Continuous <b class="sD73A49F97583">fun</b> y : Messages m s t =&gt; atStart S y i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l274">  unfold atStart; exact (continuous_const.sub (continuous_load (s i))).add (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l275"></span>
+<span data-line id="l276">omit [Fintype I] [∀ v, DecidableEq (m v)] [DecidableEq ι] [∀ v, Fintype (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l277"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_atEnd</b> (i : ι) : Continuous <b class="sD73A49F97583">fun</b> y : Messages m s t =&gt; atEnd S y i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l278">  unfold atEnd; exact (continuous_const.sub (continuous_load (t i))).add (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l279"></span>
+<span data-line id="l280">omit [Fintype I] [∀ v, DecidableEq (m v)] [DecidableEq ι] [DecidableEq I] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l281"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_size</b> {g : ι × Bool → ℝ} {f : ℕ → Potentials m s t} (hf : Tendsto f atTop (𝓝 <b class="s005CC579B8FF">0</b>)) : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; size g (f k)) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l282">  <b class="sD73A49F97583">have</b> h1 : ∀ l, Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; mag (f k) l / g l) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l283">    <b class="sD73A49F97583">have</b> h2 : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; message (f k) l) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l284">      obtain ⟨i, b⟩ := l</span>
+<span data-line id="l285">      cases b</span>
+<span data-line id="l286">      · exact (((continuous_apply i).comp continuous_snd).tendsto <b class="s005CC579B8FF">0</b>).comp hf</span>
+<span data-line id="l287">      · exact (((continuous_apply i).comp continuous_fst).tendsto <b class="s005CC579B8FF">0</b>).comp hf</span>
+<span data-line id="l288">    <b class="sD73A49F97583">have</b> h3 : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; mag (f k) l) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l289">      <b class="sD73A49F97583">have</b> h4 := (((PiLp.continuous_toLp <b class="s005CC579B8FF">2</b> _).norm).tendsto (<b class="s005CC579B8FF">0</b> : m (start s t l) → ℂ)).comp h2</span>
+<span data-line id="l290">      <b class="sD73A49F97583">have</b> h5 : ‖WithLp.toLp <b class="s005CC579B8FF">2</b> (<b class="s005CC579B8FF">0</b> : m (start s t l) → ℂ)‖ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l291">      rw [h5] at h4</span>
+<span data-line id="l292">      exact h4</span>
+<span data-line id="l293">    simpa using h3.div_const (g l)</span>
+<span data-line id="l294">  <b class="sD73A49F97583">have</b> h5 := (tendsto_pi_nhds.<b class="s005CC579B8FF">2</b> h1).norm</span>
+<span data-line id="l295">  rw [<b class="sD73A49F97583">show</b> (<b class="sD73A49F97583">fun</b> _ : ι × Bool =&gt; (<b class="s005CC579B8FF">0</b> : ℝ)) = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">from</b> rfl, norm_zero] at h5</span>
+<span data-line id="l296">  exact h5</span>
+<span data-line id="l297"></span>
+<span data-line id="l298">omit [Fintype I] [∀ v, DecidableEq (m v)] [DecidableEq ι] [DecidableEq I] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l299"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_of_size</b> {g : ι × Bool → ℝ} (hg : ∀ l, <b class="s005CC579B8FF">0</b> &lt; g l) {f : ℕ → Potentials m s t} (hf : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; size g (f k)) atTop (𝓝 <b class="s005CC579B8FF">0</b>)) : Tendsto f atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l300">  <b class="sD73A49F97583">have</b> h1 : ∀ l, Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; message (f k) l) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l301">    refine tendsto_pi_nhds.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> a =&gt; squeeze_zero_norm (<b class="sD73A49F97583">fun</b> k =&gt; (PiLp.norm_apply_le (WithLp.toLp <b class="s005CC579B8FF">2</b> (message (f k) l)) a).trans (mag_le hg (f k) l)) ?_</span>
+<span data-line id="l302">    simpa using hf.mul_const (g l)</span>
+<span data-line id="l303">  exact (tendsto_pi_nhds.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; h1 (i, <b class="s005CC579B8FF">true</b>)).prodMk_nhds (tendsto_pi_nhds.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; h1 (i, <b class="s005CC579B8FF">false</b>))</span>
+<span data-line id="l304"></span>
+<span data-line id="l305"><b class="s6A737D6A737D">/-- Belief propagation for the precisions and the potentials together. -/</b></span>
+<span data-line id="l306"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">both</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (h : ∀ v, m v → ℂ) (z : Messages m s t × Potentials m s t) : Messages m s t × Potentials m s t :=</span>
+<span data-line id="l307">  (next S R z.<b class="s005CC579B8FF">1</b>, nextPot S R h z.<b class="s005CC579B8FF">1</b> z.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l308"></span>
+<span data-line id="l309"><b class="s6A737D6A737D">/-- **For small couplings the means converge to the exact means**, for every potential `h` and every start `ν₀` of its messages, while the messages for the precisions start at zero. -/</b></span>
+<span data-line id="l310"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">small_means</b> (hD : Dominant s t σ r x) (hS : ∀ v, ((σ v : ℂ) • <b class="s005CC579B8FF">1</b> : Matrix (m v) (m v) ℂ) ≤ S v) (hR : ∀ i, ‖R i‖ ≤ r i) :</span>
+<span data-line id="l311">    IsUnit (whole s t S R).det ∧ ∀ (h : ∀ v, m v → ℂ) (ν₀ : Potentials m s t) (v : I),</span>
+<span data-line id="l312">      Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; mean S h ((both S R h)^[k] (<b class="s005CC579B8FF">0</b>, ν₀)).<b class="s005CC579B8FF">1</b> ((both S R h)^[k] (<b class="s005CC579B8FF">0</b>, ν₀)).<b class="s005CC579B8FF">2</b> v) atTop (𝓝 <b class="sD73A49F97583">fun</b> i =&gt; ((whole s t S R)⁻¹ *ᵥ <b class="sD73A49F97583">fun</b> z =&gt; h z.<b class="s005CC579B8FF">1</b> z.<b class="s005CC579B8FF">2</b>) ⟨v, i⟩) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l313">  obtain ⟨r&#039;, hr&#039;, hrr, hD⟩ := Dominant.exists_pos hD</span>
+<span data-line id="l314">  <b class="sD73A49F97583">have</b> hR : ∀ i, ‖R i‖ ≤ r&#039; i := <b class="sD73A49F97583">fun</b> i =&gt; (hR i).trans (hrr i)</span>
+<span data-line id="l315">  obtain ⟨w, hw⟩ := exists_cavity hD</span>
+<span data-line id="l316">  obtain ⟨g, q, hg, hq0, hq1, hgq⟩ := exists_weights hD hr&#039; hw</span>
+<span data-line id="l317">  <b class="sD73A49F97583">have</b> hU := upper_scalar hD hw hS hR</span>
+<span data-line id="l318">  obtain ⟨z, h1, h2, h3, h4, h5⟩ := messages_converge hU</span>
+<span data-line id="l319">  <b class="sD73A49F97583">have</b> hstep : ∀ {y : Messages m s t}, <b class="s005CC579B8FF">0</b> ≤ y → y ≤ scalarMessages m s t r&#039; w → ∀ δ, size g (nextPot S R <b class="s005CC579B8FF">0</b> y δ) ≤ q * size g δ := <b class="sD73A49F97583">fun</b> h0 hy δ =&gt; step_size hD hw hS hR hg hq0 hgq h0 hy δ</span>
+<span data-line id="l320">  <b class="sD73A49F97583">have</b> hfix := exists_pot hg hq1 (hstep h3 (h5 _ hU))</span>
+<span data-line id="l321">  <b class="sD73A49F97583">have</b> hexact : ∀ h ν, nextPot S R h z ν = ν → (whole s t S R *ᵥ <b class="sD73A49F97583">fun</b> a =&gt; mean S h z ν a.<b class="s005CC579B8FF">1</b> a.<b class="s005CC579B8FF">2</b>) = <b class="sD73A49F97583">fun</b> a =&gt; h a.<b class="s005CC579B8FF">1</b> a.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> h ν hν =&gt; exact_means h2 h3 h4 hν</span>
+<span data-line id="l322">  <b class="sD73A49F97583">have</b> hunit : IsUnit (whole s t S R).det := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l323">    <b class="sD73A49F97583">have</b> hsurj : Function.Surjective (whole s t S R).mulVec := <b class="sD73A49F97583">fun</b> b =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l324">      obtain ⟨ν, hν⟩ := hfix <b class="sD73A49F97583">fun</b> v i =&gt; b ⟨v, i⟩</span>
+<span data-line id="l325">      exact ⟨_, hexact (<b class="sD73A49F97583">fun</b> v i =&gt; b ⟨v, i⟩) ν hν⟩</span>
+<span data-line id="l326">    obtain ⟨X, hX⟩ := mulVec_surjective_iff_exists_right_inverse.<b class="s005CC579B8FF">1</b> hsurj</span>
+<span data-line id="l327">    exact isUnit_det_of_right_inverse hX</span>
+<span data-line id="l328">  refine ⟨hunit, <b class="sD73A49F97583">fun</b> h ν₀ v =&gt; ?_⟩</span>
+<span data-line id="l329">  obtain ⟨ν, hν⟩ := hfix h</span>
+<span data-line id="l330">  <b class="sD73A49F97583">have</b> hz : ∀ k, ((both S R h)^[k] (<b class="s005CC579B8FF">0</b>, ν₀)).<b class="s005CC579B8FF">1</b> = (next S R)^[k] <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l331">    induction k <b class="sD73A49F97583">with</b></span>
+<span data-line id="l332">    | zero =&gt; rfl</span>
+<span data-line id="l333">    | succ k ih =&gt; rw [Function.iterate_succ_apply&#039;, Function.iterate_succ_apply&#039;, ← ih]; rfl</span>
+<span data-line id="l334">  obtain ⟨n, hn⟩ : ∃ n : ℕ → Potentials m s t, n = <b class="sD73A49F97583">fun</b> k =&gt; ((both S R h)^[k] (<b class="s005CC579B8FF">0</b>, ν₀)).<b class="s005CC579B8FF">2</b> := ⟨_, rfl⟩</span>
+<span data-line id="l335">  <b class="sD73A49F97583">have</b> hns : ∀ k, n (k + <b class="s005CC579B8FF">1</b>) = nextPot S R h ((next S R)^[k] <b class="s005CC579B8FF">0</b>) (n k) := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b> rw [hn, ← hz]; simp only []; rw [Function.iterate_succ_apply&#039;]; rfl</span>
+<span data-line id="l336">  -- the error of the moving precisions</span>
+<span data-line id="l337">  <b class="sD73A49F97583">have</b> herr : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; nextPot S R h ((next S R)^[k] <b class="s005CC579B8FF">0</b>) ν - ν) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l338">    <b class="sD73A49F97583">have</b> hc : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; nextPot S R h ((next S R)^[k] <b class="s005CC579B8FF">0</b>) ν) atTop (𝓝 (nextPot S R h z ν)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l339">      refine Tendsto.prodMk_nhds (tendsto_pi_nhds.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; ?_) (tendsto_pi_nhds.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; ?_)</span>
+<span data-line id="l340">      · <b class="sD73A49F97583">have</b> h6 := ((inv_continuousAt (cavity_pos h3 h4 i).<b class="s005CC579B8FF">2</b>).tendsto.comp ((continuous_atEnd (S := S) i).tendsto z)).comp h1</span>
+<span data-line id="l341">        <b class="sD73A49F97583">have</b> h7 : Continuous <b class="sD73A49F97583">fun</b> X : Matrix (m (t i)) (m (t i)) ℂ =&gt; -((R i * X) *ᵥ (h (t i) + (loadPot ν (t i) - ν.<b class="s005CC579B8FF">2</b> i))) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l342">        exact (h7.tendsto _).comp h6</span>
+<span data-line id="l343">      · <b class="sD73A49F97583">have</b> h6 := ((inv_continuousAt (cavity_pos h3 h4 i).<b class="s005CC579B8FF">1</b>).tendsto.comp ((continuous_atStart (S := S) i).tendsto z)).comp h1</span>
+<span data-line id="l344">        <b class="sD73A49F97583">have</b> h7 : Continuous <b class="sD73A49F97583">fun</b> X : Matrix (m (s i)) (m (s i)) ℂ =&gt; -(((R i)ᴴ * X) *ᵥ (h (s i) + (loadPot ν (s i) - ν.<b class="s005CC579B8FF">1</b> i))) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l345">        exact (h7.tendsto _).comp h6</span>
+<span data-line id="l346">    rw [hν] at hc</span>
+<span data-line id="l347">    simpa using hc.sub_const ν</span>
+<span data-line id="l348">  <b class="sD73A49F97583">have</b> hsize : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; size g (n k - ν)) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l349">    refine tendsto_of_shrink (<b class="sD73A49F97583">fun</b> k =&gt; norm_nonneg _) hq0 hq1 (<b class="sD73A49F97583">fun</b> k =&gt; ?_) (tendsto_size (g := g) herr)</span>
+<span data-line id="l350">    <b class="sD73A49F97583">have</b> e : n (k + <b class="s005CC579B8FF">1</b>) - ν = nextPot S R <b class="s005CC579B8FF">0</b> ((next S R)^[k] <b class="s005CC579B8FF">0</b>) (n k - ν) + (nextPot S R h ((next S R)^[k] <b class="s005CC579B8FF">0</b>) ν - ν) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l351">      <b class="sD73A49F97583">have</b> h6 := nextPot_add (S := S) (R := R) h ((next S R)^[k] <b class="s005CC579B8FF">0</b>) ν (n k - ν)</span>
+<span data-line id="l352">      rw [add_sub_cancel] at h6</span>
+<span data-line id="l353">      rw [hns, h6]; abel</span>
+<span data-line id="l354">    <b class="sD73A49F97583">have</b> hb := iterate_bounds hU k</span>
+<span data-line id="l355">    refine size_le hg (add_nonneg (mul_nonneg hq0 (norm_nonneg _)) (norm_nonneg _)) <b class="sD73A49F97583">fun</b> l =&gt; ?_</span>
+<span data-line id="l356">    rw [e, add_mul]</span>
+<span data-line id="l357">    refine (mag_add_le _ _ l).trans (add_le_add ((mag_le hg _ l).trans ?_) (mag_le hg _ l))</span>
+<span data-line id="l358">    exact mul_le_mul_of_nonneg_right (hstep hb.<b class="s005CC579B8FF">1</b> hb.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> _) (hg l).le</span>
+<span data-line id="l359">  <b class="sD73A49F97583">have</b> hnν : Tendsto n atTop (𝓝 ν) := <b class="sD73A49F97583">by</b> simpa using (tendsto_of_size hg hsize).add_const ν</span>
+<span data-line id="l360">  <b class="sD73A49F97583">have</b> hμ : (<b class="sD73A49F97583">fun</b> a : Σ v, m v =&gt; mean S h z ν a.<b class="s005CC579B8FF">1</b> a.<b class="s005CC579B8FF">2</b>) = (whole s t S R)⁻¹ *ᵥ <b class="sD73A49F97583">fun</b> a =&gt; h a.<b class="s005CC579B8FF">1</b> a.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l361">    rw [← hexact h ν hν, mulVec_mulVec, nonsing_inv_mul _ hunit, one_mulVec]</span>
+<span data-line id="l362">  <b class="sD73A49F97583">have</b> hlim : (<b class="sD73A49F97583">fun</b> i =&gt; ((whole s t S R)⁻¹ *ᵥ <b class="sD73A49F97583">fun</b> a =&gt; h a.<b class="s005CC579B8FF">1</b> a.<b class="s005CC579B8FF">2</b>) ⟨v, i⟩) = mean S h z ν v := <b class="sD73A49F97583">by</b> rw [← hμ]</span>
+<span data-line id="l363">  rw [hlim]</span>
+<span data-line id="l364">  <b class="sD73A49F97583">have</b> h6 : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; (S v - load ((next S R)^[k] <b class="s005CC579B8FF">0</b>) v)⁻¹) atTop (𝓝 (S v - load z v)⁻¹) :=</span>
+<span data-line id="l365">    ((inv_continuousAt (h4 v)).tendsto.comp ((continuous_const.sub (continuous_load v)).tendsto z)).comp h1</span>
+<span data-line id="l366">  <b class="sD73A49F97583">have</b> h7 : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; h v + loadPot (n k) v) atTop (𝓝 (h v + loadPot ν v)) := (((continuous_loadPot v).tendsto ν).comp hnν).const_add _</span>
+<span data-line id="l367">  <b class="sD73A49F97583">have</b> h8 : Continuous <b class="sD73A49F97583">fun</b> a : Matrix (m v) (m v) ℂ × (m v → ℂ) =&gt; a.<b class="s005CC579B8FF">1</b> *ᵥ a.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l368">  refine ((h8.tendsto _).comp (h6.prodMk_nhds h7)).congr <b class="sD73A49F97583">fun</b> k =&gt; ?_</span>
+<span data-line id="l369">  rw [hz, hn]; rfl</span>
+<span data-line id="l370"></span>
+<span data-line id="l371"><b class="sD73A49F97583">end</b> Lenticulum.SmallMeans</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

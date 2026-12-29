@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PolynomialRealisation.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="PolynomialRealisation.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/PolynomialRealisation.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/PolynomialRealisation.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">PolynomialRealisation.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/PolynomialRealisation.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/PolynomialRealisation.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.Pinkus</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Theorem 4 without separating time features</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">Vault note: `Universal Approximation for Implicit Diffusion Learners`, §4, the remark on time features. The proof of Theorem 4 realises the target exactly at a</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">node level that the time features separate from the others. For approximate answers no such level is needed: if `∑ c_k α_k^j ≠ 0` for every `j` (true for</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`c_k, α_k &gt; 0` and at least one node), the operator `E ↦ ∑ c_k E(α_k z + s_k)` maps the polynomials onto themselves (`exists_shiftSum_eq`), and polynomials are dense in `Cᵐ`.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `linProds d`: the span of the products of fewer than `d` linear functionals, i.e. the polynomials of degree less than `d`.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `exists_energy_network_blind`, `exists_field_network_blind`: Theorem 4 for any dense class of networks and any time features, also constant ones.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `exists_energy_network_pos`, `exists_field_network_pos`: for one hidden layer, positive weights and `α_k &gt; 0`.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="sD73A49F97583">open</b> Metric Set Filter Topology</span>
+<span data-line id="l16"><b class="sD73A49F97583">open scoped</b> InnerProductSpace ContDiff</span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">section</b> Operator</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [NormedSpace ℝ E]</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s6A737D6A737D">/-- The product of linear functionals. -/</b></span>
+<span data-line id="l25"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">linProd</b> (s : List (E →L[ℝ] ℝ)) (x : E) : ℝ := (s.map <b class="sD73A49F97583">fun</b> M =&gt; M x).prod</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> (E) <b class="sD73A49F97583">in</b></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-- The polynomials of degree less than `d`: the span of the products of fewer than `d` linear functionals. -/</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">linProds</b> (d : ℕ) : Submodule ℝ (E → ℝ) := Submodule.span ℝ {u | ∃ s : List (E →L[ℝ] ℝ), s.length &lt; d ∧ u = linProd s}</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">linProds_mono</b> {d d&#039; : ℕ} (h : d ≤ d&#039;) : linProds E d ≤ linProds E d&#039; :=</span>
+<span data-line id="l32">  Submodule.span_mono <b class="sD73A49F97583">fun</b> _ ⟨s, hs, hu⟩ =&gt; ⟨s, hs.trans_le h, hu⟩</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">linProd_mem</b> {s : List (E →L[ℝ] ℝ)} {d : ℕ} (h : s.length &lt; d) : linProd s ∈ linProds E d := Submodule.subset_span ⟨s, h, rfl⟩</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s6A737D6A737D">/-- Multiplication by a functional raises the degree by one. -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mul_mem_linProds</b> (M : E →L[ℝ] ℝ) {d : ℕ} {u : E → ℝ} (hu : u ∈ linProds E d) : (<b class="sD73A49F97583">fun</b> x =&gt; M x * u x) ∈ linProds E (d + <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l38">  induction hu using Submodule.span_induction <b class="sD73A49F97583">with</b></span>
+<span data-line id="l39">  | mem u hu =&gt;</span>
+<span data-line id="l40">    obtain ⟨s, hs, rfl⟩ := hu</span>
+<span data-line id="l41">    <b class="sD73A49F97583">have</b> : (<b class="sD73A49F97583">fun</b> x =&gt; M x * linProd s x) = linProd (M :: s) := <b class="sD73A49F97583">by</b> funext x; simp [linProd]</span>
+<span data-line id="l42">    rw [this]</span>
+<span data-line id="l43">    exact linProd_mem (<b class="sD73A49F97583">by</b> simpa using hs)</span>
+<span data-line id="l44">  | zero =&gt; convert (linProds E (d + <b class="s005CC579B8FF">1</b>)).zero_mem using <b class="s005CC579B8FF">1</b>; funext x; simp</span>
+<span data-line id="l45">  | add u v _ _ hu hv =&gt; convert Submodule.add_mem _ hu hv using <b class="s005CC579B8FF">1</b>; funext x; simp [mul_add]</span>
+<span data-line id="l46">  | smul c u _ hu =&gt;</span>
+<span data-line id="l47">    <b class="sD73A49F97583">have</b> : (<b class="sD73A49F97583">fun</b> x =&gt; M x * (c • u) x) = c • <b class="sD73A49F97583">fun</b> x =&gt; M x * u x := <b class="sD73A49F97583">by</b> funext x; simp only [Pi.smul_apply, smul_eq_mul]; ring</span>
+<span data-line id="l48">    rw [this]; exact Submodule.smul_mem _ c hu</span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">contDiff_linProds</b> {d : ℕ} {u : E → ℝ} (hu : u ∈ linProds E d) {m : WithTop ℕ∞} : ContDiff ℝ m u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l51">  induction hu using Submodule.span_induction <b class="sD73A49F97583">with</b></span>
+<span data-line id="l52">  | mem u hu =&gt;</span>
+<span data-line id="l53">    obtain ⟨s, -, rfl⟩ := hu</span>
+<span data-line id="l54">    induction s <b class="sD73A49F97583">with</b></span>
+<span data-line id="l55">    | nil =&gt; exact contDiff_const</span>
+<span data-line id="l56">    | cons M s ih =&gt;</span>
+<span data-line id="l57">      <b class="sD73A49F97583">have</b> : linProd (M :: s) = <b class="sD73A49F97583">fun</b> x =&gt; M x * linProd s x := <b class="sD73A49F97583">by</b> funext x; simp [linProd]</span>
+<span data-line id="l58">      rw [this]; exact M.contDiff.mul ih</span>
+<span data-line id="l59">  | zero =&gt; exact contDiff_const</span>
+<span data-line id="l60">  | add u v _ _ hu hv =&gt; exact hu.add hv</span>
+<span data-line id="l61">  | smul c u _ hu =&gt; exact contDiff_const.smul hu</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="s6A737D6A737D">/-- Every polynomial function has a degree. -/</b></span>
+<span data-line id="l64"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_mem_linProds</b> {u : E → ℝ} (hu : u ∈ polyFun E) : ∃ d, u ∈ linProds E d := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l65">  obtain ⟨n, L, P, rfl⟩ := hu</span>
+<span data-line id="l66">  induction P using MvPolynomial.induction_on <b class="sD73A49F97583">with</b></span>
+<span data-line id="l67">  | C a =&gt;</span>
+<span data-line id="l68">    refine ⟨<b class="s005CC579B8FF">1</b>, ?_⟩</span>
+<span data-line id="l69">    <b class="sD73A49F97583">have</b> : (<b class="sD73A49F97583">fun</b> x =&gt; MvPolynomial.eval (<b class="sD73A49F97583">fun</b> i =&gt; L i x) (MvPolynomial.C a)) = a • linProd [] := <b class="sD73A49F97583">by</b> funext x; simp [linProd]</span>
+<span data-line id="l70">    rw [this]; exact Submodule.smul_mem _ a (linProd_mem (<b class="sD73A49F97583">by</b> simp))</span>
+<span data-line id="l71">  | add p q hp hq =&gt;</span>
+<span data-line id="l72">    obtain ⟨d, hd⟩ := hp</span>
+<span data-line id="l73">    obtain ⟨d&#039;, hd&#039;⟩ := hq</span>
+<span data-line id="l74">    refine ⟨max d d&#039;, ?_⟩</span>
+<span data-line id="l75">    simp only [map_add]</span>
+<span data-line id="l76">    exact Submodule.add_mem _ (linProds_mono (le_max_left _ _) hd) (linProds_mono (le_max_right _ _) hd&#039;)</span>
+<span data-line id="l77">  | mul_X p i hp =&gt;</span>
+<span data-line id="l78">    obtain ⟨d, hd⟩ := hp</span>
+<span data-line id="l79">    refine ⟨d + <b class="s005CC579B8FF">1</b>, ?_⟩</span>
+<span data-line id="l80">    simpa only [map_mul, MvPolynomial.eval_X, mul_comm] using mul_mem_linProds (L i) hd</span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="s6A737D6A737D">/-- A product of functionals of `a x + b` is `a^j` times the product, up to lower degree. -/</b></span>
+<span data-line id="l83"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">linProd_affine</b> (a : ℝ) (b : E) (s : List (E →L[ℝ] ℝ)) : (<b class="sD73A49F97583">fun</b> x =&gt; linProd s (a • x + b) - a ^ s.length * linProd s x) ∈ linProds E s.length := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">  induction s <b class="sD73A49F97583">with</b></span>
+<span data-line id="l85">  | nil =&gt; convert (linProds E <b class="s005CC579B8FF">0</b>).zero_mem using <b class="s005CC579B8FF">1</b>; funext x; simp [linProd]</span>
+<span data-line id="l86">  | cons M s ih =&gt;</span>
+<span data-line id="l87">    <b class="sD73A49F97583">have</b> h1 := Submodule.smul_mem _ a (mul_mem_linProds M ih)</span>
+<span data-line id="l88">    <b class="sD73A49F97583">have</b> h2 := linProds_mono (Nat.le_succ _) (Submodule.smul_mem _ (M b) ih)</span>
+<span data-line id="l89">    <b class="sD73A49F97583">have</b> h3 := Submodule.smul_mem _ (M b * a ^ s.length) (linProd_mem (Nat.lt_succ_self s.length))</span>
+<span data-line id="l90">    convert Submodule.add_mem _ (Submodule.add_mem _ h1 h2) h3 using <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l91">    funext x</span>
+<span data-line id="l92">    simp only [linProd, List.map_cons, List.prod_cons, List.length_cons, map_add, map_smul, smul_eq_mul, Pi.add_apply, Pi.smul_apply, pow_succ]</span>
+<span data-line id="l93">    ring</span>
+<span data-line id="l94"></span>
+<span data-line id="l95"><b class="sD73A49F97583">variable</b> {K : <b class="sD73A49F97583">Type</b>*} [Fintype K]</span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="s6A737D6A737D">/-- The node sum `∑ c_k E(α_k z + s_k)`, as a linear map. -/</b></span>
+<span data-line id="l98"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">shiftSum</b> (c α : K → ℝ) (s : K → E) : (E → ℝ) →ₗ[ℝ] (E → ℝ) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l99">  toFun u z := ∑ k, c k * u (α k • z + s k)</span>
+<span data-line id="l100">  map_add&#039; u v := <b class="sD73A49F97583">by</b> funext z; simp [mul_add, Finset.sum_add_distrib]</span>
+<span data-line id="l101">  map_smul&#039; a u := <b class="sD73A49F97583">by</b> funext z; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]; exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s6A737D6A737D">/-- **The node sum maps the polynomials of degree less than `d` onto themselves**, if no `∑ c_k α_k^j` vanishes. -/</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_shiftSum_eq</b> {c α : K → ℝ} (s : K → E) (hA : ∀ j : ℕ, ∑ k, c k * α k ^ j ≠ <b class="s005CC579B8FF">0</b>) (d : ℕ) :</span>
+<span data-line id="l105">    ∀ p ∈ linProds E d, ∃ q ∈ linProds E d, shiftSum c α s q = p := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">  induction d <b class="sD73A49F97583">with</b></span>
+<span data-line id="l107">  | zero =&gt;</span>
+<span data-line id="l108">    intro p hp</span>
+<span data-line id="l109">    <b class="sD73A49F97583">have</b> : linProds E <b class="s005CC579B8FF">0</b> = ⊥ := <b class="sD73A49F97583">by</b> simp [linProds]</span>
+<span data-line id="l110">    rw [this, Submodule.mem_bot] at hp</span>
+<span data-line id="l111">    exact ⟨<b class="s005CC579B8FF">0</b>, Submodule.zero_mem _, <b class="sD73A49F97583">by</b> rw [hp, map_zero]⟩</span>
+<span data-line id="l112">  | succ d ih =&gt;</span>
+<span data-line id="l113">    <b class="sD73A49F97583">have</b> hle : linProds E (d + <b class="s005CC579B8FF">1</b>) ≤ (linProds E (d + <b class="s005CC579B8FF">1</b>)).map (shiftSum c α s) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l114">      refine Submodule.span_le.mpr ?_</span>
+<span data-line id="l115">      rintro _ ⟨l, hl, rfl⟩</span>
+<span data-line id="l116">      <b class="sD73A49F97583">have</b> hr : shiftSum c α s (linProd l) - (∑ k, c k * α k ^ l.length) • linProd l ∈ linProds E l.length := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l117">        convert Submodule.sum_mem _ <b class="sD73A49F97583">fun</b> k (_ : k ∈ Finset.univ) =&gt; Submodule.smul_mem _ (c k) (linProd_affine (α k) (s k) l) using <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l118">        funext x</span>
+<span data-line id="l119">        simp only [shiftSum, LinearMap.coe_mk, AddHom.coe_mk, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply, mul_sub, Finset.sum_sub_distrib,</span>
+<span data-line id="l120">          Finset.sum_mul, mul_assoc]</span>
+<span data-line id="l121">      obtain ⟨q, hq, h⟩ := ih _ (linProds_mono (Nat.lt_succ_iff.mp hl) hr)</span>
+<span data-line id="l122">      refine ⟨(∑ k, c k * α k ^ l.length)⁻¹ • (linProd l - q),</span>
+<span data-line id="l123">        Submodule.smul_mem _ _ (Submodule.sub_mem _ (linProd_mem hl) (linProds_mono (Nat.le_succ d) hq)), ?_⟩</span>
+<span data-line id="l124">      rw [map_smul, map_sub, h, sub_sub_cancel, inv_smul_smul₀ (hA _)]</span>
+<span data-line id="l125">    exact <b class="sD73A49F97583">fun</b> p hp =&gt; hle hp</span>
+<span data-line id="l126"></span>
+<span data-line id="l127"><b class="s6A737D6A737D">/-- Every polynomial is the node sum of a smooth function. -/</b></span>
+<span data-line id="l128"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_smooth_shiftSum_eq</b> {c α : K → ℝ} (s : K → E) (hA : ∀ j : ℕ, ∑ k, c k * α k ^ j ≠ <b class="s005CC579B8FF">0</b>) {p : E → ℝ} (hp : p ∈ polyFun E) :</span>
+<span data-line id="l129">    ∃ q : E → ℝ, ContDiff ℝ ∞ q ∧ ∀ z, ∑ k, c k * q (α k • z + s k) = p z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l130">  obtain ⟨d, hd⟩ := exists_mem_linProds hp</span>
+<span data-line id="l131">  obtain ⟨q, hq, h⟩ := exists_shiftSum_eq s hA d p hd</span>
+<span data-line id="l132">  exact ⟨q, contDiff_linProds hq, congrFun h⟩</span>
+<span data-line id="l133"></span>
+<span data-line id="l134"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_mul_pow_ne_zero</b> [Nonempty K] {c α : K → ℝ} (hc : ∀ k, <b class="s005CC579B8FF">0</b> &lt; c k) (hα : ∀ k, <b class="s005CC579B8FF">0</b> &lt; α k) (j : ℕ) : ∑ k, c k * α k ^ j ≠ <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l135">  (Finset.sum_pos (<b class="sD73A49F97583">fun</b> k _ =&gt; mul_pos (hc k) (pow_pos (hα k) j)) Finset.univ_nonempty).ne&#039;</span>
+<span data-line id="l136"></span>
+<span data-line id="l137"><b class="sD73A49F97583">end</b> Operator</span>
+<span data-line id="l138"></span>
+<span data-line id="l139"><b class="sD73A49F97583">section</b> Energy</span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] {K : <b class="sD73A49F97583">Type</b>*} [Fintype K]</span>
+<span data-line id="l142">  {T : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup T] [NormedSpace ℝ T] (c α σ : K → ℝ) (e : K → V) (τ : K → T)</span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="s6A737D6A737D">/-- `C²`-close functions have `C¹`-close gradients. -/</b></span>
+<span data-line id="l145"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gradient_close</b> {f g : V → ℝ} (hf : ContDiff ℝ <b class="s005CC579B8FF">2</b> f) (hg : ContDiff ℝ <b class="s005CC579B8FF">2</b> g) {β : ℝ} {z : V} (h : ∀ k ≤ <b class="s005CC579B8FF">2</b>, ‖iteratedFDeriv ℝ k (f - g) z‖ ≤ β) :</span>
+<span data-line id="l146">    ‖gradient f z - gradient g z‖ ≤ β ∧ ‖fderiv ℝ (gradient f) z - fderiv ℝ (gradient g) z‖ ≤ β := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l147">  <b class="sD73A49F97583">have</b> hr : ∀ A : V →L[ℝ] ℝ, ‖riesz V A‖ ≤ ‖A‖ := <b class="sD73A49F97583">fun</b> A =&gt; ((InnerProductSpace.toDual ℝ V).symm.norm_map A).le</span>
+<span data-line id="l148">  <b class="sD73A49F97583">have</b> hgr : ∀ f : V → ℝ, gradient f = <b class="sD73A49F97583">fun</b> z =&gt; riesz V (fderiv ℝ f z) := <b class="sD73A49F97583">fun</b> f =&gt; rfl</span>
+<span data-line id="l149">  <b class="sD73A49F97583">have</b> h1 : ∀ {f : V → ℝ}, ContDiff ℝ <b class="s005CC579B8FF">2</b> f → ContDiff ℝ <b class="s005CC579B8FF">1</b> (fderiv ℝ f) := <b class="sD73A49F97583">fun</b> hf =&gt; hf.fderiv_right (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l150">  <b class="sD73A49F97583">have</b> hs : fderiv ℝ (f - g) = fderiv ℝ f - fderiv ℝ g := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l151">    funext y; exact fderiv_sub (hf.differentiable two_ne_zero y) (hg.differentiable two_ne_zero y)</span>
+<span data-line id="l152">  constructor</span>
+<span data-line id="l153">  · rw [hgr, hgr, ← map_sub]</span>
+<span data-line id="l154">    refine (hr _).trans ?_</span>
+<span data-line id="l155">    <b class="sD73A49F97583">have</b> h2 := h <b class="s005CC579B8FF">1</b> one_le_two</span>
+<span data-line id="l156">    rwa [← norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_zero, hs] at h2</span>
+<span data-line id="l157">  · <b class="sD73A49F97583">have</b> h3 : ∀ {f : V → ℝ}, ContDiff ℝ <b class="s005CC579B8FF">2</b> f → fderiv ℝ (gradient f) z = riesz V ∘L fderiv ℝ (fderiv ℝ f) z := <b class="sD73A49F97583">fun</b> hf =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l158">      rw [hgr]; exact ((riesz V).hasFDerivAt.comp z ((h1 hf).differentiable one_ne_zero z).hasFDerivAt).fderiv</span>
+<span data-line id="l159">    <b class="sD73A49F97583">have</b> h2 := h <b class="s005CC579B8FF">2</b> le_rfl</span>
+<span data-line id="l160">    rw [← norm_iteratedFDeriv_fderiv, ← norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_zero, hs,</span>
+<span data-line id="l161">      fderiv_sub ((h1 hf).differentiable one_ne_zero z) ((h1 hg).differentiable one_ne_zero z)] at h2</span>
+<span data-line id="l162">    rw [h3 hf, h3 hg, ← ContinuousLinearMap.comp_sub]</span>
+<span data-line id="l163">    refine (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) <b class="sD73A49F97583">fun</b> x =&gt; ?_).trans h2</span>
+<span data-line id="l164">    rw [ContinuousLinearMap.comp_apply]</span>
+<span data-line id="l165">    exact (hr _).trans (ContinuousLinearMap.le_opNorm _ _)</span>
+<span data-line id="l166"></span>
+<span data-line id="l167"><b class="s6A737D6A737D">/-- **Theorem 4 for energy networks, without separating a level**: the time features `τ` are arbitrary, also constant. The schedule only has to</b></span>
+<span data-line id="l168"><b class="s6A737D6A737D">satisfy `∑ c_k α_k^j ≠ 0` for every `j`. -/</b></span>
+<span data-line id="l169"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_energy_network_blind</b> (hA : ∀ j : ℕ, ∑ k, c k * α k ^ j ≠ <b class="s005CC579B8FF">0</b>) {J : <b class="sD73A49F97583">Type</b>*} [Finite J] (q : J → Query V) {η : ℝ} (hη : <b class="s005CC579B8FF">0</b> &lt; η)</span>
+<span data-line id="l170">    {𝒩 : Set (V × T → ℝ)} (h𝒩 : DenseC <b class="s005CC579B8FF">2</b> 𝒩) (l : V) {Ψ : V → ℝ} (hΨ : ContDiff ℝ <b class="s005CC579B8FF">2</b> Ψ) (hr : ∀ j, (q j).Regular (gradient Ψ)) :</span>
+<span data-line id="l171">    ∃ N ∈ 𝒩, ∀ j, (q j).AnswersMatch (gradient Ψ) (gradient (nodeEnergy c α σ e τ l N)) η := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l172">  <b class="sD73A49F97583">have</b> hgrad : ContDiff ℝ <b class="s005CC579B8FF">1</b> (gradient Ψ) := (InnerProductSpace.toDual ℝ V).symm.contDiff.comp (hΨ.fderiv_right (<b class="sD73A49F97583">by</b> norm_num))</span>
+<span data-line id="l173">  obtain ⟨β, hβ, hclose⟩ := exists_close_queries q hgrad hr hη</span>
+<span data-line id="l174">  <b class="sD73A49F97583">have</b> hC : IsCompact (⋃ j, (q j).window) := isCompact_iUnion <b class="sD73A49F97583">fun</b> j =&gt; (q j).isCompact_window</span>
+<span data-line id="l175">  obtain ⟨p, hp, -, hpc⟩ := denseC_polyFun (E := V) <b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">fun</b> z =&gt; Ψ z + ⟪l, z⟫_ℝ) (hΨ.add (innerSL ℝ l).contDiff) _ hC (β / <b class="s005CC579B8FF">2</b>) (half_pos hβ)</span>
+<span data-line id="l176">  obtain ⟨E, hE, hEp⟩ := exists_smooth_shiftSum_eq (<b class="sD73A49F97583">fun</b> k =&gt; σ k • e k) hA hp</span>
+<span data-line id="l177">  <b class="sD73A49F97583">have</b> hE&#039; : ContDiff ℝ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> x : V × T =&gt; E x.<b class="s005CC579B8FF">1</b> := (contDiff_infty.mp hE <b class="s005CC579B8FF">2</b>).comp contDiff_fst</span>
+<span data-line id="l178">  set U : V → ℝ := <b class="sD73A49F97583">fun</b> z =&gt; p z - ⟪l, z⟫_ℝ <b class="sD73A49F97583">with</b> hU</span>
+<span data-line id="l179">  <b class="sD73A49F97583">have</b> hUs : ContDiff ℝ <b class="s005CC579B8FF">2</b> U := (contDiff_polyFun hp).sub (innerSL ℝ l).contDiff</span>
+<span data-line id="l180">  <b class="sD73A49F97583">have</b> hreal : ∀ z, nodeEnergy c α σ e τ l (<b class="sD73A49F97583">fun</b> x : V × T =&gt; E x.<b class="s005CC579B8FF">1</b>) z = U z := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l181">    change _ = p z - ⟪l, z⟫_ℝ</span>
+<span data-line id="l182">    rw [← hEp z]; rfl</span>
+<span data-line id="l183">  obtain ⟨N, hN, -, hN1, h⟩ := exists_energy_close_of_realisation c α σ e τ h𝒩 l hUs hC hE&#039; (.of_forall hreal) (half_pos hβ)</span>
+<span data-line id="l184">  refine ⟨N, hN, hclose _ hN1 <b class="sD73A49F97583">fun</b> z hz =&gt; ?_⟩</span>
+<span data-line id="l185">  <b class="sD73A49F97583">have</b> h1 : U - Ψ = p - <b class="sD73A49F97583">fun</b> z =&gt; Ψ z + ⟪l, z⟫_ℝ := <b class="sD73A49F97583">by</b> funext z; simp only [hU, Pi.sub_apply]; ring</span>
+<span data-line id="l186">  <b class="sD73A49F97583">have</b> h2 := gradient_close hUs hΨ (z := z) <b class="sD73A49F97583">fun</b> k hk =&gt; <b class="sD73A49F97583">by</b> rw [h1]; exact hpc k hk z hz</span>
+<span data-line id="l187">  exact ⟨(norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (<b class="sD73A49F97583">by</b> linarith [(h z hz).<b class="s005CC579B8FF">1</b>, h2.<b class="s005CC579B8FF">1</b>]),</span>
+<span data-line id="l188">    (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (<b class="sD73A49F97583">by</b> linarith [(h z hz).<b class="s005CC579B8FF">2</b>, h2.<b class="s005CC579B8FF">2</b>])⟩</span>
+<span data-line id="l189"></span>
+<span data-line id="l190"><b class="s6A737D6A737D">/-- **For one hidden layer, positive weights and `α_k &gt; 0`.** -/</b></span>
+<span data-line id="l191"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_energy_network_pos</b> {T : <b class="sD73A49F97583">Type</b>} [NormedAddCommGroup T] [NormedSpace ℝ T] [FiniteDimensional ℝ T] (τ : K → T) [Nonempty K]</span>
+<span data-line id="l192">    (hc : ∀ k, <b class="s005CC579B8FF">0</b> &lt; c k) (hα : ∀ k, <b class="s005CC579B8FF">0</b> &lt; α k) {J : <b class="sD73A49F97583">Type</b>*} [Finite J] (q : J → Query V) {η : ℝ} (hη : <b class="s005CC579B8FF">0</b> &lt; η) {s : ℝ → ℝ} (hs : ContDiff ℝ <b class="s005CC579B8FF">2</b> s)</span>
+<span data-line id="l193">    (hs&#039; : ¬ ∃ p : Polynomial ℝ, ∀ x, s x = p.eval x) (l : V) {Ψ : V → ℝ} (hΨ : ContDiff ℝ <b class="s005CC579B8FF">2</b> Ψ) (hr : ∀ j, (q j).Regular (gradient Ψ)) :</span>
+<span data-line id="l194">    ∃ N ∈ shallowNets (V × T) s, ∀ j, (q j).AnswersMatch (gradient Ψ) (gradient (nodeEnergy c α σ e τ l N)) η :=</span>
+<span data-line id="l195">  exists_energy_network_blind c α σ e τ (sum_mul_pow_ne_zero hc hα) q hη (pinkusDensity <b class="s005CC579B8FF">2</b> _ s hs hs&#039;) l hΨ hr</span>
+<span data-line id="l196"></span>
+<span data-line id="l197"><b class="sD73A49F97583">end</b> Energy</span>
+<span data-line id="l198"></span>
+<span data-line id="l199"><b class="sD73A49F97583">section</b> Field</span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>} [Fintype ι] {K : <b class="sD73A49F97583">Type</b>*} [Fintype K] {T : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup T] [NormedSpace ℝ T]</span>
+<span data-line id="l202">  (w α σ : K → ℝ) (e : K → EuclideanSpace ℝ ι) (τ : K → T)</span>
+<span data-line id="l203"></span>
+<span data-line id="l204"><b class="s6A737D6A737D">/-- **Theorem 4 for noise predictors, without separating a level.** -/</b></span>
+<span data-line id="l205"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_field_network_blind</b> (hA : ∀ j : ℕ, ∑ k, w k * α k ^ j ≠ <b class="s005CC579B8FF">0</b>) {J : <b class="sD73A49F97583">Type</b>*} [Finite J] (q : J → Query (EuclideanSpace ℝ ι)) {η : ℝ}</span>
+<span data-line id="l206">    (hη : <b class="s005CC579B8FF">0</b> &lt; η) {𝒩 : Set (EuclideanSpace ℝ ι × T → ℝ)} (h𝒩 : DenseC <b class="s005CC579B8FF">1</b> 𝒩) {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (hg : ContDiff ℝ <b class="s005CC579B8FF">1</b> g)</span>
+<span data-line id="l207">    (hr : ∀ j, (q j).Regular g) :</span>
+<span data-line id="l208">    ∃ N ∈ vectorNets 𝒩 ι, ∀ j, (q j).AnswersMatch g (nodeField w α σ e <b class="sD73A49F97583">fun</b> k u =&gt; N (u, τ k)) η := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l209">  obtain ⟨β, hβ, hclose⟩ := exists_close_queries q hg hr hη</span>
+<span data-line id="l210">  <b class="sD73A49F97583">have</b> hC : IsCompact (⋃ j, (q j).window) := isCompact_iUnion <b class="sD73A49F97583">fun</b> j =&gt; (q j).isCompact_window</span>
+<span data-line id="l211">  set b := ∑ k, w k • e k <b class="sD73A49F97583">with</b> hb</span>
+<span data-line id="l212">  <b class="sD73A49F97583">have</b> hgb : ContDiff ℝ <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">fun</b> z =&gt; g z + b := hg.add contDiff_const</span>
+<span data-line id="l213">  obtain ⟨p, hp, hpc, hpd⟩ := exists_vector_net (denseC_polyFun (E := EuclideanSpace ℝ ι) <b class="s005CC579B8FF">1</b>) hgb hC (half_pos hβ)</span>
+<span data-line id="l214">  choose E hE hEp using <b class="sD73A49F97583">fun</b> i =&gt; exists_smooth_shiftSum_eq (<b class="sD73A49F97583">fun</b> k =&gt; σ k • e k) hA (hp i)</span>
+<span data-line id="l215">  <b class="sD73A49F97583">have</b> hE&#039; : ContDiff ℝ <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι × T =&gt; (WithLp.toLp <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; E i x.<b class="s005CC579B8FF">1</b> : EuclideanSpace ℝ ι) :=</span>
+<span data-line id="l216">    contDiff_euclidean.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; (contDiff_infty.mp (hE i) <b class="s005CC579B8FF">1</b>).comp contDiff_fst</span>
+<span data-line id="l217">  <b class="sD73A49F97583">have</b> hU : ContDiff ℝ <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">fun</b> z =&gt; p z - b := hpc.sub contDiff_const</span>
+<span data-line id="l218">  <b class="sD73A49F97583">have</b> hreal : ∀ z, nodeField w α σ e (<b class="sD73A49F97583">fun</b> k u =&gt; (WithLp.toLp <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; E i u : EuclideanSpace ℝ ι)) z = p z - b := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l219">    simp only [nodeField, smul_sub, Finset.sum_sub_distrib, ← hb]</span>
+<span data-line id="l220">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l221">    ext i</span>
+<span data-line id="l222">    rw [← hEp i z]</span>
+<span data-line id="l223">    simp</span>
+<span data-line id="l224">  obtain ⟨N, hN, hN1, h⟩ := exists_field_close_of_realisation w α σ e τ h𝒩 hU hC hE&#039; (.of_forall hreal) (half_pos hβ)</span>
+<span data-line id="l225">  refine ⟨N, hN, hclose _ hN1 <b class="sD73A49F97583">fun</b> z hz =&gt; ?_⟩</span>
+<span data-line id="l226">  <b class="sD73A49F97583">have</b> h1 : (<b class="sD73A49F97583">fun</b> z =&gt; p z - b) - g = p - <b class="sD73A49F97583">fun</b> z =&gt; g z + b := <b class="sD73A49F97583">by</b> funext z; simp only [Pi.sub_apply]; abel</span>
+<span data-line id="l227">  <b class="sD73A49F97583">have</b> h2 := hpd z hz</span>
+<span data-line id="l228">  rw [← h1, fderiv_sub (hU.differentiable one_ne_zero z) (hg.differentiable one_ne_zero z)] at h2</span>
+<span data-line id="l229">  <b class="sD73A49F97583">have</b> h3 : ‖(p z - b) - g z‖ ≤ β / <b class="s005CC579B8FF">2</b> := h2.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l230">  <b class="sD73A49F97583">have</b> h4 : ‖fderiv ℝ (<b class="sD73A49F97583">fun</b> z =&gt; p z - b) z - fderiv ℝ g z‖ ≤ β / <b class="s005CC579B8FF">2</b> := h2.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l231">  exact ⟨(norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (<b class="sD73A49F97583">by</b> linarith [(h z hz).<b class="s005CC579B8FF">1</b>, h3]),</span>
+<span data-line id="l232">    (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (<b class="sD73A49F97583">by</b> linarith [(h z hz).<b class="s005CC579B8FF">2</b>, h4])⟩</span>
+<span data-line id="l233"></span>
+<span data-line id="l234"><b class="s6A737D6A737D">/-- **For one hidden layer, positive weights and `α_k &gt; 0`.** -/</b></span>
+<span data-line id="l235"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_field_network_pos</b> {T : <b class="sD73A49F97583">Type</b>} [NormedAddCommGroup T] [NormedSpace ℝ T] [FiniteDimensional ℝ T] (τ : K → T) [Nonempty K]</span>
+<span data-line id="l236">    (hw : ∀ k, <b class="s005CC579B8FF">0</b> &lt; w k) (hα : ∀ k, <b class="s005CC579B8FF">0</b> &lt; α k) {J : <b class="sD73A49F97583">Type</b>*} [Finite J] (q : J → Query (EuclideanSpace ℝ ι)) {η : ℝ} (hη : <b class="s005CC579B8FF">0</b> &lt; η) {s : ℝ → ℝ}</span>
+<span data-line id="l237">    (hs : ContDiff ℝ <b class="s005CC579B8FF">1</b> s) (hs&#039; : ¬ ∃ p : Polynomial ℝ, ∀ x, s x = p.eval x) {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (hg : ContDiff ℝ <b class="s005CC579B8FF">1</b> g)</span>
+<span data-line id="l238">    (hr : ∀ j, (q j).Regular g) :</span>
+<span data-line id="l239">    ∃ N ∈ vectorNets (shallowNets (EuclideanSpace ℝ ι × T) s) ι, ∀ j, (q j).AnswersMatch g (nodeField w α σ e <b class="sD73A49F97583">fun</b> k u =&gt; N (u, τ k)) η :=</span>
+<span data-line id="l240">  exists_field_network_blind w α σ e τ (sum_mul_pow_ne_zero hw hα) q hη (pinkusDensity <b class="s005CC579B8FF">1</b> _ s hs hs&#039;) hg hr</span>
+<span data-line id="l241"></span>
+<span data-line id="l242"><b class="sD73A49F97583">end</b> Field</span>
+<span data-line id="l243"></span>
+<span data-line id="l244"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

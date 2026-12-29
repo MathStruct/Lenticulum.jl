@@ -1,0 +1,552 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BetheStructure.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="BetheStructure.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/BetheStructure.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/BetheStructure.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">BetheStructure.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/BetheStructure.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/BetheStructure.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GaussianFit</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Log.Deriv</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Order.FixedPoints</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Order.CompleteLatticeIntervals</span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># The Bethe partition function of three Gaussian variables</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">Vault note: `RQ-004 Is the Bethe Criterion Consistent for Structure Learning`. Beliefs are centred Gaussians, given by their second moments `b : Six`: the</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">node variances `b 0, b 1, b 2` and the covariance of each edge. A pair belief takes its variances from the nodes, so the beliefs agree on every node.</b></span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `betheTriangle`, `bethePath`: entropy of the edges, minus the overcounted entropy of the nodes, minus the expected energy.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `path_stationary_iff`, `bethePath_eq_logZ`: on the path the stationary beliefs are unique (up to the unused entry `13`) and the value is the exact `log Z`.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `triangle_stationary_iff`: on the triangle the edge covariances are functions of the node variances, which solve `NodeEq`.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `nodeEq_unique`: **the triangle has at most one stationary point**, for every precision matrix.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `nodeEq_nearby`, `triangle_value_nearby`: a stationary point persists for nearby precisions, and its value is continuous.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> Matrix Finset Filter Topology</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-- Valid beliefs: positive variances, and a positive definite covariance on each edge of the path. -/</b></span>
+<span data-line id="l24"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">PathBelief</b> (b : Six) : <b class="sD73A49F97583">Prop where</b></span>
+<span data-line id="l25">  pos0 : <b class="s005CC579B8FF">0</b> &lt; b <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l26">  pos1 : <b class="s005CC579B8FF">0</b> &lt; b <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l27">  pos2 : <b class="s005CC579B8FF">0</b> &lt; b <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l28">  edge12 : <b class="s005CC579B8FF">0</b> &lt; minor12 b</span>
+<span data-line id="l29">  edge23 : <b class="s005CC579B8FF">0</b> &lt; minor23 b</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s6A737D6A737D">/-- Valid beliefs on the triangle. -/</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">structure </b><b class="s6F42C1B392F0">TriangleBelief</b> (b : Six) : <b class="sD73A49F97583">Prop extends</b> PathBelief b <b class="sD73A49F97583">where</b></span>
+<span data-line id="l33">  edge13 : <b class="s005CC579B8FF">0</b> &lt; minor13 b</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- The Bethe functional of the path `1 - 2 - 3`: the entropies `log (2πe) + ½ log det` of the edges, minus the entropy `½ log (2πe b₁)` of the middle node,</b></span>
+<span data-line id="l36"><b class="s6A737D6A737D">minus the expected energy. -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">bethePath</b> (θ b : Six) : ℝ :=</span>
+<span data-line id="l38">  <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">2</b> * (Real.log (<b class="s005CC579B8FF">2</b> * Real.pi) + <b class="s005CC579B8FF">1</b>) + (Real.log (minor12 b) + Real.log (minor23 b)) / <b class="s005CC579B8FF">2</b> - Real.log (b <b class="s005CC579B8FF">1</b>) / <b class="s005CC579B8FF">2</b> - energy θ b</span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s6A737D6A737D">/-- The Bethe functional of the triangle: three edges, and every node is overcounted once. -/</b></span>
+<span data-line id="l41"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">betheTriangle</b> (θ b : Six) : ℝ :=</span>
+<span data-line id="l42">  <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">2</b> * (Real.log (<b class="s005CC579B8FF">2</b> * Real.pi) + <b class="s005CC579B8FF">1</b>) + (Real.log (minor12 b) + Real.log (minor23 b) + Real.log (minor13 b)) / <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l43">    - (Real.log (b <b class="s005CC579B8FF">0</b>) + Real.log (b <b class="s005CC579B8FF">1</b>) + Real.log (b <b class="s005CC579B8FF">2</b>)) / <b class="s005CC579B8FF">2</b> - energy θ b</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="s6A737D6A737D">/-- Stationary beliefs of the path. -/</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">PathStationary</b> (θ b : Six) : <b class="sD73A49F97583">Prop</b> := PathBelief b ∧ HasFDerivAt (bethePath θ) (<b class="s005CC579B8FF">0</b> : Six →L[ℝ] ℝ) b</span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="s6A737D6A737D">/-- Stationary beliefs of the triangle. -/</b></span>
+<span data-line id="l49"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">TriangleStationary</b> (θ b : Six) : <b class="sD73A49F97583">Prop</b> := TriangleBelief b ∧ HasFDerivAt (betheTriangle θ) (<b class="s005CC579B8FF">0</b> : Six →L[ℝ] ℝ) b</span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="s6A737D6A737D">/-! ### The gradients -/</b></span>
+<span data-line id="l52"></span>
+<span data-line id="l53"><b class="s6A737D6A737D">/-- The linear form with the coefficients `g`. -/</b></span>
+<span data-line id="l54"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">form6</b> (g : Six) : Six →L[ℝ] ℝ := ∑ i, g i • ContinuousLinearMap.proj (R := ℝ) (φ := <b class="sD73A49F97583">fun</b> _ : Fin <b class="s005CC579B8FF">6</b> =&gt; ℝ) i</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form6_apply</b> (g x : Six) : form6 g x = g <b class="s005CC579B8FF">0</b> * x <b class="s005CC579B8FF">0</b> + g <b class="s005CC579B8FF">1</b> * x <b class="s005CC579B8FF">1</b> + g <b class="s005CC579B8FF">2</b> * x <b class="s005CC579B8FF">2</b> + g <b class="s005CC579B8FF">3</b> * x <b class="s005CC579B8FF">3</b> + g <b class="s005CC579B8FF">4</b> * x <b class="s005CC579B8FF">4</b> + g <b class="s005CC579B8FF">5</b> * x <b class="s005CC579B8FF">5</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l57">  simp [form6, Fin.sum_univ_six]</span>
+<span data-line id="l58"></span>
+<span data-line id="l59"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form6_eq_zero_iff</b> (g : Six) : form6 g = <b class="s005CC579B8FF">0</b> ↔ g = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l60">  constructor</span>
+<span data-line id="l61">  · intro h</span>
+<span data-line id="l62">    funext i</span>
+<span data-line id="l63">    <b class="sD73A49F97583">have</b> := congrArg (<b class="sD73A49F97583">fun</b> L : Six →L[ℝ] ℝ =&gt; L (Pi.single i <b class="s005CC579B8FF">1</b>)) h</span>
+<span data-line id="l64">    rw [form6_apply] at this</span>
+<span data-line id="l65">    fin_cases i &lt;;&gt; simpa using this</span>
+<span data-line id="l66">  · rintro rfl</span>
+<span data-line id="l67">    ext x</span>
+<span data-line id="l68">    simp [form6_apply]</span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_coord</b> (i : Fin <b class="s005CC579B8FF">6</b>) (b : Six) : HasFDerivAt (<b class="sD73A49F97583">fun</b> b : Six =&gt; b i) (form6 (Pi.single i <b class="s005CC579B8FF">1</b>)) b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">  <b class="sD73A49F97583">have</b> h := (ContinuousLinearMap.proj (R := ℝ) (φ := <b class="sD73A49F97583">fun</b> _ : Fin <b class="s005CC579B8FF">6</b> =&gt; ℝ) i).hasFDerivAt (x := b)</span>
+<span data-line id="l72">  refine h.congr_fderiv ?_</span>
+<span data-line id="l73">  ext x</span>
+<span data-line id="l74">  rw [form6_apply]</span>
+<span data-line id="l75">  fin_cases i &lt;;&gt; simp</span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form6_combination</b> (g₁ g₂ g₃ x : Six) (a c₁ c₂ c₃ : ℝ) :</span>
+<span data-line id="l78">    form6 (a • (c₁ • g₁ + c₂ • g₂ - c₃ • g₃)) x = a * (c₁ * form6 g₁ x + c₂ * form6 g₂ x - c₃ * form6 g₃ x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l79">  simp only [form6_apply, Pi.smul_apply, Pi.add_apply, Pi.sub_apply, smul_eq_mul]; ring</span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_energy</b> (θ b : Six) : HasFDerivAt (energy θ) (form6 ![θ <b class="s005CC579B8FF">0</b> / <b class="s005CC579B8FF">2</b>, θ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, θ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>, θ <b class="s005CC579B8FF">3</b>, θ <b class="s005CC579B8FF">4</b>, θ <b class="s005CC579B8FF">5</b>]) b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l82">  <b class="sD73A49F97583">have</b> h := <b class="sD73A49F97583">fun</b> i =&gt; hasFDerivAt_coord i b</span>
+<span data-line id="l83">  <b class="sD73A49F97583">have</b> := ((((h <b class="s005CC579B8FF">0</b>).const_mul (θ <b class="s005CC579B8FF">0</b>)).add ((h <b class="s005CC579B8FF">1</b>).const_mul (θ <b class="s005CC579B8FF">1</b>))).add ((h <b class="s005CC579B8FF">2</b>).const_mul (θ <b class="s005CC579B8FF">2</b>))).mul_const (<b class="s005CC579B8FF">2</b>⁻¹ : ℝ) |&gt;.add</span>
+<span data-line id="l84">    ((((h <b class="s005CC579B8FF">3</b>).const_mul (θ <b class="s005CC579B8FF">3</b>)).add ((h <b class="s005CC579B8FF">4</b>).const_mul (θ <b class="s005CC579B8FF">4</b>))).add ((h <b class="s005CC579B8FF">5</b>).const_mul (θ <b class="s005CC579B8FF">5</b>)))</span>
+<span data-line id="l85">  refine (this.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall <b class="sD73A49F97583">fun</b> x =&gt; ?_)</span>
+<span data-line id="l86">  · ext x; simp [form6_apply]; ring</span>
+<span data-line id="l87">  · simp [energy]; ring</span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="s6A737D6A737D">/-- The derivative of `log (b i * b j - b k ^ 2)`. -/</b></span>
+<span data-line id="l90"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_log_minor</b> (i j k : Fin <b class="s005CC579B8FF">6</b>) {b : Six} (h : <b class="s005CC579B8FF">0</b> &lt; b i * b j - b k ^ <b class="s005CC579B8FF">2</b>) :</span>
+<span data-line id="l91">    HasFDerivAt (<b class="sD73A49F97583">fun</b> b : Six =&gt; Real.log (b i * b j - b k ^ <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l92">      (form6 ((b i * b j - b k ^ <b class="s005CC579B8FF">2</b>)⁻¹ • (b j • Pi.single i <b class="s005CC579B8FF">1</b> + b i • Pi.single j <b class="s005CC579B8FF">1</b> - (<b class="s005CC579B8FF">2</b> * b k) • Pi.single k <b class="s005CC579B8FF">1</b>))) b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l93">  <b class="sD73A49F97583">have</b> := (((hasFDerivAt_coord i b).mul (hasFDerivAt_coord j b)).sub ((hasFDerivAt_coord k b).pow <b class="s005CC579B8FF">2</b>)).log h.ne&#039;</span>
+<span data-line id="l94">  refine this.congr_fderiv ?_</span>
+<span data-line id="l95">  ext x</span>
+<span data-line id="l96">  rw [form6_combination]</span>
+<span data-line id="l97">  simp only [_root_.smul_apply, _root_.add_apply, _root_.sub_apply, Pi.sub_apply, Pi.mul_apply, smul_eq_mul, nsmul_eq_mul]</span>
+<span data-line id="l98">  push_cast; ring</span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_log_coord</b> (i : Fin <b class="s005CC579B8FF">6</b>) {b : Six} (h : <b class="s005CC579B8FF">0</b> &lt; b i) :</span>
+<span data-line id="l101">    HasFDerivAt (<b class="sD73A49F97583">fun</b> b : Six =&gt; Real.log (b i)) (form6 ((b i)⁻¹ • Pi.single i <b class="s005CC579B8FF">1</b>)) b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l102">  refine ((hasFDerivAt_coord i b).log h.ne&#039;).congr_fderiv ?_</span>
+<span data-line id="l103">  ext x</span>
+<span data-line id="l104">  simp [form6, Pi.single_apply]</span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="s6A737D6A737D">/-- The gradient of the Bethe functional of the path. -/</b></span>
+<span data-line id="l107"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">pathGrad</b> (θ b : Six) : Six :=</span>
+<span data-line id="l108">  ![(b <b class="s005CC579B8FF">1</b> / minor12 b - θ <b class="s005CC579B8FF">0</b>) / <b class="s005CC579B8FF">2</b>, (b <b class="s005CC579B8FF">0</b> / minor12 b + b <b class="s005CC579B8FF">2</b> / minor23 b - (b <b class="s005CC579B8FF">1</b>)⁻¹ - θ <b class="s005CC579B8FF">1</b>) / <b class="s005CC579B8FF">2</b>, (b <b class="s005CC579B8FF">1</b> / minor23 b - θ <b class="s005CC579B8FF">2</b>) / <b class="s005CC579B8FF">2</b>,</span>
+<span data-line id="l109">    -(b <b class="s005CC579B8FF">3</b> / minor12 b) - θ <b class="s005CC579B8FF">3</b>, -(b <b class="s005CC579B8FF">4</b> / minor23 b) - θ <b class="s005CC579B8FF">4</b>, -θ <b class="s005CC579B8FF">5</b>]</span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_bethePath</b> (θ : Six) {b : Six} (h : PathBelief b) : HasFDerivAt (bethePath θ) (form6 (pathGrad θ b)) b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> h1 := hasFDerivAt_log_minor <b class="s005CC579B8FF">0 1 3</b> h.edge12</span>
+<span data-line id="l113">  <b class="sD73A49F97583">have</b> h2 := hasFDerivAt_log_minor <b class="s005CC579B8FF">1 2 4</b> h.edge23</span>
+<span data-line id="l114">  <b class="sD73A49F97583">have</b> h3 := hasFDerivAt_log_coord <b class="s005CC579B8FF">1</b> h.pos1</span>
+<span data-line id="l115">  <b class="sD73A49F97583">have</b> := ((((h1.add h2).mul_const (<b class="s005CC579B8FF">2</b>⁻¹ : ℝ)).const_add (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">2</b> * (Real.log (<b class="s005CC579B8FF">2</b> * Real.pi) + <b class="s005CC579B8FF">1</b>))).sub (h3.mul_const (<b class="s005CC579B8FF">2</b>⁻¹ : ℝ))).sub</span>
+<span data-line id="l116">    (hasFDerivAt_energy θ b)</span>
+<span data-line id="l117">  refine (this.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall <b class="sD73A49F97583">fun</b> x =&gt; ?_)</span>
+<span data-line id="l118">  · ext x; simp [form6_apply, pathGrad, minor12, minor23]; ring</span>
+<span data-line id="l119">  · simp [bethePath, minor12, minor23]; ring</span>
+<span data-line id="l120"></span>
+<span data-line id="l121"><b class="s6A737D6A737D">/-- The gradient of the Bethe functional of the triangle. -/</b></span>
+<span data-line id="l122"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">triangleGrad</b> (θ b : Six) : Six :=</span>
+<span data-line id="l123">  ![(b <b class="s005CC579B8FF">1</b> / minor12 b + b <b class="s005CC579B8FF">2</b> / minor13 b - (b <b class="s005CC579B8FF">0</b>)⁻¹ - θ <b class="s005CC579B8FF">0</b>) / <b class="s005CC579B8FF">2</b>, (b <b class="s005CC579B8FF">0</b> / minor12 b + b <b class="s005CC579B8FF">2</b> / minor23 b - (b <b class="s005CC579B8FF">1</b>)⁻¹ - θ <b class="s005CC579B8FF">1</b>) / <b class="s005CC579B8FF">2</b>,</span>
+<span data-line id="l124">    (b <b class="s005CC579B8FF">1</b> / minor23 b + b <b class="s005CC579B8FF">0</b> / minor13 b - (b <b class="s005CC579B8FF">2</b>)⁻¹ - θ <b class="s005CC579B8FF">2</b>) / <b class="s005CC579B8FF">2</b>, -(b <b class="s005CC579B8FF">3</b> / minor12 b) - θ <b class="s005CC579B8FF">3</b>, -(b <b class="s005CC579B8FF">4</b> / minor23 b) - θ <b class="s005CC579B8FF">4</b>, -(b <b class="s005CC579B8FF">5</b> / minor13 b) - θ <b class="s005CC579B8FF">5</b>]</span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_betheTriangle</b> (θ : Six) {b : Six} (h : TriangleBelief b) :</span>
+<span data-line id="l127">    HasFDerivAt (betheTriangle θ) (form6 (triangleGrad θ b)) b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l128">  <b class="sD73A49F97583">have</b> h1 := hasFDerivAt_log_minor <b class="s005CC579B8FF">0 1 3</b> h.edge12</span>
+<span data-line id="l129">  <b class="sD73A49F97583">have</b> h2 := hasFDerivAt_log_minor <b class="s005CC579B8FF">1 2 4</b> h.edge23</span>
+<span data-line id="l130">  <b class="sD73A49F97583">have</b> h3 := hasFDerivAt_log_minor <b class="s005CC579B8FF">0 2 5</b> h.edge13</span>
+<span data-line id="l131">  <b class="sD73A49F97583">have</b> g0 := hasFDerivAt_log_coord <b class="s005CC579B8FF">0</b> h.pos0</span>
+<span data-line id="l132">  <b class="sD73A49F97583">have</b> g1 := hasFDerivAt_log_coord <b class="s005CC579B8FF">1</b> h.pos1</span>
+<span data-line id="l133">  <b class="sD73A49F97583">have</b> g2 := hasFDerivAt_log_coord <b class="s005CC579B8FF">2</b> h.pos2</span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> := (((((h1.add h2).add h3).mul_const (<b class="s005CC579B8FF">2</b>⁻¹ : ℝ)).const_add (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">2</b> * (Real.log (<b class="s005CC579B8FF">2</b> * Real.pi) + <b class="s005CC579B8FF">1</b>))).sub</span>
+<span data-line id="l135">    (((g0.add g1).add g2).mul_const (<b class="s005CC579B8FF">2</b>⁻¹ : ℝ))).sub (hasFDerivAt_energy θ b)</span>
+<span data-line id="l136">  refine (this.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall <b class="sD73A49F97583">fun</b> x =&gt; ?_)</span>
+<span data-line id="l137">  · ext x; simp [form6_apply, triangleGrad, minor12, minor23, minor13]; ring</span>
+<span data-line id="l138">  · simp [betheTriangle, minor12, minor23, minor13]; ring</span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pathStationary_iff_grad</b> {θ b : Six} : PathStationary θ b ↔ PathBelief b ∧ pathGrad θ b = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l141">  refine and_congr_right <b class="sD73A49F97583">fun</b> h =&gt; ?_</span>
+<span data-line id="l142">  rw [← form6_eq_zero_iff]</span>
+<span data-line id="l143">  exact ⟨<b class="sD73A49F97583">fun</b> h&#039; =&gt; (hasFDerivAt_bethePath θ h).unique h&#039;, <b class="sD73A49F97583">fun</b> h&#039; =&gt; h&#039; ▸ hasFDerivAt_bethePath θ h⟩</span>
+<span data-line id="l144"></span>
+<span data-line id="l145"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">triangleStationary_iff_grad</b> {θ b : Six} : TriangleStationary θ b ↔ TriangleBelief b ∧ triangleGrad θ b = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l146">  refine and_congr_right <b class="sD73A49F97583">fun</b> h =&gt; ?_</span>
+<span data-line id="l147">  rw [← form6_eq_zero_iff]</span>
+<span data-line id="l148">  exact ⟨<b class="sD73A49F97583">fun</b> h&#039; =&gt; (hasFDerivAt_betheTriangle θ h).unique h&#039;, <b class="sD73A49F97583">fun</b> h&#039; =&gt; h&#039; ▸ hasFDerivAt_betheTriangle θ h⟩</span>
+<span data-line id="l149"></span>
+<span data-line id="l150"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">six_eq_zero_iff</b> (g : Six) : g = <b class="s005CC579B8FF">0</b> ↔ g <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">0</b> ∧ g <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> ∧ g <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ∧ g <b class="s005CC579B8FF">3</b> = <b class="s005CC579B8FF">0</b> ∧ g <b class="s005CC579B8FF">4</b> = <b class="s005CC579B8FF">0</b> ∧ g <b class="s005CC579B8FF">5</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l151">  constructor</span>
+<span data-line id="l152">  · rintro rfl; simp</span>
+<span data-line id="l153">  · rintro ⟨h0, h1, h2, h3, h4, h5⟩</span>
+<span data-line id="l154">    funext i; fin_cases i &lt;;&gt; assumption</span>
+<span data-line id="l155"></span>
+<span data-line id="l156"><b class="s6A737D6A737D">/-! ### The path is exact -/</b></span>
+<span data-line id="l157"></span>
+<span data-line id="l158"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inv6_pathMoments</b> {b : Six} (h : PathBelief b) : inv6 (pathMoments b) =</span>
+<span data-line id="l159">    ![b <b class="s005CC579B8FF">1</b> / minor12 b, b <b class="s005CC579B8FF">0</b> / minor12 b + b <b class="s005CC579B8FF">2</b> / minor23 b - (b <b class="s005CC579B8FF">1</b>)⁻¹, b <b class="s005CC579B8FF">1</b> / minor23 b, -(b <b class="s005CC579B8FF">3</b> / minor12 b), -(b <b class="s005CC579B8FF">4</b> / minor23 b), <b class="s005CC579B8FF">0</b>] := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> h1 := h.pos1.ne&#039;</span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> h2 := h.edge12.ne&#039;</span>
+<span data-line id="l162">  <b class="sD73A49F97583">have</b> h3 := h.edge23.ne&#039;</span>
+<span data-line id="l163">  <b class="sD73A49F97583">have</b> e12 : minor12 (pathMoments b) = minor12 b := rfl</span>
+<span data-line id="l164">  <b class="sD73A49F97583">have</b> e23 : minor23 (pathMoments b) = minor23 b := rfl</span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> e13 : minor13 (pathMoments b) = b <b class="s005CC579B8FF">0</b> * b <b class="s005CC579B8FF">2</b> - (b <b class="s005CC579B8FF">3</b> * b <b class="s005CC579B8FF">4</b> / b <b class="s005CC579B8FF">1</b>) ^ <b class="s005CC579B8FF">2</b> := rfl</span>
+<span data-line id="l166">  <b class="sD73A49F97583">have</b> p0 : pathMoments b <b class="s005CC579B8FF">0</b> = b <b class="s005CC579B8FF">0</b> := rfl</span>
+<span data-line id="l167">  <b class="sD73A49F97583">have</b> p1 : pathMoments b <b class="s005CC579B8FF">1</b> = b <b class="s005CC579B8FF">1</b> := rfl</span>
+<span data-line id="l168">  <b class="sD73A49F97583">have</b> p2 : pathMoments b <b class="s005CC579B8FF">2</b> = b <b class="s005CC579B8FF">2</b> := rfl</span>
+<span data-line id="l169">  <b class="sD73A49F97583">have</b> p3 : pathMoments b <b class="s005CC579B8FF">3</b> = b <b class="s005CC579B8FF">3</b> := rfl</span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> p4 : pathMoments b <b class="s005CC579B8FF">4</b> = b <b class="s005CC579B8FF">4</b> := rfl</span>
+<span data-line id="l171">  <b class="sD73A49F97583">have</b> p5 : pathMoments b <b class="s005CC579B8FF">5</b> = b <b class="s005CC579B8FF">3</b> * b <b class="s005CC579B8FF">4</b> / b <b class="s005CC579B8FF">1</b> := rfl</span>
+<span data-line id="l172">  rw [inv6, det_pathMoments h1, e12, e23, e13, p0, p1, p2, p3, p4, p5]</span>
+<span data-line id="l173">  <b class="sD73A49F97583">have</b> a0 : minor23 b / (minor12 b * minor23 b / b <b class="s005CC579B8FF">1</b>) = b <b class="s005CC579B8FF">1</b> / minor12 b := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l174">  <b class="sD73A49F97583">have</b> a2 : minor12 b / (minor12 b * minor23 b / b <b class="s005CC579B8FF">1</b>) = b <b class="s005CC579B8FF">1</b> / minor23 b := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l175">  <b class="sD73A49F97583">have</b> a5 : (b <b class="s005CC579B8FF">3</b> * b <b class="s005CC579B8FF">4</b> - b <b class="s005CC579B8FF">1</b> * (b <b class="s005CC579B8FF">3</b> * b <b class="s005CC579B8FF">4</b> / b <b class="s005CC579B8FF">1</b>)) / (minor12 b * minor23 b / b <b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">    rw [mul_div_cancel₀ _ h1, sub_self, zero_div]</span>
+<span data-line id="l177">  <b class="sD73A49F97583">have</b> a1 : (b <b class="s005CC579B8FF">0</b> * b <b class="s005CC579B8FF">2</b> - (b <b class="s005CC579B8FF">3</b> * b <b class="s005CC579B8FF">4</b> / b <b class="s005CC579B8FF">1</b>) ^ <b class="s005CC579B8FF">2</b>) / (minor12 b * minor23 b / b <b class="s005CC579B8FF">1</b>) = b <b class="s005CC579B8FF">0</b> / minor12 b + b <b class="s005CC579B8FF">2</b> / minor23 b - (b <b class="s005CC579B8FF">1</b>)⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l178">    field_simp; simp only [minor12, minor23]; ring</span>
+<span data-line id="l179">  <b class="sD73A49F97583">have</b> a3 : (b <b class="s005CC579B8FF">4</b> * (b <b class="s005CC579B8FF">3</b> * b <b class="s005CC579B8FF">4</b> / b <b class="s005CC579B8FF">1</b>) - b <b class="s005CC579B8FF">3</b> * b <b class="s005CC579B8FF">2</b>) / (minor12 b * minor23 b / b <b class="s005CC579B8FF">1</b>) = -(b <b class="s005CC579B8FF">3</b> / minor12 b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l180">    field_simp; simp only [minor23]; ring</span>
+<span data-line id="l181">  <b class="sD73A49F97583">have</b> a4 : (b <b class="s005CC579B8FF">3</b> * (b <b class="s005CC579B8FF">3</b> * b <b class="s005CC579B8FF">4</b> / b <b class="s005CC579B8FF">1</b>) - b <b class="s005CC579B8FF">0</b> * b <b class="s005CC579B8FF">4</b>) / (minor12 b * minor23 b / b <b class="s005CC579B8FF">1</b>) = -(b <b class="s005CC579B8FF">4</b> / minor23 b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l182">    field_simp; simp only [minor12]; ring</span>
+<span data-line id="l183">  rw [a0, a1, a2, a3, a4, a5]</span>
+<span data-line id="l184"></span>
+<span data-line id="l185"><b class="s6A737D6A737D">/-- **Stationary beliefs of the path**: exactly those whose path precision is `θ`. -/</b></span>
+<span data-line id="l186"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">path_stationary_iff</b> {θ b : Six} : PathStationary θ b ↔ PathBelief b ∧ θ = inv6 (pathMoments b) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l187">  rw [pathStationary_iff_grad]</span>
+<span data-line id="l188">  refine and_congr_right <b class="sD73A49F97583">fun</b> h =&gt; ?_</span>
+<span data-line id="l189">  rw [inv6_pathMoments h, ← sub_eq_zero (a := θ), six_eq_zero_iff, six_eq_zero_iff]</span>
+<span data-line id="l190">  simp only [pathGrad, Pi.sub_apply, Matrix.cons_val]</span>
+<span data-line id="l191">  constructor &lt;;&gt; rintro ⟨h0, h1, h2, h3, h4, h5⟩ &lt;;&gt; refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ &lt;;&gt; linarith</span>
+<span data-line id="l192"></span>
+<span data-line id="l193"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posDef_pathMoments&#039;</b> {b : Six} (h : PathBelief b) : (symMat (pathMoments b)).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l194">  refine posDef_symMat _ h.pos0 h.edge12 ?_</span>
+<span data-line id="l195">  rw [det_pathMoments h.pos1.ne&#039;]</span>
+<span data-line id="l196">  exact div_pos (mul_pos h.edge12 h.edge23) h.pos1</span>
+<span data-line id="l197"></span>
+<span data-line id="l198"><b class="s6A737D6A737D">/-- **On the path the Bethe value is the exact `log Z`.** -/</b></span>
+<span data-line id="l199"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">bethePath_eq_logZ</b> {θ b : Six} (h : PathStationary θ b) : bethePath θ b = logZ θ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l200">  obtain ⟨hb, rfl⟩ := path_stationary_iff.mp h</span>
+<span data-line id="l201">  <b class="sD73A49F97583">have</b> hP := posDef_pathMoments&#039; hb</span>
+<span data-line id="l202">  <b class="sD73A49F97583">have</b> h1 := (nll_ge hP (posDef_inv6 hP)).<b class="s005CC579B8FF">2</b>.mpr (inv6_mul hP.det_pos.ne&#039;)</span>
+<span data-line id="l203">  <b class="sD73A49F97583">have</b> h2 : energy (inv6 (pathMoments b)) (pathMoments b) = energy (inv6 (pathMoments b)) b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l204">    <b class="sD73A49F97583">have</b> h5 : inv6 (pathMoments b) <b class="s005CC579B8FF">5</b> = <b class="s005CC579B8FF">0</b> := inv6_pathMoments_mem hb.pos1.ne&#039;</span>
+<span data-line id="l205">    generalize inv6 (pathMoments b) = θ at h5</span>
+<span data-line id="l206">    simp [energy, pathMoments, h5]</span>
+<span data-line id="l207">  <b class="sD73A49F97583">have</b> h3 : energy (inv6 (pathMoments b)) (pathMoments b) = <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l208">    rw [energy_eq_trace, inv6_mul hP.det_pos.ne&#039;, trace_one]; simp</span>
+<span data-line id="l209">  rw [nll, h3, det_pathMoments hb.pos1.ne&#039;, Real.log_div (mul_pos hb.edge12 hb.edge23).ne&#039; hb.pos1.ne&#039;,</span>
+<span data-line id="l210">    Real.log_mul hb.edge12.ne&#039; hb.edge23.ne&#039;] at h1</span>
+<span data-line id="l211">  rw [bethePath, ← h2, h3]</span>
+<span data-line id="l212">  linarith</span>
+<span data-line id="l213"></span>
+<span data-line id="l214"><b class="s6A737D6A737D">/-! ### The triangle: an equation for the node variances -/</b></span>
+<span data-line id="l215"></span>
+<span data-line id="l216"><b class="s6A737D6A737D">/-- `h(y) = (√(1 + 4y) - 1) / 2`, the root of `h (1 + h) = y`. -/</b></span>
+<span data-line id="l217"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">halfRoot</b> (y : ℝ) : ℝ := (√(<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">4</b> * y) - <b class="s005CC579B8FF">1</b>) / <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l218"></span>
+<span data-line id="l219"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">halfRoot_nonneg</b> {y : ℝ} (h : <b class="s005CC579B8FF">0</b> ≤ y) : <b class="s005CC579B8FF">0</b> ≤ halfRoot y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l220">  <b class="sD73A49F97583">have</b> : (<b class="s005CC579B8FF">1</b> : ℝ) ≤ √(<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">4</b> * y) := Real.one_le_sqrt.mpr (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l221">  unfold halfRoot; linarith</span>
+<span data-line id="l222"></span>
+<span data-line id="l223"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">halfRoot_mul</b> {y : ℝ} (h : <b class="s005CC579B8FF">0</b> ≤ y) : halfRoot y * (<b class="s005CC579B8FF">1</b> + halfRoot y) = y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l224">  <b class="sD73A49F97583">have</b> := Real.sq_sqrt (<b class="sD73A49F97583">show</b> (<b class="s005CC579B8FF">0</b> : ℝ) ≤ <b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">4</b> * y <b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l225">  unfold halfRoot; nlinarith</span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">halfRoot_eq</b> {g : ℝ} (h : <b class="s005CC579B8FF">0</b> ≤ g) : halfRoot (g * (<b class="s005CC579B8FF">1</b> + g)) = g := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l228">  rw [halfRoot, <b class="sD73A49F97583">show </b><b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">4</b> * (g * (<b class="s005CC579B8FF">1</b> + g)) = (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * g) ^ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> ring, Real.sqrt_sq (<b class="sD73A49F97583">by</b> linarith)]; ring</span>
+<span data-line id="l229"></span>
+<span data-line id="l230"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">halfRoot_mono</b> : Monotone halfRoot := <b class="sD73A49F97583">fun</b> x y h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l231">  <b class="sD73A49F97583">have</b> := Real.sqrt_le_sqrt (<b class="sD73A49F97583">show </b><b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">4</b> * x ≤ <b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">4</b> * y <b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l232">  unfold halfRoot; linarith</span>
+<span data-line id="l233"></span>
+<span data-line id="l234"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_halfRoot</b> : Continuous halfRoot := <b class="sD73A49F97583">by</b> unfold halfRoot; fun_prop</span>
+<span data-line id="l235"></span>
+<span data-line id="l236"><b class="s6A737D6A737D">/-- Scaling both variances by `k &gt; 1` scales `1 + 2 h` by less than `k`. -/</b></span>
+<span data-line id="l237"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">halfRoot_scale</b> {k y : ℝ} (hk : <b class="s005CC579B8FF">1</b> &lt; k) (hy : <b class="s005CC579B8FF">0</b> ≤ y) : <b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * halfRoot (k ^ <b class="s005CC579B8FF">2</b> * y) &lt; k * (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * halfRoot y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l238">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * halfRoot (k ^ <b class="s005CC579B8FF">2</b> * y) = √(<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">4</b> * (k ^ <b class="s005CC579B8FF">2</b> * y)) := <b class="sD73A49F97583">by</b> unfold halfRoot; ring</span>
+<span data-line id="l239">  <b class="sD73A49F97583">have</b> h2 : k * (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * halfRoot y) = √(k ^ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">4</b> * y)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l240">    rw [Real.sqrt_mul (<b class="sD73A49F97583">by</b> positivity), Real.sqrt_sq (<b class="sD73A49F97583">by</b> linarith)]; unfold halfRoot; ring</span>
+<span data-line id="l241">  rw [h1, h2]</span>
+<span data-line id="l242">  exact Real.sqrt_lt_sqrt (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">by</b> nlinarith)</span>
+<span data-line id="l243"></span>
+<span data-line id="l244"><b class="s6A737D6A737D">/-- The covariance of an edge with coupling `j` between nodes of variance `v` and `w`. -/</b></span>
+<span data-line id="l245"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">edgeCov</b> (j v w : ℝ) : ℝ := -(j * (v * w)) / (<b class="s005CC579B8FF">1</b> + halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (v * w)))</span>
+<span data-line id="l246"></span>
+<span data-line id="l247"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">edgeCov_mul</b> {j v w : ℝ} (hv : <b class="s005CC579B8FF">0</b> &lt; v) (hw : <b class="s005CC579B8FF">0</b> &lt; w) :</span>
+<span data-line id="l248">    <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> + halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (v * w)) ∧ edgeCov j v w * (<b class="s005CC579B8FF">1</b> + halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (v * w))) = -(j * (v * w)) ∧</span>
+<span data-line id="l249">      v * w - edgeCov j v w ^ <b class="s005CC579B8FF">2</b> = v * w / (<b class="s005CC579B8FF">1</b> + halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (v * w))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l250">  <b class="sD73A49F97583">have</b> hy : <b class="s005CC579B8FF">0</b> ≤ j ^ <b class="s005CC579B8FF">2</b> * (v * w) := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l251">  <b class="sD73A49F97583">have</b> h1 := halfRoot_mul hy</span>
+<span data-line id="l252">  <b class="sD73A49F97583">have</b> h2 : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; <b class="s005CC579B8FF">1</b> + halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (v * w)) := <b class="sD73A49F97583">by</b> linarith [halfRoot_nonneg hy]</span>
+<span data-line id="l253">  <b class="sD73A49F97583">have</b> hc : edgeCov j v w * (<b class="s005CC579B8FF">1</b> + halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (v * w))) = -(j * (v * w)) := div_mul_cancel₀ _ h2.ne&#039;</span>
+<span data-line id="l254">  refine ⟨h2, hc, ?_⟩</span>
+<span data-line id="l255">  generalize halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (v * w)) = g at h1 h2 hc ⊢</span>
+<span data-line id="l256">  generalize edgeCov j v w = c at hc ⊢</span>
+<span data-line id="l257">  rw [eq_div_iff h2.ne&#039;]</span>
+<span data-line id="l258">  refine mul_right_cancel₀ h2.ne&#039; ?_</span>
+<span data-line id="l259">  linear_combination (v * w) * h1 - (c * (<b class="s005CC579B8FF">1</b> + g) - j * (v * w)) * hc</span>
+<span data-line id="l260"></span>
+<span data-line id="l261"><b class="s6A737D6A737D">/-- One edge: its stationarity determines the covariance. -/</b></span>
+<span data-line id="l262"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">edge_iff</b> {j v w c : ℝ} (hv : <b class="s005CC579B8FF">0</b> &lt; v) (hw : <b class="s005CC579B8FF">0</b> &lt; w) :</span>
+<span data-line id="l263">    (<b class="s005CC579B8FF">0</b> &lt; v * w - c ^ <b class="s005CC579B8FF">2</b> ∧ -(c / (v * w - c ^ <b class="s005CC579B8FF">2</b>)) - j = <b class="s005CC579B8FF">0</b>) ↔ c = edgeCov j v w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l264">  <b class="sD73A49F97583">have</b> hvw := mul_pos hv hw</span>
+<span data-line id="l265">  constructor</span>
+<span data-line id="l266">  · rintro ⟨hm, h⟩</span>
+<span data-line id="l267">    <b class="sD73A49F97583">have</b> hj : j = -(c / (v * w - c ^ <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l268">    <b class="sD73A49F97583">have</b> hg : j ^ <b class="s005CC579B8FF">2</b> * (v * w) = c ^ <b class="s005CC579B8FF">2</b> / (v * w - c ^ <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">1</b> + c ^ <b class="s005CC579B8FF">2</b> / (v * w - c ^ <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l269">      rw [hj]; field_simp; ring</span>
+<span data-line id="l270">    rw [edgeCov, hg, halfRoot_eq (<b class="sD73A49F97583">by</b> positivity), hj]</span>
+<span data-line id="l271">    field_simp; ring</span>
+<span data-line id="l272">  · rintro rfl</span>
+<span data-line id="l273">    obtain ⟨h2, hc, hm⟩ := edgeCov_mul (j := j) hv hw</span>
+<span data-line id="l274">    rw [hm, div_div_eq_mul_div, hc]</span>
+<span data-line id="l275">    refine ⟨div_pos hvw h2, ?_⟩</span>
+<span data-line id="l276">    field_simp; ring</span>
+<span data-line id="l277"></span>
+<span data-line id="l278"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">edge_ratio</b> {j v w : ℝ} (hv : <b class="s005CC579B8FF">0</b> &lt; v) (hw : <b class="s005CC579B8FF">0</b> &lt; w) :</span>
+<span data-line id="l279">    w / (v * w - edgeCov j v w ^ <b class="s005CC579B8FF">2</b>) = (<b class="s005CC579B8FF">1</b> + halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (v * w))) / v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l280">  obtain ⟨h2, -, hm⟩ := edgeCov_mul (j := j) hv hw</span>
+<span data-line id="l281">  rw [hm]; field_simp</span>
+<span data-line id="l282"></span>
+<span data-line id="l283"><b class="s6A737D6A737D">/-- What the two edges of each node add. -/</b></span>
+<span data-line id="l284"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">nodeSum</b> (θ : Six) (v : Fin <b class="s005CC579B8FF">3</b> → ℝ) : Fin <b class="s005CC579B8FF">3</b> → ℝ :=</span>
+<span data-line id="l285">  ![<b class="s005CC579B8FF">1</b> + halfRoot (θ <b class="s005CC579B8FF">3</b> ^ <b class="s005CC579B8FF">2</b> * (v <b class="s005CC579B8FF">0</b> * v <b class="s005CC579B8FF">1</b>)) + halfRoot (θ <b class="s005CC579B8FF">5</b> ^ <b class="s005CC579B8FF">2</b> * (v <b class="s005CC579B8FF">0</b> * v <b class="s005CC579B8FF">2</b>)),</span>
+<span data-line id="l286">    <b class="s005CC579B8FF">1</b> + halfRoot (θ <b class="s005CC579B8FF">3</b> ^ <b class="s005CC579B8FF">2</b> * (v <b class="s005CC579B8FF">0</b> * v <b class="s005CC579B8FF">1</b>)) + halfRoot (θ <b class="s005CC579B8FF">4</b> ^ <b class="s005CC579B8FF">2</b> * (v <b class="s005CC579B8FF">1</b> * v <b class="s005CC579B8FF">2</b>)),</span>
+<span data-line id="l287">    <b class="s005CC579B8FF">1</b> + halfRoot (θ <b class="s005CC579B8FF">4</b> ^ <b class="s005CC579B8FF">2</b> * (v <b class="s005CC579B8FF">1</b> * v <b class="s005CC579B8FF">2</b>)) + halfRoot (θ <b class="s005CC579B8FF">5</b> ^ <b class="s005CC579B8FF">2</b> * (v <b class="s005CC579B8FF">0</b> * v <b class="s005CC579B8FF">2</b>))]</span>
+<span data-line id="l288"></span>
+<span data-line id="l289"><b class="s6A737D6A737D">/-- The diagonal of the precision matrix. -/</b></span>
+<span data-line id="l290"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">diag3</b> (θ : Six) : Fin <b class="s005CC579B8FF">3</b> → ℝ := ![θ <b class="s005CC579B8FF">0</b>, θ <b class="s005CC579B8FF">1</b>, θ <b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l291"></span>
+<span data-line id="l292"><b class="s6A737D6A737D">/-- **The equation of the node variances** on the triangle. -/</b></span>
+<span data-line id="l293"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">NodeEq</b> (θ : Six) (v : Fin <b class="s005CC579B8FF">3</b> → ℝ) : <b class="sD73A49F97583">Prop</b> := (∀ i, <b class="s005CC579B8FF">0</b> &lt; v i) ∧ ∀ i, diag3 θ i * v i = nodeSum θ v i</span>
+<span data-line id="l294"></span>
+<span data-line id="l295"><b class="s6A737D6A737D">/-- The beliefs with the node variances `v`. -/</b></span>
+<span data-line id="l296"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">beliefOf</b> (θ : Six) (v : Fin <b class="s005CC579B8FF">3</b> → ℝ) : Six :=</span>
+<span data-line id="l297">  ![v <b class="s005CC579B8FF">0</b>, v <b class="s005CC579B8FF">1</b>, v <b class="s005CC579B8FF">2</b>, edgeCov (θ <b class="s005CC579B8FF">3</b>) (v <b class="s005CC579B8FF">0</b>) (v <b class="s005CC579B8FF">1</b>), edgeCov (θ <b class="s005CC579B8FF">4</b>) (v <b class="s005CC579B8FF">1</b>) (v <b class="s005CC579B8FF">2</b>), edgeCov (θ <b class="s005CC579B8FF">5</b>) (v <b class="s005CC579B8FF">0</b>) (v <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l298"></span>
+<span data-line id="l299"><b class="s6A737D6A737D">/-- **Stationary beliefs of the triangle** are the solutions of `NodeEq`. -/</b></span>
+<span data-line id="l300"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">triangle_stationary_iff</b> {θ b : Six} : TriangleStationary θ b ↔ NodeEq θ ![b <b class="s005CC579B8FF">0</b>, b <b class="s005CC579B8FF">1</b>, b <b class="s005CC579B8FF">2</b>] ∧ b = beliefOf θ ![b <b class="s005CC579B8FF">0</b>, b <b class="s005CC579B8FF">1</b>, b <b class="s005CC579B8FF">2</b>] := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l301">  <b class="sD73A49F97583">have</b> key : <b class="s005CC579B8FF">0</b> &lt; b <b class="s005CC579B8FF">0</b> → <b class="s005CC579B8FF">0</b> &lt; b <b class="s005CC579B8FF">1</b> → <b class="s005CC579B8FF">0</b> &lt; b <b class="s005CC579B8FF">2</b> → b <b class="s005CC579B8FF">3</b> = edgeCov (θ <b class="s005CC579B8FF">3</b>) (b <b class="s005CC579B8FF">0</b>) (b <b class="s005CC579B8FF">1</b>) → b <b class="s005CC579B8FF">4</b> = edgeCov (θ <b class="s005CC579B8FF">4</b>) (b <b class="s005CC579B8FF">1</b>) (b <b class="s005CC579B8FF">2</b>) → b <b class="s005CC579B8FF">5</b> = edgeCov (θ <b class="s005CC579B8FF">5</b>) (b <b class="s005CC579B8FF">0</b>) (b <b class="s005CC579B8FF">2</b>) →</span>
+<span data-line id="l302">      ((b <b class="s005CC579B8FF">1</b> / minor12 b + b <b class="s005CC579B8FF">2</b> / minor13 b - (b <b class="s005CC579B8FF">0</b>)⁻¹ - θ <b class="s005CC579B8FF">0</b>) / <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ↔ θ <b class="s005CC579B8FF">0</b> * b <b class="s005CC579B8FF">0</b> = nodeSum θ ![b <b class="s005CC579B8FF">0</b>, b <b class="s005CC579B8FF">1</b>, b <b class="s005CC579B8FF">2</b>] <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l303">      ((b <b class="s005CC579B8FF">0</b> / minor12 b + b <b class="s005CC579B8FF">2</b> / minor23 b - (b <b class="s005CC579B8FF">1</b>)⁻¹ - θ <b class="s005CC579B8FF">1</b>) / <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ↔ θ <b class="s005CC579B8FF">1</b> * b <b class="s005CC579B8FF">1</b> = nodeSum θ ![b <b class="s005CC579B8FF">0</b>, b <b class="s005CC579B8FF">1</b>, b <b class="s005CC579B8FF">2</b>] <b class="s005CC579B8FF">1</b>) ∧</span>
+<span data-line id="l304">      ((b <b class="s005CC579B8FF">1</b> / minor23 b + b <b class="s005CC579B8FF">0</b> / minor13 b - (b <b class="s005CC579B8FF">2</b>)⁻¹ - θ <b class="s005CC579B8FF">2</b>) / <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ↔ θ <b class="s005CC579B8FF">2</b> * b <b class="s005CC579B8FF">2</b> = nodeSum θ ![b <b class="s005CC579B8FF">0</b>, b <b class="s005CC579B8FF">1</b>, b <b class="s005CC579B8FF">2</b>] <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l305">    intro p0 p1 p2 e3 e4 e5</span>
+<span data-line id="l306">    <b class="sD73A49F97583">have</b> r1 := edge_ratio (j := θ <b class="s005CC579B8FF">3</b>) p0 p1</span>
+<span data-line id="l307">    <b class="sD73A49F97583">have</b> r2 := edge_ratio (j := θ <b class="s005CC579B8FF">3</b>) p1 p0</span>
+<span data-line id="l308">    <b class="sD73A49F97583">have</b> r3 := edge_ratio (j := θ <b class="s005CC579B8FF">4</b>) p1 p2</span>
+<span data-line id="l309">    <b class="sD73A49F97583">have</b> r4 := edge_ratio (j := θ <b class="s005CC579B8FF">4</b>) p2 p1</span>
+<span data-line id="l310">    <b class="sD73A49F97583">have</b> r5 := edge_ratio (j := θ <b class="s005CC579B8FF">5</b>) p0 p2</span>
+<span data-line id="l311">    <b class="sD73A49F97583">have</b> r6 := edge_ratio (j := θ <b class="s005CC579B8FF">5</b>) p2 p0</span>
+<span data-line id="l312">    <b class="sD73A49F97583">have</b> sym : ∀ j v w : ℝ, edgeCov j v w = edgeCov j w v := <b class="sD73A49F97583">fun</b> j v w =&gt; <b class="sD73A49F97583">by</b> rw [edgeCov, edgeCov, mul_comm v w]</span>
+<span data-line id="l313">    rw [sym, mul_comm (b <b class="s005CC579B8FF">1</b>) (b <b class="s005CC579B8FF">0</b>), ← e3] at r2</span>
+<span data-line id="l314">    rw [sym, mul_comm (b <b class="s005CC579B8FF">2</b>) (b <b class="s005CC579B8FF">1</b>), ← e4] at r4</span>
+<span data-line id="l315">    rw [sym, mul_comm (b <b class="s005CC579B8FF">2</b>) (b <b class="s005CC579B8FF">0</b>), ← e5] at r6</span>
+<span data-line id="l316">    rw [← e3] at r1</span>
+<span data-line id="l317">    rw [← e4] at r3</span>
+<span data-line id="l318">    rw [← e5] at r5</span>
+<span data-line id="l319">    refine ⟨?_, ?_, ?_⟩</span>
+<span data-line id="l320">    · rw [minor12, minor13, r1, r5]</span>
+<span data-line id="l321">      change _ ↔ θ <b class="s005CC579B8FF">0</b> * b <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">1</b> + halfRoot (θ <b class="s005CC579B8FF">3</b> ^ <b class="s005CC579B8FF">2</b> * (b <b class="s005CC579B8FF">0</b> * b <b class="s005CC579B8FF">1</b>)) + halfRoot (θ <b class="s005CC579B8FF">5</b> ^ <b class="s005CC579B8FF">2</b> * (b <b class="s005CC579B8FF">0</b> * b <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l322">      field_simp; constructor &lt;;&gt; intro h &lt;;&gt; linarith</span>
+<span data-line id="l323">    · rw [minor12, minor23, r2, r3]</span>
+<span data-line id="l324">      change _ ↔ θ <b class="s005CC579B8FF">1</b> * b <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">1</b> + halfRoot (θ <b class="s005CC579B8FF">3</b> ^ <b class="s005CC579B8FF">2</b> * (b <b class="s005CC579B8FF">0</b> * b <b class="s005CC579B8FF">1</b>)) + halfRoot (θ <b class="s005CC579B8FF">4</b> ^ <b class="s005CC579B8FF">2</b> * (b <b class="s005CC579B8FF">1</b> * b <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l325">      field_simp; constructor &lt;;&gt; intro h &lt;;&gt; linarith</span>
+<span data-line id="l326">    · rw [minor23, minor13, r4, r6]</span>
+<span data-line id="l327">      change _ ↔ θ <b class="s005CC579B8FF">2</b> * b <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> + halfRoot (θ <b class="s005CC579B8FF">4</b> ^ <b class="s005CC579B8FF">2</b> * (b <b class="s005CC579B8FF">1</b> * b <b class="s005CC579B8FF">2</b>)) + halfRoot (θ <b class="s005CC579B8FF">5</b> ^ <b class="s005CC579B8FF">2</b> * (b <b class="s005CC579B8FF">0</b> * b <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l328">      field_simp; constructor &lt;;&gt; intro h &lt;;&gt; linarith</span>
+<span data-line id="l329">  rw [triangleStationary_iff_grad, six_eq_zero_iff]</span>
+<span data-line id="l330">  constructor</span>
+<span data-line id="l331">  · rintro ⟨hb, g0, g1, g2, g3, g4, g5⟩</span>
+<span data-line id="l332">    <b class="sD73A49F97583">have</b> e3 := (edge_iff hb.pos0 hb.pos1).mp ⟨hb.edge12, g3⟩</span>
+<span data-line id="l333">    <b class="sD73A49F97583">have</b> e4 := (edge_iff hb.pos1 hb.pos2).mp ⟨hb.edge23, g4⟩</span>
+<span data-line id="l334">    <b class="sD73A49F97583">have</b> e5 := (edge_iff hb.pos0 hb.pos2).mp ⟨hb.edge13, g5⟩</span>
+<span data-line id="l335">    obtain ⟨k0, k1, k2⟩ := key hb.pos0 hb.pos1 hb.pos2 e3 e4 e5</span>
+<span data-line id="l336">    refine ⟨⟨<b class="sD73A49F97583">fun</b> i =&gt; ?_, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩, funext <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩</span>
+<span data-line id="l337">    · fin_cases i</span>
+<span data-line id="l338">      exacts [hb.pos0, hb.pos1, hb.pos2]</span>
+<span data-line id="l339">    · fin_cases i</span>
+<span data-line id="l340">      exacts [k0.mp g0, k1.mp g1, k2.mp g2]</span>
+<span data-line id="l341">    · fin_cases i</span>
+<span data-line id="l342">      exacts [rfl, rfl, rfl, e3, e4, e5]</span>
+<span data-line id="l343">  · rintro ⟨⟨hp, hn⟩, hb⟩</span>
+<span data-line id="l344">    <b class="sD73A49F97583">have</b> p0 : <b class="s005CC579B8FF">0</b> &lt; b <b class="s005CC579B8FF">0</b> := hp <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l345">    <b class="sD73A49F97583">have</b> p1 : <b class="s005CC579B8FF">0</b> &lt; b <b class="s005CC579B8FF">1</b> := hp <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l346">    <b class="sD73A49F97583">have</b> p2 : <b class="s005CC579B8FF">0</b> &lt; b <b class="s005CC579B8FF">2</b> := hp <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l347">    <b class="sD73A49F97583">have</b> e3 : b <b class="s005CC579B8FF">3</b> = edgeCov (θ <b class="s005CC579B8FF">3</b>) (b <b class="s005CC579B8FF">0</b>) (b <b class="s005CC579B8FF">1</b>) := congrFun hb <b class="s005CC579B8FF">3</b></span>
+<span data-line id="l348">    <b class="sD73A49F97583">have</b> e4 : b <b class="s005CC579B8FF">4</b> = edgeCov (θ <b class="s005CC579B8FF">4</b>) (b <b class="s005CC579B8FF">1</b>) (b <b class="s005CC579B8FF">2</b>) := congrFun hb <b class="s005CC579B8FF">4</b></span>
+<span data-line id="l349">    <b class="sD73A49F97583">have</b> e5 : b <b class="s005CC579B8FF">5</b> = edgeCov (θ <b class="s005CC579B8FF">5</b>) (b <b class="s005CC579B8FF">0</b>) (b <b class="s005CC579B8FF">2</b>) := congrFun hb <b class="s005CC579B8FF">5</b></span>
+<span data-line id="l350">    obtain ⟨m3, g3⟩ := (edge_iff p0 p1).mpr e3</span>
+<span data-line id="l351">    obtain ⟨m4, g4⟩ := (edge_iff p1 p2).mpr e4</span>
+<span data-line id="l352">    obtain ⟨m5, g5⟩ := (edge_iff p0 p2).mpr e5</span>
+<span data-line id="l353">    obtain ⟨k0, k1, k2⟩ := key p0 p1 p2 e3 e4 e5</span>
+<span data-line id="l354">    exact ⟨⟨⟨p0, p1, p2, m3, m4⟩, m5⟩, k0.mpr (hn <b class="s005CC579B8FF">0</b>), k1.mpr (hn <b class="s005CC579B8FF">1</b>), k2.mpr (hn <b class="s005CC579B8FF">2</b>), g3, g4, g5⟩</span>
+<span data-line id="l355"></span>
+<span data-line id="l356"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">NodeEq.stationary</b> {θ : Six} {v : Fin <b class="s005CC579B8FF">3</b> → ℝ} (h : NodeEq θ v) : TriangleStationary θ (beliefOf θ v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l357">  <b class="sD73A49F97583">have</b> : (![beliefOf θ v <b class="s005CC579B8FF">0</b>, beliefOf θ v <b class="s005CC579B8FF">1</b>, beliefOf θ v <b class="s005CC579B8FF">2</b>] : Fin <b class="s005CC579B8FF">3</b> → ℝ) = v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l358">    funext i; fin_cases i &lt;;&gt; rfl</span>
+<span data-line id="l359">  rw [triangle_stationary_iff, this]</span>
+<span data-line id="l360">  exact ⟨h, rfl⟩</span>
+<span data-line id="l361"></span>
+<span data-line id="l362"><b class="s6A737D6A737D">/-! ### Uniqueness and persistence -/</b></span>
+<span data-line id="l363"></span>
+<span data-line id="l364"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nodeSum_mono</b> (θ : Six) {v w : Fin <b class="s005CC579B8FF">3</b> → ℝ} (hv : ∀ i, <b class="s005CC579B8FF">0</b> ≤ v i) (h : v ≤ w) : nodeSum θ v ≤ nodeSum θ w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l365">  <b class="sD73A49F97583">have</b> e : ∀ (j : ℝ) (a b : Fin <b class="s005CC579B8FF">3</b>), halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (v a * v b)) ≤ halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (w a * w b)) := <b class="sD73A49F97583">fun</b> j a b =&gt;</span>
+<span data-line id="l366">    halfRoot_mono (mul_le_mul_of_nonneg_left (mul_le_mul (h a) (h b) (hv b) ((hv a).trans (h a))) (sq_nonneg j))</span>
+<span data-line id="l367">  <b class="sD73A49F97583">have</b> a1 := e (θ <b class="s005CC579B8FF">3</b>) <b class="s005CC579B8FF">0 1</b></span>
+<span data-line id="l368">  <b class="sD73A49F97583">have</b> a2 := e (θ <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">1 2</b></span>
+<span data-line id="l369">  <b class="sD73A49F97583">have</b> a3 := e (θ <b class="s005CC579B8FF">5</b>) <b class="s005CC579B8FF">0 2</b></span>
+<span data-line id="l370">  intro i</span>
+<span data-line id="l371">  fin_cases i &lt;;&gt; simp [nodeSum] &lt;;&gt; linarith</span>
+<span data-line id="l372"></span>
+<span data-line id="l373"><b class="s6A737D6A737D">/-- Scaling the variances by `k &gt; 1` scales the right side by less than `k`: every node of a triangle has two edges. -/</b></span>
+<span data-line id="l374"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nodeSum_scale</b> (θ : Six) {v : Fin <b class="s005CC579B8FF">3</b> → ℝ} (hv : ∀ i, <b class="s005CC579B8FF">0</b> ≤ v i) {k : ℝ} (hk : <b class="s005CC579B8FF">1</b> &lt; k) (i : Fin <b class="s005CC579B8FF">3</b>) :</span>
+<span data-line id="l375">    nodeSum θ (k • v) i &lt; k * nodeSum θ v i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l376">  <b class="sD73A49F97583">have</b> e : ∀ (j : ℝ) (a b : Fin <b class="s005CC579B8FF">3</b>), <b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * halfRoot (j ^ <b class="s005CC579B8FF">2</b> * ((k • v) a * (k • v) b)) &lt; k * (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">2</b> * halfRoot (j ^ <b class="s005CC579B8FF">2</b> * (v a * v b))) :=</span>
+<span data-line id="l377">    <b class="sD73A49F97583">fun</b> j a b =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l378">      <b class="sD73A49F97583">have</b> := halfRoot_scale hk (y := j ^ <b class="s005CC579B8FF">2</b> * (v a * v b)) (mul_nonneg (sq_nonneg j) (mul_nonneg (hv a) (hv b)))</span>
+<span data-line id="l379">      rwa [<b class="sD73A49F97583">show</b> k ^ <b class="s005CC579B8FF">2</b> * (j ^ <b class="s005CC579B8FF">2</b> * (v a * v b)) = j ^ <b class="s005CC579B8FF">2</b> * ((k • v) a * (k • v) b) <b class="sD73A49F97583">by</b> simp only [Pi.smul_apply, smul_eq_mul]; ring] at this</span>
+<span data-line id="l380">  <b class="sD73A49F97583">have</b> a1 := e (θ <b class="s005CC579B8FF">3</b>) <b class="s005CC579B8FF">0 1</b></span>
+<span data-line id="l381">  <b class="sD73A49F97583">have</b> a2 := e (θ <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">1 2</b></span>
+<span data-line id="l382">  <b class="sD73A49F97583">have</b> a3 := e (θ <b class="s005CC579B8FF">5</b>) <b class="s005CC579B8FF">0 2</b></span>
+<span data-line id="l383">  fin_cases i &lt;;&gt; simp only [nodeSum, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val] &lt;;&gt; linarith</span>
+<span data-line id="l384"></span>
+<span data-line id="l385"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nodeEq_le</b> {θ : Six} {v w : Fin <b class="s005CC579B8FF">3</b> → ℝ} (hv : NodeEq θ v) (hw : NodeEq θ w) : v ≤ w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l386">  obtain ⟨i, -, hi⟩ := Finset.exists_max_image univ (<b class="sD73A49F97583">fun</b> i =&gt; v i / w i) univ_nonempty</span>
+<span data-line id="l387">  by_contra hne</span>
+<span data-line id="l388">  <b class="sD73A49F97583">have</b> hk : <b class="s005CC579B8FF">1</b> &lt; v i / w i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l389">    by_contra hle</span>
+<span data-line id="l390">    refine hne <b class="sD73A49F97583">fun</b> j =&gt; ?_</span>
+<span data-line id="l391">    <b class="sD73A49F97583">have</b> := (hi j (mem_univ j)).trans (not_lt.mp hle)</span>
+<span data-line id="l392">    exact (div_le_one (hw.<b class="s005CC579B8FF">1</b> j)).mp this</span>
+<span data-line id="l393">  <b class="sD73A49F97583">have</b> h1 : v ≤ (v i / w i) • w := <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l394">    <b class="sD73A49F97583">have</b> := hi j (mem_univ j)</span>
+<span data-line id="l395">    rw [div_le_iff₀ (hw.<b class="s005CC579B8FF">1</b> j)] at this</span>
+<span data-line id="l396">    exact this</span>
+<span data-line id="l397">  <b class="sD73A49F97583">have</b> h2 := (nodeSum_mono θ (<b class="sD73A49F97583">fun</b> j =&gt; (hv.<b class="s005CC579B8FF">1</b> j).le) h1 i).trans_lt (nodeSum_scale θ (<b class="sD73A49F97583">fun</b> j =&gt; (hw.<b class="s005CC579B8FF">1</b> j).le) hk i)</span>
+<span data-line id="l398">  rw [← hv.<b class="s005CC579B8FF">2</b> i, ← hw.<b class="s005CC579B8FF">2</b> i] at h2</span>
+<span data-line id="l399">  <b class="sD73A49F97583">have</b> h3 : v i / w i * (diag3 θ i * w i) = diag3 θ i * v i := <b class="sD73A49F97583">by have</b> := (hw.<b class="s005CC579B8FF">1</b> i).ne&#039;; field_simp</span>
+<span data-line id="l400">  linarith</span>
+<span data-line id="l401"></span>
+<span data-line id="l402"><b class="s6A737D6A737D">/-- **The triangle has at most one stationary point.** -/</b></span>
+<span data-line id="l403"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nodeEq_unique</b> {θ : Six} {v w : Fin <b class="s005CC579B8FF">3</b> → ℝ} (hv : NodeEq θ v) (hw : NodeEq θ w) : v = w :=</span>
+<span data-line id="l404">  le_antisymm (nodeEq_le hv hw) (nodeEq_le hw hv)</span>
+<span data-line id="l405"></span>
+<span data-line id="l406"><b class="s6A737D6A737D">/-- Between a lower and an upper solution there is a solution. -/</b></span>
+<span data-line id="l407"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_nodeEq</b> {θ : Six} {l u : Fin <b class="s005CC579B8FF">3</b> → ℝ} (hl : ∀ i, <b class="s005CC579B8FF">0</b> &lt; l i) (hlu : l ≤ u) (hd : ∀ i, <b class="s005CC579B8FF">0</b> &lt; diag3 θ i)</span>
+<span data-line id="l408">    (h1 : ∀ i, diag3 θ i * l i ≤ nodeSum θ l i) (h2 : ∀ i, nodeSum θ u i ≤ diag3 θ i * u i) :</span>
+<span data-line id="l409">    ∃ v, l ≤ v ∧ v ≤ u ∧ NodeEq θ v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l410">  haveI : Fact (l ≤ u) := ⟨hlu⟩</span>
+<span data-line id="l411">  <b class="sD73A49F97583">have</b> mono : ∀ v w : Fin <b class="s005CC579B8FF">3</b> → ℝ, l ≤ v → v ≤ w → ∀ i, nodeSum θ v i / diag3 θ i ≤ nodeSum θ w i / diag3 θ i := <b class="sD73A49F97583">fun</b> v w hv hvw i =&gt;</span>
+<span data-line id="l412">    div_le_div_of_nonneg_right (nodeSum_mono θ (<b class="sD73A49F97583">fun</b> j =&gt; (hl j).le.trans (hv j)) hvw i) (hd i).le</span>
+<span data-line id="l413">  <b class="sD73A49F97583">let</b> T : Set.Icc l u →o Set.Icc l u :=</span>
+<span data-line id="l414">    { toFun := <b class="sD73A49F97583">fun</b> v =&gt; ⟨<b class="sD73A49F97583">fun</b> i =&gt; nodeSum θ v i / diag3 θ i,</span>
+<span data-line id="l415">        <b class="sD73A49F97583">fun</b> i =&gt; ((le_div_iff₀&#039; (hd i)).mpr (h1 i)).trans (mono l v le_rfl v.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> i),</span>
+<span data-line id="l416">        <b class="sD73A49F97583">fun</b> i =&gt; (mono v u v.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> v.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> i).trans ((div_le_iff₀&#039; (hd i)).mpr (h2 i))⟩</span>
+<span data-line id="l417">      monotone&#039; := <b class="sD73A49F97583">fun</b> v w h =&gt; mono v w v.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> h }</span>
+<span data-line id="l418">  <b class="sD73A49F97583">have</b> hf : T (OrderHom.lfp T) = OrderHom.lfp T := OrderHom.map_lfp T</span>
+<span data-line id="l419">  refine ⟨(OrderHom.lfp T : Set.Icc l u).<b class="s005CC579B8FF">1</b>, (OrderHom.lfp T).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, (OrderHom.lfp T).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">fun</b> i =&gt; (hl i).trans_le ((OrderHom.lfp T).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> i), <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩</span>
+<span data-line id="l420">  <b class="sD73A49F97583">have</b> : nodeSum θ (OrderHom.lfp T : Set.Icc l u) i / diag3 θ i = (OrderHom.lfp T : Set.Icc l u).<b class="s005CC579B8FF">1</b> i := congrFun (congrArg Subtype.val hf) i</span>
+<span data-line id="l421">  rw [← this, mul_div_cancel₀ _ (hd i).ne&#039;]</span>
+<span data-line id="l422"></span>
+<span data-line id="l423"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_nodeSum</b> (v : Fin <b class="s005CC579B8FF">3</b> → ℝ) (i : Fin <b class="s005CC579B8FF">3</b>) : Continuous <b class="sD73A49F97583">fun</b> θ : Six =&gt; nodeSum θ v i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l424">  <b class="sD73A49F97583">have</b> := continuous_halfRoot</span>
+<span data-line id="l425">  fin_cases i &lt;;&gt; simp [nodeSum] &lt;;&gt; fun_prop</span>
+<span data-line id="l426"></span>
+<span data-line id="l427"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_diag3</b> (i : Fin <b class="s005CC579B8FF">3</b>) : Continuous <b class="sD73A49F97583">fun</b> θ : Six =&gt; diag3 θ i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l428">  fin_cases i &lt;;&gt; simp [diag3] &lt;;&gt; fun_prop</span>
+<span data-line id="l429"></span>
+<span data-line id="l430"><b class="s6A737D6A737D">/-- **A solution persists**: precisions near `θ₀` have one, within the factor `k` of the solution at `θ₀`. -/</b></span>
+<span data-line id="l431"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">nodeEq_nearby</b> {θ₀ : Six} {v₀ : Fin <b class="s005CC579B8FF">3</b> → ℝ} (h : NodeEq θ₀ v₀) {k : ℝ} (hk : <b class="s005CC579B8FF">1</b> &lt; k) :</span>
+<span data-line id="l432">    ∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 θ₀, ∃ v, k⁻¹ • v₀ ≤ v ∧ v ≤ k • v₀ ∧ NodeEq θ v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l433">  <b class="sD73A49F97583">have</b> hk0 : <b class="s005CC579B8FF">0</b> &lt; k := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l434">  <b class="sD73A49F97583">have</b> hd : ∀ i, <b class="s005CC579B8FF">0</b> &lt; diag3 θ₀ i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l435">    refine pos_of_mul_pos_left (b := v₀ i) ?_ (h.<b class="s005CC579B8FF">1</b> i).le</span>
+<span data-line id="l436">    rw [h.<b class="s005CC579B8FF">2</b> i]</span>
+<span data-line id="l437">    <b class="sD73A49F97583">have</b> := <b class="sD73A49F97583">fun</b> (j : ℝ) (a b : Fin <b class="s005CC579B8FF">3</b>) =&gt; halfRoot_nonneg (mul_nonneg (sq_nonneg j) (mul_nonneg (h.<b class="s005CC579B8FF">1</b> a).le (h.<b class="s005CC579B8FF">1</b> b).le))</span>
+<span data-line id="l438">    <b class="sD73A49F97583">have</b> a1 := this (θ₀ <b class="s005CC579B8FF">3</b>) <b class="s005CC579B8FF">0 1</b></span>
+<span data-line id="l439">    <b class="sD73A49F97583">have</b> a2 := this (θ₀ <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">1 2</b></span>
+<span data-line id="l440">    <b class="sD73A49F97583">have</b> a3 := this (θ₀ <b class="s005CC579B8FF">5</b>) <b class="s005CC579B8FF">0 2</b></span>
+<span data-line id="l441">    fin_cases i &lt;;&gt; simp [nodeSum] &lt;;&gt; linarith</span>
+<span data-line id="l442">  <b class="sD73A49F97583">have</b> hup : ∀ i, nodeSum θ₀ (k • v₀) i &lt; diag3 θ₀ i * (k • v₀) i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l443">    <b class="sD73A49F97583">have</b> := nodeSum_scale θ₀ (<b class="sD73A49F97583">fun</b> j =&gt; (h.<b class="s005CC579B8FF">1</b> j).le) hk i</span>
+<span data-line id="l444">    rw [← h.<b class="s005CC579B8FF">2</b> i] at this</span>
+<span data-line id="l445">    simpa [mul_left_comm] using this</span>
+<span data-line id="l446">  <b class="sD73A49F97583">have</b> hlo : ∀ i, diag3 θ₀ i * (k⁻¹ • v₀) i &lt; nodeSum θ₀ (k⁻¹ • v₀) i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l447">    <b class="sD73A49F97583">have</b> := nodeSum_scale θ₀ (v := k⁻¹ • v₀) (<b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by have</b> := (h.<b class="s005CC579B8FF">1</b> j).le; simp; positivity) hk i</span>
+<span data-line id="l448">    rw [smul_smul, mul_inv_cancel₀ hk0.ne&#039;, one_smul, ← h.<b class="s005CC579B8FF">2</b> i] at this</span>
+<span data-line id="l449">    <b class="sD73A49F97583">have</b> h2 : diag3 θ₀ i * (k⁻¹ • v₀) i = k⁻¹ * (diag3 θ₀ i * v₀ i) := <b class="sD73A49F97583">by</b> simp [mul_left_comm]</span>
+<span data-line id="l450">    rw [h2, inv_mul_lt_iff₀ hk0]</span>
+<span data-line id="l451">    exact this</span>
+<span data-line id="l452">  <b class="sD73A49F97583">have</b> e1 : ∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 θ₀, ∀ i, <b class="s005CC579B8FF">0</b> &lt; diag3 θ i := eventually_all.mpr <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l453">    (continuous_diag3 i).continuousAt.eventually (lt_mem_nhds (hd i))</span>
+<span data-line id="l454">  <b class="sD73A49F97583">have</b> e2 : ∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 θ₀, ∀ i, nodeSum θ (k • v₀) i &lt; diag3 θ i * (k • v₀) i := eventually_all.mpr <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l455">    (continuous_nodeSum _ i).continuousAt.eventually_lt ((continuous_diag3 i).mul continuous_const).continuousAt (hup i)</span>
+<span data-line id="l456">  <b class="sD73A49F97583">have</b> e3 : ∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 θ₀, ∀ i, diag3 θ i * (k⁻¹ • v₀) i &lt; nodeSum θ (k⁻¹ • v₀) i := eventually_all.mpr <b class="sD73A49F97583">fun</b> i =&gt;</span>
+<span data-line id="l457">    ((continuous_diag3 i).mul continuous_const).continuousAt.eventually_lt (continuous_nodeSum _ i).continuousAt (hlo i)</span>
+<span data-line id="l458">  filter_upwards [e1, e2, e3] <b class="sD73A49F97583">with</b> θ h1 h2 h3</span>
+<span data-line id="l459">  refine exists_nodeEq (<b class="sD73A49F97583">fun</b> i =&gt; ?_) (<b class="sD73A49F97583">fun</b> i =&gt; ?_) h1 (<b class="sD73A49F97583">fun</b> i =&gt; (h3 i).le) <b class="sD73A49F97583">fun</b> i =&gt; (h2 i).le</span>
+<span data-line id="l460">  · <b class="sD73A49F97583">have</b> := h.<b class="s005CC579B8FF">1</b> i; simp; positivity</span>
+<span data-line id="l461">  · <b class="sD73A49F97583">have</b> h4 : k⁻¹ ≤ k := (inv_le_one_of_one_le₀ hk.le).trans hk.le</span>
+<span data-line id="l462">    exact mul_le_mul_of_nonneg_right h4 (h.<b class="s005CC579B8FF">1</b> i).le</span>
+<span data-line id="l463"></span>
+<span data-line id="l464"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuousAt_betheTriangle</b> (θ₀ : Six) {b₀ : Six} (hc : TriangleBelief b₀) :</span>
+<span data-line id="l465">    ContinuousAt (<b class="sD73A49F97583">fun</b> p : Six × Six =&gt; betheTriangle p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) (θ₀, b₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l466">  <b class="sD73A49F97583">have</b> l : ∀ i j k : Fin <b class="s005CC579B8FF">6</b>, <b class="s005CC579B8FF">0</b> &lt; b₀ i * b₀ j - b₀ k ^ <b class="s005CC579B8FF">2</b> →</span>
+<span data-line id="l467">      ContinuousAt (<b class="sD73A49F97583">fun</b> p : Six × Six =&gt; Real.log (p.<b class="s005CC579B8FF">2</b> i * p.<b class="s005CC579B8FF">2</b> j - p.<b class="s005CC579B8FF">2</b> k ^ <b class="s005CC579B8FF">2</b>)) (θ₀, b₀) := <b class="sD73A49F97583">fun</b> i j k h =&gt;</span>
+<span data-line id="l468">    ContinuousAt.log (<b class="sD73A49F97583">show</b> Continuous <b class="sD73A49F97583">fun</b> p : Six × Six =&gt; p.<b class="s005CC579B8FF">2</b> i * p.<b class="s005CC579B8FF">2</b> j - p.<b class="s005CC579B8FF">2</b> k ^ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> fun_prop).continuousAt h.ne&#039;</span>
+<span data-line id="l469">  <b class="sD73A49F97583">have</b> m : ∀ i : Fin <b class="s005CC579B8FF">6</b>, <b class="s005CC579B8FF">0</b> &lt; b₀ i → ContinuousAt (<b class="sD73A49F97583">fun</b> p : Six × Six =&gt; Real.log (p.<b class="s005CC579B8FF">2</b> i)) (θ₀, b₀) := <b class="sD73A49F97583">fun</b> i h =&gt;</span>
+<span data-line id="l470">    ContinuousAt.log (<b class="sD73A49F97583">show</b> Continuous <b class="sD73A49F97583">fun</b> p : Six × Six =&gt; p.<b class="s005CC579B8FF">2</b> i <b class="sD73A49F97583">by</b> fun_prop).continuousAt h.ne&#039;</span>
+<span data-line id="l471">  <b class="sD73A49F97583">have</b> e : ContinuousAt (<b class="sD73A49F97583">fun</b> p : Six × Six =&gt; energy p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) (θ₀, b₀) :=</span>
+<span data-line id="l472">    (<b class="sD73A49F97583">show</b> Continuous <b class="sD73A49F97583">fun</b> p : Six × Six =&gt; energy p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> unfold energy; fun_prop).continuousAt</span>
+<span data-line id="l473">  <b class="sD73A49F97583">have</b> h1 := ((l <b class="s005CC579B8FF">0 1 3</b> hc.edge12).add (l <b class="s005CC579B8FF">1 2 4</b> hc.edge23)).add (l <b class="s005CC579B8FF">0 2 5</b> hc.edge13)</span>
+<span data-line id="l474">  <b class="sD73A49F97583">have</b> h2 := ((m <b class="s005CC579B8FF">0</b> hc.pos0).add (m <b class="s005CC579B8FF">1</b> hc.pos1)).add (m <b class="s005CC579B8FF">2</b> hc.pos2)</span>
+<span data-line id="l475">  <b class="sD73A49F97583">have</b> h3 := (((h1.div_const <b class="s005CC579B8FF">2</b>).const_add (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">2</b> * (Real.log (<b class="s005CC579B8FF">2</b> * Real.pi) + <b class="s005CC579B8FF">1</b>))).sub (h2.div_const <b class="s005CC579B8FF">2</b>)).sub e</span>
+<span data-line id="l476">  exact h3</span>
+<span data-line id="l477"></span>
+<span data-line id="l478"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuousAt_edgeCov</b> (θ₀ : Six) {v₀ : Fin <b class="s005CC579B8FF">3</b> → ℝ} (h : ∀ i, <b class="s005CC579B8FF">0</b> &lt; v₀ i) (a : Fin <b class="s005CC579B8FF">6</b>) (i j : Fin <b class="s005CC579B8FF">3</b>) :</span>
+<span data-line id="l479">    ContinuousAt (<b class="sD73A49F97583">fun</b> p : Six × (Fin <b class="s005CC579B8FF">3</b> → ℝ) =&gt; edgeCov (p.<b class="s005CC579B8FF">1</b> a) (p.<b class="s005CC579B8FF">2</b> i) (p.<b class="s005CC579B8FF">2</b> j)) (θ₀, v₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l480">  <b class="sD73A49F97583">have</b> hh := continuous_halfRoot</span>
+<span data-line id="l481">  <b class="sD73A49F97583">have</b> c1 : ContinuousAt (<b class="sD73A49F97583">fun</b> p : Six × (Fin <b class="s005CC579B8FF">3</b> → ℝ) =&gt; -(p.<b class="s005CC579B8FF">1</b> a * (p.<b class="s005CC579B8FF">2</b> i * p.<b class="s005CC579B8FF">2</b> j))) (θ₀, v₀) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l482">  <b class="sD73A49F97583">have</b> c2 : ContinuousAt (<b class="sD73A49F97583">fun</b> p : Six × (Fin <b class="s005CC579B8FF">3</b> → ℝ) =&gt; <b class="s005CC579B8FF">1</b> + halfRoot (p.<b class="s005CC579B8FF">1</b> a ^ <b class="s005CC579B8FF">2</b> * (p.<b class="s005CC579B8FF">2</b> i * p.<b class="s005CC579B8FF">2</b> j))) (θ₀, v₀) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l483">  exact c1.div c2 (edgeCov_mul (h i) (h j)).<b class="s005CC579B8FF">1</b>.ne&#039;</span>
+<span data-line id="l484"></span>
+<span data-line id="l485"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuousAt_beliefOf</b> (θ₀ : Six) {v₀ : Fin <b class="s005CC579B8FF">3</b> → ℝ} (h : ∀ i, <b class="s005CC579B8FF">0</b> &lt; v₀ i) :</span>
+<span data-line id="l486">    ContinuousAt (<b class="sD73A49F97583">fun</b> p : Six × (Fin <b class="s005CC579B8FF">3</b> → ℝ) =&gt; beliefOf p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) (θ₀, v₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l487">  <b class="sD73A49F97583">have</b> he := continuousAt_edgeCov θ₀ h</span>
+<span data-line id="l488">  <b class="sD73A49F97583">have</b> hv : ∀ i : Fin <b class="s005CC579B8FF">3</b>, ContinuousAt (<b class="sD73A49F97583">fun</b> p : Six × (Fin <b class="s005CC579B8FF">3</b> → ℝ) =&gt; p.<b class="s005CC579B8FF">2</b> i) (θ₀, v₀) := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l489">  refine continuousAt_pi.mpr <b class="sD73A49F97583">fun</b> i =&gt; ?_</span>
+<span data-line id="l490">  fin_cases i</span>
+<span data-line id="l491">  exacts [hv <b class="s005CC579B8FF">0</b>, hv <b class="s005CC579B8FF">1</b>, hv <b class="s005CC579B8FF">2</b>, he <b class="s005CC579B8FF">3 0 1</b>, he <b class="s005CC579B8FF">4 1 2</b>, he <b class="s005CC579B8FF">5 0 2</b>]</span>
+<span data-line id="l492"></span>
+<span data-line id="l493"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuousAt_value</b> {θ₀ : Six} {v₀ : Fin <b class="s005CC579B8FF">3</b> → ℝ} (h : NodeEq θ₀ v₀) :</span>
+<span data-line id="l494">    ContinuousAt (<b class="sD73A49F97583">fun</b> p : Six × (Fin <b class="s005CC579B8FF">3</b> → ℝ) =&gt; betheTriangle p.<b class="s005CC579B8FF">1</b> (beliefOf p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>)) (θ₀, v₀) :=</span>
+<span data-line id="l495">  ContinuousAt.comp (g := <b class="sD73A49F97583">fun</b> p : Six × Six =&gt; betheTriangle p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) (f := <b class="sD73A49F97583">fun</b> p : Six × (Fin <b class="s005CC579B8FF">3</b> → ℝ) =&gt; (p.<b class="s005CC579B8FF">1</b>, beliefOf p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l496">    (continuousAt_betheTriangle θ₀ h.stationary.<b class="s005CC579B8FF">1</b>) (continuousAt_fst.prodMk (continuousAt_beliefOf θ₀ h.<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l497"></span>
+<span data-line id="l498"><b class="s6A737D6A737D">/-- **The stationary value of the triangle is continuous**: near `θ₀` there is a stationary point, and the value at every stationary point is close. -/</b></span>
+<span data-line id="l499"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">triangle_value_nearby</b> {θ₀ b₀ : Six} (h : TriangleStationary θ₀ b₀) {δ : ℝ} (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) :</span>
+<span data-line id="l500">    ∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 θ₀, (∃ b, TriangleStationary θ b) ∧ ∀ b, TriangleStationary θ b → |betheTriangle θ b - betheTriangle θ₀ b₀| &lt; δ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l501">  obtain ⟨hn, hb⟩ := triangle_stationary_iff.mp h</span>
+<span data-line id="l502">  set v₀ : Fin <b class="s005CC579B8FF">3</b> → ℝ := ![b₀ <b class="s005CC579B8FF">0</b>, b₀ <b class="s005CC579B8FF">1</b>, b₀ <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">with</b> hv₀</span>
+<span data-line id="l503">  <b class="sD73A49F97583">have</b> hc := Metric.continuousAt_iff.mp (continuousAt_value hn) δ hδ</span>
+<span data-line id="l504">  obtain ⟨r, hr, hc⟩ := hc</span>
+<span data-line id="l505">  <b class="sD73A49F97583">have</b> hlim : Tendsto (<b class="sD73A49F97583">fun</b> k : ℝ =&gt; (k⁻¹ • v₀, k • v₀)) (𝓝[&gt;] <b class="s005CC579B8FF">1</b>) (𝓝 (v₀, v₀)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l506">    <b class="sD73A49F97583">have</b> h1 : ContinuousAt (<b class="sD73A49F97583">fun</b> k : ℝ =&gt; (k⁻¹ • v₀, k • v₀)) <b class="s005CC579B8FF">1</b> :=</span>
+<span data-line id="l507">      ((continuousAt_inv₀ one_ne_zero).smul continuousAt_const).prodMk (continuousAt_id.smul continuousAt_const)</span>
+<span data-line id="l508">    <b class="sD73A49F97583">have</b> h2 := h1.tendsto</span>
+<span data-line id="l509">    simp only [inv_one, one_smul] at h2</span>
+<span data-line id="l510">    exact h2.mono_left nhdsWithin_le_nhds</span>
+<span data-line id="l511">  <b class="sD73A49F97583">have</b> hball : ∀ᶠ k : ℝ <b class="sD73A49F97583">in</b> 𝓝[&gt;] <b class="s005CC579B8FF">1</b>, k⁻¹ • v₀ ∈ Metric.ball v₀ r ∧ k • v₀ ∈ Metric.ball v₀ r :=</span>
+<span data-line id="l512">    hlim.eventually (prod_mem_nhds (Metric.ball_mem_nhds _ hr) (Metric.ball_mem_nhds _ hr))</span>
+<span data-line id="l513">  obtain ⟨k, ⟨hk1, hk2⟩, hk⟩ := (hball.and self_mem_nhdsWithin).exists</span>
+<span data-line id="l514">  filter_upwards [nodeEq_nearby hn hk, Metric.ball_mem_nhds θ₀ hr] <b class="sD73A49F97583">with</b> θ hθ hθr</span>
+<span data-line id="l515">  obtain ⟨v, hl, hu, hv⟩ := hθ</span>
+<span data-line id="l516">  refine ⟨⟨_, hv.stationary⟩, <b class="sD73A49F97583">fun</b> b hbs =&gt; ?_⟩</span>
+<span data-line id="l517">  obtain ⟨hn&#039;, hb&#039;⟩ := triangle_stationary_iff.mp hbs</span>
+<span data-line id="l518">  rw [hb&#039;, nodeEq_unique hn&#039; hv, hb]</span>
+<span data-line id="l519">  <b class="sD73A49F97583">have</b> hvr : dist v v₀ &lt; r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l520">    refine (dist_pi_lt_iff hr).mpr <b class="sD73A49F97583">fun</b> i =&gt; ?_</span>
+<span data-line id="l521">    <b class="sD73A49F97583">have</b> a1 := (dist_le_pi_dist (k⁻¹ • v₀) v₀ i).trans_lt hk1</span>
+<span data-line id="l522">    <b class="sD73A49F97583">have</b> a2 := (dist_le_pi_dist (k • v₀) v₀ i).trans_lt hk2</span>
+<span data-line id="l523">    <b class="sD73A49F97583">have</b> := hl i</span>
+<span data-line id="l524">    <b class="sD73A49F97583">have</b> := hu i</span>
+<span data-line id="l525">    rw [Real.dist_eq, abs_lt] at a1 a2 ⊢</span>
+<span data-line id="l526">    constructor &lt;;&gt; linarith [a1.<b class="s005CC579B8FF">1</b>, a2.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l527">  <b class="sD73A49F97583">have</b> := hc (<b class="sD73A49F97583">show</b> dist (θ, v) (θ₀, v₀) &lt; r <b class="sD73A49F97583">from</b> max_lt hθr hvr)</span>
+<span data-line id="l528">  simpa [Real.dist_eq] using this</span>
+<span data-line id="l529"></span>
+<span data-line id="l530"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

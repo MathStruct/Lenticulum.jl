@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ImplicitSolversForwardDiffExt.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="ImplicitSolversForwardDiffExt.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/ImplicitSolvers.jl/ext/ImplicitSolversForwardDiffExt.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/ImplicitSolvers.jl/ext/ImplicitSolversForwardDiffExt.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">ImplicitSolversForwardDiffExt.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/ImplicitSolvers.jl/ext/ImplicitSolversForwardDiffExt.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/ImplicitSolvers.jl/ext/ImplicitSolversForwardDiffExt.jl">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">module</b> ImplicitSolversForwardDiffExt</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="sD73A49F97583">using</b> ImplicitSolvers<b class="sD73A49F97583">:</b> ImplicitSolvers</span>
+<span data-line id="l4"><b class="sD73A49F97583">using</b> CommonSolve<b class="sD73A49F97583">:</b> CommonSolve   <b class="s6A737D6A737D"># init, solve! (C1)</b></span>
+<span data-line id="l5"><b class="sD73A49F97583">using</b> LinearAlgebra<b class="sD73A49F97583">:</b> UniformScaling</span>
+<span data-line id="l6"><b class="sD73A49F97583">using</b> ForwardDiff<b class="sD73A49F97583">:</b> Dual, partials, tagtype, value</span>
+<span data-line id="l7"></span>
+<span data-line id="l8">ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">primal</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Dual</b>) <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(<b class="s005CC579B8FF">value</b>(x))</span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="sD73A49F97583">const</b> DualScalar <b class="sD73A49F97583">=</b> Union{Dual,Complex{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Dual</b>}}</span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># Form one norm without differentiating either complex magnitude at zero.</b></span>
+<span data-line id="l13"><b class="sD73A49F97583">function</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">_gmres_hypot</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Complex{D}</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Complex{D}</b>) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Dual</b>}</span>
+<span data-line id="l14">    scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">abs</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(<b class="s005CC579B8FF">real</b>(a))), <b class="s005CC579B8FF">abs</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(<b class="s005CC579B8FF">imag</b>(a))),</span>
+<span data-line id="l15">                <b class="s005CC579B8FF">abs</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(<b class="s005CC579B8FF">real</b>(b))), <b class="s005CC579B8FF">abs</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(<b class="s005CC579B8FF">imag</b>(b))))</span>
+<span data-line id="l16">    <b class="s005CC579B8FF">iszero</b>(scale) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(<b class="s005CC579B8FF">real</b>(a))</span>
+<span data-line id="l17">    <b class="sD73A49F97583">return</b> scale <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">abs2</b>(a <b class="sD73A49F97583">/</b> scale) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">abs2</b>(b <b class="sD73A49F97583">/</b> scale))</span>
+<span data-line id="l18"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s6F42C1B392F0">_dual_type</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{D}</b>) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Dual</b>} <b class="sD73A49F97583">=</b> D</span>
+<span data-line id="l21"><b class="s6F42C1B392F0">_dual_type</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{Complex{D}}</b>) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Dual</b>} <b class="sD73A49F97583">=</b> D</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D"># Match the tag being corrected. An operator that only captures an inner dual</b></span>
+<span data-line id="l24"><b class="s6A737D6A737D"># must retain it even when it is called on an input without the outer tag.</b></span>
+<span data-line id="l25"><b class="sD73A49F97583">struct</b> _Value{Tag} <b class="sD73A49F97583">end</b></span>
+<span data-line id="l26">(strip<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Value</b>)(x) <b class="sD73A49F97583">=</b> x</span>
+<span data-line id="l27">(strip<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Value{Tag}</b>)(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Dual{Tag}</b>) <b class="sD73A49F97583">where</b> {Tag} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">value</b>(x)</span>
+<span data-line id="l28">(strip<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Value</b>)(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Complex</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">complex</b>(<b class="s005CC579B8FF">strip</b>(<b class="s005CC579B8FF">real</b>(x)), <b class="s005CC579B8FF">strip</b>(<b class="s005CC579B8FF">imag</b>(x)))</span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="sD73A49F97583">struct</b> _Partial{Tag}</span>
+<span data-line id="l31">    i<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l33">(part<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Partial</b>)(x) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(x)</span>
+<span data-line id="l34">(part<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Partial{Tag}</b>)(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Dual{Tag}</b>) <b class="sD73A49F97583">where</b> {Tag} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">partials</b>(x, part<b class="sD73A49F97583">.</b>i)</span>
+<span data-line id="l35">(part<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_Partial</b>)(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Complex</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">complex</b>(<b class="s005CC579B8FF">part</b>(<b class="s005CC579B8FF">real</b>(x)), <b class="s005CC579B8FF">part</b>(<b class="s005CC579B8FF">imag</b>(x)))</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="sD73A49F97583">struct</b> _ReplaceValue <b class="sD73A49F97583">end</b></span>
+<span data-line id="l38">(replace<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_ReplaceValue</b>)(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Dual{Tag}</b>, v) <b class="sD73A49F97583">where</b> {Tag} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dual{Tag}</b>(v, <b class="s005CC579B8FF">partials</b>(x))</span>
+<span data-line id="l39">(replace<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_ReplaceValue</b>)(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Complex</b>, v) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">complex</b>(<b class="s005CC579B8FF">replace</b>(<b class="s005CC579B8FF">real</b>(x), <b class="s005CC579B8FF">real</b>(v)), <b class="s005CC579B8FF">replace</b>(<b class="s005CC579B8FF">imag</b>(x), <b class="s005CC579B8FF">imag</b>(v)))</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="sD73A49F97583">struct</b> _AddPartial</span>
+<span data-line id="l42">    i<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l43"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l44"><b class="sD73A49F97583">function</b> (add<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_AddPartial</b>)(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Dual{Tag,V,N}</b>, dx) <b class="sD73A49F97583">where</b> {Tag,V,N}</span>
+<span data-line id="l45">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ntuple</b>(j <b class="sD73A49F97583">-&gt;</b> j <b class="sD73A49F97583">==</b> add<b class="sD73A49F97583">.</b>i <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">partials</b>(x, j) <b class="sD73A49F97583">+</b> dx <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">partials</b>(x, j), <b class="s005CC579B8FF">Val</b>(N))</span>
+<span data-line id="l46">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">Dual{Tag}</b>(<b class="s005CC579B8FF">value</b>(x), p)</span>
+<span data-line id="l47"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l48">(add<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_AddPartial</b>)(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Complex</b>, dx) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">complex</b>(<b class="s005CC579B8FF">add</b>(<b class="s005CC579B8FF">real</b>(x), <b class="s005CC579B8FF">real</b>(dx)), <b class="s005CC579B8FF">add</b>(<b class="s005CC579B8FF">imag</b>(x), <b class="s005CC579B8FF">imag</b>(dx)))</span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="s6F42C1B392F0">_strip_operator</b>(f, strip, T) <b class="sD73A49F97583">=</b> v <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">strip</b>.(<b class="s005CC579B8FF">_correction_action</b>(f, v, T))</span>
+<span data-line id="l51"><b class="s6F42C1B392F0">_strip_operator</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>, strip, T) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l52"></span>
+<span data-line id="l53"><b class="s6F42C1B392F0">_correction_action</b>(A, v, T) <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_action</b>(A, v)</span>
+<span data-line id="l54"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_correction_action</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{ImplicitSolvers.InPlace,ImplicitSolvers.Ldiv}</b>, v, T)</span>
+<span data-line id="l55">    input <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">T</b>.(v)</span>
+<span data-line id="l56">    <b class="sD73A49F97583">return</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_apply!</b>(<b class="s005CC579B8FF">similar</b>(input), A, input)</span>
+<span data-line id="l57"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l58"><b class="s6F42C1B392F0">_correction_action</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolvers.FixedPointOperator</b>, v, T) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l59">    v <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">_correction_action</b>(A<b class="sD73A49F97583">.</b>vjp, v, T)</span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="s6F42C1B392F0">_stripper</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{D}</b>) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">DualScalar</b>} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_Value{tagtype(_dual_type(D))}</b>()</span>
+<span data-line id="l62">ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">_strip_values</b>(v, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{D}</b>) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">DualScalar</b>} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_stripper</b>(D).(v)</span>
+<span data-line id="l63">ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">_stripped_type</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{D}</b>) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">DualScalar</b>} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">_stripper</b>(D)(<b class="s005CC579B8FF">zero</b>(D)))</span>
+<span data-line id="l64"></span>
+<span data-line id="l65"><b class="sD73A49F97583">function</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">_strip_dual_operator</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{D}</b>) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">DualScalar</b>}</span>
+<span data-line id="l66">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">eltype</b>(A) <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">DualScalar </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_stripper</b>(D).(A) <b class="sD73A49F97583">:</b> A</span>
+<span data-line id="l67"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="sD73A49F97583">function</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">_strip_dual_operator</b>(A, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{D}</b>) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">DualScalar</b>}</span>
+<span data-line id="l70">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_strip_operator</b>(A, <b class="s005CC579B8FF">_stripper</b>(D), D)</span>
+<span data-line id="l71"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="sD73A49F97583">function</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">_strip_dual_level</b>(A, b, left, right, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{D}</b>) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">DualScalar</b>}</span>
+<span data-line id="l74">    strip <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_stripper</b>(D)</span>
+<span data-line id="l75">    op <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_strip_dual_operator</b>(A, D)</span>
+<span data-line id="l76">    <b class="sD73A49F97583">return</b> op, <b class="s005CC579B8FF">strip</b>.(b), <b class="s005CC579B8FF">_strip_operator</b>(left, strip, D), <b class="s005CC579B8FF">_strip_operator</b>(right, strip, D)</span>
+<span data-line id="l77"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="s6A737D6A737D"># The tangent system A ẋ = ḃ - Ȧx has residual ṙ = ḃ - partials(Ax), and its scale is that of its</b></span>
+<span data-line id="l80"><b class="s6A737D6A737D"># right-hand side, ‖A ẋ‖ at the solution. partials(Ax) = Ȧx + Aẋ alone is not a scale: with a plain b it</b></span>
+<span data-line id="l81"><b class="s6A737D6A737D"># equals -ṙ (LP-084, Mistral&#039;s F1). `gain` = ‖Ax‖/‖x‖ of the primal solve estimates ‖A ẋ‖ by gain·‖ẋ‖ without</b></span>
+<span data-line id="l82"><b class="s6A737D6A737D"># another product.</b></span>
+<span data-line id="l83"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_meets_tolerance</b>(r, b, ax, x, gain, tol)</span>
+<span data-line id="l84">    P <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b>_primal_norm</span>
+<span data-line id="l85">    scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">P</b>(b), <b class="s005CC579B8FF">P</b>(ax), gain <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">P</b>(x))</span>
+<span data-line id="l86">    <b class="sD73A49F97583">return</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_status</b>(<b class="s005CC579B8FF">P</b>(r), scale, tol) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:converged</b></span>
+<span data-line id="l87"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l88"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_meets_tolerance</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{D}</b>, b, ax, x, gain, tol) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">DualScalar</b>}</span>
+<span data-line id="l89">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_nested_meets_tolerance</b>(r, b, ax, x, gain, tol, <b class="s005CC579B8FF">_dual_type</b>(D))</span>
+<span data-line id="l90"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l91"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_nested_meets_tolerance</b>(r, b, ax, x, gain, tol, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{Dual{Tag,V,N}}</b>) <b class="sD73A49F97583">where</b> {Tag,V,N}</span>
+<span data-line id="l92">    strip <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_Value{Tag}</b>()</span>
+<span data-line id="l93">    <b class="s005CC579B8FF">_meets_tolerance</b>(<b class="s005CC579B8FF">strip</b>.(r), <b class="s005CC579B8FF">strip</b>.(b), <b class="s005CC579B8FF">strip</b>.(ax), <b class="s005CC579B8FF">strip</b>.(x), gain, tol) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l94">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>N</span>
+<span data-line id="l95">        part <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_Partial{Tag}</b>(i)</span>
+<span data-line id="l96">        <b class="s005CC579B8FF">_meets_tolerance</b>(<b class="s005CC579B8FF">part</b>.(r), <b class="s005CC579B8FF">part</b>.(b), <b class="s005CC579B8FF">part</b>.(ax), <b class="s005CC579B8FF">part</b>.(x), gain, tol) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l97">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l98">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l99"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l100"></span>
+<span data-line id="l101"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_gain</b>(x, ax)</span>
+<span data-line id="l102">    nx <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_primal_norm</b>(x)</span>
+<span data-line id="l103">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">iszero</b>(nx) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(nx) <b class="sD73A49F97583">:</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_primal_norm</b>(ax) <b class="sD73A49F97583">/</b> nx</span>
+<span data-line id="l104"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="s6A737D6A737D"># A one-shot solve historically discovered a captured dual from the first product.</b></span>
+<span data-line id="l107"><b class="s6A737D6A737D"># Keep the product if inference couldn&#039;t determine its type, so a stateful action</b></span>
+<span data-line id="l108"><b class="s6A737D6A737D"># still sees the same calls. Explicit caches always use the type chosen at init.</b></span>
+<span data-line id="l109"><b class="sD73A49F97583">mutable struct</b> FirstProduct{A,V}</span>
+<span data-line id="l110">    A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">A</b></span>
+<span data-line id="l111">    first<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Nothing,V}</b></span>
+<span data-line id="l112"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l113"><b class="sD73A49F97583">function</b> (op<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FirstProduct</b>)(v)</span>
+<span data-line id="l114">    first <b class="sD73A49F97583">=</b> op<b class="sD73A49F97583">.</b>first</span>
+<span data-line id="l115">    first <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; return</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_action</b>(op<b class="sD73A49F97583">.</b>A, v)</span>
+<span data-line id="l116">    op<b class="sD73A49F97583">.</b>first <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l117">    <b class="sD73A49F97583">return</b> first</span>
+<span data-line id="l118"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l119"></span>
+<span data-line id="l120"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_discovery_input</b>(b, alg, T, u0)</span>
+<span data-line id="l121">    proto <b class="sD73A49F97583">=</b> u0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> b <b class="sD73A49F97583">:</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_vector_value</b>(u0, <b class="s005CC579B8FF">length</b>(b))</span>
+<span data-line id="l122">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(proto, T)</span>
+<span data-line id="l123">    <b class="sD73A49F97583">if</b> alg <b class="sD73A49F97583">isa</b> ImplicitSolvers<b class="sD73A49F97583">.</b>DenseSolve</span>
+<span data-line id="l124">        v .<b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">length</b>(v)) <b class="sD73A49F97583">.== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l125">    <b class="sD73A49F97583">elseif</b> u0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l126">        <b class="s005CC579B8FF">fill!</b>(v, <b class="s005CC579B8FF">zero</b>(T))</span>
+<span data-line id="l127">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l128">        ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_copy_product!</b>(v, u0)</span>
+<span data-line id="l129">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l130">    <b class="sD73A49F97583">return</b> v</span>
+<span data-line id="l131"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_discovered_type</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{S}</b>, T) <b class="sD73A49F97583">where</b> {S}</span>
+<span data-line id="l134">    <b class="sD73A49F97583">return</b> S <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractVector{&lt;:DualScalar} </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isconcretetype</b>(S) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">promote_type</b>(T, <b class="s005CC579B8FF">eltype</b>(S)) <b class="sD73A49F97583">:</b> T</span>
+<span data-line id="l135"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l136"></span>
+<span data-line id="l137"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_discover</b>(A, b, alg, T, u0)</span>
+<span data-line id="l138">    S <b class="sD73A49F97583">=</b> Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">promote_op</b>(ImplicitSolvers<b class="sD73A49F97583">.</b>_action, <b class="s005CC579B8FF">typeof</b>(A), <b class="s005CC579B8FF">typeof</b>(b))</span>
+<span data-line id="l139">    <b class="s005CC579B8FF">isconcretetype</b>(S) <b class="sD73A49F97583">&amp;&amp; return</b> A, <b class="s005CC579B8FF">_discovered_type</b>(S, T)</span>
+<span data-line id="l140">    first <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_action</b>(A, <b class="s005CC579B8FF">_discovery_input</b>(b, alg, T, u0))</span>
+<span data-line id="l141">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">FirstProduct{typeof(A),typeof(first)}</b>(A, first), <b class="s005CC579B8FF">_discovered_type</b>(<b class="s005CC579B8FF">typeof</b>(first), T)</span>
+<span data-line id="l142"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l143"></span>
+<span data-line id="l144"><b class="sD73A49F97583">function</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">_legacy_setup</b>(A, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, alg, left, right, u0)</span>
+<span data-line id="l145">    T <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_working_type</b>(A, b, left, right)</span>
+<span data-line id="l146">    <b class="s005CC579B8FF">isempty</b>(b) <b class="sD73A49F97583">&amp;&amp; return</b> A, T</span>
+<span data-line id="l147">    <b class="sD73A49F97583">if !</b>(A <b class="sD73A49F97583">isa</b> Union{AbstractMatrix,ImplicitSolvers<b class="sD73A49F97583">.</b>InPlace}) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l148">            <b class="sD73A49F97583">!</b>(alg <b class="sD73A49F97583">isa</b> ImplicitSolvers<b class="sD73A49F97583">.</b>MINRES <b class="sD73A49F97583">&amp;&amp;</b> u0 <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">iszero</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_primal_norm</b>(b))) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l149">            <b class="sD73A49F97583">!</b>(alg <b class="sD73A49F97583">isa</b> ImplicitSolvers<b class="sD73A49F97583">.</b>KrylovJL <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">isfinite</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_primal_norm</b>(b)))</span>
+<span data-line id="l150">        ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_check_operator</b>(A, <b class="s005CC579B8FF">length</b>(b))</span>
+<span data-line id="l151">        ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_check_preconditioners</b>(alg, left, right)</span>
+<span data-line id="l152">        A, T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_discover</b>(A, b, alg, T, u0)</span>
+<span data-line id="l153">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l154">    <b class="sD73A49F97583">if</b> alg <b class="sD73A49F97583">isa</b> ImplicitSolvers<b class="sD73A49F97583">.</b>GMRES</span>
+<span data-line id="l155">        <b class="sD73A49F97583">for</b> P <b class="sD73A49F97583">in</b> (left, right)</span>
+<span data-line id="l156">            P <b class="sD73A49F97583">isa</b> Union{Nothing,AbstractMatrix,UniformScaling,ImplicitSolvers<b class="sD73A49F97583">.</b>InPlace,ImplicitSolvers<b class="sD73A49F97583">.</b>Ldiv} <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l157">            T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_discovered_type</b>(Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">promote_op</b>(ImplicitSolvers<b class="sD73A49F97583">.</b>_action, <b class="s005CC579B8FF">typeof</b>(P), <b class="s005CC579B8FF">typeof</b>(b)), T)</span>
+<span data-line id="l158">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l159">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l160">    <b class="sD73A49F97583">return</b> A, T</span>
+<span data-line id="l161"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l162"></span>
+<span data-line id="l163"><b class="sD73A49F97583">struct</b> CorrectionCache{C}</span>
+<span data-line id="l164">    solve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b></span>
+<span data-line id="l165"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l166"></span>
+<span data-line id="l167"><b class="sD73A49F97583">function</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">_correction_cache</b>(A, b, x, opts, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{D}</b>) <b class="sD73A49F97583">where</b> {D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">DualScalar</b>}</span>
+<span data-line id="l168">    opts<b class="sD73A49F97583">.</b>alg <b class="sD73A49F97583">isa</b> ImplicitSolvers<b class="sD73A49F97583">.</b>DenseSolve <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l169">    strip <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_stripper</b>(D)</span>
+<span data-line id="l170">    op <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_strip_operator</b>(A, strip, D)</span>
+<span data-line id="l171">    left, right <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_strip_operator</b>(opts<b class="sD73A49F97583">.</b>left, strip, D), <b class="s005CC579B8FF">_strip_operator</b>(opts<b class="sD73A49F97583">.</b>right, strip, D)</span>
+<span data-line id="l172">    S <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_stripped_type</b>(D)</span>
+<span data-line id="l173">    rhs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill!</b>(<b class="s005CC579B8FF">similar</b>(x, S), <b class="s005CC579B8FF">zero</b>(S))</span>
+<span data-line id="l174">    problem <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">LinearSystem</b>(op, rhs)</span>
+<span data-line id="l175">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">CorrectionCache</b>(CommonSolve<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">init</b>(problem, opts<b class="sD73A49F97583">.</b>alg; opts<b class="sD73A49F97583">.</b>tol, opts<b class="sD73A49F97583">.</b>maxiters, left, right))</span>
+<span data-line id="l176"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l177"></span>
+<span data-line id="l178"><b class="sD73A49F97583">function</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">_replace_correction!</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">CorrectionCache</b>, A, x)</span>
+<span data-line id="l179">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(x)</span>
+<span data-line id="l180">    ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">reinit!</b>(cache<b class="sD73A49F97583">.</b>solve; A<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">_strip_operator</b>(A, <b class="s005CC579B8FF">_stripper</b>(T), T))</span>
+<span data-line id="l181">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l182"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="sD73A49F97583">function</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">_tangent_refine!</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolvers.LinearCache{Op,B,X,W,O,C}</b>,</span>
+<span data-line id="l185">        ax, r, report) <b class="sD73A49F97583">where</b> {Op,B,X,W,O,C<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">CorrectionCache</b>}</span>
+<span data-line id="l186">    (; A, b, x, opts, correction) <b class="sD73A49F97583">=</b> cache</span>
+<span data-line id="l187">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_refine</b>(A, b, x, ax, r, report, opts<b class="sD73A49F97583">.</b>tol, correction, <b class="s005CC579B8FF">_dual_type</b>(<b class="s005CC579B8FF">eltype</b>(x)))</span>
+<span data-line id="l188"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l189"></span>
+<span data-line id="l190"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_refine</b>(apply, b, x, ax, r, report, tol, cache,</span>
+<span data-line id="l191">        <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{Dual{Tag,V,N}}</b>) <b class="sD73A49F97583">where</b> {Tag,V,N}</span>
+<span data-line id="l192">    reason, steps, nfe <b class="sD73A49F97583">=</b> report<b class="sD73A49F97583">.</b>reason, report<b class="sD73A49F97583">.</b>iterations, report<b class="sD73A49F97583">.</b>nfe</span>
+<span data-line id="l193">    <b class="sD73A49F97583">if</b> r <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l194">        <b class="s6A737D6A737D"># MINRES returns immediately for a zero primal right-hand side.</b></span>
+<span data-line id="l195">        ax <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_apply!</b>(<b class="s005CC579B8FF">similar</b>(x), apply, x)</span>
+<span data-line id="l196">        r <b class="sD73A49F97583">=</b> b <b class="sD73A49F97583">.-</b> ax</span>
+<span data-line id="l197">        nfe <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l198">        report <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_report</b>(reason, steps, report<b class="sD73A49F97583">.</b>residual, nfe)</span>
+<span data-line id="l199">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l200"></span>
+<span data-line id="l201">    strip <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_Value{Tag}</b>()</span>
+<span data-line id="l202">    <b class="sD73A49F97583">if</b> V <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">Dual</b></span>
+<span data-line id="l203">        op <b class="sD73A49F97583">=</b> cache<b class="sD73A49F97583">.</b>solve<b class="sD73A49F97583">.</b>A</span>
+<span data-line id="l204">        <b class="s6A737D6A737D"># First repair the inner solution. Changing it can change the mixed residual.</b></span>
+<span data-line id="l205">        v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">strip</b>.(x)</span>
+<span data-line id="l206">        _, inner <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_refine</b>(op, <b class="s005CC579B8FF">strip</b>.(b), v, <b class="s005CC579B8FF">strip</b>.(ax), <b class="s005CC579B8FF">strip</b>.(r), report,</span>
+<span data-line id="l207">                           tol, cache<b class="sD73A49F97583">.</b>solve<b class="sD73A49F97583">.</b>correction, V)</span>
+<span data-line id="l208">        <b class="s6A737D6A737D"># Adopt the inner repair when it did work, and also when it failed without work:</b></span>
+<span data-line id="l209">        <b class="s6A737D6A737D"># an inner nonfinite tangent (a failed correction solve adds no `nfe`) must not</b></span>
+<span data-line id="l210">        <b class="s6A737D6A737D"># leave the outer report converged (IS-M3).</b></span>
+<span data-line id="l211">        <b class="sD73A49F97583">if</b> inner<b class="sD73A49F97583">.</b>nfe <b class="sD73A49F97583">!=</b> nfe <b class="sD73A49F97583">||</b> inner<b class="sD73A49F97583">.</b>reason <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">:converged</b></span>
+<span data-line id="l212">            x .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_ReplaceValue</b>().(x, v)</span>
+<span data-line id="l213">            ax <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_apply!</b>(<b class="s005CC579B8FF">similar</b>(x), apply, x)</span>
+<span data-line id="l214">            r <b class="sD73A49F97583">=</b> b <b class="sD73A49F97583">.-</b> ax</span>
+<span data-line id="l215">            reason, steps, nfe <b class="sD73A49F97583">=</b> inner<b class="sD73A49F97583">.</b>reason, inner<b class="sD73A49F97583">.</b>iterations, inner<b class="sD73A49F97583">.</b>nfe <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l216">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l217">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l218"></span>
+<span data-line id="l219">    gain <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_gain</b>(x, ax)</span>
+<span data-line id="l220">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>N</span>
+<span data-line id="l221">        part <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_Partial{Tag}</b>(i)</span>
+<span data-line id="l222">        dr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">part</b>.(r)</span>
+<span data-line id="l223">        <b class="s005CC579B8FF">_meets_tolerance</b>(dr, <b class="s005CC579B8FF">part</b>.(b), <b class="s005CC579B8FF">part</b>.(ax), <b class="s005CC579B8FF">part</b>.(x), gain, tol) <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l224">        ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">reinit!</b>(cache<b class="sD73A49F97583">.</b>solve; b<b class="sD73A49F97583">=</b>dr)</span>
+<span data-line id="l225">        dx, correction <b class="sD73A49F97583">=</b> CommonSolve<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">solve!</b>(cache<b class="sD73A49F97583">.</b>solve)</span>
+<span data-line id="l226">        x .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_AddPartial</b>(i).(x, dx)</span>
+<span data-line id="l227">        steps <b class="sD73A49F97583">+=</b> correction<b class="sD73A49F97583">.</b>iterations</span>
+<span data-line id="l228">        nfe <b class="sD73A49F97583">+=</b> correction<b class="sD73A49F97583">.</b>nfe</span>
+<span data-line id="l229">        reason <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:converged </b><b class="sD73A49F97583">&amp;&amp;</b> (reason <b class="sD73A49F97583">=</b> correction<b class="sD73A49F97583">.</b>reason)</span>
+<span data-line id="l230">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l231">    <b class="sD73A49F97583">return</b> x, ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_report</b>(reason, steps, report<b class="sD73A49F97583">.</b>residual, nfe)</span>
+<span data-line id="l232"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l233"></span>
+<span data-line id="l234"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

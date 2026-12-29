@@ -1,0 +1,325 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GraphTrees.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="GraphTrees.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/GraphTrees.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/GraphTrees.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">GraphTrees.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/GraphTrees.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/GraphTrees.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.SmallBounds</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># Exactly when Gaussian belief propagation has a fixed point</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `GraphExistence.lean`. A graph is unrolled from a variable `v` into a tree: from each variable the tree goes on along all edges except the</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">one it came from, up to the depth `k`. Every variable and every edge of the tree carries the matrix of the model.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `tree`: the joint precision of the unrolled tree.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `root_variance`: the exact covariance at the root of the tree of depth `k`, if this tree is positive definite, is the one of propagation after `k` steps.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `fixed_iff_trees`: there is a fixed point with positive precisions if and only if all these trees are positive definite and the covariances at their roots stay bounded.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `fixed_phase`: phases, such as signs, of the couplings do not matter.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">open</b> Matrix Filter Topology</span>
+<span data-line id="l17"><b class="sD73A49F97583">open scoped</b> ComplexOrder MatrixOrder Matrix.Norms.L2Operator</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">namespace</b> Lenticulum.GraphTrees</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">open</b> SeveralLoops LoopWords GraphWords GraphExistence SmallCouplings SmallBounds</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-! ### Block matrices -/</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">section</b> Blocks</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {n k : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] [Fintype k] [DecidableEq k]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posDef_blocks</b> {A : Matrix n n ℂ} {B : Matrix n k ℂ} {D : Matrix k k ℂ} (hD : D.PosDef) : (fromBlocks A B Bᴴ D).PosDef ↔ (A - B * D⁻¹ * Bᴴ).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l30">  <b class="sD73A49F97583">have</b> := hD.isUnit.invertible</span>
+<span data-line id="l31">  <b class="sD73A49F97583">have</b> h1 := hD.fromBlocks₂₂ A B</span>
+<span data-line id="l32">  <b class="sD73A49F97583">have</b> h2 : (fromBlocks A B Bᴴ D).det = D.det * (A - B * D⁻¹ * Bᴴ).det := <b class="sD73A49F97583">by</b> rw [det_fromBlocks₂₂, invOf_eq_nonsing_inv]</span>
+<span data-line id="l33">  constructor</span>
+<span data-line id="l34">  · intro h</span>
+<span data-line id="l35">    refine (h1.<b class="s005CC579B8FF">1</b> h.posSemidef).posDef_iff_isUnit.<b class="s005CC579B8FF">2</b> ((isUnit_iff_isUnit_det _).<b class="s005CC579B8FF">2</b> ?_)</span>
+<span data-line id="l36">    <b class="sD73A49F97583">have</b> h3 := VectorLoop.det_unit h</span>
+<span data-line id="l37">    rw [h2] at h3; exact isUnit_of_mul_isUnit_right h3</span>
+<span data-line id="l38">  · intro h</span>
+<span data-line id="l39">    refine (h1.<b class="s005CC579B8FF">2</b> h.posSemidef).posDef_iff_isUnit.<b class="s005CC579B8FF">2</b> ((isUnit_iff_isUnit_det _).<b class="s005CC579B8FF">2</b> ?_)</span>
+<span data-line id="l40">    rw [h2]; exact (VectorLoop.det_unit hD).mul (VectorLoop.det_unit h)</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inv_blocks</b> {A : Matrix n n ℂ} {B : Matrix n k ℂ} {D : Matrix k k ℂ} (hD : D.PosDef) (h : (A - B * D⁻¹ * Bᴴ).PosDef) : (fromBlocks A B Bᴴ D)⁻¹.toBlocks₁₁ = (A - B * D⁻¹ * Bᴴ)⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l43">  <b class="sD73A49F97583">have</b> := hD.isUnit.invertible</span>
+<span data-line id="l44">  <b class="sD73A49F97583">have</b> h&#039; : (A - B * ⅟D * Bᴴ).PosDef := <b class="sD73A49F97583">by</b> rwa [invOf_eq_nonsing_inv]</span>
+<span data-line id="l45">  <b class="sD73A49F97583">have</b> := h&#039;.isUnit.invertible</span>
+<span data-line id="l46">  <b class="sD73A49F97583">have</b> := ((posDef_blocks hD).<b class="s005CC579B8FF">2</b> h).isUnit.invertible</span>
+<span data-line id="l47">  rw [← invOf_eq_nonsing_inv, invOf_fromBlocks₂₂_eq, toBlocks_fromBlocks₁₁]</span>
+<span data-line id="l48">  simp only [invOf_eq_nonsing_inv]</span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="s6A737D6A737D">/-- A row of blocks. -/</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">row</b> {L : <b class="sD73A49F97583">Type</b>*} {p : L → <b class="sD73A49F97583">Type</b>*} (A : ∀ l, Matrix n (p l) ℂ) : Matrix n (Σ l, p l) ℂ := <b class="sD73A49F97583">fun</b> i j =&gt; A j.<b class="s005CC579B8FF">1</b> i j.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l52"></span>
+<span data-line id="l53">omit [Fintype n] [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l54"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">row_blocks</b> {L : <b class="sD73A49F97583">Type</b>*} [Fintype L] [DecidableEq L] {p : L → <b class="sD73A49F97583">Type</b>*} [∀ l, Fintype (p l)] (A : ∀ l, Matrix n (p l) ℂ) (E : ∀ l, Matrix (p l) (p l) ℂ) :</span>
+<span data-line id="l55">    row A * blockDiagonal&#039; E * (row A)ᴴ = ∑ l, A l * E l * (A l)ᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> h1 : row A * blockDiagonal&#039; E = row <b class="sD73A49F97583">fun</b> l =&gt; A l * E l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l57">    ext i ⟨l, j⟩</span>
+<span data-line id="l58">    rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single l (<b class="sD73A49F97583">fun</b> a _ ha =&gt; Finset.sum_eq_zero <b class="sD73A49F97583">fun</b> k _ =&gt; <b class="sD73A49F97583">by</b> rw [blockDiagonal&#039;_apply_ne _ _ _ ha, mul_zero]) (<b class="sD73A49F97583">by</b> simp)]</span>
+<span data-line id="l59">    simp only [blockDiagonal&#039;_apply_eq]; rfl</span>
+<span data-line id="l60">  rw [h1]</span>
+<span data-line id="l61">  ext i j</span>
+<span data-line id="l62">  rw [Matrix.mul_apply, Fintype.sum_sigma, Matrix.sum_apply]</span>
+<span data-line id="l63">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> l _ =&gt; rfl</span>
+<span data-line id="l64"></span>
+<span data-line id="l65">omit [Fintype n] [DecidableEq n] [DecidableEq k] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l66"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">corner</b> {q : <b class="sD73A49F97583">Type</b>*} [Fintype q] (C : Matrix n k ℂ) (E : Matrix (k ⊕ q) (k ⊕ q) ℂ) : fromCols C <b class="s005CC579B8FF">0</b> * E * (fromCols C (<b class="s005CC579B8FF">0</b> : Matrix n q ℂ))ᴴ = C * E.toBlocks₁₁ * Cᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l67">  rw [conjTranspose_fromCols_eq_fromRows_conjTranspose]</span>
+<span data-line id="l68">  conv_lhs =&gt; rw [← fromBlocks_toBlocks E]</span>
+<span data-line id="l69">  rw [fromCols_mul_fromBlocks, fromCols_mul_fromRows]</span>
+<span data-line id="l70">  simp</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s6A737D6A737D">/-- A bound for the inverse is a lower bound for the matrix. -/</b></span>
+<span data-line id="l73"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">le_of_inv_norm</b> {X : Matrix n n ℂ} (hX : X.PosDef) {c : ℝ} (hc : <b class="s005CC579B8FF">0</b> &lt; c) (h : ‖X⁻¹‖ ≤ c) : ((c⁻¹ : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> ≤ X := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> h1 : X⁻¹ ≤ (c : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l75">    <b class="sD73A49F97583">have</b> h2 := IsSelfAdjoint.le_algebraMap_norm_self X⁻¹ hX.inv.isHermitian</span>
+<span data-line id="l76">    refine (h2.trans (le_of_eq ?_)).trans (smul_mono h)</span>
+<span data-line id="l77">    rw [Algebra.algebraMap_eq_smul_one]; ext i j; simp</span>
+<span data-line id="l78">  <b class="sD73A49F97583">have</b> h2 := VectorLoop.inv_antitone hX.inv (VectorLoop.posDef_smul_one hc) (le_iff.<b class="s005CC579B8FF">1</b> h1)</span>
+<span data-line id="l79">  rw [nonsing_inv_nonsing_inv _ (VectorLoop.det_unit hX), VectorLoop.inv_smul_one (<b class="sD73A49F97583">by</b> exact_mod_cast hc.ne&#039;), ← Complex.ofReal_inv] at h2</span>
+<span data-line id="l80">  exact le_iff.<b class="s005CC579B8FF">2</b> h2</span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="sD73A49F97583">end</b> Blocks</span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="sD73A49F97583">universe</b> u₁ u₂ u₃</span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="sD73A49F97583">variable</b> {I : <b class="sD73A49F97583">Type</b> u₁} [DecidableEq I] {m : I → <b class="sD73A49F97583">Type</b> u₂} [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] {ι : <b class="sD73A49F97583">Type</b> u₃} [Fintype ι] [DecidableEq ι] {s t : ι → I}</span>
+<span data-line id="l87">  {S : ∀ v, Matrix (m v) (m v) ℂ} {R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ} {x y : Messages m s t}</span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="s6A737D6A737D">/-! ### The tree -/</b></span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="s6A737D6A737D">/-- The steps that start at `v`, without the step `a`. -/</b></span>
+<span data-line id="l92"><b class="sD73A49F97583">abbrev </b><b class="s6F42C1B392F0">Steps</b> (s t : ι → I) (v : I) (a : Option (ι × Bool)) := {l : ι × Bool // start s t l = v ∧ a ≠ some l}</span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="s6A737D6A737D">/-- The indices of the tree below its root `v`, up to the depth `k`, if the step `a` is not allowed at the root. For each step there is the variable where it ends, and the tree below that one, where the way back is not allowed. -/</b></span>
+<span data-line id="l95"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Below</b> (m : I → <b class="sD73A49F97583">Type</b> u₂) (s t : ι → I) : ℕ → I → Option (ι × Bool) → <b class="sD73A49F97583">Type</b> (max u₂ u₃)</span>
+<span data-line id="l96">  | <b class="s005CC579B8FF">0</b>, _, _ =&gt; PEmpty</span>
+<span data-line id="l97">  | k + <b class="s005CC579B8FF">1</b>, v, a =&gt; Σ l : Steps s t v a, m (start s t (bar l.<b class="s005CC579B8FF">1</b>)) ⊕ Below m s t k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="sD73A49F97583">instance </b><b class="s6F42C1B392F0">fintypeBelow</b> : ∀ k v a, Fintype (Below m s t k v a)</span>
+<span data-line id="l100">  | <b class="s005CC579B8FF">0</b>, _, _ =&gt; inferInstanceAs (Fintype PEmpty)</span>
+<span data-line id="l101">  | k + <b class="s005CC579B8FF">1</b>, v, a =&gt;</span>
+<span data-line id="l102">    letI := <b class="sD73A49F97583">fun</b> l : Steps s t v a =&gt; fintypeBelow k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l103">    inferInstanceAs (Fintype (Σ l : Steps s t v a, m (start s t (bar l.<b class="s005CC579B8FF">1</b>)) ⊕ Below m s t k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>))))</span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="sD73A49F97583">instance </b><b class="s6F42C1B392F0">decidableBelow</b> : ∀ k v a, DecidableEq (Below m s t k v a)</span>
+<span data-line id="l106">  | <b class="s005CC579B8FF">0</b>, _, _ =&gt; inferInstanceAs (DecidableEq PEmpty)</span>
+<span data-line id="l107">  | k + <b class="s005CC579B8FF">1</b>, v, a =&gt;</span>
+<span data-line id="l108">    letI := <b class="sD73A49F97583">fun</b> l : Steps s t v a =&gt; decidableBelow k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l109">    inferInstanceAs (DecidableEq (Σ l : Steps s t v a, m (start s t (bar l.<b class="s005CC579B8FF">1</b>)) ⊕ Below m s t k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>))))</span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s6A737D6A737D">/-- The coupling along a step, from where it starts to where it ends. -/</b></span>
+<span data-line id="l112"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">coup</b> (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) : ∀ l : ι × Bool, Matrix (m (start s t l)) (m (start s t (bar l))) ℂ</span>
+<span data-line id="l113">  | (i, <b class="s005CC579B8FF">true</b>) =&gt; R i</span>
+<span data-line id="l114">  | (i, <b class="s005CC579B8FF">false</b>) =&gt; (R i)ᴴ</span>
+<span data-line id="l115"></span>
+<span data-line id="l116"><b class="s6A737D6A737D">/-- The coupling along a step that starts at `v`. -/</b></span>
+<span data-line id="l117"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">coupAt</b> (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) {v : I} (l : ι × Bool) (h : start s t l = v) : Matrix (m v) (m (start s t (bar l))) ℂ := <b class="sD73A49F97583">fun</b> i j =&gt; coup R l (h.symm ▸ i) j</span>
+<span data-line id="l118"></span>
+<span data-line id="l119"><b class="s6A737D6A737D">/-- The couplings of the root with the tree below it: each step couples it with the variable where the step ends, and with nothing further below. -/</b></span>
+<span data-line id="l120"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">link</b> (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) : ∀ k v a, Matrix (m v) (Below m s t k v a) ℂ</span>
+<span data-line id="l121">  | <b class="s005CC579B8FF">0</b>, _, _ =&gt; <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l122">  | _ + <b class="s005CC579B8FF">1</b>, _, _ =&gt; row <b class="sD73A49F97583">fun</b> l =&gt; fromCols (coupAt R l.<b class="s005CC579B8FF">1</b> l.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="s6A737D6A737D">/-- The precision of the tree without its root. -/</b></span>
+<span data-line id="l125"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">below</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) : ∀ k v a, Matrix (Below m s t k v a) (Below m s t k v a) ℂ</span>
+<span data-line id="l126">  | <b class="s005CC579B8FF">0</b>, _, _ =&gt; <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l127">  | k + <b class="s005CC579B8FF">1</b>, _, _ =&gt; blockDiagonal&#039; <b class="sD73A49F97583">fun</b> l =&gt; fromBlocks (S _) (link R k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>))) (link R k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>)))ᴴ (below S R k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>)))</span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="s6A737D6A737D">/-- **The joint precision of the unrolled tree** with the root `v` and the depth `k`. If `a` is a step, the root does not go on along it. -/</b></span>
+<span data-line id="l130"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">tree</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ) (k : ℕ) (v : I) (a : Option (ι × Bool)) : Matrix (m v ⊕ Below m s t k v a) (m v ⊕ Below m s t k v a) ℂ :=</span>
+<span data-line id="l131">  fromBlocks (S v) (link R k v a) (link R k v a)ᴴ (below S R k v a)</span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="s6A737D6A737D">/-! ### What is left at the root -/</b></span>
+<span data-line id="l134"></span>
+<span data-line id="l135"><b class="s6A737D6A737D">/-- What the messages leave of the precision at `v`, without the message of the step `a`. -/</b></span>
+<span data-line id="l136"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">left</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (x : Messages m s t) (v : I) (a : Option (ι × Bool)) : Matrix (m v) (m v) ℂ :=</span>
+<span data-line id="l137">  S v - ∑ l, <b class="sD73A49F97583">if</b> a = some l <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b> (Pi.single (start s t l) (messageM x l) : ∀ v, Matrix (m v) (m v) ℂ) v</span>
+<span data-line id="l138"></span>
+<span data-line id="l139"><b class="s6A737D6A737D">/-- The cavity precision where a step starts. -/</b></span>
+<span data-line id="l140"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">cav</b> (S : ∀ v, Matrix (m v) (m v) ℂ) (x : Messages m s t) : ∀ l : ι × Bool, Matrix (m (start s t l)) (m (start s t l)) ℂ</span>
+<span data-line id="l141">  | (i, <b class="s005CC579B8FF">true</b>) =&gt; atStart S x i</span>
+<span data-line id="l142">  | (i, <b class="s005CC579B8FF">false</b>) =&gt; atEnd S x i</span>
+<span data-line id="l143"></span>
+<span data-line id="l144">omit [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l145"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">left_none</b> (v : I) : left S x v none = S v - load x v := <b class="sD73A49F97583">by</b> rw [left, load_steps]; simp</span>
+<span data-line id="l146"></span>
+<span data-line id="l147">omit [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l148"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">left_some</b> (l : ι × Bool) : left S x (start s t l) (some l) = cav S x l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l149">  <b class="sD73A49F97583">have</b> h1 : cav S x l = S (start s t l) - load x (start s t l) + messageM x l := <b class="sD73A49F97583">by</b> obtain ⟨i, _ | _⟩ := l &lt;;&gt; rfl</span>
+<span data-line id="l150">  <b class="sD73A49F97583">have</b> h2 : ∑ l&#039;, (<b class="sD73A49F97583">if</b> some l = some l&#039; <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b> (Pi.single (start s t l&#039;) (messageM x l&#039;) : ∀ v, Matrix (m v) (m v) ℂ) (start s t l)) =</span>
+<span data-line id="l151">      ∑ l&#039; ∈ Finset.univ.erase l, (Pi.single (start s t l&#039;) (messageM x l&#039;) : ∀ v, Matrix (m v) (m v) ℂ) (start s t l) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l152">    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ l), ite_eq_left rfl, zero_add]</span>
+<span data-line id="l153">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> l&#039; hl&#039; =&gt; ite_eq_right <b class="sD73A49F97583">fun</b> h =&gt; Finset.ne_of_mem_erase hl&#039; (Option.some.inj h).symm</span>
+<span data-line id="l154">  rw [h1, left, h2, load_steps, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ l), Pi.single_eq_same]; abel</span>
+<span data-line id="l155"></span>
+<span data-line id="l156">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l157"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">message_next</b> (l : ι × Bool) : messageM (next S R x) l = coup R l * (cav S x (bar l))⁻¹ * (coup R l)ᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l158">  obtain ⟨i, _ | _⟩ := l</span>
+<span data-line id="l159">  · change (R i)ᴴ * (atStart S x i)⁻¹ * R i = (R i)ᴴ * (atStart S x i)⁻¹ * (R i)ᴴᴴ</span>
+<span data-line id="l160">    rw [conjTranspose_conjTranspose]</span>
+<span data-line id="l161">  · rfl</span>
+<span data-line id="l162"></span>
+<span data-line id="l163">omit [Fintype ι] [DecidableEq ι] [∀ v, DecidableEq (m v)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l164"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coupAt_conj</b> {v : I} (l : ι × Bool) (h : start s t l = v) (X : Matrix (m (start s t (bar l))) (m (start s t (bar l))) ℂ) :</span>
+<span data-line id="l165">    coupAt R l h * X * (coupAt R l h)ᴴ = (Pi.single (start s t l) (coup R l * X * (coup R l)ᴴ) : ∀ v, Matrix (m v) (m v) ℂ) v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l166">  subst h; rw [Pi.single_eq_same]; rfl</span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tree_pos_iff</b> {k : ℕ} {v : I} {a : Option (ι × Bool)} (h : (below S R k v a).PosDef) : (tree S R k v a).PosDef ↔ (S v - link R k v a * (below S R k v a)⁻¹ * (link R k v a)ᴴ).PosDef := posDef_blocks h</span>
+<span data-line id="l169"></span>
+<span data-line id="l170">omit [DecidableEq I] [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l171"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">below_of_tree</b> {k : ℕ} {v : I} {a : Option (ι × Bool)} (h : (tree S R k v a).PosDef) : (below S R k v a).PosDef := h.submatrix Sum.inr_injective</span>
+<span data-line id="l172"></span>
+<span data-line id="l173">omit [DecidableEq I] [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l174"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tree_of_below</b> {k : ℕ} {v : I} {a : Option (ι × Bool)} (h : (below S R (k + <b class="s005CC579B8FF">1</b>) v a).PosDef) (l : Steps s t v a) : (tree S R k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>))).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l175">  <b class="sD73A49F97583">have</b> h1 := h.submatrix (e := <b class="sD73A49F97583">fun</b> j =&gt; (⟨l, j⟩ : Below m s t (k + <b class="s005CC579B8FF">1</b>) v a)) <b class="sD73A49F97583">fun</b> i j hij =&gt; eq_of_heq (Sigma.mk.inj hij).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l176">  refine (congrArg PosDef ?_).mp h1</span>
+<span data-line id="l177">  ext i j</span>
+<span data-line id="l178">  exact blockDiagonal&#039;_apply_eq (<b class="sD73A49F97583">fun</b> l : Steps s t v a =&gt; tree S R k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>))) l i j</span>
+<span data-line id="l179"></span>
+<span data-line id="l180"><b class="s6A737D6A737D">/-- **What is left at the root** of a tree of depth `k`, after everything below it is eliminated, is what `k` steps of propagation leave. -/</b></span>
+<span data-line id="l181"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">root_left</b> : ∀ (k : ℕ) (v : I) (a : Option (ι × Bool)), (below S R k v a).PosDef → S v - link R k v a * (below S R k v a)⁻¹ * (link R k v a)ᴴ = left S ((next S R)^[k] <b class="s005CC579B8FF">0</b>) v a</span>
+<span data-line id="l182">  | <b class="s005CC579B8FF">0</b>, v, a, _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l183">    <b class="sD73A49F97583">have</b> h1 : link R <b class="s005CC579B8FF">0</b> v a = <b class="s005CC579B8FF">0</b> := rfl</span>
+<span data-line id="l184">    <b class="sD73A49F97583">have</b> h2 : ∀ l, messageM (<b class="s005CC579B8FF">0</b> : Messages m s t) l = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b> obtain ⟨i, _ | _⟩ := l &lt;;&gt; rfl</span>
+<span data-line id="l185">    rw [h1, Matrix.zero_mul, Matrix.zero_mul, left, Function.iterate_zero_apply]</span>
+<span data-line id="l186">    simp [h2]</span>
+<span data-line id="l187">  | k + <b class="s005CC579B8FF">1</b>, v, a, h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l188">    <b class="sD73A49F97583">have</b> hT := tree_of_below h</span>
+<span data-line id="l189">    <b class="sD73A49F97583">have</b> e1 : (below S R (k + <b class="s005CC579B8FF">1</b>) v a)⁻¹ = blockDiagonal&#039; <b class="sD73A49F97583">fun</b> l : Steps s t v a =&gt; (tree S R k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>)))⁻¹ := block_inv hT</span>
+<span data-line id="l190">    <b class="sD73A49F97583">have</b> e2 : link R (k + <b class="s005CC579B8FF">1</b>) v a * (below S R (k + <b class="s005CC579B8FF">1</b>) v a)⁻¹ * (link R (k + <b class="s005CC579B8FF">1</b>) v a)ᴴ =</span>
+<span data-line id="l191">        ∑ l : Steps s t v a, fromCols (coupAt R l.<b class="s005CC579B8FF">1</b> l.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">0</b> * (tree S R k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>)))⁻¹ * (fromCols (coupAt R l.<b class="s005CC579B8FF">1</b> l.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">0</b>)ᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l192">      rw [e1]; exact row_blocks (<b class="sD73A49F97583">fun</b> l : Steps s t v a =&gt; fromCols (coupAt R l.<b class="s005CC579B8FF">1</b> l.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">0</b>) _</span>
+<span data-line id="l193">    <b class="sD73A49F97583">have</b> e3 : ∀ l : Steps s t v a, fromCols (coupAt R l.<b class="s005CC579B8FF">1</b> l.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">0</b> * (tree S R k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>)))⁻¹ * (fromCols (coupAt R l.<b class="s005CC579B8FF">1</b> l.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">0</b>)ᴴ =</span>
+<span data-line id="l194">        <b class="sD73A49F97583">if</b> a = some l.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b> (Pi.single (start s t l.<b class="s005CC579B8FF">1</b>) (messageM ((next S R)^[k + <b class="s005CC579B8FF">1</b>] <b class="s005CC579B8FF">0</b>) l.<b class="s005CC579B8FF">1</b>) : ∀ v, Matrix (m v) (m v) ℂ) v := <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l195">      <b class="sD73A49F97583">have</b> hb := below_of_tree (hT l)</span>
+<span data-line id="l196">      <b class="sD73A49F97583">have</b> h1 := (tree_pos_iff hb).<b class="s005CC579B8FF">1</b> (hT l)</span>
+<span data-line id="l197">      rw [corner, tree, inv_blocks hb h1, root_left k _ _ hb, left_some, coupAt_conj, ite_eq_right l.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, Function.iterate_succ_apply&#039;, message_next]</span>
+<span data-line id="l198">    rw [e2, left, Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> l _ =&gt; e3 l]</span>
+<span data-line id="l199">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l200">    rw [← Finset.sum_subtype (Finset.univ.filter <b class="sD73A49F97583">fun</b> l =&gt; start s t l = v ∧ a ≠ some l) (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l201">      <b class="sD73A49F97583">fun</b> l =&gt; <b class="sD73A49F97583">if</b> a = some l <b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b> (Pi.single (start s t l) (messageM ((next S R)^[k + <b class="s005CC579B8FF">1</b>] <b class="s005CC579B8FF">0</b>) l) : ∀ v, Matrix (m v) (m v) ℂ) v, Finset.sum_filter]</span>
+<span data-line id="l202">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> l _ =&gt; ?_</span>
+<span data-line id="l203">    by_cases h1 : a = some l</span>
+<span data-line id="l204">    · simp [h1]</span>
+<span data-line id="l205">    · by_cases h2 : start s t l = v</span>
+<span data-line id="l206">      · rw [ite_eq_left ⟨h2, h1⟩]</span>
+<span data-line id="l207">      · rw [ite_eq_right <b class="sD73A49F97583">fun</b> h =&gt; h2 h.<b class="s005CC579B8FF">1</b>, ite_eq_right h1, Pi.single_eq_of_ne (Ne.symm h2)]</span>
+<span data-line id="l208"></span>
+<span data-line id="l209"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">below_pos</b> : ∀ k : ℕ, (∀ j &lt; k, ∀ l, (cav S ((next S R)^[j] <b class="s005CC579B8FF">0</b>) l).PosDef) → ∀ v a, (below S R k v a).PosDef</span>
+<span data-line id="l210">  | <b class="s005CC579B8FF">0</b>, _, _, _ =&gt; PosDef.of_dotProduct_mulVec_pos (Matrix.ext <b class="sD73A49F97583">fun</b> i =&gt; i.elim) <b class="sD73A49F97583">fun</b> x hx =&gt; (hx (funext <b class="sD73A49F97583">fun</b> i =&gt; i.elim)).elim</span>
+<span data-line id="l211">  | k + <b class="s005CC579B8FF">1</b>, h, v, a =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l212">    refine block_posDef (D := <b class="sD73A49F97583">fun</b> l : Steps s t v a =&gt; tree S R k (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>))) <b class="sD73A49F97583">fun</b> l =&gt; ?_</span>
+<span data-line id="l213">    <b class="sD73A49F97583">have</b> hb := below_pos k (<b class="sD73A49F97583">fun</b> j hj =&gt; h j (hj.trans (Nat.lt_succ_self k))) (start s t (bar l.<b class="s005CC579B8FF">1</b>)) (some (bar l.<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l214">    rw [tree_pos_iff hb, root_left k _ _ hb, left_some]</span>
+<span data-line id="l215">    exact h k (Nat.lt_succ_self k) _</span>
+<span data-line id="l216"></span>
+<span data-line id="l217"><b class="s6A737D6A737D">/-- **The tree of depth `k` computes `k` steps of propagation**, if its joint precision is positive definite: its covariance at the root is the covariance of the belief. -/</b></span>
+<span data-line id="l218"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">root_variance</b> {k : ℕ} {v : I} (h : (tree S R k v none).PosDef) :</span>
+<span data-line id="l219">    (S v - load ((next S R)^[k] <b class="s005CC579B8FF">0</b>) v).PosDef ∧ (tree S R k v none)⁻¹.toBlocks₁₁ = (S v - load ((next S R)^[k] <b class="s005CC579B8FF">0</b>) v)⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l220">  <b class="sD73A49F97583">have</b> hb := below_of_tree h</span>
+<span data-line id="l221">  <b class="sD73A49F97583">have</b> h1 := (tree_pos_iff hb).<b class="s005CC579B8FF">1</b> h</span>
+<span data-line id="l222">  <b class="sD73A49F97583">have</b> h2 := root_left k v none hb</span>
+<span data-line id="l223">  rw [left_none] at h2</span>
+<span data-line id="l224">  refine ⟨h2 ▸ h1, ?_⟩</span>
+<span data-line id="l225">  rw [tree, inv_blocks hb h1, h2]</span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="s6A737D6A737D">/-! ### The criterion -/</b></span>
+<span data-line id="l228"></span>
+<span data-line id="l229"><b class="s6A737D6A737D">/-- With positive trees and bounded covariances at their roots, the messages from zero converge to a fixed point. -/</b></span>
+<span data-line id="l230"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fixed_of_trees</b> (h : ∀ k v, (tree S R k v none).PosDef) {c : ℝ} (hc : ∀ k v, ‖(tree S R k v none)⁻¹.toBlocks₁₁‖ ≤ c) :</span>
+<span data-line id="l231">    ∃ x, Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; (next S R)^[k] <b class="s005CC579B8FF">0</b>) atTop (𝓝 x) ∧ next S R x = x ∧ <b class="s005CC579B8FF">0</b> ≤ x ∧ ∀ v, (S v - load x v).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l232">  <b class="sD73A49F97583">have</b> hp : ∀ k v, (S v - load ((next S R)^[k] <b class="s005CC579B8FF">0</b>) v).PosDef := <b class="sD73A49F97583">fun</b> k v =&gt; (root_variance (h k v)).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l233">  <b class="sD73A49F97583">have</b> hd : <b class="s005CC579B8FF">0</b> &lt; max c <b class="s005CC579B8FF">1</b> := lt_max_of_lt_right one_pos</span>
+<span data-line id="l234">  <b class="sD73A49F97583">have</b> hl : ∀ k v, (((max c <b class="s005CC579B8FF">1</b>)⁻¹ : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> ≤ S v - load ((next S R)^[k] <b class="s005CC579B8FF">0</b>) v := <b class="sD73A49F97583">fun</b> k v =&gt;</span>
+<span data-line id="l235">    le_of_inv_norm (hp k v) hd (<b class="sD73A49F97583">by</b> rw [← (root_variance (h k v)).<b class="s005CC579B8FF">2</b>]; exact (hc k v).trans (le_max_left _ _))</span>
+<span data-line id="l236">  <b class="sD73A49F97583">have</b> hq : ∀ v, (<b class="s005CC579B8FF">0</b> : Matrix (m v) (m v) ℂ) ≤ (((max c <b class="s005CC579B8FF">1</b>)⁻¹ : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> v =&gt; nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> (VectorLoop.posDef_smul_one (inv_pos.<b class="s005CC579B8FF">2</b> hd)).posSemidef</span>
+<span data-line id="l237">  <b class="sD73A49F97583">have</b> h0 : ∀ k, <b class="s005CC579B8FF">0</b> ≤ (next S R)^[k] <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l238">    induction k <b class="sD73A49F97583">with</b></span>
+<span data-line id="l239">    | zero =&gt; exact le_rfl</span>
+<span data-line id="l240">    | succ k ih =&gt; rw [Function.iterate_succ_apply&#039;]; exact next_nonneg ih (hp k)</span>
+<span data-line id="l241">  <b class="sD73A49F97583">have</b> hm : ∀ k, (next S R)^[k] <b class="s005CC579B8FF">0</b> ≤ (next S R)^[k + <b class="s005CC579B8FF">1</b>] <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> k =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l242">    induction k <b class="sD73A49F97583">with</b></span>
+<span data-line id="l243">    | zero =&gt; exact h0 <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l244">    | succ k ih =&gt;</span>
+<span data-line id="l245">      <b class="sD73A49F97583">have</b> := next_mono (R := R) (h0 (k + <b class="s005CC579B8FF">1</b>)) (hp (k + <b class="s005CC579B8FF">1</b>)) ih</span>
+<span data-line id="l246">      rwa [← Function.iterate_succ_apply&#039; (next S R), ← Function.iterate_succ_apply&#039; (next S R)] at this</span>
+<span data-line id="l247">  <b class="sD73A49F97583">have</b> hb : ∀ k v, load ((next S R)^[k] <b class="s005CC579B8FF">0</b>) v ≤ S v := <b class="sD73A49F97583">fun</b> k v =&gt; sub_nonneg.<b class="s005CC579B8FF">1</b> ((hq v).trans (hl k v))</span>
+<span data-line id="l248">  choose a ha using <b class="sD73A49F97583">fun</b> i =&gt; exists_limit (<b class="sD73A49F97583">fun</b> k =&gt; (h0 k).<b class="s005CC579B8FF">1</b> i) (<b class="sD73A49F97583">fun</b> k =&gt; (hm k).<b class="s005CC579B8FF">1</b> i) <b class="sD73A49F97583">fun</b> k =&gt; (le_load (h0 k) i).<b class="s005CC579B8FF">1</b>.trans (hb k _)</span>
+<span data-line id="l249">  choose b hb&#039; using <b class="sD73A49F97583">fun</b> i =&gt; exists_limit (<b class="sD73A49F97583">fun</b> k =&gt; (h0 k).<b class="s005CC579B8FF">2</b> i) (<b class="sD73A49F97583">fun</b> k =&gt; (hm k).<b class="s005CC579B8FF">2</b> i) <b class="sD73A49F97583">fun</b> k =&gt; (le_load (h0 k) i).<b class="s005CC579B8FF">2</b>.trans (hb k _)</span>
+<span data-line id="l250">  <b class="sD73A49F97583">have</b> ht : Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; (next S R)^[k] <b class="s005CC579B8FF">0</b>) atTop (𝓝 (a, b)) := (tendsto_pi_nhds.<b class="s005CC579B8FF">2</b> ha).prodMk_nhds (tendsto_pi_nhds.<b class="s005CC579B8FF">2</b> hb&#039;)</span>
+<span data-line id="l251">  <b class="sD73A49F97583">have</b> h0&#039; : (<b class="s005CC579B8FF">0</b> : Messages m s t) ≤ (a, b) := ⟨<b class="sD73A49F97583">fun</b> i =&gt; ge_of_tendsto&#039; (ha i) <b class="sD73A49F97583">fun</b> k =&gt; (h0 k).<b class="s005CC579B8FF">1</b> i, <b class="sD73A49F97583">fun</b> i =&gt; ge_of_tendsto&#039; (hb&#039; i) <b class="sD73A49F97583">fun</b> k =&gt; (h0 k).<b class="s005CC579B8FF">2</b> i⟩</span>
+<span data-line id="l252">  <b class="sD73A49F97583">have</b> hp&#039; : ∀ v, (S v - load ((a, b) : Messages m s t) v).PosDef := <b class="sD73A49F97583">fun</b> v =&gt; posDef_of_le (VectorLoop.posDef_smul_one (inv_pos.<b class="s005CC579B8FF">2</b> hd))</span>
+<span data-line id="l253">    (ge_of_tendsto&#039; ((tendsto_const_nhds (x := S v)).sub (((continuous_load v).tendsto _).comp ht)) <b class="sD73A49F97583">fun</b> k =&gt; hl k v)</span>
+<span data-line id="l254">  refine ⟨(a, b), ht, ?_, h0&#039;, hp&#039;⟩</span>
+<span data-line id="l255">  refine tendsto_nhds_unique ((continuousAt_next (R := R) h0&#039; hp&#039;).tendsto.comp ht) ((ht.comp (tendsto_add_atTop_nat <b class="s005CC579B8FF">1</b>)).congr <b class="sD73A49F97583">fun</b> k =&gt; ?_)</span>
+<span data-line id="l256">  exact Function.iterate_succ_apply&#039; (next S R) k <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l257"></span>
+<span data-line id="l258"><b class="s6A737D6A737D">/-- With a fixed point, all trees are positive definite, and their covariances at the root converge. -/</b></span>
+<span data-line id="l259"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">trees_of_upper</b> (h : Upper S R y) : (∀ k v, (tree S R k v none).PosDef) ∧ ∃ x, (GraphFixed S s t R (atEnd S x) (atStart S x) (S - load x)) ∧</span>
+<span data-line id="l260">    ∀ v, Tendsto (<b class="sD73A49F97583">fun</b> k =&gt; (tree S R k v none)⁻¹.toBlocks₁₁) atTop (𝓝 (S v - load x v)⁻¹) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l261">  <b class="sD73A49F97583">have</b> hb := iterate_bounds h</span>
+<span data-line id="l262">  <b class="sD73A49F97583">have</b> hc : ∀ k l, (cav S ((next S R)^[k] <b class="s005CC579B8FF">0</b>) l).PosDef := <b class="sD73A49F97583">fun</b> k l =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l263">    <b class="sD73A49F97583">have</b> := cavity_pos (hb k).<b class="s005CC579B8FF">1</b> (belief_pos h.pos (hb k).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l264">    obtain ⟨i, _ | _⟩ := l</span>
+<span data-line id="l265">    · exact (this i).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l266">    · exact (this i).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l267">  <b class="sD73A49F97583">have</b> hT : ∀ k v, (tree S R k v none).PosDef := <b class="sD73A49F97583">fun</b> k v =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l268">    <b class="sD73A49F97583">have</b> h1 := below_pos k (<b class="sD73A49F97583">fun</b> j _ =&gt; hc j) v none</span>
+<span data-line id="l269">    rw [tree_pos_iff h1, root_left k v none h1, left_none]</span>
+<span data-line id="l270">    exact belief_pos h.pos (hb k).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> v</span>
+<span data-line id="l271">  obtain ⟨x, h1, h2, h3, h4, _⟩ := messages_converge h</span>
+<span data-line id="l272">  refine ⟨hT, x, fixed_of_messages h2 h3 h4, <b class="sD73A49F97583">fun</b> v =&gt; ?_⟩</span>
+<span data-line id="l273">  <b class="sD73A49F97583">have</b> h5 := (inv_continuousAt (h4 v)).tendsto.comp ((tendsto_const_nhds (x := S v)).sub (((continuous_load v).tendsto x).comp h1))</span>
+<span data-line id="l274">  exact h5.congr <b class="sD73A49F97583">fun</b> k =&gt; (root_variance (hT k v)).<b class="s005CC579B8FF">2</b>.symm</span>
+<span data-line id="l275"></span>
+<span data-line id="l276"><b class="s6A737D6A737D">/-- **Exactly when there is a fixed point.** Gaussian belief propagation has a fixed point with positive precisions if and only if every unrolled tree has a positive definite joint precision and the covariances at the roots</b></span>
+<span data-line id="l277"><b class="s6A737D6A737D">stay bounded. -/</b></span>
+<span data-line id="l278"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fixed_iff_trees</b> [Finite I] : (∃ V V&#039; B, GraphFixed S s t R V V&#039; B) ↔ (∀ k v, (tree S R k v none).PosDef) ∧ ∃ c : ℝ, ∀ k v, ‖(tree S R k v none)⁻¹.toBlocks₁₁‖ ≤ c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l279">  <b class="sD73A49F97583">have</b> := Fintype.ofFinite I</span>
+<span data-line id="l280">  constructor</span>
+<span data-line id="l281">  · intro h</span>
+<span data-line id="l282">    obtain ⟨y, hy⟩ := exists_fixed_iff.<b class="s005CC579B8FF">1</b> h</span>
+<span data-line id="l283">    obtain ⟨h1, x, _, h2⟩ := trees_of_upper hy</span>
+<span data-line id="l284">    refine ⟨h1, ?_⟩</span>
+<span data-line id="l285">    choose c hc using <b class="sD73A49F97583">fun</b> v =&gt; (h2 v).norm.bddAbove_range</span>
+<span data-line id="l286">    refine ⟨∑ v, |c v|, <b class="sD73A49F97583">fun</b> k v =&gt; ((hc v ⟨k, rfl⟩).trans (le_abs_self _)).trans (Finset.single_le_sum (f := <b class="sD73A49F97583">fun</b> v =&gt; |c v|) (<b class="sD73A49F97583">fun</b> v _ =&gt; abs_nonneg _) (Finset.mem_univ v))⟩</span>
+<span data-line id="l287">  · rintro ⟨h, c, hc⟩</span>
+<span data-line id="l288">    obtain ⟨x, _, h1, h2, h3⟩ := fixed_of_trees h hc</span>
+<span data-line id="l289">    exact ⟨_, _, _, fixed_of_messages h1 h2 h3⟩</span>
+<span data-line id="l290"></span>
+<span data-line id="l291">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l292"><b class="s6A737D6A737D">/-- **Phases of the couplings do not matter**, so in particular their signs do not. -/</b></span>
+<span data-line id="l293"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fixed_phase</b> {u : ι → ℂ} (hu : ∀ i, ‖u i‖ = <b class="s005CC579B8FF">1</b>) : (∃ V V&#039; B, GraphFixed S s t (<b class="sD73A49F97583">fun</b> i =&gt; u i • R i) V V&#039; B) ↔ ∃ V V&#039; B, GraphFixed S s t R V V&#039; B := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l294">  <b class="sD73A49F97583">have</b> h1 : ∀ i, u i * star (u i) = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hu]; simp</span>
+<span data-line id="l295">  <b class="sD73A49F97583">have</b> h2 : next S (<b class="sD73A49F97583">fun</b> i =&gt; u i • R i) = next S R := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l296">    funext x</span>
+<span data-line id="l297">    refine Prod.ext (funext <b class="sD73A49F97583">fun</b> i =&gt; ?_) (funext <b class="sD73A49F97583">fun</b> i =&gt; ?_)</span>
+<span data-line id="l298">    · simp only [next, conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]; rw [mul_comm (star (u i)), h1, one_smul]</span>
+<span data-line id="l299">    · simp only [next, conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]; rw [h1, one_smul]</span>
+<span data-line id="l300">  rw [exists_fixed_iff, exists_fixed_iff]</span>
+<span data-line id="l301">  exact exists_congr <b class="sD73A49F97583">fun</b> y =&gt; ⟨<b class="sD73A49F97583">fun</b> h =&gt; ⟨h.nonneg, h.pos, h2 ▸ h.next_le⟩, <b class="sD73A49F97583">fun</b> h =&gt; ⟨h.nonneg, h.pos, h2 ▸ h.next_le⟩⟩</span>
+<span data-line id="l302"></span>
+<span data-line id="l303"><b class="sD73A49F97583">end</b> Lenticulum.GraphTrees</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

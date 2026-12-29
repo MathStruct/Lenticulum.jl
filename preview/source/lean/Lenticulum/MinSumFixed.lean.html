@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MinSumFixed.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="MinSumFixed.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/MinSumFixed.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/MinSumFixed.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">MinSumFixed.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/MinSumFixed.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/MinSumFixed.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.MinSum</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># At a fixed point of min-sum, stationary beliefs give a stationary point of the joint</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Gaussian Graphs/Loopy Message Passing.md`, &quot;Vector variables and wide factors&quot;. `MinSum.exact_of_fixed` is stated</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">with gradients. Here its hypotheses are derived from a fixed point of `MinSum.step` itself.</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">The conclusion is about **stationary points** of costs, not about expectations. The two agree for Gaussians: `isMean_of_fixed` in `GaussianFixed`. In general</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">they do not, even on a tree with convex costs: with the priors `x² / 2` and `y² / 2` and the factor `max (x - y) 0 ^ 2 / 2` the stationary point is `(0, 0)` for both, but the</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">expectation of `x` is about `-0.146` for `exp (-belief)` and `-0.238` for the joint.</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `exact_of_step_fixed_up_to_const`: if the messages are a fixed point of `step` **up to a constant for each message**, are</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">  differentiable, and every infimum is attained, a point that is stationary for every belief is stationary for the joint. A fixed point of</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">  Gaussian precisions and linear terms is of this kind, and sometimes no choice of the constants makes the messages equal as functions.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `exact_of_step_fixed`: the special case of equal functions. `GaussianFixed` has the Gaussian case.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `exists_isMinOn_cost`: the infimum is attained in finite dimension, for continuous factors that are bounded below and</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">  continuous cavities that tend to infinity.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">open</b> Filter Topology Function</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">namespace</b> Lenticulum.MinSum</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">variable</b> {V F : <b class="sD73A49F97583">Type</b>*} [DecidableEq V] [Fintype F] [DecidableEq F] {E : V → <b class="sD73A49F97583">Type</b>*} {G : Graph F E}</span>
+<span data-line id="l26">  {M : F → ∀ v, E v → ℝ}</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s6A737D6A737D">/-- `v` is held, so its entry of `y` does not matter. -/</b></span>
+<span data-line id="l29"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cost_update_self</b> (f : F) (v : V) (x x&#039; : E v) (y : ∀ v, E v) :</span>
+<span data-line id="l30">    cost G M f v x (update y v x&#039;) = cost G M f v x y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l31">  unfold cost</span>
+<span data-line id="l32">  rw [update_idem]</span>
+<span data-line id="l33">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l34">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> w hw =&gt; <b class="sD73A49F97583">by</b> rw [update_of_ne (Finset.mem_erase.<b class="s005CC579B8FF">1</b> hw).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s6A737D6A737D">/-- The cost as a function of one other variable. -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cost_update_of_ne</b> {f : F} {v w : V} (hw : w ∈ G.scope f) (hwv : w ≠ v) (x : E v) (y : ∀ v, E v) (t : E w) :</span>
+<span data-line id="l38">    cost G M f v x (update y w t) = G.factor f (update (update y v x) w t) + cavity G M f w t +</span>
+<span data-line id="l39">      ∑ u ∈ ((G.scope f).erase v).erase w, cavity G M f u (y u) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l40">  unfold cost</span>
+<span data-line id="l41">  rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.<b class="s005CC579B8FF">2</b> ⟨hwv, hw⟩), update_self, update_comm hwv.symm, ← add_assoc]</span>
+<span data-line id="l42">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l43">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> u hu =&gt; <b class="sD73A49F97583">by</b> rw [update_of_ne (Finset.mem_erase.<b class="s005CC579B8FF">1</b> hu).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="sD73A49F97583">section</b> Gradients</span>
+<span data-line id="l46"></span>
+<span data-line id="l47"><b class="sD73A49F97583">variable</b> [∀ v, NormedAddCommGroup (E v)] [∀ v, InnerProductSpace ℝ (E v)] [∀ v, CompleteSpace (E v)]</span>
+<span data-line id="l48">  {p : ∀ v, E v → E v} {g : F → (∀ v, E v) → ∀ v, E v} {m : F → ∀ v, E v → E v}</span>
+<span data-line id="l49"></span>
+<span data-line id="l50"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasGradientAt_cavity</b> (hp : ∀ v x, HasGradientAt (G.prior v) (p v x) x)</span>
+<span data-line id="l51">    (hm : ∀ f, ∀ v ∈ G.scope f, ∀ x, HasGradientAt (M f v) (m f v x) x) (f : F) (w : V) (x : E w) :</span>
+<span data-line id="l52">    HasGradientAt (cavity G M f w) (p w x + ∑ k <b class="sD73A49F97583">with</b> k ≠ f ∧ w ∈ G.scope k, m k w x) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l53">  rw [hasGradientAt_iff_hasFDerivAt, map_add, map_sum]</span>
+<span data-line id="l54">  exact (hp w x).hasFDerivAt.add (HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> k hk =&gt; (hm k w (Finset.mem_filter.<b class="s005CC579B8FF">1</b> hk).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> x).hasFDerivAt)</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="s6A737D6A737D">/-- **At a fixed point of `step`, up to constants, stationary beliefs give a stationary point of the joint.** `p`, `g` and `m` are the gradients of the priors, the factors</b></span>
+<span data-line id="l57"><b class="s6A737D6A737D">and the messages. `hatt` says that the infima are attained, `hmono` holds for convex factors, and `hcav` for strictly convex cavities. If</b></span>
+<span data-line id="l58"><b class="s6A737D6A737D">`μ v` is a stationary point of each belief, `μ` is one of the joint. -/</b></span>
+<span data-line id="l59"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exact_of_step_fixed_up_to_const</b> (hfix : ∀ f, ∀ v ∈ G.scope f, ∃ c : ℝ, ∀ x, step G M f v x = M f v x + c)</span>
+<span data-line id="l60">    (hatt : ∀ f, ∀ v ∈ G.scope f, ∀ x, ∃ y, ∀ y&#039;, cost G M f v x y ≤ cost G M f v x y&#039;)</span>
+<span data-line id="l61">    (hp : ∀ v x, HasGradientAt (G.prior v) (p v x) x)</span>
+<span data-line id="l62">    (hg : ∀ f y, ∀ v ∈ G.scope f, HasGradientAt (<b class="sD73A49F97583">fun</b> x =&gt; G.factor f (update y v x)) (g f y v) (y v))</span>
+<span data-line id="l63">    (hm : ∀ f, ∀ v ∈ G.scope f, ∀ x, HasGradientAt (M f v) (m f v x) x)</span>
+<span data-line id="l64">    (hmono : ∀ f y z, <b class="s005CC579B8FF">0</b> ≤ ∑ v ∈ G.scope f, inner ℝ (g f y v - g f z v) (y v - z v))</span>
+<span data-line id="l65">    (hcav : ∀ f, ∀ v ∈ G.scope f, ∀ x x&#039;, x ≠ x&#039; →</span>
+<span data-line id="l66">      <b class="s005CC579B8FF">0</b> &lt; inner ℝ ((p v x + ∑ k <b class="sD73A49F97583">with</b> k ≠ f ∧ v ∈ G.scope k, m k v x) -</span>
+<span data-line id="l67">        (p v x&#039; + ∑ k <b class="sD73A49F97583">with</b> k ≠ f ∧ v ∈ G.scope k, m k v x&#039;)) (x - x&#039;))</span>
+<span data-line id="l68">    {μ : ∀ v, E v} (hμ : ∀ v, p v (μ v) + ∑ f <b class="sD73A49F97583">with</b> v ∈ G.scope f, m f v (μ v) = <b class="s005CC579B8FF">0</b>) (v : V) :</span>
+<span data-line id="l69">    p v (μ v) + ∑ f <b class="sD73A49F97583">with</b> v ∈ G.scope f, g f μ v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l70">  refine exact_of_fixed (scope := G.scope) (<b class="sD73A49F97583">fun</b> f y z hyz v hv =&gt; ?_) hmono hcav (<b class="sD73A49F97583">fun</b> f v hv x =&gt; ?_) hμ v</span>
+<span data-line id="l71">  · <b class="sD73A49F97583">have</b> h1 : (<b class="sD73A49F97583">fun</b> x =&gt; G.factor f (update y v x)) = <b class="sD73A49F97583">fun</b> x =&gt; G.factor f (update z v x) := funext <b class="sD73A49F97583">fun</b> x =&gt;</span>
+<span data-line id="l72">      G.factor_congr f _ _ <b class="sD73A49F97583">fun</b> w hw =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l73">        by_cases h : w = v</span>
+<span data-line id="l74">        · subst h; simp</span>
+<span data-line id="l75">        · rw [update_of_ne h, update_of_ne h, hyz w hw]</span>
+<span data-line id="l76">    <b class="sD73A49F97583">have</b> h2 := hg f y v hv</span>
+<span data-line id="l77">    rw [h1, hyz v hv] at h2</span>
+<span data-line id="l78">    exact h2.unique (hg f z v hv)</span>
+<span data-line id="l79">  obtain ⟨y, hy⟩ := hatt f v hv x</span>
+<span data-line id="l80">  obtain ⟨c, hc⟩ := hfix f v hv</span>
+<span data-line id="l81">  <b class="sD73A49F97583">have</b> hbdd : ∀ x&#039;, BddBelow (Set.range (cost G M f v x&#039;)) := <b class="sD73A49F97583">fun</b> x&#039; =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l82">    obtain ⟨y&#039;, hy&#039;⟩ := hatt f v hv x&#039;</span>
+<span data-line id="l83">    exact ⟨_, <b class="sD73A49F97583">by</b> rintro _ ⟨u, rfl⟩; exact hy&#039; u⟩</span>
+<span data-line id="l84">  <b class="sD73A49F97583">have</b> hMx : M f v x = cost G M f v x y - c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l85">    rw [eq_sub_iff_add_eq, ← hc x]; exact le_antisymm (ciInf_le (hbdd x) y) (le_ciInf hy)</span>
+<span data-line id="l86">  set z := update y v x <b class="sD73A49F97583">with</b> hz</span>
+<span data-line id="l87">  <b class="sD73A49F97583">have</b> hzv : z v = x := <b class="sD73A49F97583">by</b> simp [hz]</span>
+<span data-line id="l88">  refine ⟨z, hzv, ?_, <b class="sD73A49F97583">fun</b> w hw hwv =&gt; ?_⟩</span>
+<span data-line id="l89">  · -- the envelope <b class="sD73A49F97583">theorem</b>: the cost at <b class="s6F42C1B392F0">`y`</b> lies above the message and touches it at <b class="s6F42C1B392F0">`x`</b></span>
+<span data-line id="l90">    <b class="sD73A49F97583">have</b> h1 : HasGradientAt (<b class="sD73A49F97583">fun</b> x&#039; =&gt; G.factor f (update z v x&#039;)) (g f z v) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l91">      <b class="sD73A49F97583">have</b> := hg f z v hv; rwa [hzv] at this</span>
+<span data-line id="l92">    <b class="sD73A49F97583">have</b> h2 : IsLocalMin (<b class="sD73A49F97583">fun</b> x&#039; =&gt; G.factor f (update z v x&#039;) - M f v x&#039;) x := .of_forall <b class="sD73A49F97583">fun</b> x&#039; =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l93">      <b class="sD73A49F97583">have</b> h3 : M f v x&#039; + c ≤ cost G M f v x&#039; y := <b class="sD73A49F97583">by</b> rw [← hc x&#039;]; exact ciInf_le (hbdd x&#039;) y</span>
+<span data-line id="l94">      simp only [hz, update_idem]</span>
+<span data-line id="l95">      rw [hMx]</span>
+<span data-line id="l96">      unfold cost at h3 ⊢</span>
+<span data-line id="l97">      linarith</span>
+<span data-line id="l98">    <b class="sD73A49F97583">have</b> h3 := h2.hasFDerivAt_eq_zero (h1.hasFDerivAt.sub (hm f v hv x).hasFDerivAt)</span>
+<span data-line id="l99">    rw [← map_sub] at h3</span>
+<span data-line id="l100">    exact (sub_eq_zero.<b class="s005CC579B8FF">1</b> ((InnerProductSpace.toDual ℝ (E v)).map_eq_zero_iff.<b class="s005CC579B8FF">1</b> h3)).symm</span>
+<span data-line id="l101">  · <b class="sD73A49F97583">have</b> h1 : IsLocalMin (<b class="sD73A49F97583">fun</b> t =&gt; G.factor f (update z w t) + cavity G M f w t) (y w) := .of_forall <b class="sD73A49F97583">fun</b> t =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l102">      <b class="sD73A49F97583">have</b> h2 := hy (update y w t)</span>
+<span data-line id="l103">      <b class="sD73A49F97583">have</b> h3 := cost_update_of_ne (M := M) hw hwv x y (y w)</span>
+<span data-line id="l104">      rw [update_eq_self] at h3</span>
+<span data-line id="l105">      rw [h3, cost_update_of_ne hw hwv x y t] at h2</span>
+<span data-line id="l106">      simp only</span>
+<span data-line id="l107">      linarith</span>
+<span data-line id="l108">    <b class="sD73A49F97583">have</b> hzw : z w = y w := <b class="sD73A49F97583">by</b> rw [hz, update_of_ne hwv]</span>
+<span data-line id="l109">    <b class="sD73A49F97583">have</b> h2 := hg f z w hw</span>
+<span data-line id="l110">    rw [hzw] at h2</span>
+<span data-line id="l111">    <b class="sD73A49F97583">have</b> h3 := h1.hasFDerivAt_eq_zero (h2.hasFDerivAt.add (hasGradientAt_cavity hp hm f w (y w)).hasFDerivAt)</span>
+<span data-line id="l112">    rw [← map_add] at h3</span>
+<span data-line id="l113">    rw [hzw]</span>
+<span data-line id="l114">    exact (InnerProductSpace.toDual ℝ (E w)).map_eq_zero_iff.<b class="s005CC579B8FF">1</b> h3</span>
+<span data-line id="l115"></span>
+<span data-line id="l116"><b class="s6A737D6A737D">/-- The special case of messages that `step` reproduces as functions, constants included. -/</b></span>
+<span data-line id="l117"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exact_of_step_fixed</b> (hfix : ∀ f, ∀ v ∈ G.scope f, ∀ x, step G M f v x = M f v x)</span>
+<span data-line id="l118">    (hatt : ∀ f, ∀ v ∈ G.scope f, ∀ x, ∃ y, ∀ y&#039;, cost G M f v x y ≤ cost G M f v x y&#039;)</span>
+<span data-line id="l119">    (hp : ∀ v x, HasGradientAt (G.prior v) (p v x) x)</span>
+<span data-line id="l120">    (hg : ∀ f y, ∀ v ∈ G.scope f, HasGradientAt (<b class="sD73A49F97583">fun</b> x =&gt; G.factor f (update y v x)) (g f y v) (y v))</span>
+<span data-line id="l121">    (hm : ∀ f, ∀ v ∈ G.scope f, ∀ x, HasGradientAt (M f v) (m f v x) x)</span>
+<span data-line id="l122">    (hmono : ∀ f y z, <b class="s005CC579B8FF">0</b> ≤ ∑ v ∈ G.scope f, inner ℝ (g f y v - g f z v) (y v - z v))</span>
+<span data-line id="l123">    (hcav : ∀ f, ∀ v ∈ G.scope f, ∀ x x&#039;, x ≠ x&#039; →</span>
+<span data-line id="l124">      <b class="s005CC579B8FF">0</b> &lt; inner ℝ ((p v x + ∑ k <b class="sD73A49F97583">with</b> k ≠ f ∧ v ∈ G.scope k, m k v x) -</span>
+<span data-line id="l125">        (p v x&#039; + ∑ k <b class="sD73A49F97583">with</b> k ≠ f ∧ v ∈ G.scope k, m k v x&#039;)) (x - x&#039;))</span>
+<span data-line id="l126">    {μ : ∀ v, E v} (hμ : ∀ v, p v (μ v) + ∑ f <b class="sD73A49F97583">with</b> v ∈ G.scope f, m f v (μ v) = <b class="s005CC579B8FF">0</b>) (v : V) :</span>
+<span data-line id="l127">    p v (μ v) + ∑ f <b class="sD73A49F97583">with</b> v ∈ G.scope f, g f μ v = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l128">  exact_of_step_fixed_up_to_const (<b class="sD73A49F97583">fun</b> f v hv =&gt; ⟨<b class="s005CC579B8FF">0</b>, <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> rw [hfix f v hv x, add_zero]⟩) hatt hp hg hm hmono hcav hμ v</span>
+<span data-line id="l129"></span>
+<span data-line id="l130"><b class="sD73A49F97583">end</b> Gradients</span>
+<span data-line id="l131"></span>
+<span data-line id="l132"><b class="s6A737D6A737D">/-- **The infimum is attained** in finite dimension: a continuous factor, bounded below by `L`, and continuous cavities that</b></span>
+<span data-line id="l133"><b class="s6A737D6A737D">tend to infinity. -/</b></span>
+<span data-line id="l134"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_isMinOn_cost</b> [∀ v, NormedAddCommGroup (E v)] [∀ v, ProperSpace (E v)] {f : F} {v : V} {L : ℝ}</span>
+<span data-line id="l135">    (hf : Continuous (G.factor f)) (hL : ∀ y, L ≤ G.factor f y)</span>
+<span data-line id="l136">    (hc : ∀ w ∈ (G.scope f).erase v, Continuous (cavity G M f w) ∧ Tendsto (cavity G M f w) (cocompact (E w)) atTop)</span>
+<span data-line id="l137">    (x : E v) : ∃ y, ∀ y&#039;, cost G M f v x y ≤ cost G M f v x y&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l138">  set S := (G.scope f).erase v <b class="sD73A49F97583">with</b> hS</span>
+<span data-line id="l139">  <b class="sD73A49F97583">have</b> hmin : ∀ w, ∃ b, w ∈ S → ∀ t, b ≤ cavity G M f w t := <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l140">    by_cases hw : w ∈ S</span>
+<span data-line id="l141">    · obtain ⟨t, ht⟩ := (hc w hw).<b class="s005CC579B8FF">1</b>.exists_forall_le (hc w hw).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l142">      exact ⟨_, <b class="sD73A49F97583">fun</b> _ =&gt; ht⟩</span>
+<span data-line id="l143">    · exact ⟨<b class="s005CC579B8FF">0</b>, <b class="sD73A49F97583">fun</b> h =&gt; absurd h hw⟩</span>
+<span data-line id="l144">  choose b hb using hmin</span>
+<span data-line id="l145">  set K : ℝ := cost G M f v x <b class="s005CC579B8FF">0</b> - L - ∑ w ∈ S, b w <b class="sD73A49F97583">with</b> hK</span>
+<span data-line id="l146">  -- outside the scope the entries are set to zero</span>
+<span data-line id="l147">  set B : Set (∀ w, E w) := Set.univ.pi <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">if</b> w ∈ S <b class="sD73A49F97583">then</b> {t | cavity G M f w t ≤ K + b w} <b class="sD73A49F97583">else</b> {<b class="s005CC579B8FF">0</b>} <b class="sD73A49F97583">with</b> hB</span>
+<span data-line id="l148">  <b class="sD73A49F97583">have</b> hBc : IsCompact B := isCompact_univ_pi <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l149">    split_ifs <b class="sD73A49F97583">with</b> hw</span>
+<span data-line id="l150">    · obtain ⟨C, hC, hsub⟩ := mem_cocompact.<b class="s005CC579B8FF">1</b> ((hc w hw).<b class="s005CC579B8FF">2</b>.eventually (eventually_gt_atTop (K + b w)))</span>
+<span data-line id="l151">      refine hC.of_isClosed_subset (isClosed_le (hc w hw).<b class="s005CC579B8FF">1</b> continuous_const) <b class="sD73A49F97583">fun</b> t ht =&gt; ?_</span>
+<span data-line id="l152">      by_contra h</span>
+<span data-line id="l153">      <b class="sD73A49F97583">have</b> h1 : K + b w &lt; cavity G M f w t := hsub h</span>
+<span data-line id="l154">      exact absurd ht (not_le.<b class="s005CC579B8FF">2</b> h1)</span>
+<span data-line id="l155">    · exact isCompact_singleton</span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> hin : ∀ y, cost G M f v x y ≤ cost G M f v x <b class="s005CC579B8FF">0</b> → (<b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">if</b> w ∈ S <b class="sD73A49F97583">then</b> y w <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) ∈ B := <b class="sD73A49F97583">fun</b> y hy w _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l157">    by_cases hw : w ∈ S</span>
+<span data-line id="l158">    · simp only [hw, ↓reduceIte, Set.mem_ofPred_eq]</span>
+<span data-line id="l159">      <b class="sD73A49F97583">have</b> h1 : ∑ u ∈ S.erase w, b u ≤ ∑ u ∈ S.erase w, cavity G M f u (y u) :=</span>
+<span data-line id="l160">        Finset.sum_le_sum <b class="sD73A49F97583">fun</b> u hu =&gt; hb u (Finset.mem_of_mem_erase hu) _</span>
+<span data-line id="l161">      <b class="sD73A49F97583">have</b> h2 := Finset.add_sum_erase S b hw</span>
+<span data-line id="l162">      <b class="sD73A49F97583">have</b> h3 := Finset.add_sum_erase S (<b class="sD73A49F97583">fun</b> u =&gt; cavity G M f u (y u)) hw</span>
+<span data-line id="l163">      <b class="sD73A49F97583">have</b> h4 := hL (update y v x)</span>
+<span data-line id="l164">      <b class="sD73A49F97583">have</b> h5 : cost G M f v x y = G.factor f (update y v x) + ∑ u ∈ S, cavity G M f u (y u) := rfl</span>
+<span data-line id="l165">      linarith</span>
+<span data-line id="l166">    · simp [hw]</span>
+<span data-line id="l167">  <b class="sD73A49F97583">have</b> hsame : ∀ y, cost G M f v x (<b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">if</b> w ∈ S <b class="sD73A49F97583">then</b> y w <b class="sD73A49F97583">else </b><b class="s005CC579B8FF">0</b>) = cost G M f v x y := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l168">    unfold cost</span>
+<span data-line id="l169">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l170">    · refine G.factor_congr f _ _ <b class="sD73A49F97583">fun</b> w hw =&gt; ?_</span>
+<span data-line id="l171">      by_cases h : w = v</span>
+<span data-line id="l172">      · subst h; simp</span>
+<span data-line id="l173">      · rw [update_of_ne h, update_of_ne h]</span>
+<span data-line id="l174">        exact ite_eq_left (Finset.mem_erase.<b class="s005CC579B8FF">2</b> ⟨h, hw⟩)</span>
+<span data-line id="l175">    · exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> w hw =&gt; congrArg _ (ite_eq_left hw)</span>
+<span data-line id="l176">  <b class="sD73A49F97583">have</b> hcont : ContinuousOn (cost G M f v x) B := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l177">    refine (Continuous.add (hf.comp (continuous_id.update v continuous_const)) ?_).continuousOn</span>
+<span data-line id="l178">    exact continuous_finsetSum _ <b class="sD73A49F97583">fun</b> w hw =&gt; (hc w hw).<b class="s005CC579B8FF">1</b>.comp (continuous_apply w)</span>
+<span data-line id="l179">  obtain ⟨y, -, hy⟩ := hBc.exists_isMinOn ⟨_, hin <b class="s005CC579B8FF">0</b> le_rfl⟩ hcont</span>
+<span data-line id="l180">  refine ⟨y, <b class="sD73A49F97583">fun</b> y&#039; =&gt; ?_⟩</span>
+<span data-line id="l181">  rcases le_total (cost G M f v x y&#039;) (cost G M f v x <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l182">  · exact (hy (hin y&#039; h)).trans_eq (hsame y&#039;)</span>
+<span data-line id="l183">  · exact ((hy (hin <b class="s005CC579B8FF">0</b> le_rfl)).trans_eq (hsame <b class="s005CC579B8FF">0</b>)).trans h</span>
+<span data-line id="l184"></span>
+<span data-line id="l185"><b class="sD73A49F97583">end</b> Lenticulum.MinSum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SquareRootFactors.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="SquareRootFactors.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/SquareRootFactors.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/SquareRootFactors.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">SquareRootFactors.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/SquareRootFactors.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/SquareRootFactors.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GaussianStationary</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.FDeriv.Mul</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Matrix.Block</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Square-root factors and Gaussian branches</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Design/Square-Root Factors and Gaussian Branches.md` §1–§4. A branch has the energy `c + ‖R x - d‖² / 2` with rows `R` and offsets `d`. A thin</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">QR factorisation is `R = U T` with an isometry `U` and an invertible `T`; the theorems on it do not need `T` to be triangular.</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `ker_overlay`: a stack of rows fixes a direction as soon as one of its members does.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `qr_energy`, `qr_solve_unique`: the minimiser is `qrSolve U T d = T⁻¹ Uᵀ d`, and what is left is the residual.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `integral_branch`: the evidence of a branch. `lintegral_branch_eq_top`: it is infinite if `R` has a kernel, by</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">  `lintegral_eq_top_of_shift`. `log_abs_det_triangular`: `log |det T|` for a</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">  triangular `T`. `integral_branch_div`: the probabilities of branches with the same rows. `evidence_example`: the branch with the smallest energy need not have the largest evidence.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `map_sample`, `covariance_sample`: `T⁻¹ (Uᵀ d + ξ)` with a standard Gaussian `ξ` is an exact sample, and its covariance is `(Rᵀ R)⁻¹`.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `lowRank_inv`, `lowRank_det`: the precision `D + B Bᵀ`.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `hasDerivAt_loss_lsq`: the gradient of a loss of the answer in the rows and the offsets.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Module Matrix Filter Topology</span>
+<span data-line id="l22"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">namespace</b> Lenticulum.SquareRoot</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">variable</b> {E F : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]</span>
+<span data-line id="l27">  [FiniteDimensional ℝ F]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-! ### Rows -/</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31">omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- The rows of the members, stacked: the directions that no row sees are those that no member sees. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ker_overlay</b> {I : <b class="sD73A49F97583">Type</b>*} [Fintype I] {G : I → <b class="sD73A49F97583">Type</b>*} [∀ i, NormedAddCommGroup (G i)] [∀ i, InnerProductSpace ℝ (G i)] (R : ∀ i, E →L[ℝ] G i) (x : E) :</span>
+<span data-line id="l34">    ∑ i, ‖R i x‖ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ↔ ∀ i, R i x = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l35">  rw [Finset.sum_eq_zero_iff_of_nonneg <b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> positivity]</span>
+<span data-line id="l36">  simp</span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="sD73A49F97583">variable</b> (R : E →L[ℝ] F) (U : E →ₗᵢ[ℝ] F) (T : E ≃L[ℝ] E)</span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="s6A737D6A737D">/-- `Uᵀ`. -/</b></span>
+<span data-line id="l41"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">coords</b> (d : F) : E := ContinuousLinearMap.adjoint U.toContinuousLinearMap d</span>
+<span data-line id="l42"></span>
+<span data-line id="l43"><b class="s6A737D6A737D">/-- The part of `d` that the rows cannot reach. -/</b></span>
+<span data-line id="l44"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">residual</b> (d : F) : F := d - U (coords U d)</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="s6A737D6A737D">/-- The answer of the triangular solve. -/</b></span>
+<span data-line id="l47"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">qrSolve</b> (d : F) : E := T.symm (coords U d)</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inner_coords</b> (d : F) (x : E) : ⟪U x, d⟫_ℝ = ⟪x, coords U d⟫_ℝ := (ContinuousLinearMap.adjoint_inner_right U.toContinuousLinearMap x d).symm</span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="sD73A49F97583">variable</b> {R U T}</span>
+<span data-line id="l52"></span>
+<span data-line id="l53"><b class="s6A737D6A737D">/-- **The energy splits** into a full-rank square and the residual. -/</b></span>
+<span data-line id="l54"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">qr_energy</b> (h : ∀ x, R x = U (T x)) (d : F) (x : E) : ‖R x - d‖ ^ <b class="s005CC579B8FF">2</b> = ‖T x - coords U d‖ ^ <b class="s005CC579B8FF">2</b> + ‖residual U d‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l55">  <b class="sD73A49F97583">have</b> h1 : R x - d = U (T x - coords U d) - residual U d := <b class="sD73A49F97583">by</b> rw [h, residual, map_sub]; abel</span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> h2 : ⟪U (T x - coords U d), residual U d⟫_ℝ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l57">    rw [residual, inner_sub_right, inner_coords, U.inner_map_map, sub_self]</span>
+<span data-line id="l58">  rw [h1, norm_sub_sq_real, h2, U.norm_map]</span>
+<span data-line id="l59">  ring</span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="s6A737D6A737D">/-- **The solve gives the only minimiser.** -/</b></span>
+<span data-line id="l62"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">qr_solve_unique</b> (h : ∀ x, R x = U (T x)) (d : F) (x : E) : ‖R (qrSolve U T d) - d‖ ≤ ‖R x - d‖ ∧ (‖R x - d‖ ≤ ‖R (qrSolve U T d) - d‖ → x = qrSolve U T d) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l63">  <b class="sD73A49F97583">have</b> h1 : ‖R (qrSolve U T d) - d‖ ^ <b class="s005CC579B8FF">2</b> = ‖residual U d‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [qr_energy h, qrSolve, T.apply_symm_apply, sub_self]; simp</span>
+<span data-line id="l64">  <b class="sD73A49F97583">have</b> h2 := qr_energy h d x</span>
+<span data-line id="l65">  constructor</span>
+<span data-line id="l66">  · refine abs_le_of_sq_le_sq&#039; ?_ (norm_nonneg _) |&gt;.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l67">    rw [h1, h2]</span>
+<span data-line id="l68">    exact le_add_of_nonneg_left (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l69">  · intro h3</span>
+<span data-line id="l70">    <b class="sD73A49F97583">have</b> h4 : ‖R x - d‖ ^ <b class="s005CC579B8FF">2</b> ≤ ‖R (qrSolve U T d) - d‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l71">    <b class="sD73A49F97583">have</b> h5 : ‖T x - coords U d‖ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l72">      <b class="sD73A49F97583">have</b> := sq_nonneg ‖T x - coords U d‖</span>
+<span data-line id="l73">      exact pow_eq_zero_iff two_ne_zero |&gt;.<b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l74">    rw [qrSolve, ← sub_eq_zero.<b class="s005CC579B8FF">1</b> (norm_eq_zero.<b class="s005CC579B8FF">1</b> h5), T.symm_apply_apply]</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="s6A737D6A737D">/-! ### The evidence of a branch -/</b></span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="sD73A49F97583">variable</b> [MeasurableSpace E] [BorelSpace E]</span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="s6A737D6A737D">/-- The energy of a branch. -/</b></span>
+<span data-line id="l81"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">branchEnergy</b> (R : E →L[ℝ] F) (c : ℝ) (d : F) (x : E) : ℝ := c + ‖R x - d‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_comp_equiv</b> (T : E ≃L[ℝ] E) (φ : E → ℝ) : ∫ x, φ (T x) = |LinearMap.det (T : E →ₗ[ℝ] E)|⁻¹ * ∫ y, φ y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">  <b class="sD73A49F97583">have</b> hdet : LinearMap.det (T : E →ₗ[ℝ] E) ≠ <b class="s005CC579B8FF">0</b> := (LinearEquiv.isUnit_det&#039; T.toLinearEquiv).ne_zero</span>
+<span data-line id="l85">  <b class="sD73A49F97583">have</b> h1 := Measure.map_linearMap_addHaar_eq_smul_addHaar (volume : Measure E) hdet</span>
+<span data-line id="l86">  <b class="sD73A49F97583">have</b> h2 := integral_map_equiv (μ := (volume : Measure E)) T.toHomeomorph.toMeasurableEquiv φ</span>
+<span data-line id="l87">  <b class="sD73A49F97583">have</b> h3 : Measure.map T.toHomeomorph.toMeasurableEquiv (volume : Measure E) = Measure.map (T : E →ₗ[ℝ] E) volume := rfl</span>
+<span data-line id="l88">  rw [h3, h1, integral_smul_measure, ENNReal.toReal_ofReal (abs_nonneg _), abs_inv, smul_eq_mul] at h2</span>
+<span data-line id="l89">  exact h2.symm</span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="s6A737D6A737D">/-- **The evidence of a branch.** -/</b></span>
+<span data-line id="l92"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_branch</b> (h : ∀ x, R x = U (T x)) (c : ℝ) (d : F) :</span>
+<span data-line id="l93">    ∫ x, Real.exp (-branchEnergy R c d x) =</span>
+<span data-line id="l94">      Real.exp (-c - ‖residual U d‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) * (<b class="s005CC579B8FF">2</b> * Real.pi) ^ (finrank ℝ E / <b class="s005CC579B8FF">2</b> : ℝ) / |LinearMap.det (T : E →ₗ[ℝ] E)| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l95">  <b class="sD73A49F97583">have</b> h1 : ∀ x, Real.exp (-branchEnergy R c d x) = Real.exp (-c - ‖residual U d‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) * Real.exp (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) * ‖T x - coords U d‖ ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l96">    rw [← Real.exp_add, branchEnergy, qr_energy h]</span>
+<span data-line id="l97">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l98">    ring</span>
+<span data-line id="l99">  simp only [h1]</span>
+<span data-line id="l100">  rw [integral_const_mul, integral_comp_equiv T <b class="sD73A49F97583">fun</b> y =&gt; Real.exp (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) * ‖y - coords U d‖ ^ <b class="s005CC579B8FF">2</b>), integral_sub_right_eq_self <b class="sD73A49F97583">fun</b> y : E =&gt; Real.exp (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) * ‖y‖ ^ <b class="s005CC579B8FF">2</b>),</span>
+<span data-line id="l101">    GaussianFourier.integral_rexp_neg_mul_sq_norm one_half_pos, <b class="sD73A49F97583">show</b> Real.pi / (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) = <b class="s005CC579B8FF">2</b> * Real.pi <b class="sD73A49F97583">by</b> ring]</span>
+<span data-line id="l102">  ring</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="s6A737D6A737D">/-- **One factorisation serves all branches with the same rows**: the determinant cancels, and only the costs and the residuals count. -/</b></span>
+<span data-line id="l105"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_branch_div</b> {κ : <b class="sD73A49F97583">Type</b>*} [Fintype κ] (h : ∀ x, R x = U (T x)) (c : κ → ℝ) (d : κ → F) (k : κ) :</span>
+<span data-line id="l106">    (∫ x, Real.exp (-branchEnergy R (c k) (d k) x)) / ∑ j, ∫ x, Real.exp (-branchEnergy R (c j) (d j) x) =</span>
+<span data-line id="l107">      Real.exp (-c k - ‖residual U (d k)‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) / ∑ j, Real.exp (-c j - ‖residual U (d j)‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l108">  <b class="sD73A49F97583">have</b> hdet : |LinearMap.det (T : E →ₗ[ℝ] E)| ≠ <b class="s005CC579B8FF">0</b> := abs_ne_zero.<b class="s005CC579B8FF">2</b> (LinearEquiv.isUnit_det&#039; T.toLinearEquiv).ne_zero</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> hpi : (<b class="s005CC579B8FF">2</b> * Real.pi) ^ (finrank ℝ E / <b class="s005CC579B8FF">2</b> : ℝ) ≠ <b class="s005CC579B8FF">0</b> := (Real.rpow_pos_of_pos (<b class="sD73A49F97583">by</b> positivity) _).ne&#039;</span>
+<span data-line id="l110">  simp only [integral_branch h]</span>
+<span data-line id="l111">  rw [← Finset.sum_div, ← Finset.sum_mul, div_div_div_cancel_right₀ hdet, mul_div_mul_right _ _ hpi]</span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s6A737D6A737D">/-- For a triangular matrix with a diagonal without zeros. -/</b></span>
+<span data-line id="l114"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">log_abs_det_triangular</b> {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.BlockTriangular id) (h0 : ∀ j, M j j ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l115">    Real.log |M.det| = ∑ j, Real.log |M j j| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l116">  rw [Matrix.det_of_isUpperTriangular hM, Finset.abs_prod, Real.log_prod <b class="sD73A49F97583">fun</b> j _ =&gt; abs_ne_zero.<b class="s005CC579B8FF">2</b> (h0 j)]</span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s6A737D6A737D">/-- A positive function that does not fall along some direction has an infinite integral. -/</b></span>
+<span data-line id="l119"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_eq_top_of_shift</b> {e : E → ENNReal} (hem : Measurable e) (hpos : ∀ x, e x ≠ <b class="s005CC579B8FF">0</b>) {v : E} (hv : v ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l120">    (h : ∀ r : ℝ, <b class="s005CC579B8FF">0</b> ≤ r → ∀ x, e x ≤ e (x + r • v)) : ∫⁻ x, e x = ⊤ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l121">  <b class="sD73A49F97583">let</b> w : E := (<b class="s005CC579B8FF">2</b> / ‖v‖) • v</span>
+<span data-line id="l122">  <b class="sD73A49F97583">have</b> hw : ‖w‖ = <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [norm_smul, Real.norm_of_nonneg (<b class="sD73A49F97583">by</b> positivity), div_mul_cancel₀ _ (norm_ne_zero_iff.<b class="s005CC579B8FF">2</b> hv)]</span>
+<span data-line id="l123">  <b class="sD73A49F97583">have</b> hinv : ∀ (n : ℕ) (x : E), e x ≤ e (x + (n : ℝ) • w) := <b class="sD73A49F97583">fun</b> n x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">    rw [smul_smul]; exact h _ (<b class="sD73A49F97583">by</b> positivity) x</span>
+<span data-line id="l125">  <b class="sD73A49F97583">let</b> B : ℕ → Set E := <b class="sD73A49F97583">fun</b> n =&gt; Metric.ball ((n : ℝ) • w) <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l126">  <b class="sD73A49F97583">have</b> hdisj : Pairwise (Function.onFun Disjoint B) := <b class="sD73A49F97583">fun</b> m n hmn =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l127">    refine Metric.ball_disjoint_ball ?_</span>
+<span data-line id="l128">    rw [dist_eq_norm, ← sub_smul, norm_smul, hw, Real.norm_eq_abs]</span>
+<span data-line id="l129">    <b class="sD73A49F97583">have</b> h1 : (<b class="s005CC579B8FF">1</b> : ℝ) ≤ |(m : ℝ) - n| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l130">      <b class="sD73A49F97583">have</b> h2 : (<b class="s005CC579B8FF">1</b> : ℤ) ≤ |(m : ℤ) - n| := Int.one_le_abs (sub_ne_zero.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> exact_mod_cast hmn))</span>
+<span data-line id="l131">      exact_mod_cast h2</span>
+<span data-line id="l132">    linarith</span>
+<span data-line id="l133">  <b class="sD73A49F97583">have</b> hB : ∀ n, ∫⁻ x <b class="sD73A49F97583">in</b> B <b class="s005CC579B8FF">0</b>, e x ≤ ∫⁻ x <b class="sD73A49F97583">in</b> B n, e x := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l134">    <b class="sD73A49F97583">have</b> h1 : MeasurePreserving (<b class="sD73A49F97583">fun</b> x : E =&gt; x + (n : ℝ) • w) volume volume := measurePreserving_add_right _ _</span>
+<span data-line id="l135">    <b class="sD73A49F97583">have</b> h2 := h1.setLIntegral_comp_preimage (s := B n) Metric.isOpen_ball.measurableSet hem</span>
+<span data-line id="l136">    rw [← h2]</span>
+<span data-line id="l137">    <b class="sD73A49F97583">have</b> h3 : (<b class="sD73A49F97583">fun</b> x : E =&gt; x + (n : ℝ) • w) ⁻¹&#039; B n = B <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> ext x; simp [B, dist_eq_norm]</span>
+<span data-line id="l138">    rw [h3]</span>
+<span data-line id="l139">    exact lintegral_mono <b class="sD73A49F97583">fun</b> x =&gt; hinv n x</span>
+<span data-line id="l140">  <b class="sD73A49F97583">have</b> hpos&#039; : ∫⁻ x <b class="sD73A49F97583">in</b> B <b class="s005CC579B8FF">0</b>, e x ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l141">    rw [Ne, lintegral_eq_zero_iff hem]</span>
+<span data-line id="l142">    intro h1</span>
+<span data-line id="l143">    <b class="sD73A49F97583">have</b> h2 : (volume : Measure E).restrict (B <b class="s005CC579B8FF">0</b>) Set.univ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l144">      <b class="sD73A49F97583">have</b> h3 : ∀ᵐ x ∂(volume : Measure E).restrict (B <b class="s005CC579B8FF">0</b>), False := h1.mono <b class="sD73A49F97583">fun</b> x hx =&gt; hpos x hx</span>
+<span data-line id="l145">      simpa [ae_iff] using h3</span>
+<span data-line id="l146">    rw [Measure.restrict_apply_univ] at h2</span>
+<span data-line id="l147">    exact (Metric.measure_ball_pos _ _ one_pos).ne&#039; h2</span>
+<span data-line id="l148">  refine top_unique ?_</span>
+<span data-line id="l149">  <b class="sD73A49F97583">calc</b> (⊤ : ENNReal) = ∑&#039; _ : ℕ, ∫⁻ x <b class="sD73A49F97583">in</b> B <b class="s005CC579B8FF">0</b>, e x := (ENNReal.tsum_const_eq_top_of_ne_zero hpos&#039;).symm</span>
+<span data-line id="l150">    _ ≤ ∑&#039; n, ∫⁻ x <b class="sD73A49F97583">in</b> B n, e x := ENNReal.tsum_le_tsum hB</span>
+<span data-line id="l151">    _ = ∫⁻ x <b class="sD73A49F97583">in</b> ⋃ n, B n, e x := (lintegral_iUnion (<b class="sD73A49F97583">fun</b> n =&gt; Metric.isOpen_ball.measurableSet) hdisj _).symm</span>
+<span data-line id="l152">    _ ≤ ∫⁻ x, e x := setLIntegral_le_lintegral _ _</span>
+<span data-line id="l153"></span>
+<span data-line id="l154">omit [FiniteDimensional ℝ F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l155"><b class="s6A737D6A737D">/-- **The evidence is infinite if the rows do not see some direction.** -/</b></span>
+<span data-line id="l156"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_branch_eq_top</b> {v : E} (hv : v ≠ <b class="s005CC579B8FF">0</b>) (hR : R v = <b class="s005CC579B8FF">0</b>) (c : ℝ) (d : F) : ∫⁻ x, ENNReal.ofReal (Real.exp (-branchEnergy R c d x)) = ⊤ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l157">  <b class="sD73A49F97583">have</b> hcont : Continuous <b class="sD73A49F97583">fun</b> x =&gt; Real.exp (-branchEnergy R c d x) := <b class="sD73A49F97583">by</b> unfold branchEnergy; fun_prop</span>
+<span data-line id="l158">  refine lintegral_eq_top_of_shift (ENNReal.continuous_ofReal.comp hcont).measurable (<b class="sD73A49F97583">fun</b> x =&gt; (ENNReal.ofReal_pos.<b class="s005CC579B8FF">2</b> (Real.exp_pos _)).ne&#039;) hv <b class="sD73A49F97583">fun</b> r _ x =&gt; ?_</span>
+<span data-line id="l159">  simp only [branchEnergy, map_add, map_smul, hR, smul_zero, add_zero, le_refl]</span>
+<span data-line id="l160"></span>
+<span data-line id="l161"><b class="s6A737D6A737D">/-- The energies `x² / 2` and `1 + x² / 32`: the first has the smaller minimum, the second `4 / e` times the evidence. -/</b></span>
+<span data-line id="l162"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">evidence_example</b> : (∫ x : ℝ, Real.exp (-(<b class="s005CC579B8FF">1</b> + x ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">32</b>))) = <b class="s005CC579B8FF">4</b> / Real.exp <b class="s005CC579B8FF">1</b> * ∫ x : ℝ, Real.exp (-(x ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l163">  <b class="sD73A49F97583">have</b> h1 := integral_gaussian (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l164">  <b class="sD73A49F97583">have</b> h2 := integral_gaussian (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">32</b>)</span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> e1 : ∀ x : ℝ, Real.exp (-(x ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>)) = Real.exp (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) * x ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> congr <b class="s005CC579B8FF">1</b>; ring</span>
+<span data-line id="l166">  <b class="sD73A49F97583">have</b> e2 : ∀ x : ℝ, Real.exp (-(<b class="s005CC579B8FF">1</b> + x ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">32</b>)) = (Real.exp <b class="s005CC579B8FF">1</b>)⁻¹ * Real.exp (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">32</b>) * x ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l167">    rw [← Real.exp_neg, ← Real.exp_add]; congr <b class="s005CC579B8FF">1</b>; ring</span>
+<span data-line id="l168">  simp only [e1, e2]</span>
+<span data-line id="l169">  rw [integral_const_mul, h1, h2, <b class="sD73A49F97583">show</b> Real.pi / (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">32</b>) = <b class="s005CC579B8FF">4</b> ^ <b class="s005CC579B8FF">2</b> * (Real.pi / (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">by</b> ring, Real.sqrt_mul (<b class="sD73A49F97583">by</b> positivity), Real.sqrt_sq (<b class="sD73A49F97583">by</b> norm_num)]</span>
+<span data-line id="l170">  ring</span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="s6A737D6A737D">/-! ### Sampling -/</b></span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="s6A737D6A737D">/-- **An exact sample**: the law of `T⁻¹ (Uᵀ d + ξ)` has the normalised density of the branch. -/</b></span>
+<span data-line id="l175"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">map_sample</b> (h : ∀ x, R x = U (T x)) (c : ℝ) (d : F) :</span>
+<span data-line id="l176">    (stdGaussian E).map (<b class="sD73A49F97583">fun</b> ξ =&gt; T.symm (coords U d + ξ)) =</span>
+<span data-line id="l177">      volume.withDensity <b class="sD73A49F97583">fun</b> x =&gt; ENNReal.ofReal (Real.exp (-branchEnergy R c d x) / ∫ x, Real.exp (-branchEnergy R c d x)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l178">  <b class="sD73A49F97583">have</b> hdet : LinearMap.det (T : E →ₗ[ℝ] E) ≠ <b class="s005CC579B8FF">0</b> := (LinearEquiv.isUnit_det&#039; T.toLinearEquiv).ne_zero</span>
+<span data-line id="l179">  <b class="sD73A49F97583">have</b> hcont : Continuous <b class="sD73A49F97583">fun</b> x =&gt; Real.exp (-branchEnergy R c d x) := <b class="sD73A49F97583">by</b> unfold branchEnergy; fun_prop</span>
+<span data-line id="l180">  <b class="sD73A49F97583">let</b> Φ : E ≃ᵐ E := ((Homeomorph.addLeft (coords U d)).trans T.symm.toHomeomorph).toMeasurableEquiv</span>
+<span data-line id="l181">  refine Measure.ext <b class="sD73A49F97583">fun</b> s hs =&gt; ?_</span>
+<span data-line id="l182">  <b class="sD73A49F97583">have</b> hΦ : Measurable <b class="sD73A49F97583">fun</b> ξ =&gt; T.symm (coords U d + ξ) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l183">  rw [Measure.map_apply hΦ hs, stdGaussian_eq_withDensity, withDensity_apply _ (hΦ hs), withDensity_apply _ hs]</span>
+<span data-line id="l184">  <b class="sD73A49F97583">have</b> h1 : MeasurePreserving (<b class="sD73A49F97583">fun</b> x : E =&gt; -coords U d + x) volume volume := measurePreserving_add_left _ _</span>
+<span data-line id="l185">  rw [← h1.setLIntegral_comp_preimage (hΦ hs) (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l186">  <b class="sD73A49F97583">have</b> h2 : (<b class="sD73A49F97583">fun</b> x : E =&gt; -coords U d + x) ⁻¹&#039; ((<b class="sD73A49F97583">fun</b> ξ =&gt; T.symm (coords U d + ξ)) ⁻¹&#039; s) = T.symm ⁻¹&#039; s := <b class="sD73A49F97583">by</b> ext x; simp</span>
+<span data-line id="l187">  rw [h2]</span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> h3 := Measure.map_linearMap_addHaar_eq_smul_addHaar (volume : Measure E) hdet</span>
+<span data-line id="l189">  <b class="sD73A49F97583">have</b> h4 : (volume : Measure E) = ENNReal.ofReal |LinearMap.det (T : E →ₗ[ℝ] E)| • Measure.map (T : E →ₗ[ℝ] E) volume := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l190">    rw [h3, smul_smul, ← ENNReal.ofReal_mul (abs_nonneg _), abs_inv, mul_inv_cancel₀ (abs_ne_zero.<b class="s005CC579B8FF">2</b> hdet), ENNReal.ofReal_one, one_smul]</span>
+<span data-line id="l191">  <b class="sD73A49F97583">have</b> hTm : Measurable (T : E →ₗ[ℝ] E) := T.continuous.measurable</span>
+<span data-line id="l192">  conv_lhs =&gt; rw [h4]</span>
+<span data-line id="l193">  rw [Measure.restrict_smul, lintegral_smul_measure, setLIntegral_map (T.symm.continuous.measurable hs) (<b class="sD73A49F97583">by</b> fun_prop) hTm]</span>
+<span data-line id="l194">  <b class="sD73A49F97583">have</b> h5 : (T : E →ₗ[ℝ] E) ⁻¹&#039; (T.symm ⁻¹&#039; s) = s := <b class="sD73A49F97583">by</b> ext x; simp</span>
+<span data-line id="l195">  rw [h5, smul_eq_mul, ← lintegral_const_mul _ (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l196">  refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l197">  rw [← ENNReal.ofReal_mul (abs_nonneg _)]</span>
+<span data-line id="l198">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l199">  <b class="sD73A49F97583">have</b> h6 : (<b class="s005CC579B8FF">2</b> * Real.pi) ^ (finrank ℝ E / <b class="s005CC579B8FF">2</b> : ℝ) = √(<b class="s005CC579B8FF">2</b> * Real.pi) ^ finrank ℝ E := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l200">    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l201">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l202">    ring</span>
+<span data-line id="l203">  <b class="sD73A49F97583">have</b> h7 : Real.exp (-(c + (‖T x - coords U d‖ ^ <b class="s005CC579B8FF">2</b> + ‖residual U d‖ ^ <b class="s005CC579B8FF">2</b>) / <b class="s005CC579B8FF">2</b>)) =</span>
+<span data-line id="l204">      Real.exp (-c - ‖residual U d‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) * Real.exp (-‖T x - coords U d‖ ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">2</b> * <b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l205">    rw [← Real.exp_add]; congr <b class="s005CC579B8FF">1</b>; ring</span>
+<span data-line id="l206">  <b class="sD73A49F97583">have</b> h8 : -coords U d + (T : E →ₗ[ℝ] E) x = T x - coords U d := <b class="sD73A49F97583">by</b> rw [neg_add_eq_sub]; rfl</span>
+<span data-line id="l207">  <b class="sD73A49F97583">have</b> h9 : <b class="s005CC579B8FF">0</b> &lt; √(<b class="s005CC579B8FF">2</b> * Real.pi) := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l208">  <b class="sD73A49F97583">have</b> h10 := abs_pos.<b class="s005CC579B8FF">2</b> hdet</span>
+<span data-line id="l209">  rw [integral_branch h, gaussianDensity, branchEnergy, qr_energy h, h6, h7, h8, mul_one]</span>
+<span data-line id="l210">  field_simp</span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="s6A737D6A737D">/-- The covariance of the sample is the inverse of the precision `Rᵀ R`. -/</b></span>
+<span data-line id="l213"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">covariance_sample</b> (h : ∀ x, R x = U (T x)) (d : F) (v w : E) :</span>
+<span data-line id="l214">    covarianceBilin ((stdGaussian E).map <b class="sD73A49F97583">fun</b> ξ =&gt; T.symm (coords U d + ξ)) (ContinuousLinearMap.adjoint R (R v)) w = ⟪v, w⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l215">  <b class="sD73A49F97583">have</b> h1 : (stdGaussian E).map (<b class="sD73A49F97583">fun</b> ξ =&gt; T.symm (coords U d + ξ)) = ((stdGaussian E).map (T.symm : E →L[ℝ] E)).map <b class="sD73A49F97583">fun</b> x =&gt; T.symm (coords U d) + x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l216">    rw [Measure.map_map (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l217">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l218">    ext ξ</span>
+<span data-line id="l219">    simp</span>
+<span data-line id="l220">  <b class="sD73A49F97583">have</b> : IsProbabilityMeasure ((stdGaussian E).map (T.symm : E →L[ℝ] E)) :=</span>
+<span data-line id="l221">    ⟨<b class="sD73A49F97583">by</b> rw [Measure.map_apply (<b class="sD73A49F97583">by</b> fun_prop) MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩</span>
+<span data-line id="l222">  <b class="sD73A49F97583">have</b> h2 : ContinuousLinearMap.adjoint (T.symm : E →L[ℝ] E) (ContinuousLinearMap.adjoint R (R v)) = T v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l223">    refine ext_inner_right ℝ <b class="sD73A49F97583">fun</b> z =&gt; ?_</span>
+<span data-line id="l224">    rw [ContinuousLinearMap.adjoint_inner_left, ContinuousLinearMap.adjoint_inner_left, h, h, U.inner_map_map]</span>
+<span data-line id="l225">    simp</span>
+<span data-line id="l226">  rw [h1, covarianceBilin_map_const_add, covarianceBilin_map IsGaussian.memLp_two_id, covarianceBilin_stdGaussian, innerSL_apply_apply, h2,</span>
+<span data-line id="l227">    ContinuousLinearMap.adjoint_inner_right]</span>
+<span data-line id="l228">  simp</span>
+<span data-line id="l229"></span>
+<span data-line id="l230"><b class="s6A737D6A737D">/-! ### Diagonal plus low rank -/</b></span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="sD73A49F97583">section</b> LowRank</span>
+<span data-line id="l233"></span>
+<span data-line id="l234"><b class="sD73A49F97583">variable</b> {n r : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] [Fintype r] [DecidableEq r]</span>
+<span data-line id="l235"></span>
+<span data-line id="l236"><b class="s6A737D6A737D">/-- The small matrix `S = I + Bᵀ D⁻¹ B`. -/</b></span>
+<span data-line id="l237"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">smallMatrix</b> (D : Matrix n n ℝ) (B : Matrix n r ℝ) : Matrix r r ℝ := <b class="s005CC579B8FF">1</b> + Bᵀ * D⁻¹ * B</span>
+<span data-line id="l238"></span>
+<span data-line id="l239">omit [Fintype r] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l240"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">smallMatrix_posDef</b> {D : Matrix n n ℝ} (hD : D.PosDef) (B : Matrix n r ℝ) : (smallMatrix D B).PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l241">  <b class="sD73A49F97583">have</b> h1 := hD.inv.posSemidef.conjTranspose_mul_mul_same B</span>
+<span data-line id="l242">  rw [conjTranspose_eq_transpose_of_trivial] at h1</span>
+<span data-line id="l243">  exact Matrix.PosDef.one.add_posSemidef h1</span>
+<span data-line id="l244"></span>
+<span data-line id="l245"><b class="s6A737D6A737D">/-- **Solves** with `D + B Bᵀ` need `D⁻¹` and the small matrix only. -/</b></span>
+<span data-line id="l246"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lowRank_inv</b> {D : Matrix n n ℝ} (hD : D.PosDef) (B : Matrix n r ℝ) :</span>
+<span data-line id="l247">    (D + B * Bᵀ)⁻¹ = D⁻¹ - (D⁻¹ * B) * (smallMatrix D B)⁻¹ * (D⁻¹ * B)ᵀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l248">  <b class="sD73A49F97583">have</b> h1 := Matrix.add_mul_mul_inv_eq_sub (A := D) (U := B) (C := <b class="s005CC579B8FF">1</b>) (V := Bᵀ) hD.isUnit isUnit_one (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l249">    rw [inv_one]; exact (smallMatrix_posDef hD B).isUnit)</span>
+<span data-line id="l250">  <b class="sD73A49F97583">have</b> h2 : D⁻¹ᵀ = D⁻¹ := <b class="sD73A49F97583">by</b> rw [← conjTranspose_eq_transpose_of_trivial]; exact hD.inv.isHermitian</span>
+<span data-line id="l251">  rw [Matrix.mul_one, inv_one] at h1</span>
+<span data-line id="l252">  rw [h1, transpose_mul, h2, smallMatrix]</span>
+<span data-line id="l253">  simp only [Matrix.mul_assoc]</span>
+<span data-line id="l254"></span>
+<span data-line id="l255"><b class="s6A737D6A737D">/-- **The determinant** of `D + B Bᵀ`. -/</b></span>
+<span data-line id="l256"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lowRank_det</b> {D : Matrix n n ℝ} (hD : D.PosDef) (B : Matrix n r ℝ) : (D + B * Bᵀ).det = D.det * (smallMatrix D B).det :=</span>
+<span data-line id="l257">  Matrix.det_add_mul B Bᵀ (Matrix.isUnit_iff_isUnit_det _ |&gt;.<b class="s005CC579B8FF">1</b> hD.isUnit)</span>
+<span data-line id="l258"></span>
+<span data-line id="l259"><b class="sD73A49F97583">end</b> LowRank</span>
+<span data-line id="l260"></span>
+<span data-line id="l261"><b class="s6A737D6A737D">/-! ### The gradient of a loss of the answer -/</b></span>
+<span data-line id="l262"></span>
+<span data-line id="l263"><b class="sD73A49F97583">section</b> Gradient</span>
+<span data-line id="l264"></span>
+<span data-line id="l265">omit [MeasurableSpace E] [BorelSpace E]</span>
+<span data-line id="l266"></span>
+<span data-line id="l267"><b class="s6A737D6A737D">/-- The precision `Rᵀ R`. -/</b></span>
+<span data-line id="l268"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">precision</b> (R : E →L[ℝ] F) : E →L[ℝ] E := ContinuousLinearMap.adjoint R ∘L R</span>
+<span data-line id="l269"></span>
+<span data-line id="l270"><b class="s6A737D6A737D">/-- The least-squares answer `(Rᵀ R)⁻¹ Rᵀ d`. -/</b></span>
+<span data-line id="l271"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">lsq</b> (R : E →L[ℝ] F) (d : F) : E := Ring.inverse (precision R) (ContinuousLinearMap.adjoint R d)</span>
+<span data-line id="l272"></span>
+<span data-line id="l273"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isUnit_precision</b> (hR : ∀ x, R x = <b class="s005CC579B8FF">0</b> → x = <b class="s005CC579B8FF">0</b>) : IsUnit (precision R) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l274">  <b class="sD73A49F97583">have</b> h1 : Function.Injective (precision R) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l275">    rw [injective_iff_map_eq_zero]</span>
+<span data-line id="l276">    intro x hx</span>
+<span data-line id="l277">    refine hR x (norm_eq_zero.<b class="s005CC579B8FF">1</b> (pow_eq_zero_iff two_ne_zero |&gt;.<b class="s005CC579B8FF">1</b> ?_))</span>
+<span data-line id="l278">    rw [← real_inner_self_eq_norm_sq, ← ContinuousLinearMap.adjoint_inner_right]</span>
+<span data-line id="l279">    change ⟪x, precision R x⟫_ℝ = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l280">    rw [hx, inner_zero_right]</span>
+<span data-line id="l281">  <b class="sD73A49F97583">have</b> h2 : Function.Injective (precision R).toLinearMap := h1</span>
+<span data-line id="l282">  <b class="sD73A49F97583">let</b> e := (LinearEquiv.ofInjectiveEndo _ h2).toContinuousLinearEquiv</span>
+<span data-line id="l283">  exact ⟨ContinuousLinearEquiv.toUnit e, <b class="sD73A49F97583">by</b> ext x; rfl⟩</span>
+<span data-line id="l284"></span>
+<span data-line id="l285"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">precision_lsq</b> (h : IsUnit (precision R)) (d : F) : precision R (lsq R d) = ContinuousLinearMap.adjoint R d := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l286">  change (precision R * Ring.inverse (precision R)) _ = _</span>
+<span data-line id="l287">  rw [Ring.mul_inverse_cancel _ h]</span>
+<span data-line id="l288">  rfl</span>
+<span data-line id="l289"></span>
+<span data-line id="l290"><b class="s6A737D6A737D">/-- The answer is differentiable along curves of rows and offsets, and its derivative solves the differentiated normal equations. -/</b></span>
+<span data-line id="l291"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_hasDerivAt_lsq</b> {R : ℝ → E →L[ℝ] F} {R&#039; : E →L[ℝ] F} {d : ℝ → F} {d&#039; : F} {t : ℝ} (hR : HasDerivAt R R&#039; t) (hd : HasDerivAt d d&#039; t)</span>
+<span data-line id="l292">    (hinj : ∀ x, R t x = <b class="s005CC579B8FF">0</b> → x = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l293">    HasDerivAt (<b class="sD73A49F97583">fun</b> q =&gt; precision (R q)) (ContinuousLinearMap.adjoint R&#039; ∘L R t + ContinuousLinearMap.adjoint (R t) ∘L R&#039;) t ∧</span>
+<span data-line id="l294">    ∃ x&#039;, HasDerivAt (<b class="sD73A49F97583">fun</b> q =&gt; lsq (R q) (d q)) x&#039; t ∧</span>
+<span data-line id="l295">      (ContinuousLinearMap.adjoint R&#039; ∘L R t + ContinuousLinearMap.adjoint (R t) ∘L R&#039;) (lsq (R t) (d t)) + precision (R t) x&#039; =</span>
+<span data-line id="l296">        ContinuousLinearMap.adjoint R&#039; (d t) + ContinuousLinearMap.adjoint (R t) d&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l297">  <b class="sD73A49F97583">have</b> hu := isUnit_precision hinj</span>
+<span data-line id="l298">  <b class="sD73A49F97583">have</b> hA : HasDerivAt (<b class="sD73A49F97583">fun</b> q =&gt; ContinuousLinearMap.adjoint (R q)) (ContinuousLinearMap.adjoint R&#039;) t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l299">    <b class="sD73A49F97583">let</b> A : (E →L[ℝ] F) →L[ℝ] (F →L[ℝ] E) := LinearMap.toContinuousLinearMap</span>
+<span data-line id="l300">      { toFun := <b class="sD73A49F97583">fun</b> S =&gt; ContinuousLinearMap.adjoint S, map_add&#039; := <b class="sD73A49F97583">fun</b> a b =&gt; map_add _ a b, map_smul&#039; := <b class="sD73A49F97583">fun</b> a b =&gt; <b class="sD73A49F97583">by</b> simp }</span>
+<span data-line id="l301">    exact A.hasFDerivAt.comp_hasDerivAt t hR</span>
+<span data-line id="l302">  <b class="sD73A49F97583">have</b> hJ : HasDerivAt (<b class="sD73A49F97583">fun</b> q =&gt; precision (R q)) (ContinuousLinearMap.adjoint R&#039; ∘L R t + ContinuousLinearMap.adjoint (R t) ∘L R&#039;) t := hA.clm_comp hR</span>
+<span data-line id="l303">  <b class="sD73A49F97583">have</b> hb : HasDerivAt (<b class="sD73A49F97583">fun</b> q =&gt; ContinuousLinearMap.adjoint (R q) (d q)) (ContinuousLinearMap.adjoint R&#039; (d t) + ContinuousLinearMap.adjoint (R t) d&#039;) t :=</span>
+<span data-line id="l304">    hA.clm_apply hd</span>
+<span data-line id="l305">  <b class="sD73A49F97583">have</b> hI : DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> q =&gt; Ring.inverse (precision (R q))) t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l306">    obtain ⟨u, hu&#039;⟩ := hu</span>
+<span data-line id="l307">    <b class="sD73A49F97583">have</b> h1 := hasFDerivAt_ringInverse (𝕜 := ℝ) u</span>
+<span data-line id="l308">    rw [hu&#039;] at h1</span>
+<span data-line id="l309">    exact (h1.comp_hasDerivAt t hJ).differentiableAt</span>
+<span data-line id="l310">  <b class="sD73A49F97583">have</b> hx := (hI.hasDerivAt.clm_apply hb)</span>
+<span data-line id="l311">  set x&#039; := deriv (<b class="sD73A49F97583">fun</b> q =&gt; Ring.inverse (precision (R q))) t (ContinuousLinearMap.adjoint (R t) (d t)) +</span>
+<span data-line id="l312">    Ring.inverse (precision (R t)) (ContinuousLinearMap.adjoint R&#039; (d t) + ContinuousLinearMap.adjoint (R t) d&#039;)</span>
+<span data-line id="l313">  <b class="sD73A49F97583">have</b> hx&#039; : HasDerivAt (<b class="sD73A49F97583">fun</b> q =&gt; lsq (R q) (d q)) x&#039; t := hx</span>
+<span data-line id="l314">  -- the derivative of the normal equations</span>
+<span data-line id="l315">  <b class="sD73A49F97583">have</b> hev : ∀ᶠ q <b class="sD73A49F97583">in</b> 𝓝 t, precision (R q) (lsq (R q) (d q)) = ContinuousLinearMap.adjoint (R q) (d q) :=</span>
+<span data-line id="l316">    (hJ.continuousAt.eventually (Units.isOpen.mem_nhds hu)).mono <b class="sD73A49F97583">fun</b> q hq =&gt; precision_lsq hq _</span>
+<span data-line id="l317">  refine ⟨hJ, x&#039;, hx&#039;, ?_⟩</span>
+<span data-line id="l318">  exact ((hJ.clm_apply hx&#039;).congr_of_eventuallyEq (hev.mono <b class="sD73A49F97583">fun</b> _ h =&gt; h.symm)).unique hb</span>
+<span data-line id="l319"></span>
+<span data-line id="l320"><b class="s6A737D6A737D">/-- **Training through a branch.** The rows `R` and the offsets `d` move along curves with the derivatives `R&#039;` and `d&#039;`, and `R` has full column rank. If `g` is</b></span>
+<span data-line id="l321"><b class="s6A737D6A737D">the gradient of a loss at the answer and `Rᵀ R w = g`, the loss moves by `⟪R w, d&#039;⟫ - ⟪e, R&#039; w⟫ - ⟪R w, R&#039; x⟫` with the residual `e = R x - d`. So the gradients</b></span>
+<span data-line id="l322"><b class="s6A737D6A737D">are `R w` for the offsets and `-e wᵀ - (R w) xᵀ` for the rows. -/</b></span>
+<span data-line id="l323"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_loss_lsq</b> {R : ℝ → E →L[ℝ] F} {R&#039; : E →L[ℝ] F} {d : ℝ → F} {d&#039; : F} {t : ℝ} (hR : HasDerivAt R R&#039; t) (hd : HasDerivAt d d&#039; t)</span>
+<span data-line id="l324">    (hinj : ∀ x, R t x = <b class="s005CC579B8FF">0</b> → x = <b class="s005CC579B8FF">0</b>) {loss : E → ℝ} {g w : E} (hg : HasGradientAt loss g (lsq (R t) (d t))) (hw : precision (R t) w = g) :</span>
+<span data-line id="l325">    HasDerivAt (<b class="sD73A49F97583">fun</b> q =&gt; loss (lsq (R q) (d q)))</span>
+<span data-line id="l326">      (⟪R t w, d&#039;⟫_ℝ - ⟪R t (lsq (R t) (d t)) - d t, R&#039; w⟫_ℝ - ⟪R t w, R&#039; (lsq (R t) (d t))⟫_ℝ) t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l327">  obtain ⟨-, x&#039;, hx&#039;, h1⟩ := exists_hasDerivAt_lsq hR hd hinj</span>
+<span data-line id="l328">  <b class="sD73A49F97583">have</b> h2 : ⟪g, x&#039;⟫_ℝ = ⟪w, precision (R t) x&#039;⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l329">    rw [← hw, precision, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_left,</span>
+<span data-line id="l330">      ContinuousLinearMap.adjoint_inner_right]</span>
+<span data-line id="l331">  <b class="sD73A49F97583">have</b> h3 := hg.hasFDerivAt.comp_hasDerivAt t hx&#039;</span>
+<span data-line id="l332">  refine h3.congr_deriv ?_</span>
+<span data-line id="l333">  rw [InnerProductSpace.toDual_apply_apply, h2, eq_sub_of_add_eq&#039; h1]</span>
+<span data-line id="l334">  simp only [_root_.add_apply, ContinuousLinearMap.comp_apply, inner_sub_right, inner_add_right, ContinuousLinearMap.adjoint_inner_right,</span>
+<span data-line id="l335">    inner_sub_left]</span>
+<span data-line id="l336">  rw [real_inner_comm (R&#039; w) (d t), real_inner_comm (R&#039; w)]</span>
+<span data-line id="l337">  ring</span>
+<span data-line id="l338"></span>
+<span data-line id="l339"><b class="sD73A49F97583">end</b> Gradient</span>
+<span data-line id="l340"></span>
+<span data-line id="l341"><b class="sD73A49F97583">end</b> Lenticulum.SquareRoot</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

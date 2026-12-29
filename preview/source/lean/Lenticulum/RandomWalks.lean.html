@@ -1,0 +1,358 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RandomWalks.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="RandomWalks.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/RandomWalks.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/RandomWalks.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">RandomWalks.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/RandomWalks.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/RandomWalks.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.CoverLimit</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.Margin</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Matrix.Permutation</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Words in random permutations have few fixed points</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, after `NoMargin.lean`. For each edge an independent uniform permutation of `N` copies. &quot;Share&quot; is the share among all choices of the permutations.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `count_step`, `count_trail`: a walk along a reduced word rarely comes back to a copy it has seen.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `share_trace`: for a nonempty reduced word, the share of the choices whose normalised trace is larger than `e` tends to zero.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `typical`: what holds for every sequence of permutation covers with vanishing traces from some point on, holds for a share of all covers that tends to one.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="sD73A49F97583">open</b> Matrix Filter Topology</span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">namespace</b> Lenticulum.RandomWalks</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">open</b> LoopWords CoverLimit</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [DecidableEq ι]</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-! ### Walks -/</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">section</b> Walk</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {X : <b class="sD73A49F97583">Type</b>*} [DecidableEq X]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- The permutation of a step. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">act</b> (σ : ι → Equiv.Perm X) (l : ι × Bool) : Equiv.Perm X := bif l.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">then</b> σ l.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> (σ l.<b class="s005CC579B8FF">1</b>)⁻¹</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- Where the walk along a word ends. The last letter comes first. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">pos</b> (σ : ι → Equiv.Perm X) (x : X) : List (ι × Bool) → X</span>
+<span data-line id="l34">  | [] =&gt; x</span>
+<span data-line id="l35">  | l :: u =&gt; act σ l (pos σ x u)</span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s6A737D6A737D">/-- All places of the walk, the last one first. -/</b></span>
+<span data-line id="l38"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">trail</b> (σ : ι → Equiv.Perm X) (x : X) : List (ι × Bool) → List X</span>
+<span data-line id="l39">  | [] =&gt; [x]</span>
+<span data-line id="l40">  | l :: u =&gt; act σ l (pos σ x u) :: trail σ x u</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">variable</b> {σ : ι → Equiv.Perm X} {x y z : X}</span>
+<span data-line id="l43"></span>
+<span data-line id="l44">omit [DecidableEq ι] [DecidableEq X] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l45"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">trail_length</b> (σ : ι → Equiv.Perm X) (x : X) : ∀ u, (trail σ x u).length = u.length + <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l46">  | [] =&gt; rfl</span>
+<span data-line id="l47">  | _ :: u =&gt; <b class="sD73A49F97583">by</b> rw [trail, List.length_cons, trail_length σ x u, List.length_cons]</span>
+<span data-line id="l48"></span>
+<span data-line id="l49">omit [DecidableEq ι] [DecidableEq X] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pos_mem</b> {v : List (ι × Bool)} : ∀ {u : List (ι × Bool)}, v &lt;:+ u → pos σ x v ∈ trail σ x u</span>
+<span data-line id="l51">  | [], h =&gt; <b class="sD73A49F97583">by</b> rw [List.suffix_nil.<b class="s005CC579B8FF">1</b> h]; exact List.mem_singleton.<b class="s005CC579B8FF">2</b> rfl</span>
+<span data-line id="l52">  | l :: u, h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l53">    rcases List.suffix_cons_iff.<b class="s005CC579B8FF">1</b> h <b class="sD73A49F97583">with</b> h1 | h1</span>
+<span data-line id="l54">    · rw [h1]; exact List.mem_cons_self</span>
+<span data-line id="l55">    · exact List.mem_cons_of_mem _ (pos_mem h1)</span>
+<span data-line id="l56"></span>
+<span data-line id="l57">omit [DecidableEq ι] [DecidableEq X] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l58"><b class="s6A737D6A737D">/-- A walk without repetitions is at its last place only at the end. -/</b></span>
+<span data-line id="l59"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pos_inj</b> {u v : List (ι × Bool)} (hn : (trail σ x u).Nodup) (h : v &lt;:+ u) (e : pos σ x v = pos σ x u) : v = u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l60">  cases u <b class="sD73A49F97583">with</b></span>
+<span data-line id="l61">  | nil =&gt; exact List.suffix_nil.<b class="s005CC579B8FF">1</b> h</span>
+<span data-line id="l62">  | cons l u =&gt;</span>
+<span data-line id="l63">    rcases List.suffix_cons_iff.<b class="s005CC579B8FF">1</b> h <b class="sD73A49F97583">with</b> h1 | h1</span>
+<span data-line id="l64">    · exact h1</span>
+<span data-line id="l65">    · exact absurd (e ▸ pos_mem h1 : pos σ x (l :: u) ∈ trail σ x u) (List.nodup_cons.<b class="s005CC579B8FF">1</b> hn).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s6A737D6A737D">/-- Exchange the ends `y` and `z` of the letter `l`. -/</b></span>
+<span data-line id="l68"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">swapped</b> (σ : ι → Equiv.Perm X) (l : ι × Bool) (y z : X) : ι → Equiv.Perm X := Function.update σ l.<b class="s005CC579B8FF">1</b> (bif l.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">then</b> Equiv.swap y z * σ l.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">else</b> σ l.<b class="s005CC579B8FF">1</b> * Equiv.swap y z)</span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">act_self</b> (l : ι × Bool) : act (swapped σ l y z) l = Equiv.swap y z * act σ l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">  obtain ⟨i, _ | _⟩ := l &lt;;&gt; simp [act, swapped]</span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">act_bar</b> (l : ι × Bool) : act (swapped σ l y z) (bar l) = act σ (bar l) * Equiv.swap y z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">  obtain ⟨i, _ | _⟩ := l &lt;;&gt; simp [act, swapped, bar]</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">act_other</b> {l a : ι × Bool} (h : a.<b class="s005CC579B8FF">1</b> ≠ l.<b class="s005CC579B8FF">1</b>) : act (swapped σ l y z) a = act σ a := <b class="sD73A49F97583">by</b> simp [act, swapped, h]</span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">swapped_swapped</b> (l : ι × Bool) : swapped (swapped σ l y z) l y z = σ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l79">  obtain ⟨i, _ | _⟩ := l &lt;;&gt; simp [swapped, mul_assoc]</span>
+<span data-line id="l80"></span>
+<span data-line id="l81">omit [DecidableEq ι] [DecidableEq X] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l82"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">act_bar_act</b> (l : ι × Bool) (x : X) : act σ (bar l) (act σ l x) = x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l83">  obtain ⟨i, _ | _⟩ := l &lt;;&gt; simp [act, bar]</span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="s6A737D6A737D">/-- **The exchange does not change the walk before**, if the word is reduced, the walk has no repetition, `y` is its next place, and `z` is new. -/</b></span>
+<span data-line id="l86"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">trail_swapped</b> {l : ι × Bool} {u : List (ι × Bool)} (hr : FreeGroup.IsReduced (l :: u)) (hn : (trail σ x u).Nodup) (hy : act σ l (pos σ x u) = y) (hz : z ∉ trail σ x u) :</span>
+<span data-line id="l87">    ∀ v, v &lt;:+ u → pos (swapped σ l y z) x v = pos σ x v ∧ trail (swapped σ l y z) x v = trail σ x v</span>
+<span data-line id="l88">  | [], _ =&gt; ⟨rfl, rfl⟩</span>
+<span data-line id="l89">  | a :: v, h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">    <b class="sD73A49F97583">have</b> hv : v &lt;:+ u := (List.suffix_cons a v).trans h</span>
+<span data-line id="l91">    obtain ⟨h1, h2⟩ := trail_swapped hr hn hy hz v hv</span>
+<span data-line id="l92">    <b class="sD73A49F97583">have</b> key : act (swapped σ l y z) a (pos σ x v) = act σ a (pos σ x v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l93">      <b class="sD73A49F97583">have</b> hq : act σ a (pos σ x v) ∈ trail σ x u := pos_mem h</span>
+<span data-line id="l94">      <b class="sD73A49F97583">have</b> hp : pos σ x v ∈ trail σ x u := pos_mem hv</span>
+<span data-line id="l95">      by_cases hi : a.<b class="s005CC579B8FF">1</b> = l.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l96">      · by_cases hb : a.<b class="s005CC579B8FF">2</b> = l.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l97">        · obtain rfl : a = l := Prod.ext hi hb</span>
+<span data-line id="l98">          rw [act_self, Equiv.Perm.mul_apply]</span>
+<span data-line id="l99">          refine Equiv.swap_apply_of_ne_of_ne (<b class="sD73A49F97583">fun</b> e =&gt; ?_) <b class="sD73A49F97583">fun</b> e =&gt; hz (e ▸ hq)</span>
+<span data-line id="l100">          <b class="sD73A49F97583">have</b> h3 := pos_inj hn hv ((act σ a).injective (e.trans hy.symm))</span>
+<span data-line id="l101">          <b class="sD73A49F97583">have</b> h4 := h.length_le</span>
+<span data-line id="l102">          rw [h3, List.length_cons] at h4</span>
+<span data-line id="l103">          omega</span>
+<span data-line id="l104">        · obtain rfl : a = bar l := Prod.ext hi (<b class="sD73A49F97583">by</b> rw [bar]; revert hb; cases a.<b class="s005CC579B8FF">2</b> &lt;;&gt; cases l.<b class="s005CC579B8FF">2</b> &lt;;&gt; simp)</span>
+<span data-line id="l105">          rw [act_bar, Equiv.Perm.mul_apply]</span>
+<span data-line id="l106">          refine congrArg _ (Equiv.swap_apply_of_ne_of_ne (<b class="sD73A49F97583">fun</b> e =&gt; ?_) <b class="sD73A49F97583">fun</b> e =&gt; hz (e ▸ hp))</span>
+<span data-line id="l107">          <b class="sD73A49F97583">have</b> h3 : pos σ x (bar l :: v) = pos σ x u := <b class="sD73A49F97583">by</b> rw [pos, e, ← hy, act_bar_act]</span>
+<span data-line id="l108">          <b class="sD73A49F97583">have</b> h4 := pos_inj hn h h3</span>
+<span data-line id="l109">          rw [← h4] at hr</span>
+<span data-line id="l110">          exact ((reduced_cons _ _).<b class="s005CC579B8FF">1</b> hr).<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l111">      · rw [act_other hi]</span>
+<span data-line id="l112">    rw [pos, pos, trail, trail, h1, h2, key]</span>
+<span data-line id="l113">    exact ⟨rfl, rfl⟩</span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="sD73A49F97583">variable</b> [Fintype ι] [Fintype X]</span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s6A737D6A737D">/-- **One step rarely comes back.** -/</b></span>
+<span data-line id="l118"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">count_step</b> {l : ι × Bool} {u : List (ι × Bool)} (hr : FreeGroup.IsReduced (l :: u)) (x : X) :</span>
+<span data-line id="l119">    (Finset.univ.filter <b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm X =&gt; (trail σ x u).Nodup ∧ act σ l (pos σ x u) ∈ trail σ x u).card * (Fintype.card X - (u.length + <b class="s005CC579B8FF">1</b>)) ≤ (u.length + <b class="s005CC579B8FF">1</b>) * Fintype.card (ι → Equiv.Perm X) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l120">  obtain ⟨C, hC⟩ : ∃ C, C = Finset.univ.filter <b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm X =&gt; (trail σ x u).Nodup ∧ act σ l (pos σ x u) ∈ trail σ x u := ⟨_, rfl⟩</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hC&#039; : ∀ σ ∈ C, (trail σ x u).Nodup ∧ act σ l (pos σ x u) ∈ trail σ x u := <b class="sD73A49F97583">fun</b> σ h =&gt; <b class="sD73A49F97583">by</b> rw [hC] at h; exact (Finset.mem_filter.<b class="s005CC579B8FF">1</b> h).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l122">  rw [← hC]</span>
+<span data-line id="l123">  <b class="sD73A49F97583">have</b> h1 : (C.sigma <b class="sD73A49F97583">fun</b> σ =&gt; (trail σ x u).toFinsetᶜ).card = C.card * (Fintype.card X - (u.length + <b class="s005CC579B8FF">1</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">    rw [Finset.card_sigma]</span>
+<span data-line id="l125">    refine Finset.sum_const_nat <b class="sD73A49F97583">fun</b> σ h =&gt; ?_</span>
+<span data-line id="l126">    rw [Finset.card_compl, List.toFinset_card_of_nodup (hC&#039; σ h).<b class="s005CC579B8FF">1</b>, trail_length]</span>
+<span data-line id="l127">  <b class="sD73A49F97583">have</b> h2 : ((Finset.univ : Finset (ι → Equiv.Perm X)).sigma <b class="sD73A49F97583">fun</b> σ =&gt; (trail σ x u).toFinset).card ≤ (u.length + <b class="s005CC579B8FF">1</b>) * Fintype.card (ι → Equiv.Perm X) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l128">    rw [Finset.card_sigma, mul_comm, ← Finset.card_univ, ← smul_eq_mul]</span>
+<span data-line id="l129">    refine Finset.sum_le_card_nsmul _ _ _ <b class="sD73A49F97583">fun</b> σ _ =&gt; ?_</span>
+<span data-line id="l130">    rw [← trail_length σ x u]; exact List.toFinset_card_le _</span>
+<span data-line id="l131">  rw [← h1]</span>
+<span data-line id="l132">  refine le_trans (Finset.card_le_card_of_injOn (<b class="sD73A49F97583">fun</b> q =&gt; ⟨swapped q.<b class="s005CC579B8FF">1</b> l (act q.<b class="s005CC579B8FF">1</b> l (pos q.<b class="s005CC579B8FF">1</b> x u)) q.<b class="s005CC579B8FF">2</b>, act q.<b class="s005CC579B8FF">1</b> l (pos q.<b class="s005CC579B8FF">1</b> x u)⟩) ?_ ?_) h2</span>
+<span data-line id="l133">  · rintro ⟨σ, z⟩ h</span>
+<span data-line id="l134">    obtain ⟨h3, h4⟩ := Finset.mem_sigma.<b class="s005CC579B8FF">1</b> (Finset.mem_coe.<b class="s005CC579B8FF">1</b> h)</span>
+<span data-line id="l135">    rw [Finset.mem_compl, List.mem_toFinset] at h4</span>
+<span data-line id="l136">    refine Finset.mem_coe.<b class="s005CC579B8FF">2</b> (Finset.mem_sigma.<b class="s005CC579B8FF">2</b> ⟨Finset.mem_univ _, List.mem_toFinset.<b class="s005CC579B8FF">2</b> ?_⟩)</span>
+<span data-line id="l137">    change act σ l (pos σ x u) ∈ trail (swapped σ l (act σ l (pos σ x u)) z) x u</span>
+<span data-line id="l138">    rw [(trail_swapped hr (hC&#039; σ h3).<b class="s005CC579B8FF">1</b> rfl h4 u List.suffix_rfl).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l139">    exact (hC&#039; σ h3).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l140">  · <b class="sD73A49F97583">have</b> key : ∀ (σ : ι → Equiv.Perm X) (z : X), σ ∈ C → z ∉ trail σ x u → act (swapped σ l (act σ l (pos σ x u)) z) l (pos (swapped σ l (act σ l (pos σ x u)) z) x u) = z := <b class="sD73A49F97583">fun</b> σ z h3 h4 =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l141">      rw [(trail_swapped hr (hC&#039; σ h3).<b class="s005CC579B8FF">1</b> rfl h4 u List.suffix_rfl).<b class="s005CC579B8FF">1</b>, act_self, Equiv.Perm.mul_apply, Equiv.swap_apply_left]</span>
+<span data-line id="l142">    rintro ⟨σ, z⟩ h ⟨σ&#039;, z&#039;⟩ h&#039; e</span>
+<span data-line id="l143">    obtain ⟨h3, h4⟩ := Finset.mem_sigma.<b class="s005CC579B8FF">1</b> (Finset.mem_coe.<b class="s005CC579B8FF">1</b> h)</span>
+<span data-line id="l144">    obtain ⟨h3&#039;, h4&#039;⟩ := Finset.mem_sigma.<b class="s005CC579B8FF">1</b> (Finset.mem_coe.<b class="s005CC579B8FF">1</b> h&#039;)</span>
+<span data-line id="l145">    rw [Finset.mem_compl, List.mem_toFinset] at h4 h4&#039;</span>
+<span data-line id="l146">    <b class="sD73A49F97583">have</b> e1 : swapped σ l (act σ l (pos σ x u)) z = swapped σ&#039; l (act σ&#039; l (pos σ&#039; x u)) z&#039; := congrArg Sigma.fst e</span>
+<span data-line id="l147">    <b class="sD73A49F97583">have</b> e2 : act σ l (pos σ x u) = act σ&#039; l (pos σ&#039; x u) := congrArg (<b class="sD73A49F97583">fun</b> q : (_ : ι → Equiv.Perm X) × X =&gt; q.<b class="s005CC579B8FF">2</b>) e</span>
+<span data-line id="l148">    <b class="sD73A49F97583">have</b> e3 : z = z&#039; := <b class="sD73A49F97583">by</b> rw [← key σ z h3 h4, e1, key σ&#039; z&#039; h3&#039; h4&#039;]</span>
+<span data-line id="l149">    <b class="sD73A49F97583">have</b> e4 : σ = σ&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l150">      rw [← swapped_swapped (σ := σ) (y := act σ l (pos σ x u)) (z := z) l, e1, e2, e3, swapped_swapped]</span>
+<span data-line id="l151">    rw [e3, e4]</span>
+<span data-line id="l152"></span>
+<span data-line id="l153"><b class="s6A737D6A737D">/-- **A walk along a reduced word rarely repeats a place.** -/</b></span>
+<span data-line id="l154"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">count_trail</b> (x : X) {K : ℕ} : ∀ {u : List (ι × Bool)}, FreeGroup.IsReduced u → u.length ≤ K →</span>
+<span data-line id="l155">    (Finset.univ.filter <b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm X =&gt; ¬ (trail σ x u).Nodup).card * (Fintype.card X - K) ≤ u.length * K * Fintype.card (ι → Equiv.Perm X)</span>
+<span data-line id="l156">  | [], _, _ =&gt; <b class="sD73A49F97583">by</b> simp [trail]</span>
+<span data-line id="l157">  | l :: u, hr, hK =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l158">    rw [List.length_cons] at hK</span>
+<span data-line id="l159">    <b class="sD73A49F97583">have</b> h1 := count_trail x (K := K) ((reduced_cons l u).<b class="s005CC579B8FF">1</b> hr).<b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">by</b> omega)</span>
+<span data-line id="l160">    <b class="sD73A49F97583">have</b> h2 := count_step hr x</span>
+<span data-line id="l161">    <b class="sD73A49F97583">have</b> h3 : (Finset.univ.filter <b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm X =&gt; ¬ (trail σ x (l :: u)).Nodup).card ≤ (Finset.univ.filter <b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm X =&gt; ¬ (trail σ x u).Nodup).card +</span>
+<span data-line id="l162">        (Finset.univ.filter <b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm X =&gt; (trail σ x u).Nodup ∧ act σ l (pos σ x u) ∈ trail σ x u).card := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l163">      refine le_trans (Finset.card_le_card <b class="sD73A49F97583">fun</b> σ h =&gt; ?_) (Finset.card_union_le _ _)</span>
+<span data-line id="l164">      <b class="sD73A49F97583">have</b> h4 := (Finset.mem_filter.<b class="s005CC579B8FF">1</b> h).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l165">      rw [trail, List.nodup_cons] at h4</span>
+<span data-line id="l166">      by_cases h5 : (trail σ x u).Nodup</span>
+<span data-line id="l167">      · exact Finset.mem_union_right _ (Finset.mem_filter.<b class="s005CC579B8FF">2</b> ⟨Finset.mem_univ _, h5, <b class="sD73A49F97583">by</b> by_contra h6; exact h4 ⟨h6, h5⟩⟩)</span>
+<span data-line id="l168">      · exact Finset.mem_union_left _ (Finset.mem_filter.<b class="s005CC579B8FF">2</b> ⟨Finset.mem_univ _, h5⟩)</span>
+<span data-line id="l169">    refine (Nat.mul_le_mul_right _ h3).trans ?_</span>
+<span data-line id="l170">    rw [Nat.add_mul, List.length_cons, Nat.add_mul, Nat.add_mul]</span>
+<span data-line id="l171">    refine Nat.add_le_add h1 ?_</span>
+<span data-line id="l172">    rw [Nat.one_mul]</span>
+<span data-line id="l173">    exact (Nat.mul_le_mul_left _ (<b class="sD73A49F97583">by</b> omega)).trans (h2.trans (Nat.mul_le_mul_right _ hK))</span>
+<span data-line id="l174"></span>
+<span data-line id="l175"><b class="s6A737D6A737D">/-- A nonempty reduced word rarely fixes a place. -/</b></span>
+<span data-line id="l176"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">count_fixed</b> (x : X) {u : List (ι × Bool)} (hr : FreeGroup.IsReduced u) (h0 : u ≠ []) :</span>
+<span data-line id="l177">    (Finset.univ.filter <b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm X =&gt; pos σ x u = x).card * (Fintype.card X - u.length) ≤ u.length ^ <b class="s005CC579B8FF">2</b> * Fintype.card (ι → Equiv.Perm X) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l178">  refine le_trans (Nat.mul_le_mul_right _ (Finset.card_le_card <b class="sD73A49F97583">fun</b> σ h =&gt; ?_)) ((count_trail x hr le_rfl).trans (<b class="sD73A49F97583">by</b> rw [pow_two]))</span>
+<span data-line id="l179">  <b class="sD73A49F97583">have</b> h1 := (Finset.mem_filter.<b class="s005CC579B8FF">1</b> h).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l180">  refine Finset.mem_filter.<b class="s005CC579B8FF">2</b> ⟨Finset.mem_univ _, <b class="sD73A49F97583">fun</b> hn =&gt; h0 ?_⟩</span>
+<span data-line id="l181">  exact (pos_inj (v := []) hn List.nil_suffix h1.symm).symm</span>
+<span data-line id="l182"></span>
+<span data-line id="l183">omit [DecidableEq ι] [Fintype ι] [DecidableEq X] [Fintype X] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l184"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pos_concat</b> (σ : ι → Equiv.Perm X) (x : X) (l : ι × Bool) : ∀ u, pos σ x (u ++ [l]) = pos σ (act σ l x) u</span>
+<span data-line id="l185">  | [] =&gt; rfl</span>
+<span data-line id="l186">  | a :: u =&gt; <b class="sD73A49F97583">by</b> rw [List.cons_append, pos, pos, pos_concat σ x l u]</span>
+<span data-line id="l187"></span>
+<span data-line id="l188"><b class="s6A737D6A737D">/-- The unitary matrices of the permutations. -/</b></span>
+<span data-line id="l189"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">mats</b> (σ : ι → Equiv.Perm X) (i : ι) : Matrix X X ℂ := (σ i).permMatrix ℂ</span>
+<span data-line id="l190"></span>
+<span data-line id="l191">omit [DecidableEq ι] [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l192"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mats_unitary</b> (σ : ι → Equiv.Perm X) (i : ι) : mats σ i ∈ unitaryGroup X ℂ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l193">  rw [mem_unitaryGroup_iff&#039;, star_eq_conjTranspose, mats, conjTranspose_permMatrix, ← permMatrix_mul, mul_inv_cancel, permMatrix_one]</span>
+<span data-line id="l194"></span>
+<span data-line id="l195">omit [DecidableEq ι] [Fintype ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l196"><b class="s6A737D6A737D">/-- The trace of a word is its number of fixed places. -/</b></span>
+<span data-line id="l197"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">trace_word</b> (σ : ι → Equiv.Perm X) (w : List (ι × Bool)) : (w.map (unit (mats σ))).prod.trace = ((Finset.univ.filter <b class="sD73A49F97583">fun</b> x =&gt; pos σ x w.reverse = x).card : ℂ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l198">  <b class="sD73A49F97583">have</b> h1 : ∀ w : List (ι × Bool), ∃ τ : Equiv.Perm X, (w.map (unit (mats σ))).prod = τ.permMatrix ℂ ∧ ∀ x, τ x = pos σ x w.reverse := <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l199">    induction w <b class="sD73A49F97583">with</b></span>
+<span data-line id="l200">    | nil =&gt; exact ⟨<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">by</b> simp, <b class="sD73A49F97583">fun</b> x =&gt; rfl⟩</span>
+<span data-line id="l201">    | cons l w ih =&gt;</span>
+<span data-line id="l202">      obtain ⟨τ, h2, h3⟩ := ih</span>
+<span data-line id="l203">      refine ⟨τ * act σ l, ?_, <b class="sD73A49F97583">fun</b> x =&gt; ?_⟩</span>
+<span data-line id="l204">      · <b class="sD73A49F97583">have</b> h4 : unit (mats σ) l = (act σ l).permMatrix ℂ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l205">          obtain ⟨i, _ | _⟩ := l</span>
+<span data-line id="l206">          · exact conjTranspose_permMatrix _</span>
+<span data-line id="l207">          · rfl</span>
+<span data-line id="l208">        rw [List.map_cons, List.prod_cons, h2, h4, permMatrix_mul]</span>
+<span data-line id="l209">      · rw [List.reverse_cons, pos_concat, Equiv.Perm.mul_apply, h3]</span>
+<span data-line id="l210">  obtain ⟨τ, h2, h3⟩ := h1 w</span>
+<span data-line id="l211">  rw [h2, trace_permutation, Set.ncard_eq_toFinset_card&#039;]</span>
+<span data-line id="l212">  congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l213">  ext x</span>
+<span data-line id="l214">  simp [Function.IsFixedPt, h3]</span>
+<span data-line id="l215"></span>
+<span data-line id="l216"><b class="sD73A49F97583">end</b> Walk</span>
+<span data-line id="l217"></span>
+<span data-line id="l218"><b class="s6A737D6A737D">/-! ### Shares -/</b></span>
+<span data-line id="l219"></span>
+<span data-line id="l220"><b class="sD73A49F97583">section</b> Share</span>
+<span data-line id="l221"></span>
+<span data-line id="l222"><b class="sD73A49F97583">variable</b> {Ω : <b class="sD73A49F97583">Type</b>*} [Fintype Ω]</span>
+<span data-line id="l223"></span>
+<span data-line id="l224"><b class="sD73A49F97583">open</b> Classical <b class="sD73A49F97583">in</b></span>
+<span data-line id="l225"><b class="s6A737D6A737D">/-- The share of the choices with a property. -/</b></span>
+<span data-line id="l226"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">share</b> (P : Ω → <b class="sD73A49F97583">Prop</b>) : ℝ := (Fintype.card Ω : ℝ)⁻¹ * (Finset.univ.filter P).card</span>
+<span data-line id="l227"></span>
+<span data-line id="l228"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">share_nonneg</b> (P : Ω → <b class="sD73A49F97583">Prop</b>) : <b class="s005CC579B8FF">0</b> ≤ share P := <b class="sD73A49F97583">by</b> rw [share]; positivity</span>
+<span data-line id="l229"></span>
+<span data-line id="l230"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">share_mono</b> {P Q : Ω → <b class="sD73A49F97583">Prop</b>} (h : ∀ ω, P ω → Q ω) : share P ≤ share Q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l231">  classical</span>
+<span data-line id="l232">  refine mul_le_mul_of_nonneg_left ?_ (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l233">  exact_mod_cast Finset.card_le_card <b class="sD73A49F97583">fun</b> ω hω =&gt; Finset.mem_filter.<b class="s005CC579B8FF">2</b> ⟨Finset.mem_univ _, h ω (Finset.mem_filter.<b class="s005CC579B8FF">1</b> hω).<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l234"></span>
+<span data-line id="l235"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">share_exists</b> {L : <b class="sD73A49F97583">Type</b>*} (F : Finset L) (P : L → Ω → <b class="sD73A49F97583">Prop</b>) : share (<b class="sD73A49F97583">fun</b> ω =&gt; ∃ a ∈ F, P a ω) ≤ ∑ a ∈ F, share (P a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l236">  classical</span>
+<span data-line id="l237">  simp only [share, ← Finset.mul_sum]</span>
+<span data-line id="l238">  refine mul_le_mul_of_nonneg_left ?_ (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l239">  <b class="sD73A49F97583">have</b> h1 : (Finset.univ.filter <b class="sD73A49F97583">fun</b> ω =&gt; ∃ a ∈ F, P a ω) ⊆ F.biUnion <b class="sD73A49F97583">fun</b> a =&gt; Finset.univ.filter (P a) := <b class="sD73A49F97583">fun</b> ω hω =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l240">    obtain ⟨a, ha, h⟩ := (Finset.mem_filter.<b class="s005CC579B8FF">1</b> hω).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l241">    exact Finset.mem_biUnion.<b class="s005CC579B8FF">2</b> ⟨a, ha, Finset.mem_filter.<b class="s005CC579B8FF">2</b> ⟨Finset.mem_univ _, h⟩⟩</span>
+<span data-line id="l242">  rw [← Nat.cast_sum, Nat.cast_le]</span>
+<span data-line id="l243">  convert (Finset.card_le_card h1).trans Finset.card_biUnion_le</span>
+<span data-line id="l244"></span>
+<span data-line id="l245"><b class="s6A737D6A737D">/-- Markov&#039;s inequality. -/</b></span>
+<span data-line id="l246"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">share_large</b> (f : Ω → ℝ) (hf : ∀ ω, <b class="s005CC579B8FF">0</b> ≤ f ω) (e : ℝ) : e * share (<b class="sD73A49F97583">fun</b> ω =&gt; e &lt; f ω) ≤ (Fintype.card Ω : ℝ)⁻¹ * ∑ ω, f ω := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l247">  classical</span>
+<span data-line id="l248">  rw [share, mul_left_comm]</span>
+<span data-line id="l249">  refine mul_le_mul_of_nonneg_left ?_ (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l250">  rw [mul_comm, ← nsmul_eq_mul]</span>
+<span data-line id="l251">  refine (Finset.card_nsmul_le_sum _ f e <b class="sD73A49F97583">fun</b> ω hω =&gt; (Finset.mem_filter.<b class="s005CC579B8FF">1</b> hω).<b class="s005CC579B8FF">2</b>.le).trans ?_</span>
+<span data-line id="l252">  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) <b class="sD73A49F97583">fun</b> ω _ _ =&gt; hf ω</span>
+<span data-line id="l253"></span>
+<span data-line id="l254"><b class="sD73A49F97583">end</b> Share</span>
+<span data-line id="l255"></span>
+<span data-line id="l256"><b class="s6A737D6A737D">/-! ### Random covers -/</b></span>
+<span data-line id="l257"></span>
+<span data-line id="l258"><b class="sD73A49F97583">section</b> Random</span>
+<span data-line id="l259"></span>
+<span data-line id="l260"><b class="sD73A49F97583">variable</b> [Fintype ι]</span>
+<span data-line id="l261"></span>
+<span data-line id="l262"><b class="s6A737D6A737D">/-- The normalised trace of a word. -/</b></span>
+<span data-line id="l263"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">meanTrace</b> {N : ℕ} (σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>))) (w : List (ι × Bool)) : ℝ := ‖(Fintype.card (Fin (N + <b class="s005CC579B8FF">1</b>)) : ℂ)⁻¹ * (w.map (unit (mats σ))).prod.trace‖</span>
+<span data-line id="l264"></span>
+<span data-line id="l265"><b class="s6A737D6A737D">/-- **The mean normalised trace of a nonempty reduced word** with `k` letters in `N + 1` copies is at most `k ^ 2 / (N + 1 - k)`. -/</b></span>
+<span data-line id="l266"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mean_trace</b> {w : List (ι × Bool)} (hw : FreeGroup.IsReduced w) (h0 : w ≠ []) {N : ℕ} (hN : w.length ≤ N) :</span>
+<span data-line id="l267">    (Fintype.card (ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>))) : ℝ)⁻¹ * ∑ σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)), meanTrace σ w ≤ w.length ^ <b class="s005CC579B8FF">2</b> / ((N : ℝ) + <b class="s005CC579B8FF">1</b> - w.length) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l268">  <b class="sD73A49F97583">have</b> h1 : ∀ σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)), meanTrace σ w = ((N : ℝ) + <b class="s005CC579B8FF">1</b>)⁻¹ * ((Finset.univ.filter <b class="sD73A49F97583">fun</b> x =&gt; pos σ x w.reverse = x).card : ℝ) := <b class="sD73A49F97583">fun</b> σ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l269">    rw [meanTrace, trace_word, norm_mul, norm_inv, Complex.norm_natCast, Complex.norm_natCast, Fintype.card_fin]; push_cast; rfl</span>
+<span data-line id="l270">  <b class="sD73A49F97583">have</b> h2 : ∑ σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)), (Finset.univ.filter <b class="sD73A49F97583">fun</b> x =&gt; pos σ x w.reverse = x).card = ∑ x, (Finset.univ.filter <b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)) =&gt; pos σ x w.reverse = x).card := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l271">    simp only [Finset.card_filter]; exact Finset.sum_comm</span>
+<span data-line id="l272">  <b class="sD73A49F97583">have</b> h3 : (∑ σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)), (Finset.univ.filter <b class="sD73A49F97583">fun</b> x =&gt; pos σ x w.reverse = x).card) * (N + <b class="s005CC579B8FF">1</b> - w.length) ≤ (N + <b class="s005CC579B8FF">1</b>) * (w.length ^ <b class="s005CC579B8FF">2</b> * Fintype.card (ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l273">    rw [h2, Finset.sum_mul]</span>
+<span data-line id="l274">    refine (Finset.sum_le_card_nsmul Finset.univ _ (w.length ^ <b class="s005CC579B8FF">2</b> * Fintype.card (ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)))) <b class="sD73A49F97583">fun</b> x _ =&gt; ?_).trans (<b class="sD73A49F97583">by</b> rw [Finset.card_univ, Fintype.card_fin, smul_eq_mul])</span>
+<span data-line id="l275">    <b class="sD73A49F97583">have</b> := count_fixed x (Margin.reduced_reverse hw) (<b class="sD73A49F97583">by</b> simpa using h0)</span>
+<span data-line id="l276">    rwa [List.length_reverse, Fintype.card_fin] at this</span>
+<span data-line id="l277">  <b class="sD73A49F97583">have</b> h4 : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; (N : ℝ) + <b class="s005CC579B8FF">1</b> - w.length := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l278">    <b class="sD73A49F97583">have</b> : (w.length : ℝ) ≤ N := <b class="sD73A49F97583">by</b> exact_mod_cast hN</span>
+<span data-line id="l279">    linarith</span>
+<span data-line id="l280">  <b class="sD73A49F97583">have</b> h5 : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; Fintype.card (ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>))) := <b class="sD73A49F97583">by</b> exact_mod_cast Fintype.card_pos</span>
+<span data-line id="l281">  <b class="sD73A49F97583">have</b> h6 : (∑ σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)), ((Finset.univ.filter <b class="sD73A49F97583">fun</b> x =&gt; pos σ x w.reverse = x).card : ℝ)) * ((N : ℝ) + <b class="s005CC579B8FF">1</b> - w.length) ≤ ((N : ℝ) + <b class="s005CC579B8FF">1</b>) * (w.length ^ <b class="s005CC579B8FF">2</b> * Fintype.card (ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l282">    <b class="sD73A49F97583">have</b> h7 : ((N + <b class="s005CC579B8FF">1</b> - w.length : ℕ) : ℝ) = (N : ℝ) + <b class="s005CC579B8FF">1</b> - w.length := <b class="sD73A49F97583">by</b> rw [Nat.cast_sub (<b class="sD73A49F97583">by</b> omega)]; push_cast; rfl</span>
+<span data-line id="l283">    rw [← h7]; exact_mod_cast h3</span>
+<span data-line id="l284">  simp only [h1]</span>
+<span data-line id="l285">  rw [← Finset.mul_sum, le_div_iff₀ h4]</span>
+<span data-line id="l286">  obtain ⟨A, hA⟩ : ∃ A, A = ∑ σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)), ((Finset.univ.filter <b class="sD73A49F97583">fun</b> x =&gt; pos σ x w.reverse = x).card : ℝ) := ⟨_, rfl⟩</span>
+<span data-line id="l287">  rw [← hA] at h6 ⊢</span>
+<span data-line id="l288">  rw [mul_assoc, mul_assoc, inv_mul_le_iff₀ h5, inv_mul_le_iff₀ (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l289">  linarith</span>
+<span data-line id="l290"></span>
+<span data-line id="l291"><b class="s6A737D6A737D">/-- **The normalised traces of random covers vanish**: for each nonempty reduced word, the share of the choices with a larger trace than `e` tends to zero. -/</b></span>
+<span data-line id="l292"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">share_trace</b> {w : List (ι × Bool)} (hw : FreeGroup.IsReduced w) (h0 : w ≠ []) {e : ℝ} (he : <b class="s005CC579B8FF">0</b> &lt; e) : Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; share <b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)) =&gt; e &lt; meanTrace σ w) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l293">  <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> N : ℕ =&gt; (w.length : ℝ) ^ <b class="s005CC579B8FF">2</b> / ((N : ℝ) + <b class="s005CC579B8FF">1</b> - w.length) / e) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l294">    <b class="sD73A49F97583">have</b> h2 : Tendsto (<b class="sD73A49F97583">fun</b> N : ℕ =&gt; (N : ℝ) + <b class="s005CC579B8FF">1</b> - w.length) atTop atTop := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l295">      simp only [add_sub_assoc]</span>
+<span data-line id="l296">      exact tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop</span>
+<span data-line id="l297">    simpa using (tendsto_const_nhds.div_atTop h2).div_const e</span>
+<span data-line id="l298">  refine tendsto_of_tendsto_of_tendsto_of_le_of_le&#039; tendsto_const_nhds h1 (Eventually.of_forall <b class="sD73A49F97583">fun</b> N =&gt; share_nonneg _) ?_</span>
+<span data-line id="l299">  filter_upwards [eventually_ge_atTop w.length] <b class="sD73A49F97583">with</b> N hN</span>
+<span data-line id="l300">  rw [le_div_iff₀ he, mul_comm]</span>
+<span data-line id="l301">  exact (share_large (<b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)) =&gt; meanTrace σ w) (<b class="sD73A49F97583">fun</b> σ =&gt; norm_nonneg _) e).trans (mean_trace hw h0 hN)</span>
+<span data-line id="l302"></span>
+<span data-line id="l303"><b class="s6A737D6A737D">/-- **From sequences to random covers.** If a property holds from some point on in every sequence of permutation covers with vanishing traces, then the share of the covers without it tends to zero. -/</b></span>
+<span data-line id="l304"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">typical</b> {P : ∀ N, (ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>))) → <b class="sD73A49F97583">Prop</b>}</span>
+<span data-line id="l305">    (h : ∀ (k : ℕ → ℕ) (σ : ∀ a, ι → Equiv.Perm (Fin (k a + <b class="s005CC579B8FF">1</b>))), Vanishing (<b class="sD73A49F97583">fun</b> a =&gt; mats (σ a)) → ∀ᶠ a <b class="sD73A49F97583">in</b> atTop, P (k a) (σ a)) : Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; share <b class="sD73A49F97583">fun</b> σ =&gt; ¬ P N σ) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l306">  classical</span>
+<span data-line id="l307">  <b class="sD73A49F97583">have</b> h1 : ∃ a : ℕ, ∀ N (σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>))), (∀ w : List (ι × Bool), w.length ≤ a → FreeGroup.IsReduced w → w ≠ [] → meanTrace σ w ≤ <b class="s005CC579B8FF">1</b> / ((a : ℝ) + <b class="s005CC579B8FF">1</b>)) → P N σ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l308">    by_contra hc</span>
+<span data-line id="l309">    push Not at hc</span>
+<span data-line id="l310">    choose k σ hσ hP using hc</span>
+<span data-line id="l311">    <b class="sD73A49F97583">have</b> h2 : Vanishing <b class="sD73A49F97583">fun</b> a =&gt; mats (σ a) := <b class="sD73A49F97583">fun</b> w hw h0 =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l312">      refine squeeze_zero_norm&#039; ?_ (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))</span>
+<span data-line id="l313">      filter_upwards [eventually_ge_atTop w.length] <b class="sD73A49F97583">with</b> a ha</span>
+<span data-line id="l314">      exact hσ a w ha hw h0</span>
+<span data-line id="l315">    obtain ⟨a, ha⟩ := (h k σ h2).exists</span>
+<span data-line id="l316">    exact hP a ha</span>
+<span data-line id="l317">  obtain ⟨a, ha⟩ := h1</span>
+<span data-line id="l318">  obtain ⟨F, hF⟩ : ∃ F, F = ((Finset.range (a + <b class="s005CC579B8FF">1</b>)).biUnion (words (ι × Bool))).filter <b class="sD73A49F97583">fun</b> w =&gt; FreeGroup.IsReduced w ∧ w ≠ [] := ⟨_, rfl⟩</span>
+<span data-line id="l319">  <b class="sD73A49F97583">have</b> h2 : Tendsto (<b class="sD73A49F97583">fun</b> N =&gt; ∑ w ∈ F, share <b class="sD73A49F97583">fun</b> σ : ι → Equiv.Perm (Fin (N + <b class="s005CC579B8FF">1</b>)) =&gt; <b class="s005CC579B8FF">1</b> / ((a : ℝ) + <b class="s005CC579B8FF">1</b>) &lt; meanTrace σ w) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l320">    rw [← Finset.sum_const_zero (s := F)]</span>
+<span data-line id="l321">    refine tendsto_finsetSum _ <b class="sD73A49F97583">fun</b> w hw =&gt; ?_</span>
+<span data-line id="l322">    rw [hF] at hw</span>
+<span data-line id="l323">    <b class="sD73A49F97583">have</b> := (Finset.mem_filter.<b class="s005CC579B8FF">1</b> hw).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l324">    exact share_trace this.<b class="s005CC579B8FF">1</b> this.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l325">  refine squeeze_zero (<b class="sD73A49F97583">fun</b> N =&gt; share_nonneg _) (<b class="sD73A49F97583">fun</b> N =&gt; ?_) h2</span>
+<span data-line id="l326">  refine (share_mono <b class="sD73A49F97583">fun</b> σ hσ =&gt; ?_).trans (share_exists F <b class="sD73A49F97583">fun</b> w σ =&gt; <b class="s005CC579B8FF">1</b> / ((a : ℝ) + <b class="s005CC579B8FF">1</b>) &lt; meanTrace σ w)</span>
+<span data-line id="l327">  by_contra hc</span>
+<span data-line id="l328">  refine hσ (ha N σ <b class="sD73A49F97583">fun</b> w hw hr h0 =&gt; ?_)</span>
+<span data-line id="l329">  by_contra h3</span>
+<span data-line id="l330">  refine hc ⟨w, ?_, not_le.<b class="s005CC579B8FF">1</b> h3⟩</span>
+<span data-line id="l331">  rw [hF]</span>
+<span data-line id="l332">  exact Finset.mem_filter.<b class="s005CC579B8FF">2</b> ⟨Finset.mem_biUnion.<b class="s005CC579B8FF">2</b> ⟨w.length, Finset.mem_range.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> omega), Margin.mem_words.<b class="s005CC579B8FF">2</b> rfl⟩, hr, h0⟩</span>
+<span data-line id="l333"></span>
+<span data-line id="l334"><b class="sD73A49F97583">end</b> Random</span>
+<span data-line id="l335"></span>
+<span data-line id="l336"><b class="sD73A49F97583">end</b> Lenticulum.RandomWalks</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

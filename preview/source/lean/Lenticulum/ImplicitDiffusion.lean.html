@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ImplicitDiffusion.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="ImplicitDiffusion.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/ImplicitDiffusion.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/ImplicitDiffusion.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">ImplicitDiffusion.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/ImplicitDiffusion.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/ImplicitDiffusion.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># The implicit diffusion learner: its field and its answers</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">Vault note: `Implicit Diffusion Learners`, §3 (Theorem, the stop-gradient field is conservative) and</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">§4 (inference is a proximal point). Julia: `field_nodes`, `implicit_infer`</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">(`lib/VariationalDiffusion.jl/src/implicit.jl`).</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">The nodes are fixed and finite, which is what the code evaluates. Tweedie&#039;s formula is the hypothesis</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">`hε`: the predictor is the exact one, `ε_θ(x, t_k) = -σ_k ∇log p_{t_k}(x)`. It is proved for optimal</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">predictors in `Tweedie.lean`.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">section</b> Field</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">variable</b> {E K : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [Fintype K]</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-- The potential of the field over the nodes, linear term included. `c k` is the weight `w_k λ_k`. -/</b></span>
+<span data-line id="l24"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">nodePotential</b> (c α σ : K → ℝ) (e : K → E) (logp : K → E → ℝ) (z : E) : ℝ :=</span>
+<span data-line id="l25">  -∑ k, c k * (σ k / α k) * logp k (α k • z + σ k • e k) - ⟪∑ k, c k • e k, z⟫_ℝ</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s6A737D6A737D">/-- The field `g(z) = Σ_k w_k λ_k (ε_θ(α_k z + σ_k ε_k, t_k) - ε_k)`. -/</b></span>
+<span data-line id="l28"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">nodeField</b> (c α σ : K → ℝ) (e : K → E) (eps : K → E → E) (z : E) : E :=</span>
+<span data-line id="l29">  ∑ k, c k • (eps k (α k • z + σ k • e k) - e k)</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s6A737D6A737D">/-- **The stop-gradient field is conservative** when the predictor is the exact one. -/</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasGradientAt_nodePotential</b> (c α σ : K → ℝ) (hα : ∀ k, α k ≠ <b class="s005CC579B8FF">0</b>) (e : K → E)</span>
+<span data-line id="l33">    (logp : K → E → ℝ) (score eps : K → E → E)</span>
+<span data-line id="l34">    (hs : ∀ k x, HasGradientAt (logp k) (score k x) x) (hε : ∀ k x, eps k x = -σ k • score k x)</span>
+<span data-line id="l35">    (z : E) :</span>
+<span data-line id="l36">    HasGradientAt (nodePotential c α σ e logp) (nodeField c α σ e eps z) z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l37">  rw [hasGradientAt_iff_hasFDerivAt]</span>
+<span data-line id="l38">  <b class="sD73A49F97583">have</b> hin : ∀ k, HasFDerivAt (<b class="sD73A49F97583">fun</b> z : E =&gt; α k • z + σ k • e k)</span>
+<span data-line id="l39">      (α k • ContinuousLinearMap.id ℝ E) z :=</span>
+<span data-line id="l40">    <b class="sD73A49F97583">fun</b> k =&gt; ((hasFDerivAt_id z).const_smul (α k)).add_const _</span>
+<span data-line id="l41">  <b class="sD73A49F97583">have</b> hk : ∀ k, HasFDerivAt (<b class="sD73A49F97583">fun</b> z =&gt; c k * (σ k / α k) * logp k (α k • z + σ k • e k)) _ z :=</span>
+<span data-line id="l42">    <b class="sD73A49F97583">fun</b> k =&gt; (((hs k _).hasFDerivAt.comp z (hin k)).const_mul (c k * (σ k / α k)))</span>
+<span data-line id="l43">  <b class="sD73A49F97583">have</b> hsum := (HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> k (_ : k ∈ Finset.univ) =&gt; hk k).neg.sub</span>
+<span data-line id="l44">    (innerSL ℝ (∑ k, c k • e k)).hasFDerivAt</span>
+<span data-line id="l45">  refine hsum.congr_fderiv ?_</span>
+<span data-line id="l46">  ext v</span>
+<span data-line id="l47">  simp [nodeField, hε]</span>
+<span data-line id="l48">  rw [← Finset.sum_neg_distrib, ← Finset.sum_sub_distrib]</span>
+<span data-line id="l49">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> k _ =&gt; ?_</span>
+<span data-line id="l50">  field_simp [hα k]</span>
+<span data-line id="l51"></span>
+<span data-line id="l52"><b class="sD73A49F97583">end</b> Field</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="sD73A49F97583">section</b> Answers</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι]</span>
+<span data-line id="l57"></span>
+<span data-line id="l58"><b class="s6A737D6A737D">/-- `𝓔(z) = Φ(z) + ½ Σ_i ρ_i² (z_i - z₀_i)²`, with finite precisions; hard inputs are clamped instead. -/</b></span>
+<span data-line id="l59"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">queryEnergy</b> (Φ : EuclideanSpace ℝ ι → ℝ) (ρ : ι → ℝ) (z₀ z : EuclideanSpace ℝ ι) : ℝ :=</span>
+<span data-line id="l60">  Φ z + <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) ^ <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l61"></span>
+<span data-line id="l62"><b class="s6A737D6A737D">/-- `z` agrees with the evidence on the clamped coordinates, those outside `F`. -/</b></span>
+<span data-line id="l63"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsClamped</b> (F : Set ι) (z₀ z : EuclideanSpace ℝ ι) : <b class="sD73A49F97583">Prop</b> := ∀ i ∉ F, z i = z₀ i</span>
+<span data-line id="l64"></span>
+<span data-line id="l65"><b class="s6A737D6A737D">/-- `z` is an answer: clamped, and the residual `g + ρ² ⊙ (z - z₀)` vanishes on the free coordinates. -/</b></span>
+<span data-line id="l66"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsAnswer</b> (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (F : Set ι) (ρ : ι → ℝ) (z₀ z : EuclideanSpace ℝ ι) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l67">  IsClamped F z₀ z ∧ ∀ i ∈ F, g z i + ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="sD73A49F97583">variable</b> {Φ : EuclideanSpace ℝ ι → ℝ} {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} {F : Set ι} {ρ : ι → ℝ} {z₀ z : EuclideanSpace ℝ ι}</span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="s6A737D6A737D">/-- Every minimiser over the clamped set is an answer; `Φ` need not be convex. -/</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isAnswer_of_isMinOn</b> [DecidableEq ι] (hg : HasGradientAt Φ (g z) z) (hz : IsClamped F z₀ z)</span>
+<span data-line id="l73">    (hmin : ∀ z&#039;, IsClamped F z₀ z&#039; → queryEnergy Φ ρ z₀ z ≤ queryEnergy Φ ρ z₀ z&#039;) :</span>
+<span data-line id="l74">    IsAnswer g F ρ z₀ z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l75">  refine ⟨hz, <b class="sD73A49F97583">fun</b> i hi =&gt; ?_⟩</span>
+<span data-line id="l76">  set v : EuclideanSpace ℝ ι := EuclideanSpace.single i <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">with</b> hv</span>
+<span data-line id="l77">  <b class="sD73A49F97583">have</b> hline : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; z + t • v) v <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l78">    simpa using ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).smul_const v).const_add z</span>
+<span data-line id="l79">  <b class="sD73A49F97583">have</b> hΦ : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; Φ (z + t • v)) (g z i) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l80">    <b class="sD73A49F97583">have</b> h := (<b class="sD73A49F97583">show</b> HasFDerivAt Φ _ (z + (<b class="s005CC579B8FF">0</b> : ℝ) • v) <b class="sD73A49F97583">by</b> simpa using hg.hasFDerivAt).comp_hasDerivAt</span>
+<span data-line id="l81">      (<b class="s005CC579B8FF">0</b> : ℝ) hline</span>
+<span data-line id="l82">    simpa [hv, Function.comp_def, EuclideanSpace.inner_single_right] using h</span>
+<span data-line id="l83">  <b class="sD73A49F97583">have</b> hq : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ∑ j, ρ j ^ <b class="s005CC579B8FF">2</b> * ((z + t • v) j - z₀ j) ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l84">      (ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l85">    <b class="sD73A49F97583">have</b> hj : ∀ j, HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; ρ j ^ <b class="s005CC579B8FF">2</b> * ((z + t • v) j - z₀ j) ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l86">        (ρ j ^ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">2</b> * (z j - z₀ j) * v j)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l87">      <b class="sD73A49F97583">have</b> h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; z j + t * v j - z₀ j) (v j) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l88">        simpa using (((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).mul_const (v j)).const_add (z j)).sub_const (z₀ j)</span>
+<span data-line id="l89">      simpa using (h1.pow <b class="s005CC579B8FF">2</b>).const_mul (ρ j ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l90">    <b class="sD73A49F97583">have</b> h := (HasDerivAt.fun_sum <b class="sD73A49F97583">fun</b> j (_ : j ∈ Finset.univ) =&gt; hj j).const_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l91">    convert h using <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l92">    rw [Finset.sum_eq_single i]</span>
+<span data-line id="l93">    · simp [hv]; ring</span>
+<span data-line id="l94">    · intro j _ hji; simp [hv, hji]</span>
+<span data-line id="l95">    · simp</span>
+<span data-line id="l96">  <b class="sD73A49F97583">have</b> hloc : IsLocalMin (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; queryEnergy Φ ρ z₀ (z + t • v)) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l97">    Filter.Eventually.of_forall <b class="sD73A49F97583">fun</b> t =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l98">      simpa using hmin (z + t • v) <b class="sD73A49F97583">fun</b> j hj =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l99">        <b class="sD73A49F97583">have</b> : j ≠ i := <b class="sD73A49F97583">fun</b> h =&gt; hj (h ▸ hi)</span>
+<span data-line id="l100">        simp [hv, this, hz j hj]</span>
+<span data-line id="l101">  exact hloc.hasDerivAt_eq_zero (hΦ.add hq)</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s6A737D6A737D">/-- The first-order inequality of a convex function. -/</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inner_gradient_le_sub</b> (hΦ : ConvexOn ℝ Set.univ Φ) (hg : HasGradientAt Φ (g z) z) (z&#039; : EuclideanSpace ℝ ι) :</span>
+<span data-line id="l105">    ⟪g z, z&#039; - z⟫_ℝ ≤ Φ z&#039; - Φ z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> hc : ConvexOn ℝ Set.univ (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; Φ (AffineMap.lineMap z z&#039; t)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l107">    simpa [Function.comp_def] using hΦ.comp_affineMap (AffineMap.lineMap z z&#039;)</span>
+<span data-line id="l108">  <b class="sD73A49F97583">have</b> hd : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; Φ (AffineMap.lineMap z z&#039; t)) ⟪g z, z&#039; - z⟫_ℝ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l109">    <b class="sD73A49F97583">have</b> hl : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; AffineMap.lineMap z z&#039; t) (z&#039; - z) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l110">      AffineMap.hasDerivAt_lineMap</span>
+<span data-line id="l111">    <b class="sD73A49F97583">have</b> h := (<b class="sD73A49F97583">show</b> HasFDerivAt Φ _ (AffineMap.lineMap z z&#039; (<b class="s005CC579B8FF">0</b> : ℝ)) <b class="sD73A49F97583">by</b></span>
+<span data-line id="l112">      simpa using hg.hasFDerivAt).comp_hasDerivAt (<b class="s005CC579B8FF">0</b> : ℝ) hl</span>
+<span data-line id="l113">    simpa [Function.comp_def] using h</span>
+<span data-line id="l114">  simpa [slope_def_field] using</span>
+<span data-line id="l115">    hc.le_slope_of_hasDerivAt (Set.mem_univ <b class="s005CC579B8FF">0</b>) (Set.mem_univ <b class="s005CC579B8FF">1</b>) zero_lt_one hd</span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s6A737D6A737D">/-- For a convex potential an answer beats every clamped point by the squared distance in the metric</b></span>
+<span data-line id="l118"><b class="s6A737D6A737D">`ρ²`. -/</b></span>
+<span data-line id="l119"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">queryEnergy_add_le</b> (hΦ : ConvexOn ℝ Set.univ Φ) (hg : HasGradientAt Φ (g z) z)</span>
+<span data-line id="l120">    (hz : IsAnswer g F ρ z₀ z) {z&#039; : EuclideanSpace ℝ ι} (hz&#039; : IsClamped F z₀ z&#039;) :</span>
+<span data-line id="l121">    queryEnergy Φ ρ z₀ z + <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z&#039; i - z i) ^ <b class="s005CC579B8FF">2</b> ≤ queryEnergy Φ ρ z₀ z&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l122">  <b class="sD73A49F97583">have</b> h1 := inner_gradient_le_sub hΦ hg z&#039;</span>
+<span data-line id="l123">  <b class="sD73A49F97583">have</b> h2 : ⟪g z, z&#039; - z⟫_ℝ = -∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) * (z&#039; i - z i) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">    rw [PiLp.inner_apply, ← Finset.sum_neg_distrib]</span>
+<span data-line id="l125">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l126">    by_cases hi : i ∈ F</span>
+<span data-line id="l127">    · <b class="sD73A49F97583">have</b> := hz.<b class="s005CC579B8FF">2</b> i hi</span>
+<span data-line id="l128">      simp only [PiLp.sub_apply, RCLike.inner_apply, conj_trivial]</span>
+<span data-line id="l129">      linear_combination (z&#039; i - z i) * this</span>
+<span data-line id="l130">    · simp [hz.<b class="s005CC579B8FF">1</b> i hi, hz&#039; i hi]</span>
+<span data-line id="l131">  <b class="sD73A49F97583">have</b> h3 : (∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z&#039; i - z₀ i) ^ <b class="s005CC579B8FF">2</b>) = (∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) ^ <b class="s005CC579B8FF">2</b>) +</span>
+<span data-line id="l132">      <b class="s005CC579B8FF">2</b> * (∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z i - z₀ i) * (z&#039; i - z i)) + ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z&#039; i - z i) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l133">    rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]</span>
+<span data-line id="l134">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l135">  simp only [queryEnergy]</span>
+<span data-line id="l136">  linarith</span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="s6A737D6A737D">/-- **Inference is a proximal point, convex case.** An answer minimises `Φ + ½‖z - z₀‖²_{ρ²}` over the</b></span>
+<span data-line id="l139"><b class="s6A737D6A737D">clamped set, so it is the proximal point of `Φ` in the metric `ρ²`. -/</b></span>
+<span data-line id="l140"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isMinOn_of_isAnswer</b> (hΦ : ConvexOn ℝ Set.univ Φ) (hg : HasGradientAt Φ (g z) z)</span>
+<span data-line id="l141">    (hz : IsAnswer g F ρ z₀ z) :</span>
+<span data-line id="l142">    ∀ z&#039;, IsClamped F z₀ z&#039; → queryEnergy Φ ρ z₀ z ≤ queryEnergy Φ ρ z₀ z&#039; := <b class="sD73A49F97583">fun</b> z&#039; hz&#039; =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">  <b class="sD73A49F97583">have</b> h := queryEnergy_add_le hΦ hg hz hz&#039;</span>
+<span data-line id="l144">  <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">0</b> ≤ ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z&#039; i - z i) ^ <b class="s005CC579B8FF">2</b> := Finset.sum_nonneg <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l145">  linarith</span>
+<span data-line id="l146"></span>
+<span data-line id="l147"><b class="s6A737D6A737D">/-- With every free coordinate anchored there is at most one answer. -/</b></span>
+<span data-line id="l148"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isAnswer_unique</b> (hΦ : ConvexOn ℝ Set.univ Φ) (hg : ∀ z, HasGradientAt Φ (g z) z)</span>
+<span data-line id="l149">    (hρ : ∀ i ∈ F, ρ i ≠ <b class="s005CC579B8FF">0</b>) {z&#039; : EuclideanSpace ℝ ι} (hz : IsAnswer g F ρ z₀ z) (hz&#039; : IsAnswer g F ρ z₀ z&#039;) :</span>
+<span data-line id="l150">    z = z&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l151">  <b class="sD73A49F97583">have</b> h := queryEnergy_add_le hΦ (hg z) hz hz&#039;.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l152">  <b class="sD73A49F97583">have</b> h&#039; := isMinOn_of_isAnswer hΦ (hg z&#039;) hz&#039; z hz.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> hn : ∀ i ∈ Finset.univ, <b class="s005CC579B8FF">0</b> ≤ ρ i ^ <b class="s005CC579B8FF">2</b> * (z&#039; i - z i) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l154">  <b class="sD73A49F97583">have</b> h0 : ∑ i, ρ i ^ <b class="s005CC579B8FF">2</b> * (z&#039; i - z i) ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l155">    le_antisymm (<b class="sD73A49F97583">by</b> linarith) (Finset.sum_nonneg hn)</span>
+<span data-line id="l156">  ext i</span>
+<span data-line id="l157">  by_cases hi : i ∈ F</span>
+<span data-line id="l158">  · <b class="sD73A49F97583">have</b> := (Finset.sum_eq_zero_iff_of_nonneg hn).<b class="s005CC579B8FF">1</b> h0 i (Finset.mem_univ i)</span>
+<span data-line id="l159">    <b class="sD73A49F97583">have</b> := (mul_eq_zero.<b class="s005CC579B8FF">1</b> this).resolve_left (pow_ne_zero <b class="s005CC579B8FF">2</b> (hρ i hi))</span>
+<span data-line id="l160">    linarith [pow_eq_zero_iff (two_ne_zero) |&gt;.<b class="s005CC579B8FF">1</b> this]</span>
+<span data-line id="l161">  · rw [hz.<b class="s005CC579B8FF">1</b> i hi, hz&#039;.<b class="s005CC579B8FF">1</b> i hi]</span>
+<span data-line id="l162"></span>
+<span data-line id="l163"><b class="sD73A49F97583">end</b> Answers</span>
+<span data-line id="l164"></span>
+<span data-line id="l165"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

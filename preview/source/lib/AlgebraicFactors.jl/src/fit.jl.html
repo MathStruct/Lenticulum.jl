@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>fit.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="fit.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/AlgebraicFactors.jl/src/fit.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/AlgebraicFactors.jl/src/fit.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">fit.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/AlgebraicFactors.jl/src/fit.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/AlgebraicFactors.jl/src/fit.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># All fitting and membership calculations use dense CPU Float64 arrays.</b></span>
+<span data-line id="l2"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_joint_vector</b>(f, values, name)</span>
+<span data-line id="l3">    values <b class="sD73A49F97583">isa</b> AbstractArray{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l4">        (<b class="s005CC579B8FF">size</b>(values) <b class="sD73A49F97583">==</b> f<b class="sD73A49F97583">.</b>alphabets <b class="sD73A49F97583">||</b></span>
+<span data-line id="l5">         (values <b class="sD73A49F97583">isa</b> AbstractVector <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(values) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(f<b class="sD73A49F97583">.</b>A, <b class="s005CC579B8FF">2</b>))) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l6">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$name</b><b class="s032F629ECBFF"> must have size </b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">alphabets)</b><b class="s032F629ECBFF"> or be a joint-state vector&quot;</b>))</span>
+<span data-line id="l7">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>.(<b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">collect</b>(values)))</span>
+<span data-line id="l8">    <b class="s005CC579B8FF">all</b>(x <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">isfinite</b>(x) <b class="sD73A49F97583">&amp;&amp;</b> x <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0</b>, v) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l9">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$name</b><b class="s032F629ECBFF"> must contain finite non-negative reals representable in Float64&quot;</b>))</span>
+<span data-line id="l10">    <b class="sD73A49F97583">return</b> v</span>
+<span data-line id="l11"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_probability_vector</b>(f, p; positive <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l14">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_joint_vector</b>(f, p, <b class="s032F629ECBFF">&quot;p&quot;</b>)</span>
+<span data-line id="l15">    positive <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">&gt;</b>(<b class="s005CC579B8FF">0</b>), v) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l16">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;p must be strictly positive; use binomials at the boundary&quot;</b>))</span>
+<span data-line id="l17">    <b class="s005CC579B8FF">isapprox</b>(<b class="s005CC579B8FF">sum</b>(v), <b class="s005CC579B8FF">1</b>; atol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-12</b>, rtol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-8</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l18">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;p must sum to one (atol=1e-12, rtol=1e-8)&quot;</b>))</span>
+<span data-line id="l19">    <b class="sD73A49F97583">return</b> v</span>
+<span data-line id="l20"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s6A737D6A737D"># B = (I - 11&#039;/m)A&#039;. Q spans its image; R = V/S is its inverse on</b></span>
+<span data-line id="l23"><b class="s6A737D6A737D"># that image. R*β is orthogonal to ker(B), hence minimum norm in its gauge class.</b></span>
+<span data-line id="l24"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_fit_chart</b>(A)</span>
+<span data-line id="l25">    B <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix{Float64}</b>(<b class="s005CC579B8FF">transpose</b>(A))</span>
+<span data-line id="l26">    <b class="s005CC579B8FF">all</b>(isfinite, B) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;A must be representable in Float64&quot;</b>))</span>
+<span data-line id="l27">    B <b class="sD73A49F97583">.-= </b><b class="s005CC579B8FF">sum</b>(B; dims <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">size</b>(B, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l28">    F <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">svd</b>(B)</span>
+<span data-line id="l29">    cutoff <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(F<b class="sD73A49F97583">.</b>S) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0.0 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">maximum</b>(<b class="s005CC579B8FF">size</b>(B)) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(Float64) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">maximum</b>(F<b class="sD73A49F97583">.</b>S)</span>
+<span data-line id="l30">    k <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">count</b>(<b class="sD73A49F97583">&gt;</b>(cutoff), F<b class="sD73A49F97583">.</b>S)</span>
+<span data-line id="l31">    <b class="sD73A49F97583">return</b> F<b class="sD73A49F97583">.</b>U[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>k], F<b class="sD73A49F97583">.</b>V[:, <b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>k] <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">transpose</b>(F<b class="sD73A49F97583">.</b>S[<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>k])</span>
+<span data-line id="l32"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s6F42C1B392F0">_moment_residual</b>(A, p, t) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(abs, A <b class="sD73A49F97583">*</b> p <b class="sD73A49F97583">-</b> t; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>)</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_newton_fit</b>(Q, q, A, t, tol, maxiter)</span>
+<span data-line id="l37">    β <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">size</b>(Q, <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l38">    logp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_lognormalise</b>(Q <b class="sD73A49F97583">*</b> β)</span>
+<span data-line id="l39">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(logp)</span>
+<span data-line id="l40">    iterations <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l41">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>maxiter</span>
+<span data-line id="l42">        <b class="s005CC579B8FF">_moment_residual</b>(A, p, t) <b class="sD73A49F97583">&lt;=</b> tol <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l43">        g <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">transpose</b>(Q) <b class="sD73A49F97583">*</b> (q <b class="sD73A49F97583">-</b> p)</span>
+<span data-line id="l44">        μ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">transpose</b>(Q) <b class="sD73A49F97583">*</b> p</span>
+<span data-line id="l45">        C <b class="sD73A49F97583">=</b> Q <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">transpose</b>(μ)</span>
+<span data-line id="l46">        H <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(<b class="s005CC579B8FF">transpose</b>(C) <b class="sD73A49F97583">*</b> (p <b class="sD73A49F97583">.*</b> C))</span>
+<span data-line id="l47">        <b class="s6A737D6A737D"># The covariance is positive definite in exact arithmetic at finite β.</b></span>
+<span data-line id="l48">        <b class="s6A737D6A737D"># A spectral floor keeps a numerical near-boundary solve finite and ascending.</b></span>
+<span data-line id="l49">        E <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigen</b>(H)</span>
+<span data-line id="l50">        floor <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">eps</b>(Float64) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">maximum</b>(E<b class="sD73A49F97583">.</b>values; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>), <b class="s005CC579B8FF">floatmin</b>(Float64))</span>
+<span data-line id="l51">        step <b class="sD73A49F97583">=</b> E<b class="sD73A49F97583">.</b>vectors <b class="sD73A49F97583">*</b> ((<b class="s005CC579B8FF">transpose</b>(E<b class="sD73A49F97583">.</b>vectors) <b class="sD73A49F97583">*</b> g) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">max</b>.(E<b class="sD73A49F97583">.</b>values, floor))</span>
+<span data-line id="l52">        slope <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(g, step)</span>
+<span data-line id="l53">        <b class="s005CC579B8FF">isfinite</b>(slope) <b class="sD73A49F97583">&amp;&amp;</b> slope <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| break</b></span>
+<span data-line id="l54">        ll <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(q, logp)</span>
+<span data-line id="l55">        accepted <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l56">        α <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1.0</b></span>
+<span data-line id="l57">        <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">60</b></span>
+<span data-line id="l58">            candidate <b class="sD73A49F97583">=</b> β <b class="sD73A49F97583">+</b> α <b class="sD73A49F97583">*</b> step</span>
+<span data-line id="l59">            logits <b class="sD73A49F97583">=</b> Q <b class="sD73A49F97583">*</b> candidate</span>
+<span data-line id="l60">            <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">all</b>(isfinite, logits)</span>
+<span data-line id="l61">                lp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_lognormalise</b>(logits)</span>
+<span data-line id="l62">                <b class="s6A737D6A737D"># Roundoff allowance matters once the likelihood gain is below eps,</b></span>
+<span data-line id="l63">                <b class="s6A737D6A737D"># even though moment matching can still improve substantially.</b></span>
+<span data-line id="l64">                <b class="sD73A49F97583">if</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(q, lp) <b class="sD73A49F97583">&gt;=</b> ll <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1e-4 </b><b class="sD73A49F97583">*</b> α <b class="sD73A49F97583">*</b> slope <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">8eps</b>(Float64) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">abs</b>(ll))</span>
+<span data-line id="l65">                    β, logp <b class="sD73A49F97583">=</b> candidate, lp</span>
+<span data-line id="l66">                    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(logp)</span>
+<span data-line id="l67">                    accepted <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l68">                    <b class="sD73A49F97583">break</b></span>
+<span data-line id="l69">                <b class="sD73A49F97583">end</b></span>
+<span data-line id="l70">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l71">            α <b class="sD73A49F97583">*= </b><b class="s005CC579B8FF">0.5</b></span>
+<span data-line id="l72">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l73">        accepted <b class="sD73A49F97583">|| break</b></span>
+<span data-line id="l74">        iterations <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l75">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l76">    <b class="sD73A49F97583">return</b> β, iterations</span>
+<span data-line id="l77"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_logmass</b>(logp, inds)</span>
+<span data-line id="l80">    peak <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(logp[inds])</span>
+<span data-line id="l81">    <b class="sD73A49F97583">return</b> peak <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">sum</b>(x <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">exp</b>(x <b class="sD73A49F97583">-</b> peak), logp[inds]))</span>
+<span data-line id="l82"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_ipf_fit</b>(Q, A, t, tol, maxiter)</span>
+<span data-line id="l85">    logp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill</b>(<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">log</b>(<b class="s005CC579B8FF">size</b>(A, <b class="s005CC579B8FF">2</b>)), <b class="s005CC579B8FF">size</b>(A, <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l86">    groups <b class="sD73A49F97583">=</b> [(<b class="s005CC579B8FF">findall</b>(<b class="sD73A49F97583">==</b>(<b class="s005CC579B8FF">1</b>), row), <b class="s005CC579B8FF">findall</b>(<b class="sD73A49F97583">==</b>(<b class="s005CC579B8FF">0</b>), row)) <b class="sD73A49F97583">for</b> row <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachrow</b>(A)]</span>
+<span data-line id="l87">    iterations <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l88">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>maxiter</span>
+<span data-line id="l89">        <b class="s005CC579B8FF">_moment_residual</b>(A, <b class="s005CC579B8FF">exp</b>.(logp), t) <b class="sD73A49F97583">&lt;=</b> tol <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l90">        <b class="sD73A49F97583">for</b> (r, (yes, no)) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(groups)</span>
+<span data-line id="l91">            (<b class="s005CC579B8FF">isempty</b>(yes) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">isempty</b>(no)) <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l92">            tr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">clamp</b>(t[r], <b class="s005CC579B8FF">0.0</b>, <b class="s005CC579B8FF">1.0</b>) <b class="s6A737D6A737D"># Remove summation roundoff at binary endpoints.</b></span>
+<span data-line id="l93">            δ <b class="sD73A49F97583">=</b> tr <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? -</b><b class="s005CC579B8FF">32.0 </b><b class="sD73A49F97583">:</b> tr <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">32.0 </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l94">                <b class="s005CC579B8FF">log</b>(tr) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">log1p</b>(<b class="sD73A49F97583">-</b>tr) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">_logmass</b>(logp, no) <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">_logmass</b>(logp, yes)</span>
+<span data-line id="l95">            logp[yes] <b class="sD73A49F97583">.+=</b> δ</span>
+<span data-line id="l96">            logp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_lognormalise</b>(logp)</span>
+<span data-line id="l97">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l98">        iterations <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l99">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l100">    <b class="s6A737D6A737D"># Project out accumulated constant/gauge roundoff before recovering parameters.</b></span>
+<span data-line id="l101">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">transpose</b>(Q) <b class="sD73A49F97583">*</b> (logp <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">sum</b>(logp) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">length</b>(logp)), iterations</span>
+<span data-line id="l102"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l105"><b class="s032F629ECBFF">    fit_mle(f::ToricFactor, counts; method = :newton, tol = 1e-10, maxiter = 1000)</b></span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="s032F629ECBFF">Fit the normalised model to finite non-negative real counts with positive total.</b></span>
+<span data-line id="l108"><b class="s032F629ECBFF">`counts` is an array of size `f.alphabets` or a vector in joint-state order (first</b></span>
+<span data-line id="l109"><b class="s032F629ECBFF">variable fastest). Calculations use dense CPU Float64 arrays and log probabilities.</b></span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s032F629ECBFF">Return `(η, p, converged, iterations, residual, existence)`. `p` is a vector in factor</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">order, reproduced by `ps = (η = η,)`. `η` is the minimum Euclidean norm representative</b></span>
+<span data-line id="l113"><b class="s032F629ECBFF">modulo `ker((I - 11&#039;/m)A&#039;)`, computed by an SVD with relative cutoff</b></span>
+<span data-line id="l114"><b class="s032F629ECBFF">`max(size(A)...) * eps(Float64)`. `residual = norm(A*p - A*counts/sum(counts), Inf)`;</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">`converged` means exactly `residual ≤ tol`. `iterations` counts accepted Newton steps</b></span>
+<span data-line id="l116"><b class="s032F629ECBFF">or complete IPF sweeps; an exhausted budget or stalled line search can return false.</b></span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s032F629ECBFF">`:newton` uses an orthonormal basis of centred logits, their covariance Hessian,</b></span>
+<span data-line id="l119"><b class="s032F629ECBFF">and backtracking on the per-observation log-likelihood. Redundant rows and designs</b></span>
+<span data-line id="l120"><b class="s032F629ECBFF">without a constant row are supported. `:ipf` requires entries in `{0,1}` and cycles</b></span>
+<span data-line id="l121"><b class="s032F629ECBFF">over rows, exactly setting each binary feature&#039;s mean using its log odds. At target</b></span>
+<span data-line id="l122"><b class="s032F629ECBFF">0 or 1 the exact update is infinite; use a finite log-odds step of -32 or +32 per</b></span>
+<span data-line id="l123"><b class="s032F629ECBFF">sweep instead, approaching the endpoint while retaining finite parameters.</b></span>
+<span data-line id="l124"></span>
+<span data-line id="l125"><b class="s032F629ECBFF">`existence` is separate from convergence: `:exists` certifies the ordinary MLE only</b></span>
+<span data-line id="l126"><b class="s032F629ECBFF">when every count is strictly positive (the target is then a positive convex</b></span>
+<span data-line id="l127"><b class="s032F629ECBFF">combination of all columns, hence in their relative interior). Otherwise it is</b></span>
+<span data-line id="l128"><b class="s032F629ECBFF">`:suspected_boundary` if the centred logit norm has grown from zero to at least 10</b></span>
+<span data-line id="l129"><b class="s032F629ECBFF">and `m*minimum(p) ≤ 1e-8`; it is `:unknown` otherwise. This heuristic is no proof of</b></span>
+<span data-line id="l130"><b class="s032F629ECBFF">non-existence. A boundary extended MLE can satisfy the moment tolerance while its</b></span>
+<span data-line id="l131"><b class="s032F629ECBFF">finite parameter approximations grow, so `converged` and `:suspected_boundary` can</b></span>
+<span data-line id="l132"><b class="s032F629ECBFF">occur together. No LP existence test or exact boundary parameter is returned.</b></span>
+<span data-line id="l133"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l134"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">fit_mle</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, counts; method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:newton</b>, tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-10</b>, maxiter <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1000</b>)</span>
+<span data-line id="l135">    method <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:newton</b>, <b class="s005CC579B8FF">:ipf</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;method must be :newton or :ipf&quot;</b>))</span>
+<span data-line id="l136">    tol <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(tol) <b class="sD73A49F97583">&amp;&amp;</b> tol <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;tol must be finite and positive&quot;</b>))</span>
+<span data-line id="l137">    maxiter <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">&amp;&amp; !</b>(maxiter <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">&amp;&amp;</b> maxiter <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">||</b></span>
+<span data-line id="l138">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;maxiter must be a non-negative integer&quot;</b>))</span>
+<span data-line id="l139">    u <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_joint_vector</b>(f, counts, <b class="s032F629ECBFF">&quot;counts&quot;</b>)</span>
+<span data-line id="l140">    peak <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(u)</span>
+<span data-line id="l141">    peak <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;counts must have positive total&quot;</b>))</span>
+<span data-line id="l142">    <b class="s6A737D6A737D"># Scaling first also accepts finite counts whose unscaled total would overflow.</b></span>
+<span data-line id="l143">    q <b class="sD73A49F97583">=</b> u <b class="sD73A49F97583">./</b> peak</span>
+<span data-line id="l144">    q <b class="sD73A49F97583">./= </b><b class="s005CC579B8FF">sum</b>(q)</span>
+<span data-line id="l145">    A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix{Float64}</b>(f<b class="sD73A49F97583">.</b>A)</span>
+<span data-line id="l146">    method <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">:ipf </b><b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">all</b>(x <b class="sD73A49F97583">-&gt;</b> x <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">||</b> x <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b>, f<b class="sD73A49F97583">.</b>A) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l147">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;IPF requires a design with entries in {0,1}&quot;</b>))</span>
+<span data-line id="l148">    Q, R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_fit_chart</b>(f<b class="sD73A49F97583">.</b>A)</span>
+<span data-line id="l149">    t <b class="sD73A49F97583">=</b> A <b class="sD73A49F97583">*</b> q</span>
+<span data-line id="l150">    β, iterations <b class="sD73A49F97583">=</b> method <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">:newton </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_newton_fit</b>(Q, q, A, t, tol, maxiter) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l151">        <b class="s005CC579B8FF">_ipf_fit</b>(Q, A, t, tol, maxiter)</span>
+<span data-line id="l152">    η <b class="sD73A49F97583">=</b> R <b class="sD73A49F97583">*</b> β</span>
+<span data-line id="l153">    <b class="s6A737D6A737D"># Report the probabilities of the returned parameter, including chart roundoff.</b></span>
+<span data-line id="l154">    logp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_lognormalise</b>(<b class="s005CC579B8FF">_logits</b>(f, (; η)))</span>
+<span data-line id="l155">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">exp</b>.(logp)</span>
+<span data-line id="l156">    residual <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_moment_residual</b>(A, p, t)</span>
+<span data-line id="l157">    centred <b class="sD73A49F97583">=</b> logp <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">sum</b>(logp) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">length</b>(logp)</span>
+<span data-line id="l158">    existence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">&gt;</b>(<b class="s005CC579B8FF">0</b>), u) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:exists </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l159">        LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(centred) <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">10 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(p) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">minimum</b>(p) <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">1e-8 </b><b class="sD73A49F97583">?</b></span>
+<span data-line id="l160">        <b class="s005CC579B8FF">:suspected_boundary </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:unknown</b></span>
+<span data-line id="l161">    <b class="sD73A49F97583">return</b> (; η, p, converged <b class="sD73A49F97583">=</b> residual <b class="sD73A49F97583">&lt;=</b> tol, iterations, residual, existence)</span>
+<span data-line id="l162"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l163"></span>
+<span data-line id="l164"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l165"><b class="s032F629ECBFF">    inmodel(f::ToricFactor, p; atol = 1e-8) -&gt; Bool</b></span>
+<span data-line id="l166"></span>
+<span data-line id="l167"><b class="s032F629ECBFF">Test positive model membership by least squares: `log(p)` must lie in the row space</b></span>
+<span data-line id="l168"><b class="s032F629ECBFF">of `[ones(1,m); A]`. `atol` bounds the Euclidean (2-norm) projection residual in log</b></span>
+<span data-line id="l169"><b class="s032F629ECBFF">probabilities, not a probability error. Uses the same SVD rank cutoff as `fit_mle`.</b></span>
+<span data-line id="l170"><b class="s032F629ECBFF">`p` must be a finite, strictly positive probability vector or an array of size</b></span>
+<span data-line id="l171"><b class="s032F629ECBFF">`f.alphabets`, in factor order; otherwise throw `ArgumentError`. Normalisation is</b></span>
+<span data-line id="l172"><b class="s032F629ECBFF">checked with `atol=1e-12, rtol=1e-8`, independently of the membership tolerance.</b></span>
+<span data-line id="l173"><b class="s032F629ECBFF">Boundary membership requires binomials; see [`binomial_residuals`](@ref).</b></span>
+<span data-line id="l174"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l175"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">inmodel</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, p; atol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-8</b>)</span>
+<span data-line id="l176">    atol <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(atol) <b class="sD73A49F97583">&amp;&amp;</b> atol <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">||</b></span>
+<span data-line id="l177">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;atol must be finite and non-negative&quot;</b>))</span>
+<span data-line id="l178">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_probability_vector</b>(f, p; positive <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l179">    Q, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_fit_chart</b>(f<b class="sD73A49F97583">.</b>A)</span>
+<span data-line id="l180">    centred <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">log</b>.(v)</span>
+<span data-line id="l181">    centred <b class="sD73A49F97583">.-= </b><b class="s005CC579B8FF">sum</b>(centred) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">length</b>(centred)</span>
+<span data-line id="l182">    <b class="sD73A49F97583">return</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(centred <b class="sD73A49F97583">-</b> Q <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">transpose</b>(Q) <b class="sD73A49F97583">*</b> centred)) <b class="sD73A49F97583">&lt;=</b> atol</span>
+<span data-line id="l183"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l184"></span>
+<span data-line id="l185"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l186"><b class="s032F629ECBFF">    binomial_residuals(f::ToricFactor, p, moves) -&gt; Vector{Float64}</b></span>
+<span data-line id="l187"></span>
+<span data-line id="l188"><b class="s032F629ECBFF">Evaluate `prod(p.^u⁺) - prod(p.^u⁻)` for each supplied integer-vector move `u`.</b></span>
+<span data-line id="l189"><b class="s032F629ECBFF">`p` is a finite non-negative probability vector/array in factor order, including</b></span>
+<span data-line id="l190"><b class="s032F629ECBFF">boundary points. Every move must have length `prod(f.alphabets)`, `sum(u) == 0`,</b></span>
+<span data-line id="l191"><b class="s032F629ECBFF">and `A*u == 0`; these kernel checks use exact BigInt arithmetic. Invalid inputs</b></span>
+<span data-line id="l192"><b class="s032F629ECBFF">throw `ArgumentError`. Products use log space, treating empty products as 1 and</b></span>
+<span data-line id="l193"><b class="s032F629ECBFF">positive powers of zero as 0. A supplied collection need not be a Markov basis;</b></span>
+<span data-line id="l194"><b class="s032F629ECBFF">vanishing on it alone does not certify general boundary membership. No basis is computed.</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l196"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">binomial_residuals</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ToricFactor</b>, p, moves)</span>
+<span data-line id="l197">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_probability_vector</b>(f, p)</span>
+<span data-line id="l198">    A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">BigInt</b>.(f<b class="sD73A49F97583">.</b>A)</span>
+<span data-line id="l199">    result <b class="sD73A49F97583">=</b> Float64[]</span>
+<span data-line id="l200">    <b class="sD73A49F97583">for</b> u <b class="sD73A49F97583">in</b> moves</span>
+<span data-line id="l201">        u <b class="sD73A49F97583">isa</b> AbstractVector{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Integer</b>} <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(u) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(v) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l202">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;each move must be an integer joint-state vector&quot;</b>))</span>
+<span data-line id="l203">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">BigInt</b>.(u)</span>
+<span data-line id="l204">        <b class="s005CC579B8FF">iszero</b>(<b class="s005CC579B8FF">sum</b>(b)) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(iszero, A <b class="sD73A49F97583">*</b> b) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l205">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;each move must lie in the integer kernel of [1&#039;; A]&quot;</b>))</span>
+<span data-line id="l206">        products <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">do</b> sign</span>
+<span data-line id="l207">            s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l208">            <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(v)</span>
+<span data-line id="l209">                exponent <b class="sD73A49F97583">=</b> sign <b class="sD73A49F97583">*</b> b[i]</span>
+<span data-line id="l210">                exponent <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l211">                v[i] <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l212">                <b class="s6A737D6A737D"># log(1) is exactly zero, even for exponents too large for Float64.</b></span>
+<span data-line id="l213">                v[i] <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">||</b> (s <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">Float64</b>(exponent) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">log</b>(v[i]))</span>
+<span data-line id="l214">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l215">            <b class="s005CC579B8FF">exp</b>(s)</span>
+<span data-line id="l216">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l217">        <b class="s005CC579B8FF">push!</b>(result, products[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">-</b> products[<b class="s005CC579B8FF">2</b>])</span>
+<span data-line id="l218">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l219">    <b class="sD73A49F97583">return</b> result</span>
+<span data-line id="l220"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

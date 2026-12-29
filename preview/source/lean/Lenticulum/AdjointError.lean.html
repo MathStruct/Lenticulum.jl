@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AdjointError.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="AdjointError.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/AdjointError.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/AdjointError.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">AdjointError.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/AdjointError.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/AdjointError.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.Deriv.MeanValue</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.Adjoint</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.Calculus</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Matrix.Notation</span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># The adjoint gradient with tolerances, and with another Jacobian</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">`vault/Relation Learners/Backpropagation through Implicit Inference.md` §6 and §9. An answer `z⋆` is a root of a</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">residual `r` (its free part, at a fixed query), and the gradient of a loss `ℓ(z⋆)` in the inputs is</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">`c(z⋆) + B(z⋆)ᵀ λ⋆` with `J(z⋆)ᵀ λ⋆ = -∇ℓ(z⋆)`. Here `J` and `B` are the derivatives of `r` in the state and in</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">the inputs, and `c` is the part of the gradient that does not go through the free state.</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `norm_sub_root_le`: a state with residual `δ` is within `δ / μ` of the root, if `J ≥ μ` between them.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `norm_adjoint_error_le`, `norm_gradient_error_le`: with a residual `δ` in the answer and `η` in the adjoint</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">  equation, the error of the gradient is at most a constant times `δ` plus a constant times `η`, explicitly.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `norm_surrogate_error_le`, `inner_surrogate_pos`: the same for an adjoint solve with another Jacobian, and</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">  when the surrogate gradient is still a descent direction.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">* `surrogate_not_descent`: that the other Jacobian is close to the right one is not enough for this. How close</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">  it has to be depends on `B` and on the size of the gradient.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">open</b> ContinuousLinearMap</span>
+<span data-line id="l24"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">namespace</b> Lenticulum.AdjointError</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="sD73A49F97583">variable</b> {H P : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]</span>
+<span data-line id="l29">  [NormedAddCommGroup P] [InnerProductSpace ℝ P] [CompleteSpace P]</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s6A737D6A737D">/-- `J ≥ μ`: the symmetric part of `J` is at least `μ`. With `μ &gt; 0` this is the code&#039;s `stable`, with a</b></span>
+<span data-line id="l32"><b class="s6A737D6A737D">margin. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Coercive</b> (μ : ℝ) (J : H →L[ℝ] H) : <b class="sD73A49F97583">Prop</b> := ∀ v, μ * ‖v‖ ^ <b class="s005CC579B8FF">2</b> ≤ ⟪v, J v⟫_ℝ</span>
+<span data-line id="l34"></span>
+<span data-line id="l35">omit [CompleteSpace H] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l36"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">le_of_mul_sq_le</b> {μ x y : ℝ} (hx : <b class="s005CC579B8FF">0</b> ≤ x) (hy : <b class="s005CC579B8FF">0</b> ≤ y) (h : μ * x ^ <b class="s005CC579B8FF">2</b> ≤ x * y) : μ * x ≤ y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l37">  rcases hx.eq_or_lt <b class="sD73A49F97583">with</b> rfl | hx</span>
+<span data-line id="l38">  · simpa using hy</span>
+<span data-line id="l39">  · exact le_of_mul_le_mul_left (<b class="sD73A49F97583">by</b> linarith [h, sq x]) hx</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- The adjoint of a coercive map is bounded below. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">Coercive.mul_norm_le_adjoint</b> {μ : ℝ} {J : H →L[ℝ] H} (h : Coercive μ J) (l : H) :</span>
+<span data-line id="l43">    μ * ‖l‖ ≤ ‖adjoint J l‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l44">  refine le_of_mul_sq_le (norm_nonneg _) (norm_nonneg _) ((h l).trans ?_)</span>
+<span data-line id="l45">  rw [← adjoint_inner_left, mul_comm]</span>
+<span data-line id="l46">  exact real_inner_le_norm _ _</span>
+<span data-line id="l47"></span>
+<span data-line id="l48">omit [CompleteSpace H] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l49"><b class="s6A737D6A737D">/-- **The error of the answer is at most its residual over the margin of stability.** -/</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_sub_root_le</b> {r : H → H} {J : H → H →L[ℝ] H} {μ : ℝ} (hμ : <b class="s005CC579B8FF">0</b> &lt; μ) {z zs : H}</span>
+<span data-line id="l51">    (hr : ∀ y ∈ segment ℝ zs z, HasFDerivAt r (J y) y) (hJ : ∀ y ∈ segment ℝ zs z, Coercive μ (J y))</span>
+<span data-line id="l52">    (h0 : r zs = <b class="s005CC579B8FF">0</b>) : ‖z - zs‖ ≤ ‖r z‖ / μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l53">  rw [le_div_iff₀&#039; hμ]</span>
+<span data-line id="l54">  refine le_of_mul_sq_le (norm_nonneg _) (norm_nonneg _) ?_</span>
+<span data-line id="l55">  set v := z - zs <b class="sD73A49F97583">with</b> hv</span>
+<span data-line id="l56">  <b class="sD73A49F97583">have</b> hseg : ∀ t ∈ Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>, zs + t • v ∈ segment ℝ zs z := <b class="sD73A49F97583">fun</b> t ht =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l57">    rw [segment_eq_image&#039;]; exact ⟨t, ht, rfl⟩</span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> hd : ∀ t ∈ Set.Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>, HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; ⟪v, r (zs + t • v)⟫_ℝ)</span>
+<span data-line id="l59">      ⟪v, J (zs + t • v) v⟫_ℝ t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l60">    intro t ht</span>
+<span data-line id="l61">    <b class="sD73A49F97583">have</b> h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; zs + t • v) v t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l62">      simpa using ((hasDerivAt_id t).smul_const v).const_add zs</span>
+<span data-line id="l63">    <b class="sD73A49F97583">have</b> h2 := (hr _ (hseg t ht)).comp_hasDerivAt t h1</span>
+<span data-line id="l64">    simpa using (hasDerivAt_const t v).inner ℝ h2</span>
+<span data-line id="l65">  obtain ⟨t, ht, h1⟩ := exists_hasDerivAt_eq_slope _ _ (zero_lt_one&#039; ℝ)</span>
+<span data-line id="l66">    (<b class="sD73A49F97583">fun</b> t ht =&gt; (hd t ht).continuousAt.continuousWithinAt) <b class="sD73A49F97583">fun</b> t ht =&gt; hd t (Set.Ioo_subset_Icc_self ht)</span>
+<span data-line id="l67">  <b class="sD73A49F97583">have</b> h2 := hJ _ (hseg t (Set.Ioo_subset_Icc_self ht)) v</span>
+<span data-line id="l68">  rw [h1] at h2</span>
+<span data-line id="l69">  simp only [one_smul, zero_smul, add_zero, h0, inner_zero_right, sub_zero, div_one, hv,</span>
+<span data-line id="l70">    add_sub_cancel] at h2</span>
+<span data-line id="l71">  exact h2.trans (real_inner_le_norm _ _)</span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="s6A737D6A737D">/-- **The error of the adjoint state.** `J`, `a` are the Jacobian and the loss gradient at the computed answer,</b></span>
+<span data-line id="l74"><b class="s6A737D6A737D">`Js`, `as` those at the root; `l` solves the adjoint equation up to `η`. -/</b></span>
+<span data-line id="l75"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_adjoint_error_le</b> {μ : ℝ} (hμ : <b class="s005CC579B8FF">0</b> &lt; μ) {J Js : H →L[ℝ] H} (hJ : Coercive μ J) (hJs : Coercive μ Js)</span>
+<span data-line id="l76">    {a as l ls : H} (hs : adjoint Js ls = -as) :</span>
+<span data-line id="l77">    ‖l - ls‖ ≤ (‖adjoint J l + a‖ + ‖a - as‖ + ‖J - Js‖ * (‖as‖ / μ)) / μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l78">  <b class="sD73A49F97583">have</b> hls : ‖ls‖ ≤ ‖as‖ / μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l79">    rw [le_div_iff₀&#039; hμ]</span>
+<span data-line id="l80">    simpa [hs] using hJs.mul_norm_le_adjoint ls</span>
+<span data-line id="l81">  rw [le_div_iff₀&#039; hμ]</span>
+<span data-line id="l82">  refine (hJ.mul_norm_le_adjoint _).trans ?_</span>
+<span data-line id="l83">  <b class="sD73A49F97583">have</b> h1 : adjoint J (l - ls) = (adjoint J l + a) - (a - as) - adjoint (J - Js) ls := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l84">    simp only [map_sub, sub_apply, hs]</span>
+<span data-line id="l85">    abel</span>
+<span data-line id="l86">  rw [h1]</span>
+<span data-line id="l87">  refine (norm_sub_le _ _).trans (add_le_add (norm_sub_le _ _) ?_)</span>
+<span data-line id="l88">  refine (le_opNorm _ _).trans ?_</span>
+<span data-line id="l89">  rw [LinearIsometryEquiv.norm_map]</span>
+<span data-line id="l90">  gcongr</span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="s6A737D6A737D">/-- **The error of the adjoint gradient with tolerances** (compare Pedregosa 2016). The computed answer `z` has</b></span>
+<span data-line id="l93"><b class="s6A737D6A737D">the residual `r z`, and the computed adjoint state `l` has the residual `adjoint (J z) l + a z`; `zs`, `ls` are</b></span>
+<span data-line id="l94"><b class="s6A737D6A737D">the exact ones. Between `zs` and `z` the residual has the derivative `J ≥ μ`; from `zs` to `z` the Jacobian, the</b></span>
+<span data-line id="l95"><b class="s6A737D6A737D">loss gradient, `B` and `c` change by at most `LJ`, `La`, `LB`, `Lc` times the distance. -/</b></span>
+<span data-line id="l96"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_gradient_error_le</b> {r : H → H} {J : H → H →L[ℝ] H} {B : H → P →L[ℝ] H} {a : H → H} {c : H → P}</span>
+<span data-line id="l97">    {μ LJ La LB Lc : ℝ} (hμ : <b class="s005CC579B8FF">0</b> &lt; μ) (hLJ : <b class="s005CC579B8FF">0</b> ≤ LJ) (hLa : <b class="s005CC579B8FF">0</b> ≤ La) (hLB : <b class="s005CC579B8FF">0</b> ≤ LB) (hLc : <b class="s005CC579B8FF">0</b> ≤ Lc) {z zs l ls : H}</span>
+<span data-line id="l98">    (hr : ∀ y ∈ segment ℝ zs z, HasFDerivAt r (J y) y) (hJ : ∀ y ∈ segment ℝ zs z, Coercive μ (J y))</span>
+<span data-line id="l99">    (h0 : r zs = <b class="s005CC579B8FF">0</b>) (hls : adjoint (J zs) ls = -a zs)</span>
+<span data-line id="l100">    (h1 : ‖J z - J zs‖ ≤ LJ * ‖z - zs‖) (h2 : ‖a z - a zs‖ ≤ La * ‖z - zs‖)</span>
+<span data-line id="l101">    (h3 : ‖B z - B zs‖ ≤ LB * ‖z - zs‖) (h4 : ‖c z - c zs‖ ≤ Lc * ‖z - zs‖) :</span>
+<span data-line id="l102">    ‖(c z + adjoint (B z) l) - (c zs + adjoint (B zs) ls)‖ ≤</span>
+<span data-line id="l103">      (Lc + LB * (‖a zs‖ / μ) + ‖B z‖ * (La + LJ * (‖a zs‖ / μ)) / μ) * (‖r z‖ / μ) +</span>
+<span data-line id="l104">        ‖B z‖ / μ * ‖adjoint (J z) l + a z‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l105">  <b class="sD73A49F97583">have</b> hd := norm_sub_root_le hμ hr hJ h0</span>
+<span data-line id="l106">  <b class="sD73A49F97583">have</b> hlsn : ‖ls‖ ≤ ‖a zs‖ / μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l107">    rw [le_div_iff₀&#039; hμ]</span>
+<span data-line id="l108">    simpa [hls] using (hJ zs (left_mem_segment ℝ _ _)).mul_norm_le_adjoint ls</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> hl := norm_adjoint_error_le hμ (hJ z (right_mem_segment ℝ _ _)) (hJ zs (left_mem_segment ℝ _ _))</span>
+<span data-line id="l110">    (a := a z) (l := l) hls</span>
+<span data-line id="l111">  set D := ‖r z‖ / μ</span>
+<span data-line id="l112">  set M := ‖a zs‖ / μ</span>
+<span data-line id="l113">  set η := ‖adjoint (J z) l + a z‖</span>
+<span data-line id="l114">  <b class="sD73A49F97583">have</b> hM : <b class="s005CC579B8FF">0</b> ≤ M := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l115">  <b class="sD73A49F97583">have</b> e : (c z + adjoint (B z) l) - (c zs + adjoint (B zs) ls) =</span>
+<span data-line id="l116">      (c z - c zs) + adjoint (B z) (l - ls) + adjoint (B z - B zs) ls := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l117">    simp only [map_sub, sub_apply]</span>
+<span data-line id="l118">    abel</span>
+<span data-line id="l119">  <b class="sD73A49F97583">have</b> hl&#039; : ‖l - ls‖ ≤ (η + La * D + LJ * D * M) / μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l120">    refine hl.trans ?_</span>
+<span data-line id="l121">    gcongr</span>
+<span data-line id="l122">    · exact h2.trans (<b class="sD73A49F97583">by</b> gcongr)</span>
+<span data-line id="l123">    · exact h1.trans (<b class="sD73A49F97583">by</b> gcongr)</span>
+<span data-line id="l124">  <b class="sD73A49F97583">have</b> n1 : ‖c z - c zs‖ ≤ Lc * D := h4.trans (<b class="sD73A49F97583">by</b> gcongr)</span>
+<span data-line id="l125">  <b class="sD73A49F97583">have</b> n2 : ‖adjoint (B z) (l - ls)‖ ≤ ‖B z‖ * ((η + La * D + LJ * D * M) / μ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l126">    refine (le_opNorm _ _).trans ?_</span>
+<span data-line id="l127">    rw [LinearIsometryEquiv.norm_map]</span>
+<span data-line id="l128">    gcongr</span>
+<span data-line id="l129">  <b class="sD73A49F97583">have</b> n3 : ‖adjoint (B z - B zs) ls‖ ≤ LB * D * M := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l130">    refine (le_opNorm _ _).trans ?_</span>
+<span data-line id="l131">    rw [LinearIsometryEquiv.norm_map]</span>
+<span data-line id="l132">    gcongr</span>
+<span data-line id="l133">    exact h3.trans (<b class="sD73A49F97583">by</b> gcongr)</span>
+<span data-line id="l134">  rw [e]</span>
+<span data-line id="l135">  refine (norm_add₃_le.trans (add_le_add (add_le_add n1 n2) n3)).trans (le_of_eq ?_)</span>
+<span data-line id="l136">  field_simp</span>
+<span data-line id="l137">  ring</span>
+<span data-line id="l138"></span>
+<span data-line id="l139"><b class="s6A737D6A737D">/-! ### Another Jacobian in the backward pass -/</b></span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="s6A737D6A737D">/-- The bias of the adjoint state when the Jacobian `Jb` is used instead of `J`. -/</b></span>
+<span data-line id="l142"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_surrogate_error_le</b> {μ μb : ℝ} (hμ : <b class="s005CC579B8FF">0</b> &lt; μ) (hμb : <b class="s005CC579B8FF">0</b> &lt; μb) {J Jb : H →L[ℝ] H}</span>
+<span data-line id="l143">    (hJ : Coercive μ J) (hJb : Coercive μb Jb) {a l lb : H} (hl : adjoint J l = -a) (hlb : adjoint Jb lb = -a) :</span>
+<span data-line id="l144">    ‖lb - l‖ ≤ ‖Jb - J‖ * (‖a‖ / μ) / μb := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l145">  <b class="sD73A49F97583">have</b> hln : ‖l‖ ≤ ‖a‖ / μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l146">    rw [le_div_iff₀&#039; hμ]</span>
+<span data-line id="l147">    simpa [hl] using hJ.mul_norm_le_adjoint l</span>
+<span data-line id="l148">  rw [le_div_iff₀&#039; hμb]</span>
+<span data-line id="l149">  refine (hJb.mul_norm_le_adjoint _).trans ?_</span>
+<span data-line id="l150">  <b class="sD73A49F97583">have</b> h1 : adjoint Jb (lb - l) = -adjoint (Jb - J) l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l151">    simp only [map_sub, sub_apply, hl, hlb]</span>
+<span data-line id="l152">    abel</span>
+<span data-line id="l153">  rw [h1, norm_neg]</span>
+<span data-line id="l154">  refine (le_opNorm _ _).trans ?_</span>
+<span data-line id="l155">  rw [LinearIsometryEquiv.norm_map]</span>
+<span data-line id="l156">  gcongr</span>
+<span data-line id="l157"></span>
+<span data-line id="l158"><b class="s6A737D6A737D">/-- **When the surrogate gradient is a descent direction**: if the bias of the adjoint state, times `‖B‖`, is</b></span>
+<span data-line id="l159"><b class="s6A737D6A737D">smaller than the gradient itself. -/</b></span>
+<span data-line id="l160"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">inner_surrogate_pos</b> {μ μb : ℝ} (hμ : <b class="s005CC579B8FF">0</b> &lt; μ) (hμb : <b class="s005CC579B8FF">0</b> &lt; μb) {J Jb : H →L[ℝ] H}</span>
+<span data-line id="l161">    (hJ : Coercive μ J) (hJb : Coercive μb Jb) {B : P →L[ℝ] H} {a l lb : H} (hl : adjoint J l = -a)</span>
+<span data-line id="l162">    (hlb : adjoint Jb lb = -a) (h : ‖B‖ * (‖Jb - J‖ * (‖a‖ / μ) / μb) &lt; ‖adjoint B l‖) :</span>
+<span data-line id="l163">    <b class="s005CC579B8FF">0</b> &lt; ⟪adjoint B lb, adjoint B l⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l164">  <b class="sD73A49F97583">have</b> h1 := norm_surrogate_error_le hμ hμb hJ hJb hl hlb</span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> h2 : ‖adjoint B (lb - l)‖ &lt; ‖adjoint B l‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l166">    refine lt_of_le_of_lt ((le_opNorm _ _).trans ?_) h</span>
+<span data-line id="l167">    rw [LinearIsometryEquiv.norm_map]</span>
+<span data-line id="l168">    gcongr</span>
+<span data-line id="l169">  <b class="sD73A49F97583">have</b> h3 : adjoint B lb = adjoint B l + adjoint B (lb - l) := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> h4 := neg_le_of_abs_le (abs_real_inner_le_norm (adjoint B (lb - l)) (adjoint B l))</span>
+<span data-line id="l171">  <b class="sD73A49F97583">have</b> h5 : <b class="s005CC579B8FF">0</b> &lt; ‖adjoint B l‖ := (norm_nonneg _).trans_lt h2</span>
+<span data-line id="l172">  rw [h3, inner_add_left, real_inner_self_eq_norm_sq]</span>
+<span data-line id="l173">  nlinarith</span>
+<span data-line id="l174"></span>
+<span data-line id="l175"><b class="sD73A49F97583">open</b> Matrix <b class="sD73A49F97583">in</b></span>
+<span data-line id="l176"><b class="s6A737D6A737D">/-- **A Jacobian close to the right one is not enough.** For every `ε` in `(0, 1)`: the right Jacobian is the</b></span>
+<span data-line id="l177"><b class="s6A737D6A737D">identity, the other one is symmetric with all entries within `ε` of it (and positive definite, with the</b></span>
+<span data-line id="l178"><b class="s6A737D6A737D">eigenvalues `1 ± ε`), and for some `B : ℝ → ℝ²`, written as the row `b` of `Bᵀ`, the surrogate gradient</b></span>
+<span data-line id="l179"><b class="s6A737D6A737D">`b ⬝ᵥ lb` points against the exact one, `b ⬝ᵥ l`. -/</b></span>
+<span data-line id="l180"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">surrogate_not_descent</b> {ε : ℝ} (h0 : <b class="s005CC579B8FF">0</b> &lt; ε) (h1 : ε &lt; <b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l181">    ∃ a l lb b : Fin <b class="s005CC579B8FF">2</b> → ℝ, (<b class="s005CC579B8FF">1</b> : Matrix (Fin <b class="s005CC579B8FF">2</b>) (Fin <b class="s005CC579B8FF">2</b>) ℝ)ᵀ *ᵥ l = -a ∧ !![<b class="s005CC579B8FF">1</b>, -ε; -ε, <b class="s005CC579B8FF">1</b>]ᵀ *ᵥ lb = -a ∧</span>
+<span data-line id="l182">      (b ⬝ᵥ lb) * (b ⬝ᵥ l) &lt; <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l183">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - ε ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> nlinarith</span>
+<span data-line id="l184">  refine ⟨![-<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>], ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>], ![<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - ε ^ <b class="s005CC579B8FF">2</b>), ε / (<b class="s005CC579B8FF">1</b> - ε ^ <b class="s005CC579B8FF">2</b>)], ![<b class="s005CC579B8FF">1</b>, -(<b class="s005CC579B8FF">2</b> / ε)], ?_, ?_, ?_⟩</span>
+<span data-line id="l185">  · ext i; fin_cases i &lt;;&gt; simp</span>
+<span data-line id="l186">  · ext i</span>
+<span data-line id="l187">    fin_cases i</span>
+<span data-line id="l188">    · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]</span>
+<span data-line id="l189">      field_simp</span>
+<span data-line id="l190">      ring</span>
+<span data-line id="l191">    · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]</span>
+<span data-line id="l192">      field_simp</span>
+<span data-line id="l193">      ring</span>
+<span data-line id="l194">  · <b class="sD73A49F97583">have</b> e : (![<b class="s005CC579B8FF">1</b>, -(<b class="s005CC579B8FF">2</b> / ε)] ⬝ᵥ ![<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - ε ^ <b class="s005CC579B8FF">2</b>), ε / (<b class="s005CC579B8FF">1</b> - ε ^ <b class="s005CC579B8FF">2</b>)]) * (![<b class="s005CC579B8FF">1</b>, -(<b class="s005CC579B8FF">2</b> / ε)] ⬝ᵥ ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>]) =</span>
+<span data-line id="l195">        -(<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - ε ^ <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l196">      simp [dotProduct, Fin.sum_univ_two]</span>
+<span data-line id="l197">      field_simp</span>
+<span data-line id="l198">      ring</span>
+<span data-line id="l199">    rw [e]</span>
+<span data-line id="l200">    exact neg_neg_of_pos (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l201"></span>
+<span data-line id="l202"><b class="sD73A49F97583">end</b> Lenticulum.AdjointError</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

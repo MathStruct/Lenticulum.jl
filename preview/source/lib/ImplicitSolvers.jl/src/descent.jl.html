@@ -1,0 +1,446 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>descent.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="descent.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/ImplicitSolvers.jl/src/descent.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/ImplicitSolvers.jl/src/descent.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">descent.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/ImplicitSolvers.jl/src/descent.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/ImplicitSolvers.jl/src/descent.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l2"><b class="s032F629ECBFF">    NewtonDescent(; step=0.05, armijo=1e-4, min_damping=1e-8)</b></span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s032F629ECBFF">Use a Newton step with Armijo backtracking on the residual norm in stable regions.</b></span>
+<span data-line id="l5"><b class="s032F629ECBFF">Else subtract `step * residual`. If backtracking exhausts the damping budget,</b></span>
+<span data-line id="l6"><b class="s032F629ECBFF">take the first step at or below `min_damping`.</b></span>
+<span data-line id="l7"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l8"><b class="sD73A49F97583">struct</b> NewtonDescent{S<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,A<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,D<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>}</span>
+<span data-line id="l9">    step<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l10">    armijo<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">A</b></span>
+<span data-line id="l11">    min_damping<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">D</b></span>
+<span data-line id="l12"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">NewtonDescent</b>(; step<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">0.05</b>, armijo<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-4</b>, min_damping<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-8</b>)</span>
+<span data-line id="l15">    <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&lt;</b> min_damping <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;min_damping must be between zero and one&quot;</b>))</span>
+<span data-line id="l16">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NewtonDescent</b>(step, armijo, min_damping)</span>
+<span data-line id="l17"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">    TrustRegion(; radius=nothing, cg_maxiters=200, cg_rtol=1e-8, precision=nothing)</b></span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s032F629ECBFF">Minimize a supplied merit using quadratic models in a ball. Use an eigendecomposition</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">with a matrix Hessian and Steihaug CG with a Hessian action. The default initial radius</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">is `0.1 * sqrt(max(size(U0, 1), 1))`. The default arithmetic precision is the machine</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">epsilon of the primal iterate type. Pass `precision` when the merit is evaluated in</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">different arithmetic.</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l28"><b class="sD73A49F97583">struct</b> TrustRegion{R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Union{Nothing,Real}</b>,T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,P<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Union{Nothing,Real}</b>}</span>
+<span data-line id="l29">    radius<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b></span>
+<span data-line id="l30">    cg_maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l31">    cg_rtol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l32">    precision<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">TrustRegion</b>(; radius<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>, cg_maxiters<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">200</b>, cg_rtol<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-8</b>, precision<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l36">    precision <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> (<b class="s005CC579B8FF">isfinite</b>(precision) <b class="sD73A49F97583">&amp;&amp;</b> precision <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l37">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;precision must be finite and positive&quot;</b>))</span>
+<span data-line id="l38">    radius <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> (<b class="s005CC579B8FF">isfinite</b>(<b class="s005CC579B8FF">primal</b>(radius)) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">primal</b>(radius) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l39">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;radius must be finite and positive&quot;</b>))</span>
+<span data-line id="l40">    cg_maxiters <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;cg_maxiters must be nonnegative&quot;</b>))</span>
+<span data-line id="l41">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">TrustRegion</b>(radius, <b class="s005CC579B8FF">Int</b>(cg_maxiters), cg_rtol, precision)</span>
+<span data-line id="l42"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l45"><b class="s032F629ECBFF">    solve_columns(problem, U0::AbstractMatrix, alg; tol::Tolerance, maxiters)</b></span>
+<span data-line id="l46"><b class="s032F629ECBFF">        -&gt; (U, reports::Vector{SolverReport}, stable::Vector{Bool})</b></span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="s032F629ECBFF">Solve independent root equations using [`NewtonDescent`](@ref) or [`TrustRegion`](@ref).</b></span>
+<span data-line id="l49"><b class="s032F629ECBFF">Supply `problem` as a named tuple of callbacks. The matrix `U` passed to a callback</b></span>
+<span data-line id="l50"><b class="s032F629ECBFF">contains just the columns to evaluate, in the order of their original indices in</b></span>
+<span data-line id="l51"><b class="s032F629ECBFF">`cols`. Callbacks should treat matrices passed to them as read-only.</b></span>
+<span data-line id="l52"></span>
+<span data-line id="l53"><b class="s032F629ECBFF">- `residual(U, cols)` returns a residual matrix shaped like `U`.</b></span>
+<span data-line id="l54"><b class="s032F629ECBFF">- `scale(U, cols)` returns a vector of tolerance scales, one per column.</b></span>
+<span data-line id="l55"><b class="s032F629ECBFF">- For Newton descent, `system(U, cols)` returns `(flags, solves)`, a Boolean vector</b></span>
+<span data-line id="l56"><b class="s032F629ECBFF">  and a collection of functions `r -&gt; J⁻¹*r`, both in column order.</b></span>
+<span data-line id="l57"><b class="s032F629ECBFF">- For the trust region, `merit(U, R, cols)` returns a vector of merit values.</b></span>
+<span data-line id="l58"><b class="s032F629ECBFF">  `model(U, R, cols)` returns a collection of `(g, H)` pairs, with gradient vector</b></span>
+<span data-line id="l59"><b class="s032F629ECBFF">  `g` and a symmetric matrix or a callable `v -&gt; H*v`. `stable(U, cols)` returns</b></span>
+<span data-line id="l60"><b class="s032F629ECBFF">  a vector of flags for the reported points.</b></span>
+<span data-line id="l61"></span>
+<span data-line id="l62"><b class="s032F629ECBFF">Optional `residual_norms(R)` supplies the column Euclidean norms when the caller</b></span>
+<span data-line id="l63"><b class="s032F629ECBFF">needs a particular reduction order. Newton descent also accepts `trial_residual`</b></span>
+<span data-line id="l64"><b class="s032F629ECBFF">with the same contract as `residual` for line searches that discard model state.</b></span>
+<span data-line id="l65"><b class="s032F629ECBFF">By default the driver uses primal column norms and the same residual callback at</b></span>
+<span data-line id="l66"><b class="s032F629ECBFF">all points. Set `round_steps = true` to store directions in the residual element</b></span>
+<span data-line id="l67"><b class="s032F629ECBFF">type and predicted decreases in the iterate element type before testing trials.</b></span>
+<span data-line id="l68"><b class="s032F629ECBFF">By default each direction and prediction retains its computed precision.</b></span>
+<span data-line id="l69"><b class="s032F629ECBFF">State, residuals and steps use the input array backend. Callback</b></span>
+<span data-line id="l70"><b class="s032F629ECBFF">collections of functions or models are host collections, as are the reports.</b></span>
+<span data-line id="l71"><b class="s032F629ECBFF">A trust-region radius below the arithmetic floor reports `:stalled` when the</b></span>
+<span data-line id="l72"><b class="s032F629ECBFF">root tolerance is unmet, including at a non-root Gauss–Newton minimum. A trial</b></span>
+<span data-line id="l73"><b class="s032F629ECBFF">point whose residual is not finite counts as ratio 0 and rejects the step (LP-085).</b></span>
+<span data-line id="l74"><b class="s032F629ECBFF">A step, predicted decrease or trial merit that is not finite at a finite trial</b></span>
+<span data-line id="l75"><b class="s032F629ECBFF">residual also rejects the trial, shrinking the radius so the next trial differs;</b></span>
+<span data-line id="l76"><b class="s032F629ECBFF">a column that cannot leave such trials reports `:nonfinite` when its radius</b></span>
+<span data-line id="l77"><b class="s032F629ECBFF">reaches the floor or its iterations run out.</b></span>
+<span data-line id="l78"><b class="s032F629ECBFF">`nfe` counts all residual evaluations, including trials, for each column.</b></span>
+<span data-line id="l79"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l80"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">solve_columns</b>(problem, U0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NewtonDescent,TrustRegion}</b>;</span>
+<span data-line id="l81">                       tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tolerance</b>, maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>)</span>
+<span data-line id="l82">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">solve!</b>(<b class="s005CC579B8FF">init</b>(<b class="s005CC579B8FF">ColumnRoots</b>(problem, U0), alg; tol, maxiters))</span>
+<span data-line id="l83"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l86"><b class="s032F629ECBFF">    ColumnRoots(problem, U0)</b></span>
+<span data-line id="l87"></span>
+<span data-line id="l88"><b class="s032F629ECBFF">Independent column root equations for [`solve_columns`](@ref): `problem` is its named</b></span>
+<span data-line id="l89"><b class="s032F629ECBFF">tuple of callbacks and `U0` the starting matrix.</b></span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="s032F629ECBFF">`init(ColumnRoots(problem, U0), alg; tol, maxiters)` checks the options and keeps the</b></span>
+<span data-line id="l92"><b class="s032F629ECBFF">problem; `solve!(cache)` returns `(U, reports, stable)` as `solve_columns` does, with fresh</b></span>
+<span data-line id="l93"><b class="s032F629ECBFF">arrays on each call. The driver&#039;s own buffers are not cached: in VariationalDiffusion&#039;s</b></span>
+<span data-line id="l94"><b class="s032F629ECBFF">queries it allocates under 0.2 % of a query&#039;s bytes, the callbacks the rest</b></span>
+<span data-line id="l95"><b class="s032F629ECBFF">(`vault/Design/Solver Caches.md`, C7).</b></span>
+<span data-line id="l96"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l97"><b class="sD73A49F97583">struct</b> ColumnRoots{P,U<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix</b>}</span>
+<span data-line id="l98">    problem<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l99">    U0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">U</b></span>
+<span data-line id="l100"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l103"><b class="s032F629ECBFF">    ColumnCache</b></span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="s032F629ECBFF">Problem, initial iterate and options for a column solve.</b></span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="s032F629ECBFF">Not safe to use from several tasks at once; give each task its own.</b></span>
+<span data-line id="l108"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l109"><b class="sD73A49F97583">mutable struct</b> ColumnCache{P,U,G,O}</span>
+<span data-line id="l110">    problem<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l111">    U0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">U</b></span>
+<span data-line id="l112">    alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">G</b></span>
+<span data-line id="l113">    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">O</b></span>
+<span data-line id="l114">    maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l115"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">init</b>(problem<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ColumnRoots</b>, alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{NewtonDescent,TrustRegion}</b>;</span>
+<span data-line id="l118">              tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tolerance</b>, maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>)</span>
+<span data-line id="l119">    maxiters <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;maxiters must be nonnegative&quot;</b>))</span>
+<span data-line id="l120">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ColumnCache</b>(problem<b class="sD73A49F97583">.</b>problem, problem<b class="sD73A49F97583">.</b>U0, alg, tol, <b class="s005CC579B8FF">Int</b>(maxiters))</span>
+<span data-line id="l121"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l122"></span>
+<span data-line id="l123"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l124"><b class="s032F629ECBFF">    reinit!(cache::ColumnCache; problem, U0)</b></span>
+<span data-line id="l125"></span>
+<span data-line id="l126"><b class="s032F629ECBFF">Replace the callbacks (same type) or the starting matrix (same size and element type).</b></span>
+<span data-line id="l127"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l128"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">reinit!</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ColumnCache</b>; problem<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>, U0<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l129">    problem <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">typeof</b>(problem) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">typeof</b>(cache<b class="sD73A49F97583">.</b>problem) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l130">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;expected problem type </b><b class="s005CC579B8FF">$(typeof(cache</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">problem))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l131">    <b class="sD73A49F97583">if</b> U0 <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l132">        <b class="s005CC579B8FF">size</b>(U0) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(cache<b class="sD73A49F97583">.</b>U0) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;expected a matrix of size </b><b class="s005CC579B8FF">$(size(cache</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">U0))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l133">        <b class="s005CC579B8FF">eltype</b>(U0) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">eltype</b>(cache<b class="sD73A49F97583">.</b>U0) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;expected element type </b><b class="s005CC579B8FF">$(eltype(cache</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">U0))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l134">        cache<b class="sD73A49F97583">.</b>U0 <b class="sD73A49F97583">=</b> U0</span>
+<span data-line id="l135">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l136">    problem <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> (cache<b class="sD73A49F97583">.</b>problem <b class="sD73A49F97583">=</b> problem)</span>
+<span data-line id="l137">    <b class="sD73A49F97583">return</b> cache</span>
+<span data-line id="l138"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">solve!</b>(cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ColumnCache</b>)</span>
+<span data-line id="l141">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(cache<b class="sD73A49F97583">.</b>U0)</span>
+<span data-line id="l142">    B <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l143">    reports <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{SolverReport}</b>(undef, B)</span>
+<span data-line id="l144">    stable <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill</b>(<b class="s005CC579B8FF">false</b>, B)</span>
+<span data-line id="l145">    B <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_solve_columns!</b>(U, reports, stable, cache<b class="sD73A49F97583">.</b>problem, cache<b class="sD73A49F97583">.</b>alg, cache<b class="sD73A49F97583">.</b>tol, cache<b class="sD73A49F97583">.</b>maxiters)</span>
+<span data-line id="l146">    <b class="sD73A49F97583">return</b> U, reports, stable</span>
+<span data-line id="l147"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="s6A737D6A737D"># Keep scalar metadata on the host, including reductions returned as device vectors.</b></span>
+<span data-line id="l150"><b class="s6F42C1B392F0">_column_norms</b>(R) <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_primal_norm</b>(R[:, b]) <b class="sD73A49F97583">for</b> b <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(R, <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l151"><b class="s6F42C1B392F0">_column_norms</b>(problem, R) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">primal</b>.(<b class="s005CC579B8FF">_host_array</b>(<b class="s005CC579B8FF">get</b>(problem, <b class="s005CC579B8FF">:residual_norms</b>, _column_norms)(R)))</span>
+<span data-line id="l152"></span>
+<span data-line id="l153"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_column_residual</b>(eval, U, cols, nfe)</span>
+<span data-line id="l154">    R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eval</b>(U, cols)</span>
+<span data-line id="l155">    R <b class="sD73A49F97583">isa</b> AbstractMatrix <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">size</b>(R) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(U) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l156">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;expected a residual matrix of size </b><b class="s005CC579B8FF">$(size(U))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l157">    nfe[cols] <b class="sD73A49F97583">.+= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l158">    <b class="sD73A49F97583">return</b> R</span>
+<span data-line id="l159"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l160"></span>
+<span data-line id="l161"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_column_status</b>(nr, scale, tol, last, stalled<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">false</b>, nonfinite<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l162">    reason <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_status</b>(nr, scale, tol)</span>
+<span data-line id="l163">    reason <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">:continue </b><b class="sD73A49F97583">&amp;&amp; return</b> reason</span>
+<span data-line id="l164">    (last <b class="sD73A49F97583">||</b> stalled) <b class="sD73A49F97583">&amp;&amp; return</b> nonfinite <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:nonfinite </b><b class="sD73A49F97583">:</b> (last <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:maxiters </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:stalled</b>)</span>
+<span data-line id="l165">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">:continue</b></span>
+<span data-line id="l166"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_record_columns!</b>(reports, flags, cols, reasons, stable, nr, it, nfe)</span>
+<span data-line id="l169">    <b class="sD73A49F97583">for</b> (b, q) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(cols)</span>
+<span data-line id="l170">        reasons[b] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:continue </b><b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l171">        reports[q] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_report</b>(reasons[b], it, nr[b], nfe[q])</span>
+<span data-line id="l172">        flags[q] <b class="sD73A49F97583">=</b> stable[b]</span>
+<span data-line id="l173">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l174"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l175"></span>
+<span data-line id="l176"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_solve_columns!</b>(U, reports, flags, problem, alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NewtonDescent</b>, tol, maxiters)</span>
+<span data-line id="l177">    active <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">axes</b>(U, <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l178">    nfe <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(Int, <b class="s005CC579B8FF">length</b>(active))</span>
+<span data-line id="l179">    <b class="sD73A49F97583">for</b> it <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>maxiters</span>
+<span data-line id="l180">        Ua <b class="sD73A49F97583">=</b> U[:, active]</span>
+<span data-line id="l181">        R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_column_residual</b>(problem<b class="sD73A49F97583">.</b>residual, Ua, active, nfe)</span>
+<span data-line id="l182">        nr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_column_norms</b>(problem, R)</span>
+<span data-line id="l183">        scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">primal</b>.(<b class="s005CC579B8FF">_host_array</b>(problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">scale</b>(Ua, active)))</span>
+<span data-line id="l184">        reasons <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_column_status</b>(nr[b], scale[b], tol, it <b class="sD73A49F97583">==</b> maxiters) <b class="sD73A49F97583">for</b> b <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(active)]</span>
+<span data-line id="l185">        valid <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(<b class="sD73A49F97583">!=</b>(<b class="s005CC579B8FF">:nonfinite</b>), reasons)</span>
+<span data-line id="l186">        stable <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill</b>(<b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">length</b>(active))</span>
+<span data-line id="l187">        solves <b class="sD73A49F97583">= if </b><b class="s005CC579B8FF">isempty</b>(valid)</span>
+<span data-line id="l188">            ()</span>
+<span data-line id="l189">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l190">            ss, actions <b class="sD73A49F97583">=</b> problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">system</b>(Ua[:, valid], active[valid])</span>
+<span data-line id="l191">            stable[valid] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_host_array</b>(ss)</span>
+<span data-line id="l192">            actions</span>
+<span data-line id="l193">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l194">        <b class="s005CC579B8FF">_record_columns!</b>(reports, flags, active, reasons, stable, nr, it, nfe)</span>
+<span data-line id="l195">        keep <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(<b class="sD73A49F97583">==</b>(<b class="s005CC579B8FF">:continue</b>), reasons)</span>
+<span data-line id="l196">        <b class="s005CC579B8FF">isempty</b>(keep) <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l197">        <b class="s6A737D6A737D"># `system` was evaluated on all finite columns, including those finishing now.</b></span>
+<span data-line id="l198">        actions <b class="sD73A49F97583">=</b> [solves[<b class="s005CC579B8FF">searchsortedfirst</b>(valid, b)] <b class="sD73A49F97583">for</b> b <b class="sD73A49F97583">in</b> keep]</span>
+<span data-line id="l199">        active <b class="sD73A49F97583">=</b> active[keep]</span>
+<span data-line id="l200">        <b class="s005CC579B8FF">_newton_columns!</b>(U, R[:, keep], nr[keep], active, stable[keep], actions, nfe, problem, alg)</span>
+<span data-line id="l201">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l202"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l203"></span>
+<span data-line id="l204"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_newton_columns!</b>(U, R, nr, active, stable, solves, nfe, problem, alg)</span>
+<span data-line id="l205">    round_steps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">get</b>(problem, <b class="s005CC579B8FF">:round_steps</b>, <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l206">    D <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">eachindex</b>(active)) <b class="sD73A49F97583">do</b> b</span>
+<span data-line id="l207">        r <b class="sD73A49F97583">=</b> R[:, b]</span>
+<span data-line id="l208">        d <b class="sD73A49F97583">=</b> stable[b] <b class="sD73A49F97583">? -</b>solves[b](r) <b class="sD73A49F97583">: -</b><b class="s005CC579B8FF">convert</b>(<b class="s005CC579B8FF">real</b>(<b class="s005CC579B8FF">eltype</b>(U)), alg<b class="sD73A49F97583">.</b>step) <b class="sD73A49F97583">.*</b> r   <b class="s6A737D6A737D"># in the iterate&#039;s type (Q24)</b></span>
+<span data-line id="l209">        <b class="sD73A49F97583">return</b> round_steps <b class="sD73A49F97583">?</b> (r .<b class="sD73A49F97583">=</b> d) <b class="sD73A49F97583">:</b> d</span>
+<span data-line id="l210">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l211">    damping <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ones</b>(<b class="s005CC579B8FF">real</b>(<b class="s005CC579B8FF">eltype</b>(U)), <b class="s005CC579B8FF">length</b>(active))</span>
+<span data-line id="l212">    pending <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(stable)</span>
+<span data-line id="l213">    trial_residual <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">get</b>(problem, <b class="s005CC579B8FF">:trial_residual</b>, problem<b class="sD73A49F97583">.</b>residual)</span>
+<span data-line id="l214">    <b class="sD73A49F97583">while !</b><b class="s005CC579B8FF">isempty</b>(pending)</span>
+<span data-line id="l215">        cols <b class="sD73A49F97583">=</b> active[pending]</span>
+<span data-line id="l216">        Ut <b class="sD73A49F97583">=</b> U[:, cols]</span>
+<span data-line id="l217">        <b class="sD73A49F97583">for</b> (b, a) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(pending)</span>
+<span data-line id="l218">            Ut[:, b] <b class="sD73A49F97583">.+=</b> damping[a] <b class="sD73A49F97583">.*</b> D[a]</span>
+<span data-line id="l219">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l220">        nt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_column_norms</b>(problem, <b class="s005CC579B8FF">_column_residual</b>(trial_residual, Ut, cols, nfe))</span>
+<span data-line id="l221">        next <b class="sD73A49F97583">=</b> Int[]</span>
+<span data-line id="l222">        <b class="sD73A49F97583">for</b> (b, a) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(pending)</span>
+<span data-line id="l223">            nt[b] <b class="sD73A49F97583">&lt;</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> alg<b class="sD73A49F97583">.</b>armijo <b class="sD73A49F97583">*</b> damping[a]) <b class="sD73A49F97583">*</b> nr[a] <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l224">            damping[a] <b class="sD73A49F97583">/= </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l225">            damping[a] <b class="sD73A49F97583">&gt;</b> alg<b class="sD73A49F97583">.</b>min_damping <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(next, a)</span>
+<span data-line id="l226">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l227">        pending <b class="sD73A49F97583">=</b> next</span>
+<span data-line id="l228">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l229">    <b class="sD73A49F97583">for</b> (b, q) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(active)</span>
+<span data-line id="l230">        U[:, q] <b class="sD73A49F97583">.+=</b> damping[b] <b class="sD73A49F97583">.*</b> D[b]</span>
+<span data-line id="l231">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l232"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l233"></span>
+<span data-line id="l234"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_solve_columns!</b>(U, reports, flags, problem, alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TrustRegion</b>, tol, maxiters)</span>
+<span data-line id="l235">    active <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">collect</b>(<b class="s005CC579B8FF">axes</b>(U, <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l236">    nfe <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(Int, <b class="s005CC579B8FF">length</b>(active))</span>
+<span data-line id="l237">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_primal_type</b>(<b class="s005CC579B8FF">eltype</b>(U))</span>
+<span data-line id="l238">    radius <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">T</b>(alg<b class="sD73A49F97583">.</b>radius <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0.1 </b><b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>), <b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">primal</b>(alg<b class="sD73A49F97583">.</b>radius))</span>
+<span data-line id="l239">    Δ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill</b>(radius, <b class="s005CC579B8FF">length</b>(active))</span>
+<span data-line id="l240">    nf <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill</b>(<b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">length</b>(active))</span>
+<span data-line id="l241">    εa <b class="sD73A49F97583">=</b> alg<b class="sD73A49F97583">.</b>precision <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">eps</b>(T) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">primal</b>(alg<b class="sD73A49F97583">.</b>precision)</span>
+<span data-line id="l242">    R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">copy</b>(<b class="s005CC579B8FF">_column_residual</b>(problem<b class="sD73A49F97583">.</b>residual, U, active, nfe))</span>
+<span data-line id="l243">    <b class="s6A737D6A737D"># Preserve the merit&#039;s type and its initial batch of finite columns.</b></span>
+<span data-line id="l244">    valid <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(isfinite, <b class="s005CC579B8FF">_column_norms</b>(problem, R))</span>
+<span data-line id="l245">    values <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(valid) <b class="sD73A49F97583">?</b> T[] <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_host_array</b>(problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">merit</b>(U[:, valid], R[:, valid], active[valid]))</span>
+<span data-line id="l246">    f <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(values, <b class="s005CC579B8FF">length</b>(active))</span>
+<span data-line id="l247">    f[valid] .<b class="sD73A49F97583">=</b> values</span>
+<span data-line id="l248">    <b class="sD73A49F97583">for</b> it <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">0</b><b class="sD73A49F97583">:</b>maxiters</span>
+<span data-line id="l249">        Ua, Ra <b class="sD73A49F97583">=</b> U[:, active], R[:, active]</span>
+<span data-line id="l250">        nr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_column_norms</b>(problem, Ra)</span>
+<span data-line id="l251">        scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">primal</b>.(<b class="s005CC579B8FF">_host_array</b>(problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">scale</b>(Ua, active)))</span>
+<span data-line id="l252">        reasons <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_column_status</b>(nr[b], scale[b], tol, it <b class="sD73A49F97583">==</b> maxiters,</span>
+<span data-line id="l253">                        Δ[q] <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">10</b>εa <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+</b> scale[b]), nf[q]) <b class="sD73A49F97583">for</b> (b, q) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(active)]</span>
+<span data-line id="l254">        ending <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(r <b class="sD73A49F97583">-&gt;</b> r <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">:continue </b><b class="sD73A49F97583">&amp;&amp;</b> r <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">:nonfinite</b>, reasons)</span>
+<span data-line id="l255">        stable <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill</b>(<b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">length</b>(active))</span>
+<span data-line id="l256">        <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">isempty</b>(ending)</span>
+<span data-line id="l257">            stable[ending] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_host_array</b>(problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stable</b>(Ua[:, ending], active[ending]))</span>
+<span data-line id="l258">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l259">        <b class="s005CC579B8FF">_record_columns!</b>(reports, flags, active, reasons, stable, nr, it, nfe)</span>
+<span data-line id="l260">        keep <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">findall</b>(<b class="sD73A49F97583">==</b>(<b class="s005CC579B8FF">:continue</b>), reasons)</span>
+<span data-line id="l261">        <b class="s005CC579B8FF">isempty</b>(keep) <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l262">        active <b class="sD73A49F97583">=</b> active[keep]</span>
+<span data-line id="l263">        <b class="s005CC579B8FF">_trust_columns!</b>(U, R, f, Δ, nf, nr[keep], active, nfe, problem, alg, εa, T)</span>
+<span data-line id="l264">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l265"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l266"></span>
+<span data-line id="l267"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_trust_columns!</b>(U, R, f, Δ, nf, nr, active, nfe, problem, alg, εa, T)</span>
+<span data-line id="l268">    Ua, Ra <b class="sD73A49F97583">=</b> U[:, active], R[:, active]</span>
+<span data-line id="l269">    models <b class="sD73A49F97583">=</b> problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">model</b>(Ua, Ra, active)</span>
+<span data-line id="l270">    round_steps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">get</b>(problem, <b class="s005CC579B8FF">:round_steps</b>, <b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l271">    steps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">eachindex</b>(active)) <b class="sD73A49F97583">do</b> b</span>
+<span data-line id="l272">        g, H <b class="sD73A49F97583">=</b> models[b]</span>
+<span data-line id="l273">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tr_step</b>(alg, g, H, Δ[active[b]])</span>
+<span data-line id="l274">        pred <b class="sD73A49F97583">= -</b>(<b class="s005CC579B8FF">dot</b>(g, p) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">dot</b>(p, <b class="s005CC579B8FF">_apply_H</b>(H, p)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l275">        <b class="sD73A49F97583">if</b> round_steps</span>
+<span data-line id="l276">            pred <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">convert</b>(<b class="s005CC579B8FF">eltype</b>(U), pred)</span>
+<span data-line id="l277">            <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">eltype</b>(p) <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">eltype</b>(R)</span>
+<span data-line id="l278">                rounded <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(p, <b class="s005CC579B8FF">eltype</b>(R))</span>
+<span data-line id="l279">                rounded .<b class="sD73A49F97583">=</b> p</span>
+<span data-line id="l280">                p <b class="sD73A49F97583">=</b> rounded</span>
+<span data-line id="l281">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l282">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l283">        <b class="sD73A49F97583">return</b> (; p, pred)</span>
+<span data-line id="l284">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l285">    Ut <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">copy</b>(Ua)</span>
+<span data-line id="l286">    <b class="sD73A49F97583">for</b> (b, s) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(steps)</span>
+<span data-line id="l287">        Ut[:, b] <b class="sD73A49F97583">.+=</b> s<b class="sD73A49F97583">.</b>p</span>
+<span data-line id="l288">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l289">    Rt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_column_residual</b>(problem<b class="sD73A49F97583">.</b>residual, Ut, active, nfe)</span>
+<span data-line id="l290">    ft <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_host_array</b>(problem<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">merit</b>(Ut, Rt, active))</span>
+<span data-line id="l291">    nt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_column_norms</b>(problem, Rt)</span>
+<span data-line id="l292">    <b class="sD73A49F97583">for</b> (b, q) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(active)</span>
+<span data-line id="l293">        p, pred <b class="sD73A49F97583">=</b> steps[b]</span>
+<span data-line id="l294">        <b class="s6A737D6A737D"># A function barrier: `p` and `pred` are inferred abstractly when the model is (a Krylov</b></span>
+<span data-line id="l295">        <b class="s6A737D6A737D"># model in VariationalDiffusion), and one dynamic call here replaces one per operation.</b></span>
+<span data-line id="l296">        <b class="s005CC579B8FF">_judge_trial!</b>(U, R, f, Δ, nf, Ut, Rt, ft, nt, nr, b, q, p, pred, εa, T)</span>
+<span data-line id="l297">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l298"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l299"></span>
+<span data-line id="l300"><b class="s6A737D6A737D"># Accept or reject column `q`&#039;s trial and update its radius.</b></span>
+<span data-line id="l301"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_judge_trial!</b>(U, R, f, Δ, nf, Ut, Rt, ft, nt, nr, b, q, p, pred, εa, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l302">    np <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_primal_norm</b>(p)</span>
+<span data-line id="l303">    <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">isfinite</b>(nt[b])</span>
+<span data-line id="l304">        <b class="s6A737D6A737D"># A trial point whose residual is not finite counts as ratio 0 (LP-085): a rejected</b></span>
+<span data-line id="l305">        <b class="s6A737D6A737D"># step with the radius at a quarter of the step norm — of the previous radius when</b></span>
+<span data-line id="l306">        <b class="s6A737D6A737D"># the step is itself not finite, so no nonfinite radius is ever stored (IS-M2).</b></span>
+<span data-line id="l307">        Δ[q] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isfinite</b>(np) <b class="sD73A49F97583">?</b> np <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">:</b> Δ[q] <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">4</b></span>
+<span data-line id="l308">        nf[q] <b class="sD73A49F97583">= !</b><b class="s005CC579B8FF">isfinite</b>(np)   <b class="s6A737D6A737D"># a nonfinite step, not an undefined region (review of Q40)</b></span>
+<span data-line id="l309">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l310">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l311">    <b class="s6A737D6A737D"># A nonfinite step, predicted decrease or trial merit at a finite trial residual is a</b></span>
+<span data-line id="l312">    <b class="s6A737D6A737D"># rejected step: shrink the previous radius so the next trial differs, and mark the</b></span>
+<span data-line id="l313">    <b class="s6A737D6A737D"># column so a stall on such trials reports :nonfinite instead of :stalled (IS-M2).</b></span>
+<span data-line id="l314">    <b class="sD73A49F97583">if !</b>(<b class="s005CC579B8FF">isfinite</b>(np) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(<b class="s005CC579B8FF">primal</b>(pred)) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(<b class="s005CC579B8FF">primal</b>(ft[b])))</span>
+<span data-line id="l315">        Δ[q] <b class="sD73A49F97583">=</b> Δ[q] <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">4</b></span>
+<span data-line id="l316">        nf[q] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l317">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l318">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l319">    nf[q] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l320">    noisy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">primal</b>(pred) <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">100 </b><b class="sD73A49F97583">*</b> εa <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">abs</b>(<b class="s005CC579B8FF">primal</b>(f[q])), <b class="s005CC579B8FF">one</b>(T))</span>
+<span data-line id="l321">    ratio <b class="sD73A49F97583">=</b> noisy <b class="sD73A49F97583">?</b> (nt[b] <b class="sD73A49F97583">&lt;</b> nr[b] <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">one</b>(T) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">zero</b>(T)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">primal</b>((f[q] <b class="sD73A49F97583">-</b> ft[b]) <b class="sD73A49F97583">/</b> pred)</span>
+<span data-line id="l322">    <b class="sD73A49F97583">if</b> ratio <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">0.25</b></span>
+<span data-line id="l323">        Δ[q] <b class="sD73A49F97583">=</b> np <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">4</b></span>
+<span data-line id="l324">    <b class="sD73A49F97583">elseif</b> ratio <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0.75 </b><b class="sD73A49F97583">&amp;&amp;</b> np <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0.99</b>Δ[q]</span>
+<span data-line id="l325">        Δ[q] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2</b>Δ[q]</span>
+<span data-line id="l326">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l327">    <b class="sD73A49F97583">if</b> ratio <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">1e-4</b></span>
+<span data-line id="l328">        U[:, q] .<b class="sD73A49F97583">=</b> Ut[:, b]</span>
+<span data-line id="l329">        R[:, q] .<b class="sD73A49F97583">=</b> Rt[:, b]</span>
+<span data-line id="l330">        f[q] <b class="sD73A49F97583">=</b> ft[b]</span>
+<span data-line id="l331">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l332">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l333"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l334"></span>
+<span data-line id="l335"><b class="s6F42C1B392F0">_apply_H</b>(H<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, p) <b class="sD73A49F97583">=</b> H <b class="sD73A49F97583">*</b> p</span>
+<span data-line id="l336"><b class="s6F42C1B392F0">_apply_H</b>(H, p) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">H</b>(p)</span>
+<span data-line id="l337"></span>
+<span data-line id="l338"><b class="s6A737D6A737D"># Use host factorization for the dense path, with bulk transfers for device vectors.</b></span>
+<span data-line id="l339"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_tr_step</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TrustRegion</b>, g, H<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, Δ)</span>
+<span data-line id="l340">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_exact_tr_step</b>(<b class="s005CC579B8FF">_host_array</b>(g), <b class="s005CC579B8FF">_host_hessian</b>(H), Δ)</span>
+<span data-line id="l341">    g <b class="sD73A49F97583">isa</b> Array <b class="sD73A49F97583">&amp;&amp; return</b> p</span>
+<span data-line id="l342">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">copyto!</b>(<b class="s005CC579B8FF">similar</b>(g, <b class="s005CC579B8FF">eltype</b>(p)), p)</span>
+<span data-line id="l343"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l344"></span>
+<span data-line id="l345"><b class="s6F42C1B392F0">_host_hessian</b>(H<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symmetric</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Symmetric</b>(<b class="s005CC579B8FF">_host_array</b>(<b class="s005CC579B8FF">parent</b>(H)), <b class="s005CC579B8FF">Symbol</b>(H<b class="sD73A49F97583">.</b>uplo))</span>
+<span data-line id="l346"><b class="s6F42C1B392F0">_host_hessian</b>(H<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Symmetric</b>(<b class="s005CC579B8FF">_host_array</b>(H))</span>
+<span data-line id="l347"></span>
+<span data-line id="l348"><b class="s6A737D6A737D"># Moré–Sorensen optimality conditions in an eigenbasis. In the hard case,</b></span>
+<span data-line id="l349"><b class="s6A737D6A737D"># augment the shifted solution along a lowest eigenvector.</b></span>
+<span data-line id="l350"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_exact_tr_step</b>(g, H, Δ)</span>
+<span data-line id="l351">    <b class="s005CC579B8FF">isempty</b>(g) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(g)</span>
+<span data-line id="l352">    E <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eigen</b>(H)</span>
+<span data-line id="l353">    λs, V <b class="sD73A49F97583">=</b> E<b class="sD73A49F97583">.</b>values, E<b class="sD73A49F97583">.</b>vectors</span>
+<span data-line id="l354">    gt <b class="sD73A49F97583">=</b> V<b class="sD73A49F97583">&#039; *</b> g</span>
+<span data-line id="l355">    <b class="s6F42C1B392F0">pof</b>(λ) <b class="sD73A49F97583">= -</b>(V <b class="sD73A49F97583">*</b> (gt <b class="sD73A49F97583">./</b> (λs <b class="sD73A49F97583">.+</b> λ)))</span>
+<span data-line id="l356">    λmin <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(λs)</span>
+<span data-line id="l357">    λmin <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(iszero, g) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(g)</span>
+<span data-line id="l358">    <b class="sD73A49F97583">if</b> λmin <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l359">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">pof</b>(<b class="s005CC579B8FF">zero</b>(λmin))</span>
+<span data-line id="l360">        <b class="s005CC579B8FF">norm</b>(p) <b class="sD73A49F97583">≤</b> Δ <b class="sD73A49F97583">&amp;&amp; return</b> p</span>
+<span data-line id="l361">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l362">    lo <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">zero</b>(λmin), <b class="sD73A49F97583">-</b>λmin)</span>
+<span data-line id="l363">    gradient_shift <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">norm</b>(g) <b class="sD73A49F97583">/</b> Δ</span>
+<span data-line id="l364">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isinf</b>(gradient_shift) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(isfinite, g) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">all</b>(iszero, g)</span>
+<span data-line id="l365">        <b class="s6A737D6A737D"># The gradient term of the shift overflows. Normalise before applying the radius.</b></span>
+<span data-line id="l366">        direction <b class="sD73A49F97583">=</b> g <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">maximum</b>(abs, g)</span>
+<span data-line id="l367">        <b class="sD73A49F97583">return</b> (<b class="sD73A49F97583">-</b>Δ <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">norm</b>(direction)) <b class="sD73A49F97583">.*</b> direction</span>
+<span data-line id="l368">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l369">    hi <b class="sD73A49F97583">=</b> lo <b class="sD73A49F97583">+</b> gradient_shift <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">abs</b>(lo) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">one</b>(λmin)</span>
+<span data-line id="l370">    <b class="sD73A49F97583">while </b><b class="s005CC579B8FF">norm</b>(<b class="s005CC579B8FF">pof</b>(hi)) <b class="sD73A49F97583">&gt;</b> Δ</span>
+<span data-line id="l371">        hi <b class="sD73A49F97583">*= </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l372">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l373">    <b class="sD73A49F97583">if !</b>(<b class="s005CC579B8FF">norm</b>(<b class="s005CC579B8FF">pof</b>(lo <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(λmin)) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">abs</b>(lo)))) <b class="sD73A49F97583">&gt;</b> Δ)</span>
+<span data-line id="l374">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">pof</b>(lo <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(λmin)) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">abs</b>(lo)))</span>
+<span data-line id="l375">        v <b class="sD73A49F97583">=</b> V[:, <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l376">        τ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_to_boundary</b>(p, v, Δ)</span>
+<span data-line id="l377">        <b class="sD73A49F97583">return</b> p <b class="sD73A49F97583">.+</b> τ <b class="sD73A49F97583">.*</b> v</span>
+<span data-line id="l378">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l379">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">100</b></span>
+<span data-line id="l380">        mid <b class="sD73A49F97583">=</b> (lo <b class="sD73A49F97583">+</b> hi) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l381">        <b class="s005CC579B8FF">norm</b>(<b class="s005CC579B8FF">pof</b>(mid)) <b class="sD73A49F97583">&gt;</b> Δ <b class="sD73A49F97583">?</b> (lo <b class="sD73A49F97583">=</b> mid) <b class="sD73A49F97583">:</b> (hi <b class="sD73A49F97583">=</b> mid)</span>
+<span data-line id="l382">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l383">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">pof</b>(hi)</span>
+<span data-line id="l384"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l385"></span>
+<span data-line id="l386"><b class="s6A737D6A737D"># Steihaug&#039;s truncated CG stops on negative curvature, the boundary, or</b></span>
+<span data-line id="l387"><b class="s6A737D6A737D"># a sufficiently small linear residual.</b></span>
+<span data-line id="l388"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_tr_step</b>(alg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">TrustRegion</b>, g, H, Δ)</span>
+<span data-line id="l389">    p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(g)</span>
+<span data-line id="l390">    r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">copy</b>(g)</span>
+<span data-line id="l391">    d <b class="sD73A49F97583">= -</b>r</span>
+<span data-line id="l392">    gn <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_primal_norm</b>(g)</span>
+<span data-line id="l393">    gn <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> p</span>
+<span data-line id="l394">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>alg<b class="sD73A49F97583">.</b>cg_maxiters</span>
+<span data-line id="l395">        Hd <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_apply_H</b>(H, d)</span>
+<span data-line id="l396">        κ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">dot</b>(d, Hd)</span>
+<span data-line id="l397">        <b class="s6A737D6A737D"># A nonfinite curvature is a model failure, not a direction: stop. A truncated step</b></span>
+<span data-line id="l398">        <b class="s6A737D6A737D"># from earlier iterations is a finite Steihaug step the driver can judge; with none,</b></span>
+<span data-line id="l399">        <b class="s6A737D6A737D"># return a NaN step so the driver rejects it and reports :nonfinite (review of Q40).</b></span>
+<span data-line id="l400">        <b class="s005CC579B8FF">isfinite</b>(<b class="s005CC579B8FF">primal</b>(κ)) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">iszero</b>(p) <b class="sD73A49F97583">?</b> p <b class="sD73A49F97583">.*</b> κ <b class="sD73A49F97583">:</b> p</span>
+<span data-line id="l401">        <b class="s005CC579B8FF">primal</b>(κ) <b class="sD73A49F97583">≤ </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> p <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">_to_boundary</b>(p, d, Δ) <b class="sD73A49F97583">.*</b> d</span>
+<span data-line id="l402">        α <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">dot</b>(r, r) <b class="sD73A49F97583">/</b> κ</span>
+<span data-line id="l403">        pn <b class="sD73A49F97583">=</b> p <b class="sD73A49F97583">.+</b> α <b class="sD73A49F97583">.*</b> d</span>
+<span data-line id="l404">        <b class="s005CC579B8FF">_primal_norm</b>(pn) <b class="sD73A49F97583">≥</b> Δ <b class="sD73A49F97583">&amp;&amp; return</b> p <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">_to_boundary</b>(p, d, Δ) <b class="sD73A49F97583">.*</b> d</span>
+<span data-line id="l405">        rn <b class="sD73A49F97583">=</b> r <b class="sD73A49F97583">.+</b> α <b class="sD73A49F97583">.*</b> Hd</span>
+<span data-line id="l406">        <b class="s005CC579B8FF">_primal_norm</b>(rn) <b class="sD73A49F97583">≤</b> alg<b class="sD73A49F97583">.</b>cg_rtol <b class="sD73A49F97583">*</b> gn <b class="sD73A49F97583">&amp;&amp; return</b> pn</span>
+<span data-line id="l407">        d <b class="sD73A49F97583">= -</b>rn <b class="sD73A49F97583">.+</b> (<b class="s005CC579B8FF">dot</b>(rn, rn) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">dot</b>(r, r)) <b class="sD73A49F97583">.*</b> d</span>
+<span data-line id="l408">        p, r <b class="sD73A49F97583">=</b> pn, rn</span>
+<span data-line id="l409">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l410">    <b class="sD73A49F97583">return</b> p</span>
+<span data-line id="l411"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l412"></span>
+<span data-line id="l413"><b class="s6A737D6A737D"># τ ≥ 0 with ‖p + τd‖ = Δ: the positive root of aτ² + bτ + c = 0, a = ‖d‖², b = 2pᵀd,</b></span>
+<span data-line id="l414"><b class="s6A737D6A737D"># c = ‖p‖² − Δ². Computed without cancellation (IS-L3): with q = −(b + sign(b)·√disc)/2 the</b></span>
+<span data-line id="l415"><b class="s6A737D6A737D"># positive root is c/q for b ≥ 0 (q &lt; 0) and q/a for b &lt; 0 (q &gt; 0). A zero d has no direction</b></span>
+<span data-line id="l416"><b class="s6A737D6A737D"># to extend, so τ = 0 (the step is p itself).</b></span>
+<span data-line id="l417"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_to_boundary</b>(p, d, Δ)</span>
+<span data-line id="l418">    a, b, c <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">dot</b>(d, d), <b class="s005CC579B8FF">2dot</b>(p, d), <b class="s005CC579B8FF">dot</b>(p, p) <b class="sD73A49F97583">-</b> Δ<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l419">    <b class="s005CC579B8FF">iszero</b>(a) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(a)</span>
+<span data-line id="l420">    s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">max</b>(b<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">- </b><b class="s005CC579B8FF">4</b>a <b class="sD73A49F97583">*</b> c, <b class="s005CC579B8FF">zero</b>(a)))</span>
+<span data-line id="l421">    <b class="s005CC579B8FF">primal</b>(b) <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> (s <b class="sD73A49F97583">-</b> b) <b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">2</b>a)</span>
+<span data-line id="l422">    <b class="s005CC579B8FF">iszero</b>(b <b class="sD73A49F97583">+</b> s) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">zero</b>(a)   <b class="s6A737D6A737D"># b = 0, disc = 0: p on the boundary, d tangent to it</b></span>
+<span data-line id="l423">    <b class="sD73A49F97583">return -</b><b class="s005CC579B8FF">2</b>c <b class="sD73A49F97583">/</b> (b <b class="sD73A49F97583">+</b> s)</span>
+<span data-line id="l424"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

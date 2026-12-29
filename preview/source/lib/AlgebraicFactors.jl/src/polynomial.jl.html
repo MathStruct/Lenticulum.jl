@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>polynomial.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="polynomial.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/AlgebraicFactors.jl/src/polynomial.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/AlgebraicFactors.jl/src/polynomial.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">polynomial.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/AlgebraicFactors.jl/src/polynomial.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/AlgebraicFactors.jl/src/polynomial.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l2"><b class="s032F629ECBFF">    PolynomialFactor(dims::NamedTuple, tab::ExponentTable, k; Σ=I, λ=0, iterations=1, branches=:single)</b></span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s032F629ECBFF">Soft relation `Θ*veronese(tab,z) ≈ 0` over named channels, concatenated in</b></span>
+<span data-line id="l5"><b class="s032F629ECBFF">`keys(dims)` order. Parameters `(Θ=...,)` are seeded Haar Grassmann(k,m) rows;</b></span>
+<span data-line id="l6"><b class="s032F629ECBFF">state is empty. Σ is a data-space PSD covariance, λ≥0.</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s032F629ECBFF">`energy(f,x,a,y,ps,st)` accepts disjoint NamedTuples in x/y (or nothing), like</b></span>
+<span data-line id="l9"><b class="s032F629ECBFF">LinearConstraintFactor. Scalars represent one-dimensional channels. For Sampson</b></span>
+<span data-line id="l10"><b class="s032F629ECBFF">scalarisation and Jacobians use the packed convention `x=nothing, y=z::Vector`:</b></span>
+<span data-line id="l11"><b class="s032F629ECBFF">`wrt=:y` differentiates **all** data coordinates. Named splits only support the</b></span>
+<span data-line id="l12"><b class="s032F629ECBFF">raw residual; pack them before scalarising.</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s032F629ECBFF">One polarity per target channel supplies a single-branch Gaussian likelihood site.</b></span>
+<span data-line id="l15"><b class="s032F629ECBFF">Observed beliefs must be Dirac or proper Gaussian; the target expansion point is</b></span>
+<span data-line id="l16"><b class="s032F629ECBFF">its proper Gaussian/Dirac cavity mean, or zero without a cavity. An informative</b></span>
+<span data-line id="l17"><b class="s032F629ECBFF">improper Gaussian cavity has no mean and throws, naming the target prior.</b></span>
+<span data-line id="l18"><b class="s032F629ECBFF">`iterations ≥ 1` relinearises at the current posterior mode (frozen-metric Gauss–Newton);</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">a Dirac cavity cannot move, so it returns the first site at once. The</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">returned site excludes the prior; `invert` pools it with the prior once.</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">Singular target precision is retained; singular residual covariance throws.</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">Set `branches=HomotopyBranches()` and load HomotopyContinuation for all isolated</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">roots of square systems; see [`polynomial_branches`](@ref). Exact game/free energy</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">requires degree one, `branches=:single`, a square nonsingular last-channel block,</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">positive-definite residual covariance and a proper pooled posterior. The last channel</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">defines the normalised conditional output; nonlinear games throw (LP-009).</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">`iterations` applies only to `branches=:single`.</b></span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s032F629ECBFF">Damping is λΘΘ′, invariant under invertible row gauges. Nonorthogonal basis</b></span>
+<span data-line id="l30"><b class="s032F629ECBFF">changes preserve undamped energy, but do not preserve this coefficient metric.</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">struct</b> PolynomialFactor{D,C,L,M} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractLenticulumFactor</b></span>
+<span data-line id="l33">    dims<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">D</b></span>
+<span data-line id="l34">    table<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExponentTable</b></span>
+<span data-line id="l35">    k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l36">    Σ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b></span>
+<span data-line id="l37">    λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b></span>
+<span data-line id="l38">    iterations<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l39">    branches<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l40"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">PolynomialFactor</b>(dims<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NamedTuple</b>, tab<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ExponentTable</b>, k<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b>;</span>
+<span data-line id="l43">                          Σ<b class="sD73A49F97583">=</b>LinearAlgebra<b class="sD73A49F97583">.</b>I, λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">0</b>, iterations<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1</b>, branches<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">:single</b>)</span>
+<span data-line id="l44">    <b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isempty</b>(dims) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(d<b class="sD73A49F97583">-&gt;</b>d <b class="sD73A49F97583">isa</b> Integer <b class="sD73A49F97583">&amp;&amp; !</b>(d <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">&amp;&amp;</b> d<b class="sD73A49F97583">&gt;</b><b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">values</b>(dims)) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l45">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;channel dimensions must be positive integers&quot;</b>))</span>
+<span data-line id="l46">    <b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">values</b>(dims)) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(tab<b class="sD73A49F97583">.</b>exponents,<b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;dims must sum to table dimension&quot;</b>))</span>
+<span data-line id="l47">    k <b class="sD73A49F97583">isa</b> Bool <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;k must be an integer dimension&quot;</b>))</span>
+<span data-line id="l48">    <b class="s005CC579B8FF">Grassmann</b>(k,<b class="s005CC579B8FF">size</b>(tab<b class="sD73A49F97583">.</b>exponents,<b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l49">    cov <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_covariance</b>(Σ, <b class="s005CC579B8FF">size</b>(tab<b class="sD73A49F97583">.</b>exponents,<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l50">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SampsonNorm</b>(;wrt<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">:y</b>,Σ<b class="sD73A49F97583">=</b>cov,λ) <b class="s6A737D6A737D"># validation shared with core</b></span>
+<span data-line id="l51">    iterations <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; !</b>(iterations <b class="sD73A49F97583">isa</b> Bool) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;iterations must be a positive integer&quot;</b>))</span>
+<span data-line id="l52">    branches <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:single </b><b class="sD73A49F97583">||</b> branches <b class="sD73A49F97583">isa</b> HomotopyBranches <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;branches must be :single or HomotopyBranches()&quot;</b>))</span>
+<span data-line id="l53">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">PolynomialFactor</b>(dims,tab,<b class="s005CC579B8FF">Int</b>(k),cov,λ,<b class="s005CC579B8FF">Int</b>(iterations),branches)</span>
+<span data-line id="l54"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_covariance</b>(Σ, N)</span>
+<span data-line id="l57">    cov <b class="sD73A49F97583">=</b> Σ <b class="sD73A49F97583">isa</b> LinearAlgebra<b class="sD73A49F97583">.</b>UniformScaling <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">Matrix{typeof(float(Σ.λ))}</b>(Σ,N,N) <b class="sD73A49F97583">:</b> Σ</span>
+<span data-line id="l58">    <b class="sD73A49F97583">if</b> cov <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l59">        cov <b class="sD73A49F97583">isa</b> AbstractMatrix{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Σ must be a real PSD covariance&quot;</b>))</span>
+<span data-line id="l60">        <b class="s005CC579B8FF">size</b>(cov) <b class="sD73A49F97583">==</b> (N,N) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;Σ must have size (</b><b class="s005CC579B8FF">$N</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">$N</b><b class="s032F629ECBFF">)&quot;</b>))</span>
+<span data-line id="l61">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SampsonNorm</b>(;Σ<b class="sD73A49F97583">=</b>cov)</span>
+<span data-line id="l62">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l63">    <b class="sD73A49F97583">return</b> cov</span>
+<span data-line id="l64"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l65"></span>
+<span data-line id="l66">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialparameters</b>(rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>,f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">=</b> (Θ<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">rand</b>(rng,<b class="s005CC579B8FF">Grassmann</b>(f<b class="sD73A49F97583">.</b>k,<b class="s005CC579B8FF">size</b>(f<b class="sD73A49F97583">.</b>table<b class="sD73A49F97583">.</b>exponents,<b class="s005CC579B8FF">2</b>))),)</span>
+<span data-line id="l67">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">initialstates</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>,<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple</b>()</span>
+<span data-line id="l68">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">parameterlength</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>k<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">size</b>(f<b class="sD73A49F97583">.</b>table<b class="sD73A49F97583">.</b>exponents,<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l69">LuxCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">statelength</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l70">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">islearnable</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l71">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">channels</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((n,d)<b class="sD73A49F97583">-&gt;</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Channel</b>(n,d),<b class="s005CC579B8FF">keys</b>(f<b class="sD73A49F97583">.</b>dims),<b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>dims))</span>
+<span data-line id="l72">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pointwise_energyspace</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">EuclideanEnergySpace</b>(f<b class="sD73A49F97583">.</b>k)</span>
+<span data-line id="l73">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">pointwise_scalarisation</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SampsonNorm</b>(;wrt<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">:y</b>,Σ<b class="sD73A49F97583">=</b>f<b class="sD73A49F97583">.</b>Σ,λ<b class="sD73A49F97583">=</b>f<b class="sD73A49F97583">.</b>λ)</span>
+<span data-line id="l74"></span>
+<span data-line id="l75"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_data</b>(f, x, y)</span>
+<span data-line id="l76">    <b class="sD73A49F97583">if</b> x <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> y <b class="sD73A49F97583">isa</b> AbstractVector</span>
+<span data-line id="l77">        y <b class="sD73A49F97583">isa</b> AbstractVector{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;packed data must be a real vector&quot;</b>))</span>
+<span data-line id="l78">        <b class="sD73A49F97583">return</b> y</span>
+<span data-line id="l79">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l80">    x <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> x <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;x must be a NamedTuple or nothing&quot;</b>))</span>
+<span data-line id="l81">    y <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> y <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;y must be a NamedTuple or packed vector&quot;</b>))</span>
+<span data-line id="l82">    xs, ys <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> (;) <b class="sD73A49F97583">:</b> x, y <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> (;) <b class="sD73A49F97583">:</b> y</span>
+<span data-line id="l83">    <b class="s005CC579B8FF">isempty</b>(<b class="s005CC579B8FF">intersect</b>(<b class="s005CC579B8FF">keys</b>(xs),<b class="s005CC579B8FF">keys</b>(ys))) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;channel values in x and y must be disjoint&quot;</b>))</span>
+<span data-line id="l84">    vals <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">merge</b>(xs,ys)</span>
+<span data-line id="l85">    <b class="s005CC579B8FF">Set</b>(<b class="s005CC579B8FF">keys</b>(vals)) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">Set</b>(<b class="s005CC579B8FF">keys</b>(f<b class="sD73A49F97583">.</b>dims)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;supply exactly the named channels </b><b class="s005CC579B8FF">$(keys(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dims))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l86">    parts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">keys</b>(f<b class="sD73A49F97583">.</b>dims)) <b class="sD73A49F97583">do</b> n</span>
+<span data-line id="l87">        v <b class="sD73A49F97583">=</b> vals[n] <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">?</b> [vals[n]] <b class="sD73A49F97583">:</b> vals[n]</span>
+<span data-line id="l88">        v <b class="sD73A49F97583">isa</b> AbstractVector{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;channel :</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> must be a real scalar/vector&quot;</b>))</span>
+<span data-line id="l89">        <b class="s005CC579B8FF">length</b>(v) <b class="sD73A49F97583">==</b> f<b class="sD73A49F97583">.</b>dims[n] <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;wrong dimension for channel :</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l90">        v</span>
+<span data-line id="l91">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l92">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">reduce</b>(vcat,parts)</span>
+<span data-line id="l93"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l94"></span>
+<span data-line id="l95"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>,x,a,y,ps,st)</span>
+<span data-line id="l96">    <b class="s005CC579B8FF">size</b>(ps<b class="sD73A49F97583">.</b>Θ) <b class="sD73A49F97583">==</b> (f<b class="sD73A49F97583">.</b>k,<b class="s005CC579B8FF">size</b>(f<b class="sD73A49F97583">.</b>table<b class="sD73A49F97583">.</b>exponents,<b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;wrong Θ shape&quot;</b>))</span>
+<span data-line id="l97">    <b class="sD73A49F97583">return</b> ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">veronese</b>(f<b class="sD73A49F97583">.</b>table,<b class="s005CC579B8FF">_polynomial_data</b>(f,x,y)),st</span>
+<span data-line id="l98"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energy_jacobian</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>,x,a,y,ps,st;</span>
+<span data-line id="l101">                                      wrt<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">:y</b>, ε<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b><b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-6</b>, ad<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l102">    <b class="sD73A49F97583">if</b> wrt <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:ps</b></span>
+<span data-line id="l103">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">invoke</b>(LenticulumCore<b class="sD73A49F97583">.</b>energy_jacobian,</span>
+<span data-line id="l104">            Tuple{LenticulumCore<b class="sD73A49F97583">.</b>AbstractLenticulumFactor,Any,Any,Any,Any,Any},</span>
+<span data-line id="l105">            f,x,a,y,ps,st; wrt, ε, ad)</span>
+<span data-line id="l106">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l107">    wrt <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:y </b><b class="sD73A49F97583">&amp;&amp;</b> x <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> y <b class="sD73A49F97583">isa</b> AbstractVector <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l108">        <b class="s032F629ECBFF">&quot;PolynomialFactor Jacobian needs x=nothing, packed y=z, wrt=:y (all coordinates)&quot;</b>))</span>
+<span data-line id="l109">    <b class="sD73A49F97583">return</b> ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">veronese_jacobian</b>(f<b class="sD73A49F97583">.</b>table,y)</span>
+<span data-line id="l110"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l111">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">sampson_damping</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>,x,a,y,ps,st) <b class="sD73A49F97583">=</b> ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">*</b>ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s6A737D6A737D"># A polarity declares an algorithm, not a rank condition at an unknown point.</b></span>
+<span data-line id="l114"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supported_polarities</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>)</span>
+<span data-line id="l115">    names <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">keys</b>(f<b class="sD73A49F97583">.</b>dims)</span>
+<span data-line id="l116">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">map</b>(names) <b class="sD73A49F97583">do</b> t</span>
+<span data-line id="l117">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Polarity</b>(<b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(names) <b class="sD73A49F97583">do</b> n</span>
+<span data-line id="l118">            n <b class="sD73A49F97583">===</b> t <b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Unobserved</b>() <b class="sD73A49F97583">:</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Observed</b>()</span>
+<span data-line id="l119">        <b class="sD73A49F97583">end</b>))</span>
+<span data-line id="l120">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l121"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l122"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">supports_polarity</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>)</span>
+<span data-line id="l123">    <b class="s005CC579B8FF">keys</b>(p) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">keys</b>(f<b class="sD73A49F97583">.</b>dims) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l124">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">length</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(p)) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l125">        <b class="s005CC579B8FF">length</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">observed_channels</b>(p)) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(f<b class="sD73A49F97583">.</b>dims)<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l126"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l127"></span>
+<span data-line id="l128"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l129"><b class="s032F629ECBFF">    PolynomialModel(factor, polarity)</b></span>
+<span data-line id="l130"></span>
+<span data-line id="l131"><b class="s032F629ECBFF">Single-target Gaussian model of a polynomial relation. By default it is local;</b></span>
+<span data-line id="l132"><b class="s032F629ECBFF">`HomotopyBranches()` supplies a mixture over regular real isolated roots. Its solver uses</b></span>
+<span data-line id="l133"><b class="s032F629ECBFF">exact polynomial Jacobians and frozen residual covariances, with Gauss–Newton</b></span>
+<span data-line id="l134"><b class="s032F629ECBFF">curvature (not the full Laplace Hessian away from a zero residual). The single-branch default does not enumerate roots. Neither inference mode</b></span>
+<span data-line id="l135"><b class="s032F629ECBFF">differentiates the solve by the implicit function theorem.</b></span>
+<span data-line id="l136"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l137"><b class="sD73A49F97583">struct</b> PolynomialModel{F<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">PolynomialFactor</b>,P} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">LenticulumCore.AbstractOpenModel</b></span>
+<span data-line id="l138">    factor<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">F</b></span>
+<span data-line id="l139">    polarity<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l140"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l141">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">ispure</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l142">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">latentspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialModel</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l143"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">assemble</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>, p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.Polarity</b>, ps, st)</span>
+<span data-line id="l144">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">supports_polarity</b>(f,p) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unsupported PolynomialFactor polarity&quot;</b>))</span>
+<span data-line id="l145">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">BayesianLens</b>(<b class="s005CC579B8FF">PolynomialModel</b>(f,p),</span>
+<span data-line id="l146">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">SolverInversion</b>((iterations<b class="sD73A49F97583">=</b>f<b class="sD73A49F97583">.</b>iterations,))), st</span>
+<span data-line id="l147"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_vector</b>(v, n)</span>
+<span data-line id="l150">    x <b class="sD73A49F97583">=</b> v <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">?</b> [<b class="s005CC579B8FF">float</b>(v)] <b class="sD73A49F97583">:</b> v</span>
+<span data-line id="l151">    x <b class="sD73A49F97583">isa</b> AbstractVector{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(isfinite,x) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l152">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;channel values must be finite real scalars/vectors&quot;</b>))</span>
+<span data-line id="l153">    <b class="s005CC579B8FF">length</b>(x) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;channel needs </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> coordinates&quot;</b>))</span>
+<span data-line id="l154">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">float</b>.(x)</span>
+<span data-line id="l155"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l156"></span>
+<span data-line id="l157"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_moments</b>(b, n, device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l158">    <b class="sD73A49F97583">if</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
+<span data-line id="l159">        <b class="s6A737D6A737D"># the scalar point and its zero covariance are built on the coefficient</b></span>
+<span data-line id="l160">        <b class="s6A737D6A737D"># array&#039;s device (AF-M1): a host scalar observation meets device coefficients.</b></span>
+<span data-line id="l161">        x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_polynomial_vector</b>(b<b class="sD73A49F97583">.</b>value, n))</span>
+<span data-line id="l162">        <b class="sD73A49F97583">return</b> x, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(x, <b class="s005CC579B8FF">eltype</b>(x), n, n)</span>
+<span data-line id="l163">    <b class="sD73A49F97583">elseif</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief</span>
+<span data-line id="l164">        <b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>η) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;Gaussian channel needs </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF"> coordinates&quot;</b>))</span>
+<span data-line id="l165">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isproper</b>(b) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;observed Gaussian must be proper&quot;</b>))</span>
+<span data-line id="l166">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_on_device</b>(device, <b class="s005CC579B8FF">_polynomial_vector</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_mean</b>(b), n)),</span>
+<span data-line id="l167">               <b class="s005CC579B8FF">_on_device</b>(device, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">belief_cov</b>(b))</span>
+<span data-line id="l168">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l169">    <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;observed channels require DiracBelief or proper GaussianBelief&quot;</b>))</span>
+<span data-line id="l170"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="s6A737D6A737D"># The site is defined even when it cannot itself be normalised. Never invert Λ.</b></span>
+<span data-line id="l173"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_linearisation</b>(f, target, inputs, x0, ps)</span>
+<span data-line id="l174">    <b class="s005CC579B8FF">size</b>(ps<b class="sD73A49F97583">.</b>Θ) <b class="sD73A49F97583">==</b> (f<b class="sD73A49F97583">.</b>k,<b class="s005CC579B8FF">size</b>(f<b class="sD73A49F97583">.</b>table<b class="sD73A49F97583">.</b>exponents,<b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;wrong Θ shape&quot;</b>))</span>
+<span data-line id="l175">    ps<b class="sD73A49F97583">.</b>Θ <b class="sD73A49F97583">isa</b> AbstractMatrix{<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(isfinite,ps<b class="sD73A49F97583">.</b>Θ) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l176">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Θ must be a finite real matrix&quot;</b>))</span>
+<span data-line id="l177">    names <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">keys</b>(f<b class="sD73A49F97583">.</b>dims)</span>
+<span data-line id="l178">    ranges <b class="sD73A49F97583">= let</b> offset <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l179">        <b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>dims)) <b class="sD73A49F97583">do</b> n</span>
+<span data-line id="l180">            r <b class="sD73A49F97583">=</b> offset<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>offset<b class="sD73A49F97583">+</b>n</span>
+<span data-line id="l181">            offset <b class="sD73A49F97583">+=</b> n</span>
+<span data-line id="l182">            r</span>
+<span data-line id="l183">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l184">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l185">    blocks <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">NamedTuple{names}</b>(ranges)</span>
+<span data-line id="l186">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(ps<b class="sD73A49F97583">.</b>Θ)</span>
+<span data-line id="l187">    parts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(names) <b class="sD73A49F97583">do</b> n</span>
+<span data-line id="l188">        <b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">===</b> target</span>
+<span data-line id="l189">            x0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_on_device</b>(device, x0)</span>
+<span data-line id="l190">            (x0, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(x0, <b class="s005CC579B8FF">eltype</b>(x0), <b class="s005CC579B8FF">length</b>(x0), <b class="s005CC579B8FF">length</b>(x0)))</span>
+<span data-line id="l191">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l192">            <b class="s005CC579B8FF">_polynomial_moments</b>(<b class="s005CC579B8FF">get</b>(inputs,n,<b class="s005CC579B8FF">nothing</b>),f<b class="sD73A49F97583">.</b>dims[n],device)</span>
+<span data-line id="l193">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l194">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l195">    z <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(vcat,<b class="s005CC579B8FF">first</b>.(parts))</span>
+<span data-line id="l196">    r <b class="sD73A49F97583">=</b> ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">veronese</b>(f<b class="sD73A49F97583">.</b>table,z)</span>
+<span data-line id="l197">    J <b class="sD73A49F97583">=</b> ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">veronese_jacobian</b>(f<b class="sD73A49F97583">.</b>table,z)</span>
+<span data-line id="l198">    <b class="s6A737D6A737D"># A host Σ meets device coefficients on their device (Q44 review, G3).</b></span>
+<span data-line id="l199">    A <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>Σ <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> J<b class="sD73A49F97583">*</b>J<b class="sD73A49F97583">&#039; :</b> J<b class="sD73A49F97583">*</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_at_eltype</b>(<b class="s005CC579B8FF">eltype</b>(J), <b class="s005CC579B8FF">_on_device</b>(device, f<b class="sD73A49F97583">.</b>Σ))<b class="sD73A49F97583">*</b>J<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l200">    <b class="sD73A49F97583">for</b> (n,(_,C)) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(names,parts)</span>
+<span data-line id="l201">        n <b class="sD73A49F97583">===</b> target <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l202">        Jo <b class="sD73A49F97583">=</b> J[:,blocks[n]]</span>
+<span data-line id="l203">        A <b class="sD73A49F97583">+=</b> Jo<b class="sD73A49F97583">*</b>C<b class="sD73A49F97583">*</b>Jo<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l204">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l205">    A <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">eltype</b>(A)(f<b class="sD73A49F97583">.</b>λ)<b class="sD73A49F97583">*</b>(ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">*</b>ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l206">    <b class="s005CC579B8FF">all</b>(isfinite,A) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(isfinite,r) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(isfinite,J) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l207">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;polynomial linearisation must be finite&quot;</b>))</span>
+<span data-line id="l208">    <b class="sD73A49F97583">return</b> r, J[:,blocks[target]], A</span>
+<span data-line id="l209"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l210"></span>
+<span data-line id="l211"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_site</b>(f, target, inputs, x0, ps)</span>
+<span data-line id="l212">    r, Ju, A <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_linearisation</b>(f,target,inputs,x0,ps)</span>
+<span data-line id="l213">    ev <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_eigvals</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(A)))</span>
+<span data-line id="l214">    threshold <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>k<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">eltype</b>(ev))<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">maximum</b>(ev)</span>
+<span data-line id="l215">    <b class="s005CC579B8FF">minimum</b>(ev)<b class="sD73A49F97583">&gt;</b>threshold <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l216">        <b class="s032F629ECBFF">&quot;residual covariance A is numerically singular: cannot form a Gaussian residual likelihood; use positive λ with full-row-rank Θ (no pseudoinverse)&quot;</b>))</span>
+<span data-line id="l217">    chol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_symmetric_cholesky</b>(A)</span>
+<span data-line id="l218">    numerical_rank <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_host_spectral</b>(LinearAlgebra<b class="sD73A49F97583">.</b>rank, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(Ju))</span>
+<span data-line id="l219">    Λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_matrix</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(Ju<b class="sD73A49F97583">&#039;*</b>(chol<b class="sD73A49F97583">\</b>Ju)))</span>
+<span data-line id="l220">    h <b class="sD73A49F97583">=</b> Λ<b class="sD73A49F97583">*</b>x0<b class="sD73A49F97583">-</b>Ju<b class="sD73A49F97583">&#039;*</b>(chol<b class="sD73A49F97583">\</b>r)</span>
+<span data-line id="l221">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GaussianBelief</b>(h, Λ, numerical_rank <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">size</b>(Ju, <b class="s005CC579B8FF">2</b>)), numerical_rank</span>
+<span data-line id="l222"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l223"></span>
+<span data-line id="l224"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_message</b>(f, target, polarity, inputs, prior, ps, st)</span>
+<span data-line id="l225">    target <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">keys</b>(f<b class="sD73A49F97583">.</b>dims) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;unknown PolynomialFactor target :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l226">    polarity <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>Polarity <b class="sD73A49F97583">&amp;&amp;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">supports_polarity</b>(f,polarity) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l227">        <b class="s005CC579B8FF">only</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(polarity)) <b class="sD73A49F97583">===</b> target <b class="sD73A49F97583">||</b></span>
+<span data-line id="l228">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;polarity must observe all channels except :</b><b class="s005CC579B8FF">$target</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l229">    f<b class="sD73A49F97583">.</b>branches <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:single </b><b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">_homotopy_message</b>(f<b class="sD73A49F97583">.</b>branches,f,target,inputs,prior,ps,st)</span>
+<span data-line id="l230">    q <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>dims[target]</span>
+<span data-line id="l231">    <b class="s005CC579B8FF">π </b><b class="sD73A49F97583">=</b> prior <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>() <b class="sD73A49F97583">:</b> prior</span>
+<span data-line id="l232">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">π </b><b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief</span>
+<span data-line id="l233">        <b class="s005CC579B8FF">length</b>(<b class="s005CC579B8FF">π</b><b class="sD73A49F97583">.</b>η) <b class="sD73A49F97583">==</b> q <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;target prior needs </b><b class="s005CC579B8FF">$q</b><b class="s032F629ECBFF"> coordinates&quot;</b>))</span>
+<span data-line id="l234">        <b class="s6A737D6A737D"># An informative improper cavity has no mean, so it cannot supply an</b></span>
+<span data-line id="l235">        <b class="s6A737D6A737D"># expansion point; an uninformative one still expands at zero (AF-M7-improper).</b></span>
+<span data-line id="l236">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isuninformative</b>(<b class="s005CC579B8FF">π</b>) <b class="sD73A49F97583">||</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isproper</b>(<b class="s005CC579B8FF">π</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l237">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the target prior is an improper Gaussian: it cannot supply an expansion point&quot;</b>))</span>
+<span data-line id="l238">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l239">    T <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(ps<b class="sD73A49F97583">.</b>Θ)), ps, inputs, <b class="s005CC579B8FF">π</b>)</span>
+<span data-line id="l240">    device <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_device_leaf</b>(ps<b class="sD73A49F97583">.</b>Θ)</span>
+<span data-line id="l241">    x0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">π </b><b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>TrivialBelief <b class="sD73A49F97583">||</b></span>
+<span data-line id="l242">         (<b class="s005CC579B8FF">π </b><b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief <b class="sD73A49F97583">&amp;&amp;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isuninformative</b>(<b class="s005CC579B8FF">π</b>)) <b class="sD73A49F97583">?</b></span>
+<span data-line id="l243">         LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(ps<b class="sD73A49F97583">.</b>Θ, T, q) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">_polynomial_moments</b>(<b class="s005CC579B8FF">π</b>,q,device))</span>
+<span data-line id="l244">    msg, numerical_rank <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_site</b>(f,target,inputs,x0,ps)</span>
+<span data-line id="l245">    <b class="s6A737D6A737D"># A Dirac cavity pools to itself, so relinearisation repeats the same point</b></span>
+<span data-line id="l246">    <b class="s6A737D6A737D"># (AF-M7-dirac): return the first site at once.</b></span>
+<span data-line id="l247">    <b class="s005CC579B8FF">π </b><b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief <b class="sD73A49F97583">&amp;&amp; return</b> msg, st</span>
+<span data-line id="l248">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">2</b><b class="sD73A49F97583">:</b>f<b class="sD73A49F97583">.</b>iterations</span>
+<span data-line id="l249">        <b class="s6A737D6A737D"># No mode exists on a flat fibre without a proper cavity. Keep the site,</b></span>
+<span data-line id="l250">        <b class="s6A737D6A737D"># including rank-zero sites, rather than choosing a pseudoinverse mode.</b></span>
+<span data-line id="l251">        numerical_rank <b class="sD73A49F97583">&lt;</b> q <b class="sD73A49F97583">&amp;&amp; !</b>(<b class="s005CC579B8FF">π </b><b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief <b class="sD73A49F97583">&amp;&amp;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isproper</b>(<b class="s005CC579B8FF">π</b>)) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l252">            <b class="sD73A49F97583">!</b>(<b class="s005CC579B8FF">π </b><b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief) <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l253">        post <b class="sD73A49F97583">=</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">combine</b>(<b class="s005CC579B8FF">π</b>,msg)</span>
+<span data-line id="l254">        x0 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">_polynomial_moments</b>(post,q))</span>
+<span data-line id="l255">        msg, numerical_rank <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_site</b>(f,target,inputs,x0,ps)</span>
+<span data-line id="l256">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l257">    <b class="sD73A49F97583">return</b> msg, st</span>
+<span data-line id="l258"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l259"></span>
+<span data-line id="l260"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l261"><b class="s032F629ECBFF">    Mycelium.factor_message(f::PolynomialFactor, target, polarity, inputs, prior, ps, st)</b></span>
+<span data-line id="l262"></span>
+<span data-line id="l263"><b class="s032F629ECBFF">Single-branch extrinsic Gaussian site at the final expansion point `x0`:</b></span>
+<span data-line id="l264"><b class="s032F629ECBFF">`Λ = J_u&#039;*(A</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">J_u)`, `h = Λ*x0 - J_u&#039;*(A</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">r)`, with</b></span>
+<span data-line id="l265"><b class="s032F629ECBFF">`A = J*Σ*J&#039; + sum(J_o*C_o*J_o&#039;) + λ*Θ*Θ&#039;` (all data coordinates in Σ).</b></span>
+<span data-line id="l266"><b class="s032F629ECBFF">The Sampson metric is frozen per iteration; refreshing it is an approximation,</b></span>
+<span data-line id="l267"><b class="s032F629ECBFF">not differentiation of the full varying-metric Sampson objective. Rank-deficient</b></span>
+<span data-line id="l268"><b class="s032F629ECBFF">`J_u` gives an improper site, including zero precision at rank zero. Without a</b></span>
+<span data-line id="l269"><b class="s032F629ECBFF">proper posterior no further relinearisation is attempted; a Dirac cavity, which</b></span>
+<span data-line id="l270"><b class="s032F629ECBFF">pools to itself, returns the first site at once. No damping or</b></span>
+<span data-line id="l271"><b class="s032F629ECBFF">backtracking is automatic, and iterations have no general descent guarantee.</b></span>
+<span data-line id="l272"><b class="s032F629ECBFF">The target input is ignored; the cavity affects expansion but is excluded from</b></span>
+<span data-line id="l273"><b class="s032F629ECBFF">the returned canonical parameters. `invert` combines it exactly once.</b></span>
+<span data-line id="l274"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l275">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_message</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>,target<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>,p,inputs,prior,ps,st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l276">    <b class="s005CC579B8FF">_polynomial_message</b>(f,target,p,inputs,prior,ps,st)</span>
+<span data-line id="l277"></span>
+<span data-line id="l278"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">likelihood_message</b>(</span>
+<span data-line id="l279">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:PolynomialModel,&lt;:LenticulumCore.SolverInversion}</b>,</span>
+<span data-line id="l280">    <b class="s005CC579B8FF">π</b>,inputs,ps,st,</span>
+<span data-line id="l281">)</span>
+<span data-line id="l282">    p <b class="sD73A49F97583">=</b> lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>polarity</span>
+<span data-line id="l283">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_polynomial_message</b>(lens<b class="sD73A49F97583">.</b>model<b class="sD73A49F97583">.</b>factor,<b class="s005CC579B8FF">only</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">unobserved_channels</b>(p)),</span>
+<span data-line id="l284">                              p,inputs,<b class="s005CC579B8FF">π</b>,ps,st)</span>
+<span data-line id="l285"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l286"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">invert</b>(</span>
+<span data-line id="l287">    lens<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">LenticulumCore.BayesianLens{&lt;:PolynomialModel,&lt;:LenticulumCore.SolverInversion}</b>,</span>
+<span data-line id="l288">    <b class="s005CC579B8FF">π</b>,inputs,ps,st,</span>
+<span data-line id="l289">)</span>
+<span data-line id="l290">    msg,st <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">likelihood_message</b>(lens,<b class="s005CC579B8FF">π</b>,inputs,ps,st)</span>
+<span data-line id="l291">    <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">combine</b>(<b class="s005CC579B8FF">π </b><b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">TrivialBelief</b>() <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">π</b>,msg),st</span>
+<span data-line id="l292"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l293"></span>
+<span data-line id="l294"><b class="s6A737D6A737D"># Exact degree-one residual potential. It is Gaussian in r=Jz+c, not necessarily a</b></span>
+<span data-line id="l295"><b class="s6A737D6A737D"># normalised joint law in z. Incoming messages must make the free coordinates proper.</b></span>
+<span data-line id="l296">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">energyspace</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergySpace</b>((</span>
+<span data-line id="l297">    fit<b class="sD73A49F97583">=</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>(), complexity<b class="sD73A49F97583">=</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>(),</span>
+<span data-line id="l298">    negentropy<b class="sD73A49F97583">=</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ScalarEnergySpace</b>()))</span>
+<span data-line id="l299">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">scalarisation</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedScalarisation</b>((</span>
+<span data-line id="l300">    fit<b class="sD73A49F97583">=</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">IdentityScalarisation</b>(), complexity<b class="sD73A49F97583">=</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">IdentityScalarisation</b>(),</span>
+<span data-line id="l301">    negentropy<b class="sD73A49F97583">=</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">IdentityScalarisation</b>()))</span>
+<span data-line id="l302">Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">uses_cavity</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l303"></span>
+<span data-line id="l304"><b class="s6A737D6A737D"># The degree-one basis at zero: v(z) = v0 + V z exactly, so r = Θv(z) = Jz + c with c = Θv0</b></span>
+<span data-line id="l305"><b class="s6A737D6A737D"># and J = ΘV. It depends on the factor alone.</b></span>
+<span data-line id="l306"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_basis</b>(f, Θ, T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(Θ)))</span>
+<span data-line id="l307">    f<b class="sD73A49F97583">.</b>table<b class="sD73A49F97583">.</b>degree <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp;</b> f<b class="sD73A49F97583">.</b>branches <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:single </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l308">        <b class="s032F629ECBFF">&quot;PolynomialFactor exact games require degree one and branches=:single; a varying Sampson metric/branch solver supplies no normalised nonlinear law&quot;</b>))</span>
+<span data-line id="l309">    z0 <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(Θ, T, <b class="s005CC579B8FF">sum</b>(<b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>dims)))</span>
+<span data-line id="l310">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">veronese</b>(f<b class="sD73A49F97583">.</b>table,z0), <b class="s005CC579B8FF">veronese_jacobian</b>(f<b class="sD73A49F97583">.</b>table,z0)</span>
+<span data-line id="l311"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l312"></span>
+<span data-line id="l313"><b class="s6A737D6A737D"># The affine residual r = Jz + c of a degree-one factor, its residual covariance&#039;s Cholesky</b></span>
+<span data-line id="l314"><b class="s6A737D6A737D"># factor and log|det J_out|. `check = false` skips the eigenvalue test, which does not run on</b></span>
+<span data-line id="l315"><b class="s6A737D6A737D"># dual numbers; the frozen-belief path uses it after the value path has checked. The frozen</b></span>
+<span data-line id="l316"><b class="s6A737D6A737D"># path also passes the basis, so automatic differentiation never enters `veronese`.</b></span>
+<span data-line id="l317"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_affine</b>(f, ps; basis <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_basis</b>(f, ps<b class="sD73A49F97583">.</b>Θ), check<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l318">    v0, V <b class="sD73A49F97583">=</b> basis</span>
+<span data-line id="l319">    N <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(V, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l320">    c <b class="sD73A49F97583">=</b> ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">*</b>v0</span>
+<span data-line id="l321">    J <b class="sD73A49F97583">=</b> ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">*</b>V</span>
+<span data-line id="l322">    <b class="s6A737D6A737D"># Select the last declared channel as the normalised conditional output.</b></span>
+<span data-line id="l323">    q <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">last</b>(<b class="s005CC579B8FF">values</b>(f<b class="sD73A49F97583">.</b>dims))</span>
+<span data-line id="l324">    q <b class="sD73A49F97583">==</b> f<b class="sD73A49F97583">.</b>k <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;normalised degree-one game needs a square last-channel coefficient block&quot;</b>))</span>
+<span data-line id="l325">    Jout <b class="sD73A49F97583">=</b> J[:, N<b class="sD73A49F97583">-</b>q<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>N]</span>
+<span data-line id="l326">    ld, sign <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_host_spectral</b>(LinearAlgebra<b class="sD73A49F97583">.</b>logabsdet, Jout)</span>
+<span data-line id="l327">    sign <b class="sD73A49F97583">!= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(ld) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;normalised degree-one game needs a nonsingular last-channel coefficient block&quot;</b>))</span>
+<span data-line id="l328">    Q <b class="sD73A49F97583">=</b> f<b class="sD73A49F97583">.</b>Σ <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> J<b class="sD73A49F97583">*</b>J<b class="sD73A49F97583">&#039; :</b> J<b class="sD73A49F97583">*</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_at_eltype</b>(<b class="s005CC579B8FF">eltype</b>(J), <b class="s005CC579B8FF">_on_device</b>(<b class="s005CC579B8FF">_device_leaf</b>(ps<b class="sD73A49F97583">.</b>Θ), f<b class="sD73A49F97583">.</b>Σ))<b class="sD73A49F97583">*</b>J<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l329">    Q <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">eltype</b>(Q)(f<b class="sD73A49F97583">.</b>λ)<b class="sD73A49F97583">*</b>(ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">*</b>ps<b class="sD73A49F97583">.</b>Θ<b class="sD73A49F97583">&#039;</b>)</span>
+<span data-line id="l330">    <b class="sD73A49F97583">if</b> check</span>
+<span data-line id="l331">        ev <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_eigvals</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(Q)))</span>
+<span data-line id="l332">        <b class="s005CC579B8FF">minimum</b>(ev) <b class="sD73A49F97583">&gt;</b> f<b class="sD73A49F97583">.</b>k<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">eltype</b>(ev))<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">maximum</b>(ev) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l333">            <b class="s032F629ECBFF">&quot;degree-one residual covariance must be positive definite; no pseudoinverse entropy&quot;</b>))</span>
+<span data-line id="l334">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l335">    <b class="sD73A49F97583">return</b> c, J, <b class="s005CC579B8FF">_symmetric_cholesky</b>(Q), ld</span>
+<span data-line id="l336"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l337"></span>
+<span data-line id="l338"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l339"><b class="s032F629ECBFF">    PolynomialBelief(z0, free, m, S, H, basis)</b></span>
+<span data-line id="l340"></span>
+<span data-line id="l341"><b class="s032F629ECBFF">A frozen joint factor belief of a degree-one [`PolynomialFactor`](@ref): the Dirac channels&#039;</b></span>
+<span data-line id="l342"><b class="s032F629ECBFF">values in `z0`, and a Gaussian `N(m, S)` with entropy `H` on the coordinates `free` (indices</b></span>
+<span data-line id="l343"><b class="s032F629ECBFF">into the concatenated channels). `basis` is the factor&#039;s degree-one basis `(v0, V)`, a constant</b></span>
+<span data-line id="l344"><b class="s032F629ECBFF">carried along so that differentiation does not enter it. Returned by `Mycelium.factor_belief`, read by</b></span>
+<span data-line id="l345"><b class="s032F629ECBFF">`Mycelium.belief_free_energy`.</b></span>
+<span data-line id="l346"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l347"><b class="sD73A49F97583">struct</b> PolynomialBelief{V,I,M,T,B}</span>
+<span data-line id="l348">    z0<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">V</b></span>
+<span data-line id="l349">    free<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">I</b></span>
+<span data-line id="l350">    m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">V</b></span>
+<span data-line id="l351">    S<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l352">    H<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l353">    basis<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">B</b></span>
+<span data-line id="l354"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l355"></span>
+<span data-line id="l356"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_is_likelihood_precision</b>(A)</span>
+<span data-line id="l357">    scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">maximum</b>(abs, A)</span>
+<span data-line id="l358">    <b class="s005CC579B8FF">isfinite</b>(scale) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l359">    <b class="s005CC579B8FF">iszero</b>(scale) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l360">    <b class="s6A737D6A737D"># Scale before taking norms and eigenvalues so the check works across magnitudes.</b></span>
+<span data-line id="l361">    M <b class="sD73A49F97583">=</b> A <b class="sD73A49F97583">./</b> scale</span>
+<span data-line id="l362">    tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(A)))) <b class="sD73A49F97583">*</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(M)</span>
+<span data-line id="l363">    LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">norm</b>(M <b class="sD73A49F97583">-</b> M<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">&lt;=</b> tol <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l364">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">minimum</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigvals</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_symmetric_part</b>(M))) <b class="sD73A49F97583">&gt;= -</b>tol</span>
+<span data-line id="l365"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l366"></span>
+<span data-line id="l367"><b class="s6A737D6A737D"># The joint belief of the free coordinates: residual likelihood times the incoming messages.</b></span>
+<span data-line id="l368"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_belief</b>(f, msgs, c, J, C, basis)</span>
+<span data-line id="l369">    N <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(J, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l370">    T <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(<b class="s005CC579B8FF">eltype</b>(J), J, msgs)</span>
+<span data-line id="l371">    z0 <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(J, T, N)</span>
+<span data-line id="l372">    free <b class="sD73A49F97583">=</b> Int[]</span>
+<span data-line id="l373">    η <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(J, T, N)</span>
+<span data-line id="l374">    Λ <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_zeros_like</b>(J, T, N, N)</span>
+<span data-line id="l375">    offset <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l376">    <b class="sD73A49F97583">for</b> (name,n) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">pairs</b>(f<b class="sD73A49F97583">.</b>dims)</span>
+<span data-line id="l377">        idx <b class="sD73A49F97583">=</b> offset<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>offset<b class="sD73A49F97583">+</b>n</span>
+<span data-line id="l378">        b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">get</b>(msgs,name,<b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l379">        <b class="sD73A49F97583">if</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
+<span data-line id="l380">            z0[idx] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_vector</b>(b<b class="sD73A49F97583">.</b>value,n)</span>
+<span data-line id="l381">        <b class="sD73A49F97583">elseif</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>GaussianBelief</span>
+<span data-line id="l382">            <b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>η) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;degree-one Gaussian channel dimension&quot;</b>))</span>
+<span data-line id="l383">            <b class="s6A737D6A737D"># Improper PSD likelihoods are allowed; the joint posterior is checked below.</b></span>
+<span data-line id="l384">            incoming <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_matrix</b>(b<b class="sD73A49F97583">.</b>Λ)</span>
+<span data-line id="l385">            <b class="s005CC579B8FF">all</b>(isfinite, b<b class="sD73A49F97583">.</b>η) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l386">                <b class="s005CC579B8FF">_host_spectral</b>(_is_likelihood_precision, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(incoming)) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l387">                <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;Gaussian likelihood must have finite information and symmetric PSD precision&quot;</b>))</span>
+<span data-line id="l388">            <b class="s005CC579B8FF">append!</b>(free,idx)</span>
+<span data-line id="l389">            η[idx] .<b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>η</span>
+<span data-line id="l390">            Λ[idx,idx] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_matrix</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_symmetric_part</b>(incoming)))</span>
+<span data-line id="l391">        <b class="sD73A49F97583">elseif</b> b <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">||</b> b <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>TrivialBelief</span>
+<span data-line id="l392">            <b class="s005CC579B8FF">append!</b>(free,idx)</span>
+<span data-line id="l393">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l394">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;degree-one polynomial games require Gaussian/Dirac/trivial channel beliefs&quot;</b>))</span>
+<span data-line id="l395">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l396">        offset <b class="sD73A49F97583">+=</b> n</span>
+<span data-line id="l397">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l398">    <b class="s005CC579B8FF">isempty</b>(free) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">PolynomialBelief</b>(z0, free, <b class="s005CC579B8FF">similar</b>(z0, <b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">similar</b>(Λ, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">zero</b>(T), basis)</span>
+<span data-line id="l399">    r <b class="sD73A49F97583">=</b> J<b class="sD73A49F97583">*</b>z0<b class="sD73A49F97583">+</b>c</span>
+<span data-line id="l400">    B <b class="sD73A49F97583">=</b> J[:,free]</span>
+<span data-line id="l401">    precision <b class="sD73A49F97583">=</b> B<b class="sD73A49F97583">&#039;*</b>(C<b class="sD73A49F97583">\</b>B)<b class="sD73A49F97583">+</b>Λ[free,free]</span>
+<span data-line id="l402">    pev <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_eigvals</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Symmetric</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(precision)))</span>
+<span data-line id="l403">    <b class="s005CC579B8FF">minimum</b>(pev) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">length</b>(free)<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">eltype</b>(pev))<b class="sD73A49F97583">*</b><b class="s005CC579B8FF">maximum</b>(pev) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l404">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;degree-one polynomial game has an improper joint posterior; supply anchoring messages&quot;</b>))</span>
+<span data-line id="l405">    P <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_symmetric_cholesky</b>(precision)</span>
+<span data-line id="l406">    m <b class="sD73A49F97583">=</b> P<b class="sD73A49F97583">\</b>(η[free]<b class="sD73A49F97583">-</b>B<b class="sD73A49F97583">&#039;*</b>(C<b class="sD73A49F97583">\</b>r))</span>
+<span data-line id="l407">    H <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">length</b>(free)<b class="sD73A49F97583">*</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">+</b>LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_log2π</b>(T))<b class="sD73A49F97583">-</b>LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">logdet</b>(P))<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l408">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">PolynomialBelief</b>(z0, free, m, <b class="s005CC579B8FF">_matrix</b>(<b class="s005CC579B8FF">inv</b>(P)), H, basis)</span>
+<span data-line id="l409"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l410"></span>
+<span data-line id="l411"><b class="s6A737D6A737D"># E_b[r&#039;Q⁻¹r]/2 and the normaliser, at the current parameters (c, J, C, ld) for a given belief.</b></span>
+<span data-line id="l412"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_energies</b>(f, c, J, C, ld, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialBelief</b>)</span>
+<span data-line id="l413">    r <b class="sD73A49F97583">=</b> J<b class="sD73A49F97583">*</b>b<b class="sD73A49F97583">.</b>z0<b class="sD73A49F97583">+</b>c</span>
+<span data-line id="l414">    fit <b class="sD73A49F97583">= if </b><b class="s005CC579B8FF">isempty</b>(b<b class="sD73A49F97583">.</b>free)</span>
+<span data-line id="l415">        LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(r,C<b class="sD73A49F97583">\</b>r)<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l416">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l417">        B <b class="sD73A49F97583">=</b> J[:,b<b class="sD73A49F97583">.</b>free]</span>
+<span data-line id="l418">        r <b class="sD73A49F97583">=</b> r<b class="sD73A49F97583">+</b>B<b class="sD73A49F97583">*</b>b<b class="sD73A49F97583">.</b>m</span>
+<span data-line id="l419">        (LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">dot</b>(r,C<b class="sD73A49F97583">\</b>r)<b class="sD73A49F97583">+</b>LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">tr</b>(C<b class="sD73A49F97583">\</b>(B<b class="sD73A49F97583">*</b>b<b class="sD73A49F97583">.</b>S<b class="sD73A49F97583">*</b>B<b class="sD73A49F97583">&#039;</b>)))<b class="sD73A49F97583">/</b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l420">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l421">    complexity <b class="sD73A49F97583">=</b> (f<b class="sD73A49F97583">.</b>k <b class="sD73A49F97583">*</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_log2π</b>(<b class="s005CC579B8FF">typeof</b>(fit)) <b class="sD73A49F97583">+</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">logdet</b>(C)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">-</b> ld</span>
+<span data-line id="l422">    <b class="sD73A49F97583">return</b> fit, complexity</span>
+<span data-line id="l423"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l424"></span>
+<span data-line id="l425"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_exact_statistics</b>(f, msgs, ps)</span>
+<span data-line id="l426">    T <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(ps<b class="sD73A49F97583">.</b>Θ)), ps, msgs)</span>
+<span data-line id="l427">    basis <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_basis</b>(f, ps<b class="sD73A49F97583">.</b>Θ, T)</span>
+<span data-line id="l428">    c, J, C, ld <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_affine</b>(f, ps; basis)</span>
+<span data-line id="l429">    b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_belief</b>(f, msgs, c, J, C, basis)</span>
+<span data-line id="l430">    fit, complexity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_energies</b>(f, c, J, C, ld, b)</span>
+<span data-line id="l431">    <b class="sD73A49F97583">return</b> fit, complexity, b<b class="sD73A49F97583">.</b>H</span>
+<span data-line id="l432"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l433"></span>
+<span data-line id="l434"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">local_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>,msgs,ps,st)</span>
+<span data-line id="l435">    fit,complexity,H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_exact_statistics</b>(f,msgs,ps)</span>
+<span data-line id="l436">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((;fit,complexity,negentropy<b class="sD73A49F97583">=-</b>H)),st</span>
+<span data-line id="l437"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l438"></span>
+<span data-line id="l439"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l440"><b class="s032F629ECBFF">    Mycelium.factor_belief(f::PolynomialFactor, msgs, ps, st) -&gt; PolynomialBelief</b></span>
+<span data-line id="l441"><b class="s032F629ECBFF">    Mycelium.belief_free_energy(f::PolynomialFactor, b::PolynomialBelief, ps, st)</b></span>
+<span data-line id="l442"></span>
+<span data-line id="l443"><b class="s032F629ECBFF">The degree-one joint belief of `local_free_energy`, frozen, and the graded free energy at that</b></span>
+<span data-line id="l444"><b class="s032F629ECBFF">belief for the current `Θ`: `fit = E_b[r&#039;Q⁻¹r]/2`, `complexity` the residual normaliser minus</b></span>
+<span data-line id="l445"><b class="s032F629ECBFF">`log|det J_out|`, `negentropy = -H(b)`. Its parameter derivative is the envelope gradient of the</b></span>
+<span data-line id="l446"><b class="s032F629ECBFF">Bethe free energy (LP-020). Same domain as `local_free_energy`: degree one, `branches=:single`.</b></span>
+<span data-line id="l447"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l448"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">factor_belief</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>, msgs, ps, st)</span>
+<span data-line id="l449">    T <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_compute_eltype</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(ps<b class="sD73A49F97583">.</b>Θ)), ps, msgs)</span>
+<span data-line id="l450">    basis <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_basis</b>(f, ps<b class="sD73A49F97583">.</b>Θ, T)</span>
+<span data-line id="l451">    c, J, C, _ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_affine</b>(f, ps; basis)</span>
+<span data-line id="l452">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_polynomial_belief</b>(f, msgs, c, J, C, basis)</span>
+<span data-line id="l453"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l454"><b class="sD73A49F97583">function</b> Mycelium<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">belief_free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialBelief</b>, ps, st)</span>
+<span data-line id="l455">    c, J, C, ld <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_affine</b>(f, ps; basis <b class="sD73A49F97583">=</b> b<b class="sD73A49F97583">.</b>basis, check <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l456">    <b class="s005CC579B8FF">length</b>(b<b class="sD73A49F97583">.</b>z0) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(J, <b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l457">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;a PolynomialBelief needs </b><b class="s005CC579B8FF">$(size(J, 2))</b><b class="s032F629ECBFF"> coordinates&quot;</b>))</span>
+<span data-line id="l458">    fit, complexity <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_energies</b>(f, c, J, C, ld, b)</span>
+<span data-line id="l459">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((;fit,complexity,negentropy<b class="sD73A49F97583">=-</b>b<b class="sD73A49F97583">.</b>H)),st</span>
+<span data-line id="l460"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l461"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_polynomial_game_messages</b>(f,<b class="s005CC579B8FF">π</b>,y)</span>
+<span data-line id="l462">    names <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">keys</b>(f<b class="sD73A49F97583">.</b>dims)</span>
+<span data-line id="l463">    y <b class="sD73A49F97583">isa</b> NamedTuple <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;polynomial game: π belongs to the first channel; y must name all remaining channel beliefs&quot;</b>))</span>
+<span data-line id="l464">    <b class="s005CC579B8FF">keys</b>(y) <b class="sD73A49F97583">==</b> Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">tail</b>(names) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;polynomial game observations must name remaining channels in channel order&quot;</b>))</span>
+<span data-line id="l465">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">merge</b>(<b class="s005CC579B8FF">NamedTuple{(first(names),)}</b>((<b class="s005CC579B8FF">π</b>,)),y)</span>
+<span data-line id="l466"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l467"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>,<b class="s005CC579B8FF">π</b>,y,ps,st)</span>
+<span data-line id="l468">    f<b class="sD73A49F97583">.</b>table<b class="sD73A49F97583">.</b>degree <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;nonlinear PolynomialFactor has no normalised branch law or exact game entropy&quot;</b>))</span>
+<span data-line id="l469">    <b class="sD73A49F97583">return</b> Mycelium<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">local_free_energy</b>(f,<b class="s005CC579B8FF">_polynomial_game_messages</b>(f,<b class="s005CC579B8FF">π</b>,y),ps,st)</span>
+<span data-line id="l470"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l471"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">entropy</b>(f<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialFactor</b>,<b class="s005CC579B8FF">π</b>,y,ps,st)</span>
+<span data-line id="l472">    f<b class="sD73A49F97583">.</b>table<b class="sD73A49F97583">.</b>degree <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;nonlinear PolynomialFactor has no normalised branch law or exact game entropy&quot;</b>))</span>
+<span data-line id="l473">    _,_,H <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_polynomial_exact_statistics</b>(f,<b class="s005CC579B8FF">_polynomial_game_messages</b>(f,<b class="s005CC579B8FF">π</b>,y),ps)</span>
+<span data-line id="l474">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">GradedEnergy</b>((fit<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">zero</b>(H),complexity<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">zero</b>(H),negentropy<b class="sD73A49F97583">=</b>H)),st</span>
+<span data-line id="l475"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l476"></span>
+<span data-line id="l477">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> PolynomialFactor</span>
+<span data-line id="l478">Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">@adapt_structure</b> PolynomialModel</span>
+<span data-line id="l479">Adapt<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">adapt_structure</b>(to, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">PolynomialBelief</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">PolynomialBelief</b>(</span>
+<span data-line id="l480">    Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, b<b class="sD73A49F97583">.</b>z0), b<b class="sD73A49F97583">.</b>free, Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, b<b class="sD73A49F97583">.</b>m), Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, b<b class="sD73A49F97583">.</b>S), b<b class="sD73A49F97583">.</b>H, Adapt<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">adapt</b>(to, b<b class="sD73A49F97583">.</b>basis))</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

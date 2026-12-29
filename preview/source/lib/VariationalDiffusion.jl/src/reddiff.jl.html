@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>reddiff.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="reddiff.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/VariationalDiffusion.jl/src/reddiff.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/VariationalDiffusion.jl/src/reddiff.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">reddiff.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/reddiff.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/VariationalDiffusion.jl/src/reddiff.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># RED-Diff (Mardani et al. 2023, arXiv:2305.04391) as a proximal operator.</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># The variational posterior is q(x₀|y) = N(μ, σ²I) with σ → 0, i.e. a POINT MASS. So the</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># inversion returns a `DiracBelief`, and that is not a shortcut — it is the paper&#039;s own</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># variational family.</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D"># The objective (their Eq. 8, specialised to the linear clamp of `ImplicitREDDiff.md`):</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#     E(x₀, x) = E_{t,ε}[ ω(t)‖ε_θ(α_t x + σ_t ε, t) - ε‖² ] + ½‖P(x₀ - x)‖²</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">#                └───────────────  the score-matching regulariser  ──────┘   └─ the clamp ─┘</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># and their Proposition 2, which is the whole reason this is implementable:</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">#     ∇_x reg(x) = E_{t,ε}[ λ_t (ε_θ(x_t, t) - ε) ],        λ_t = λ/√SNR_t = λσ_t/α_t</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D"># with a STOP-GRADIENT on ε_θ: the denoiser&#039;s Jacobian is never formed. Only forward passes</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D"># through the network occur, so this file needs no automatic differentiation — see</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D"># `reddiff.md` §2.</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D"># See `reddiff.md` and `RED-Diff as a Statistical Game.md`.</b></span>
+<span data-line id="l22"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">    REDDiff(; λ = 0.25, steps = 200, lr = 0.1, samples = 1, adam = true,</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">              β₁ = 0.9, β₂ = 0.999, ϵ = 1e-8, rng = Random.default_rng())</b></span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="s032F629ECBFF">The RED-Diff proximal operator: configuration for the inner optimisation that *is* the</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">Bayesian inversion.</b></span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="s032F629ECBFF">| field | meaning |</b></span>
+<span data-line id="l32"><b class="s032F629ECBFF">|---|---|</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">| `λ` | regulariser strength; enters as ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_t = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t`` |</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">| `steps` | inner iterations `L` of Algorithm 1 |</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">| `lr` | step size |</b></span>
+<span data-line id="l36"><b class="s032F629ECBFF">| `samples` | Monte-Carlo draws of ``(t,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon)`` per step (the paper uses 1) |</b></span>
+<span data-line id="l37"><b class="s032F629ECBFF">| `adam` | Adam vs plain gradient descent; the paper uses Adam |</b></span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="s032F629ECBFF">A configured RNG other than `Random.default_rng()` is owned by this configuration. Calls</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">using that stream serialize each pair of draws. Pass `rng` at the call site for independent,</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">reproducible streams across tasks.</b></span>
+<span data-line id="l42"></span>
+<span data-line id="l43"><b class="s032F629ECBFF">`λ = 0.25` is the value Mardani et al. tuned across their experiments. **It is not a</b></span>
+<span data-line id="l44"><b class="s032F629ECBFF">universal constant**, and for a Gaussian data distribution there is exactly one λ that makes</b></span>
+<span data-line id="l45"><b class="s032F629ECBFF">the implied prior correct — see [`calibrate_lambda`](@ref) and `reddiff.md` §4, which is the</b></span>
+<span data-line id="l46"><b class="s032F629ECBFF">sharpest thing this package has to say about RED-Diff.</b></span>
+<span data-line id="l47"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l48"><b class="sD73A49F97583">struct</b> REDDiff{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractRNG</b>}</span>
+<span data-line id="l49">    λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l50">    steps<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l51">    lr<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l52">    samples<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l53">    adam<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l54">    β₁<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l55">    β₂<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l56">    ϵ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l57">    rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b></span>
+<span data-line id="l58">    rng_lock<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ReentrantLock</b></span>
+<span data-line id="l59"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="s6F42C1B392F0">REDDiff</b><b class="s005CC579B8FF">{T,R}</b>(λ, steps, lr, samples, adam, β₁, β₂, ϵ, rng) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractRNG</b>} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l62">    <b class="s005CC579B8FF">REDDiff{T,R}</b>(λ, steps, lr, samples, adam, β₁, β₂, ϵ, rng, <b class="s005CC579B8FF">ReentrantLock</b>())</span>
+<span data-line id="l63"><b class="s6F42C1B392F0">REDDiff</b>(λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, steps<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, lr<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, samples<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, adam<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, β₁<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, β₂<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, ϵ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractRNG</b>} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l64">    <b class="s005CC579B8FF">REDDiff{T,R}</b>(λ, steps, lr, samples, adam, β₁, β₂, ϵ, rng)</span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="s6A737D6A737D"># The lock guards the configured stream; it is not part of the configuration&#039;s value. Without</b></span>
+<span data-line id="l67"><b class="s6A737D6A737D"># these, two equal configurations would differ by their locks (LP-111). The stream is compared</b></span>
+<span data-line id="l68"><b class="s6A737D6A737D"># by identity, as the default `==` did before the lock.</b></span>
+<span data-line id="l69"><b class="sD73A49F97583">const</b> _REDDIFF_VALUE_FIELDS <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">:λ</b>, <b class="s005CC579B8FF">:steps</b>, <b class="s005CC579B8FF">:lr</b>, <b class="s005CC579B8FF">:samples</b>, <b class="s005CC579B8FF">:adam</b>, <b class="s005CC579B8FF">:β₁</b>, <b class="s005CC579B8FF">:β₂</b>, <b class="s005CC579B8FF">:ϵ</b>)</span>
+<span data-line id="l70">Base.:(<b class="sD73A49F97583">==</b>)(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l71">    a<b class="sD73A49F97583">.</b>rng <b class="sD73A49F97583">===</b> b<b class="sD73A49F97583">.</b>rng <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">getfield</b>(a, n) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">getfield</b>(b, n), _REDDIFF_VALUE_FIELDS)</span>
+<span data-line id="l72">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">isequal</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l73">    a<b class="sD73A49F97583">.</b>rng <b class="sD73A49F97583">===</b> b<b class="sD73A49F97583">.</b>rng <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(n <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">isequal</b>(<b class="s005CC579B8FF">getfield</b>(a, n), <b class="s005CC579B8FF">getfield</b>(b, n)), _REDDIFF_VALUE_FIELDS)</span>
+<span data-line id="l74">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">hash</b>(a<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>, h<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">UInt</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l75">    <b class="s005CC579B8FF">hash</b>(<b class="s005CC579B8FF">objectid</b>(a<b class="sD73A49F97583">.</b>rng), <b class="s005CC579B8FF">foldr</b>((n, k) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">hash</b>(<b class="s005CC579B8FF">getfield</b>(a, n), k), _REDDIFF_VALUE_FIELDS; init <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">hash</b>(REDDiff, h)))</span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">REDDiff</b>(;</span>
+<span data-line id="l78">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.25</b>, steps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">200</b>, lr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.1</b>, samples <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>, adam <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>,</span>
+<span data-line id="l79">    β₁ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.9</b>, β₂ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.999</b>, ϵ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-8</b>, rng <b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">default_rng</b>(),</span>
+<span data-line id="l80">)</span>
+<span data-line id="l81">    λ, lr, β₁, β₂, ϵ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote</b>(<b class="s005CC579B8FF">float</b>(λ), <b class="s005CC579B8FF">float</b>(lr), <b class="s005CC579B8FF">float</b>(β₁), <b class="s005CC579B8FF">float</b>(β₂), <b class="s005CC579B8FF">float</b>(ϵ))</span>
+<span data-line id="l82">    steps <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;steps must be positive; got </b><b class="s005CC579B8FF">$steps</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l83">    samples <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;samples must be positive; got </b><b class="s005CC579B8FF">$samples</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l84">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">REDDiff</b>(λ, steps, lr, samples, adam, β₁, β₂, ϵ, rng)</span>
+<span data-line id="l85"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l88"><b class="s032F629ECBFF">    reddiff_weight(cfg, s, t) -&gt; Real</b></span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_t = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{SNR}_t} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t``.</b></span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="s032F629ECBFF">This weights the stop-gradient residual under uniform time sampling. It is finite at</b></span>
+<span data-line id="l93"><b class="s032F629ECBFF">``t=1`` for the default VP schedule, with limit ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt{e^{10.05}-1}``;</b></span>
+<span data-line id="l94"><b class="s032F629ECBFF">it diverges only if the terminal signal vanishes. Here SNR is the power ratio</b></span>
+<span data-line id="l95"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t^2/</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t^2``. This field weight is not the squared-error coefficient</b></span>
+<span data-line id="l96"><b class="s032F629ECBFF">in the continuous ELBO; see `schedule.md` §3 and `reddiff.md` §3.</b></span>
+<span data-line id="l97"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l98"><b class="s6F42C1B392F0">reddiff_weight</b>(cfg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>, t) <b class="sD73A49F97583">=</b> cfg<b class="sD73A49F97583">.</b>λ <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sigma</b>(s, t) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">alpha</b>(s, t)</span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l101"><b class="s032F629ECBFF">    regulariser_gradient(pred, x, cfg, ps, st; rng = nothing) -&gt; (g, st)</b></span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s032F629ECBFF">``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">nabla_x </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{reg}(x) = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}_{t,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon}[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_t(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta(x_t,t) - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon)]``</b></span>
+<span data-line id="l104"><b class="s032F629ECBFF">— Proposition 2, by Monte Carlo with `cfg.samples` draws.</b></span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="s032F629ECBFF">This is the entire prior contribution: one forward pass of the network per draw, no</b></span>
+<span data-line id="l107"><b class="s032F629ECBFF">Jacobian, no backward pass. The estimator is unbiased in ``(t,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon)`` **but the</b></span>
+<span data-line id="l108"><b class="s032F629ECBFF">underlying gradient is not the true gradient of the regulariser** — the denoiser Jacobian has</b></span>
+<span data-line id="l109"><b class="s032F629ECBFF">been dropped. `reddiff.md` §2 is about what that costs.</b></span>
+<span data-line id="l110"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l111"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">regulariser_gradient</b>(pred<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoisePredictor</b>, x, cfg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l112">    s <b class="sD73A49F97583">=</b> pred<b class="sD73A49F97583">.</b>schedule</span>
+<span data-line id="l113">    g <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(x)</span>
+<span data-line id="l114">    ε <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">similar</b>(x)</span>
+<span data-line id="l115">    <b class="sD73A49F97583">for</b> _ <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>(cfg<b class="sD73A49F97583">.</b>samples)</span>
+<span data-line id="l116">        t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_reddiff_draw</b>(cfg, rng) <b class="sD73A49F97583">do</b> r</span>
+<span data-line id="l117">            time <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sample_time</b>(r, s)</span>
+<span data-line id="l118">            Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">randn!</b>(r, ε)</span>
+<span data-line id="l119">            time</span>
+<span data-line id="l120">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l121">        x_t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">perturb</b>(s, x, t, ε)</span>
+<span data-line id="l122">        ε̂, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">epsilon</b>(pred, x_t, t, ps, st)</span>
+<span data-line id="l123">        g <b class="sD73A49F97583">=</b> g <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">reddiff_weight</b>(cfg, s, t) <b class="sD73A49F97583">.*</b> (ε̂ <b class="sD73A49F97583">.-</b> ε)</span>
+<span data-line id="l124">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l125">    <b class="sD73A49F97583">return</b> (g <b class="sD73A49F97583">./</b> cfg<b class="sD73A49F97583">.</b>samples, st)</span>
+<span data-line id="l126"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l127"></span>
+<span data-line id="l128"><b class="s6A737D6A737D"># An explicit call-site RNG belongs to the calling task. The configured stream is</b></span>
+<span data-line id="l129"><b class="s6A737D6A737D"># shared by calls using this configuration, except for Julia&#039;s task-local default.</b></span>
+<span data-line id="l130"><b class="s6F42C1B392F0">_reddiff_draw</b>(f, cfg, rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">f</b>(rng)</span>
+<span data-line id="l131"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_reddiff_draw</b>(f, cfg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>)</span>
+<span data-line id="l132">    cfg<b class="sD73A49F97583">.</b>rng <b class="sD73A49F97583">isa</b> Random<b class="sD73A49F97583">.</b>TaskLocalRNG <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">f</b>(cfg<b class="sD73A49F97583">.</b>rng)</span>
+<span data-line id="l133">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">lock</b>(() <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">f</b>(cfg<b class="sD73A49F97583">.</b>rng), cfg<b class="sD73A49F97583">.</b>rng_lock)</span>
+<span data-line id="l134"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l135"></span>
+<span data-line id="l136"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l137"><b class="s032F629ECBFF">    reddiff_solve(pred, cfg, x_init, datagrad, hard, ps, st; rng = nothing) -&gt; (x, st)</b></span>
+<span data-line id="l138"></span>
+<span data-line id="l139"><b class="s032F629ECBFF">Algorithm 1: `steps` iterations of</b></span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l142"><b class="s032F629ECBFF">x </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">leftarrow </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{Optim}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigl(x,</b><b class="s005CC579B8FF">\\ \\</b><b class="s032F629ECBFF">underbrace{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">nabla_x </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">tfrac12</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|P(x_0-x)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">|^2}_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">texttt{datagrad}}</b></span>
+<span data-line id="l143"><b class="s032F629ECBFF"> + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">underbrace{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathbb{E}[</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda_t(</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon)]}_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">text{Prop. 2}}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">bigr)</b></span>
+<span data-line id="l144"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l145"></span>
+<span data-line id="l146"><b class="s032F629ECBFF">`datagrad(x) -&gt; g` supplies the clamp&#039;s gradient; keeping it a closure is what makes this</b></span>
+<span data-line id="l147"><b class="s032F629ECBFF">operator reusable for a general forward model ``f`` rather than only the diagonal ``P``.</b></span>
+<span data-line id="l148"></span>
+<span data-line id="l149"><b class="s032F629ECBFF">`hard` is a `(mask, values)` pair applied by **projection** after every step: coordinates</b></span>
+<span data-line id="l150"><b class="s032F629ECBFF">with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho_{in} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty`` are overwritten rather than penalised, because an infinite</b></span>
+<span data-line id="l151"><b class="s032F629ECBFF">precision is not a number you can put in a gradient. That projection is the categorical</b></span>
+<span data-line id="l152"><b class="s032F629ECBFF">*cup* of `Copiers Cups and Caps.md`, and it is the one place the ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">rho </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">to </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">infty`` limit</b></span>
+<span data-line id="l153"><b class="s032F629ECBFF">is taken literally rather than numerically.</b></span>
+<span data-line id="l154"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l155"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">reddiff_solve</b>(pred<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">NoisePredictor</b>, cfg<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">REDDiff</b>, x_init, datagrad, hard, ps, st; rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l156">    x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>.(x_init)</span>
+<span data-line id="l157">    <b class="s005CC579B8FF">_project!</b>(x, hard)</span>
+<span data-line id="l158">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(x)</span>
+<span data-line id="l159">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(x)</span>
+<span data-line id="l160">    <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>(cfg<b class="sD73A49F97583">.</b>steps)</span>
+<span data-line id="l161">        gr, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">regulariser_gradient</b>(pred, x, cfg, ps, st; rng)</span>
+<span data-line id="l162">        g <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">datagrad</b>(x) <b class="sD73A49F97583">.+</b> gr</span>
+<span data-line id="l163">        <b class="sD73A49F97583">if</b> cfg<b class="sD73A49F97583">.</b>adam</span>
+<span data-line id="l164">            m <b class="sD73A49F97583">=</b> cfg<b class="sD73A49F97583">.</b>β₁ <b class="sD73A49F97583">.*</b> m <b class="sD73A49F97583">.+</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> cfg<b class="sD73A49F97583">.</b>β₁) <b class="sD73A49F97583">.*</b> g</span>
+<span data-line id="l165">            v <b class="sD73A49F97583">=</b> cfg<b class="sD73A49F97583">.</b>β₂ <b class="sD73A49F97583">.*</b> v <b class="sD73A49F97583">.+</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> cfg<b class="sD73A49F97583">.</b>β₂) <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">abs2</b>.(g)</span>
+<span data-line id="l166">            m̂ <b class="sD73A49F97583">=</b> m <b class="sD73A49F97583">./</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> cfg<b class="sD73A49F97583">.</b>β₁<b class="sD73A49F97583">^</b>k)</span>
+<span data-line id="l167">            v̂ <b class="sD73A49F97583">=</b> v <b class="sD73A49F97583">./</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">-</b> cfg<b class="sD73A49F97583">.</b>β₂<b class="sD73A49F97583">^</b>k)</span>
+<span data-line id="l168">            x <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">.-</b> cfg<b class="sD73A49F97583">.</b>lr <b class="sD73A49F97583">.*</b> m̂ <b class="sD73A49F97583">./</b> (<b class="s005CC579B8FF">sqrt</b>.(v̂) <b class="sD73A49F97583">.+</b> cfg<b class="sD73A49F97583">.</b>ϵ)</span>
+<span data-line id="l169">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l170">            x <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">.-</b> cfg<b class="sD73A49F97583">.</b>lr <b class="sD73A49F97583">.*</b> g</span>
+<span data-line id="l171">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l172">        <b class="s005CC579B8FF">_project!</b>(x, hard)</span>
+<span data-line id="l173">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l174">    <b class="sD73A49F97583">return</b> (x, st)</span>
+<span data-line id="l175"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l176"></span>
+<span data-line id="l177"><b class="s6F42C1B392F0">_project!</b>(x, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Nothing</b>) <b class="sD73A49F97583">=</b> x</span>
+<span data-line id="l178"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_project!</b>(x, hard<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tuple</b>)</span>
+<span data-line id="l179">    mask, vals <b class="sD73A49F97583">=</b> hard</span>
+<span data-line id="l180">    <b class="sD73A49F97583">if !</b>(x <b class="sD73A49F97583">isa</b> Array)</span>
+<span data-line id="l181">        mask <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_onlike</b>(x, Bool, mask)</span>
+<span data-line id="l182">        vals <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_onlike</b>(x, <b class="s005CC579B8FF">eltype</b>(vals), vals)</span>
+<span data-line id="l183">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l184">    x .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ifelse</b>.(mask, vals, x)</span>
+<span data-line id="l185">    <b class="sD73A49F97583">return</b> x</span>
+<span data-line id="l186"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l187"></span>
+<span data-line id="l188"><b class="s6A737D6A737D"># --- The Gaussian calibration ---------------------------------------------</b></span>
+<span data-line id="l189"></span>
+<span data-line id="l190"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l191"><b class="s032F629ECBFF">    calibrate_lambda(s::AbstractNoiseSchedule, v₀ = 1.0; nodes = 2000) -&gt; Real</b></span>
+<span data-line id="l192"></span>
+<span data-line id="l193"><b class="s032F629ECBFF">The unique `λ` for which RED-Diff&#039;s regulariser is the **exact** negative log-prior gradient</b></span>
+<span data-line id="l194"><b class="s032F629ECBFF">of a Gaussian data distribution ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathcal{N}(0, v_0 I)``.</b></span>
+<span data-line id="l195"></span>
+<span data-line id="l196"><b class="s032F629ECBFF">For that data distribution ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">varepsilon_</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">theta`` is available in closed form, and the</b></span>
+<span data-line id="l197"><b class="s032F629ECBFF">regulariser gradient collapses to a linear shrinkage:</b></span>
+<span data-line id="l198"></span>
+<span data-line id="l199"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l200"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">nabla_x</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">mathrm{reg}(x) </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">;=</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">kappa</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,x,</b></span>
+<span data-line id="l201"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">qquad</b></span>
+<span data-line id="l202"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">kappa </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">;=</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">; </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">frac{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">lambda}{1-t_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min}}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">int_{t_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min}}^{1}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">frac{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t^2}{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">alpha_t^2 v_0 + </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sigma_t^2}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,dt</b></span>
+<span data-line id="l203"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="s032F629ECBFF">for ``t </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sim U[t_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min},1]``, whereas the true prior gradient is ``x/v_0``. Setting ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">kappa = 1/v_0`` gives the returned</b></span>
+<span data-line id="l206"><b class="s032F629ECBFF">value. Computed by the trapezoidal rule; the integrand is smooth on ``[t_{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">min},1]``.</b></span>
+<span data-line id="l207"></span>
+<span data-line id="l208"><b class="s032F629ECBFF">&gt; [!important] Why this matters beyond the test suite</b></span>
+<span data-line id="l209"><b class="s032F629ECBFF">&gt; `λ` is presented in the paper as a tuned hyperparameter, and here it is *derived*. That</b></span>
+<span data-line id="l210"><b class="s032F629ECBFF">&gt; tells you what tuning `λ` is really doing: **choosing how strong the learned prior is**,</b></span>
+<span data-line id="l211"><b class="s032F629ECBFF">&gt; with a wrong value biasing every posterior by a known factor. See `reddiff.md` §4.</b></span>
+<span data-line id="l212"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l213"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">calibrate_lambda</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>, v₀ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1.0</b>; nodes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2000</b>)</span>
+<span data-line id="l214">    a, b <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_tmin</b>(s), <b class="s005CC579B8FF">one</b>(<b class="s005CC579B8FF">float</b>(v₀))</span>
+<span data-line id="l215">    h <b class="sD73A49F97583">=</b> (b <b class="sD73A49F97583">-</b> a) <b class="sD73A49F97583">/</b> nodes</span>
+<span data-line id="l216">    <b class="s6F42C1B392F0">f</b>(t) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sigma</b>(s, t)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">marginal_variance</b>(s, t, v₀)</span>
+<span data-line id="l217">    acc <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">f</b>(a) <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">f</b>(b)) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l218">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>(nodes <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l219">        acc <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">f</b>(a <b class="sD73A49F97583">+</b> i <b class="sD73A49F97583">*</b> h)</span>
+<span data-line id="l220">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l221">    <b class="sD73A49F97583">return</b> (b <b class="sD73A49F97583">-</b> a) <b class="sD73A49F97583">/</b> (v₀ <b class="sD73A49F97583">*</b> acc <b class="sD73A49F97583">*</b> h)</span>
+<span data-line id="l222"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l223"></span>
+<span data-line id="l224"><b class="s6F42C1B392F0">_tmin</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">VPSDE</b>) <b class="sD73A49F97583">=</b> s<b class="sD73A49F97583">.</b>tmin</span>
+<span data-line id="l225"><b class="s6F42C1B392F0">_tmin</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractNoiseSchedule</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

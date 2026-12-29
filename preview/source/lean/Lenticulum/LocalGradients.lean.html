@@ -1,0 +1,721 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LocalGradients.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="LocalGradients.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/LocalGradients.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/LocalGradients.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">LocalGradients.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/LocalGradients.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/LocalGradients.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.DiffusionGame</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># When local gradients are exact</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Research Questions/RQ-003 When Local Gradients Are Exact.md`, for finite discrete games. AutoBayes</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">(arXiv:2503.18608, Definition 29) composes the gradients of two games `c : X → Y` and `d : Y → Z` locally: the</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">upstream gradient is averaged over the downstream inversion, and the downstream prior `c_*π` is held fixed.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">**The operator here is not Definition 29.** `frozenLocalGradient` is Lenticulum&#039;s convention: it also holds each</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">game&#039;s **own** inversion fixed when that game&#039;s loss is differentiated. Definition 29 differentiates the loss</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">`F c(π, y; θ)`, in which the inversion may depend on `θ`. The two differ, and exact inversions are not enough for</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">Definition 29: `binary_composite` and `binary_downstream` give an example.</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `hasFDerivAt_loss_of_exact`: **if both inversions are exact at the parameter, nothing is lost**: the</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">  frozen local gradient is the gradient of the composite free energy.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `hasFDerivAt_loss_of_eventually_exact`: the same if they are exact at every nearby parameter, without</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">  asking that they depend differentiably on it.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">* `localGradient` is Definition 29. `localGradient_eq_of_exact`, `hasFDerivAt_neg_log_evidence_localGradient_iff`: with exact</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">  inversions it differs from the gradient by the change of the mean log-priors (`priorTerm`), so it is exact if and only</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">  if this is zero, as for uniform priors or inversions without parameters.</b></span>
+<span data-line id="l22"><b class="s6A737D6A737D">* `hasFDerivAt_neg_log_evidence`: and it is the gradient of `-log p(z)` (Fisher&#039;s identity).</b></span>
+<span data-line id="l23"><b class="s6A737D6A737D">* `hasFDerivAt_loss`: for any inversions with positive probabilities, the dropped term is</b></span>
+<span data-line id="l24"><b class="s6A737D6A737D">  `∑ (log q - log p) dq`, for the composite inversion `q` and the joint probability `p`.</b></span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="s6A737D6A737D">`t` is the parameter of both games; for separate parameters `θ`, `φ` take `t = (θ, φ)`. All probabilities of</b></span>
+<span data-line id="l27"><b class="s6A737D6A737D">the models have to be positive, so deterministic models are not covered.</b></span>
+<span data-line id="l28"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory</span>
+<span data-line id="l31"><b class="sD73A49F97583">open scoped</b> ENNReal</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-! ### Finite sums -/</b></span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="sD73A49F97583">section</b> Finite</span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="sD73A49F97583">variable</b> {W P : <b class="sD73A49F97583">Type</b>*} [Fintype W] [NormedAddCommGroup P] [NormedSpace ℝ P]</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- `∑ q (log q - log p)`, for a law `q` and an unnormalised `p`. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">finiteFreeEnergy</b> (q p : W → ℝ) : ℝ := ∑ w, q w * (Real.log (q w) - Real.log (p w))</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="sD73A49F97583">variable</b> {q p : P → W → ℝ} {q&#039; p&#039; : W → P →L[ℝ] ℝ} {t₀ : P}</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_finiteFreeEnergy</b> (hq : ∀ w, HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; q t w) (q&#039; w) t₀)</span>
+<span data-line id="l47">    (hp : ∀ w, HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; p t w) (p&#039; w) t₀) (hq0 : ∀ w, <b class="s005CC579B8FF">0</b> &lt; q t₀ w) (hp0 : ∀ w, <b class="s005CC579B8FF">0</b> &lt; p t₀ w)</span>
+<span data-line id="l48">    (h1 : ∀ t, ∑ w, q t w = <b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l49">    HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; finiteFreeEnergy (q t) (p t))</span>
+<span data-line id="l50">      (∑ w, (Real.log (q t₀ w) - Real.log (p t₀ w)) • q&#039; w + -∑ w, (q t₀ w * (p t₀ w)⁻¹) • p&#039; w) t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l51">  <b class="sD73A49F97583">have</b> hs : ∑ w, q&#039; w = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l52">    (HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> w (_ : w ∈ Finset.univ) =&gt; hq w).unique</span>
+<span data-line id="l53">      ((hasFDerivAt_const (<b class="s005CC579B8FF">1</b> : ℝ) t₀).congr_of_eventuallyEq (.of_forall h1))</span>
+<span data-line id="l54">  <b class="sD73A49F97583">have</b> h := HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> w (_ : w ∈ Finset.univ) =&gt;</span>
+<span data-line id="l55">    (hq w).mul (((hq w).log (hq0 w).ne&#039;).sub ((hp w).log (hp0 w).ne&#039;))</span>
+<span data-line id="l56">  refine h.congr_fderiv ?_</span>
+<span data-line id="l57">  rw [← sub_eq_zero, ← hs, ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]</span>
+<span data-line id="l58">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> w _ =&gt; ?_</span>
+<span data-line id="l59">  <b class="sD73A49F97583">have</b> := (hq0 w).ne&#039;</span>
+<span data-line id="l60">  ext v</span>
+<span data-line id="l61">  simp</span>
+<span data-line id="l62">  field_simp</span>
+<span data-line id="l63">  ring</span>
+<span data-line id="l64"></span>
+<span data-line id="l65"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_finiteFreeEnergy_frozen</b> (r : W → ℝ) (hp : ∀ w, HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; p t w) (p&#039; w) t₀)</span>
+<span data-line id="l66">    (hp0 : ∀ w, <b class="s005CC579B8FF">0</b> &lt; p t₀ w) :</span>
+<span data-line id="l67">    HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; finiteFreeEnergy r (p t)) (-∑ w, (r w * (p t₀ w)⁻¹) • p&#039; w) t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l68">  <b class="sD73A49F97583">have</b> h := HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> w (_ : w ∈ Finset.univ) =&gt;</span>
+<span data-line id="l69">    (((hp w).log (hp0 w).ne&#039;).const_sub (Real.log (r w))).const_mul (r w)</span>
+<span data-line id="l70">  refine h.congr_fderiv ?_</span>
+<span data-line id="l71">  rw [← Finset.sum_neg_distrib]</span>
+<span data-line id="l72">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> w _ =&gt; <b class="sD73A49F97583">by</b> rw [smul_neg, smul_smul]</span>
+<span data-line id="l73"></span>
+<span data-line id="l74"><b class="sD73A49F97583">end</b> Finite</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="s6A737D6A737D">/-! ### Discrete games -/</b></span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="sD73A49F97583">variable</b> {X Y Z A B : <b class="sD73A49F97583">Type</b>}</span>
+<span data-line id="l79">  [Fintype X] [MeasurableSpace X] [MeasurableSingletonClass X]</span>
+<span data-line id="l80">  [Fintype Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]</span>
+<span data-line id="l81">  [Fintype Z] [MeasurableSpace Z] [MeasurableSingletonClass Z]</span>
+<span data-line id="l82">  [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]</span>
+<span data-line id="l83">  [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]</span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="s6A737D6A737D">/-- The free-energy game of a finite model `m(a, y | x)` with an inversion `r`: the energy is</b></span>
+<span data-line id="l86"><b class="s6A737D6A737D">`-log m(a, y | x)` and the entropy is Shannon&#039;s entropy of the inversion. The prior is not in the energy;</b></span>
+<span data-line id="l87"><b class="s6A737D6A737D">it comes in through `priorGame`. -/</b></span>
+<span data-line id="l88"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">likelihoodGame</b> (m : Kernel X (A × Y)) [IsMarkovKernel m]</span>
+<span data-line id="l89">    (r : ProbabilityMeasure X → Kernel Y (X × A)) [∀ π, IsMarkovKernel (r π)] : Game X Y <b class="sD73A49F97583">where</b></span>
+<span data-line id="l90">  Latent := A</span>
+<span data-line id="l91">  model := m</span>
+<span data-line id="l92">  inv := r</span>
+<span data-line id="l93">  E := ℝ</span>
+<span data-line id="l94">  energy p y := -Real.log ((m p.<b class="s005CC579B8FF">1</b>).real {(p.<b class="s005CC579B8FF">2</b>, y)})</span>
+<span data-line id="l95">  entropy π y := -∑ q, (r π y).real {q} * Real.log ((r π y).real {q})</span>
+<span data-line id="l96">  scal := id</span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s6A737D6A737D">/-- The composite `d ⋄ c ⋄ π` with the prior as a game from a point, whose energy is `-log π(x)`</b></span>
+<span data-line id="l99"><b class="s6A737D6A737D">(AutoBayes, Remark 24). Its loss at `z` is the free energy of the whole model. -/</b></span>
+<span data-line id="l100"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">compositeGame</b> (π : ProbabilityMeasure X) (c : Game X Y) (d : Game Y Z) : Game Unit Z :=</span>
+<span data-line id="l101">  d.comp (c.comp (priorGame π <b class="sD73A49F97583">fun</b> x =&gt; -Real.log ((π : Measure X).real {x})))</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s6A737D6A737D">/-- The only law on a point. -/</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">pointLaw</b> : ProbabilityMeasure Unit := ⟨Measure.dirac (), inferInstance⟩</span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="s6A737D6A737D">/-- **The local gradient at frozen beliefs**: each game differentiates its own loss with the inversion held at</b></span>
+<span data-line id="l107"><b class="s6A737D6A737D">`t₀`, and the upstream gradient is averaged over the downstream inversion. The prior of the downstream game is</b></span>
+<span data-line id="l108"><b class="s6A737D6A737D">held at the pushforward at `t₀`. AutoBayes, Definition 29, does not hold a game&#039;s own inversion. -/</b></span>
+<span data-line id="l109"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">frozenLocalGradient</b> {P : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup P] [NormedSpace ℝ P]</span>
+<span data-line id="l110">    (m : P → Kernel X (A × Y)) [∀ t, IsMarkovKernel (m t)] (n : P → Kernel Y (B × Z)) [∀ t, IsMarkovKernel (n t)]</span>
+<span data-line id="l111">    (r : P → ProbabilityMeasure X → Kernel Y (X × A)) [∀ t π, IsMarkovKernel (r t π)]</span>
+<span data-line id="l112">    (s : P → ProbabilityMeasure Y → Kernel Z (Y × B)) [∀ t ν, IsMarkovKernel (s t ν)]</span>
+<span data-line id="l113">    (π : ProbabilityMeasure X) (z : Z) (t₀ : P) : P →L[ℝ] ℝ :=</span>
+<span data-line id="l114">  <b class="sD73A49F97583">let</b> ν := (likelihoodGame (m t₀) (r t₀)).push π</span>
+<span data-line id="l115">  ∫ yb, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (m t) (<b class="sD73A49F97583">fun</b> _ =&gt; r t₀ π)).scalarLoss π yb.<b class="s005CC579B8FF">1</b>) t₀ ∂s t₀ ν z +</span>
+<span data-line id="l116">    fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (n t) (<b class="sD73A49F97583">fun</b> _ =&gt; s t₀ ν)).scalarLoss ν z) t₀</span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s6A737D6A737D">/-! ### The free energy as a finite sum -/</b></span>
+<span data-line id="l119"></span>
+<span data-line id="l120"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_eq_sum</b> {W : <b class="sD73A49F97583">Type</b>*} [Fintype W] [MeasurableSpace W] [MeasurableSingletonClass W]</span>
+<span data-line id="l121">    {F : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]</span>
+<span data-line id="l122">    (μ : Measure W) [IsFiniteMeasure μ] (f : W → F) : ∫ w, f w ∂μ = ∑ w, μ.real {w} • f w :=</span>
+<span data-line id="l123">  integral_fintype .of_finite</span>
+<span data-line id="l124"></span>
+<span data-line id="l125"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_real_singleton</b> {W : <b class="sD73A49F97583">Type</b>*} [Fintype W] [MeasurableSpace W] [MeasurableSingletonClass W]</span>
+<span data-line id="l126">    (μ : Measure W) [IsProbabilityMeasure μ] : ∑ w, μ.real {w} = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l127">  <b class="sD73A49F97583">have</b> h := integral_eq_sum μ <b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">1</b> : ℝ)</span>
+<span data-line id="l128">  simp only [integral_const, probReal_univ, smul_eq_mul, mul_one] at h</span>
+<span data-line id="l129">  exact h.symm</span>
+<span data-line id="l130"></span>
+<span data-line id="l131">omit [Fintype Y] [MeasurableSingletonClass Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l132"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">scalarLoss_likelihoodGame</b> (m : Kernel X (A × Y)) [IsMarkovKernel m]</span>
+<span data-line id="l133">    (r : ProbabilityMeasure X → Kernel Y (X × A)) [∀ π, IsMarkovKernel (r π)] (π : ProbabilityMeasure X) (y : Y) :</span>
+<span data-line id="l134">    (likelihoodGame m r).scalarLoss π y =</span>
+<span data-line id="l135">      finiteFreeEnergy (<b class="sD73A49F97583">fun</b> q =&gt; (r π y).real {q}) (<b class="sD73A49F97583">fun</b> q =&gt; (m q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)}) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l136">  change ∫ q, -Real.log ((m q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)}) ∂r π y - -∑ q, (r π y).real {q} * Real.log ((r π y).real {q}) = _</span>
+<span data-line id="l137">  rw [integral_eq_sum, sub_neg_eq_add, ← Finset.sum_add_distrib]</span>
+<span data-line id="l138">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> q _ =&gt; <b class="sD73A49F97583">by</b> rw [smul_eq_mul]; ring</span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="sD73A49F97583">section</b> Instances</span>
+<span data-line id="l141"></span>
+<span data-line id="l142"><b class="sD73A49F97583">variable</b> (m : Kernel X (A × Y)) [IsMarkovKernel m] (r : ProbabilityMeasure X → Kernel Y (X × A))</span>
+<span data-line id="l143">  [∀ π, IsMarkovKernel (r π)]</span>
+<span data-line id="l144"></span>
+<span data-line id="l145"><b class="sD73A49F97583">instance</b> : Finite (likelihoodGame m r).Latent := inferInstanceAs (Finite A)</span>
+<span data-line id="l146"><b class="sD73A49F97583">instance</b> : MeasurableSingletonClass (likelihoodGame m r).Latent := inferInstanceAs (MeasurableSingletonClass A)</span>
+<span data-line id="l147"><b class="sD73A49F97583">instance</b> (π : ProbabilityMeasure X) (Φ : X → ℝ) : Finite (priorGame π Φ).Latent := inferInstanceAs (Finite Unit)</span>
+<span data-line id="l148"><b class="sD73A49F97583">instance</b> (π : ProbabilityMeasure X) (Φ : X → ℝ) : MeasurableSingletonClass (priorGame π Φ).Latent :=</span>
+<span data-line id="l149">  inferInstanceAs (MeasurableSingletonClass Unit)</span>
+<span data-line id="l150"><b class="sD73A49F97583">instance</b> (d : Game Y Z) (c : Game X Y) [Finite c.Latent] [Finite d.Latent] : Finite (d.comp c).Latent :=</span>
+<span data-line id="l151">  inferInstanceAs (Finite (c.Latent × Y × d.Latent))</span>
+<span data-line id="l152"><b class="sD73A49F97583">instance</b> (d : Game Y Z) (c : Game X Y) [MeasurableSingletonClass c.Latent] [MeasurableSingletonClass d.Latent] :</span>
+<span data-line id="l153">    MeasurableSingletonClass (d.comp c).Latent :=</span>
+<span data-line id="l154">  inferInstanceAs (MeasurableSingletonClass (c.Latent × Y × d.Latent))</span>
+<span data-line id="l155"></span>
+<span data-line id="l156"><b class="sD73A49F97583">end</b> Instances</span>
+<span data-line id="l157"></span>
+<span data-line id="l158"><b class="s6A737D6A737D">/-- The composite inversion as a function: `s(y, b) r(x, a | y)`. -/</b></span>
+<span data-line id="l159"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">jointInv</b> (r : Kernel Y (X × A)) (s : Measure (Y × B)) (w : (Y × B) × X × A) : ℝ :=</span>
+<span data-line id="l160">  s.real {w.<b class="s005CC579B8FF">1</b>} * (r w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>).real {w.<b class="s005CC579B8FF">2</b>}</span>
+<span data-line id="l161"></span>
+<span data-line id="l162"><b class="s6A737D6A737D">/-- The joint probability `π(x) m(a, y | x) n(b, z | y)` of all variables and the observation `z`. -/</b></span>
+<span data-line id="l163"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">jointProb</b> (π : ProbabilityMeasure X) (m : Kernel X (A × Y)) (n : Kernel Y (B × Z)) (z : Z)</span>
+<span data-line id="l164">    (w : (Y × B) × X × A) : ℝ :=</span>
+<span data-line id="l165">  (π : Measure X).real {w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>} * (m w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>).real {(w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>)} * (n w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>).real {(w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, z)}</span>
+<span data-line id="l166"></span>
+<span data-line id="l167"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_jointInv</b> (r : Kernel Y (X × A)) [IsMarkovKernel r] (s : Measure (Y × B)) [IsProbabilityMeasure s] :</span>
+<span data-line id="l168">    ∑ w, jointInv r s w = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l169">  rw [Fintype.sum_prod_type]</span>
+<span data-line id="l170">  simp only [jointInv, ← Finset.mul_sum, sum_real_singleton, mul_one]</span>
+<span data-line id="l171"></span>
+<span data-line id="l172">omit [Fintype Z] [MeasurableSingletonClass Z] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l173"><b class="s6A737D6A737D">/-- **The loss of the composite game is the free energy** `𝔼_q[log q - log p]`. -/</b></span>
+<span data-line id="l174"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">scalarLoss_compositeGame</b> (π : ProbabilityMeasure X) (m : Kernel X (A × Y)) [IsMarkovKernel m]</span>
+<span data-line id="l175">    (r : ProbabilityMeasure X → Kernel Y (X × A)) [∀ π, IsMarkovKernel (r π)]</span>
+<span data-line id="l176">    (n : Kernel Y (B × Z)) [IsMarkovKernel n] (s : ProbabilityMeasure Y → Kernel Z (Y × B))</span>
+<span data-line id="l177">    [∀ ν, IsMarkovKernel (s ν)] (z : Z) (hπ : ∀ x, <b class="s005CC579B8FF">0</b> &lt; (π : Measure X).real {x})</span>
+<span data-line id="l178">    (hm : ∀ x ay, <b class="s005CC579B8FF">0</b> &lt; (m x).real {ay}) (hn : ∀ y b, <b class="s005CC579B8FF">0</b> &lt; (n y).real {(b, z)}) :</span>
+<span data-line id="l179">    (compositeGame π (likelihoodGame m r) (likelihoodGame n s)).scalarLoss pointLaw z =</span>
+<span data-line id="l180">      finiteFreeEnergy (jointInv (r π) (s ((likelihoodGame m r).push π) z)) (jointProb π m n z) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l181">  set Φ : X → ℝ := <b class="sD73A49F97583">fun</b> x =&gt; -Real.log ((π : Measure X).real {x}) <b class="sD73A49F97583">with</b> hΦ</span>
+<span data-line id="l182">  set ν := (likelihoodGame m r).push π</span>
+<span data-line id="l183">  <b class="sD73A49F97583">have</b> hpush : ((likelihoodGame m r).comp (priorGame π Φ)).push pointLaw = ν := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l184">    refine (BayesianLens.push_comp _ _ _).trans ?_</span>
+<span data-line id="l185">    rw [push_priorGame]</span>
+<span data-line id="l186">  <b class="sD73A49F97583">have</b> hin : ∀ y, ((likelihoodGame m r).comp (priorGame π Φ)).scalarLoss pointLaw y =</span>
+<span data-line id="l187">      ∑ q, (r π y).real {q} * Φ q.<b class="s005CC579B8FF">1</b> +</span>
+<span data-line id="l188">        finiteFreeEnergy (<b class="sD73A49F97583">fun</b> q =&gt; (r π y).real {q}) (<b class="sD73A49F97583">fun</b> q =&gt; (m q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)}) := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l189">    <b class="sD73A49F97583">have</b> h := Game.scalarLoss_comp_of_linear (likelihoodGame m r) (priorGame π Φ) pointLaw y</span>
+<span data-line id="l190">      (ContinuousLinearMap.id ℝ ℝ) rfl .of_finite .of_finite .of_finite .of_finite</span>
+<span data-line id="l191">    rw [h, push_priorGame, scalarLoss_likelihoodGame]</span>
+<span data-line id="l192">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l193">    <b class="sD73A49F97583">have</b> h1 : ∀ x, (priorGame π Φ).scalarLoss pointLaw x = Φ x := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l194">      change ∫ _, Φ x ∂(Measure.dirac ((), ())) - <b class="s005CC579B8FF">0</b> = Φ x</span>
+<span data-line id="l195">      simp</span>
+<span data-line id="l196">    simp only [h1]</span>
+<span data-line id="l197">    exact integral_eq_sum (r π y) <b class="sD73A49F97583">fun</b> q =&gt; Φ q.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l198">  <b class="sD73A49F97583">have</b> hout := Game.scalarLoss_comp_of_linear (likelihoodGame n s) ((likelihoodGame m r).comp (priorGame π Φ))</span>
+<span data-line id="l199">      pointLaw z (ContinuousLinearMap.fst ℝ ℝ ℝ + ContinuousLinearMap.snd ℝ ℝ ℝ) rfl</span>
+<span data-line id="l200">      .of_finite .of_finite .of_finite .of_finite</span>
+<span data-line id="l201">  refine hout.trans ?_</span>
+<span data-line id="l202">  rw [hpush, scalarLoss_likelihoodGame]</span>
+<span data-line id="l203">  simp only [hin]</span>
+<span data-line id="l204">  <b class="sD73A49F97583">have</b> h2 : ∫ yb : Y × B, (∑ q, (r π yb.<b class="s005CC579B8FF">1</b>).real {q} * Φ q.<b class="s005CC579B8FF">1</b> +</span>
+<span data-line id="l205">        finiteFreeEnergy (<b class="sD73A49F97583">fun</b> q =&gt; (r π yb.<b class="s005CC579B8FF">1</b>).real {q}) (<b class="sD73A49F97583">fun</b> q =&gt; (m q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, yb.<b class="s005CC579B8FF">1</b>)})) ∂s ν z =</span>
+<span data-line id="l206">      ∑ yb, (s ν z).real {yb} • (∑ q, (r π yb.<b class="s005CC579B8FF">1</b>).real {q} * Φ q.<b class="s005CC579B8FF">1</b> +</span>
+<span data-line id="l207">        finiteFreeEnergy (<b class="sD73A49F97583">fun</b> q =&gt; (r π yb.<b class="s005CC579B8FF">1</b>).real {q}) (<b class="sD73A49F97583">fun</b> q =&gt; (m q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, yb.<b class="s005CC579B8FF">1</b>)})) :=</span>
+<span data-line id="l208">    integral_eq_sum (s ν z) _</span>
+<span data-line id="l209">  refine (congrArg (· + _) h2).trans ?_</span>
+<span data-line id="l210">  unfold finiteFreeEnergy</span>
+<span data-line id="l211">  rw [Fintype.sum_prod_type (f := <b class="sD73A49F97583">fun</b> w : (Y × B) × X × A =&gt; _), ← Finset.sum_add_distrib]</span>
+<span data-line id="l212">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> yb _ =&gt; ?_</span>
+<span data-line id="l213">  <b class="sD73A49F97583">have</b> h1 := sum_real_singleton (r π yb.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l214">  <b class="sD73A49F97583">have</b> h3 : (s ν z).real {yb} * (Real.log ((s ν z).real {yb}) - Real.log ((n yb.<b class="s005CC579B8FF">1</b>).real {(yb.<b class="s005CC579B8FF">2</b>, z)})) =</span>
+<span data-line id="l215">      ∑ q, (s ν z).real {yb} * ((r π yb.<b class="s005CC579B8FF">1</b>).real {q} *</span>
+<span data-line id="l216">        (Real.log ((s ν z).real {yb}) - Real.log ((n yb.<b class="s005CC579B8FF">1</b>).real {(yb.<b class="s005CC579B8FF">2</b>, z)}))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l217">    rw [← Finset.mul_sum, ← Finset.sum_mul, h1, one_mul]</span>
+<span data-line id="l218">  rw [h3, ← Finset.sum_add_distrib, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]</span>
+<span data-line id="l219">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> q _ =&gt; ?_</span>
+<span data-line id="l220">  simp only [jointInv, jointProb]</span>
+<span data-line id="l221">  rw [Real.log_mul (mul_pos (hπ _) (hm _ _)).ne&#039; (hn _ _).ne&#039;, Real.log_mul (hπ _).ne&#039; (hm _ _).ne&#039;]</span>
+<span data-line id="l222">  rcases eq_or_ne ((s ν z).real {yb}) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l223">  · simp [h]</span>
+<span data-line id="l224">  rcases eq_or_ne ((r π yb.<b class="s005CC579B8FF">1</b>).real {q}) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> h&#039; | h&#039;</span>
+<span data-line id="l225">  · simp [h&#039;]</span>
+<span data-line id="l226">  rw [Real.log_mul h h&#039;]</span>
+<span data-line id="l227">  simp only [hΦ]</span>
+<span data-line id="l228">  ring</span>
+<span data-line id="l229"></span>
+<span data-line id="l230"><b class="s6A737D6A737D">/-! ### Exact inversions -/</b></span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">real_push</b> (m : Kernel X (A × Y)) [IsMarkovKernel m] (r : ProbabilityMeasure X → Kernel Y (X × A))</span>
+<span data-line id="l233">    [∀ π, IsMarkovKernel (r π)] (π : ProbabilityMeasure X) (y : Y) :</span>
+<span data-line id="l234">    ((likelihoodGame m r).push π : Measure Y).real {y} =</span>
+<span data-line id="l235">      ∑ q : X × A, (π : Measure X).real {q.<b class="s005CC579B8FF">1</b>} * (m q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l236">  classical</span>
+<span data-line id="l237">  <b class="sD73A49F97583">have</b> h := BayesianLens.lintegral_push (likelihoodGame m r).toBayesianLens π</span>
+<span data-line id="l238">    (f := Set.indicator {y} <b class="s005CC579B8FF">1</b>) (measurable_one.indicator (measurableSet_singleton y))</span>
+<span data-line id="l239">  rw [lintegral_indicator_one (measurableSet_singleton y), lintegral_fintype] at h</span>
+<span data-line id="l240">  <b class="sD73A49F97583">have</b> h1 : ∀ x, ∫⁻ q : A × Y, Set.indicator {y} (<b class="s005CC579B8FF">1</b> : Y → ℝ≥<b class="s005CC579B8FF">0</b>∞) q.<b class="s005CC579B8FF">2</b> ∂m x = ∑ a, m x {(a, y)} := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l241">    rw [lintegral_fintype, Fintype.sum_prod_type]</span>
+<span data-line id="l242">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; ?_</span>
+<span data-line id="l243">    rw [Finset.sum_eq_single y] &lt;;&gt; simp +contextual</span>
+<span data-line id="l244">  <b class="sD73A49F97583">have</b> h2 : ((likelihoodGame m r).push π : Measure Y) {y} = ∑ q : X × A, (π : Measure X) {q.<b class="s005CC579B8FF">1</b>} * m q.<b class="s005CC579B8FF">1</b> {(q.<b class="s005CC579B8FF">2</b>, y)} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l245">    refine h.trans ?_</span>
+<span data-line id="l246">    rw [Fintype.sum_prod_type]</span>
+<span data-line id="l247">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> x _ =&gt; ?_</span>
+<span data-line id="l248">    refine (congrArg (· * _) (h1 x)).trans ?_</span>
+<span data-line id="l249">    rw [Finset.sum_mul]</span>
+<span data-line id="l250">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> a _ =&gt; mul_comm _ _</span>
+<span data-line id="l251">  rw [Measure.real, h2, ENNReal.toReal_sum <b class="sD73A49F97583">fun</b> q _ =&gt; ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _)]</span>
+<span data-line id="l252">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> q _ =&gt; ENNReal.toReal_mul</span>
+<span data-line id="l253"></span>
+<span data-line id="l254"><b class="s6A737D6A737D">/-- Bayes&#039; rule for a finite game: `p(y) r(x, a | y) = π(x) m(a, y | x)`. -/</b></span>
+<span data-line id="l255"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">real_push_mul_inv</b> {m : Kernel X (A × Y)} [IsMarkovKernel m]</span>
+<span data-line id="l256">    {r : ProbabilityMeasure X → Kernel Y (X × A)} [∀ π, IsMarkovKernel (r π)] {π : ProbabilityMeasure X}</span>
+<span data-line id="l257">    (h : (likelihoodGame m r).IsExactAt π) (y : Y) (q : X × A) :</span>
+<span data-line id="l258">    ((likelihoodGame m r).push π : Measure Y).real {y} * (r π y).real {q} =</span>
+<span data-line id="l259">      (π : Measure X).real {q.<b class="s005CC579B8FF">1</b>} * (m q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l260">  <b class="sD73A49F97583">have</b> h1 := congrArg (<b class="sD73A49F97583">fun</b> M : Measure (Y × X × A) =&gt; M ({y} ×ˢ {q})) h</span>
+<span data-line id="l261">  <b class="sD73A49F97583">have</b> h2 : (<b class="sD73A49F97583">fun</b> p : X × A × Y =&gt; (p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, p.<b class="s005CC579B8FF">1</b>, p.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>)) ⁻¹&#039; ({y} ×ˢ {q}) = {q.<b class="s005CC579B8FF">1</b>} ×ˢ {(q.<b class="s005CC579B8FF">2</b>, y)} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l262">    ext ⟨x, a, y&#039;⟩; obtain ⟨x&#039;, a&#039;⟩ := q</span>
+<span data-line id="l263">    simp; tauto</span>
+<span data-line id="l264">  <b class="sD73A49F97583">have</b> h3 : ((likelihoodGame m r).push π : Measure Y) {y} * r π y {q} = (π : Measure X) {q.<b class="s005CC579B8FF">1</b>} * m q.<b class="s005CC579B8FF">1</b> {(q.<b class="s005CC579B8FF">2</b>, y)} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l265">    <b class="sD73A49F97583">have</b> e1 := Measure.compProd_apply_prod (μ := ((likelihoodGame m r).push π : Measure Y)) (κ := r π)</span>
+<span data-line id="l266">      (measurableSet_singleton y) (measurableSet_singleton q)</span>
+<span data-line id="l267">    <b class="sD73A49F97583">have</b> e2 := Measure.compProd_apply_prod (μ := (π : Measure X)) (κ := m)</span>
+<span data-line id="l268">      (measurableSet_singleton q.<b class="s005CC579B8FF">1</b>) (measurableSet_singleton (q.<b class="s005CC579B8FF">2</b>, y))</span>
+<span data-line id="l269">    rw [lintegral_singleton] at e1 e2</span>
+<span data-line id="l270">    rw [mul_comm, ← e1, mul_comm, ← e2, ← h2, ← Measure.map_apply (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> measurability)]</span>
+<span data-line id="l271">    exact h1</span>
+<span data-line id="l272">  simp only [Measure.real, ← ENNReal.toReal_mul, h3]</span>
+<span data-line id="l273"></span>
+<span data-line id="l274"><b class="s6A737D6A737D">/-- The evidence `p(z)` of the composite model. -/</b></span>
+<span data-line id="l275"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">compositeEvidence</b> (π : ProbabilityMeasure X) (m : Kernel X (A × Y)) (n : Kernel Y (B × Z))</span>
+<span data-line id="l276">    (z : Z) : ℝ := ∑ w, jointProb π m n z w</span>
+<span data-line id="l277"></span>
+<span data-line id="l278"><b class="s6A737D6A737D">/-- It is the probability of `z` under the prior pushed through both models. -/</b></span>
+<span data-line id="l279"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">compositeEvidence_eq_push</b> (π : ProbabilityMeasure X) (m : Kernel X (A × Y)) [IsMarkovKernel m]</span>
+<span data-line id="l280">    (r : ProbabilityMeasure X → Kernel Y (X × A)) [∀ π, IsMarkovKernel (r π)]</span>
+<span data-line id="l281">    (n : Kernel Y (B × Z)) [IsMarkovKernel n] (s : ProbabilityMeasure Y → Kernel Z (Y × B))</span>
+<span data-line id="l282">    [∀ ν, IsMarkovKernel (s ν)] (z : Z) :</span>
+<span data-line id="l283">    compositeEvidence π m n z = (((likelihoodGame n s).comp (likelihoodGame m r)).push π : Measure Z).real {z} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l284">  <b class="sD73A49F97583">have</b> h : ((likelihoodGame n s).comp (likelihoodGame m r)).push π =</span>
+<span data-line id="l285">      (likelihoodGame n s).push ((likelihoodGame m r).push π) := BayesianLens.push_comp _ _ _</span>
+<span data-line id="l286">  rw [h, real_push, compositeEvidence, Fintype.sum_prod_type]</span>
+<span data-line id="l287">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> yb _ =&gt; ?_</span>
+<span data-line id="l288">  rw [real_push, Finset.sum_mul]</span>
+<span data-line id="l289">  rfl</span>
+<span data-line id="l290"></span>
+<span data-line id="l291"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">jointInv_mul_evidence</b> {π : ProbabilityMeasure X} {m : Kernel X (A × Y)} [IsMarkovKernel m]</span>
+<span data-line id="l292">    {r : ProbabilityMeasure X → Kernel Y (X × A)} [∀ π, IsMarkovKernel (r π)]</span>
+<span data-line id="l293">    {n : Kernel Y (B × Z)} [IsMarkovKernel n] {s : ProbabilityMeasure Y → Kernel Z (Y × B)}</span>
+<span data-line id="l294">    [∀ ν, IsMarkovKernel (s ν)] (hr : (likelihoodGame m r).IsExactAt π)</span>
+<span data-line id="l295">    (hs : (likelihoodGame n s).IsExactAt ((likelihoodGame m r).push π)) (z : Z) (w : (Y × B) × X × A) :</span>
+<span data-line id="l296">    compositeEvidence π m n z * jointInv (r π) (s ((likelihoodGame m r).push π) z) w = jointProb π m n z w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l297">  <b class="sD73A49F97583">have</b> h : compositeEvidence π m n z =</span>
+<span data-line id="l298">      ((likelihoodGame n s).push ((likelihoodGame m r).push π) : Measure Z).real {z} := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l299">    rw [compositeEvidence_eq_push π m r n s]</span>
+<span data-line id="l300">    exact congrArg (<b class="sD73A49F97583">fun</b> ν : ProbabilityMeasure Z =&gt; (ν : Measure Z).real {z}) (BayesianLens.push_comp _ _ _)</span>
+<span data-line id="l301">  <b class="sD73A49F97583">have</b> h1 := real_push_mul_inv hs z w.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l302">  <b class="sD73A49F97583">have</b> h2 := real_push_mul_inv hr w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> w.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l303">  rw [h, jointInv, ← mul_assoc, h1, jointProb, ← h2]</span>
+<span data-line id="l304">  ring</span>
+<span data-line id="l305"></span>
+<span data-line id="l306"><b class="s6A737D6A737D">/-! ### The gradients -/</b></span>
+<span data-line id="l307"></span>
+<span data-line id="l308"><b class="sD73A49F97583">section</b> Gradients</span>
+<span data-line id="l309"></span>
+<span data-line id="l310"><b class="sD73A49F97583">variable</b> {P : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup P] [NormedSpace ℝ P]</span>
+<span data-line id="l311">  {m : P → Kernel X (A × Y)} [∀ t, IsMarkovKernel (m t)] {n : P → Kernel Y (B × Z)} [∀ t, IsMarkovKernel (n t)]</span>
+<span data-line id="l312">  {r : P → ProbabilityMeasure X → Kernel Y (X × A)} [∀ t π, IsMarkovKernel (r t π)]</span>
+<span data-line id="l313">  {s : P → ProbabilityMeasure Y → Kernel Z (Y × B)} [∀ t ν, IsMarkovKernel (s t ν)]</span>
+<span data-line id="l314">  {π : ProbabilityMeasure X} {z : Z} {t₀ : P}</span>
+<span data-line id="l315"></span>
+<span data-line id="l316"><b class="s6A737D6A737D">/-- The free energy of the composite as a function of the parameter, through the models, the inversions</b></span>
+<span data-line id="l317"><b class="s6A737D6A737D">and the pushforward prior. -/</b></span>
+<span data-line id="l318"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">compositeLoss</b> (m : P → Kernel X (A × Y)) [∀ t, IsMarkovKernel (m t)]</span>
+<span data-line id="l319">    (n : P → Kernel Y (B × Z)) [∀ t, IsMarkovKernel (n t)]</span>
+<span data-line id="l320">    (r : P → ProbabilityMeasure X → Kernel Y (X × A)) [∀ t π, IsMarkovKernel (r t π)]</span>
+<span data-line id="l321">    (s : P → ProbabilityMeasure Y → Kernel Z (Y × B)) [∀ t ν, IsMarkovKernel (s t ν)]</span>
+<span data-line id="l322">    (π : ProbabilityMeasure X) (z : Z) (t : P) : ℝ :=</span>
+<span data-line id="l323">  (compositeGame π (likelihoodGame (m t) (r t)) (likelihoodGame (n t) (s t))).scalarLoss pointLaw z</span>
+<span data-line id="l324"></span>
+<span data-line id="l325"><b class="s6A737D6A737D">/-- The composite inversion at the parameter `t`. -/</b></span>
+<span data-line id="l326"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">compositeInv</b> (m : P → Kernel X (A × Y)) [∀ t, IsMarkovKernel (m t)]</span>
+<span data-line id="l327">    (r : P → ProbabilityMeasure X → Kernel Y (X × A)) [∀ t π, IsMarkovKernel (r t π)]</span>
+<span data-line id="l328">    (s : P → ProbabilityMeasure Y → Kernel Z (Y × B)) (π : ProbabilityMeasure X) (z : Z) (t : P) :</span>
+<span data-line id="l329">    (Y × B) × X × A → ℝ :=</span>
+<span data-line id="l330">  jointInv (r t π) (s t ((likelihoodGame (m t) (r t)).push π) z)</span>
+<span data-line id="l331"></span>
+<span data-line id="l332">omit [Fintype X] [MeasurableSingletonClass X] [Fintype Y] [MeasurableSingletonClass Y] [Fintype Z]</span>
+<span data-line id="l333">  [MeasurableSingletonClass Z] [Fintype A] [MeasurableSingletonClass A] [Fintype B]</span>
+<span data-line id="l334">  [MeasurableSingletonClass B] [∀ t, IsMarkovKernel (m t)] [∀ t, IsMarkovKernel (n t)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l335"><b class="s6A737D6A737D">/-- The derivative of the joint probability in the parameter. -/</b></span>
+<span data-line id="l336"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_jointProb</b> (hm : ∀ x ay, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t x).real {ay}) t₀)</span>
+<span data-line id="l337">    (hn : ∀ y b, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t y).real {(b, z)}) t₀) (w : (Y × B) × X × A) :</span>
+<span data-line id="l338">    HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; jointProb π (m t) (n t) z w)</span>
+<span data-line id="l339">      ((π : Measure X).real {w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>} • ((m t₀ w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>).real {(w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>)} •</span>
+<span data-line id="l340">          fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>).real {(w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, z)}) t₀ +</span>
+<span data-line id="l341">        (n t₀ w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>).real {(w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, z)} • fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>).real {(w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>)}) t₀)) t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l342">  <b class="sD73A49F97583">have</b> h := ((hm w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> (w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>, w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>)).hasFDerivAt.mul (hn w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> w.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>).hasFDerivAt).const_mul</span>
+<span data-line id="l343">    ((π : Measure X).real {w.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>})</span>
+<span data-line id="l344">  refine h.congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> t =&gt; ?_)</span>
+<span data-line id="l345">  exact mul_assoc _ _ _</span>
+<span data-line id="l346"></span>
+<span data-line id="l347">omit [Fintype Z] [MeasurableSingletonClass Z] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l348"><b class="s6A737D6A737D">/-- The local gradient as a finite sum over the composite inversion. -/</b></span>
+<span data-line id="l349"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">frozenLocalGradient_eq</b> (hπ : ∀ x, <b class="s005CC579B8FF">0</b> &lt; (π : Measure X).real {x}) (hm0 : ∀ x ay, <b class="s005CC579B8FF">0</b> &lt; (m t₀ x).real {ay})</span>
+<span data-line id="l350">    (hn0 : ∀ y b, <b class="s005CC579B8FF">0</b> &lt; (n t₀ y).real {(b, z)})</span>
+<span data-line id="l351">    (hm : ∀ x ay, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t x).real {ay}) t₀)</span>
+<span data-line id="l352">    (hn : ∀ y b, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t y).real {(b, z)}) t₀) :</span>
+<span data-line id="l353">    frozenLocalGradient m n r s π z t₀ = -∑ w, (compositeInv m r s π z t₀ w * (jointProb π (m t₀) (n t₀) z w)⁻¹) •</span>
+<span data-line id="l354">      fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; jointProb π (m t) (n t) z w) t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l355">  set ν := (likelihoodGame (m t₀) (r t₀)).push π <b class="sD73A49F97583">with</b> hν</span>
+<span data-line id="l356">  <b class="sD73A49F97583">have</b> h1 : ∀ y, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (m t) (<b class="sD73A49F97583">fun</b> _ =&gt; r t₀ π)).scalarLoss π y) t₀ =</span>
+<span data-line id="l357">      -∑ q : X × A, ((r t₀ π y).real {q} * ((m t₀ q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)})⁻¹) •</span>
+<span data-line id="l358">        fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)}) t₀ := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l359">    simp only [scalarLoss_likelihoodGame]</span>
+<span data-line id="l360">    exact (hasFDerivAt_finiteFreeEnergy_frozen (p := <b class="sD73A49F97583">fun</b> t (q : X × A) =&gt; (m t q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)})</span>
+<span data-line id="l361">      (<b class="sD73A49F97583">fun</b> q =&gt; (r t₀ π y).real {q}) (<b class="sD73A49F97583">fun</b> q =&gt; (hm q.<b class="s005CC579B8FF">1</b> (q.<b class="s005CC579B8FF">2</b>, y)).hasFDerivAt) <b class="sD73A49F97583">fun</b> q =&gt; hm0 _ _).fderiv</span>
+<span data-line id="l362">  <b class="sD73A49F97583">have</b> h2 : fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (n t) (<b class="sD73A49F97583">fun</b> _ =&gt; s t₀ ν)).scalarLoss ν z) t₀ =</span>
+<span data-line id="l363">      -∑ yb : Y × B, ((s t₀ ν z).real {yb} * ((n t₀ yb.<b class="s005CC579B8FF">1</b>).real {(yb.<b class="s005CC579B8FF">2</b>, z)})⁻¹) •</span>
+<span data-line id="l364">        fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t yb.<b class="s005CC579B8FF">1</b>).real {(yb.<b class="s005CC579B8FF">2</b>, z)}) t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l365">    simp only [scalarLoss_likelihoodGame]</span>
+<span data-line id="l366">    exact (hasFDerivAt_finiteFreeEnergy_frozen (p := <b class="sD73A49F97583">fun</b> t (yb : Y × B) =&gt; (n t yb.<b class="s005CC579B8FF">1</b>).real {(yb.<b class="s005CC579B8FF">2</b>, z)})</span>
+<span data-line id="l367">      (<b class="sD73A49F97583">fun</b> yb =&gt; (s t₀ ν z).real {yb}) (<b class="sD73A49F97583">fun</b> yb =&gt; (hn yb.<b class="s005CC579B8FF">1</b> yb.<b class="s005CC579B8FF">2</b>).hasFDerivAt) <b class="sD73A49F97583">fun</b> yb =&gt; hn0 _ _).fderiv</span>
+<span data-line id="l368">  change ∫ yb : Y × B, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (m t) (<b class="sD73A49F97583">fun</b> _ =&gt; r t₀ π)).scalarLoss π yb.<b class="s005CC579B8FF">1</b>) t₀</span>
+<span data-line id="l369">    ∂s t₀ ν z + fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (n t) (<b class="sD73A49F97583">fun</b> _ =&gt; s t₀ ν)).scalarLoss ν z) t₀ = _</span>
+<span data-line id="l370">  rw [h2]</span>
+<span data-line id="l371">  simp only [h1]</span>
+<span data-line id="l372">  rw [integral_eq_sum, Fintype.sum_prod_type (f := <b class="sD73A49F97583">fun</b> w : (Y × B) × X × A =&gt; _), ← Finset.sum_neg_distrib,</span>
+<span data-line id="l373">    ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]</span>
+<span data-line id="l374">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> yb _ =&gt; ?_</span>
+<span data-line id="l375">  <b class="sD73A49F97583">have</b> h3 : ((s t₀ ν z).real {yb} * ((n t₀ yb.<b class="s005CC579B8FF">1</b>).real {(yb.<b class="s005CC579B8FF">2</b>, z)})⁻¹) •</span>
+<span data-line id="l376">        fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t yb.<b class="s005CC579B8FF">1</b>).real {(yb.<b class="s005CC579B8FF">2</b>, z)}) t₀ =</span>
+<span data-line id="l377">      ∑ q, (r t₀ π yb.<b class="s005CC579B8FF">1</b>).real {q} • ((s t₀ ν z).real {yb} * ((n t₀ yb.<b class="s005CC579B8FF">1</b>).real {(yb.<b class="s005CC579B8FF">2</b>, z)})⁻¹) •</span>
+<span data-line id="l378">        fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t yb.<b class="s005CC579B8FF">1</b>).real {(yb.<b class="s005CC579B8FF">2</b>, z)}) t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l379">    rw [← Finset.sum_smul, sum_real_singleton, one_smul]</span>
+<span data-line id="l380">  rw [h3, smul_neg, ← neg_add, Finset.smul_sum, ← Finset.sum_add_distrib]</span>
+<span data-line id="l381">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l382">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> q _ =&gt; ?_</span>
+<span data-line id="l383">  rw [(hasFDerivAt_jointProb hm hn (yb, q)).fderiv]</span>
+<span data-line id="l384">  <b class="sD73A49F97583">have</b> e1 := (hπ q.<b class="s005CC579B8FF">1</b>).ne&#039;</span>
+<span data-line id="l385">  <b class="sD73A49F97583">have</b> e2 := (hm0 q.<b class="s005CC579B8FF">1</b> (q.<b class="s005CC579B8FF">2</b>, yb.<b class="s005CC579B8FF">1</b>)).ne&#039;</span>
+<span data-line id="l386">  <b class="sD73A49F97583">have</b> e3 := (hn0 yb.<b class="s005CC579B8FF">1</b> yb.<b class="s005CC579B8FF">2</b>).ne&#039;</span>
+<span data-line id="l387">  ext v</span>
+<span data-line id="l388">  simp only [compositeInv, jointInv, jointProb, ← hν, add_apply, smul_apply, smul_eq_mul]</span>
+<span data-line id="l389">  field_simp</span>
+<span data-line id="l390">  ring</span>
+<span data-line id="l391"></span>
+<span data-line id="l392">omit [Fintype Z] [MeasurableSingletonClass Z] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l393"><b class="s6A737D6A737D">/-- **What the local gradient drops**, for any inversions with positive probabilities: the change of the</b></span>
+<span data-line id="l394"><b class="s6A737D6A737D">composite inversion `q`, weighted by `log q - log p`. -/</b></span>
+<span data-line id="l395"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_loss</b> (hπ : ∀ x, <b class="s005CC579B8FF">0</b> &lt; (π : Measure X).real {x}) (hm0 : ∀ t x ay, <b class="s005CC579B8FF">0</b> &lt; (m t x).real {ay})</span>
+<span data-line id="l396">    (hn0 : ∀ t y b, <b class="s005CC579B8FF">0</b> &lt; (n t y).real {(b, z)})</span>
+<span data-line id="l397">    (hm : ∀ x ay, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t x).real {ay}) t₀)</span>
+<span data-line id="l398">    (hn : ∀ y b, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t y).real {(b, z)}) t₀)</span>
+<span data-line id="l399">    (hq : ∀ w, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; compositeInv m r s π z t w) t₀)</span>
+<span data-line id="l400">    (hq0 : ∀ w, <b class="s005CC579B8FF">0</b> &lt; compositeInv m r s π z t₀ w) :</span>
+<span data-line id="l401">    HasFDerivAt (compositeLoss m n r s π z)</span>
+<span data-line id="l402">      (∑ w, (Real.log (compositeInv m r s π z t₀ w) - Real.log (jointProb π (m t₀) (n t₀) z w)) •</span>
+<span data-line id="l403">        fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; compositeInv m r s π z t w) t₀ + frozenLocalGradient m n r s π z t₀) t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l404">  rw [frozenLocalGradient_eq hπ (hm0 t₀) (hn0 t₀) hm hn]</span>
+<span data-line id="l405">  <b class="sD73A49F97583">have</b> h := hasFDerivAt_finiteFreeEnergy (q := <b class="sD73A49F97583">fun</b> t =&gt; compositeInv m r s π z t)</span>
+<span data-line id="l406">    (p := <b class="sD73A49F97583">fun</b> t =&gt; jointProb π (m t) (n t) z) (<b class="sD73A49F97583">fun</b> w =&gt; (hq w).hasFDerivAt)</span>
+<span data-line id="l407">    (<b class="sD73A49F97583">fun</b> w =&gt; (hasFDerivAt_jointProb hm hn w).differentiableAt.hasFDerivAt) hq0</span>
+<span data-line id="l408">    (<b class="sD73A49F97583">fun</b> w =&gt; mul_pos (mul_pos (hπ _) (hm0 _ _ _)) (hn0 _ _ _)) (<b class="sD73A49F97583">fun</b> t =&gt; sum_jointInv _ _)</span>
+<span data-line id="l409">  exact h.congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> t =&gt;</span>
+<span data-line id="l410">    scalarLoss_compositeGame π (m t) (r t) (n t) (s t) z hπ (hm0 t) (hn0 t))</span>
+<span data-line id="l411"></span>
+<span data-line id="l412"><b class="s6A737D6A737D">/-- **Fisher&#039;s identity**: with exact inversions the local gradient is the gradient of the negative</b></span>
+<span data-line id="l413"><b class="s6A737D6A737D">log-evidence. The inversions need not be differentiable, and exactness is only used at `t₀`. -/</b></span>
+<span data-line id="l414"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_neg_log_evidence</b> (hπ : ∀ x, <b class="s005CC579B8FF">0</b> &lt; (π : Measure X).real {x})</span>
+<span data-line id="l415">    (hm0 : ∀ x ay, <b class="s005CC579B8FF">0</b> &lt; (m t₀ x).real {ay}) (hn0 : ∀ y b, <b class="s005CC579B8FF">0</b> &lt; (n t₀ y).real {(b, z)})</span>
+<span data-line id="l416">    (hm : ∀ x ay, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t x).real {ay}) t₀)</span>
+<span data-line id="l417">    (hn : ∀ y b, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t y).real {(b, z)}) t₀)</span>
+<span data-line id="l418">    (hr : (likelihoodGame (m t₀) (r t₀)).IsExactAt π)</span>
+<span data-line id="l419">    (hs : (likelihoodGame (n t₀) (s t₀)).IsExactAt ((likelihoodGame (m t₀) (r t₀)).push π)) :</span>
+<span data-line id="l420">    HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; -Real.log (compositeEvidence π (m t) (n t) z)) (frozenLocalGradient m n r s π z t₀) t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l421">  <b class="sD73A49F97583">have</b> hp0 : ∀ w, <b class="s005CC579B8FF">0</b> &lt; jointProb π (m t₀) (n t₀) z w := <b class="sD73A49F97583">fun</b> w =&gt; mul_pos (mul_pos (hπ _) (hm0 _ _)) (hn0 _ _)</span>
+<span data-line id="l422">  <b class="sD73A49F97583">have</b> he : ∀ w, compositeEvidence π (m t₀) (n t₀) z * compositeInv m r s π z t₀ w =</span>
+<span data-line id="l423">      jointProb π (m t₀) (n t₀) z w := jointInv_mul_evidence hr hs z</span>
+<span data-line id="l424">  <b class="sD73A49F97583">have</b> hne : compositeEvidence π (m t₀) (n t₀) z ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h0 =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l425">    <b class="sD73A49F97583">have</b> h1 : ∑ w, compositeInv m r s π z t₀ w = <b class="s005CC579B8FF">1</b> := sum_jointInv _ _</span>
+<span data-line id="l426">    obtain ⟨w, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h1.trans_ne one_ne_zero)</span>
+<span data-line id="l427">    <b class="sD73A49F97583">have</b> := he w</span>
+<span data-line id="l428">    rw [h0, zero_mul] at this</span>
+<span data-line id="l429">    exact (hp0 w).ne this</span>
+<span data-line id="l430">  <b class="sD73A49F97583">have</b> hev : HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; compositeEvidence π (m t) (n t) z)</span>
+<span data-line id="l431">      (∑ w, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; jointProb π (m t) (n t) z w) t₀) t₀ :=</span>
+<span data-line id="l432">    HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> w _ =&gt; (hasFDerivAt_jointProb hm hn w).differentiableAt.hasFDerivAt</span>
+<span data-line id="l433">  refine (hev.log hne).neg.congr_fderiv ?_</span>
+<span data-line id="l434">  rw [frozenLocalGradient_eq hπ hm0 hn0 hm hn, Finset.smul_sum]</span>
+<span data-line id="l435">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l436">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> w _ =&gt; ?_</span>
+<span data-line id="l437">  <b class="sD73A49F97583">have</b> hq : compositeInv m r s π z t₀ w ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l438">    <b class="sD73A49F97583">have</b> := he w; rw [h, mul_zero] at this; exact (hp0 w).ne this</span>
+<span data-line id="l439">  rw [← he w, mul_inv, mul_comm, mul_assoc, inv_mul_cancel₀ hq, mul_one]</span>
+<span data-line id="l440"></span>
+<span data-line id="l441"><b class="s6A737D6A737D">/-- **Local gradients are exact when the inversions are.** If both inversions are Bayes&#039; rule at `t₀`</b></span>
+<span data-line id="l442"><b class="s6A737D6A737D">and the composite inversion is differentiable there, the derivative of the composite free energy, with</b></span>
+<span data-line id="l443"><b class="s6A737D6A737D">the inversions and the pushforward prior moving, is the local gradient. -/</b></span>
+<span data-line id="l444"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_loss_of_exact</b> (hπ : ∀ x, <b class="s005CC579B8FF">0</b> &lt; (π : Measure X).real {x})</span>
+<span data-line id="l445">    (hm0 : ∀ t x ay, <b class="s005CC579B8FF">0</b> &lt; (m t x).real {ay}) (hn0 : ∀ t y b, <b class="s005CC579B8FF">0</b> &lt; (n t y).real {(b, z)})</span>
+<span data-line id="l446">    (hm : ∀ x ay, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t x).real {ay}) t₀)</span>
+<span data-line id="l447">    (hn : ∀ y b, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t y).real {(b, z)}) t₀)</span>
+<span data-line id="l448">    (hq : ∀ w, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; compositeInv m r s π z t w) t₀)</span>
+<span data-line id="l449">    (hr : (likelihoodGame (m t₀) (r t₀)).IsExactAt π)</span>
+<span data-line id="l450">    (hs : (likelihoodGame (n t₀) (s t₀)).IsExactAt ((likelihoodGame (m t₀) (r t₀)).push π)) :</span>
+<span data-line id="l451">    HasFDerivAt (compositeLoss m n r s π z) (frozenLocalGradient m n r s π z t₀) t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l452">  <b class="sD73A49F97583">have</b> hp0 : ∀ w, <b class="s005CC579B8FF">0</b> &lt; jointProb π (m t₀) (n t₀) z w := <b class="sD73A49F97583">fun</b> w =&gt; mul_pos (mul_pos (hπ _) (hm0 _ _ _)) (hn0 _ _ _)</span>
+<span data-line id="l453">  <b class="sD73A49F97583">have</b> he : ∀ w, compositeEvidence π (m t₀) (n t₀) z * compositeInv m r s π z t₀ w =</span>
+<span data-line id="l454">      jointProb π (m t₀) (n t₀) z w := jointInv_mul_evidence hr hs z</span>
+<span data-line id="l455">  <b class="sD73A49F97583">have</b> hev : <b class="s005CC579B8FF">0</b> ≤ compositeEvidence π (m t₀) (n t₀) z := Finset.sum_nonneg <b class="sD73A49F97583">fun</b> w _ =&gt; (hp0 w).le</span>
+<span data-line id="l456">  <b class="sD73A49F97583">have</b> hq0 : ∀ w, <b class="s005CC579B8FF">0</b> &lt; compositeInv m r s π z t₀ w := <b class="sD73A49F97583">fun</b> w =&gt;</span>
+<span data-line id="l457">    pos_of_mul_pos_right ((hp0 w).trans_eq (he w).symm) hev</span>
+<span data-line id="l458">  <b class="sD73A49F97583">have</b> hev&#039; : ∀ _ : (Y × B) × X × A, compositeEvidence π (m t₀) (n t₀) z ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> w h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l459">    <b class="sD73A49F97583">have</b> := he w; rw [h, zero_mul] at this; exact (hp0 w).ne this</span>
+<span data-line id="l460">  refine (hasFDerivAt_loss hπ hm0 hn0 hm hn hq hq0).congr_fderiv ?_</span>
+<span data-line id="l461">  -- <b class="s6F42C1B392F0">`log</b> q - log p<b class="s6F42C1B392F0">` is </b><b class="sD73A49F97583">constant</b>, and the probabilities <b class="s6F42C1B392F0">`q`</b> sum to one</span>
+<span data-line id="l462">  <b class="sD73A49F97583">have</b> hs0 : ∑ w, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; compositeInv m r s π z t w) t₀ = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l463">    (HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> w (_ : w ∈ Finset.univ) =&gt; (hq w).hasFDerivAt).unique</span>
+<span data-line id="l464">      ((hasFDerivAt_const (<b class="s005CC579B8FF">1</b> : ℝ) t₀).congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> t =&gt; sum_jointInv _ _))</span>
+<span data-line id="l465">  <b class="sD73A49F97583">have</b> hc : ∀ w, Real.log (compositeInv m r s π z t₀ w) - Real.log (jointProb π (m t₀) (n t₀) z w) =</span>
+<span data-line id="l466">      -Real.log (compositeEvidence π (m t₀) (n t₀) z) := <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l467">    rw [← he w, Real.log_mul (hev&#039; w) (hq0 w).ne&#039;]; ring</span>
+<span data-line id="l468">  simp only [hc]</span>
+<span data-line id="l469">  rw [← Finset.smul_sum, hs0, smul_zero, zero_add]</span>
+<span data-line id="l470"></span>
+<span data-line id="l471">omit [NormedAddCommGroup P] [NormedSpace ℝ P] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l472"><b class="s6A737D6A737D">/-- With exact inversions the free energy of the composite is the negative log-evidence. -/</b></span>
+<span data-line id="l473"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">compositeLoss_eq_of_exact</b> {t : P} (hπ : ∀ x, <b class="s005CC579B8FF">0</b> &lt; (π : Measure X).real {x})</span>
+<span data-line id="l474">    (hm0 : ∀ x ay, <b class="s005CC579B8FF">0</b> &lt; (m t x).real {ay}) (hn0 : ∀ y b, <b class="s005CC579B8FF">0</b> &lt; (n t y).real {(b, z)})</span>
+<span data-line id="l475">    (hr : (likelihoodGame (m t) (r t)).IsExactAt π)</span>
+<span data-line id="l476">    (hs : (likelihoodGame (n t) (s t)).IsExactAt ((likelihoodGame (m t) (r t)).push π)) :</span>
+<span data-line id="l477">    compositeLoss m n r s π z t = -Real.log (compositeEvidence π (m t) (n t) z) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l478">  refine (scalarLoss_compositeGame π (m t) (r t) (n t) (s t) z hπ hm0 hn0).trans ?_</span>
+<span data-line id="l479">  <b class="sD73A49F97583">have</b> hp0 : ∀ w, <b class="s005CC579B8FF">0</b> &lt; jointProb π (m t) (n t) z w := <b class="sD73A49F97583">fun</b> w =&gt; mul_pos (mul_pos (hπ _) (hm0 _ _)) (hn0 _ _)</span>
+<span data-line id="l480">  <b class="sD73A49F97583">have</b> h1 := sum_jointInv (r t π) (s t ((likelihoodGame (m t) (r t)).push π) z)</span>
+<span data-line id="l481">  rw [← mul_one (-Real.log _), ← h1, Finset.mul_sum]</span>
+<span data-line id="l482">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> w _ =&gt; ?_</span>
+<span data-line id="l483">  <b class="sD73A49F97583">have</b> he := jointInv_mul_evidence hr hs z w</span>
+<span data-line id="l484">  <b class="sD73A49F97583">have</b> hne := (hp0 w).ne&#039;</span>
+<span data-line id="l485">  rw [← he] at hne ⊢</span>
+<span data-line id="l486">  rw [Real.log_mul (left_ne_zero_of_mul hne) (right_ne_zero_of_mul hne)]</span>
+<span data-line id="l487">  ring</span>
+<span data-line id="l488"></span>
+<span data-line id="l489"><b class="s6A737D6A737D">/-- **The same with inversions that are exact for every nearby parameter**, as in exact inference: then</b></span>
+<span data-line id="l490"><b class="s6A737D6A737D">nothing has to be assumed about how they depend on the parameter. -/</b></span>
+<span data-line id="l491"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_loss_of_eventually_exact</b> (hπ : ∀ x, <b class="s005CC579B8FF">0</b> &lt; (π : Measure X).real {x})</span>
+<span data-line id="l492">    (hm0 : ∀ t x ay, <b class="s005CC579B8FF">0</b> &lt; (m t x).real {ay}) (hn0 : ∀ t y b, <b class="s005CC579B8FF">0</b> &lt; (n t y).real {(b, z)})</span>
+<span data-line id="l493">    (hm : ∀ x ay, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t x).real {ay}) t₀)</span>
+<span data-line id="l494">    (hn : ∀ y b, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t y).real {(b, z)}) t₀)</span>
+<span data-line id="l495">    (he : ∀ᶠ t <b class="sD73A49F97583">in</b> nhds t₀, (likelihoodGame (m t) (r t)).IsExactAt π ∧</span>
+<span data-line id="l496">      (likelihoodGame (n t) (s t)).IsExactAt ((likelihoodGame (m t) (r t)).push π)) :</span>
+<span data-line id="l497">    HasFDerivAt (compositeLoss m n r s π z) (frozenLocalGradient m n r s π z t₀) t₀ :=</span>
+<span data-line id="l498">  (hasFDerivAt_neg_log_evidence hπ (hm0 t₀) (hn0 t₀) hm hn he.self_of_nhds.<b class="s005CC579B8FF">1</b> he.self_of_nhds.<b class="s005CC579B8FF">2</b>).congr_of_eventuallyEq</span>
+<span data-line id="l499">    (he.mono <b class="sD73A49F97583">fun</b> t h =&gt; compositeLoss_eq_of_exact hπ (hm0 t) (hn0 t) h.<b class="s005CC579B8FF">1</b> h.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l500"></span>
+<span data-line id="l501"><b class="s6A737D6A737D">/-! ### Definition 29 as an operator on games -/</b></span>
+<span data-line id="l502"></span>
+<span data-line id="l503"><b class="s6A737D6A737D">/-- **The local gradient of AutoBayes, Definition 29**: each game differentiates its own loss, with its inversion moving;</b></span>
+<span data-line id="l504"><b class="s6A737D6A737D">the upstream gradient is averaged over the downstream inversion at `t₀`, and the prior of the downstream game is held at</b></span>
+<span data-line id="l505"><b class="s6A737D6A737D">the pushforward at `t₀`. -/</b></span>
+<span data-line id="l506"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">localGradient</b> (m : P → Kernel X (A × Y)) [∀ t, IsMarkovKernel (m t)]</span>
+<span data-line id="l507">    (n : P → Kernel Y (B × Z)) [∀ t, IsMarkovKernel (n t)]</span>
+<span data-line id="l508">    (r : P → ProbabilityMeasure X → Kernel Y (X × A)) [∀ t π, IsMarkovKernel (r t π)]</span>
+<span data-line id="l509">    (s : P → ProbabilityMeasure Y → Kernel Z (Y × B)) [∀ t ν, IsMarkovKernel (s t ν)]</span>
+<span data-line id="l510">    (π : ProbabilityMeasure X) (z : Z) (t₀ : P) : P →L[ℝ] ℝ :=</span>
+<span data-line id="l511">  <b class="sD73A49F97583">let</b> ν := (likelihoodGame (m t₀) (r t₀)).push π</span>
+<span data-line id="l512">  ∫ yb, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (m t) (r t)).scalarLoss π yb.<b class="s005CC579B8FF">1</b>) t₀ ∂s t₀ ν z +</span>
+<span data-line id="l513">    fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (n t) (s t)).scalarLoss ν z) t₀</span>
+<span data-line id="l514"></span>
+<span data-line id="l515"><b class="s6A737D6A737D">/-- How the mean log-prior of each game changes with its own inversion, the priors held: `log π(x)` upstream, averaged</b></span>
+<span data-line id="l516"><b class="s6A737D6A737D">over the downstream inversion, and `log ν(y)` downstream, for the pushforward `ν`. -/</b></span>
+<span data-line id="l517"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">priorTerm</b> (m : P → Kernel X (A × Y)) [∀ t, IsMarkovKernel (m t)]</span>
+<span data-line id="l518">    (r : P → ProbabilityMeasure X → Kernel Y (X × A)) [∀ t π, IsMarkovKernel (r t π)]</span>
+<span data-line id="l519">    (s : P → ProbabilityMeasure Y → Kernel Z (Y × B)) (π : ProbabilityMeasure X) (z : Z) (t₀ : P) : P →L[ℝ] ℝ :=</span>
+<span data-line id="l520">  <b class="sD73A49F97583">let</b> ν := (likelihoodGame (m t₀) (r t₀)).push π</span>
+<span data-line id="l521">  ∑ yb : Y × B, (s t₀ ν z).real {yb} • ∑ q : X × A,</span>
+<span data-line id="l522">      Real.log ((π : Measure X).real {q.<b class="s005CC579B8FF">1</b>}) • fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (r t π yb.<b class="s005CC579B8FF">1</b>).real {q}) t₀ +</span>
+<span data-line id="l523">    ∑ yb : Y × B, Real.log ((ν : Measure Y).real {yb.<b class="s005CC579B8FF">1</b>}) • fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (s t ν z).real {yb}) t₀</span>
+<span data-line id="l524"></span>
+<span data-line id="l525"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_sub_smul</b> {ι G : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [AddCommGroup G] [Module ℝ G] (a : ι → ℝ) (e : ℝ) (D : ι → G)</span>
+<span data-line id="l526">    (h : ∑ i, D i = <b class="s005CC579B8FF">0</b>) : ∑ i, (a i - e) • D i = ∑ i, a i • D i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l527">  simp only [sub_smul, Finset.sum_sub_distrib, ← Finset.smul_sum, h, smul_zero, sub_zero]</span>
+<span data-line id="l528"></span>
+<span data-line id="l529"><b class="s6A737D6A737D">/-- One game with an exact inversion: letting the inversion move adds the change of the mean log-prior. -/</b></span>
+<span data-line id="l530"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fderiv_scalarLoss_of_exact</b> {X Y A : <b class="sD73A49F97583">Type</b>}</span>
+<span data-line id="l531">    [Fintype X] [MeasurableSpace X] [MeasurableSingletonClass X] [Fintype Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]</span>
+<span data-line id="l532">    [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]</span>
+<span data-line id="l533">    {m : P → Kernel X (A × Y)} [∀ t, IsMarkovKernel (m t)]</span>
+<span data-line id="l534">    {r : P → ProbabilityMeasure X → Kernel Y (X × A)} [∀ t π, IsMarkovKernel (r t π)] {π : ProbabilityMeasure X} {y : Y}</span>
+<span data-line id="l535">    (hπ : ∀ x, <b class="s005CC579B8FF">0</b> &lt; (π : Measure X).real {x}) (hm0 : ∀ x a, <b class="s005CC579B8FF">0</b> &lt; (m t₀ x).real {(a, y)})</span>
+<span data-line id="l536">    (hm : ∀ x a, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t x).real {(a, y)}) t₀)</span>
+<span data-line id="l537">    (hr : ∀ q, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (r t π y).real {q}) t₀) (he : (likelihoodGame (m t₀) (r t₀)).IsExactAt π) :</span>
+<span data-line id="l538">    fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (m t) (r t)).scalarLoss π y) t₀ =</span>
+<span data-line id="l539">      fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (m t) (<b class="sD73A49F97583">fun</b> _ =&gt; r t₀ π)).scalarLoss π y) t₀ +</span>
+<span data-line id="l540">        ∑ q : X × A, Real.log ((π : Measure X).real {q.<b class="s005CC579B8FF">1</b>}) • fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (r t π y).real {q}) t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l541">  set e := ((likelihoodGame (m t₀) (r t₀)).push π : Measure Y).real {y}</span>
+<span data-line id="l542">  <b class="sD73A49F97583">have</b> h1 : ∀ q : X × A, e * (r t₀ π y).real {q} = (π : Measure X).real {q.<b class="s005CC579B8FF">1</b>} * (m t₀ q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)} :=</span>
+<span data-line id="l543">    real_push_mul_inv he y</span>
+<span data-line id="l544">  <b class="sD73A49F97583">have</b> h2 : ∀ q : X × A, <b class="s005CC579B8FF">0</b> &lt; e * (r t₀ π y).real {q} := <b class="sD73A49F97583">fun</b> q =&gt; <b class="sD73A49F97583">by</b> rw [h1]; exact mul_pos (hπ _) (hm0 _ _)</span>
+<span data-line id="l545">  <b class="sD73A49F97583">have</b> hq0 : ∀ q : X × A, <b class="s005CC579B8FF">0</b> &lt; (r t₀ π y).real {q} := <b class="sD73A49F97583">fun</b> q =&gt; pos_of_mul_pos_right (h2 q) measureReal_nonneg</span>
+<span data-line id="l546">  <b class="sD73A49F97583">have</b> hs0 : ∑ q, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (r t π y).real {q}) t₀ = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l547">    (HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> q (_ : q ∈ Finset.univ) =&gt; (hr q).hasFDerivAt).unique</span>
+<span data-line id="l548">      ((hasFDerivAt_const (<b class="s005CC579B8FF">1</b> : ℝ) t₀).congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> t =&gt; sum_real_singleton _))</span>
+<span data-line id="l549">  simp only [scalarLoss_likelihoodGame]</span>
+<span data-line id="l550">  rw [(hasFDerivAt_finiteFreeEnergy (q := <b class="sD73A49F97583">fun</b> t q =&gt; (r t π y).real {q})</span>
+<span data-line id="l551">      (p := <b class="sD73A49F97583">fun</b> t (q : X × A) =&gt; (m t q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)}) (<b class="sD73A49F97583">fun</b> q =&gt; (hr q).hasFDerivAt)</span>
+<span data-line id="l552">      (<b class="sD73A49F97583">fun</b> q =&gt; (hm q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>).hasFDerivAt) hq0 (<b class="sD73A49F97583">fun</b> q =&gt; hm0 _ _) <b class="sD73A49F97583">fun</b> t =&gt; sum_real_singleton _).fderiv,</span>
+<span data-line id="l553">    (hasFDerivAt_finiteFreeEnergy_frozen (p := <b class="sD73A49F97583">fun</b> t (q : X × A) =&gt; (m t q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)})</span>
+<span data-line id="l554">      (<b class="sD73A49F97583">fun</b> q =&gt; (r t₀ π y).real {q}) (<b class="sD73A49F97583">fun</b> q =&gt; (hm q.<b class="s005CC579B8FF">1</b> q.<b class="s005CC579B8FF">2</b>).hasFDerivAt) <b class="sD73A49F97583">fun</b> q =&gt; hm0 _ _).fderiv, add_comm]</span>
+<span data-line id="l555">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l556">  <b class="sD73A49F97583">have</b> h3 : ∀ q : X × A, Real.log ((r t₀ π y).real {q}) - Real.log ((m t₀ q.<b class="s005CC579B8FF">1</b>).real {(q.<b class="s005CC579B8FF">2</b>, y)}) =</span>
+<span data-line id="l557">      Real.log ((π : Measure X).real {q.<b class="s005CC579B8FF">1</b>}) - Real.log e := <b class="sD73A49F97583">fun</b> q =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l558">    <b class="sD73A49F97583">have</b> he0 : e ≠ <b class="s005CC579B8FF">0</b> := left_ne_zero_of_mul (h2 q).ne&#039;</span>
+<span data-line id="l559">    <b class="sD73A49F97583">have</b> h4 := congrArg Real.log (h1 q)</span>
+<span data-line id="l560">    rw [Real.log_mul he0 (hq0 q).ne&#039;, Real.log_mul (hπ _).ne&#039; (hm0 _ _).ne&#039;] at h4</span>
+<span data-line id="l561">    linarith</span>
+<span data-line id="l562">  simp only [h3]</span>
+<span data-line id="l563">  exact sum_sub_smul _ _ _ hs0</span>
+<span data-line id="l564"></span>
+<span data-line id="l565"><b class="s6A737D6A737D">/-- **What Definition 29 adds when the inversions are exact**: the change of the mean log-priors. -/</b></span>
+<span data-line id="l566"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">localGradient_eq_of_exact</b> (hπ : ∀ x, <b class="s005CC579B8FF">0</b> &lt; (π : Measure X).real {x}) (hm0 : ∀ x ay, <b class="s005CC579B8FF">0</b> &lt; (m t₀ x).real {ay})</span>
+<span data-line id="l567">    (hn0 : ∀ y b, <b class="s005CC579B8FF">0</b> &lt; (n t₀ y).real {(b, z)})</span>
+<span data-line id="l568">    (hm : ∀ x ay, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t x).real {ay}) t₀)</span>
+<span data-line id="l569">    (hn : ∀ y b, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t y).real {(b, z)}) t₀)</span>
+<span data-line id="l570">    (hr&#039; : ∀ y q, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (r t π y).real {q}) t₀)</span>
+<span data-line id="l571">    (hs&#039; : ∀ yb, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (s t ((likelihoodGame (m t₀) (r t₀)).push π) z).real {yb}) t₀)</span>
+<span data-line id="l572">    (hr : (likelihoodGame (m t₀) (r t₀)).IsExactAt π)</span>
+<span data-line id="l573">    (hs : (likelihoodGame (n t₀) (s t₀)).IsExactAt ((likelihoodGame (m t₀) (r t₀)).push π)) :</span>
+<span data-line id="l574">    localGradient m n r s π z t₀ = frozenLocalGradient m n r s π z t₀ + priorTerm m r s π z t₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l575">  set ν := (likelihoodGame (m t₀) (r t₀)).push π <b class="sD73A49F97583">with</b> hν</span>
+<span data-line id="l576">  <b class="sD73A49F97583">have</b> hν0 : ∀ y, <b class="s005CC579B8FF">0</b> &lt; (ν : Measure Y).real {y} := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l577">    <b class="sD73A49F97583">have</b> h1 := real_push (m t₀) (r t₀) π y</span>
+<span data-line id="l578">    <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> ≤ (ν : Measure Y).real {y} := measureReal_nonneg</span>
+<span data-line id="l579">    refine h2.lt_of_ne <b class="sD73A49F97583">fun</b> h0 =&gt; ?_</span>
+<span data-line id="l580">    <b class="sD73A49F97583">have</b> h3 := sum_real_singleton (r t₀ π y)</span>
+<span data-line id="l581">    obtain ⟨q, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (h3.trans_ne one_ne_zero)</span>
+<span data-line id="l582">    <b class="sD73A49F97583">have</b> h4 := real_push_mul_inv hr y q</span>
+<span data-line id="l583">    rw [← hν, ← h0, zero_mul] at h4</span>
+<span data-line id="l584">    exact (mul_pos (hπ q.<b class="s005CC579B8FF">1</b>) (hm0 q.<b class="s005CC579B8FF">1</b> (q.<b class="s005CC579B8FF">2</b>, y))).ne h4</span>
+<span data-line id="l585">  <b class="sD73A49F97583">have</b> h1 := <b class="sD73A49F97583">fun</b> y =&gt; fderiv_scalarLoss_of_exact (y := y) hπ (<b class="sD73A49F97583">fun</b> x a =&gt; hm0 x (a, y)) (<b class="sD73A49F97583">fun</b> x a =&gt; hm x (a, y)) (hr&#039; y) hr</span>
+<span data-line id="l586">  <b class="sD73A49F97583">have</b> h2 := fderiv_scalarLoss_of_exact (y := z) hν0 hn0 hn hs&#039; hs</span>
+<span data-line id="l587">  change ∫ yb : Y × B, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (m t) (r t)).scalarLoss π yb.<b class="s005CC579B8FF">1</b>) t₀ ∂s t₀ ν z +</span>
+<span data-line id="l588">      fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (n t) (s t)).scalarLoss ν z) t₀ =</span>
+<span data-line id="l589">    (∫ yb : Y × B, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (m t) (<b class="sD73A49F97583">fun</b> _ =&gt; r t₀ π)).scalarLoss π yb.<b class="s005CC579B8FF">1</b>) t₀ ∂s t₀ ν z +</span>
+<span data-line id="l590">      fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (likelihoodGame (n t) (<b class="sD73A49F97583">fun</b> _ =&gt; s t₀ ν)).scalarLoss ν z) t₀) + priorTerm m r s π z t₀</span>
+<span data-line id="l591">  rw [h2]</span>
+<span data-line id="l592">  simp only [h1]</span>
+<span data-line id="l593">  rw [integral_eq_sum, integral_eq_sum]</span>
+<span data-line id="l594">  simp only [smul_add, Finset.sum_add_distrib, priorTerm, ← hν]</span>
+<span data-line id="l595">  abel</span>
+<span data-line id="l596"></span>
+<span data-line id="l597"><b class="s6A737D6A737D">/-- **When Definition 29 is exact**, for exact inversions: exactly when the mean log-priors do not change. Then, and only then,</b></span>
+<span data-line id="l598"><b class="s6A737D6A737D">it is the gradient of the negative log-evidence. -/</b></span>
+<span data-line id="l599"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_neg_log_evidence_localGradient_iff</b> (hπ : ∀ x, <b class="s005CC579B8FF">0</b> &lt; (π : Measure X).real {x})</span>
+<span data-line id="l600">    (hm0 : ∀ x ay, <b class="s005CC579B8FF">0</b> &lt; (m t₀ x).real {ay}) (hn0 : ∀ y b, <b class="s005CC579B8FF">0</b> &lt; (n t₀ y).real {(b, z)})</span>
+<span data-line id="l601">    (hm : ∀ x ay, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (m t x).real {ay}) t₀)</span>
+<span data-line id="l602">    (hn : ∀ y b, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (n t y).real {(b, z)}) t₀)</span>
+<span data-line id="l603">    (hr&#039; : ∀ y q, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (r t π y).real {q}) t₀)</span>
+<span data-line id="l604">    (hs&#039; : ∀ yb, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (s t ((likelihoodGame (m t₀) (r t₀)).push π) z).real {yb}) t₀)</span>
+<span data-line id="l605">    (hr : (likelihoodGame (m t₀) (r t₀)).IsExactAt π)</span>
+<span data-line id="l606">    (hs : (likelihoodGame (n t₀) (s t₀)).IsExactAt ((likelihoodGame (m t₀) (r t₀)).push π)) :</span>
+<span data-line id="l607">    HasFDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; -Real.log (compositeEvidence π (m t) (n t) z)) (localGradient m n r s π z t₀) t₀ ↔</span>
+<span data-line id="l608">      priorTerm m r s π z t₀ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l609">  <b class="sD73A49F97583">have</b> h1 := hasFDerivAt_neg_log_evidence hπ hm0 hn0 hm hn hr hs</span>
+<span data-line id="l610">  rw [localGradient_eq_of_exact hπ hm0 hn0 hm hn hr&#039; hs&#039; hr hs]</span>
+<span data-line id="l611">  constructor</span>
+<span data-line id="l612">  · intro h</span>
+<span data-line id="l613">    exact add_eq_left.<b class="s005CC579B8FF">1</b> (h.unique h1)</span>
+<span data-line id="l614">  · intro h</span>
+<span data-line id="l615">    rwa [h, add_zero]</span>
+<span data-line id="l616"></span>
+<span data-line id="l617">omit [MeasurableSingletonClass X] [MeasurableSingletonClass Y] [MeasurableSingletonClass A] [MeasurableSingletonClass B]</span>
+<span data-line id="l618">  [Fintype Z] [MeasurableSingletonClass Z] [∀ t ν, IsMarkovKernel (s t ν)] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l619"><b class="s6A737D6A737D">/-- It is exact if no inversion depends on the parameter. -/</b></span>
+<span data-line id="l620"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">priorTerm_eq_zero_of_const</b> (hr&#039; : ∀ t, r t = r t₀) (hs&#039; : ∀ t, s t = s t₀) : priorTerm m r s π z t₀ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l621">  simp [priorTerm, hr&#039;, hs&#039;]</span>
+<span data-line id="l622"></span>
+<span data-line id="l623">omit [Fintype Z] [MeasurableSingletonClass Z] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l624"><b class="s6A737D6A737D">/-- It is exact if the prior and its pushforward are uniform. -/</b></span>
+<span data-line id="l625"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">priorTerm_eq_zero_of_uniform</b> {a b : ℝ} (hπ : ∀ x, (π : Measure X).real {x} = a)</span>
+<span data-line id="l626">    (hν : ∀ y, ((likelihoodGame (m t₀) (r t₀)).push π : Measure Y).real {y} = b)</span>
+<span data-line id="l627">    (hr&#039; : ∀ y q, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (r t π y).real {q}) t₀)</span>
+<span data-line id="l628">    (hs&#039; : ∀ yb, DifferentiableAt ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (s t ((likelihoodGame (m t₀) (r t₀)).push π) z).real {yb}) t₀) :</span>
+<span data-line id="l629">    priorTerm m r s π z t₀ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l630">  <b class="sD73A49F97583">have</b> h1 : ∀ y, ∑ q, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (r t π y).real {q}) t₀ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> y =&gt;</span>
+<span data-line id="l631">    (HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> q (_ : q ∈ Finset.univ) =&gt; (hr&#039; y q).hasFDerivAt).unique</span>
+<span data-line id="l632">      ((hasFDerivAt_const (<b class="s005CC579B8FF">1</b> : ℝ) t₀).congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> t =&gt; sum_real_singleton _))</span>
+<span data-line id="l633">  <b class="sD73A49F97583">have</b> h2 : ∑ yb, fderiv ℝ (<b class="sD73A49F97583">fun</b> t =&gt; (s t ((likelihoodGame (m t₀) (r t₀)).push π) z).real {yb}) t₀ = <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l634">    (HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> q (_ : q ∈ Finset.univ) =&gt; (hs&#039; q).hasFDerivAt).unique</span>
+<span data-line id="l635">      ((hasFDerivAt_const (<b class="s005CC579B8FF">1</b> : ℝ) t₀).congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> t =&gt; sum_real_singleton _))</span>
+<span data-line id="l636">  simp only [priorTerm, hπ, hν, ← Finset.smul_sum, h1, h2, smul_zero, Finset.sum_const_zero, add_zero]</span>
+<span data-line id="l637"></span>
+<span data-line id="l638"><b class="sD73A49F97583">end</b> Gradients</span>
+<span data-line id="l639"></span>
+<span data-line id="l640"><b class="s6A737D6A737D">/-! ### Definition 29 is a different operator</b></span>
+<span data-line id="l641"></span>
+<span data-line id="l642"><b class="s6A737D6A737D">A game that emits `y ∈ {0, 1}` with `P(y = 1) = 3/4`, and a second one with `P(z = 1 | y = 1) = σ t` and</b></span>
+<span data-line id="l643"><b class="s6A737D6A737D">`P(z = 1 | y = 0) = 1/2`, observed at `z = 1`; both inversions are exact for every `t`. The losses are written out</b></span>
+<span data-line id="l644"><b class="s6A737D6A737D">as functions of `t`; that they are the losses of `likelihoodGame` is not proved. `σ` is the logistic function, or</b></span>
+<span data-line id="l645"><b class="s6A737D6A737D">any other with the same value and slope at zero. -/</b></span>
+<span data-line id="l646"></span>
+<span data-line id="l647"><b class="sD73A49F97583">section</b> Binary</span>
+<span data-line id="l648"></span>
+<span data-line id="l649"><b class="s6A737D6A737D">/-- The evidence `P(z = 1)`. -/</b></span>
+<span data-line id="l650"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">binaryEvidence</b> (σ : ℝ → ℝ) (t : ℝ) : ℝ := <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> * σ t + <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">8</b></span>
+<span data-line id="l651"></span>
+<span data-line id="l652"><b class="s6A737D6A737D">/-- The exact inversion of the second game: `P(y = 1 | z = 1)`. -/</b></span>
+<span data-line id="l653"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">binaryPosterior</b> (σ : ℝ → ℝ) (t : ℝ) : ℝ := <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> * σ t / binaryEvidence σ t</span>
+<span data-line id="l654"></span>
+<span data-line id="l655"><b class="s6A737D6A737D">/-- The loss of the second game, energy minus entropy, with its inversion `q` moving. -/</b></span>
+<span data-line id="l656"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">binaryDownstream</b> (σ : ℝ → ℝ) (t : ℝ) : ℝ :=</span>
+<span data-line id="l657">  binaryPosterior σ t * Real.log (binaryPosterior σ t / σ t) +</span>
+<span data-line id="l658">    (<b class="s005CC579B8FF">1</b> - binaryPosterior σ t) * Real.log (<b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - binaryPosterior σ t))</span>
+<span data-line id="l659"></span>
+<span data-line id="l660"><b class="sD73A49F97583">variable</b> {σ : ℝ → ℝ}</span>
+<span data-line id="l661"></span>
+<span data-line id="l662"><b class="s6A737D6A737D">/-- The gradient of the composite free energy, which is minus the log-evidence. -/</b></span>
+<span data-line id="l663"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">binary_composite</b> (h0 : σ <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt σ (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l664">    HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; -Real.log (binaryEvidence σ t)) (-(<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">8</b>)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l665">  <b class="sD73A49F97583">have</b> h2 : HasDerivAt (binaryEvidence σ) (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>)) <b class="s005CC579B8FF">0</b> := (h1.const_mul (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>)).add_const (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">8</b>)</span>
+<span data-line id="l666">  <b class="sD73A49F97583">have</b> h3 : binaryEvidence σ <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [binaryEvidence, h0]; norm_num</span>
+<span data-line id="l667">  exact ((h2.log (<b class="sD73A49F97583">by</b> rw [h3]; norm_num)).neg).congr_deriv (<b class="sD73A49F97583">by</b> rw [h3]; norm_num)</span>
+<span data-line id="l668"></span>
+<span data-line id="l669"><b class="s6A737D6A737D">/-- With the inversion frozen at its value `3/4`, the second game has the same derivative. -/</b></span>
+<span data-line id="l670"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">binary_frozen</b> (h0 : σ <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt σ (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l671">    HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> * Real.log (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> / σ t) + (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>) * Real.log (<b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>))) (-(<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">8</b>)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l672">  <b class="sD73A49F97583">have</b> h2 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> / σ t) (-(<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>)) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l673">    ((hasDerivAt_const (<b class="s005CC579B8FF">0</b> : ℝ) (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> : ℝ)).div h1 (<b class="sD73A49F97583">by</b> rw [h0]; norm_num)).congr_deriv (<b class="sD73A49F97583">by</b> rw [h0]; norm_num)</span>
+<span data-line id="l674">  exact (((h2.log (<b class="sD73A49F97583">by</b> rw [h0]; norm_num)).const_mul (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>)).add_const _).congr_deriv (<b class="sD73A49F97583">by</b> rw [h0]; norm_num)</span>
+<span data-line id="l675"></span>
+<span data-line id="l676"><b class="s6A737D6A737D">/-- **With the inversion moving, as in Definition 29, it has another one**, although every inversion is exact. -/</b></span>
+<span data-line id="l677"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">binary_downstream</b> (h0 : σ <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) (h1 : HasDerivAt σ (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>) <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l678">    HasDerivAt (binaryDownstream σ) (-(<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">8</b>) + <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">32</b> * Real.log <b class="s005CC579B8FF">3</b>) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l679">  <b class="sD73A49F97583">have</b> h2 : HasDerivAt (binaryEvidence σ) (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> * (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">4</b>)) <b class="s005CC579B8FF">0</b> := (h1.const_mul (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>)).add_const (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">8</b>)</span>
+<span data-line id="l680">  <b class="sD73A49F97583">have</b> h3 : binaryEvidence σ <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [binaryEvidence, h0]; norm_num</span>
+<span data-line id="l681">  <b class="sD73A49F97583">have</b> hq0 : binaryPosterior σ <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> := <b class="sD73A49F97583">by</b> rw [binaryPosterior, h3, h0]; norm_num</span>
+<span data-line id="l682">  <b class="sD73A49F97583">have</b> hq : HasDerivAt (binaryPosterior σ) (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">32</b>) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l683">    ((h1.const_mul (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>)).div h2 (<b class="sD73A49F97583">by</b> rw [h3]; norm_num)).congr_deriv (<b class="sD73A49F97583">by</b> rw [h3, h0]; norm_num)</span>
+<span data-line id="l684">  <b class="sD73A49F97583">have</b> h4 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; Real.log (binaryPosterior σ t / σ t)) (-(<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">8</b>)) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l685">    ((hq.div h1 (<b class="sD73A49F97583">by</b> rw [h0]; norm_num)).log (<b class="sD73A49F97583">by</b> rw [Pi.div_apply, hq0, h0]; norm_num)).congr_deriv (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l686">      simp only [Pi.div_apply]</span>
+<span data-line id="l687">      rw [hq0, h0]; norm_num)</span>
+<span data-line id="l688">  <b class="sD73A49F97583">have</b> h5 : HasDerivAt (<b class="sD73A49F97583">fun</b> t =&gt; Real.log (<b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - binaryPosterior σ t))) (-(<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">8</b>)) <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l689">    (((hq.const_sub <b class="s005CC579B8FF">1</b>).const_mul <b class="s005CC579B8FF">2</b>).log (<b class="sD73A49F97583">by</b> rw [hq0]; norm_num)).congr_deriv (<b class="sD73A49F97583">by</b> rw [hq0]; norm_num)</span>
+<span data-line id="l690">  refine ((hq.mul h4).add ((hq.const_sub <b class="s005CC579B8FF">1</b>).mul h5)).congr_deriv ?_</span>
+<span data-line id="l691">  <b class="sD73A49F97583">have</b> h6 : Real.log (<b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b> / (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) = Real.log <b class="s005CC579B8FF">3</b> - Real.log <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l692">    rw [← Real.log_div (<b class="sD73A49F97583">by</b> norm_num) (<b class="sD73A49F97583">by</b> norm_num)]; norm_num</span>
+<span data-line id="l693">  <b class="sD73A49F97583">have</b> h7 : Real.log (<b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">3</b> / <b class="s005CC579B8FF">4</b>)) = -Real.log <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [← Real.log_inv]; norm_num</span>
+<span data-line id="l694">  rw [hq0, h0, h6, h7]</span>
+<span data-line id="l695">  ring</span>
+<span data-line id="l696"></span>
+<span data-line id="l697"><b class="sD73A49F97583">end</b> Binary</span>
+<span data-line id="l698"></span>
+<span data-line id="l699"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

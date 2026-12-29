@@ -1,0 +1,557 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>small_cholesky.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="small_cholesky.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/LenticulumCore.jl/src/small_cholesky.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/LenticulumCore.jl/src/small_cholesky.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">small_cholesky.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/LenticulumCore.jl/src/small_cholesky.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/LenticulumCore.jl/src/small_cholesky.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># Small dense Cholesky kernels in plain Julia (Q28).</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># OpenBLAS&#039;s small LAPACK calls (`potrf!`, `potrs!`, `potri!`, `trtri!`) serialise across</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># Julia threads even with `BLAS.set_num_threads(1)`, capping threaded sweeps near 2× on</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># eight threads (`bench/lapack_contention.jl`, `bench/parallel_flooding.jl`). For CPU</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># `Float32`/`Float64` matrices up to `_SMALL_CHOLESKY_MAX`, plain Julia loops over an</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D"># upper-triangular factor `U` (stride-1 column-major inner loops) avoid OpenBLAS completely,</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D"># beat LAPACK on one thread as well, and scale cleanly across threads.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># `SmallCholesky{T}` is returned for every CPU `Matrix{T}` (`T &lt;: BlasReal`) regardless of</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># dimension so the return type stays concrete (no `Union{SmallCholesky, Cholesky}`). Above</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D"># `_SMALL_CHOLESKY_MAX`, factorisation calls `LAPACK.potrf!` into the same `factors` buffer</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D"># and operations delegate through a zero-copy `Cholesky(C.factors, &#039;U&#039;, C.info)` wrapper.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D"># Non-`BlasReal` CPU types (ForwardDiff duals, `BigFloat`, ...) stay on `LinearAlgebra.cholesky`;</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D"># device arrays stay on `LenticulumCoreGPUArraysCoreExt` / `LenticulumCoreCUDAExt`.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">const</b> _SMALL_CHOLESKY_MAX <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">24</b></span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">    SmallCholesky{T&lt;:Union{Float32,Float64}}</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s032F629ECBFF">Upper-triangular Cholesky factor ``U`` (``U^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">top U = A``) stored in the upper triangle of</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">`factors::Matrix{T}`, with `info == 0` on success or the 1-based index of the first</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">nonpositive (or NaN) pivot. Internal factor type for CPU `Float32`/`Float64` SPD operations</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">(Q28): plain Julia kernels run up to `_SMALL_CHOLESKY_MAX` and LAPACK handles larger sizes,</b></span>
+<span data-line id="l28"><b class="s032F629ECBFF">with one concrete return type throughout. Only the upper triangle of `factors` is defined;</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">the strict lower triangle is unspecified internal storage (use `C.U` and `C.L` for the</b></span>
+<span data-line id="l30"><b class="s032F629ECBFF">mathematical factors).</b></span>
+<span data-line id="l31"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l32"><b class="sD73A49F97583">struct</b> SmallCholesky{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l33">    factors<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b></span>
+<span data-line id="l34">    info<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l35"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l36"></span>
+<span data-line id="l37">LinearAlgebra<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">issuccess</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">iszero</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>))</span>
+<span data-line id="l38">LinearAlgebra<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">isposdef</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">iszero</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>))</span>
+<span data-line id="l39">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">eltype</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{SmallCholesky{T}}</b>) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">=</b> T</span>
+<span data-line id="l40">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">eltype</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">typeof</b>(C))</span>
+<span data-line id="l41">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">size</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>))</span>
+<span data-line id="l42">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">size</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>, d<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>), d)</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="sD73A49F97583">function</b> Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">getproperty</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>)</span>
+<span data-line id="l45">    <b class="sD73A49F97583">if</b> s <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:U</b></span>
+<span data-line id="l46">        <b class="sD73A49F97583">return</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">UpperTriangular</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>))</span>
+<span data-line id="l47">    <b class="sD73A49F97583">elseif</b> s <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:L</b></span>
+<span data-line id="l48">        <b class="sD73A49F97583">return</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">UpperTriangular</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>))<b class="sD73A49F97583">&#039;</b></span>
+<span data-line id="l49">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l50">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">getfield</b>(C, s)</span>
+<span data-line id="l51"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l52"></span>
+<span data-line id="l53"><b class="s005CC579B8FF">@inline </b><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_as_cholesky</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>)</span>
+<span data-line id="l54">    <b class="sD73A49F97583">if</b> C <b class="sD73A49F97583">isa</b> SmallCholesky{Float64}</span>
+<span data-line id="l55">        <b class="sD73A49F97583">return</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Cholesky{Float64,Matrix{Float64}}</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>), <b class="s032F629ECBFF">&#039;U&#039;</b>, <b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>))</span>
+<span data-line id="l56">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l57">        C32 <b class="sD73A49F97583">=</b> C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{Float32}</b></span>
+<span data-line id="l58">        <b class="sD73A49F97583">return</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Cholesky{Float32,Matrix{Float32}}</b>(<b class="s005CC579B8FF">getfield</b>(C32, <b class="s005CC579B8FF">:factors</b>), <b class="s032F629ECBFF">&#039;U&#039;</b>, <b class="s005CC579B8FF">getfield</b>(C32, <b class="s005CC579B8FF">:info</b>))</span>
+<span data-line id="l59">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l60"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l61"></span>
+<span data-line id="l62"><b class="s6A737D6A737D"># Upper Cholesky in place on the upper triangle of `A`. Returns `info` (0 on success, or</b></span>
+<span data-line id="l63"><b class="s6A737D6A737D"># the first nonpositive / NaN pivot index). Strict lower triangle is untouched.</b></span>
+<span data-line id="l64"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_potrf_u!</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l65">    n <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">checksquare</b>(A)</span>
+<span data-line id="l66">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l67">    <b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l68">        <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">begin</b></span>
+<span data-line id="l69">            a <b class="sD73A49F97583">=</b> A[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l70">            a <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l71">            A[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(a)</span>
+<span data-line id="l72">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l73">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l74">    <b class="sD73A49F97583">elseif</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l75">        <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">begin</b></span>
+<span data-line id="l76">            a11 <b class="sD73A49F97583">=</b> A[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l77">            a11 <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l78">            u11 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(a11)</span>
+<span data-line id="l79">            u12 <b class="sD73A49F97583">=</b> A[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">/</b> u11</span>
+<span data-line id="l80">            s22 <b class="sD73A49F97583">=</b> A[<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">-</b> u12 <b class="sD73A49F97583">*</b> u12</span>
+<span data-line id="l81">            s22 <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l82">            A[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=</b> u11</span>
+<span data-line id="l83">            A[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">=</b> u12</span>
+<span data-line id="l84">            A[<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(s22)</span>
+<span data-line id="l85">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l86">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l87">    <b class="sD73A49F97583">elseif</b> n <b class="sD73A49F97583">&lt;=</b> _SMALL_CHOLESKY_MAX</span>
+<span data-line id="l88">        <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l89">            s <b class="sD73A49F97583">=</b> A[j, j]</span>
+<span data-line id="l90">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l91">                s <b class="sD73A49F97583">-=</b> A[k, j] <b class="sD73A49F97583">*</b> A[k, j]</span>
+<span data-line id="l92">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l93">            s <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">|| return</b> j</span>
+<span data-line id="l94">            r <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(s)</span>
+<span data-line id="l95">            A[j, j] <b class="sD73A49F97583">=</b> r</span>
+<span data-line id="l96">            <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in</b> j<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l97">                t <b class="sD73A49F97583">=</b> A[j, i]</span>
+<span data-line id="l98">                <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l99">                    t <b class="sD73A49F97583">-=</b> A[k, j] <b class="sD73A49F97583">*</b> A[k, i]</span>
+<span data-line id="l100">                <b class="sD73A49F97583">end</b></span>
+<span data-line id="l101">                A[j, i] <b class="sD73A49F97583">=</b> t <b class="sD73A49F97583">/</b> r</span>
+<span data-line id="l102">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l103">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l104">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l105">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l106">        info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Int</b>(<b class="s005CC579B8FF">cholesky!</b>(<b class="s005CC579B8FF">Symmetric</b>(A); check <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)<b class="sD73A49F97583">.</b>info)</span>
+<span data-line id="l107">        limit <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">iszero</b>(info) <b class="sD73A49F97583">?</b> n <b class="sD73A49F97583">:</b> info <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l108">        <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>limit</span>
+<span data-line id="l109">            A[i, i] <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">|| return</b> i</span>
+<span data-line id="l110">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l111">        <b class="sD73A49F97583">return</b> info</span>
+<span data-line id="l112">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l113"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s6A737D6A737D"># Scale-invariant near-singularity check: true when `C` succeeded and every pivot satisfies</b></span>
+<span data-line id="l116"><b class="s6A737D6A737D"># `U[i, i] &gt; sqrt(4n * eps(T)) * sqrt(A[i, i])`, i.e., no diagonal lost almost all its digits</b></span>
+<span data-line id="l117"><b class="s6A737D6A737D"># to cancellation. Invariant to diagonal rescaling (so `Diagonal([1f-4, 1f4])` stays on the</b></span>
+<span data-line id="l118"><b class="s6A737D6A737D"># fast path) while sending exactly rank-deficient matrices (`fill(2.0, 2, 2)` or scaled</b></span>
+<span data-line id="l119"><b class="s6A737D6A737D"># `v * v&#039;`) to the general fallback in `_symmetric_inv`/`_symmetric_solve`/`_symmetric_logdet`.</b></span>
+<span data-line id="l120"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_well_conditioned_cholesky</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{T}</b>, A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l121">    <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l122">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)</span>
+<span data-line id="l123">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l124">    n <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l125">    tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">*</b> n) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(T))</span>
+<span data-line id="l126">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l127">        aii <b class="sD73A49F97583">=</b> A[i, i]</span>
+<span data-line id="l128">        (aii <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">&amp;&amp;</b> U[i, i] <b class="sD73A49F97583">&gt;</b> tol <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sqrt</b>(aii)) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l129">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l130">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l131"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="s6A737D6A737D"># Copy the symmetric part `(M + M&#039;) / 2` into the upper triangle of a fresh `Matrix{T}`,</b></span>
+<span data-line id="l134"><b class="s6A737D6A737D"># keeping equal subnormals exact and avoiding overflow for both same-sign and opposite-sign</b></span>
+<span data-line id="l135"><b class="s6A737D6A737D"># extreme entries.</b></span>
+<span data-line id="l136"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_symmetrise_upper</b>(M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l137">    n <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">checksquare</b>(M)</span>
+<span data-line id="l138">    S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix{T}</b>(undef, n, n)</span>
+<span data-line id="l139">    two <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l140">    z <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l141">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l142">        <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l143">            a <b class="sD73A49F97583">=</b> M[i, j]</span>
+<span data-line id="l144">            b <b class="sD73A49F97583">=</b> M[j, i]</span>
+<span data-line id="l145">            S[i, j] <b class="sD73A49F97583">=</b> (a <b class="sD73A49F97583">&lt;</b> z) <b class="sD73A49F97583">==</b> (b <b class="sD73A49F97583">&lt;</b> z) <b class="sD73A49F97583">?</b> a <b class="sD73A49F97583">+</b> (b <b class="sD73A49F97583">-</b> a) <b class="sD73A49F97583">/</b> two <b class="sD73A49F97583">:</b> (a <b class="sD73A49F97583">+</b> b) <b class="sD73A49F97583">/</b> two</span>
+<span data-line id="l146">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l147">        S[j, j] <b class="sD73A49F97583">=</b> M[j, j]</span>
+<span data-line id="l148">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l149">    <b class="sD73A49F97583">return</b> S</span>
+<span data-line id="l150"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l151"></span>
+<span data-line id="l152"><b class="s6A737D6A737D"># Copy the active triangle of a CPU `BlasReal` matrix into the upper triangle of a fresh `Matrix{T}`</b></span>
+<span data-line id="l153"><b class="s6A737D6A737D"># (matching `cholesky(Symmetric(A))`, which reads the upper triangle unless `A` is `Symmetric(..., :L)`).</b></span>
+<span data-line id="l154"><b class="s6F42C1B392F0">_copy_upper</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>} <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">copy</b>(A)</span>
+<span data-line id="l155"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_copy_upper</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symmetric{T,&lt;:Matrix{T}}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l156">    P <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">parent</b>(A)</span>
+<span data-line id="l157">    A<b class="sD73A49F97583">.</b>uplo <b class="sD73A49F97583">== </b><b class="s032F629ECBFF">&#039;U&#039; </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">copy</b>(P)</span>
+<span data-line id="l158">    n <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">checksquare</b>(P)</span>
+<span data-line id="l159">    S <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix{T}</b>(undef, n, n)</span>
+<span data-line id="l160">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l161">        <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j</span>
+<span data-line id="l162">            S[i, j] <b class="sD73A49F97583">=</b> P[j, i]</span>
+<span data-line id="l163">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l164">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l165">    <b class="sD73A49F97583">return</b> S</span>
+<span data-line id="l166"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_cholesky!</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>; check<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l169">    info <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_small_potrf_u!</b>(A)</span>
+<span data-line id="l170">    check <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">iszero</b>(info) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">PosDefException</b>(info))</span>
+<span data-line id="l171">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">SmallCholesky{T}</b>(A, info)</span>
+<span data-line id="l172"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l173"><b class="s6F42C1B392F0">_small_cholesky!</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>; check<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cholesky!</b>(<b class="s005CC579B8FF">Symmetric</b>(A); check)</span>
+<span data-line id="l174"></span>
+<span data-line id="l175"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_cholesky</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{Matrix{T},Symmetric{T,&lt;:Matrix{T}}}</b>; check<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l176">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_small_cholesky!</b>(<b class="s005CC579B8FF">_copy_upper</b>(A); check)</span>
+<span data-line id="l177"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l178"></span>
+<span data-line id="l179"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_cholesky_sym</b>(M<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>; check<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l180">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_small_cholesky!</b>(<b class="s005CC579B8FF">_symmetrise_upper</b>(M); check)</span>
+<span data-line id="l181"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l182"></span>
+<span data-line id="l183"><b class="s6A737D6A737D"># Zero-allocation positive-definiteness check for 1×1 and 2×2 CPU matrices; avoids OpenBLAS</b></span>
+<span data-line id="l184"><b class="s6A737D6A737D"># up to `_SMALL_CHOLESKY_MAX`. Reads the upper triangle (matching `isposdef(Symmetric(A))`).</b></span>
+<span data-line id="l185"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_isposdef</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l186">    n, m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(A)</span>
+<span data-line id="l187">    n <b class="sD73A49F97583">==</b> m <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l188">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l189">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l190">        <b class="sD73A49F97583">return</b> A[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l191">    <b class="sD73A49F97583">elseif</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l192">        a11 <b class="sD73A49F97583">=</b> A[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l193">        a11 <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l194">        u12 <b class="sD73A49F97583">=</b> A[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">sqrt</b>(a11)</span>
+<span data-line id="l195">        <b class="sD73A49F97583">return</b> A[<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">-</b> u12 <b class="sD73A49F97583">*</b> u12 <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l196">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l197">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">iszero</b>(<b class="s005CC579B8FF">_small_potrf_u!</b>(<b class="s005CC579B8FF">copy</b>(A)))</span>
+<span data-line id="l198"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l199"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_isposdef</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symmetric{T,&lt;:Matrix{T}}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l200">    P <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">parent</b>(A)</span>
+<span data-line id="l201">    n, m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(P)</span>
+<span data-line id="l202">    n <b class="sD73A49F97583">==</b> m <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l203">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l204">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l205">        <b class="sD73A49F97583">return</b> P[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l206">    <b class="sD73A49F97583">elseif</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l207">        a11 <b class="sD73A49F97583">=</b> P[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l208">        a11 <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l209">        a12 <b class="sD73A49F97583">=</b> A<b class="sD73A49F97583">.</b>uplo <b class="sD73A49F97583">== </b><b class="s032F629ECBFF">&#039;U&#039; </b><b class="sD73A49F97583">?</b> P[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">:</b> P[<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l210">        u12 <b class="sD73A49F97583">=</b> a12 <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">sqrt</b>(a11)</span>
+<span data-line id="l211">        <b class="sD73A49F97583">return</b> P[<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">-</b> u12 <b class="sD73A49F97583">*</b> u12 <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l212">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l213">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">iszero</b>(<b class="s005CC579B8FF">_small_potrf_u!</b>(<b class="s005CC579B8FF">_copy_upper</b>(A)))</span>
+<span data-line id="l214"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l215"><b class="s6F42C1B392F0">_small_isposdef</b>(A) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isposdef</b>(<b class="s005CC579B8FF">Symmetric</b>(A))</span>
+<span data-line id="l216"></span>
+<span data-line id="l217"><b class="s6A737D6A737D"># In-place solve U&#039; U x = b for a vector `b`.</b></span>
+<span data-line id="l218"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_potrs_vec!</b>(U<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{S}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>,S}</span>
+<span data-line id="l219">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l220">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> b</span>
+<span data-line id="l221">    R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(T, S)</span>
+<span data-line id="l222">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l223">        u <b class="sD73A49F97583">=</b> U[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l224">        b[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">R</b>(b[<b class="s005CC579B8FF">1</b>]) <b class="sD73A49F97583">/</b> u) <b class="sD73A49F97583">/</b> u</span>
+<span data-line id="l225">        <b class="sD73A49F97583">return</b> b</span>
+<span data-line id="l226">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l227">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">begin</b></span>
+<span data-line id="l228">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l229">            s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">R</b>(b[j])</span>
+<span data-line id="l230">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l231">                s <b class="sD73A49F97583">-=</b> U[k, j] <b class="sD73A49F97583">*</b> b[k]</span>
+<span data-line id="l232">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l233">            b[j] <b class="sD73A49F97583">=</b> s <b class="sD73A49F97583">/</b> U[j, j]</span>
+<span data-line id="l234">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l235">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in</b> n<b class="sD73A49F97583">:-</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l236">            xj <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">R</b>(b[j]) <b class="sD73A49F97583">/</b> U[j, j]</span>
+<span data-line id="l237">            b[j] <b class="sD73A49F97583">=</b> xj</span>
+<span data-line id="l238">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l239">                b[k] <b class="sD73A49F97583">-=</b> U[k, j] <b class="sD73A49F97583">*</b> xj</span>
+<span data-line id="l240">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l241">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l242">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l243">    <b class="sD73A49F97583">return</b> b</span>
+<span data-line id="l244"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l245"></span>
+<span data-line id="l246"><b class="s6A737D6A737D"># Out-of-place solve U&#039; U x = b for a vector `b` (supports wider RHS element types such as Dual).</b></span>
+<span data-line id="l247"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_potrs_vec</b>(U<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector{S}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>,S}</span>
+<span data-line id="l248">    R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(T, S))</span>
+<span data-line id="l249">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l250">    x <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{R}</b>(undef, n)</span>
+<span data-line id="l251">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> x</span>
+<span data-line id="l252">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l253">        u <b class="sD73A49F97583">=</b> U[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l254">        x[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">R</b>(b[<b class="s005CC579B8FF">1</b>]) <b class="sD73A49F97583">/</b> u) <b class="sD73A49F97583">/</b> u</span>
+<span data-line id="l255">        <b class="sD73A49F97583">return</b> x</span>
+<span data-line id="l256">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l257">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">begin</b></span>
+<span data-line id="l258">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l259">            s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">R</b>(b[j])</span>
+<span data-line id="l260">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l261">                s <b class="sD73A49F97583">-=</b> U[k, j] <b class="sD73A49F97583">*</b> x[k]</span>
+<span data-line id="l262">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l263">            x[j] <b class="sD73A49F97583">=</b> s <b class="sD73A49F97583">/</b> U[j, j]</span>
+<span data-line id="l264">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l265">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in</b> n<b class="sD73A49F97583">:-</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l266">            xj <b class="sD73A49F97583">=</b> x[j] <b class="sD73A49F97583">/</b> U[j, j]</span>
+<span data-line id="l267">            x[j] <b class="sD73A49F97583">=</b> xj</span>
+<span data-line id="l268">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l269">                x[k] <b class="sD73A49F97583">-=</b> U[k, j] <b class="sD73A49F97583">*</b> xj</span>
+<span data-line id="l270">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l271">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l272">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l273">    <b class="sD73A49F97583">return</b> x</span>
+<span data-line id="l274"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l275"></span>
+<span data-line id="l276"><b class="s6A737D6A737D"># In-place solve U&#039; U X = B for a matrix `B`.</b></span>
+<span data-line id="l277"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_potrs_mat!</b>(U<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>, B<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{S}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>,S}</span>
+<span data-line id="l278">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l279">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(B, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l280">    (n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">||</b> m <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">&amp;&amp; return</b> B</span>
+<span data-line id="l281">    R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(T, S)</span>
+<span data-line id="l282">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l283">        u <b class="sD73A49F97583">=</b> U[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l284">        <b class="sD73A49F97583">for</b> col <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m</span>
+<span data-line id="l285">            B[<b class="s005CC579B8FF">1</b>, col] <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">R</b>(B[<b class="s005CC579B8FF">1</b>, col]) <b class="sD73A49F97583">/</b> u) <b class="sD73A49F97583">/</b> u</span>
+<span data-line id="l286">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l287">        <b class="sD73A49F97583">return</b> B</span>
+<span data-line id="l288">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l289">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> col <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m</span>
+<span data-line id="l290">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l291">            s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">R</b>(B[j, col])</span>
+<span data-line id="l292">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l293">                s <b class="sD73A49F97583">-=</b> U[k, j] <b class="sD73A49F97583">*</b> B[k, col]</span>
+<span data-line id="l294">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l295">            B[j, col] <b class="sD73A49F97583">=</b> s <b class="sD73A49F97583">/</b> U[j, j]</span>
+<span data-line id="l296">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l297">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in</b> n<b class="sD73A49F97583">:-</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l298">            xj <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">R</b>(B[j, col]) <b class="sD73A49F97583">/</b> U[j, j]</span>
+<span data-line id="l299">            B[j, col] <b class="sD73A49F97583">=</b> xj</span>
+<span data-line id="l300">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l301">                B[k, col] <b class="sD73A49F97583">-=</b> U[k, j] <b class="sD73A49F97583">*</b> xj</span>
+<span data-line id="l302">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l303">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l304">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l305">    <b class="sD73A49F97583">return</b> B</span>
+<span data-line id="l306"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l307"></span>
+<span data-line id="l308"><b class="s6A737D6A737D"># Out-of-place solve U&#039; U X = B for a matrix `B`.</b></span>
+<span data-line id="l309"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_potrs_mat</b>(U<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>, B<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix{S}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>,S}</span>
+<span data-line id="l310">    R <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(T, S))</span>
+<span data-line id="l311">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l312">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(B, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l313">    X <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix{R}</b>(undef, n, m)</span>
+<span data-line id="l314">    (n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">||</b> m <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">&amp;&amp; return</b> X</span>
+<span data-line id="l315">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l316">        u <b class="sD73A49F97583">=</b> U[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l317">        <b class="sD73A49F97583">for</b> col <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m</span>
+<span data-line id="l318">            X[<b class="s005CC579B8FF">1</b>, col] <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">R</b>(B[<b class="s005CC579B8FF">1</b>, col]) <b class="sD73A49F97583">/</b> u) <b class="sD73A49F97583">/</b> u</span>
+<span data-line id="l319">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l320">        <b class="sD73A49F97583">return</b> X</span>
+<span data-line id="l321">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l322">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> col <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>m</span>
+<span data-line id="l323">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l324">            s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">R</b>(B[j, col])</span>
+<span data-line id="l325">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l326">                s <b class="sD73A49F97583">-=</b> U[k, j] <b class="sD73A49F97583">*</b> X[k, col]</span>
+<span data-line id="l327">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l328">            X[j, col] <b class="sD73A49F97583">=</b> s <b class="sD73A49F97583">/</b> U[j, j]</span>
+<span data-line id="l329">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l330">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in</b> n<b class="sD73A49F97583">:-</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l331">            xj <b class="sD73A49F97583">=</b> X[j, col] <b class="sD73A49F97583">/</b> U[j, j]</span>
+<span data-line id="l332">            X[j, col] <b class="sD73A49F97583">=</b> xj</span>
+<span data-line id="l333">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l334">                X[k, col] <b class="sD73A49F97583">-=</b> U[k, j] <b class="sD73A49F97583">*</b> xj</span>
+<span data-line id="l335">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l336">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l337">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l338">    <b class="sD73A49F97583">return</b> X</span>
+<span data-line id="l339"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l340"></span>
+<span data-line id="l341"><b class="s6A737D6A737D"># Check whether `x` aliases `A`&#039;s backing storage (public `parent` unwrapping plus byte-range</b></span>
+<span data-line id="l342"><b class="s6A737D6A737D"># overlap for `DenseArray`s such as `vec(A)` or `reshape(A, ...)` on Julia 1.13).</b></span>
+<span data-line id="l343"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_shares_storage</b>(A<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix</b>, x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractArray</b>)</span>
+<span data-line id="l344">    p <b class="sD73A49F97583">=</b> x</span>
+<span data-line id="l345">    <b class="sD73A49F97583">while </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l346">        p <b class="sD73A49F97583">===</b> A <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">true</b></span>
+<span data-line id="l347">        next <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">parent</b>(p)</span>
+<span data-line id="l348">        next <b class="sD73A49F97583">===</b> p <b class="sD73A49F97583">&amp;&amp; break</b></span>
+<span data-line id="l349">        p <b class="sD73A49F97583">=</b> next</span>
+<span data-line id="l350">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l351">    <b class="sD73A49F97583">if</b> p <b class="sD73A49F97583">isa</b> DenseArray <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">isempty</b>(A) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">isempty</b>(p)</span>
+<span data-line id="l352">        pa <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">UInt</b>(<b class="s005CC579B8FF">pointer</b>(A))</span>
+<span data-line id="l353">        pp <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">UInt</b>(<b class="s005CC579B8FF">pointer</b>(p))</span>
+<span data-line id="l354">        <b class="sD73A49F97583">return</b> pa <b class="sD73A49F97583">&lt;</b> pp <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">UInt</b>(<b class="s005CC579B8FF">sizeof</b>(p)) <b class="sD73A49F97583">&amp;&amp;</b> pp <b class="sD73A49F97583">&lt;</b> pa <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">UInt</b>(<b class="s005CC579B8FF">sizeof</b>(A))</span>
+<span data-line id="l355">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l356">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l357"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l358"></span>
+<span data-line id="l359"><b class="sD73A49F97583">function</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">ldiv!</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{T}</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l360">    <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">PosDefException</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>)))</span>
+<span data-line id="l361">    <b class="s005CC579B8FF">_device_leaf</b>(b) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l362">        <b class="s032F629ECBFF">&quot;cannot solve a CPU SmallCholesky factor against a device right-hand side; adapt the matrix to the device first&quot;</b>))</span>
+<span data-line id="l363">    <b class="s005CC579B8FF">_shares_storage</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>), b) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l364">        <b class="s032F629ECBFF">&quot;ldiv!(C::SmallCholesky, b): right-hand side must not alias the Cholesky factor&quot;</b>))</span>
+<span data-line id="l365">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l366">    <b class="s005CC579B8FF">length</b>(b) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;Cholesky factor has size (</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">, </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">) but RHS has length </b><b class="s005CC579B8FF">$(length(b))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l367">    <b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">&lt;=</b> _SMALL_CHOLESKY_MAX</span>
+<span data-line id="l368">        Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">require_one_based_indexing</b>(b)</span>
+<span data-line id="l369">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_small_potrs_vec!</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>), b)</span>
+<span data-line id="l370">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l371">    <b class="sD73A49F97583">return</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ldiv!</b>(<b class="s005CC579B8FF">_as_cholesky</b>(C), b)</span>
+<span data-line id="l372"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l373"></span>
+<span data-line id="l374"><b class="sD73A49F97583">function</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">ldiv!</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{T}</b>, B<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l375">    <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">PosDefException</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>)))</span>
+<span data-line id="l376">    <b class="s005CC579B8FF">_device_leaf</b>(B) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l377">        <b class="s032F629ECBFF">&quot;cannot solve a CPU SmallCholesky factor against a device right-hand side; adapt the matrix to the device first&quot;</b>))</span>
+<span data-line id="l378">    <b class="s005CC579B8FF">_shares_storage</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>), B) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l379">        <b class="s032F629ECBFF">&quot;ldiv!(C::SmallCholesky, B): right-hand side must not alias the Cholesky factor&quot;</b>))</span>
+<span data-line id="l380">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l381">    <b class="s005CC579B8FF">size</b>(B, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;Cholesky factor has size (</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">, </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">) but RHS has size </b><b class="s005CC579B8FF">$(size(B))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l382">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(B, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l383">    <b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">||</b> (n <b class="sD73A49F97583">&lt;=</b> _SMALL_CHOLESKY_MAX <b class="sD73A49F97583">&amp;&amp;</b> m <b class="sD73A49F97583">&lt;=</b> _SMALL_CHOLESKY_MAX)</span>
+<span data-line id="l384">        Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">require_one_based_indexing</b>(B)</span>
+<span data-line id="l385">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_small_potrs_mat!</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>), B)</span>
+<span data-line id="l386">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l387">    <b class="sD73A49F97583">return</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">ldiv!</b>(<b class="s005CC579B8FF">_as_cholesky</b>(C), B)</span>
+<span data-line id="l388"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l389"></span>
+<span data-line id="l390"><b class="sD73A49F97583">function</b> Base.:<b class="sD73A49F97583">\</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{T}</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l391">    <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">PosDefException</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>)))</span>
+<span data-line id="l392">    <b class="s005CC579B8FF">_device_leaf</b>(b) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l393">        <b class="s032F629ECBFF">&quot;cannot solve a CPU SmallCholesky factor against a device right-hand side; adapt the matrix to the device first&quot;</b>))</span>
+<span data-line id="l394">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l395">    <b class="s005CC579B8FF">length</b>(b) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;Cholesky factor has size (</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">, </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">) but RHS has length </b><b class="s005CC579B8FF">$(length(b))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l396">    <b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">&lt;=</b> _SMALL_CHOLESKY_MAX</span>
+<span data-line id="l397">        Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">require_one_based_indexing</b>(b)</span>
+<span data-line id="l398">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_small_potrs_vec</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>), b)</span>
+<span data-line id="l399">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l400">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_as_cholesky</b>(C) <b class="sD73A49F97583">\</b> b</span>
+<span data-line id="l401"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l402"></span>
+<span data-line id="l403"><b class="sD73A49F97583">function</b> Base.:<b class="sD73A49F97583">\</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{T}</b>, B<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l404">    <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">PosDefException</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>)))</span>
+<span data-line id="l405">    <b class="s005CC579B8FF">_device_leaf</b>(B) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l406">        <b class="s032F629ECBFF">&quot;cannot solve a CPU SmallCholesky factor against a device right-hand side; adapt the matrix to the device first&quot;</b>))</span>
+<span data-line id="l407">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l408">    <b class="s005CC579B8FF">size</b>(B, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">==</b> n <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(<b class="s032F629ECBFF">&quot;Cholesky factor has size (</b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">, </b><b class="s005CC579B8FF">$n</b><b class="s032F629ECBFF">) but RHS has size </b><b class="s005CC579B8FF">$(size(B))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l409">    m <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(B, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l410">    <b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">&lt;= </b><b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">||</b> (n <b class="sD73A49F97583">&lt;=</b> _SMALL_CHOLESKY_MAX <b class="sD73A49F97583">&amp;&amp;</b> m <b class="sD73A49F97583">&lt;=</b> _SMALL_CHOLESKY_MAX)</span>
+<span data-line id="l411">        Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">require_one_based_indexing</b>(B)</span>
+<span data-line id="l412">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_small_potrs_mat</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>), B)</span>
+<span data-line id="l413">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l414">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_as_cholesky</b>(C) <b class="sD73A49F97583">\</b> B</span>
+<span data-line id="l415"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l416"></span>
+<span data-line id="l417"><b class="s6A737D6A737D"># Single-buffer SPD inverse `(U&#039;U)⁻¹ = U⁻¹ (U⁻¹)&#039;`: computes `U⁻¹` in the upper triangle of</b></span>
+<span data-line id="l418"><b class="s6A737D6A737D"># `M`, forms `M * M&#039;` in place in the upper triangle (column `j` reads columns `j:n` before</b></span>
+<span data-line id="l419"><b class="s6A737D6A737D"># overwriting column `j`), then mirrors to the lower triangle for exact symmetry.</b></span>
+<span data-line id="l420"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_potri_u</b>(U<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l421">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l422">    M <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix{T}</b>(undef, n, n)</span>
+<span data-line id="l423">    n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; return</b> M</span>
+<span data-line id="l424">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">if</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l425">        inv_u <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(U[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>])</span>
+<span data-line id="l426">        M[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=</b> inv_u <b class="sD73A49F97583">*</b> inv_u</span>
+<span data-line id="l427">        <b class="sD73A49F97583">return</b> M</span>
+<span data-line id="l428">    <b class="sD73A49F97583">elseif</b> n <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l429">        i11 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(U[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>])</span>
+<span data-line id="l430">        i22 <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(U[<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>])</span>
+<span data-line id="l431">        i12 <b class="sD73A49F97583">= -</b>(U[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">*</b> i11) <b class="sD73A49F97583">*</b> i22</span>
+<span data-line id="l432">        M[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=</b> i11 <b class="sD73A49F97583">*</b> i11 <b class="sD73A49F97583">+</b> i12 <b class="sD73A49F97583">*</b> i12</span>
+<span data-line id="l433">        M[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">=</b> i12 <b class="sD73A49F97583">*</b> i22</span>
+<span data-line id="l434">        M[<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">=</b> M[<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l435">        M[<b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">=</b> i22 <b class="sD73A49F97583">*</b> i22</span>
+<span data-line id="l436">        <b class="sD73A49F97583">return</b> M</span>
+<span data-line id="l437">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l438">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l439">        inv_ujj <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(U[j, j])</span>
+<span data-line id="l440">        M[j, j] <b class="sD73A49F97583">=</b> inv_ujj</span>
+<span data-line id="l441">        <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l442">            M[i, j] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l443">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l444">        <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l445">            ukj <b class="sD73A49F97583">=</b> U[k, j]</span>
+<span data-line id="l446">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>k</span>
+<span data-line id="l447">                M[i, j] <b class="sD73A49F97583">-=</b> M[i, k] <b class="sD73A49F97583">*</b> ukj</span>
+<span data-line id="l448">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l449">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l450">        <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l451">            M[i, j] <b class="sD73A49F97583">*=</b> inv_ujj</span>
+<span data-line id="l452">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l453">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l454">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l455">        mjj <b class="sD73A49F97583">=</b> M[j, j]</span>
+<span data-line id="l456">        <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j</span>
+<span data-line id="l457">            M[i, j] <b class="sD73A49F97583">*=</b> mjj</span>
+<span data-line id="l458">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l459">        <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in</b> j<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l460">            mjk <b class="sD73A49F97583">=</b> M[j, k]</span>
+<span data-line id="l461">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j</span>
+<span data-line id="l462">                M[i, j] <b class="sD73A49F97583">+=</b> M[i, k] <b class="sD73A49F97583">*</b> mjk</span>
+<span data-line id="l463">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l464">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l465">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l466">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l467">        <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l468">            M[j, i] <b class="sD73A49F97583">=</b> M[i, j]</span>
+<span data-line id="l469">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l470">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l471">    <b class="sD73A49F97583">return</b> M</span>
+<span data-line id="l472"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l473"></span>
+<span data-line id="l474"><b class="s005CC579B8FF">@inline </b><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_inv_concrete</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l475">    <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">PosDefException</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>)))</span>
+<span data-line id="l476">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l477">    <b class="sD73A49F97583">return</b> n <b class="sD73A49F97583">&lt;=</b> _SMALL_CHOLESKY_MAX <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_small_potri_u</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">inv</b>(<b class="s005CC579B8FF">_as_cholesky</b>(C))</span>
+<span data-line id="l478"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l479"><b class="sD73A49F97583">function</b> Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">inv</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky</b>)</span>
+<span data-line id="l480">    <b class="sD73A49F97583">return</b> C <b class="sD73A49F97583">isa</b> SmallCholesky{Float64} <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_inv_concrete</b>(C) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_inv_concrete</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{Float32}</b>)</span>
+<span data-line id="l481"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l482"></span>
+<span data-line id="l483"><b class="sD73A49F97583">function</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">logdet</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l484">    <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">PosDefException</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>)))</span>
+<span data-line id="l485">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)</span>
+<span data-line id="l486">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l487">    s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l488">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l489">        s <b class="sD73A49F97583">+= </b><b class="s005CC579B8FF">log</b>(U[i, i])</span>
+<span data-line id="l490">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l491">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">*</b> s</span>
+<span data-line id="l492"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l493"></span>
+<span data-line id="l494"><b class="s6A737D6A737D"># Inverse of `L = U&#039;` in plain Julia, returned as `LowerTriangular{T,Matrix{T}}` matching `inv(C.L)`.</b></span>
+<span data-line id="l495"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_small_trtri_l</b>(U<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Matrix{T}</b>) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">_SmallFloat</b>}</span>
+<span data-line id="l496">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l497">    Li <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, n, n)</span>
+<span data-line id="l498">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l499">        Li[i, i] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(U[i, i])</span>
+<span data-line id="l500">        <b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in</b> i<b class="sD73A49F97583">+</b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l501">            s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(T)</span>
+<span data-line id="l502">            <b class="s005CC579B8FF">@simd </b><b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in</b> i<b class="sD73A49F97583">:</b>j<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l503">                s <b class="sD73A49F97583">+=</b> U[k, j] <b class="sD73A49F97583">*</b> Li[k, i]</span>
+<span data-line id="l504">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l505">            Li[j, i] <b class="sD73A49F97583">= -</b>s <b class="sD73A49F97583">/</b> U[j, j]</span>
+<span data-line id="l506">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l507">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l508">    <b class="sD73A49F97583">return</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">LowerTriangular</b>(Li)</span>
+<span data-line id="l509"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l510"></span>
+<span data-line id="l511"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_triangular_inverse</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l512">    <b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">PosDefException</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:info</b>)))</span>
+<span data-line id="l513">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(C, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l514">    <b class="sD73A49F97583">return</b> n <b class="sD73A49F97583">&lt;=</b> _SMALL_CHOLESKY_MAX <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_small_trtri_l</b>(<b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">inv</b>(<b class="s005CC579B8FF">_as_cholesky</b>(C)<b class="sD73A49F97583">.</b>L)</span>
+<span data-line id="l515"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l516"></span>
+<span data-line id="l517"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_cholesky_pivots</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l518">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)</span>
+<span data-line id="l519">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l520">    d <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Vector{T}</b>(undef, n)</span>
+<span data-line id="l521">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l522">        d[i] <b class="sD73A49F97583">=</b> U[i, i]</span>
+<span data-line id="l523">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l524">    <b class="sD73A49F97583">return</b> d</span>
+<span data-line id="l525"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l526"></span>
+<span data-line id="l527"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_lower_matrix</b>(C<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">SmallCholesky{T}</b>) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l528">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">getfield</b>(C, <b class="s005CC579B8FF">:factors</b>)</span>
+<span data-line id="l529">    n <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(U, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l530">    L <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(T, n, n)</span>
+<span data-line id="l531">    <b class="s005CC579B8FF">@inbounds </b><b class="sD73A49F97583">for</b> j <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>n, i <b class="sD73A49F97583">in</b> j<b class="sD73A49F97583">:</b>n</span>
+<span data-line id="l532">        L[i, j] <b class="sD73A49F97583">=</b> U[j, i]</span>
+<span data-line id="l533">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l534">    <b class="sD73A49F97583">return</b> L</span>
+<span data-line id="l535"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

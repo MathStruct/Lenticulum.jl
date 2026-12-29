@@ -1,0 +1,329 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>solve.jl · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="solve.jl · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lib/ImplicitLayers.jl/src/solve.jl"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lib/ImplicitLayers.jl/src/solve.jl"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">solve.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/ImplicitLayers.jl/src/solve.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lib/ImplicitLayers.jl/src/solve.jl">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">const</b> SolveReport <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b>SolverReport</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D"># The shared algorithms take the tolerance and iteration budget at solve time.</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># These settings keep the ImplicitLayers constructor and call conventions.</b></span>
+<span data-line id="l5"><b class="sD73A49F97583">struct</b> _ConfiguredRootSolver{A<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractRootSolver</b>,T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Tolerance</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractRootSolver</b></span>
+<span data-line id="l6">    algorithm<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">A</b></span>
+<span data-line id="l7">    maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l8">    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l9"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="sD73A49F97583">const</b> PicardSolver <b class="sD73A49F97583">=</b> _ConfiguredRootSolver{A} <b class="sD73A49F97583">where</b> {A<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Picard</b>}</span>
+<span data-line id="l12"><b class="sD73A49F97583">const</b> BroydenSolver <b class="sD73A49F97583">=</b> _ConfiguredRootSolver{A} <b class="sD73A49F97583">where</b> {A<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Broyden</b>}</span>
+<span data-line id="l13"><b class="sD73A49F97583">const</b> LimitedBroydenSolver <b class="sD73A49F97583">=</b> _ConfiguredRootSolver{A} <b class="sD73A49F97583">where</b> {A<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">LimitedBroyden</b>}</span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="s6F42C1B392F0">_root_tolerance</b>(tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Tolerance</b>) <b class="sD73A49F97583">=</b> tol</span>
+<span data-line id="l16"><b class="s6F42C1B392F0">_root_tolerance</b>(tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tolerance</b>(atol<b class="sD73A49F97583">=</b>tol, rtol<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l19"><b class="s032F629ECBFF">    PicardSolver(; maxiters=100, tol=Tolerance(), damping=1)</b></span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="s032F629ECBFF">Damped fixed-point iteration using `ImplicitSolvers.Picard`. A real `tol`</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">specifies an absolute residual bound. `maxiters` must be nonnegative (zero is</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">allowed); `damping` must be a finite real number, the domain `ImplicitSolvers.Picard`</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">documents (any finite real; `damping=0` is a legal, stationary iteration).</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l26"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">PicardSolver</b>(; maxiters<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">100</b>, tol<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">Tolerance</b>(), damping<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l27">    maxiters <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;maxiters must be nonnegative; got </b><b class="s005CC579B8FF">$maxiters</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l28">    damping <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(damping) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l29">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;damping must be a finite real number; got </b><b class="s005CC579B8FF">$damping</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l30">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_ConfiguredRootSolver</b>(<b class="s005CC579B8FF">Picard</b>(; damping), <b class="s005CC579B8FF">Int</b>(maxiters), <b class="s005CC579B8FF">_root_tolerance</b>(tol))</span>
+<span data-line id="l31"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l32"><b class="s6F42C1B392F0">PicardSolver</b>(maxiters, tol, damping) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">PicardSolver</b>(; maxiters, tol, damping)</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">    BroydenSolver(; maxiters=100, tol=Tolerance(), init_scale=1)</b></span>
+<span data-line id="l36"></span>
+<span data-line id="l37"><b class="s032F629ECBFF">Dense inverse Broyden using `ImplicitSolvers.Broyden`. A real `tol` specifies</b></span>
+<span data-line id="l38"><b class="s032F629ECBFF">an absolute residual bound. `maxiters` must be nonnegative (zero is allowed);</b></span>
+<span data-line id="l39"><b class="s032F629ECBFF">`init_scale` must be finite and nonzero.</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l41"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">BroydenSolver</b>(; maxiters<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">100</b>, tol<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">Tolerance</b>(), init_scale<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l42">    maxiters <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;maxiters must be nonnegative; got </b><b class="s005CC579B8FF">$maxiters</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l43">    init_scale <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(init_scale) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">iszero</b>(init_scale) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l44">        <b class="s032F629ECBFF">&quot;init_scale must be finite and nonzero; got </b><b class="s005CC579B8FF">$init_scale</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l45">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_ConfiguredRootSolver</b>(<b class="s005CC579B8FF">Broyden</b>(; init_scale), <b class="s005CC579B8FF">Int</b>(maxiters), <b class="s005CC579B8FF">_root_tolerance</b>(tol))</span>
+<span data-line id="l46"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l47"><b class="s6F42C1B392F0">BroydenSolver</b>(maxiters, tol, init_scale) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">BroydenSolver</b>(; maxiters, tol, init_scale)</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l50"><b class="s032F629ECBFF">    LimitedBroydenSolver(; memory=20, maxiters=100, tol=Tolerance(), init_scale=1)</b></span>
+<span data-line id="l51"></span>
+<span data-line id="l52"><b class="s032F629ECBFF">Limited-memory inverse Broyden using `ImplicitSolvers.LimitedBroyden`.</b></span>
+<span data-line id="l53"><b class="s032F629ECBFF">A real `tol` specifies an absolute residual bound. `maxiters` must be nonnegative</b></span>
+<span data-line id="l54"><b class="s032F629ECBFF">(zero is allowed), `memory` at least one, `init_scale` finite and nonzero.</b></span>
+<span data-line id="l55"><b class="s032F629ECBFF">Pass `history` to `solve_root` to retain the inverse approximation for `BroydenIFT`.</b></span>
+<span data-line id="l56"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l57"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">LimitedBroydenSolver</b>(; memory<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">20</b>, maxiters<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">100</b>, tol<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">Tolerance</b>(), init_scale<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l58">    maxiters <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;maxiters must be nonnegative; got </b><b class="s005CC579B8FF">$maxiters</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l59">    memory <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;memory must be at least one; got </b><b class="s005CC579B8FF">$memory</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l60">    tol <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">isfinite</b>(tol) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;tol must be finite&quot;</b>))</span>
+<span data-line id="l61">    init_scale <b class="sD73A49F97583">isa</b> Real <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(init_scale) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">iszero</b>(init_scale) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l62">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;init_scale must be finite and nonzero; got </b><b class="s005CC579B8FF">$init_scale</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l63">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_ConfiguredRootSolver</b>(<b class="s005CC579B8FF">LimitedBroyden</b>(; memory<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">Int</b>(memory), init_scale),</span>
+<span data-line id="l64">        <b class="s005CC579B8FF">Int</b>(maxiters), <b class="s005CC579B8FF">_root_tolerance</b>(tol))</span>
+<span data-line id="l65"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">solve_root</b>(F, u₀<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>, solver<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_ConfiguredRootSolver</b>;</span>
+<span data-line id="l68">                    tol<b class="sD73A49F97583">=</b>solver<b class="sD73A49F97583">.</b>tol, maxiters<b class="sD73A49F97583">=</b>solver<b class="sD73A49F97583">.</b>maxiters, history<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l69">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">solve_root</b>(F, u₀, solver<b class="sD73A49F97583">.</b>algorithm; tol<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">_root_tolerance</b>(tol),</span>
+<span data-line id="l70">        maxiters<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">Int</b>(maxiters), history)</span>
+<span data-line id="l71"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="s6A737D6A737D"># Compatibility for the scaled norm used by the LP-019 regression tests.</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">const</b> _norm <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b>norm</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="s6A737D6A737D"># A forward-difference probe for the NeuralODE flow divergence, in the precision of x.</b></span>
+<span data-line id="l77"><b class="s6A737D6A737D"># The requested h is rounded when it is added, so the quotient must use the rounded one; and</b></span>
+<span data-line id="l78"><b class="s6A737D6A737D"># 1e-7 is below the resolution of Float16 and close to Float32&#039;s, so the default relative step</b></span>
+<span data-line id="l79"><b class="s6A737D6A737D"># is max(1e-7, √eps) for the element type (LP-019 item 4). Float64 keeps 1e-7.</b></span>
+<span data-line id="l80"><b class="s6A737D6A737D"># The step is chosen from the primal value (`stop_gradient` strips ForwardDiff duals), and</b></span>
+<span data-line id="l81"><b class="s6A737D6A737D"># the increment carries no derivative: the perturbed point keeps exactly the input&#039;s</b></span>
+<span data-line id="l82"><b class="s6A737D6A737D"># partials (IL-M7-primal-step). Types without `eps` keep 1e-7. A step too small to change x</b></span>
+<span data-line id="l83"><b class="s6A737D6A737D"># is an error, not a 0/0 (LP-019 review).</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_fd_step</b>(x<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real</b>, ε)</span>
+<span data-line id="l85">    x0 <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(x)</span>
+<span data-line id="l86">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">float</b>(x0))</span>
+<span data-line id="l87">    e <b class="sD73A49F97583">=</b> ε <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> ε <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">applicable</b>(eps, T) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">1e-7</b>, <b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">Float64</b>(<b class="s005CC579B8FF">eps</b>(T)))) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">1e-7</b></span>
+<span data-line id="l88">    h <b class="sD73A49F97583">=</b> x0 <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">T</b>(e <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">max</b>(<b class="s005CC579B8FF">one</b>(T), <b class="s005CC579B8FF">abs</b>(x0))) <b class="sD73A49F97583">-</b> x0    <b class="s6A737D6A737D"># the increment the rounded probe actually makes</b></span>
+<span data-line id="l89">    xp <b class="sD73A49F97583">=</b> x <b class="sD73A49F97583">+</b> h                                   <b class="s6A737D6A737D"># x keeps its derivative; the step adds none</b></span>
+<span data-line id="l90">    <b class="s005CC579B8FF">iszero</b>(h) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;finite-difference step ε = </b><b class="s005CC579B8FF">$e</b><b class="s032F629ECBFF"> does not change x = </b><b class="s005CC579B8FF">$x</b><b class="s032F629ECBFF"> in </b><b class="s005CC579B8FF">$T</b><b class="s032F629ECBFF">; use a larger ε&quot;</b>))</span>
+<span data-line id="l91">    <b class="sD73A49F97583">return</b> xp, h</span>
+<span data-line id="l92"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l95"><b class="s032F629ECBFF">    ift_sensitivity(Jz, Jx) -&gt; Matrix</b></span>
+<span data-line id="l96"></span>
+<span data-line id="l97"><b class="s032F629ECBFF">The implicit function theorem, applied to a fixed point ``z^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ast = g(z^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ast, x)``:</b></span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="s032F629ECBFF">```math</b></span>
+<span data-line id="l100"><b class="s032F629ECBFF">(I - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial_z g)</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">frac{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial z^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ast}{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial x} = </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial_x g</b></span>
+<span data-line id="l101"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">qquad</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">Longrightarrow</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">qquad</b></span>
+<span data-line id="l102"><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">frac{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial z^</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ast}{</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial x} = (I - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial_z g)^{-1}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial_x g</b></span>
+<span data-line id="l103"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="s032F629ECBFF">**One linear solve, no unrolling** — storage independent of the root iteration count</b></span>
+<span data-line id="l106"><b class="s032F629ECBFF">(the dense state Jacobian still takes quadratic storage), and the reason `Implicit Learners.md` lists the IFT as the equilibrium family&#039;s</b></span>
+<span data-line id="l107"><b class="s032F629ECBFF">backward pass. See [[Backpropagation by the Implicit Function Theorem]].</b></span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="s032F629ECBFF">Throws if ``I - </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">partial_z g`` is singular: the IFT does not establish a locally</b></span>
+<span data-line id="l110"><b class="s032F629ECBFF">differentiable inverse there. This alone does not imply nonuniqueness (a cubic</b></span>
+<span data-line id="l111"><b class="s032F629ECBFF">residual can have a unique root with zero derivative). Dense matrix reference only.</b></span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l114"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ift_sensitivity</b>(Jz<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, Jx<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>)</span>
+<span data-line id="l115">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">lu</b>(I <b class="sD73A49F97583">-</b> Jz) <b class="sD73A49F97583">\</b> Jx</span>
+<span data-line id="l116"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l117"></span>
+<span data-line id="l118"><b class="s6A737D6A737D"># The differentiation linear solve is independent of the primal root solver.</b></span>
+<span data-line id="l119"><b class="sD73A49F97583">abstract type</b> AbstractIFT <b class="sD73A49F97583">end</b></span>
+<span data-line id="l120"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l121"><b class="s032F629ECBFF">    DenseIFT(; state_ad = nothing)</b></span>
+<span data-line id="l122"></span>
+<span data-line id="l123"><b class="s032F629ECBFF">Dense residual Jacobian and LU, the default first-order rule of the implicit function theorem.</b></span>
+<span data-line id="l124"><b class="s032F629ECBFF">The Jacobian in the state is square and is taken with `state_ad`, an ADTypes backend; `nothing`</b></span>
+<span data-line id="l125"><b class="s032F629ECBFF">takes the backend of the solve. With `solve_state(…; ad = AutoZygote())`, `state_ad =</b></span>
+<span data-line id="l126"><b class="s032F629ECBFF">AutoForwardDiff()` is several times faster, because the parameters, which are many, are still</b></span>
+<span data-line id="l127"><b class="s032F629ECBFF">differentiated in reverse (Q57). The cell must accept dual numbers as its state then.</b></span>
+<span data-line id="l128"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l129"><b class="sD73A49F97583">struct</b> DenseIFT{A} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractIFT</b></span>
+<span data-line id="l130">    state_ad<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">A</b></span>
+<span data-line id="l131"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l132"><b class="s6F42C1B392F0">DenseIFT</b>(; state_ad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseIFT</b>(state_ad)</span>
+<span data-line id="l133"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l134"><b class="s032F629ECBFF">    KrylovIFT(; rtol=1e-10, atol=1e-12, itmax=0, memory=20,</b></span>
+<span data-line id="l135"><b class="s032F629ECBFF">               precond=nothing, ldiv=false, on_solve=nothing)</b></span>
+<span data-line id="l136"></span>
+<span data-line id="l137"><b class="s032F629ECBFF">Opt-in matrix-free GMRES IFT solve. Load DifferentiationInterface.</b></span>
+<span data-line id="l138"><b class="s032F629ECBFF">`itmax=0` uses twice the dimension of the linear system. Restart after `memory`</b></span>
+<span data-line id="l139"><b class="s032F629ECBFF">iterations to bound basis storage. Failure to meet the residual tolerance throws.</b></span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="s032F629ECBFF">`precond` accepts a left operator or a factory `ctx -&gt; M` or `ctx -&gt; (; left=M, right=N)`;</b></span>
+<span data-line id="l142"><b class="s032F629ECBFF">omitted sides are identity. `ctx` contains `operator`, `transposed`, `factor`, `solved` (channel name),</b></span>
+<span data-line id="l143"><b class="s032F629ECBFF">`joint` (observed channel followed by parameters), `root`, `template`, `offsets`</b></span>
+<span data-line id="l144"><b class="s032F629ECBFF">and `state`. Build preconditioners for the indicated orientation. The solver applies</b></span>
+<span data-line id="l145"><b class="s032F629ECBFF">`mul!` by default (operators approximate the inverse); `ldiv=true` applies `ldiv!`</b></span>
+<span data-line id="l146"><b class="s032F629ECBFF">instead. `JacobiIFT()` probes the operator diagonal. `on_solve`, when supplied,</b></span>
+<span data-line id="l147"><b class="s032F629ECBFF">receives `(iterations, residual, solved)` as a named tuple after each linear solve,</b></span>
+<span data-line id="l148"><b class="s032F629ECBFF">including failures; residual is measured in the original, unpreconditioned system.</b></span>
+<span data-line id="l149"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l150"><b class="sD73A49F97583">struct</b> KrylovIFT{P,C,R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,A<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>} <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">AbstractIFT</b></span>
+<span data-line id="l151">    rtol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b></span>
+<span data-line id="l152">    atol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">A</b></span>
+<span data-line id="l153">    itmax<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l154">    memory<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l155">    precond<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">P</b></span>
+<span data-line id="l156">    ldiv<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l157">    on_solve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b></span>
+<span data-line id="l158">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">KrylovIFT</b>(; rtol<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-10</b>, atol<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-12</b>, itmax<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">0</b>, memory<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">20</b>,</span>
+<span data-line id="l159">                       precond<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>, ldiv<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">false</b>, on_solve<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l160">        <b class="s005CC579B8FF">isfinite</b>(rtol) <b class="sD73A49F97583">&amp;&amp;</b> rtol <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;rtol must be finite and nonnegative&quot;</b>))</span>
+<span data-line id="l161">        <b class="s005CC579B8FF">isfinite</b>(atol) <b class="sD73A49F97583">&amp;&amp;</b> atol <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;atol must be finite and nonnegative&quot;</b>))</span>
+<span data-line id="l162">        itmax <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;itmax must be nonnegative&quot;</b>))</span>
+<span data-line id="l163">        memory <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;memory must be positive&quot;</b>))</span>
+<span data-line id="l164">        <b class="s005CC579B8FF">new{typeof(precond),typeof(on_solve),typeof(rtol),typeof(atol)}</b>(</span>
+<span data-line id="l165">            rtol, atol, itmax, memory, precond, ldiv, on_solve)</span>
+<span data-line id="l166">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l167"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l168"></span>
+<span data-line id="l169"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l170"><b class="s032F629ECBFF">    JacobiIFT(; min_diagonal=1e-14)</b></span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="s032F629ECBFF">Opt-in `KrylovIFT(precond=JacobiIFT())` inverse diagonal preconditioner. Uses n</b></span>
+<span data-line id="l173"><b class="s032F629ECBFF">operator probes and O(n) storage, without forming the state Jacobian. Rejects</b></span>
+<span data-line id="l174"><b class="s032F629ECBFF">nonfinite or small diagonal entries. Uses `mul!` (`ldiv=false`).</b></span>
+<span data-line id="l175"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l176"><b class="sD73A49F97583">struct</b> JacobiIFT</span>
+<span data-line id="l177">    min_diagonal<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b></span>
+<span data-line id="l178">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">JacobiIFT</b>(; min_diagonal<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">1e-14</b>)</span>
+<span data-line id="l179">        <b class="s005CC579B8FF">isfinite</b>(min_diagonal) <b class="sD73A49F97583">&amp;&amp;</b> min_diagonal <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">||</b></span>
+<span data-line id="l180">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;min_diagonal must be finite and nonnegative&quot;</b>))</span>
+<span data-line id="l181">        <b class="s005CC579B8FF">new</b>(min_diagonal)</span>
+<span data-line id="l182">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l183"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l184"></span>
+<span data-line id="l185"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l186"><b class="s032F629ECBFF">    BroydenIFT()</b></span>
+<span data-line id="l187"></span>
+<span data-line id="l188"><b class="s032F629ECBFF">Opt-in `KrylovIFT(precond=BroydenIFT())` left inverse preconditioner using the</b></span>
+<span data-line id="l189"><b class="s032F629ECBFF">actual forward `LimitedBroydenSolver` history. Uses its transpose for adjoint</b></span>
+<span data-line id="l190"><b class="s032F629ECBFF">solves. Requires `ldiv=false`. History is owned by one AD solve, never global;</b></span>
+<span data-line id="l191"><b class="s032F629ECBFF">no extra root solve or dense Jacobian is used. Warm starts may leave no secants.</b></span>
+<span data-line id="l192"><b class="s032F629ECBFF">If restarted GMRES stalls, up to two correction solves use the true residual.</b></span>
+<span data-line id="l193"><b class="s032F629ECBFF">Iteration diagnostics include corrections within the same budget.</b></span>
+<span data-line id="l194"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l195"><b class="sD73A49F97583">struct</b> BroydenIFT <b class="sD73A49F97583">end</b></span>
+<span data-line id="l196"><b class="s6A737D6A737D"># The history&#039;s array types depend on the first residual. Keeping them out of</b></span>
+<span data-line id="l197"><b class="s6A737D6A737D"># the report type makes the AD primitive&#039;s return type concrete with Ref{Any}.</b></span>
+<span data-line id="l198"><b class="sD73A49F97583">struct</b> _HistoryReport{R}</span>
+<span data-line id="l199">    report<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b></span>
+<span data-line id="l200">    history<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Any</b></span>
+<span data-line id="l201"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l202">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">getproperty</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_HistoryReport</b>, s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>) <b class="sD73A49F97583">=</b> s <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:report</b>, <b class="s005CC579B8FF">:history</b>) <b class="sD73A49F97583">?</b></span>
+<span data-line id="l203">    <b class="s005CC579B8FF">getfield</b>(r, s) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">getproperty</b>(<b class="s005CC579B8FF">getfield</b>(r, <b class="s005CC579B8FF">:report</b>), s)</span>
+<span data-line id="l204"><b class="s6F42C1B392F0">_public_report</b>(r) <b class="sD73A49F97583">=</b> r</span>
+<span data-line id="l205"><b class="s6F42C1B392F0">_public_report</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_HistoryReport</b>) <b class="sD73A49F97583">=</b> r<b class="sD73A49F97583">.</b>report</span>
+<span data-line id="l206"><b class="s6F42C1B392F0">_solve_history</b>(r) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l207"><b class="s6F42C1B392F0">_solve_history</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">_HistoryReport</b>) <b class="sD73A49F97583">=</b> r<b class="sD73A49F97583">.</b>history</span>
+<span data-line id="l208"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_solve_root_ift</b>(F, z0, f)</span>
+<span data-line id="l209">    <b class="sD73A49F97583">if</b> f<b class="sD73A49F97583">.</b>ift <b class="sD73A49F97583">isa</b> KrylovIFT <b class="sD73A49F97583">&amp;&amp;</b> f<b class="sD73A49F97583">.</b>ift<b class="sD73A49F97583">.</b>precond <b class="sD73A49F97583">isa</b> BroydenIFT</span>
+<span data-line id="l210">        f<b class="sD73A49F97583">.</b>solver <b class="sD73A49F97583">isa</b> Union{LimitedBroydenSolver,LimitedBroyden} <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l211">            <b class="s032F629ECBFF">&quot;BroydenIFT requires LimitedBroydenSolver to retain forward history&quot;</b>))</span>
+<span data-line id="l212">        f<b class="sD73A49F97583">.</b>ift<b class="sD73A49F97583">.</b>ldiv <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;BroydenIFT supplies an inverse; use ldiv=false&quot;</b>))</span>
+<span data-line id="l213">        history <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Ref{Any}</b>()</span>
+<span data-line id="l214">        z, rep <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">solve_root</b>(F, z0, f<b class="sD73A49F97583">.</b>solver; history)</span>
+<span data-line id="l215">        <b class="sD73A49F97583">return</b> z, <b class="s005CC579B8FF">_HistoryReport</b>(rep, history[])</span>
+<span data-line id="l216">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l217">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">solve_root</b>(F, z0, f<b class="sD73A49F97583">.</b>solver)</span>
+<span data-line id="l218"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l219"><b class="s6F42C1B392F0">_ift_prepare</b>(ad, f, u, z, like, offs, st, transposed, history<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l220">    <b class="s005CC579B8FF">_ift_prepare</b>(f<b class="sD73A49F97583">.</b>ift, ad, f, u, z, like, offs, st, transposed, history)</span>
+<span data-line id="l221"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_ift_prepare</b>(ift<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DenseIFT</b>, ad, f, u, z, like, offs, st, transposed, history<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l222">    J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_root_jacobian</b>(<b class="s005CC579B8FF">something</b>(ift<b class="sD73A49F97583">.</b>state_ad, ad), f, u, z, like, offs, st)</span>
+<span data-line id="l223">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_dense_ift_system</b>(J, transposed)</span>
+<span data-line id="l224"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l225"><b class="s6F42C1B392F0">_ift_prepare</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">KrylovIFT</b>, args<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l226">    <b class="s032F629ECBFF">&quot;KrylovIFT requires loading DifferentiationInterface&quot;</b>))</span>
+<span data-line id="l227"><b class="s6F42C1B392F0">_ift_solve</b>(A, b) <b class="sD73A49F97583">=</b> A <b class="sD73A49F97583">\</b> b</span>
+<span data-line id="l228"></span>
+<span data-line id="l229"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l230"><b class="s032F629ECBFF">    DenseIFTSystem(J)</b></span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="s032F629ECBFF">The host dense IFT system `J x = b`, factorised once by the first solve and reused by every</b></span>
+<span data-line id="l233"><b class="s032F629ECBFF">later one (Q11d, `vault/Design/Solver Caches.md`): a ForwardDiff Jacobian solves one system per</b></span>
+<span data-line id="l234"><b class="s032F629ECBFF">partial, a reverse-mode Jacobian calls the saved pullback once per output row. The solves share</b></span>
+<span data-line id="l235"><b class="s032F629ECBFF">one `DenseSolve` cache under a lock, since a saved pullback may be called from several tasks;</b></span>
+<span data-line id="l236"><b class="s032F629ECBFF">each solve returns a fresh vector. A right-hand side of another element type gets a cache of</b></span>
+<span data-line id="l237"><b class="s032F629ECBFF">its own, replacing the previous one. The matrix must not be mutated after the first solve: the</b></span>
+<span data-line id="l238"><b class="s032F629ECBFF">factorisation is of the matrix as it was then (LP-099).</b></span>
+<span data-line id="l239"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l240"><b class="sD73A49F97583">mutable struct</b> DenseIFTSystem{M<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractMatrix</b>}</span>
+<span data-line id="l241">    matrix<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">M</b></span>
+<span data-line id="l242">    cache<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Any</b></span>
+<span data-line id="l243">    lock<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ReentrantLock</b></span>
+<span data-line id="l244"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l245"><b class="s6F42C1B392F0">DenseIFTSystem</b>(J<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseIFTSystem</b>(J, <b class="s005CC579B8FF">nothing</b>, <b class="s005CC579B8FF">ReentrantLock</b>())</span>
+<span data-line id="l246">Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">size</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DenseIFTSystem</b>, args<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(s<b class="sD73A49F97583">.</b>matrix, args<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="s6F42C1B392F0">_dense_ift_system</b>(J, transposed) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseIFTSystem</b>(transposed <b class="sD73A49F97583">?</b> J<b class="sD73A49F97583">&#039; :</b> J)</span>
+<span data-line id="l249"></span>
+<span data-line id="l250"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_ift_solve</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DenseIFTSystem</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l251">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">lock</b>(s<b class="sD73A49F97583">.</b>lock) <b class="sD73A49F97583">do</b></span>
+<span data-line id="l252">        cache <b class="sD73A49F97583">=</b> s<b class="sD73A49F97583">.</b>cache</span>
+<span data-line id="l253">        <b class="sD73A49F97583">if</b> cache <b class="sD73A49F97583">isa</b> ImplicitSolvers<b class="sD73A49F97583">.</b>LinearCache <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">eltype</b>(cache<b class="sD73A49F97583">.</b>b) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">eltype</b>(b) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l254">                <b class="s005CC579B8FF">length</b>(cache<b class="sD73A49F97583">.</b>b) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(b)</span>
+<span data-line id="l255">            ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">reinit!</b>(cache; b)</span>
+<span data-line id="l256">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l257">            cache <b class="sD73A49F97583">=</b> s<b class="sD73A49F97583">.</b>cache <b class="sD73A49F97583">=</b> CommonSolve<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">init</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">LinearSystem</b>(s<b class="sD73A49F97583">.</b>matrix, b), <b class="s005CC579B8FF">DenseSolve</b>())</span>
+<span data-line id="l258">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l259">        x, report <b class="sD73A49F97583">=</b> CommonSolve<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">solve!</b>(cache)</span>
+<span data-line id="l260">        <b class="s005CC579B8FF">_check_dense_ift</b>(report, b)</span>
+<span data-line id="l261">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">copy</b>(x)</span>
+<span data-line id="l262">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l263"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l264"></span>
+<span data-line id="l265"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_ift_solve</b>(J<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, b<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractVector</b>)</span>
+<span data-line id="l266">    x, report <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">adjoint_solve</b>(J, b, <b class="s005CC579B8FF">DenseSolve</b>())</span>
+<span data-line id="l267">    <b class="s005CC579B8FF">_check_dense_ift</b>(report, b)</span>
+<span data-line id="l268">    <b class="sD73A49F97583">return</b> x</span>
+<span data-line id="l269"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l270"></span>
+<span data-line id="l271"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_dense_ift</b>(report, b)</span>
+<span data-line id="l272">    <b class="sD73A49F97583">if</b> report<b class="sD73A49F97583">.</b>iterations <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">isempty</b>(b) <b class="sD73A49F97583">&amp;&amp;</b> report<b class="sD73A49F97583">.</b>reason <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">:nonfinite</b></span>
+<span data-line id="l273">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">SingularException</b>(<b class="s005CC579B8FF">0</b>))</span>
+<span data-line id="l274">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l275">    report<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l276">        <b class="s032F629ECBFF">&quot;DEQ dense IFT did not converge: </b><b class="s005CC579B8FF">$(report</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">reason)</b><b class="s032F629ECBFF">; residual=</b><b class="s005CC579B8FF">$(report</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">residual)</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l277">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l278"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l279"></span>
+<span data-line id="l280"><b class="s6A737D6A737D"># Device specialisations live in the optional GPUArraysCore extension.</b></span>
+<span data-line id="l281"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_initial_guess</b>(x, n)</span>
+<span data-line id="l282">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(x)</span>
+<span data-line id="l283">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">zeros</b>(T <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">Number </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isconcretetype</b>(T) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">float</b>(T) <b class="sD73A49F97583">:</b> Float64, n)</span>
+<span data-line id="l284"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l285"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_flow_times</b>(u, t0, t1)</span>
+<span data-line id="l286">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(u)</span>
+<span data-line id="l287">    Tu <b class="sD73A49F97583">=</b> T <b class="sD73A49F97583">&lt;: </b><b class="s005CC579B8FF">Number </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">real</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(<b class="s005CC579B8FF">zero</b>(T))))) <b class="sD73A49F97583">:</b> Float64</span>
+<span data-line id="l288">    Tt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(Tu, <b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">float</b>(t0)), <b class="s005CC579B8FF">typeof</b>(<b class="s005CC579B8FF">float</b>(t1)))</span>
+<span data-line id="l289">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">convert</b>(Tt, t0), <b class="s005CC579B8FF">convert</b>(Tt, t1)</span>
+<span data-line id="l290"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l291"></span>
+<span data-line id="l292"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_flow_initial_state</b>(u, t0, t1)</span>
+<span data-line id="l293">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(u), <b class="s005CC579B8FF">typeof</b>(t0), <b class="s005CC579B8FF">typeof</b>(t1))</span>
+<span data-line id="l294">    <b class="sD73A49F97583">return</b> T <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">eltype</b>(u) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">copy</b>(u) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>.(u)</span>
+<span data-line id="l295"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l296"></span>
+<span data-line id="l297"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sciml_widen</b>(x, u)</span>
+<span data-line id="l298">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(u)</span>
+<span data-line id="l299">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">eltype</b>(x) <b class="sD73A49F97583">!==</b> T <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(x), T) <b class="sD73A49F97583">===</b> T <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">T</b>.(x) <b class="sD73A49F97583">:</b> x</span>
+<span data-line id="l300"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l301"><b class="s6F42C1B392F0">_check_solve_device</b>(ad, u) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l302"></span>
+<span data-line id="l303"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_hvp_device</b>(x)</span>
+<span data-line id="l304">    LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_device_leaf</b>(x) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l305">        <b class="s032F629ECBFF">&quot;DEQ second-order adjoints require CPU arrays; device HVPs are unsupported&quot;</b>))</span>
+<span data-line id="l306">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l307"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GaussianStationary.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="GaussianStationary.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/GaussianStationary.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/GaussianStationary.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">GaussianStationary.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/GaussianStationary.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/GaussianStationary.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GaussianInversion</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Lenticulum.Tweedie</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff</span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D"># Stationary Gaussian answers and the Laplace covariance</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">`vault/Relation Learners/The Implicit Diffusion Factor as a Statistical Game.md` §6, item 1. With the inversion `N(m, A Aᵀ)` the loss of the</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">learner is `gaussianLoss f m A = E f(m + A u) - log |det A|` up to constants, with `f` the query energy (`HardInputs.lean`). Here `f` is any</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">function with a continuous and bounded Hessian `H`.</b></span>
+<span data-line id="l12"></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `stein`: `E ⟪u, v⟫ φ(u) = E φ&#039;(u) v` for a standard Gaussian `u`.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `hasDerivAt_gaussianLoss`: the derivative along a line in `(m, A)`.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `isStationaryGaussian_iff`: `(m, A)` is stationary if and only if the mean gradient is 0 and `(A Aᵀ)⁻¹` is the **mean** Hessian under the Gaussian. The</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">  Laplace approximation has the Hessian at one point instead, a zero of the gradient.</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `isStationaryGaussian_of_forall_le`: a minimum over all `m` and all invertible `A` is stationary.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `isStationaryGaussian_iff_of_const`: for a constant Hessian the two agree.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">* `norm_precision_sub_le`: in general they differ by at most `M (‖m - z‖ + ‖A‖ √n)`, if the Hessian is `M`-Lipschitz.</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">* `precision_lt_of_curvature_lt`: if the curvature in a direction is strictly larger at the answer than at every other point, the Laplace precision in that</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">  direction is larger than that of a stationary Gaussian.</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">A stationary point need not be a minimum, and none need exist.</b></span>
+<span data-line id="l24"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Module Matrix Filter Topology</span>
+<span data-line id="l27"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l30"></span>
+<span data-line id="l31"><b class="sD73A49F97583">section</b> Stein</span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="sD73A49F97583">variable</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_stdGaussian</b> (φ : E → ℝ) : ∫ u, φ u ∂stdGaussian E = ∫ u, gaussianDensity <b class="s005CC579B8FF">1</b> u * φ u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l36">  rw [stdGaussian_eq_withDensity, integral_withDensity_eq_integral_toReal_smul (<b class="sD73A49F97583">by</b> fun_prop) (.of_forall <b class="sD73A49F97583">fun</b> _ =&gt; ENNReal.ofReal_lt_top)]</span>
+<span data-line id="l37">  simp only [ENNReal.toReal_ofReal (gaussianDensity_pos one_pos _).le, smul_eq_mul]</span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_stdGaussian_iff</b> {φ : E → ℝ} : Integrable φ (stdGaussian E) ↔ Integrable <b class="sD73A49F97583">fun</b> u =&gt; gaussianDensity <b class="s005CC579B8FF">1</b> u * φ u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l40">  rw [stdGaussian_eq_withDensity, integrable_withDensity_iff_integrable_smul&#039; (<b class="sD73A49F97583">by</b> fun_prop) (.of_forall <b class="sD73A49F97583">fun</b> _ =&gt; ENNReal.ofReal_lt_top)]</span>
+<span data-line id="l41">  simp only [ENNReal.toReal_ofReal (gaussianDensity_pos one_pos _).le, smul_eq_mul]</span>
+<span data-line id="l42"></span>
+<span data-line id="l43"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_norm_stdGaussian_one</b> : Integrable (<b class="sD73A49F97583">fun</b> u : E =&gt; ‖u‖) (stdGaussian E) :=</span>
+<span data-line id="l44">  (IsGaussian.memLp_two_id (μ := stdGaussian E)).integrable (<b class="sD73A49F97583">by</b> norm_num) |&gt;.norm</span>
+<span data-line id="l45"></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_sq_stdGaussian</b> : Integrable (<b class="sD73A49F97583">fun</b> u : E =&gt; ‖u‖ ^ <b class="s005CC579B8FF">2</b>) (stdGaussian E) :=</span>
+<span data-line id="l47">  (IsGaussian.memLp_two_id (μ := stdGaussian E)).integrable_norm_pow (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="s6A737D6A737D">/-- A continuous function of at most quadratic growth has a Gaussian mean. -/</b></span>
+<span data-line id="l50"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_of_growth</b> {F : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup F] {φ : E → F} (hφ : Continuous φ) {a b c : ℝ}</span>
+<span data-line id="l51">    (h : ∀ u, ‖φ u‖ ≤ a + b * ‖u‖ + c * ‖u‖ ^ <b class="s005CC579B8FF">2</b>) : Integrable φ (stdGaussian E) :=</span>
+<span data-line id="l52">  (((integrable_const a).add (integrable_norm_stdGaussian_one.const_mul b)).add (integrable_sq_stdGaussian.const_mul c)).mono&#039;</span>
+<span data-line id="l53">    hφ.aestronglyMeasurable (.of_forall h)</span>
+<span data-line id="l54"></span>
+<span data-line id="l55"><b class="s6A737D6A737D">/-- **Stein&#039;s identity**, for a function with a bounded derivative. -/</b></span>
+<span data-line id="l56"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stein</b> {φ : E → ℝ} {φ&#039; : E → E →L[ℝ] ℝ} (hφ : ∀ u, HasFDerivAt φ (φ&#039; u) u) (hc : Continuous φ&#039;) {C : ℝ} (hC : ∀ u, ‖φ&#039; u‖ ≤ C) (v : E) :</span>
+<span data-line id="l57">    ∫ u, ⟪u, v⟫_ℝ * φ u ∂stdGaussian E = ∫ u, φ&#039; u v ∂stdGaussian E := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> hφc : Continuous φ := continuous_iff_continuousAt.mpr <b class="sD73A49F97583">fun</b> u =&gt; (hφ u).continuousAt</span>
+<span data-line id="l59">  <b class="sD73A49F97583">have</b> hgr : ∀ u, ‖φ u‖ ≤ ‖φ <b class="s005CC579B8FF">0</b>‖ + C * ‖u‖ := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l60">    <b class="sD73A49F97583">have</b> h := Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le (<b class="sD73A49F97583">fun</b> x _ =&gt; (hφ x).hasFDerivWithinAt) (<b class="sD73A49F97583">fun</b> x _ =&gt; hC x) convex_univ</span>
+<span data-line id="l61">      (Set.mem_univ (<b class="s005CC579B8FF">0</b> : E)) (Set.mem_univ u)</span>
+<span data-line id="l62">    rw [sub_zero] at h</span>
+<span data-line id="l63">    linarith [norm_le_norm_add_norm_sub&#039; (φ u) (φ <b class="s005CC579B8FF">0</b>)]</span>
+<span data-line id="l64">  <b class="sD73A49F97583">have</b> hC0 : <b class="s005CC579B8FF">0</b> ≤ C := (norm_nonneg _).trans (hC <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l65">  <b class="sD73A49F97583">have</b> hd : ∀ u : E, HasFDerivAt (gaussianDensity <b class="s005CC579B8FF">1</b>) (-innerSL ℝ (gaussianDensity <b class="s005CC579B8FF">1</b> u • u)) u := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l66">    simpa using hasFDerivAt_gaussianDensity one_pos u</span>
+<span data-line id="l67">  <b class="sD73A49F97583">have</b> i1 : Integrable (<b class="sD73A49F97583">fun</b> u =&gt; ⟪u, v⟫_ℝ * φ u) (stdGaussian E) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l68">    refine integrable_of_growth (<b class="sD73A49F97583">by</b> fun_prop) (a := <b class="s005CC579B8FF">0</b>) (b := ‖v‖ * ‖φ <b class="s005CC579B8FF">0</b>‖) (c := ‖v‖ * C) <b class="sD73A49F97583">fun</b> u =&gt; ?_</span>
+<span data-line id="l69">    rw [norm_mul]</span>
+<span data-line id="l70">    refine (mul_le_mul (norm_inner_le_norm u v) (hgr u) (norm_nonneg _) (<b class="sD73A49F97583">by</b> positivity)).trans (le_of_eq (<b class="sD73A49F97583">by</b> ring))</span>
+<span data-line id="l71">  <b class="sD73A49F97583">have</b> i2 : Integrable (<b class="sD73A49F97583">fun</b> u =&gt; φ&#039; u v) (stdGaussian E) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l72">    refine integrable_of_growth (<b class="sD73A49F97583">by</b> fun_prop) (a := C * ‖v‖) (b := <b class="s005CC579B8FF">0</b>) (c := <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">fun</b> u =&gt; ?_</span>
+<span data-line id="l73">    simpa using (φ&#039; u).le_of_opNorm_le (hC u) v</span>
+<span data-line id="l74">  <b class="sD73A49F97583">have</b> i3 : Integrable φ (stdGaussian E) := integrable_of_growth hφc (c := <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b> simpa using hgr u</span>
+<span data-line id="l75">  <b class="sD73A49F97583">have</b> h := integral_bilinear_hasFDerivAt_right_eq_neg_left_of_integrable (μ := (volume : Measure E)) (B := ContinuousLinearMap.mul ℝ ℝ)</span>
+<span data-line id="l76">    (f := gaussianDensity <b class="s005CC579B8FF">1</b>) (f&#039; := <b class="sD73A49F97583">fun</b> u =&gt; -innerSL ℝ (gaussianDensity <b class="s005CC579B8FF">1</b> u • u)) (g := φ) (g&#039; := φ&#039;) (v := v) ?_ ?_ ?_</span>
+<span data-line id="l77">    (<b class="sD73A49F97583">fun</b> u _ =&gt; hd u) <b class="sD73A49F97583">fun</b> u _ =&gt; hφ u</span>
+<span data-line id="l78">  · rw [integral_stdGaussian, integral_stdGaussian]</span>
+<span data-line id="l79">    simp only [ContinuousLinearMap.mul_apply&#039;] at h</span>
+<span data-line id="l80">    rw [h, ← integral_neg]</span>
+<span data-line id="l81">    refine integral_congr_ae (.of_forall <b class="sD73A49F97583">fun</b> u =&gt; ?_)</span>
+<span data-line id="l82">    simp; ring</span>
+<span data-line id="l83">  · refine (integrable_stdGaussian_iff.mp i1).neg.congr (.of_forall <b class="sD73A49F97583">fun</b> u =&gt; ?_)</span>
+<span data-line id="l84">    simp; ring</span>
+<span data-line id="l85">  · exact integrable_stdGaussian_iff.mp i2</span>
+<span data-line id="l86">  · exact integrable_stdGaussian_iff.mp i3</span>
+<span data-line id="l87"></span>
+<span data-line id="l88"><b class="sD73A49F97583">end</b> Stein</span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>} [Fintype ι] [DecidableEq ι]</span>
+<span data-line id="l91"></span>
+<span data-line id="l92"><b class="sD73A49F97583">local notation </b><b class="s032F629ECBFF">&quot;𝓥&quot;</b> =&gt; EuclideanSpace ℝ ι</span>
+<span data-line id="l93"><b class="sD73A49F97583">local notation </b><b class="s032F629ECBFF">&quot;𝔤&quot;</b> =&gt; stdGaussian (EuclideanSpace ℝ ι)</span>
+<span data-line id="l94"><b class="sD73A49F97583">local notation </b><b class="s032F629ECBFF">&quot;𝓛&quot;</b> =&gt; toEuclideanCLM (n := ι) (𝕜 := ℝ)</span>
+<span data-line id="l95"></span>
+<span data-line id="l96"><b class="s6A737D6A737D">/-- The mean energy under `N(m, A Aᵀ)` minus the entropy, up to a constant, if `det A ≠ 0` and the energy is integrable. For `det A = 0` the formula stays</b></span>
+<span data-line id="l97"><b class="s6A737D6A737D">finite, since `Real.log 0 = 0`, and is not the loss. -/</b></span>
+<span data-line id="l98"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">gaussianLoss</b> (f : 𝓥 → ℝ) (m : 𝓥) (A : Matrix ι ι ℝ) : ℝ := ∫ u, f (m + 𝓛 A u) ∂𝔤 - Real.log |A.det|</span>
+<span data-line id="l99"></span>
+<span data-line id="l100"><b class="s6A737D6A737D">/-- The derivative along every line through `(m, A)` is 0. -/</b></span>
+<span data-line id="l101"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsStationaryGaussian</b> (f : 𝓥 → ℝ) (m : 𝓥) (A : Matrix ι ι ℝ) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l102">  ∀ (h : 𝓥) (K : Matrix ι ι ℝ), HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; gaussianLoss f (m + t • h) (A + t • K)) <b class="s005CC579B8FF">0 0</b></span>
+<span data-line id="l103"></span>
+<span data-line id="l104">omit [Fintype ι] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l105"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_det_one_add</b> [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ) :</span>
+<span data-line id="l106">    ∃ p : Polynomial ℝ, ∀ r : ℝ, (<b class="s005CC579B8FF">1</b> + r • M).det = <b class="s005CC579B8FF">1</b> + M.trace * r + p.eval r * r ^ <b class="s005CC579B8FF">2</b> := ⟨_, <b class="sD73A49F97583">fun</b> r =&gt; Matrix.det_one_add_smul r M⟩</span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_log_det</b> {A : Matrix ι ι ℝ} (hA : A.det ≠ <b class="s005CC579B8FF">0</b>) (K : Matrix ι ι ℝ) :</span>
+<span data-line id="l109">    HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; Real.log |(A + t • K).det|) (A⁻¹ * K).trace <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">  <b class="sD73A49F97583">have</b> h1 : ∀ t : ℝ, (A + t • K).det = A.det * (<b class="s005CC579B8FF">1</b> + t • (A⁻¹ * K)).det := <b class="sD73A49F97583">fun</b> t =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l111">    rw [← Matrix.det_mul, mul_add, mul_one, Matrix.mul_smul, ← mul_assoc, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hA), one_mul]</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> h2 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; (<b class="s005CC579B8FF">1</b> + t • (A⁻¹ * K)).det) (A⁻¹ * K).trace <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l113">    obtain ⟨p, hp⟩ := exists_det_one_add (A⁻¹ * K)</span>
+<span data-line id="l114">    simp only [hp]</span>
+<span data-line id="l115">    <b class="sD73A49F97583">have</b> h3 := (((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).const_mul (A⁻¹ * K).trace).const_add <b class="s005CC579B8FF">1</b>).add ((p.hasDerivAt <b class="s005CC579B8FF">0</b>).mul (hasDerivAt_pow <b class="s005CC579B8FF">2</b> (<b class="s005CC579B8FF">0</b> : ℝ)))</span>
+<span data-line id="l116">    refine h3.congr_deriv ?_</span>
+<span data-line id="l117">    simp</span>
+<span data-line id="l118">  <b class="sD73A49F97583">have</b> h3 := (h2.const_mul A.det).log (<b class="sD73A49F97583">by</b> simpa using hA)</span>
+<span data-line id="l119">  simp only [← h1, Real.log_abs] at h3 ⊢</span>
+<span data-line id="l120">  refine h3.congr_deriv ?_</span>
+<span data-line id="l121">  simp [mul_div_cancel_left₀ _ hA]</span>
+<span data-line id="l122"></span>
+<span data-line id="l123"><b class="sD73A49F97583">section</b> Loss</span>
+<span data-line id="l124"></span>
+<span data-line id="l125"><b class="sD73A49F97583">variable</b> {f : EuclideanSpace ℝ ι → ℝ} {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} {H : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι} {C : ℝ}</span>
+<span data-line id="l126"></span>
+<span data-line id="l127">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l128"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">gradient_growth</b> (hH : ∀ z, HasFDerivAt g (H z) z) (hC : ∀ z, ‖H z‖ ≤ C) (z : 𝓥) : ‖g z‖ ≤ ‖g <b class="s005CC579B8FF">0</b>‖ + C * ‖z‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l129">  <b class="sD73A49F97583">have</b> h := Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le (<b class="sD73A49F97583">fun</b> x _ =&gt; (hH x).hasFDerivWithinAt) (<b class="sD73A49F97583">fun</b> x _ =&gt; hC x) convex_univ</span>
+<span data-line id="l130">    (Set.mem_univ (<b class="s005CC579B8FF">0</b> : 𝓥)) (Set.mem_univ z)</span>
+<span data-line id="l131">  rw [sub_zero] at h</span>
+<span data-line id="l132">  linarith [norm_le_norm_add_norm_sub&#039; (g z) (g <b class="s005CC579B8FF">0</b>)]</span>
+<span data-line id="l133"></span>
+<span data-line id="l134">omit [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l135"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">energy_growth</b> (hg : ∀ z, HasGradientAt f (g z) z) (hH : ∀ z, HasFDerivAt g (H z) z) (hC : ∀ z, ‖H z‖ ≤ C) (z : 𝓥) :</span>
+<span data-line id="l136">    ‖f z‖ ≤ ‖f <b class="s005CC579B8FF">0</b>‖ + (‖g <b class="s005CC579B8FF">0</b>‖ + C * ‖z‖) * ‖z‖ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">  <b class="sD73A49F97583">have</b> hC0 : <b class="s005CC579B8FF">0</b> ≤ C := (norm_nonneg _).trans (hC <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l138">  <b class="sD73A49F97583">have</b> h := Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le (𝕜 := ℝ) (s := Metric.closedBall (<b class="s005CC579B8FF">0</b> : 𝓥) ‖z‖) (C := ‖g <b class="s005CC579B8FF">0</b>‖ + C * ‖z‖)</span>
+<span data-line id="l139">    (<b class="sD73A49F97583">fun</b> x _ =&gt; (hg x).hasFDerivAt.hasFDerivWithinAt) (<b class="sD73A49F97583">fun</b> x hx =&gt; ?_) (convex_closedBall _ _)</span>
+<span data-line id="l140">    (Metric.mem_closedBall_self (norm_nonneg z)) (<b class="sD73A49F97583">by</b> simp : z ∈ Metric.closedBall (<b class="s005CC579B8FF">0</b> : 𝓥) ‖z‖)</span>
+<span data-line id="l141">  · rw [sub_zero] at h</span>
+<span data-line id="l142">    linarith [norm_le_norm_add_norm_sub&#039; (f z) (f <b class="s005CC579B8FF">0</b>)]</span>
+<span data-line id="l143">  · rw [LinearIsometryEquiv.norm_map]</span>
+<span data-line id="l144">    <b class="sD73A49F97583">have</b> h1 : ‖x‖ ≤ ‖z‖ := <b class="sD73A49F97583">by</b> simpa using hx</span>
+<span data-line id="l145">    exact (gradient_growth hH hC x).trans (<b class="sD73A49F97583">by</b> gcongr)</span>
+<span data-line id="l146"></span>
+<span data-line id="l147"><b class="sD73A49F97583">variable</b> (hg : ∀ z, HasGradientAt f (g z) z) (hH : ∀ z, HasFDerivAt g (H z) z) (hC : ∀ z, ‖H z‖ ≤ C) (m : EuclideanSpace ℝ ι) {A : Matrix ι ι ℝ}</span>
+<span data-line id="l148">include hH hC</span>
+<span data-line id="l149"></span>
+<span data-line id="l150"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_gradient</b> (A : Matrix ι ι ℝ) : Integrable (<b class="sD73A49F97583">fun</b> u =&gt; g (m + 𝓛 A u)) 𝔤 := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l151">  <b class="sD73A49F97583">have</b> hgc : Continuous g := continuous_iff_continuousAt.mpr <b class="sD73A49F97583">fun</b> u =&gt; (hH u).continuousAt</span>
+<span data-line id="l152">  <b class="sD73A49F97583">have</b> hC0 : <b class="s005CC579B8FF">0</b> ≤ C := (norm_nonneg _).trans (hC <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l153">  refine integrable_of_growth (<b class="sD73A49F97583">by</b> fun_prop) (a := ‖g <b class="s005CC579B8FF">0</b>‖ + C * ‖m‖) (b := C * ‖𝓛 A‖) (c := <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">fun</b> u =&gt; ?_</span>
+<span data-line id="l154">  refine (gradient_growth hH hC _).trans ?_</span>
+<span data-line id="l155">  <b class="sD73A49F97583">have</b> h1 : ‖m + 𝓛 A u‖ ≤ ‖m‖ + ‖𝓛 A‖ * ‖u‖ := (norm_add_le _ _).trans (<b class="sD73A49F97583">by</b> gcongr; exact ContinuousLinearMap.le_opNorm _ _)</span>
+<span data-line id="l156">  nlinarith</span>
+<span data-line id="l157"></span>
+<span data-line id="l158">include hg</span>
+<span data-line id="l159"></span>
+<span data-line id="l160"><b class="s6A737D6A737D">/-- **The derivative along a line.** The first term is the mean energy, the second the entropy. -/</b></span>
+<span data-line id="l161"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_gaussianLoss</b> (hA : A.det ≠ <b class="s005CC579B8FF">0</b>) (h : 𝓥) (K : Matrix ι ι ℝ) :</span>
+<span data-line id="l162">    Integrable (<b class="sD73A49F97583">fun</b> u =&gt; ⟪g (m + 𝓛 A u), h + 𝓛 K u⟫_ℝ) 𝔤 ∧</span>
+<span data-line id="l163">    HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; gaussianLoss f (m + t • h) (A + t • K))</span>
+<span data-line id="l164">      (∫ u, ⟪g (m + 𝓛 A u), h + 𝓛 K u⟫_ℝ ∂𝔤 - (A⁻¹ * K).trace) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l165">  <b class="sD73A49F97583">have</b> hfc : Continuous f := continuous_iff_continuousAt.mpr <b class="sD73A49F97583">fun</b> u =&gt; (hg u).hasFDerivAt.continuousAt</span>
+<span data-line id="l166">  <b class="sD73A49F97583">have</b> hgc : Continuous g := continuous_iff_continuousAt.mpr <b class="sD73A49F97583">fun</b> u =&gt; (hH u).continuousAt</span>
+<span data-line id="l167">  <b class="sD73A49F97583">have</b> hC0 : <b class="s005CC579B8FF">0</b> ≤ C := (norm_nonneg _).trans (hC <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l168">  set a := ‖m‖ + ‖h‖</span>
+<span data-line id="l169">  set b := ‖𝓛 A‖ + ‖𝓛 K‖</span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> hpt : ∀ (t : ℝ) (u : 𝓥), m + t • h + 𝓛 (A + t • K) u = m + 𝓛 A u + t • (h + 𝓛 K u) := <b class="sD73A49F97583">fun</b> t u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l171">    simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply]; module</span>
+<span data-line id="l172">  <b class="sD73A49F97583">have</b> hdir : ∀ u : 𝓥, ‖h + 𝓛 K u‖ ≤ a + b * ‖u‖ := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l173">    refine (norm_add_le _ _).trans (add_le_add (<b class="sD73A49F97583">by</b> simp [a]) ?_)</span>
+<span data-line id="l174">    refine (ContinuousLinearMap.le_opNorm _ _).trans ?_</span>
+<span data-line id="l175">    gcongr; simp [b]</span>
+<span data-line id="l176">  <b class="sD73A49F97583">have</b> hbase : ∀ u : 𝓥, ‖m + 𝓛 A u‖ ≤ a + b * ‖u‖ := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l177">    refine (norm_add_le _ _).trans (add_le_add (<b class="sD73A49F97583">by</b> simp [a]) ?_)</span>
+<span data-line id="l178">    refine (ContinuousLinearMap.le_opNorm _ _).trans ?_</span>
+<span data-line id="l179">    gcongr; simp [b]</span>
+<span data-line id="l180">  <b class="sD73A49F97583">have</b> ha0 : <b class="s005CC579B8FF">0</b> ≤ a := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l181">  <b class="sD73A49F97583">have</b> hb0 : <b class="s005CC579B8FF">0</b> ≤ b := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l182">  <b class="sD73A49F97583">have</b> hX : ∀ t ∈ Metric.ball (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>, ∀ u : 𝓥, ‖m + 𝓛 A u + t • (h + 𝓛 K u)‖ ≤ <b class="s005CC579B8FF">2</b> * (a + b * ‖u‖) := <b class="sD73A49F97583">fun</b> t ht u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l183">    <b class="sD73A49F97583">have</b> ht1 : |t| ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> simpa using (Metric.mem_ball.mp ht).le</span>
+<span data-line id="l184">    refine (norm_add_le _ _).trans ?_</span>
+<span data-line id="l185">    rw [norm_smul, Real.norm_eq_abs]</span>
+<span data-line id="l186">    <b class="sD73A49F97583">have</b> := mul_le_mul ht1 (hdir u) (norm_nonneg _) zero_le_one</span>
+<span data-line id="l187">    linarith [hbase u]</span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> key := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := 𝔤) (F := <b class="sD73A49F97583">fun</b> (t : ℝ) u =&gt; f (m + 𝓛 A u + t • (h + 𝓛 K u)))</span>
+<span data-line id="l189">    (F&#039; := <b class="sD73A49F97583">fun</b> t u =&gt; ⟪g (m + 𝓛 A u + t • (h + 𝓛 K u)), h + 𝓛 K u⟫_ℝ) (x₀ := <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l190">    (bound := <b class="sD73A49F97583">fun</b> u =&gt; (‖g <b class="s005CC579B8FF">0</b>‖ + C * (<b class="s005CC579B8FF">2</b> * (a + b * ‖u‖))) * (a + b * ‖u‖)) (Metric.ball_mem_nhds <b class="s005CC579B8FF">0</b> one_pos)</span>
+<span data-line id="l191">    (.of_forall <b class="sD73A49F97583">fun</b> t =&gt; (<b class="sD73A49F97583">by</b> fun_prop : Continuous <b class="sD73A49F97583">fun</b> u =&gt; f (m + 𝓛 A u + t • (h + 𝓛 K u))).aestronglyMeasurable) ?_</span>
+<span data-line id="l192">    (<b class="sD73A49F97583">by</b> fun_prop : Continuous <b class="sD73A49F97583">fun</b> u =&gt; ⟪g (m + 𝓛 A u + (<b class="s005CC579B8FF">0</b> : ℝ) • (h + 𝓛 K u)), h + 𝓛 K u⟫_ℝ).aestronglyMeasurable ?_ ?_ ?_</span>
+<span data-line id="l193">  · simp only [zero_smul, add_zero] at key</span>
+<span data-line id="l194">    refine ⟨key.<b class="s005CC579B8FF">1</b>, ?_⟩</span>
+<span data-line id="l195">    <b class="sD73A49F97583">have</b> h1 := key.<b class="s005CC579B8FF">2</b>.sub (hasDerivAt_log_det hA K)</span>
+<span data-line id="l196">    refine h1.congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> t =&gt; ?_)</span>
+<span data-line id="l197">    simp only [gaussianLoss, hpt, Pi.sub_apply]</span>
+<span data-line id="l198">  · refine integrable_of_growth (<b class="sD73A49F97583">by</b> fun_prop) (a := ‖f <b class="s005CC579B8FF">0</b>‖ + (‖g <b class="s005CC579B8FF">0</b>‖ + C * a) * a) (b := (‖g <b class="s005CC579B8FF">0</b>‖ + C * a) * b + C * b * a) (c := C * b * b) <b class="sD73A49F97583">fun</b> u =&gt; ?_</span>
+<span data-line id="l199">    simp only [zero_smul, add_zero]</span>
+<span data-line id="l200">    refine (energy_growth hg hH hC _).trans ?_</span>
+<span data-line id="l201">    <b class="sD73A49F97583">have</b> h2 := hbase u</span>
+<span data-line id="l202">    <b class="sD73A49F97583">have</b> h3 : (‖g <b class="s005CC579B8FF">0</b>‖ + C * ‖m + 𝓛 A u‖) * ‖m + 𝓛 A u‖ ≤ (‖g <b class="s005CC579B8FF">0</b>‖ + C * (a + b * ‖u‖)) * (a + b * ‖u‖) := <b class="sD73A49F97583">by</b> gcongr</span>
+<span data-line id="l203">    linarith [h3, (<b class="sD73A49F97583">by</b> ring : ‖f <b class="s005CC579B8FF">0</b>‖ + (‖g <b class="s005CC579B8FF">0</b>‖ + C * (a + b * ‖u‖)) * (a + b * ‖u‖) =</span>
+<span data-line id="l204">      ‖f <b class="s005CC579B8FF">0</b>‖ + (‖g <b class="s005CC579B8FF">0</b>‖ + C * a) * a + ((‖g <b class="s005CC579B8FF">0</b>‖ + C * a) * b + C * b * a) * ‖u‖ + C * b * b * ‖u‖ ^ <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l205">  · refine .of_forall <b class="sD73A49F97583">fun</b> u t ht =&gt; (norm_inner_le_norm _ _).trans ?_</span>
+<span data-line id="l206">    <b class="sD73A49F97583">have</b> h2 := (gradient_growth hH hC (m + 𝓛 A u + t • (h + 𝓛 K u))).trans</span>
+<span data-line id="l207">      (add_le_add_right (mul_le_mul_of_nonneg_left (hX t ht u) hC0) ‖g <b class="s005CC579B8FF">0</b>‖)</span>
+<span data-line id="l208">    exact mul_le_mul h2 (hdir u) (norm_nonneg _) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l209">  · refine integrable_of_growth (<b class="sD73A49F97583">by</b> fun_prop) (a := (‖g <b class="s005CC579B8FF">0</b>‖ + <b class="s005CC579B8FF">2</b> * C * a) * a) (b := (‖g <b class="s005CC579B8FF">0</b>‖ + <b class="s005CC579B8FF">2</b> * C * a) * b + <b class="s005CC579B8FF">2</b> * C * b * a) (c := <b class="s005CC579B8FF">2</b> * C * b * b)</span>
+<span data-line id="l210">      <b class="sD73A49F97583">fun</b> u =&gt; ?_</span>
+<span data-line id="l211">    rw [Real.norm_of_nonneg (<b class="sD73A49F97583">by</b> positivity)]</span>
+<span data-line id="l212">    exact le_of_eq (<b class="sD73A49F97583">by</b> ring)</span>
+<span data-line id="l213">  · refine .of_forall <b class="sD73A49F97583">fun</b> u t _ =&gt; ?_</span>
+<span data-line id="l214">    <b class="sD73A49F97583">have</b> h2 : HasDerivAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; m + 𝓛 A u + t • (h + 𝓛 K u)) (h + 𝓛 K u) t := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l215">      simpa using ((hasDerivAt_id t).smul_const (h + 𝓛 K u)).const_add (m + 𝓛 A u)</span>
+<span data-line id="l216">    exact ((hg _).hasFDerivAt.comp_hasDerivAt t h2).congr_deriv (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l217"></span>
+<span data-line id="l218"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isStationaryGaussian_iff_eq</b> (hA : A.det ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l219">    IsStationaryGaussian f m A ↔ ∀ (h : 𝓥) (K : Matrix ι ι ℝ), ∫ u, ⟪g (m + 𝓛 A u), h + 𝓛 K u⟫_ℝ ∂𝔤 = (A⁻¹ * K).trace := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l220">  refine forall₂_congr <b class="sD73A49F97583">fun</b> h K =&gt; ?_</span>
+<span data-line id="l221">  <b class="sD73A49F97583">have</b> h1 := (hasDerivAt_gaussianLoss hg hH hC m hA h K).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l222">  exact ⟨<b class="sD73A49F97583">fun</b> h2 =&gt; sub_eq_zero.mp (h1.unique h2), <b class="sD73A49F97583">fun</b> h2 =&gt; <b class="sD73A49F97583">by</b> rwa [h2, sub_self] at h1⟩</span>
+<span data-line id="l223"></span>
+<span data-line id="l224">omit hg <b class="sD73A49F97583">in</b></span>
+<span data-line id="l225"><b class="s6A737D6A737D">/-- The mean of the gradient against a linear map of the noise, by Stein&#039;s identity. -/</b></span>
+<span data-line id="l226"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_inner_gradient</b> (hHc : Continuous H) (A K : Matrix ι ι ℝ) :</span>
+<span data-line id="l227">    ∫ u, ⟪g (m + 𝓛 A u), 𝓛 K u⟫_ℝ ∂𝔤 =</span>
+<span data-line id="l228">      ∑ j, ⟪(∫ u, H (m + 𝓛 A u) ∂𝔤) (𝓛 A (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)), 𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l229">  <b class="sD73A49F97583">have</b> hgc : Continuous g := continuous_iff_continuousAt.mpr <b class="sD73A49F97583">fun</b> u =&gt; (hH u).continuousAt</span>
+<span data-line id="l230">  <b class="sD73A49F97583">have</b> hC0 : <b class="s005CC579B8FF">0</b> ≤ C := (norm_nonneg _).trans (hC <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l231">  <b class="sD73A49F97583">have</b> hHi : Integrable (<b class="sD73A49F97583">fun</b> u =&gt; H (m + 𝓛 A u)) 𝔤 :=</span>
+<span data-line id="l232">    integrable_of_growth (<b class="sD73A49F97583">by</b> fun_prop) (a := C) (b := <b class="s005CC579B8FF">0</b>) (c := <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b> simpa using hC _</span>
+<span data-line id="l233">  <b class="sD73A49F97583">have</b> hexp : ∀ u : EuclideanSpace ℝ ι, 𝓛 K u = ∑ j, ⟪u, EuclideanSpace.single j (<b class="s005CC579B8FF">1</b> : ℝ)⟫_ℝ • 𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l234">    conv_lhs =&gt; rw [<b class="sD73A49F97583">show</b> u = ∑ j, ⟪u, EuclideanSpace.single j (<b class="s005CC579B8FF">1</b> : ℝ)⟫_ℝ • EuclideanSpace.single j (<b class="s005CC579B8FF">1</b> : ℝ) <b class="sD73A49F97583">by</b></span>
+<span data-line id="l235">      ext i; simp [EuclideanSpace.inner_single_right, Finset.sum_apply, Pi.single_apply]]</span>
+<span data-line id="l236">    simp only [map_sum, map_smul]</span>
+<span data-line id="l237">  <b class="sD73A49F97583">have</b> hst : ∀ j, ∫ u, ⟪u, EuclideanSpace.single j (<b class="s005CC579B8FF">1</b> : ℝ)⟫_ℝ * ⟪g (m + 𝓛 A u), 𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)⟫_ℝ ∂𝔤 =</span>
+<span data-line id="l238">      ⟪(∫ u, H (m + 𝓛 A u) ∂𝔤) (𝓛 A (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)), 𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)⟫_ℝ := <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l239">    set w := 𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l240">    <b class="sD73A49F97583">have</b> hd : ∀ u : EuclideanSpace ℝ ι, HasFDerivAt (<b class="sD73A49F97583">fun</b> u =&gt; ⟪g (m + 𝓛 A u), w⟫_ℝ) ((innerSL ℝ w) ∘L (H (m + 𝓛 A u)) ∘L 𝓛 A) u := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l241">      <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (<b class="sD73A49F97583">fun</b> u =&gt; m + 𝓛 A u) (𝓛 A) u := (𝓛 A).hasFDerivAt.const_add m</span>
+<span data-line id="l242">      <b class="sD73A49F97583">have</b> h2 := (innerSL ℝ w).hasFDerivAt.comp u ((hH _).comp u h1)</span>
+<span data-line id="l243">      refine h2.congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> v =&gt; ?_)</span>
+<span data-line id="l244">      simp [real_inner_comm]</span>
+<span data-line id="l245">    refine (stein hd (<b class="sD73A49F97583">by</b> fun_prop) (C := ‖w‖ * (C * ‖𝓛 A‖)) (<b class="sD73A49F97583">fun</b> u =&gt; ?_) _).trans ?_</span>
+<span data-line id="l246">    · refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_</span>
+<span data-line id="l247">      rw [innerSL_apply_norm]</span>
+<span data-line id="l248">      gcongr</span>
+<span data-line id="l249">      exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (<b class="sD73A49F97583">by</b> gcongr; exact hC _)</span>
+<span data-line id="l250">    · rw [ContinuousLinearMap.integral_apply hHi, real_inner_comm, ← integral_inner (hHi.apply_continuousLinearMap _)]</span>
+<span data-line id="l251">      rfl</span>
+<span data-line id="l252">  rw [← Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; hst j, ← integral_finsetSum _ <b class="sD73A49F97583">fun</b> j _ =&gt; ?_]</span>
+<span data-line id="l253">  · refine integral_congr_ae (.of_forall <b class="sD73A49F97583">fun</b> u =&gt; ?_)</span>
+<span data-line id="l254">    simp only []</span>
+<span data-line id="l255">    rw [hexp u, inner_sum]</span>
+<span data-line id="l256">    simp only [real_inner_smul_right]</span>
+<span data-line id="l257">  · refine integrable_of_growth (<b class="sD73A49F97583">by</b> fun_prop) (a := <b class="s005CC579B8FF">0</b>) (b := (‖g <b class="s005CC579B8FF">0</b>‖ + C * ‖m‖) * ‖𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)‖)</span>
+<span data-line id="l258">      (c := C * ‖𝓛 A‖ * ‖𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)‖) <b class="sD73A49F97583">fun</b> u =&gt; ?_</span>
+<span data-line id="l259">    rw [norm_mul]</span>
+<span data-line id="l260">    <b class="sD73A49F97583">have</b> h1 : ‖⟪u, EuclideanSpace.single j (<b class="s005CC579B8FF">1</b> : ℝ)⟫_ℝ‖ ≤ ‖u‖ := (norm_inner_le_norm _ _).trans (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l261">    <b class="sD73A49F97583">have</b> h2 : ‖m + 𝓛 A u‖ ≤ ‖m‖ + ‖𝓛 A‖ * ‖u‖ := (norm_add_le _ _).trans (<b class="sD73A49F97583">by</b> gcongr; exact ContinuousLinearMap.le_opNorm _ _)</span>
+<span data-line id="l262">    <b class="sD73A49F97583">have</b> h3 : ‖g (m + 𝓛 A u)‖ ≤ ‖g <b class="s005CC579B8FF">0</b>‖ + C * (‖m‖ + ‖𝓛 A‖ * ‖u‖) := (gradient_growth hH hC _).trans (<b class="sD73A49F97583">by</b> gcongr)</span>
+<span data-line id="l263">    refine (mul_le_mul h1 ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right h3 (norm_nonneg _))) (norm_nonneg _) (norm_nonneg _)).trans ?_</span>
+<span data-line id="l264">    exact le_of_eq (<b class="sD73A49F97583">by</b> ring)</span>
+<span data-line id="l265"></span>
+<span data-line id="l266"><b class="s6A737D6A737D">/-- **Stationary Gaussian answers.** `(m, A)` is stationary if and only if the mean gradient under `N(m, A Aᵀ)` is 0 and the precision `(A Aᵀ)⁻¹` is the</b></span>
+<span data-line id="l267"><b class="s6A737D6A737D">mean Hessian under `N(m, A Aᵀ)`. -/</b></span>
+<span data-line id="l268"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isStationaryGaussian_iff</b> (hHc : Continuous H) (hA : A.det ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l269">    IsStationaryGaussian f m A ↔ ∫ u, g (m + 𝓛 A u) ∂𝔤 = <b class="s005CC579B8FF">0</b> ∧ ∫ u, H (m + 𝓛 A u) ∂𝔤 = 𝓛 (A * Aᵀ)⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l270">  <b class="sD73A49F97583">have</b> hi := integrable_gradient hH hC m A</span>
+<span data-line id="l271">  <b class="sD73A49F97583">have</b> hu := isUnit_iff_ne_zero.mpr hA</span>
+<span data-line id="l272">  set P := ∫ u, H (m + 𝓛 A u) ∂𝔤 <b class="sD73A49F97583">with</b> hP</span>
+<span data-line id="l273">  -- the trace as a sum of inner products</span>
+<span data-line id="l274">  <b class="sD73A49F97583">have</b> htr : ∀ K : Matrix ι ι ℝ, (A⁻¹ * K).trace =</span>
+<span data-line id="l275">      ∑ j, ⟪𝓛 (A⁻¹)ᵀ (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>), 𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)⟫_ℝ := <b class="sD73A49F97583">fun</b> K =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l276">    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, PiLp.inner_apply, ofLp_toEuclideanCLM, PiLp.ofLp_single,</span>
+<span data-line id="l277">      Matrix.mulVec_single_one, Matrix.col_apply, Matrix.transpose_apply]</span>
+<span data-line id="l278">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> simp [mul_comm]</span>
+<span data-line id="l279">  <b class="sD73A49F97583">have</b> hsplit : ∀ (h : EuclideanSpace ℝ ι) (K : Matrix ι ι ℝ), ∫ u, ⟪g (m + 𝓛 A u), h + 𝓛 K u⟫_ℝ ∂𝔤 =</span>
+<span data-line id="l280">      ⟪∫ u, g (m + 𝓛 A u) ∂𝔤, h⟫_ℝ + ∑ j, ⟪P (𝓛 A (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)), 𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)⟫_ℝ := <b class="sD73A49F97583">fun</b> h K =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l281">    rw [← integral_inner_gradient hH hC m hHc A K, real_inner_comm, ← integral_inner hi]</span>
+<span data-line id="l282">    <b class="sD73A49F97583">have</b> i1 : Integrable (<b class="sD73A49F97583">fun</b> u =&gt; ⟪h, g (m + 𝓛 A u)⟫_ℝ) 𝔤 := hi.const_inner h</span>
+<span data-line id="l283">    <b class="sD73A49F97583">have</b> i2 : Integrable (<b class="sD73A49F97583">fun</b> u =&gt; ⟪g (m + 𝓛 A u), 𝓛 K u⟫_ℝ) 𝔤 := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l284">      simpa using (hasDerivAt_gaussianLoss hg hH hC m hA <b class="s005CC579B8FF">0</b> K).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l285">    rw [← integral_add i1 i2]</span>
+<span data-line id="l286">    refine integral_congr_ae (.of_forall <b class="sD73A49F97583">fun</b> u =&gt; ?_)</span>
+<span data-line id="l287">    simp only []</span>
+<span data-line id="l288">    rw [inner_add_right, real_inner_comm]</span>
+<span data-line id="l289">  <b class="sD73A49F97583">have</b> hinv : (A * Aᵀ)⁻¹ * A = (A⁻¹)ᵀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l290">    rw [Matrix.mul_inv_rev, mul_assoc, Matrix.nonsing_inv_mul _ hu, mul_one, Matrix.transpose_nonsing_inv]</span>
+<span data-line id="l291">  rw [isStationaryGaussian_iff_eq hg hH hC m hA]</span>
+<span data-line id="l292">  simp only [hsplit, htr]</span>
+<span data-line id="l293">  constructor</span>
+<span data-line id="l294">  · intro h</span>
+<span data-line id="l295">    <b class="sD73A49F97583">have</b> h0 : ∫ u, g (m + 𝓛 A u) ∂𝔤 = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l296">      <b class="sD73A49F97583">have</b> := h (∫ u, g (m + 𝓛 A u) ∂𝔤) <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l297">      simpa using this</span>
+<span data-line id="l298">    refine ⟨h0, ?_⟩</span>
+<span data-line id="l299">    obtain ⟨K, hK&#039;⟩ := (toEuclideanCLM (n := ι) (𝕜 := ℝ)).surjective (P ∘L 𝓛 A - 𝓛 (A⁻¹)ᵀ)</span>
+<span data-line id="l300">    <b class="sD73A49F97583">have</b> hK : 𝓛 K = P ∘L 𝓛 A - 𝓛 (A⁻¹)ᵀ := hK&#039;</span>
+<span data-line id="l301">    <b class="sD73A49F97583">have</b> h1 := h <b class="s005CC579B8FF">0</b> K</span>
+<span data-line id="l302">    rw [inner_zero_right, zero_add, ← sub_eq_zero, ← Finset.sum_sub_distrib] at h1</span>
+<span data-line id="l303">    <b class="sD73A49F97583">have</b> h2 : ∀ j, ⟪P (𝓛 A (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)), 𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)⟫_ℝ -</span>
+<span data-line id="l304">        ⟪𝓛 (A⁻¹)ᵀ (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>), 𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)⟫_ℝ = ‖𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)‖ ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> j =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l305">      rw [← inner_sub_left, ← real_inner_self_eq_norm_sq]</span>
+<span data-line id="l306">      congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l307">      rw [hK]; rfl</span>
+<span data-line id="l308">    simp only [h2] at h1</span>
+<span data-line id="l309">    <b class="sD73A49F97583">have</b> h3 : 𝓛 K = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l310">      <b class="sD73A49F97583">have</b> h4 := <b class="sD73A49F97583">fun</b> j =&gt; (Finset.sum_eq_zero_iff_of_nonneg <b class="sD73A49F97583">fun</b> j _ =&gt; sq_nonneg ‖𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)‖).mp h1 j (Finset.mem_univ j)</span>
+<span data-line id="l311">      <b class="sD73A49F97583">have</b> h5 : K = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l312">        ext i j</span>
+<span data-line id="l313">        <b class="sD73A49F97583">have</b> h6 : 𝓛 K (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simpa using h4 j</span>
+<span data-line id="l314">        <b class="sD73A49F97583">have</b> h7 := congrArg (<b class="sD73A49F97583">fun</b> x : EuclideanSpace ℝ ι =&gt; x i) h6</span>
+<span data-line id="l315">        simpa [ofLp_toEuclideanCLM] using h7</span>
+<span data-line id="l316">      rw [h5, map_zero]</span>
+<span data-line id="l317">    rw [h3] at hK</span>
+<span data-line id="l318">    <b class="sD73A49F97583">have</b> h5 : P * 𝓛 A = 𝓛 (A⁻¹)ᵀ := sub_eq_zero.mp hK.symm</span>
+<span data-line id="l319">    <b class="sD73A49F97583">calc</b> P = P * (𝓛 A * 𝓛 A⁻¹) := <b class="sD73A49F97583">by</b> rw [← map_mul, Matrix.mul_nonsing_inv _ hu, map_one, mul_one]</span>
+<span data-line id="l320">      _ = 𝓛 ((A⁻¹)ᵀ * A⁻¹) := <b class="sD73A49F97583">by</b> rw [← mul_assoc, h5, map_mul]</span>
+<span data-line id="l321">      _ = 𝓛 (A * Aᵀ)⁻¹ := <b class="sD73A49F97583">by</b> rw [Matrix.mul_inv_rev, Matrix.transpose_nonsing_inv]</span>
+<span data-line id="l322">  · rintro ⟨h0, h1⟩ h K</span>
+<span data-line id="l323">    rw [h0, inner_zero_left, zero_add, h1]</span>
+<span data-line id="l324">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; ?_</span>
+<span data-line id="l325">    rw [← hinv, map_mul]; rfl</span>
+<span data-line id="l326"></span>
+<span data-line id="l327">omit hC hH <b class="sD73A49F97583">in</b></span>
+<span data-line id="l328"><b class="s6A737D6A737D">/-- **A minimum is stationary**: over all means and all invertible `A`. -/</b></span>
+<span data-line id="l329"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isStationaryGaussian_of_forall_le</b> (hH : ∀ z, HasFDerivAt g (H z) z) (hC : ∀ z, ‖H z‖ ≤ C) (hA : A.det ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l330">    (hmin : ∀ m&#039; A&#039;, A&#039;.det ≠ <b class="s005CC579B8FF">0</b> → gaussianLoss f m A ≤ gaussianLoss f m&#039; A&#039;) : IsStationaryGaussian f m A := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l331">  intro h K</span>
+<span data-line id="l332">  <b class="sD73A49F97583">have</b> h1 := (hasDerivAt_gaussianLoss hg hH hC m hA h K).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l333">  <b class="sD73A49F97583">have</b> h2 : IsLocalMin (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; gaussianLoss f (m + t • h) (A + t • K)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l334">    <b class="sD73A49F97583">have</b> hc : Continuous <b class="sD73A49F97583">fun</b> t : ℝ =&gt; (A + t • K).det := Continuous.matrix_det (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l335">    <b class="sD73A49F97583">have</b> h3 : ∀ᶠ t <b class="sD73A49F97583">in</b> 𝓝 (<b class="s005CC579B8FF">0</b> : ℝ), (A + t • K).det ≠ <b class="s005CC579B8FF">0</b> := hc.continuousAt.eventually_ne (<b class="sD73A49F97583">by</b> simpa using hA)</span>
+<span data-line id="l336">    filter_upwards [h3] <b class="sD73A49F97583">with</b> t ht</span>
+<span data-line id="l337">    simpa using hmin _ _ ht</span>
+<span data-line id="l338">  rwa [h2.hasDerivAt_eq_zero h1] at h1</span>
+<span data-line id="l339"></span>
+<span data-line id="l340"><b class="s6A737D6A737D">/-- **For a constant Hessian** (as for a Gaussian posterior) the stationary Gaussians are the Laplace approximations: the zero of the gradient, and the inverse</b></span>
+<span data-line id="l341"><b class="s6A737D6A737D">Hessian there. -/</b></span>
+<span data-line id="l342"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isStationaryGaussian_iff_of_const</b> {H₀ : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι} (h0 : ∀ z, H z = H₀) (hA : A.det ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l343">    IsStationaryGaussian f m A ↔ g m = <b class="s005CC579B8FF">0</b> ∧ H₀ = 𝓛 (A * Aᵀ)⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l344">  <b class="sD73A49F97583">have</b> hHc : Continuous H := <b class="sD73A49F97583">by</b> rw [funext h0]; exact continuous_const</span>
+<span data-line id="l345">  <b class="sD73A49F97583">have</b> hlin : ∀ u, g (m + 𝓛 A u) = g m + H₀ (𝓛 A u) := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l346">    <b class="sD73A49F97583">have</b> h1 : ∀ z, HasFDerivAt (<b class="sD73A49F97583">fun</b> z =&gt; g z - H₀ z) (<b class="s005CC579B8FF">0</b> : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) z := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l347">      <b class="sD73A49F97583">have</b> := (hH z).sub H₀.hasFDerivAt</span>
+<span data-line id="l348">      rwa [h0 z, sub_self] at this</span>
+<span data-line id="l349">    <b class="sD73A49F97583">have</b> h2 := is_const_of_fderiv_eq_zero (𝕜 := ℝ) (<b class="sD73A49F97583">fun</b> z =&gt; (h1 z).differentiableAt) (<b class="sD73A49F97583">fun</b> z =&gt; (h1 z).fderiv) (m + 𝓛 A u) m</span>
+<span data-line id="l350">    rw [map_add, sub_eq_iff_eq_add] at h2</span>
+<span data-line id="l351">    rw [h2]; abel</span>
+<span data-line id="l352">  <b class="sD73A49F97583">have</b> : CompleteSpace (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) := FiniteDimensional.completeSpace ℝ _</span>
+<span data-line id="l353">  rw [isStationaryGaussian_iff hg hH hC m hHc hA]</span>
+<span data-line id="l354">  simp only [h0, hlin, integral_const, probReal_univ, one_smul]</span>
+<span data-line id="l355">  rw [integral_add (integrable_const _) ?_, ContinuousLinearMap.integral_comp_comm _ ?_, ContinuousLinearMap.integral_comp_comm _ ?_]</span>
+<span data-line id="l356">  · simp [integral_id_stdGaussian]</span>
+<span data-line id="l357">  · exact (IsGaussian.memLp_two_id (μ := 𝔤)).integrable (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l358">  · exact (𝓛 A).integrable_comp ((IsGaussian.memLp_two_id (μ := 𝔤)).integrable (<b class="sD73A49F97583">by</b> norm_num))</span>
+<span data-line id="l359">  · exact H₀.integrable_comp ((𝓛 A).integrable_comp ((IsGaussian.memLp_two_id (μ := 𝔤)).integrable (<b class="sD73A49F97583">by</b> norm_num)))</span>
+<span data-line id="l360"></span>
+<span data-line id="l361"><b class="s6A737D6A737D">/-- **The gap to the Laplace approximation** at any point `z`, for a Hessian with the Lipschitz constant `M`. -/</b></span>
+<span data-line id="l362"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">norm_precision_sub_le</b> {M : ℝ} (hM0 : <b class="s005CC579B8FF">0</b> ≤ M) (hM : ∀ x y, ‖H x - H y‖ ≤ M * ‖x - y‖) (hA : A.det ≠ <b class="s005CC579B8FF">0</b>) (hs : IsStationaryGaussian f m A) (z : EuclideanSpace ℝ ι) :</span>
+<span data-line id="l363">    ‖𝓛 (A * Aᵀ)⁻¹ - H z‖ ≤ M * (‖m - z‖ + ‖𝓛 A‖ * √(Fintype.card ι)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l364">  <b class="sD73A49F97583">have</b> hHc : Continuous H := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l365">    refine continuous_iff_continuousAt.mpr <b class="sD73A49F97583">fun</b> x =&gt; tendsto_iff_norm_sub_tendsto_zero.mpr ?_</span>
+<span data-line id="l366">    refine squeeze_zero (<b class="sD73A49F97583">fun</b> _ =&gt; norm_nonneg _) (<b class="sD73A49F97583">fun</b> y =&gt; hM y x) ?_</span>
+<span data-line id="l367">    <b class="sD73A49F97583">have</b> : Continuous <b class="sD73A49F97583">fun</b> y =&gt; M * ‖y - x‖ := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l368">    simpa using this.tendsto x</span>
+<span data-line id="l369">  <b class="sD73A49F97583">have</b> hHi : Integrable (<b class="sD73A49F97583">fun</b> u =&gt; H (m + 𝓛 A u)) 𝔤 :=</span>
+<span data-line id="l370">    integrable_of_growth (<b class="sD73A49F97583">by</b> fun_prop) (a := C) (b := <b class="s005CC579B8FF">0</b>) (c := <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b> simpa using hC _</span>
+<span data-line id="l371">  rw [← ((isStationaryGaussian_iff hg hH hC m hHc hA).mp hs).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l372">  <b class="sD73A49F97583">have</b> h1 : ∫ u, H (m + 𝓛 A u) ∂𝔤 - H z = ∫ u, (H (m + 𝓛 A u) - H z) ∂𝔤 := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l373">    <b class="sD73A49F97583">have</b> : CompleteSpace (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι) := FiniteDimensional.completeSpace ℝ _</span>
+<span data-line id="l374">    rw [integral_sub hHi (integrable_const _), integral_const, probReal_univ, one_smul]</span>
+<span data-line id="l375">  <b class="sD73A49F97583">have</b> hnorm : ∫ u : EuclideanSpace ℝ ι, ‖u‖ ∂𝔤 ≤ √(Fintype.card ι) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l376">    refine Real.le_sqrt_of_sq_le ?_</span>
+<span data-line id="l377">    <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> ≤ ∫ u : EuclideanSpace ℝ ι, (‖u‖ - ∫ v : EuclideanSpace ℝ ι, ‖v‖ ∂𝔤) ^ <b class="s005CC579B8FF">2</b> ∂𝔤 := integral_nonneg <b class="sD73A49F97583">fun</b> _ =&gt; sq_nonneg _</span>
+<span data-line id="l378">    set c := ∫ v : EuclideanSpace ℝ ι, ‖v‖ ∂𝔤 <b class="sD73A49F97583">with</b> hc</span>
+<span data-line id="l379">    <b class="sD73A49F97583">have</b> h3 : ∀ u : EuclideanSpace ℝ ι, (‖u‖ - c) ^ <b class="s005CC579B8FF">2</b> = ‖u‖ ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">2</b> * c * ‖u‖ + c ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l380">    simp only [h3] at h2</span>
+<span data-line id="l381">    <b class="sD73A49F97583">have</b> i1 : Integrable (<b class="sD73A49F97583">fun</b> u : EuclideanSpace ℝ ι =&gt; <b class="s005CC579B8FF">2</b> * c * ‖u‖) 𝔤 := integrable_norm_stdGaussian_one.const_mul _</span>
+<span data-line id="l382">    <b class="sD73A49F97583">have</b> e1 := integral_add (μ := 𝔤) (integrable_sq_stdGaussian.sub i1) (integrable_const (c ^ <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l383">    <b class="sD73A49F97583">have</b> e2 := integral_sub (μ := 𝔤) integrable_sq_stdGaussian i1</span>
+<span data-line id="l384">    simp only [Pi.sub_apply] at e1 e2</span>
+<span data-line id="l385">    rw [e1, e2, integral_const_mul, ← hc, integral_norm_sq_stdGaussian, integral_const, probReal_univ, one_smul] at h2</span>
+<span data-line id="l386">    linarith</span>
+<span data-line id="l387">  rw [h1]</span>
+<span data-line id="l388">  refine (norm_integral_le_of_norm_le (g := <b class="sD73A49F97583">fun</b> u =&gt; M * (‖m - z‖ + ‖𝓛 A‖ * ‖u‖)) ?_ (.of_forall <b class="sD73A49F97583">fun</b> u =&gt; ?_)).trans ?_</span>
+<span data-line id="l389">  · exact ((integrable_const _).add (integrable_norm_stdGaussian_one.const_mul _)).const_mul _</span>
+<span data-line id="l390">  · refine (hM _ _).trans ?_</span>
+<span data-line id="l391">    gcongr</span>
+<span data-line id="l392">    rw [<b class="sD73A49F97583">show</b> m + 𝓛 A u - z = (m - z) + 𝓛 A u <b class="sD73A49F97583">by</b> abel]</span>
+<span data-line id="l393">    exact (norm_add_le _ _).trans (<b class="sD73A49F97583">by</b> gcongr; exact ContinuousLinearMap.le_opNorm _ _)</span>
+<span data-line id="l394">  · rw [integral_const_mul, integral_add (integrable_const _) (integrable_norm_stdGaussian_one.const_mul _), integral_const_mul]</span>
+<span data-line id="l395">    simp only [integral_const, probReal_univ, one_smul]</span>
+<span data-line id="l396">    gcongr</span>
+<span data-line id="l397"></span>
+<span data-line id="l398"><b class="s6A737D6A737D">/-- **Where the curvature is strictly largest at the answer, the Laplace precision is too large**: if in the direction `v` the curvature at `z` exceeds that at</b></span>
+<span data-line id="l399"><b class="s6A737D6A737D">every other point, the precision of a stationary Gaussian in that direction is smaller than the Hessian at `z`. This compares the quadratic forms at `v`; the</b></span>
+<span data-line id="l400"><b class="s6A737D6A737D">marginal variance in a direction can go the other way. -/</b></span>
+<span data-line id="l401"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">precision_lt_of_curvature_lt</b> [Nonempty ι] (hHc : Continuous H) (hA : A.det ≠ <b class="s005CC579B8FF">0</b>) (hs : IsStationaryGaussian f m A) (z v : EuclideanSpace ℝ ι)</span>
+<span data-line id="l402">    (hlt : ∀ x ≠ z, ⟪H x v, v⟫_ℝ &lt; ⟪H z v, v⟫_ℝ) : ⟪𝓛 (A * Aᵀ)⁻¹ v, v⟫_ℝ &lt; ⟪H z v, v⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l403">  <b class="sD73A49F97583">have</b> hHi : Integrable (<b class="sD73A49F97583">fun</b> u =&gt; H (m + 𝓛 A u)) 𝔤 :=</span>
+<span data-line id="l404">    integrable_of_growth (<b class="sD73A49F97583">by</b> fun_prop) (a := C) (b := <b class="s005CC579B8FF">0</b>) (c := <b class="s005CC579B8FF">0</b>) <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b> simpa using hC _</span>
+<span data-line id="l405">  rw [← ((isStationaryGaussian_iff hg hH hC m hHc hA).mp hs).<b class="s005CC579B8FF">2</b>, ContinuousLinearMap.integral_apply hHi, real_inner_comm,</span>
+<span data-line id="l406">    ← integral_inner (hHi.apply_continuousLinearMap v)]</span>
+<span data-line id="l407">  <b class="sD73A49F97583">have</b> hi : Integrable (<b class="sD73A49F97583">fun</b> u =&gt; ⟪v, H (m + 𝓛 A u) v⟫_ℝ) 𝔤 := (hHi.apply_continuousLinearMap v).const_inner v</span>
+<span data-line id="l408">  <b class="sD73A49F97583">have</b> hne : ∀ᵐ u ∂𝔤, m + 𝓛 A u ≠ z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l409">    <b class="sD73A49F97583">have</b> h1 : (stdGaussian (EuclideanSpace ℝ ι)).map (<b class="sD73A49F97583">fun</b> u =&gt; m + 𝓛 A u) {z} = <b class="s005CC579B8FF">0</b> := absolutelyContinuous_affine hA (measure_singleton z)</span>
+<span data-line id="l410">    rw [Measure.map_apply (<b class="sD73A49F97583">by</b> fun_prop) (measurableSet_singleton z)] at h1</span>
+<span data-line id="l411">    exact measure_eq_zero_iff_ae_notMem.mp h1</span>
+<span data-line id="l412">  <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; ∫ u, (⟪H z v, v⟫_ℝ - ⟪v, H (m + 𝓛 A u) v⟫_ℝ) ∂𝔤 := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l413">    <b class="sD73A49F97583">have</b> h3 : ∀ᵐ u ∂𝔤, <b class="s005CC579B8FF">0</b> &lt; ⟪H z v, v⟫_ℝ - ⟪v, H (m + 𝓛 A u) v⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l414">      filter_upwards [hne] <b class="sD73A49F97583">with</b> u hu</span>
+<span data-line id="l415">      rw [sub_pos, real_inner_comm]; exact hlt _ hu</span>
+<span data-line id="l416">    refine (integral_pos_iff_support_of_nonneg_ae (h3.mono <b class="sD73A49F97583">fun</b> _ h =&gt; h.le) ((integrable_const _).sub hi)).mpr ?_</span>
+<span data-line id="l417">    refine pos_iff_ne_zero.mpr <b class="sD73A49F97583">fun</b> h0 =&gt; ?_</span>
+<span data-line id="l418">    <b class="sD73A49F97583">have</b> h4 : ∀ᵐ u ∂𝔤, False := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l419">      filter_upwards [h3, measure_eq_zero_iff_ae_notMem.mp h0] <b class="sD73A49F97583">with</b> u h5 h6</span>
+<span data-line id="l420">      exact h6 h5.ne&#039;</span>
+<span data-line id="l421">    exact (IsProbabilityMeasure.ne_zero (stdGaussian (EuclideanSpace ℝ ι))) (<b class="sD73A49F97583">by</b> simpa using h4)</span>
+<span data-line id="l422">  rw [integral_sub (integrable_const _) hi, integral_const, probReal_univ, one_smul] at h2</span>
+<span data-line id="l423">  linarith</span>
+<span data-line id="l424"></span>
+<span data-line id="l425"><b class="sD73A49F97583">end</b> Loss</span>
+<span data-line id="l426"></span>
+<span data-line id="l427"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GaussianSites.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="GaussianSites.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/GaussianSites.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/GaussianSites.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">GaussianSites.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/GaussianSites.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/GaussianSites.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GaussianInversion</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Gaussian sites, and graphs of them</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Structure and Regimes/Switching Constraint Factors.md`, §1. A *site* is the exponential of a</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">quadratic polynomial: a Gaussian density, a linear constraint `N(A x; c, Q)`, or an improper Gaussian.</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `lintegral_site_ne_top_iff`: a site has finite mass exactly when its quadratic form is positive definite.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `isGaussian_graph`: a product of sites on an affine subspace, normalised, is a Gaussian law, possibly</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">  degenerate. This is the joint of a linear-Gaussian factor graph; clamped and exactly constrained</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">  variables are what makes the subspace.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `isGaussian_tilt`: the same for sites times any Gaussian prior, which may itself be degenerate.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `exists_marginal_site`: integrating a variable out of a site gives a site.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Filter Topology Matrix</span>
+<span data-line id="l18"><b class="sD73A49F97583">open scoped</b> ENNReal MatrixOrder</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">namespace</b> Lenticulum</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="sD73A49F97583">variable</b> {E F S : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]</span>
+<span data-line id="l23">  [BorelSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] [MeasurableSpace F]</span>
+<span data-line id="l24">  [BorelSpace F] [NormedAddCommGroup S] [NormedSpace ℝ S] [FiniteDimensional ℝ S] [MeasurableSpace S]</span>
+<span data-line id="l25">  [BorelSpace S]</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">section</b> Algebra</span>
+<span data-line id="l28"></span>
+<span data-line id="l29">omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ S] [MeasurableSpace S]</span>
+<span data-line id="l30">  [BorelSpace S]</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- The exponential of a quadratic polynomial, `exp(-(Q x + ℓ x + c))`. `Q` need not be positive. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">site</b> (Q : QuadraticForm ℝ E) (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ) (x : E) : ℝ≥<b class="s005CC579B8FF">0</b>∞ :=</span>
+<span data-line id="l34">  ENNReal.ofReal (Real.exp (-(Q x + ℓ x + c)))</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s6A737D6A737D">/-- `f` is a site. -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsSite</b> (f : E → ℝ≥<b class="s005CC579B8FF">0</b>∞) : <b class="sD73A49F97583">Prop</b> := ∃ Q ℓ c, f = site Q ℓ c</span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">site_pos</b> (Q : QuadraticForm ℝ E) (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ) (x : E) : <b class="s005CC579B8FF">0</b> &lt; site Q ℓ c x :=</span>
+<span data-line id="l40">  ENNReal.ofReal_pos.<b class="s005CC579B8FF">2</b> (Real.exp_pos _)</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">site_mul</b> (Q Q&#039; : QuadraticForm ℝ E) (ℓ ℓ&#039; : E →ₗ[ℝ] ℝ) (c c&#039; : ℝ) (x : E) :</span>
+<span data-line id="l43">    site Q ℓ c x * site Q&#039; ℓ&#039; c&#039; x = site (Q + Q&#039;) (ℓ + ℓ&#039;) (c + c&#039;) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l44">  rw [site, site, site, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]</span>
+<span data-line id="l45">  congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l46">  simp only [add_apply, LinearMap.add_apply]</span>
+<span data-line id="l47">  ring</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isSite_one</b> : IsSite <b class="sD73A49F97583">fun</b> _ : E =&gt; <b class="s005CC579B8FF">1</b> := ⟨<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>, <b class="sD73A49F97583">by</b> ext x; simp [site]⟩</span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsSite.mul</b> {f g : E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : IsSite f) (hg : IsSite g) : IsSite <b class="sD73A49F97583">fun</b> x =&gt; f x * g x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">  obtain ⟨Q, ℓ, c, rfl⟩ := hf</span>
+<span data-line id="l53">  obtain ⟨Q&#039;, ℓ&#039;, c&#039;, rfl⟩ := hg</span>
+<span data-line id="l54">  exact ⟨_, _, _, funext <b class="sD73A49F97583">fun</b> x =&gt; site_mul Q Q&#039; ℓ ℓ&#039; c c&#039; x⟩</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isSite_prod</b> {α : <b class="sD73A49F97583">Type</b>*} (s : Finset α) {f : α → E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : ∀ a, IsSite (f a)) :</span>
+<span data-line id="l57">    IsSite <b class="sD73A49F97583">fun</b> x =&gt; ∏ a ∈ s, f a x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l58">  classical</span>
+<span data-line id="l59">  induction s using Finset.induction_on <b class="sD73A49F97583">with</b></span>
+<span data-line id="l60">  | empty =&gt; simpa using isSite_one</span>
+<span data-line id="l61">  | insert a s ha ih =&gt; simpa only [Finset.prod_insert ha] using (hf a).mul ih</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mul_site</b> {r : ℝ≥<b class="s005CC579B8FF">0</b>∞} (h0 : r ≠ <b class="s005CC579B8FF">0</b>) (ht : r ≠ ⊤) (Q : QuadraticForm ℝ E) (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ) (x : E) :</span>
+<span data-line id="l64">    r * site Q ℓ c x = site Q ℓ (c - Real.log r.toReal) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l65">  <b class="sD73A49F97583">have</b> hr := ENNReal.toReal_pos h0 ht</span>
+<span data-line id="l66">  rw [site, site]</span>
+<span data-line id="l67">  conv_lhs =&gt; rw [← ENNReal.ofReal_toReal ht, ← ENNReal.ofReal_mul hr.le]</span>
+<span data-line id="l68">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l69">  rw [<b class="sD73A49F97583">show</b> -(Q x + ℓ x + (c - Real.log r.toReal)) = Real.log r.toReal + -(Q x + ℓ x + c) <b class="sD73A49F97583">by</b> ring, Real.exp_add,</span>
+<span data-line id="l70">    Real.exp_log hr]</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsSite.const_mul</b> {f : E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : IsSite f) {r : ℝ≥<b class="s005CC579B8FF">0</b>∞} (h0 : r ≠ <b class="s005CC579B8FF">0</b>) (ht : r ≠ ⊤) :</span>
+<span data-line id="l73">    IsSite <b class="sD73A49F97583">fun</b> x =&gt; r * f x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">  obtain ⟨Q, ℓ, c, rfl⟩ := hf</span>
+<span data-line id="l75">  exact ⟨Q, ℓ, _, funext <b class="sD73A49F97583">fun</b> x =&gt; mul_site h0 ht Q ℓ c x⟩</span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="s6A737D6A737D">/-- A site along an affine map is a site: this is how a factor on some variables, seen through linear maps and</b></span>
+<span data-line id="l78"><b class="s6A737D6A737D">offsets, becomes a site on all of them. -/</b></span>
+<span data-line id="l79"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_site_comp_affine</b> (Q : QuadraticForm ℝ E) (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ) (a : S →ᵃ[ℝ] E) :</span>
+<span data-line id="l80">    ∃ ℓ&#039; c&#039;, (<b class="sD73A49F97583">fun</b> s =&gt; site Q ℓ c (a s)) = site (Q.comp a.linear) ℓ&#039; c&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l81">  refine ⟨ℓ ∘ₗ a.linear + (QuadraticMap.polarBilin Q).flip (a <b class="s005CC579B8FF">0</b>) ∘ₗ a.linear, Q (a <b class="s005CC579B8FF">0</b>) + ℓ (a <b class="s005CC579B8FF">0</b>) + c,</span>
+<span data-line id="l82">    funext <b class="sD73A49F97583">fun</b> s =&gt; ?_⟩</span>
+<span data-line id="l83">  <b class="sD73A49F97583">have</b> h : a s = a.linear s + a <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simpa using a.map_vadd <b class="s005CC579B8FF">0</b> s</span>
+<span data-line id="l84">  rw [site, site, h, QuadraticMap.map_add Q, map_add]</span>
+<span data-line id="l85">  congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l86">  simp [QuadraticMap.comp_apply]</span>
+<span data-line id="l87">  ring</span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsSite.comp_affine</b> {f : E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : IsSite f) (a : S →ᵃ[ℝ] E) : IsSite <b class="sD73A49F97583">fun</b> s =&gt; f (a s) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">  obtain ⟨Q, ℓ, c, rfl⟩ := hf</span>
+<span data-line id="l91">  obtain ⟨ℓ&#039;, c&#039;, h⟩ := exists_site_comp_affine Q ℓ c a</span>
+<span data-line id="l92">  exact ⟨_, ℓ&#039;, c&#039;, h⟩</span>
+<span data-line id="l93"></span>
+<span data-line id="l94"><b class="sD73A49F97583">end</b> Algebra</span>
+<span data-line id="l95"></span>
+<span data-line id="l96">omit [MeasurableSpace E] [BorelSpace E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l97"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_site</b> (Q : QuadraticForm ℝ E) (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ) : Continuous (site Q ℓ c) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l98">  <b class="sD73A49F97583">have</b> h1 : Continuous Q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l99">    <b class="sD73A49F97583">have</b> h : (Q : E → ℝ) = <b class="sD73A49F97583">fun</b> x =&gt; (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) * QuadraticMap.polarBilin Q x x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l100">      ext x; simp [QuadraticMap.polar_self]</span>
+<span data-line id="l101">    rw [h]</span>
+<span data-line id="l102">    <b class="sD73A49F97583">have</b> h2 : Continuous <b class="sD73A49F97583">fun</b> p : E × E =&gt; QuadraticMap.polarBilin Q p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l103">      ((QuadraticMap.polarBilin Q).toContinuousBilinearMap).continuous₂</span>
+<span data-line id="l104">    exact continuous_const.mul (h2.comp (continuous_id.prodMk continuous_id))</span>
+<span data-line id="l105">  exact ENNReal.continuous_ofReal.comp</span>
+<span data-line id="l106">    (Real.continuous_exp.comp ((h1.add ℓ.continuous_of_finiteDimensional).add continuous_const).neg)</span>
+<span data-line id="l107"></span>
+<span data-line id="l108"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_site</b> (Q : QuadraticForm ℝ E) (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ) : Measurable (site Q ℓ c) :=</span>
+<span data-line id="l109">  (continuous_site Q ℓ c).measurable</span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">IsSite.measurable</b> {f : E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : IsSite f) : Measurable f := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l112">  obtain ⟨Q, ℓ, c, rfl⟩ := hf; exact measurable_site Q ℓ c</span>
+<span data-line id="l113"></span>
+<span data-line id="l114"><b class="s6A737D6A737D">/-! ### Mass -/</b></span>
+<span data-line id="l115"></span>
+<span data-line id="l116">omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l117"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">two_exp_le</b> (u v w : ℝ) (h : <b class="s005CC579B8FF">2</b> * w ≤ u + v) : <b class="s005CC579B8FF">2</b> * Real.exp w ≤ Real.exp u + Real.exp v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l118">  <b class="sD73A49F97583">have</b> h1 : Real.exp w ≤ Real.exp (u / <b class="s005CC579B8FF">2</b>) * Real.exp (v / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">    rw [← Real.exp_add]; exact Real.exp_le_exp.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l120">  <b class="sD73A49F97583">have</b> h2 : Real.exp u = Real.exp (u / <b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [← Real.exp_natCast_mul]; ring_nf</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> h3 : Real.exp v = Real.exp (v / <b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [← Real.exp_natCast_mul]; ring_nf</span>
+<span data-line id="l122">  nlinarith [sq_nonneg (Real.exp (u / <b class="s005CC579B8FF">2</b>) - Real.exp (v / <b class="s005CC579B8FF">2</b>))]</span>
+<span data-line id="l123"></span>
+<span data-line id="l124"><b class="s6A737D6A737D">/-- Along a direction in which the form is not positive a site has infinite mass. -/</b></span>
+<span data-line id="l125"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">posDef_of_lintegral_ne_top</b> (μ : Measure E) [μ.IsAddHaarMeasure] {Q : QuadraticForm ℝ E} {ℓ : E →ₗ[ℝ] ℝ}</span>
+<span data-line id="l126">    {c : ℝ} (h : ∫⁻ x, site Q ℓ c x ∂μ ≠ ⊤) : Q.PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l127">  intro v hv</span>
+<span data-line id="l128">  by_contra! hQ</span>
+<span data-line id="l129">  set f := site Q ℓ c <b class="sD73A49F97583">with</b> hf</span>
+<span data-line id="l130">  <b class="sD73A49F97583">have</b> hfm : Measurable f := measurable_site Q ℓ c</span>
+<span data-line id="l131">  set ν := μ.withDensity f <b class="sD73A49F97583">with</b> hν</span>
+<span data-line id="l132">  <b class="sD73A49F97583">have</b> : IsFiniteMeasure ν := ⟨<b class="sD73A49F97583">by</b> rw [hν, withDensity_apply _ .univ, setLIntegral_univ]; exact h.lt_top⟩</span>
+<span data-line id="l133">  set B : Set E := Metric.closedBall <b class="s005CC579B8FF">0 1</b></span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> hB : MeasurableSet B := measurableSet_closedBall</span>
+<span data-line id="l135">  <b class="sD73A49F97583">have</b> hshift : ∀ w : E, ∫⁻ x <b class="sD73A49F97583">in</b> B, f (x + w) ∂μ = ν ((<b class="sD73A49F97583">fun</b> x =&gt; x - w) ⁻¹&#039; B) := <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l136">    <b class="sD73A49F97583">have</b> hs : MeasurableSet ((<b class="sD73A49F97583">fun</b> x =&gt; x - w) ⁻¹&#039; B) := hB.preimage (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l137">    rw [hν, withDensity_apply _ hs, ← lintegral_indicator hB, ← lintegral_indicator hs,</span>
+<span data-line id="l138">      ← lintegral_add_right_eq_self (μ := μ) (Set.indicator ((<b class="sD73A49F97583">fun</b> x =&gt; x - w) ⁻¹&#039; B) f) w]</span>
+<span data-line id="l139">    refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l140">    <b class="sD73A49F97583">have</b> hx : x + w ∈ (<b class="sD73A49F97583">fun</b> x =&gt; x - w) ⁻¹&#039; B ↔ x ∈ B := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l141">    by_cases h0 : x ∈ B</span>
+<span data-line id="l142">    · rw [Set.indicator_of_mem h0, Set.indicator_of_mem (hx.<b class="s005CC579B8FF">2</b> h0)]</span>
+<span data-line id="l143">    · rw [Set.indicator_of_notMem h0, Set.indicator_of_notMem (mt hx.<b class="s005CC579B8FF">1</b> h0)]</span>
+<span data-line id="l144">  <b class="sD73A49F97583">have</b> hpt : ∀ (t : ℝ) x, <b class="s005CC579B8FF">2</b> * f x ≤ f (x + t • v) + f (x + -(t • v)) := <b class="sD73A49F97583">fun</b> t x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l145">    simp only [hf, site]</span>
+<span data-line id="l146">    rw [← ENNReal.ofReal_add (Real.exp_pos _).le (Real.exp_pos _).le, ← ENNReal.ofReal_ofNat <b class="s005CC579B8FF">2</b>,</span>
+<span data-line id="l147">      ← ENNReal.ofReal_mul (<b class="sD73A49F97583">by</b> norm_num)]</span>
+<span data-line id="l148">    refine ENNReal.ofReal_le_ofReal (two_exp_le _ _ _ ?_)</span>
+<span data-line id="l149">    rw [QuadraticMap.map_add Q, QuadraticMap.map_add Q, QuadraticMap.map_neg, QuadraticMap.polar_neg_right, map_add,</span>
+<span data-line id="l150">      map_add, map_neg, QuadraticMap.map_smul, smul_eq_mul]</span>
+<span data-line id="l151">    nlinarith [mul_nonneg (mul_self_nonneg t) (neg_nonneg.<b class="s005CC579B8FF">2</b> hQ)]</span>
+<span data-line id="l152">  <b class="sD73A49F97583">have</b> hpos : <b class="s005CC579B8FF">0</b> &lt; ∫⁻ x <b class="sD73A49F97583">in</b> B, f x ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l153">    rw [lintegral_pos_iff_support hfm, Set.eq_univ_of_forall (s := Function.support f) <b class="sD73A49F97583">fun</b> x =&gt; (site_pos Q ℓ c x).ne&#039;,</span>
+<span data-line id="l154">      Measure.restrict_apply_univ]</span>
+<span data-line id="l155">    exact Metric.measure_closedBall_pos μ <b class="s005CC579B8FF">0</b> one_pos</span>
+<span data-line id="l156">  -- the mass far out vanishes</span>
+<span data-line id="l157">  <b class="sD73A49F97583">have</b> hfar : Tendsto (<b class="sD73A49F97583">fun</b> n : ℕ =&gt; ν (Metric.closedBall <b class="s005CC579B8FF">0</b> (n : ℝ))ᶜ) atTop (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l158">    <b class="sD73A49F97583">have</b> h1 := tendsto_measure_iInter_atTop (μ := ν) (s := <b class="sD73A49F97583">fun</b> n : ℕ =&gt; (Metric.closedBall (<b class="s005CC579B8FF">0</b> : E) (n : ℝ))ᶜ)</span>
+<span data-line id="l159">      (<b class="sD73A49F97583">fun</b> n =&gt; measurableSet_closedBall.compl.nullMeasurableSet)</span>
+<span data-line id="l160">      (<b class="sD73A49F97583">fun</b> m n hmn =&gt; Set.compl_subset_compl.<b class="s005CC579B8FF">2</b> (Metric.closedBall_subset_closedBall (<b class="sD73A49F97583">by</b> exact_mod_cast hmn)))</span>
+<span data-line id="l161">      ⟨<b class="s005CC579B8FF">0</b>, measure_ne_top _ _⟩</span>
+<span data-line id="l162">    rwa [← Set.compl_iUnion, Metric.iUnion_closedBall_nat, Set.compl_univ, measure_empty] at h1</span>
+<span data-line id="l163">  obtain ⟨n, hn⟩ := (hfar.eventually (gt_mem_nhds hpos)).exists</span>
+<span data-line id="l164">  <b class="sD73A49F97583">have</b> hv&#039; : <b class="s005CC579B8FF">0</b> &lt; ‖v‖ := norm_pos_iff.<b class="s005CC579B8FF">2</b> hv</span>
+<span data-line id="l165">  set t : ℝ := (n + <b class="s005CC579B8FF">2</b>) / ‖v‖ <b class="sD73A49F97583">with</b> ht</span>
+<span data-line id="l166">  <b class="sD73A49F97583">have</b> htv : ‖t • v‖ = n + <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l167">    rw [norm_smul, Real.norm_of_nonneg (<b class="sD73A49F97583">by</b> positivity), ht]; field_simp</span>
+<span data-line id="l168">  <b class="sD73A49F97583">have</b> hsub : ∀ w : E, ‖w‖ = n + <b class="s005CC579B8FF">2</b> → (<b class="sD73A49F97583">fun</b> x =&gt; x - w) ⁻¹&#039; B ⊆ (Metric.closedBall <b class="s005CC579B8FF">0</b> (n : ℝ))ᶜ := <b class="sD73A49F97583">fun</b> w hw x hx =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l169">    simp only [B, Set.mem_preimage, mem_closedBall_zero_iff, Set.mem_compl_iff, not_le] at hx ⊢</span>
+<span data-line id="l170">    <b class="sD73A49F97583">have</b> := norm_sub_norm_le w x</span>
+<span data-line id="l171">    rw [norm_sub_rev] at this</span>
+<span data-line id="l172">    linarith</span>
+<span data-line id="l173">  <b class="sD73A49F97583">have</b> h1 : <b class="s005CC579B8FF">2</b> * ∫⁻ x <b class="sD73A49F97583">in</b> B, f x ∂μ ≤ ν (Metric.closedBall <b class="s005CC579B8FF">0</b> (n : ℝ))ᶜ + ν (Metric.closedBall <b class="s005CC579B8FF">0</b> (n : ℝ))ᶜ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l174">    rw [← lintegral_const_mul _ hfm]</span>
+<span data-line id="l175">    refine (lintegral_mono <b class="sD73A49F97583">fun</b> x =&gt; hpt t x).trans ?_</span>
+<span data-line id="l176">    <b class="sD73A49F97583">have</b> h2 := lintegral_add_left (μ := μ.restrict B) (f := <b class="sD73A49F97583">fun</b> x =&gt; f (x + t • v))</span>
+<span data-line id="l177">      (hfm.comp (measurable_add_const _)) <b class="sD73A49F97583">fun</b> x =&gt; f (x + -(t • v))</span>
+<span data-line id="l178">    rw [h2, hshift, hshift]</span>
+<span data-line id="l179">    exact add_le_add (measure_mono (hsub _ htv)) (measure_mono (hsub _ (<b class="sD73A49F97583">by</b> rw [norm_neg, htv])))</span>
+<span data-line id="l180">  rw [← two_mul] at h1</span>
+<span data-line id="l181">  exact absurd hn (not_lt.<b class="s005CC579B8FF">2</b> ((ENNReal.mul_le_mul_iff_right two_ne_zero ENNReal.ofNat_ne_top).<b class="s005CC579B8FF">1</b> h1))</span>
+<span data-line id="l182"></span>
+<span data-line id="l183">omit [MeasurableSpace E] [BorelSpace E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l184"><b class="s6A737D6A737D">/-- A positive definite form is half a squared norm in suitable coordinates. -/</b></span>
+<span data-line id="l185"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_whitening</b> {Q : QuadraticForm ℝ E} (hQ : Q.PosDef) :</span>
+<span data-line id="l186">    ∃ T : E ≃L[ℝ] EuclideanSpace ℝ (Fin (Module.finrank ℝ E)), ∀ x, Q x = ‖T x‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l187">  obtain ⟨w, ⟨e⟩⟩ := Q.equivalent_weightedSumSquares</span>
+<span data-line id="l188">  <b class="sD73A49F97583">have</b> hw : ∀ i, <b class="s005CC579B8FF">0</b> &lt; w i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l189">    <b class="sD73A49F97583">have</b> h := hQ (e.symm (Pi.single i <b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l190">    rwa [← e.map_app, QuadraticMap.IsometryEquiv.apply_symm_apply, QuadraticMap.weightedSumSquares_apply,</span>
+<span data-line id="l191">      Finset.sum_eq_single i (<b class="sD73A49F97583">by</b> intro j _ hj; simp [hj]) (<b class="sD73A49F97583">by</b> simp), Pi.single_eq_same, mul_one, smul_eq_mul,</span>
+<span data-line id="l192">      mul_one] at h</span>
+<span data-line id="l193">  <b class="sD73A49F97583">have</b> hs : ∀ i, √(<b class="s005CC579B8FF">2</b> * w i) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> i =&gt; (Real.sqrt_pos.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> linarith [hw i])).ne&#039;</span>
+<span data-line id="l194">  <b class="sD73A49F97583">let</b> T : E ≃ₗ[ℝ] EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) :=</span>
+<span data-line id="l195">    e.toLinearEquiv ≪≫ₗ LinearEquiv.piCongrRight (<b class="sD73A49F97583">fun</b> i =&gt; LinearEquiv.smulOfNeZero ℝ ℝ _ (hs i)) ≪≫ₗ</span>
+<span data-line id="l196">      (WithLp.linearEquiv <b class="s005CC579B8FF">2</b> ℝ (Fin (Module.finrank ℝ E) → ℝ)).symm</span>
+<span data-line id="l197">  refine ⟨T.toContinuousLinearEquiv, <b class="sD73A49F97583">fun</b> x =&gt; ?_⟩</span>
+<span data-line id="l198">  <b class="sD73A49F97583">have</b> hT : ∀ i, T x i = √(<b class="s005CC579B8FF">2</b> * w i) * e x i := <b class="sD73A49F97583">fun</b> i =&gt; rfl</span>
+<span data-line id="l199">  change Q x = ‖T x‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l200">  rw [EuclideanSpace.real_norm_sq_eq, ← e.map_app, QuadraticMap.weightedSumSquares_apply, Finset.sum_div]</span>
+<span data-line id="l201">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l202">  rw [hT, mul_pow, Real.sq_sqrt (<b class="sD73A49F97583">by</b> linarith [hw i]), smul_eq_mul]</span>
+<span data-line id="l203">  ring</span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="s6A737D6A737D">/-- The measure with a positive definite site as density is a finite multiple of a Gaussian law. -/</b></span>
+<span data-line id="l206"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_isGaussian_of_posDef</b> (μ : Measure E) [μ.IsAddHaarMeasure] {Q : QuadraticForm ℝ E} (hQ : Q.PosDef)</span>
+<span data-line id="l207">    (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ) :</span>
+<span data-line id="l208">    ∃ (r : ℝ≥<b class="s005CC579B8FF">0</b>∞) (γ : Measure E), r ≠ <b class="s005CC579B8FF">0</b> ∧ r ≠ ⊤ ∧ IsGaussian γ ∧ μ.withDensity (site Q ℓ c) = r • γ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l209">  obtain ⟨T, hT⟩ := exists_whitening hQ</span>
+<span data-line id="l210">  set V := EuclideanSpace ℝ (Fin (Module.finrank ℝ E))</span>
+<span data-line id="l211">  -- complete the square</span>
+<span data-line id="l212">  obtain ⟨a, ha⟩ : ∃ a : V, ∀ x, ℓ x = -inner ℝ a (T x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l213">    refine ⟨-(InnerProductSpace.toDual ℝ V).symm (LinearMap.toContinuousLinearMap (ℓ ∘ₗ T.symm.toLinearEquiv.toLinearMap)),</span>
+<span data-line id="l214">      <b class="sD73A49F97583">fun</b> x =&gt; ?_⟩</span>
+<span data-line id="l215">    rw [inner_neg_left, neg_neg, InnerProductSpace.toDual_symm_apply]</span>
+<span data-line id="l216">    simp</span>
+<span data-line id="l217">  <b class="sD73A49F97583">have</b> hdet : (<b class="s005CC579B8FF">1</b> : Matrix (Fin (Module.finrank ℝ E)) (Fin (Module.finrank ℝ E)) ℝ).det ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l218">  set K : ℝ := Real.exp (‖a‖ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> - c + (Module.finrank ℝ E : ℝ) / <b class="s005CC579B8FF">2</b> * Real.log (<b class="s005CC579B8FF">2</b> * Real.pi)) <b class="sD73A49F97583">with</b> hK</span>
+<span data-line id="l219">  <b class="sD73A49F97583">have</b> hf : ∀ x, site Q ℓ c x = ENNReal.ofReal K * ENNReal.ofReal (gaussianPdf a <b class="s005CC579B8FF">1</b> (T x)) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l220">    <b class="sD73A49F97583">have</b> h1 := log_gaussianPdf (m := a) hdet (T x)</span>
+<span data-line id="l221">    rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_log (gaussianPdf_pos hdet (T x)), ← Real.exp_add,</span>
+<span data-line id="l222">      site, h1]</span>
+<span data-line id="l223">    congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l224">    <b class="sD73A49F97583">have</b> h2 := norm_sub_sq_real (T x) a</span>
+<span data-line id="l225">    rw [real_inner_comm] at h2</span>
+<span data-line id="l226">    simp only [Matrix.det_one, abs_one, Real.log_one, inv_one, map_one, Fintype.card_fin, hT, ha,</span>
+<span data-line id="l227">      one_apply_eq_self]</span>
+<span data-line id="l228">    rw [h2]</span>
+<span data-line id="l229">    ring</span>
+<span data-line id="l230">  set γ₀ := (stdGaussian V).map <b class="sD73A49F97583">fun</b> u =&gt; a + toEuclideanCLM (𝕜 := ℝ) (<b class="s005CC579B8FF">1</b> : Matrix (Fin _) (Fin _) ℝ) u <b class="sD73A49F97583">with</b> hγ₀</span>
+<span data-line id="l231">  <b class="sD73A49F97583">have</b> hγ₀G : IsGaussian γ₀ := <b class="sD73A49F97583">by</b> rw [hγ₀, map_affine_eq_multivariateGaussian]; infer_instance</span>
+<span data-line id="l232">  obtain ⟨k, hk0, hkt, hk⟩ : ∃ k : ℝ≥<b class="s005CC579B8FF">0</b>∞, k ≠ <b class="s005CC579B8FF">0</b> ∧ k ≠ ⊤ ∧ μ.map T = k • (volume : Measure V) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l233">    <b class="sD73A49F97583">have</b> : (μ.map T).IsAddHaarMeasure := T.isAddHaarMeasure_map μ</span>
+<span data-line id="l234">    exact ⟨_, <b class="sD73A49F97583">by</b> exact_mod_cast (Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure (μ.map T) volume).ne&#039;,</span>
+<span data-line id="l235">      ENNReal.coe_ne_top, Measure.isAddLeftInvariant_eq_smul (μ.map T) volume⟩</span>
+<span data-line id="l236">  <b class="sD73A49F97583">have</b> hpm : Measurable <b class="sD73A49F97583">fun</b> y : V =&gt; ENNReal.ofReal (gaussianPdf a <b class="s005CC579B8FF">1</b> y) :=</span>
+<span data-line id="l237">    (continuous_gaussianPdf (m := a) (A := <b class="s005CC579B8FF">1</b>)).measurable.ennreal_ofReal</span>
+<span data-line id="l238">  refine ⟨k * ENNReal.ofReal K, γ₀.map T.symm, mul_ne_zero hk0 (ENNReal.ofReal_pos.<b class="s005CC579B8FF">2</b> (Real.exp_pos _)).ne&#039;,</span>
+<span data-line id="l239">    ENNReal.mul_ne_top hkt ENNReal.ofReal_ne_top, inferInstance, ?_⟩</span>
+<span data-line id="l240">  refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> φ hφ =&gt; ?_</span>
+<span data-line id="l241">  <b class="sD73A49F97583">have</b> hTm : Measurable T := T.continuous.measurable</span>
+<span data-line id="l242">  <b class="sD73A49F97583">have</b> hTm&#039; : Measurable T.symm := T.symm.continuous.measurable</span>
+<span data-line id="l243">  <b class="sD73A49F97583">have</b> hs : ∀ g : V → ℝ≥<b class="s005CC579B8FF">0</b>∞, k * ∫⁻ y, g y = ∫⁻ y, g y ∂μ.map T := <b class="sD73A49F97583">fun</b> g =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l244">    rw [hk, lintegral_smul_measure, smul_eq_mul]</span>
+<span data-line id="l245">  <b class="sD73A49F97583">have</b> he : ∫⁻ y, φ (T.symm y) ∂(volume : Measure V).withDensity (<b class="sD73A49F97583">fun</b> y =&gt; ENNReal.ofReal (gaussianPdf a <b class="s005CC579B8FF">1</b> y)) =</span>
+<span data-line id="l246">      ∫⁻ y, ((<b class="sD73A49F97583">fun</b> y =&gt; ENNReal.ofReal (gaussianPdf a <b class="s005CC579B8FF">1</b> y)) * (φ ∘ T.symm)) y :=</span>
+<span data-line id="l247">    lintegral_withDensity_eq_lintegral_mul _ hpm (hφ.comp hTm&#039;)</span>
+<span data-line id="l248">  rw [lintegral_withDensity_eq_lintegral_mul _ (measurable_site Q ℓ c) hφ, lintegral_smul_measure,</span>
+<span data-line id="l249">    lintegral_map hφ hTm&#039;, hγ₀, map_affine_eq_withDensity hdet, he, smul_eq_mul, mul_assoc,</span>
+<span data-line id="l250">    ← lintegral_const_mul _ (hpm.mul (hφ.comp hTm&#039;)), hs,</span>
+<span data-line id="l251">    lintegral_map ((hpm.mul (hφ.comp hTm&#039;)).const_mul _) hTm]</span>
+<span data-line id="l252">  refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l253">  simp [hf, mul_assoc]</span>
+<span data-line id="l254"></span>
+<span data-line id="l255"><b class="s6A737D6A737D">/-- **A site has finite mass exactly when its quadratic form is positive definite.** -/</b></span>
+<span data-line id="l256"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lintegral_site_ne_top_iff</b> (μ : Measure E) [μ.IsAddHaarMeasure] {Q : QuadraticForm ℝ E} {ℓ : E →ₗ[ℝ] ℝ}</span>
+<span data-line id="l257">    {c : ℝ} : ∫⁻ x, site Q ℓ c x ∂μ ≠ ⊤ ↔ Q.PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l258">  refine ⟨posDef_of_lintegral_ne_top μ, <b class="sD73A49F97583">fun</b> hQ =&gt; ?_⟩</span>
+<span data-line id="l259">  obtain ⟨r, γ, -, hr, hγ, h⟩ := exists_isGaussian_of_posDef μ hQ ℓ c</span>
+<span data-line id="l260">  rw [← setLIntegral_univ, ← withDensity_apply _ .univ, h]</span>
+<span data-line id="l261">  simpa using hr</span>
+<span data-line id="l262"></span>
+<span data-line id="l263"><b class="s6A737D6A737D">/-! ### Graphs -/</b></span>
+<span data-line id="l264"></span>
+<span data-line id="l265"><b class="s6A737D6A737D">/-- A measure divided by its mass. -/</b></span>
+<span data-line id="l266"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">normalise</b> {X : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace X] (ν : Measure X) : Measure X := (ν Set.univ)⁻¹ • ν</span>
+<span data-line id="l267"></span>
+<span data-line id="l268"><b class="s6A737D6A737D">/-- The joint measure of a graph with the product of factors `f`, whose variables are confined to the image of</b></span>
+<span data-line id="l269"><b class="s6A737D6A737D">the affine map `a`. The base measure `μ` lives on the free coordinates `S`. Without hard constraints `a` is the</b></span>
+<span data-line id="l270"><b class="s6A737D6A737D">identity; clamping and exact linear constraints give an affine subspace. -/</b></span>
+<span data-line id="l271"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">jointMeasure</b> (μ : Measure S) (a : S →ᵃ[ℝ] E) (f : E → ℝ≥<b class="s005CC579B8FF">0</b>∞) : Measure E :=</span>
+<span data-line id="l272">  (μ.withDensity <b class="sD73A49F97583">fun</b> s =&gt; f (a s)).map a</span>
+<span data-line id="l273"></span>
+<span data-line id="l274">omit [FiniteDimensional ℝ E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l275"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">measurable_affineMap</b> (a : S →ᵃ[ℝ] E) : Measurable a :=</span>
+<span data-line id="l276">  a.continuous_of_finiteDimensional.measurable</span>
+<span data-line id="l277"></span>
+<span data-line id="l278">omit [FiniteDimensional ℝ E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l279"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isGaussian_map_affine</b> {γ : Measure S} [IsGaussian γ] (a : S →ᵃ[ℝ] E) : IsGaussian (γ.map a) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l280">  <b class="sD73A49F97583">have</b> h : (a : S → E) = (<b class="sD73A49F97583">fun</b> x =&gt; x + a <b class="s005CC579B8FF">0</b>) ∘ (LinearMap.toContinuousLinearMap a.linear) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l281">    ext s; simpa using a.map_vadd <b class="s005CC579B8FF">0</b> s</span>
+<span data-line id="l282">  rw [h, ← Measure.map_map (measurable_add_const _) (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l283">  infer_instance</span>
+<span data-line id="l284"></span>
+<span data-line id="l285">omit [FiniteDimensional ℝ E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l286"><b class="s6A737D6A737D">/-- A site on an affine subspace is a finite multiple of a Gaussian law, if its mass is finite. -/</b></span>
+<span data-line id="l287"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_isGaussian_jointMeasure</b> (μ : Measure S) [μ.IsAddHaarMeasure] (a : S →ᵃ[ℝ] E) {f : E → ℝ≥<b class="s005CC579B8FF">0</b>∞}</span>
+<span data-line id="l288">    (hf : IsSite f) (hZ : jointMeasure μ a f Set.univ ≠ ⊤) :</span>
+<span data-line id="l289">    ∃ (r : ℝ≥<b class="s005CC579B8FF">0</b>∞) (γ : Measure E), r ≠ <b class="s005CC579B8FF">0</b> ∧ r ≠ ⊤ ∧ IsGaussian γ ∧ jointMeasure μ a f = r • γ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l290">  obtain ⟨Q, ℓ, c, h⟩ := hf.comp_affine a</span>
+<span data-line id="l291">  <b class="sD73A49F97583">have</b> ham : Measurable a := measurable_affineMap a</span>
+<span data-line id="l292">  rw [jointMeasure, Measure.map_apply ham .univ, Set.preimage_univ, h, withDensity_apply _ .univ,</span>
+<span data-line id="l293">    setLIntegral_univ, lintegral_site_ne_top_iff] at hZ</span>
+<span data-line id="l294">  obtain ⟨r, γ, h0, ht, hγ, he⟩ := exists_isGaussian_of_posDef μ hZ ℓ c</span>
+<span data-line id="l295">  exact ⟨r, γ.map a, h0, ht, isGaussian_map_affine a, <b class="sD73A49F97583">by</b></span>
+<span data-line id="l296">    rw [jointMeasure, h, he, Measure.map_smul]; exact ham.aemeasurable⟩</span>
+<span data-line id="l297"></span>
+<span data-line id="l298"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">normalise_smul</b> {X : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace X] {r : ℝ≥<b class="s005CC579B8FF">0</b>∞} (h0 : r ≠ <b class="s005CC579B8FF">0</b>) (ht : r ≠ ⊤) (γ : Measure X)</span>
+<span data-line id="l299">    [IsProbabilityMeasure γ] : normalise (r • γ) = γ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l300">  rw [normalise, smul_smul]</span>
+<span data-line id="l301">  simp [ENNReal.inv_mul_cancel h0 ht]</span>
+<span data-line id="l302"></span>
+<span data-line id="l303">omit [FiniteDimensional ℝ E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l304"><b class="s6A737D6A737D">/-- **Linear-Gaussian graphs stay Gaussian.** Factors `φ i` that are sites in the joint variable, any number of</b></span>
+<span data-line id="l305"><b class="s6A737D6A737D">them and wired in any way, and any affine confinement: if the product is normalisable, the joint is a</b></span>
+<span data-line id="l306"><b class="s6A737D6A737D">Gaussian law, possibly degenerate. Its marginals are Gaussian (`isGaussian_marginal`), and fixing some</b></span>
+<span data-line id="l307"><b class="s6A737D6A737D">variables is another affine confinement, so its conditionals are too. -/</b></span>
+<span data-line id="l308"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isGaussian_graph</b> (μ : Measure S) [μ.IsAddHaarMeasure] (a : S →ᵃ[ℝ] E) {α : <b class="sD73A49F97583">Type</b>*} [Fintype α]</span>
+<span data-line id="l309">    {φ : α → E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hφ : ∀ i, IsSite (φ i)) (hZ : jointMeasure μ a (<b class="sD73A49F97583">fun</b> x =&gt; ∏ i, φ i x) Set.univ ≠ ⊤) :</span>
+<span data-line id="l310">    IsGaussian (normalise (jointMeasure μ a <b class="sD73A49F97583">fun</b> x =&gt; ∏ i, φ i x)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l311">  obtain ⟨r, γ, h0, ht, hγ, h⟩ := exists_isGaussian_jointMeasure μ a (isSite_prod _ hφ) hZ</span>
+<span data-line id="l312">  rw [h, normalise_smul h0 ht]</span>
+<span data-line id="l313">  exact hγ</span>
+<span data-line id="l314"></span>
+<span data-line id="l315">omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l316"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isGaussian_marginal</b> (μ : Measure S) [μ.IsAddHaarMeasure] (a : S →ᵃ[ℝ] E) {α : <b class="sD73A49F97583">Type</b>*} [Fintype α]</span>
+<span data-line id="l317">    {φ : α → E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hφ : ∀ i, IsSite (φ i)) (hZ : jointMeasure μ a (<b class="sD73A49F97583">fun</b> x =&gt; ∏ i, φ i x) Set.univ ≠ ⊤)</span>
+<span data-line id="l318">    (P : E →L[ℝ] F) : IsGaussian ((normalise (jointMeasure μ a <b class="sD73A49F97583">fun</b> x =&gt; ∏ i, φ i x)).map P) :=</span>
+<span data-line id="l319">  <b class="sD73A49F97583">have</b> := isGaussian_graph μ a hφ hZ</span>
+<span data-line id="l320">  inferInstance</span>
+<span data-line id="l321"></span>
+<span data-line id="l322"><b class="s6A737D6A737D">/-- **Every section of a normalisable site is normalisable**: if the joint of `(x, y)` has finite mass, so has</b></span>
+<span data-line id="l323"><b class="s6A737D6A737D">the conditional of `x` for every value of `y`, which is therefore Gaussian. -/</b></span>
+<span data-line id="l324"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isGaussian_section</b> (μ : Measure E) [μ.IsAddHaarMeasure] (ν : Measure F) [ν.IsAddHaarMeasure]</span>
+<span data-line id="l325">    {f : E × F → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : IsSite f) (hZ : ∫⁻ p, f p ∂μ.prod ν ≠ ⊤) (y : F) :</span>
+<span data-line id="l326">    IsGaussian (normalise (μ.withDensity <b class="sD73A49F97583">fun</b> x =&gt; f (x, y))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l327">  obtain ⟨Q, ℓ, c, rfl⟩ := hf</span>
+<span data-line id="l328">  <b class="sD73A49F97583">have</b> hQ := (lintegral_site_ne_top_iff (μ.prod ν)).<b class="s005CC579B8FF">1</b> hZ</span>
+<span data-line id="l329">  <b class="sD73A49F97583">let</b> a : E →ᵃ[ℝ] E × F := (LinearMap.inl ℝ E F).toAffineMap + AffineMap.const ℝ E (<b class="s005CC579B8FF">0</b>, y)</span>
+<span data-line id="l330">  <b class="sD73A49F97583">have</b> ha : ∀ x, a x = (x, y) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> simp [a]</span>
+<span data-line id="l331">  obtain ⟨ℓ&#039;, c&#039;, h⟩ := exists_site_comp_affine Q ℓ c a</span>
+<span data-line id="l332">  simp only [ha] at h</span>
+<span data-line id="l333">  <b class="sD73A49F97583">have</b> hQ&#039; : (Q.comp a.linear).PosDef := <b class="sD73A49F97583">fun</b> x hx =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l334">    <b class="sD73A49F97583">have</b> : a.linear x = (x, <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b> simp [a]</span>
+<span data-line id="l335">    rw [QuadraticMap.comp_apply, this]</span>
+<span data-line id="l336">    exact hQ _ (<b class="sD73A49F97583">by</b> simpa using hx)</span>
+<span data-line id="l337">  obtain ⟨r, γ, h0, ht, hγ, he⟩ := exists_isGaussian_of_posDef μ hQ&#039; ℓ&#039; c&#039;</span>
+<span data-line id="l338">  rw [h, he, normalise_smul h0 ht]</span>
+<span data-line id="l339">  exact hγ</span>
+<span data-line id="l340"></span>
+<span data-line id="l341"><b class="s6A737D6A737D">/-- A Gaussian law on a finite-dimensional space is the image of a standard normal law under an affine map. -/</b></span>
+<span data-line id="l342"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_affine_stdGaussian</b> (γ : Measure E) [IsGaussian γ] :</span>
+<span data-line id="l343">    ∃ a : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) →ᵃ[ℝ] E, γ = (stdGaussian _).map a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l344">  set V := EuclideanSpace ℝ (Fin (Module.finrank ℝ E))</span>
+<span data-line id="l345">  <b class="sD73A49F97583">let</b> T : E ≃L[ℝ] V := ContinuousLinearEquiv.ofFinrankEq (<b class="sD73A49F97583">by</b> simp [V])</span>
+<span data-line id="l346">  set γ&#039; := γ.map T <b class="sD73A49F97583">with</b> hγ&#039;</span>
+<span data-line id="l347">  <b class="sD73A49F97583">let</b> S : Matrix (Fin (Module.finrank ℝ E)) (Fin (Module.finrank ℝ E)) ℝ :=</span>
+<span data-line id="l348">    .of <b class="sD73A49F97583">fun</b> i j =&gt; covarianceBilin γ&#039; (EuclideanSpace.single i <b class="s005CC579B8FF">1</b>) (EuclideanSpace.single j <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l349">  <b class="sD73A49F97583">have</b> hexp : ∀ x : V, x = ∑ i, x i • EuclideanSpace.single i (<b class="s005CC579B8FF">1</b> : ℝ) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l350">    ext j; simp [Finset.sum_apply, Pi.single_apply]</span>
+<span data-line id="l351">  <b class="sD73A49F97583">have</b> hbil : ∀ x y : V, covarianceBilin γ&#039; x y = x.ofLp ⬝ᵥ S *ᵥ y.ofLp := <b class="sD73A49F97583">fun</b> x y =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l352">    conv_lhs =&gt; rw [hexp x, hexp y]</span>
+<span data-line id="l353">    simp [dotProduct, mulVec, S, Finset.mul_sum, mul_comm, mul_left_comm]</span>
+<span data-line id="l354">    exact Finset.sum_comm</span>
+<span data-line id="l355">  <b class="sD73A49F97583">have</b> hS : S.PosSemidef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l356">    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l357">    · ext i j</span>
+<span data-line id="l358">      simp only [S, conjTranspose_apply, of_apply, star_trivial]</span>
+<span data-line id="l359">      exact covarianceBilin_comm _ _</span>
+<span data-line id="l360">    · <b class="sD73A49F97583">have</b> h := (isPosSemidef_covarianceBilin (μ := γ&#039;)).nonneg (WithLp.toLp <b class="s005CC579B8FF">2</b> x)</span>
+<span data-line id="l361">      simpa [hbil] using h</span>
+<span data-line id="l362">  <b class="sD73A49F97583">have</b> h1 : γ&#039; = multivariateGaussian (∫ x, x ∂γ&#039;) S := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l363">    refine IsGaussian.ext (<b class="sD73A49F97583">by</b> rw [integral_id_multivariateGaussian&#039;]; rfl) ?_</span>
+<span data-line id="l364">    ext x y</span>
+<span data-line id="l365">    rw [covarianceBilin_multivariateGaussian hS, hbil]</span>
+<span data-line id="l366">  refine ⟨T.symm.toLinearEquiv.toLinearMap.toAffineMap.comp ((toEuclideanCLM (𝕜 := ℝ) (CFC.sqrt S)).toLinearMap.toAffineMap +</span>
+<span data-line id="l367">    AffineMap.const ℝ V (∫ x, x ∂γ&#039;)), ?_⟩</span>
+<span data-line id="l368">  <b class="sD73A49F97583">have</b> h2 : γ = γ&#039;.map T.symm := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l369">    rw [hγ&#039;, Measure.map_map (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop)]; simp</span>
+<span data-line id="l370">  rw [h2]</span>
+<span data-line id="l371">  conv_lhs =&gt; rw [h1]</span>
+<span data-line id="l372">  rw [multivariateGaussian, Measure.map_map (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop)]</span>
+<span data-line id="l373">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l374">  ext u</span>
+<span data-line id="l375">  simp [add_comm]</span>
+<span data-line id="l376">  rfl</span>
+<span data-line id="l377"></span>
+<span data-line id="l378"><b class="s6A737D6A737D">/-- **A Gaussian prior times sites is Gaussian**, also for a prior without a density: a Dirac law, or a law on an</b></span>
+<span data-line id="l379"><b class="s6A737D6A737D">affine subspace. -/</b></span>
+<span data-line id="l380"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isGaussian_tilt</b> (γ : Measure E) [IsGaussian γ] {f : E → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hf : IsSite f)</span>
+<span data-line id="l381">    (hZ : ∫⁻ x, f x ∂γ ≠ ⊤) : IsGaussian (normalise (γ.withDensity f)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l382">  obtain ⟨a, ha⟩ := exists_affine_stdGaussian γ</span>
+<span data-line id="l383">  set V := EuclideanSpace ℝ (Fin (Module.finrank ℝ E))</span>
+<span data-line id="l384">  <b class="sD73A49F97583">have</b> ham : Measurable a := measurable_affineMap a</span>
+<span data-line id="l385">  <b class="sD73A49F97583">have</b> hstd : (stdGaussian V) = volume.withDensity <b class="sD73A49F97583">fun</b> x =&gt; ENNReal.ofReal (gaussianPdf (<b class="s005CC579B8FF">0</b> : V) <b class="s005CC579B8FF">1</b> x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l386">    rw [← map_affine_eq_withDensity (<b class="sD73A49F97583">by</b> simp)]; simp; rfl</span>
+<span data-line id="l387">  obtain ⟨g, hg, hgs⟩ : ∃ g : V → ℝ≥<b class="s005CC579B8FF">0</b>∞, IsSite g ∧ stdGaussian V = volume.withDensity g := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l388">    refine ⟨_, ⟨(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) • LinearMap.BilinMap.toQuadraticMap (innerₗ V), <b class="s005CC579B8FF">0</b>,</span>
+<span data-line id="l389">      (Module.finrank ℝ E : ℝ) / <b class="s005CC579B8FF">2</b> * Real.log (<b class="s005CC579B8FF">2</b> * Real.pi), funext <b class="sD73A49F97583">fun</b> x =&gt; ?_⟩, hstd⟩</span>
+<span data-line id="l390">    rw [site, ← Real.exp_log (gaussianPdf_pos (<b class="sD73A49F97583">by</b> simp) x), log_gaussianPdf (<b class="sD73A49F97583">by</b> simp)]</span>
+<span data-line id="l391">    congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l392">    simp</span>
+<span data-line id="l393">    ring</span>
+<span data-line id="l394">  <b class="sD73A49F97583">have</b> hfm := hf.measurable</span>
+<span data-line id="l395">  <b class="sD73A49F97583">have</b> h1 : γ.withDensity f = (volume.withDensity <b class="sD73A49F97583">fun</b> s =&gt; g s * f (a s)).map a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l396">    refine Measure.ext_of_lintegral _ <b class="sD73A49F97583">fun</b> φ hφ =&gt; ?_</span>
+<span data-line id="l397">    <b class="sD73A49F97583">have</b> h2 := lintegral_withDensity_eq_lintegral_mul volume (hg.measurable.mul (hfm.comp ham)) (hφ.comp ham)</span>
+<span data-line id="l398">    <b class="sD73A49F97583">have</b> h3 := lintegral_withDensity_eq_lintegral_mul volume hg.measurable ((hfm.mul hφ).comp ham)</span>
+<span data-line id="l399">    rw [lintegral_withDensity_eq_lintegral_mul _ hfm hφ, lintegral_map hφ ham]</span>
+<span data-line id="l400">    conv_lhs =&gt; rw [ha, lintegral_map (hfm.mul hφ) ham, hgs]</span>
+<span data-line id="l401">    refine h3.trans (Eq.trans ?_ h2.symm)</span>
+<span data-line id="l402">    exact lintegral_congr <b class="sD73A49F97583">fun</b> s =&gt; <b class="sD73A49F97583">by</b> simp [mul_assoc]</span>
+<span data-line id="l403">  obtain ⟨Q, ℓ, c, h⟩ := hg.mul (hf.comp_affine a)</span>
+<span data-line id="l404">  <b class="sD73A49F97583">have</b> hQ : Q.PosDef := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l405">    rw [← lintegral_site_ne_top_iff (ℓ := ℓ) (c := c) volume, ← h, ← setLIntegral_univ, ← withDensity_apply _ .univ]</span>
+<span data-line id="l406">    rw [← setLIntegral_univ, ← withDensity_apply _ .univ, h1, Measure.map_apply ham .univ, Set.preimage_univ] at hZ</span>
+<span data-line id="l407">    exact hZ</span>
+<span data-line id="l408">  obtain ⟨r, γ₁, h0, ht, hγ₁, he⟩ := exists_isGaussian_of_posDef volume hQ ℓ c</span>
+<span data-line id="l409">  <b class="sD73A49F97583">have</b> hG : IsGaussian (γ₁.map a) := isGaussian_map_affine a</span>
+<span data-line id="l410">  rw [h1, h, he, Measure.map_smul _ ham.aemeasurable, normalise_smul h0 ht]</span>
+<span data-line id="l411">  exact hG</span>
+<span data-line id="l412"></span>
+<span data-line id="l413"><b class="s6A737D6A737D">/-! ### Integrating a variable out -/</b></span>
+<span data-line id="l414"></span>
+<span data-line id="l415">omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l416"><b class="s6A737D6A737D">/-- Completing the square in `y`: a shift `L x` of `y` separates the two variables. -/</b></span>
+<span data-line id="l417"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_schur</b> {Q : QuadraticForm ℝ (E × F)} (hQ : (Q.comp (LinearMap.inr ℝ E F)).PosDef) :</span>
+<span data-line id="l418">    ∃ L : E →ₗ[ℝ] F, ∀ x y, Q (x, y + L x) = Q (x, L x) + Q (<b class="s005CC579B8FF">0</b>, y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l419">  set B := QuadraticMap.polarBilin Q</span>
+<span data-line id="l420">  <b class="sD73A49F97583">let</b> G : F →ₗ[ℝ] Module.Dual ℝ F := (B.compl₁₂ (LinearMap.inr ℝ E F) (LinearMap.inr ℝ E F))</span>
+<span data-line id="l421">  <b class="sD73A49F97583">have</b> hG : Function.Injective G := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l422">    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot&#039;]</span>
+<span data-line id="l423">    intro y hy</span>
+<span data-line id="l424">    by_contra h0</span>
+<span data-line id="l425">    <b class="sD73A49F97583">have</b> h1 : G y y = <b class="s005CC579B8FF">2</b> * Q (<b class="s005CC579B8FF">0</b>, y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l426">      simp [G, B, QuadraticMap.polar_self]</span>
+<span data-line id="l427">    <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; Q (<b class="s005CC579B8FF">0</b>, y) := hQ y h0</span>
+<span data-line id="l428">    rw [hy] at h1</span>
+<span data-line id="l429">    simp at h1</span>
+<span data-line id="l430">    linarith</span>
+<span data-line id="l431">  <b class="sD73A49F97583">have</b> hfin : Module.finrank ℝ F = Module.finrank ℝ (Module.Dual ℝ F) := Subspace.dual_finrank_eq.symm</span>
+<span data-line id="l432">  <b class="sD73A49F97583">let</b> e := LinearEquiv.ofInjectiveOfFinrankEq G hG hfin</span>
+<span data-line id="l433">  <b class="sD73A49F97583">let</b> C : E →ₗ[ℝ] Module.Dual ℝ F := B.compl₁₂ (LinearMap.inl ℝ E F) (LinearMap.inr ℝ E F)</span>
+<span data-line id="l434">  refine ⟨-(e.symm.toLinearMap ∘ₗ C), <b class="sD73A49F97583">fun</b> x y =&gt; ?_⟩</span>
+<span data-line id="l435">  set L := -(e.symm.toLinearMap ∘ₗ C) <b class="sD73A49F97583">with</b> hL</span>
+<span data-line id="l436">  <b class="sD73A49F97583">have</b> h1 : G (L x) = -C x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l437">    <b class="sD73A49F97583">have</b> : G (e.symm (C x)) = C x := e.apply_symm_apply (C x)</span>
+<span data-line id="l438">    simp [hL, this]</span>
+<span data-line id="l439">  <b class="sD73A49F97583">have</b> h2 : QuadraticMap.polar Q (x, L x) (<b class="s005CC579B8FF">0</b>, y) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l440">    <b class="sD73A49F97583">have</b> h3 := LinearMap.congr_fun h1 y</span>
+<span data-line id="l441">    <b class="sD73A49F97583">have</b> h4 : ((x, L x) : E × F) = (x, <b class="s005CC579B8FF">0</b>) + (<b class="s005CC579B8FF">0</b>, L x) := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l442">    rw [h4, QuadraticMap.polar_add_left]</span>
+<span data-line id="l443">    <b class="sD73A49F97583">have</b> h5 : G (L x) y = QuadraticMap.polar Q (<b class="s005CC579B8FF">0</b>, L x) (<b class="s005CC579B8FF">0</b>, y) := rfl</span>
+<span data-line id="l444">    <b class="sD73A49F97583">have</b> h6 : C x y = QuadraticMap.polar Q (x, <b class="s005CC579B8FF">0</b>) (<b class="s005CC579B8FF">0</b>, y) := rfl</span>
+<span data-line id="l445">    rw [← h5, ← h6, h3]</span>
+<span data-line id="l446">    simp</span>
+<span data-line id="l447">  <b class="sD73A49F97583">have</b> h3 : ((x, y + L x) : E × F) = (x, L x) + (<b class="s005CC579B8FF">0</b>, y) := <b class="sD73A49F97583">by</b> simp [add_comm]</span>
+<span data-line id="l448">  rw [h3, QuadraticMap.map_add Q, h2, add_zero]</span>
+<span data-line id="l449"></span>
+<span data-line id="l450">omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l451"><b class="s6A737D6A737D">/-- **Integrating a variable out of a site gives a site**, if the form is positive definite in that variable. The</b></span>
+<span data-line id="l452"><b class="s6A737D6A737D">new form is the least value of the old one over `y`, so it is nonnegative if the old one was. -/</b></span>
+<span data-line id="l453"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_marginal_site</b> (ν : Measure F) [ν.IsAddHaarMeasure] {Q : QuadraticForm ℝ (E × F)}</span>
+<span data-line id="l454">    (hQ : (Q.comp (LinearMap.inr ℝ E F)).PosDef) (ℓ : E × F →ₗ[ℝ] ℝ) (c : ℝ) :</span>
+<span data-line id="l455">    ∃ Q&#039; ℓ&#039; c&#039;, (∀ x, ∫⁻ y, site Q ℓ c (x, y) ∂ν = site Q&#039; ℓ&#039; c&#039; x) ∧ ∀ x, ∃ y, Q&#039; x = Q (x, y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l456">  obtain ⟨L, hL⟩ := exists_schur hQ</span>
+<span data-line id="l457">  <b class="sD73A49F97583">let</b> P : E →ₗ[ℝ] E × F := LinearMap.id.prod L</span>
+<span data-line id="l458">  set Z := ∫⁻ y, site (Q.comp (LinearMap.inr ℝ E F)) (ℓ ∘ₗ LinearMap.inr ℝ E F) <b class="s005CC579B8FF">0</b> y ∂ν <b class="sD73A49F97583">with</b> hZ</span>
+<span data-line id="l459">  <b class="sD73A49F97583">have</b> hZt : Z ≠ ⊤ := (lintegral_site_ne_top_iff ν).<b class="s005CC579B8FF">2</b> hQ</span>
+<span data-line id="l460">  <b class="sD73A49F97583">have</b> hZ0 : Z ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l461">    <b class="sD73A49F97583">have</b> hm := measurable_site (Q.comp (LinearMap.inr ℝ E F)) (ℓ ∘ₗ LinearMap.inr ℝ E F) <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l462">    rw [hZ, ← pos_iff_ne_zero, lintegral_pos_iff_support hm,</span>
+<span data-line id="l463">      Set.eq_univ_of_forall (s := Function.support _) <b class="sD73A49F97583">fun</b> x =&gt; (site_pos _ _ _ x).ne&#039;]</span>
+<span data-line id="l464">    exact Measure.measure_univ_pos.<b class="s005CC579B8FF">2</b> (NeZero.ne ν)</span>
+<span data-line id="l465">  <b class="sD73A49F97583">have</b> key : ∀ x, ∫⁻ y, site Q ℓ c (x, y) ∂ν = Z * site (Q.comp P) (ℓ ∘ₗ P) c x := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l466">    rw [← lintegral_add_right_eq_self _ (L x), hZ, ← lintegral_mul_const _ (measurable_site _ _ _)]</span>
+<span data-line id="l467">    refine lintegral_congr <b class="sD73A49F97583">fun</b> y =&gt; ?_</span>
+<span data-line id="l468">    <b class="sD73A49F97583">have</b> h3 : ((x, y + L x) : E × F) = P x + (<b class="s005CC579B8FF">0</b>, y) := <b class="sD73A49F97583">by</b> simp [P, add_comm]</span>
+<span data-line id="l469">    <b class="sD73A49F97583">have</b> h4 : ℓ (x, y + L x) = ℓ (P x) + ℓ (<b class="s005CC579B8FF">0</b>, y) := <b class="sD73A49F97583">by</b> rw [h3, map_add]</span>
+<span data-line id="l470">    <b class="sD73A49F97583">have</b> h5 : Q (x, y + L x) = Q (P x) + Q (<b class="s005CC579B8FF">0</b>, y) := hL x y</span>
+<span data-line id="l471">    rw [site, site, site, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add, h4, h5]</span>
+<span data-line id="l472">    congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l473">    simp [QuadraticMap.comp_apply]</span>
+<span data-line id="l474">    ring</span>
+<span data-line id="l475">  refine ⟨Q.comp P, ℓ ∘ₗ P, c - Real.log Z.toReal, <b class="sD73A49F97583">fun</b> x =&gt; ?_, <b class="sD73A49F97583">fun</b> x =&gt; ⟨L x, rfl⟩⟩</span>
+<span data-line id="l476">  rw [key, mul_site hZ0 hZt]</span>
+<span data-line id="l477"></span>
+<span data-line id="l478"><b class="sD73A49F97583">end</b> Lenticulum</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

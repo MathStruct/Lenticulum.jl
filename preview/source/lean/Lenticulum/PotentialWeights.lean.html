@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PotentialWeights.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="PotentialWeights.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/PotentialWeights.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/PotentialWeights.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">PotentialWeights.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/PotentialWeights.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/PotentialWeights.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.FDeriv.Symmetric</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.Gradient.Basic</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.Calculus</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.PiL2</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.Symmetric</span>
+<span data-line id="l6"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Matrix.Hermitian</span>
+<span data-line id="l7"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Matrix.Spectrum</span>
+<span data-line id="l8"><b class="sD73A49F97583">import</b> Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected</span>
+<span data-line id="l9"><b class="sD73A49F97583">import</b> Mathlib.Tactic</span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># Weights that make a game a potential game</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s6A737D6A737D">`vault/Research Questions/RQ-013 Potential Games Under Wiring.md`. Player `i` has the weight `w i &gt; 0`, and the ratio `ρ i j = w i / w j` is prescribed on the edges</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">of the interaction graph.</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="s6A737D6A737D">* `exists_weights_iff`: such weights exist exactly if the product of the ratios along every closed walk is `1`. The graph need not be finite or connected.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `weights_unique`: on a connected graph they are unique up to a common factor.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">* `exists_block_weights_iff`: for matrix-valued mixed blocks each block has to be a positive multiple of the transposed opposite one, and then the same test holds.</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">* `exists_potential_iff`: a linear field is a gradient exactly if it is symmetric. `game_potential_iff`: the test for quadratic games with scalar players.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">* `triangle`: ratios `2, 3, 1/6` pass and `2, 3, 1/5` fail.</b></span>
+<span data-line id="l22"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">open</b> Matrix</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">namespace</b> Lenticulum.PotentialWeights</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>*} {G : SimpleGraph V}</span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s6A737D6A737D">/-- The product of the ratios along a walk. -/</b></span>
+<span data-line id="l31"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">walkProd</b> (ρ : V → V → ℝ) : ∀ {a b : V}, G.Walk a b → ℝ</span>
+<span data-line id="l32">  | _, _, .nil =&gt; <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l33">  | a, _, .cons (v := v) _ p =&gt; ρ a v * walkProd ρ p</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">walkProd_append</b> (ρ : V → V → ℝ) {a b c : V} (p : G.Walk a b) (q : G.Walk b c) : walkProd ρ (p.append q) = walkProd ρ p * walkProd ρ q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l36">  induction p <b class="sD73A49F97583">with</b></span>
+<span data-line id="l37">  | nil =&gt; simp [walkProd]</span>
+<span data-line id="l38">  | cons h p ih =&gt; simp only [SimpleGraph.Walk.cons_append, walkProd, ih, mul_assoc]</span>
+<span data-line id="l39"></span>
+<span data-line id="l40"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">walkProd_pos</b> {ρ : V → V → ℝ} (h0 : ∀ a b, G.Adj a b → <b class="s005CC579B8FF">0</b> &lt; ρ a b) {a b : V} (p : G.Walk a b) : <b class="s005CC579B8FF">0</b> &lt; walkProd ρ p := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l41">  induction p <b class="sD73A49F97583">with</b></span>
+<span data-line id="l42">  | nil =&gt; exact one_pos</span>
+<span data-line id="l43">  | cons h p ih =&gt; exact mul_pos (h0 _ _ h) ih</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="s6A737D6A737D">/-- Along weights the product telescopes. -/</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">walkProd_of_weights</b> {ρ : V → V → ℝ} {w : V → ℝ} (h : ∀ a b, G.Adj a b → w a = ρ a b * w b) {a b : V} (p : G.Walk a b) :</span>
+<span data-line id="l47">    walkProd ρ p * w b = w a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l48">  induction p <b class="sD73A49F97583">with</b></span>
+<span data-line id="l49">  | nil =&gt; simp [walkProd]</span>
+<span data-line id="l50">  | cons hab p ih =&gt; rw [walkProd, mul_assoc, ih, ← h _ _ hab]</span>
+<span data-line id="l51"></span>
+<span data-line id="l52"><b class="s6A737D6A737D">/-- **The cycle test.** The positive ratios `ρ a b` come from weights exactly if every closed walk has the product `1`. The walk</b></span>
+<span data-line id="l53"><b class="s6A737D6A737D">along an edge and back is one of them. -/</b></span>
+<span data-line id="l54"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_weights_iff</b> {ρ : V → V → ℝ} (h0 : ∀ a b, G.Adj a b → <b class="s005CC579B8FF">0</b> &lt; ρ a b) :</span>
+<span data-line id="l55">    (∃ w : V → ℝ, (∀ a, <b class="s005CC579B8FF">0</b> &lt; w a) ∧ ∀ a b, G.Adj a b → w a = ρ a b * w b) ↔ ∀ (a : V) (p : G.Walk a a), walkProd ρ p = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l56">  constructor</span>
+<span data-line id="l57">  · rintro ⟨w, hw, h⟩ a p</span>
+<span data-line id="l58">    <b class="sD73A49F97583">have</b> h1 := walkProd_of_weights h p</span>
+<span data-line id="l59">    exact mul_right_cancel₀ (hw a).ne&#039; (h1.trans (one_mul _).symm)</span>
+<span data-line id="l60">  · intro h</span>
+<span data-line id="l61">    <b class="sD73A49F97583">let</b> r : V → V := <b class="sD73A49F97583">fun</b> a =&gt; (G.connectedComponentMk a).out</span>
+<span data-line id="l62">    <b class="sD73A49F97583">have</b> hr : ∀ a, G.Reachable a (r a) := <b class="sD73A49F97583">fun</b> a =&gt; (SimpleGraph.ConnectedComponent.exact (Quot.out_eq (G.connectedComponentMk a))).symm</span>
+<span data-line id="l63">    choose W _ using <b class="sD73A49F97583">fun</b> a =&gt; (hr a).exists_isPath</span>
+<span data-line id="l64">    refine ⟨<b class="sD73A49F97583">fun</b> a =&gt; walkProd ρ (W a), <b class="sD73A49F97583">fun</b> a =&gt; walkProd_pos h0 _, <b class="sD73A49F97583">fun</b> a b hab =&gt; ?_⟩</span>
+<span data-line id="l65">    <b class="sD73A49F97583">have</b> hrr : r a = r b := congrArg Quot.out (SimpleGraph.ConnectedComponent.sound hab.reachable)</span>
+<span data-line id="l66">    <b class="sD73A49F97583">have</b> key : ∀ {c d : V} (e : c = d) (p : G.Walk a c) (q : G.Walk b d), walkProd ρ p = ρ a b * walkProd ρ q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l67">      rintro c _ rfl p q</span>
+<span data-line id="l68">      obtain ⟨s⟩ := p.reachable.symm</span>
+<span data-line id="l69">      <b class="sD73A49F97583">have</b> h1 := h a (p.append s)</span>
+<span data-line id="l70">      <b class="sD73A49F97583">have</b> h2 := h a ((SimpleGraph.Walk.cons hab q).append s)</span>
+<span data-line id="l71">      rw [walkProd_append] at h1 h2</span>
+<span data-line id="l72">      exact mul_right_cancel₀ (walkProd_pos h0 s).ne&#039; (h1.trans h2.symm)</span>
+<span data-line id="l73">    exact key hrr _ _</span>
+<span data-line id="l74"></span>
+<span data-line id="l75"><b class="s6A737D6A737D">/-- On a connected graph the weights are unique up to a factor. -/</b></span>
+<span data-line id="l76"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">weights_unique</b> (hG : G.Connected) {ρ : V → V → ℝ} {w w&#039; : V → ℝ} (hw : ∀ a, <b class="s005CC579B8FF">0</b> &lt; w a) (hw&#039; : ∀ a, <b class="s005CC579B8FF">0</b> &lt; w&#039; a) (h : ∀ a b, G.Adj a b → w a = ρ a b * w b)</span>
+<span data-line id="l77">    (h&#039; : ∀ a b, G.Adj a b → w&#039; a = ρ a b * w&#039; b) : ∃ c, <b class="s005CC579B8FF">0</b> &lt; c ∧ ∀ a, w&#039; a = c * w a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l78">  obtain ⟨o⟩ := hG.nonempty</span>
+<span data-line id="l79">  refine ⟨w&#039; o / w o, div_pos (hw&#039; o) (hw o), <b class="sD73A49F97583">fun</b> a =&gt; ?_⟩</span>
+<span data-line id="l80">  obtain ⟨p⟩ := hG.preconnected a o</span>
+<span data-line id="l81">  rw [← walkProd_of_weights h p, ← walkProd_of_weights h&#039; p]</span>
+<span data-line id="l82">  <b class="sD73A49F97583">have</b> := (hw o).ne&#039;</span>
+<span data-line id="l83">  field_simp</span>
+<span data-line id="l84"></span>
+<span data-line id="l85"><b class="s6A737D6A737D">/-! ### Mixed blocks -/</b></span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="s6A737D6A737D">/-- **The test for matrix-valued blocks.** `A i j` is the derivative of the gradient of player `i` in the variable of `j`, and two players interact if their blocks are</b></span>
+<span data-line id="l88"><b class="s6A737D6A737D">not both zero. Weights with `A i j / w i = (A j i)ᵀ / w j` exist exactly if on every edge `A i j = ρ i j (A j i)ᵀ` with a number `ρ i j &gt; 0`, and these numbers pass the cycle test. -/</b></span>
+<span data-line id="l89"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_block_weights_iff</b> {d : V → <b class="sD73A49F97583">Type</b>*} (A : ∀ i j, Matrix (d i) (d j) ℝ) :</span>
+<span data-line id="l90">    (∃ w : V → ℝ, (∀ i, <b class="s005CC579B8FF">0</b> &lt; w i) ∧ ∀ i j, i ≠ j → (w i)⁻¹ • A i j = (w j)⁻¹ • (A j i)ᵀ) ↔</span>
+<span data-line id="l91">      ∃ ρ : V → V → ℝ, (∀ i j, i ≠ j → <b class="s005CC579B8FF">0</b> &lt; ρ i j ∧ A i j = ρ i j • (A j i)ᵀ) ∧</span>
+<span data-line id="l92">        ∀ (i : V) (p : (SimpleGraph.fromRel <b class="sD73A49F97583">fun</b> i j =&gt; A i j ≠ <b class="s005CC579B8FF">0</b>).Walk i i), walkProd ρ p = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l93">  constructor</span>
+<span data-line id="l94">  · rintro ⟨w, hw, h⟩</span>
+<span data-line id="l95">    refine ⟨<b class="sD73A49F97583">fun</b> i j =&gt; w i / w j, <b class="sD73A49F97583">fun</b> i j hij =&gt; ⟨div_pos (hw i) (hw j), ?_⟩, ?_⟩</span>
+<span data-line id="l96">    · change A i j = (w i / w j) • (A j i)ᵀ</span>
+<span data-line id="l97">      rw [div_eq_mul_inv, mul_smul, ← h i j hij, smul_smul, mul_inv_cancel₀ (hw i).ne&#039;, one_smul]</span>
+<span data-line id="l98">    · intro i p</span>
+<span data-line id="l99">      <b class="sD73A49F97583">have</b> h1 := walkProd_of_weights (ρ := <b class="sD73A49F97583">fun</b> i j =&gt; w i / w j) (<b class="sD73A49F97583">fun</b> a b _ =&gt; (div_mul_cancel₀ _ (hw b).ne&#039;).symm) p</span>
+<span data-line id="l100">      exact mul_right_cancel₀ (hw i).ne&#039; (h1.trans (one_mul _).symm)</span>
+<span data-line id="l101">  · rintro ⟨ρ, hρ, h⟩</span>
+<span data-line id="l102">    obtain ⟨w, hw, h1⟩ := (exists_weights_iff <b class="sD73A49F97583">fun</b> a b hab =&gt; (hρ a b hab.ne).<b class="s005CC579B8FF">1</b>).<b class="s005CC579B8FF">2</b> h</span>
+<span data-line id="l103">    refine ⟨w, hw, <b class="sD73A49F97583">fun</b> i j hij =&gt; ?_⟩</span>
+<span data-line id="l104">    by_cases hA : A i j = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l105">    · <b class="sD73A49F97583">have</b> h2 : (A j i)ᵀ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">        <b class="sD73A49F97583">have</b> h3 := (hρ i j hij).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l107">        rw [hA] at h3</span>
+<span data-line id="l108">        exact (smul_eq_zero.<b class="s005CC579B8FF">1</b> h3.symm).resolve_left (hρ i j hij).<b class="s005CC579B8FF">1</b>.ne&#039;</span>
+<span data-line id="l109">      rw [hA, h2, smul_zero, smul_zero]</span>
+<span data-line id="l110">    · <b class="sD73A49F97583">have</b> h2 := h1 i j ((SimpleGraph.fromRel_adj _ _ _).<b class="s005CC579B8FF">2</b> ⟨hij, Or.inl hA⟩)</span>
+<span data-line id="l111">      rw [(hρ i j hij).<b class="s005CC579B8FF">2</b>, smul_smul, h2, mul_inv, mul_assoc, mul_comm (w j)⁻¹, ← mul_assoc, inv_mul_cancel₀ (hρ i j hij).<b class="s005CC579B8FF">1</b>.ne&#039;, one_mul]</span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s6A737D6A737D">/-! ### The potential -/</b></span>
+<span data-line id="l114"></span>
+<span data-line id="l115"><b class="s6A737D6A737D">/-- **A linear field is a gradient exactly if it is symmetric.** -/</b></span>
+<span data-line id="l116"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_potential_iff</b> {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] (L : E →L[ℝ] E) :</span>
+<span data-line id="l117">    (∃ U : E → ℝ, ∀ x, HasGradientAt U (L x) x) ↔ ∀ x y, inner ℝ (L x) y = inner ℝ x (L y) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l118">  constructor</span>
+<span data-line id="l119">  · rintro ⟨U, hU⟩ x y</span>
+<span data-line id="l120">    <b class="sD73A49F97583">let</b> D : E →L[ℝ] StrongDual ℝ E := LinearMap.mkContinuous</span>
+<span data-line id="l121">      { toFun := <b class="sD73A49F97583">fun</b> z =&gt; InnerProductSpace.toDual ℝ E (L z), map_add&#039; := <b class="sD73A49F97583">fun</b> a b =&gt; <b class="sD73A49F97583">by</b> simp, map_smul&#039; := <b class="sD73A49F97583">fun</b> c a =&gt; <b class="sD73A49F97583">by</b> simp } ‖L‖</span>
+<span data-line id="l122">      <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> simpa using L.le_opNorm z</span>
+<span data-line id="l123">    <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (<b class="sD73A49F97583">fun</b> z =&gt; InnerProductSpace.toDual ℝ E (L z)) D <b class="s005CC579B8FF">0</b> := D.hasFDerivAt</span>
+<span data-line id="l124">    <b class="sD73A49F97583">have</b> h2 := second_derivative_symmetric (<b class="sD73A49F97583">fun</b> z =&gt; (hU z).hasFDerivAt) h1 x y</span>
+<span data-line id="l125">    <b class="sD73A49F97583">have</b> h3 : inner ℝ (L x) y = inner ℝ (L y) x := h2</span>
+<span data-line id="l126">    rw [h3, real_inner_comm]</span>
+<span data-line id="l127">  · intro h</span>
+<span data-line id="l128">    refine ⟨<b class="sD73A49F97583">fun</b> x =&gt; <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> * inner ℝ (L x) x, <b class="sD73A49F97583">fun</b> x =&gt; ?_⟩</span>
+<span data-line id="l129">    rw [hasGradientAt_iff_hasFDerivAt]</span>
+<span data-line id="l130">    refine (((L.hasFDerivAt (x := x)).inner ℝ (hasFDerivAt_id x)).const_mul (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)).congr_fderiv ?_</span>
+<span data-line id="l131">    ext y</span>
+<span data-line id="l132">    simp [h y x, real_inner_comm]</span>
+<span data-line id="l133">    ring</span>
+<span data-line id="l134"></span>
+<span data-line id="l135"><b class="s6A737D6A737D">/-- **Quadratic games with scalar players.** The gradient of player `i` in its own variable is `∑ j, A i j x j`. Weights and a potential `U` with `∂ᵢ U` equal to it divided</b></span>
+<span data-line id="l136"><b class="s6A737D6A737D">by `w i` exist exactly if the weights solve the ratios. -/</b></span>
+<span data-line id="l137"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">game_potential_iff</b> {n : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (w : n → ℝ) (hw : ∀ i, <b class="s005CC579B8FF">0</b> &lt; w i) :</span>
+<span data-line id="l138">    (∃ U : EuclideanSpace ℝ n → ℝ, ∀ x, HasGradientAt U (WithLp.toLp <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; (A *ᵥ x.ofLp) i / w i) x) ↔ ∀ i j, A i j * w j = A j i * w i := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l139">  set M : Matrix n n ℝ := .of <b class="sD73A49F97583">fun</b> i j =&gt; A i j / w i <b class="sD73A49F97583">with</b> hM</span>
+<span data-line id="l140">  set L : EuclideanSpace ℝ n →L[ℝ] EuclideanSpace ℝ n := LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin M) <b class="sD73A49F97583">with</b> hL</span>
+<span data-line id="l141">  <b class="sD73A49F97583">have</b> hLx : ∀ x : EuclideanSpace ℝ n, L x = WithLp.toLp <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; (A *ᵥ x.ofLp) i / w i := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l142">    ext i</span>
+<span data-line id="l143">    simp [hL, hM, Matrix.toLpLin_apply, mulVec, dotProduct, Finset.sum_div, div_mul_eq_mul_div]</span>
+<span data-line id="l144">  simp only [← hLx]</span>
+<span data-line id="l145">  rw [exists_potential_iff]</span>
+<span data-line id="l146">  <b class="sD73A49F97583">have</b> hsym : (∀ x y, inner ℝ (L x) y = inner ℝ x (L y)) ↔ M.IsHermitian := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l147">    rw [← Matrix.isSymmetric_toEuclideanLin_iff]; rfl</span>
+<span data-line id="l148">  rw [hsym]</span>
+<span data-line id="l149">  constructor</span>
+<span data-line id="l150">  · intro h i j</span>
+<span data-line id="l151">    <b class="sD73A49F97583">have</b> h1 := h.apply i j</span>
+<span data-line id="l152">    simp only [hM, of_apply, star_trivial] at h1</span>
+<span data-line id="l153">    rw [div_eq_div_iff (hw j).ne&#039; (hw i).ne&#039;] at h1</span>
+<span data-line id="l154">    exact h1.symm</span>
+<span data-line id="l155">  · intro h</span>
+<span data-line id="l156">    ext i j</span>
+<span data-line id="l157">    simp only [hM, conjTranspose_apply, of_apply, star_trivial]</span>
+<span data-line id="l158">    rw [div_eq_div_iff (hw j).ne&#039; (hw i).ne&#039;]</span>
+<span data-line id="l159">    exact (h i j).symm</span>
+<span data-line id="l160"></span>
+<span data-line id="l161"><b class="s6A737D6A737D">/-- Every edge alone is admissible, and the cycle decides. -/</b></span>
+<span data-line id="l162"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">triangle</b> : (∃ w : Fin <b class="s005CC579B8FF">3</b> → ℝ, (∀ i, <b class="s005CC579B8FF">0</b> &lt; w i) ∧ w <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">2</b> * w <b class="s005CC579B8FF">1</b> ∧ w <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">3</b> * w <b class="s005CC579B8FF">2</b> ∧ w <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">6</b> * w <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l163">    ¬∃ w : Fin <b class="s005CC579B8FF">3</b> → ℝ, (∀ i, <b class="s005CC579B8FF">0</b> &lt; w i) ∧ w <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">2</b> * w <b class="s005CC579B8FF">1</b> ∧ w <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">3</b> * w <b class="s005CC579B8FF">2</b> ∧ w <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">5</b> * w <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l164">  constructor</span>
+<span data-line id="l165">  · refine ⟨![<b class="s005CC579B8FF">6</b>, <b class="s005CC579B8FF">3</b>, <b class="s005CC579B8FF">1</b>], <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> fin_cases i &lt;;&gt; simp, ?_, ?_, ?_⟩ &lt;;&gt; norm_num [Matrix.cons_val_two]</span>
+<span data-line id="l166">  · rintro ⟨w, hw, h1, h2, h3⟩</span>
+<span data-line id="l167">    <b class="sD73A49F97583">have</b> := hw <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l168">    linarith</span>
+<span data-line id="l169"></span>
+<span data-line id="l170"><b class="sD73A49F97583">end</b> Lenticulum.PotentialWeights</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

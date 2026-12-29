@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SoftSwitch.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="SoftSwitch.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/SoftSwitch.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/SoftSwitch.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">SoftSwitch.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/SoftSwitch.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/SoftSwitch.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.SwitchInertia</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.DerivativeTest</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.Gradient.Basic</span>
+<span data-line id="l4"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.LHopital</span>
+<span data-line id="l5"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Log.Deriv</span>
+<span data-line id="l6"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp</span>
+<span data-line id="l7"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Trigonometric.Series</span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># The curvature of a soft switch</b></span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="s6A737D6A737D">`vault/Design/Curvature of Soft Switches.md` §1–§3. Finitely many branch energies `f i` on the same coordinates, joined at the</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">temperature `T &gt; 0` to `softMin T f = -T log ∑ exp (-f i / T)`.</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `hasGradientAt_softMin`: the gradient is the mean of the branch gradients under the branch probabilities `prob`.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `hasFDerivAt_meanGradient`: the Hessian is `A - U Uᵀ`, with `A` the mean of the branch Hessians and `U = spread` built from</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">  the deviations of the branch gradients from their mean. The matrices are those of `SwitchInertia.lean`.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `negCount_hessian_le`: with branches of nonnegative curvature on average it has at most `K - 1` negative directions.</b></span>
+<span data-line id="l19"><b class="s6A737D6A737D">* `softPair`: two equal parabolas at `±a` with curvature `l`. The curvature at the middle is `l - l² a² / T`</b></span>
+<span data-line id="l20"><b class="s6A737D6A737D">  (`deriv_deriv_softPair_zero`); the middle is a global minimum if `0 ≤ l` and `l a² ≤ T`, and a local maximum if `T &lt; l a²`.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">* `tendsto_softPair_quartic`: the next term there is `l⁴ a⁴ / (12 T³) x⁴`.</b></span>
+<span data-line id="l22"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">open</b> Module ContinuousLinearMap Lenticulum.SwitchInertia</span>
+<span data-line id="l25"><b class="sD73A49F97583">open</b> Filter Topology</span>
+<span data-line id="l26"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l27"></span>
+<span data-line id="l28"><b class="sD73A49F97583">namespace</b> Lenticulum.SoftSwitch</span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="sD73A49F97583">variable</b> {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] {E : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- The sum of the weights `exp (-e i / T)`. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">partition</b> (T : ℝ) (e : ι → ℝ) : ℝ := ∑ i, Real.exp (-e i / T)</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- The energy of the switch with its outcome summed out. -/</b></span>
+<span data-line id="l36"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">softMin</b> (T : ℝ) (e : ι → ℝ) : ℝ := -T * Real.log (partition T e)</span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="s6A737D6A737D">/-- The probability of the branch `i`. -/</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">prob</b> (T : ℝ) (e : ι → ℝ) (i : ι) : ℝ := Real.exp (-e i / T) / partition T e</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- The mean of vectors `g` under weights `p`. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">mean</b> (p : ι → ℝ) (g : ι → E) : E := ∑ i, p i • g i</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="s6A737D6A737D">/-- The matrix `U` with the columns `√(p i / T) (g i - mean)`. -/</b></span>
+<span data-line id="l45"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">spread</b> (T : ℝ) (p : ι → ℝ) (g : ι → E) : EuclideanSpace ℝ ι →L[ℝ] E :=</span>
+<span data-line id="l46">  ∑ i, (EuclideanSpace.proj i : EuclideanSpace ℝ ι →L[ℝ] ℝ).smulRight (√(p i / T) • (g i - mean p g))</span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">spread_apply</b> (T : ℝ) (p : ι → ℝ) (g : ι → E) (c : EuclideanSpace ℝ ι) :</span>
+<span data-line id="l49">    spread T p g c = ∑ i, c i • √(p i / T) • (g i - mean p g) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l50">  simp [spread, _root_.sum_apply]</span>
+<span data-line id="l51"></span>
+<span data-line id="l52"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">partition_pos</b> [Nonempty ι] (T : ℝ) (e : ι → ℝ) : <b class="s005CC579B8FF">0</b> &lt; partition T e :=</span>
+<span data-line id="l53">  Finset.sum_pos (<b class="sD73A49F97583">fun</b> _ _ =&gt; Real.exp_pos _) Finset.univ_nonempty</span>
+<span data-line id="l54"></span>
+<span data-line id="l55"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">prob_pos</b> [Nonempty ι] (T : ℝ) (e : ι → ℝ) (i : ι) : <b class="s005CC579B8FF">0</b> &lt; prob T e i :=</span>
+<span data-line id="l56">  div_pos (Real.exp_pos _) (partition_pos T e)</span>
+<span data-line id="l57"></span>
+<span data-line id="l58"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_prob</b> [Nonempty ι] (T : ℝ) (e : ι → ℝ) : ∑ i, prob T e i = <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l59">  simp only [prob, ← Finset.sum_div]</span>
+<span data-line id="l60">  exact div_self (partition_pos T e).ne&#039;</span>
+<span data-line id="l61"></span>
+<span data-line id="l62"><b class="s6A737D6A737D">/-- The deviations from the mean have mean 0. -/</b></span>
+<span data-line id="l63"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_smul_sub_mean</b> {p : ι → ℝ} (hp : ∑ i, p i = <b class="s005CC579B8FF">1</b>) (g : ι → E) : ∑ i, p i • (g i - mean p g) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l64">  simp only [smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, hp, one_smul]</span>
+<span data-line id="l65">  exact sub_self _</span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s6A737D6A737D">/-- The columns of `spread` have the linear relation `√p`. -/</b></span>
+<span data-line id="l68"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">spread_sqrt</b> {T : ℝ} {p : ι → ℝ} (hp0 : ∀ i, <b class="s005CC579B8FF">0</b> ≤ p i) (hp : ∑ i, p i = <b class="s005CC579B8FF">1</b>) (g : ι → E) :</span>
+<span data-line id="l69">    spread T p g (WithLp.toLp <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; √(p i)) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l70">  rw [spread_apply]</span>
+<span data-line id="l71">  <b class="sD73A49F97583">have</b> h : ∀ i, √(p i) • √(p i / T) • (g i - mean p g) = (√T)⁻¹ • p i • (g i - mean p g) := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l72">    rw [smul_smul, smul_smul, Real.sqrt_div (hp0 i), ← mul_div_assoc, Real.mul_self_sqrt (hp0 i), div_eq_inv_mul]</span>
+<span data-line id="l73">  simp only [h, ← Finset.smul_sum, sum_smul_sub_mean hp, smul_zero]</span>
+<span data-line id="l74"></span>
+<span data-line id="l75"><b class="s6A737D6A737D">/-! ### Derivatives -/</b></span>
+<span data-line id="l76"></span>
+<span data-line id="l77"><b class="sD73A49F97583">section</b> Deriv</span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="sD73A49F97583">variable</b> [FiniteDimensional ℝ E] {T : ℝ} {f : ι → E → ℝ} {x : E}</span>
+<span data-line id="l80"></span>
+<span data-line id="l81"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_partition</b> {g : ι → E} (hf : ∀ i, HasGradientAt (f i) (g i) x) :</span>
+<span data-line id="l82">    HasFDerivAt (<b class="sD73A49F97583">fun</b> y =&gt; partition T (f · y)) (∑ i, (Real.exp (-f i x / T) * -T⁻¹) • innerSL ℝ (g i)) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l83">  refine HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l84">  <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (f i) (innerSL ℝ (g i)) x := hf i</span>
+<span data-line id="l85">  <b class="sD73A49F97583">have</b> h2 : HasFDerivAt (<b class="sD73A49F97583">fun</b> y =&gt; -f i y / T) (-T⁻¹ • innerSL ℝ (g i)) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l86">    refine (h1.const_mul (-T⁻¹)).congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; ?_)</span>
+<span data-line id="l87">    simp only [neg_mul, div_eq_inv_mul, mul_neg]</span>
+<span data-line id="l88">  <b class="sD73A49F97583">have</b> h3 := h2.exp</span>
+<span data-line id="l89">  rwa [smul_smul] at h3</span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="s6A737D6A737D">/-- **The gradient of a soft switch** is the mean of the branch gradients. -/</b></span>
+<span data-line id="l92"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasGradientAt_softMin</b> [Nonempty ι] (hT : T ≠ <b class="s005CC579B8FF">0</b>) {g : ι → E} (hf : ∀ i, HasGradientAt (f i) (g i) x) :</span>
+<span data-line id="l93">    HasGradientAt (<b class="sD73A49F97583">fun</b> y =&gt; softMin T (f · y)) (mean (prob T (f · x)) g) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l94">  <b class="sD73A49F97583">have</b> hZ := (partition_pos T (f · x)).ne&#039;</span>
+<span data-line id="l95">  <b class="sD73A49F97583">have</b> h := ((hasFDerivAt_partition (T := T) hf).log hZ).const_mul (-T)</span>
+<span data-line id="l96">  refine HasFDerivAt.congr_fderiv h ?_</span>
+<span data-line id="l97">  ext v</span>
+<span data-line id="l98">  simp only [mean, prob, _root_.sum_apply, smul_apply, innerSL_apply_apply, smul_eq_mul, Finset.mul_sum,</span>
+<span data-line id="l99">    InnerProductSpace.toDual_apply_apply, sum_inner, real_inner_smul_left]</span>
+<span data-line id="l100">  refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l101">  field_simp</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s6A737D6A737D">/-- The derivative of a branch probability. -/</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_prob</b> [Nonempty ι] {g : ι → E} (hf : ∀ i, HasGradientAt (f i) (g i) x) (i : ι) :</span>
+<span data-line id="l105">    HasFDerivAt (<b class="sD73A49F97583">fun</b> y =&gt; prob T (f · y) i)</span>
+<span data-line id="l106">      ((-(prob T (f · x) i / T)) • innerSL ℝ (g i - mean (prob T (f · x)) g)) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l107">  <b class="sD73A49F97583">have</b> hZ := (partition_pos T (f · x)).ne&#039;</span>
+<span data-line id="l108">  <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (f i) (innerSL ℝ (g i)) x := hf i</span>
+<span data-line id="l109">  <b class="sD73A49F97583">have</b> h2 : HasFDerivAt (<b class="sD73A49F97583">fun</b> y =&gt; -f i y / T) (-T⁻¹ • innerSL ℝ (g i)) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l110">    refine (h1.const_mul (-T⁻¹)).congr_of_eventuallyEq (.of_forall <b class="sD73A49F97583">fun</b> y =&gt; ?_)</span>
+<span data-line id="l111">    simp only [neg_mul, div_eq_inv_mul, mul_neg]</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> h := h2.exp.mul ((hasDerivAt_inv hZ).comp_hasFDerivAt x (hasFDerivAt_partition (T := T) hf))</span>
+<span data-line id="l113">  <b class="sD73A49F97583">have</b> e : (<b class="sD73A49F97583">fun</b> y =&gt; prob T (f · y) i) = <b class="sD73A49F97583">fun</b> y =&gt; Real.exp (-f i y / T) * (partition T (f · y))⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l114">    ext y; rw [prob, div_eq_mul_inv]</span>
+<span data-line id="l115">  rw [e]</span>
+<span data-line id="l116">  refine h.congr_fderiv ?_</span>
+<span data-line id="l117">  ext v</span>
+<span data-line id="l118">  <b class="sD73A49F97583">have</b> hm : ⟪mean (prob T (f · x)) g, v⟫_ℝ = (partition T (f · x))⁻¹ * ∑ j, Real.exp (-f j x / T) * ⟪g j, v⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l119">    simp only [mean, prob, sum_inner, real_inner_smul_left, Finset.mul_sum]</span>
+<span data-line id="l120">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l121">  <b class="sD73A49F97583">have</b> hs : ∑ j, Real.exp (-f j x / T) * -T⁻¹ * ⟪g j, v⟫_ℝ = -T⁻¹ * ∑ j, Real.exp (-f j x / T) * ⟪g j, v⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l122">    rw [Finset.mul_sum]; exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> j _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l123">  simp only [add_apply, smul_apply, _root_.sum_apply, innerSL_apply_apply, smul_eq_mul, inner_sub_left, hm, hs, prob,</span>
+<span data-line id="l124">    Function.comp_apply]</span>
+<span data-line id="l125">  field_simp</span>
+<span data-line id="l126">  ring</span>
+<span data-line id="l127"></span>
+<span data-line id="l128"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">adjoint_spread_apply</b> (T : ℝ) (p : ι → ℝ) (g : ι → E) (v : E) (i : ι) :</span>
+<span data-line id="l129">    adjoint (spread T p g) v i = √(p i / T) * ⟪g i - mean p g, v⟫_ℝ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l130">  classical</span>
+<span data-line id="l131">  <b class="sD73A49F97583">have</b> h := adjoint_inner_right (spread T p g) (EuclideanSpace.single i (<b class="s005CC579B8FF">1</b> : ℝ)) v</span>
+<span data-line id="l132">  rw [EuclideanSpace.inner_single_left, spread_apply] at h</span>
+<span data-line id="l133">  simp only [map_one, one_mul] at h</span>
+<span data-line id="l134">  rw [h, Finset.sum_eq_single i (<b class="sD73A49F97583">fun</b> j _ hj =&gt; <b class="sD73A49F97583">by</b> simp [hj]) (<b class="sD73A49F97583">by</b> simp)]</span>
+<span data-line id="l135">  simp [real_inner_smul_left]</span>
+<span data-line id="l136"></span>
+<span data-line id="l137"><b class="s6A737D6A737D">/-- **The Hessian of a soft switch** is `A - U Uᵀ`: the mean of the branch Hessians, minus the spread of the branch gradients. -/</b></span>
+<span data-line id="l138"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_meanGradient</b> [Nonempty ι] (hT : <b class="s005CC579B8FF">0</b> &lt; T) {g : ι → E → E} {H : ι → E →L[ℝ] E}</span>
+<span data-line id="l139">    (hf : ∀ i, HasGradientAt (f i) (g i x) x) (hg : ∀ i, HasFDerivAt (g i) (H i) x) :</span>
+<span data-line id="l140">    HasFDerivAt (<b class="sD73A49F97583">fun</b> y =&gt; mean (prob T (f · y)) (g · y))</span>
+<span data-line id="l141">      (downdate (∑ i, prob T (f · x) i • H i) (spread T (prob T (f · x)) (g · x))) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l142">  set p := prob T (f · x) <b class="sD73A49F97583">with</b> hp</span>
+<span data-line id="l143">  set U := spread T p (g · x) <b class="sD73A49F97583">with</b> hU</span>
+<span data-line id="l144">  <b class="sD73A49F97583">have</b> h : HasFDerivAt (<b class="sD73A49F97583">fun</b> y =&gt; mean (prob T (f · y)) (g · y)) (∑ i, (p i • H i +</span>
+<span data-line id="l145">      ((-(p i / T)) • innerSL ℝ (g i x - mean p (g · x))).smulRight (g i x))) x :=</span>
+<span data-line id="l146">    HasFDerivAt.fun_sum <b class="sD73A49F97583">fun</b> i _ =&gt; (hasFDerivAt_prob hf i).smul (hg i)</span>
+<span data-line id="l147">  refine h.congr_fderiv ?_</span>
+<span data-line id="l148">  ext v</span>
+<span data-line id="l149">  <b class="sD73A49F97583">have</b> h0 : ∀ i, <b class="s005CC579B8FF">0</b> ≤ p i / T := <b class="sD73A49F97583">fun</b> i =&gt; (div_pos (prob_pos T _ i) hT).le</span>
+<span data-line id="l150">  <b class="sD73A49F97583">have</b> h1 : U (adjoint U v) = ∑ i, (p i / T * ⟪g i x - mean p (g · x), v⟫_ℝ) • (g i x - mean p (g · x)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l151">    rw [hU, spread_apply]</span>
+<span data-line id="l152">    refine Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; ?_</span>
+<span data-line id="l153">    rw [adjoint_spread_apply, smul_smul, mul_right_comm, Real.mul_self_sqrt (h0 i)]</span>
+<span data-line id="l154">  <b class="sD73A49F97583">have</b> h2 : ∑ i, p i / T * ⟪g i x - mean p (g · x), v⟫_ℝ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l155">    <b class="sD73A49F97583">have</b> h3 := congrArg (<b class="sD73A49F97583">fun</b> w =&gt; T⁻¹ * ⟪w, v⟫_ℝ) (sum_smul_sub_mean (sum_prob T (f · x)) (g · x))</span>
+<span data-line id="l156">    simp only [sum_inner, real_inner_smul_left, inner_zero_left, mul_zero, Finset.mul_sum] at h3</span>
+<span data-line id="l157">    rw [← h3]</span>
+<span data-line id="l158">    exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> rw [hp]; ring</span>
+<span data-line id="l159">  rw [downdate_apply, h1]</span>
+<span data-line id="l160">  simp only [smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, h2, zero_smul, sub_zero]</span>
+<span data-line id="l161">  simp only [_root_.sum_apply, add_apply, smul_apply, smulRight_apply, innerSL_apply_apply, Finset.sum_add_distrib,</span>
+<span data-line id="l162">    neg_smul, smul_eq_mul, sub_eq_add_neg, neg_apply, Finset.sum_neg_distrib]</span>
+<span data-line id="l163"></span>
+<span data-line id="l164"><b class="s6A737D6A737D">/-- **At most `K - 1` negative directions** at a point where the mean of the branch Hessians is nonnegative, for example if</b></span>
+<span data-line id="l165"><b class="s6A737D6A737D">every branch is convex. -/</b></span>
+<span data-line id="l166"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">negCount_hessian_le</b> [Nonempty ι] {g : ι → E} {H : ι → E →L[ℝ] E}</span>
+<span data-line id="l167">    (hH : ∀ v, <b class="s005CC579B8FF">0</b> ≤ ⟪(∑ i, prob T (f · x) i • H i) v, v⟫_ℝ) :</span>
+<span data-line id="l168">    negCount (downdate (∑ i, prob T (f · x) i • H i) (spread T (prob T (f · x)) g)) ≤</span>
+<span data-line id="l169">      min (finrank ℝ E) (Fintype.card ι - <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l170">  <b class="sD73A49F97583">have</b> h := negCount_downdate_le hH (U := spread T (prob T (f · x)) g) (q := WithLp.toLp <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> i =&gt; √(prob T (f · x) i))</span>
+<span data-line id="l171">    (<b class="sD73A49F97583">fun</b> h0 =&gt; ?_) (spread_sqrt (<b class="sD73A49F97583">fun</b> i =&gt; (prob_pos T _ i).le) (sum_prob T _) g)</span>
+<span data-line id="l172">  · simpa using h</span>
+<span data-line id="l173">  · obtain ⟨i⟩ := ‹Nonempty ι›</span>
+<span data-line id="l174">    <b class="sD73A49F97583">have</b> := congrArg (<b class="sD73A49F97583">fun</b> q : EuclideanSpace ℝ ι =&gt; q i) h0</span>
+<span data-line id="l175">    exact (Real.sqrt_pos.mpr (prob_pos T (f · x) i)).ne&#039; this</span>
+<span data-line id="l176"></span>
+<span data-line id="l177"><b class="sD73A49F97583">end</b> Deriv</span>
+<span data-line id="l178"></span>
+<span data-line id="l179"><b class="s6A737D6A737D">/-! ### Two equal parabolas -/</b></span>
+<span data-line id="l180"></span>
+<span data-line id="l181"><b class="s6A737D6A737D">/-- The branches `l (x ∓ a)² / 2`. -/</b></span>
+<span data-line id="l182"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">pairEnergy</b> (l a x : ℝ) (b : Bool) : ℝ := l * (x - <b class="sD73A49F97583">if</b> b <b class="sD73A49F97583">then</b> a <b class="sD73A49F97583">else</b> -a) ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="s6A737D6A737D">/-- The soft switch between them. -/</b></span>
+<span data-line id="l185"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">softPair</b> (T l a x : ℝ) : ℝ := softMin T (pairEnergy l a x)</span>
+<span data-line id="l186"></span>
+<span data-line id="l187"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">softPair_eq</b> {T : ℝ} (hT : T ≠ <b class="s005CC579B8FF">0</b>) (l a x : ℝ) :</span>
+<span data-line id="l188">    softPair T l a x = l * (x ^ <b class="s005CC579B8FF">2</b> + a ^ <b class="s005CC579B8FF">2</b>) / <b class="s005CC579B8FF">2</b> - T * Real.log (<b class="s005CC579B8FF">2</b> * Real.cosh (l * a * x / T)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l189">  <b class="sD73A49F97583">have</b> h : partition T (pairEnergy l a x) =</span>
+<span data-line id="l190">      Real.exp (-(l * (x ^ <b class="s005CC579B8FF">2</b> + a ^ <b class="s005CC579B8FF">2</b>) / <b class="s005CC579B8FF">2</b>) / T) * (<b class="s005CC579B8FF">2</b> * Real.cosh (l * a * x / T)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l191">    rw [partition, Fintype.sum_bool, Real.cosh_eq, mul_div_cancel₀ _ two_ne_zero, mul_add, ← Real.exp_add, ← Real.exp_add]</span>
+<span data-line id="l192">    simp only [pairEnergy]</span>
+<span data-line id="l193">    congr <b class="s005CC579B8FF">2</b> &lt;;&gt; simp &lt;;&gt; field_simp &lt;;&gt; ring</span>
+<span data-line id="l194">  rw [softPair, softMin, h, Real.log_mul (Real.exp_pos _).ne&#039; (<b class="sD73A49F97583">by</b> positivity), Real.log_exp]</span>
+<span data-line id="l195">  field_simp</span>
+<span data-line id="l196">  ring</span>
+<span data-line id="l197"></span>
+<span data-line id="l198"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_softPair</b> {T : ℝ} (hT : T ≠ <b class="s005CC579B8FF">0</b>) (l a x : ℝ) :</span>
+<span data-line id="l199">    HasDerivAt (softPair T l a) (l * x - l * a * Real.tanh (l * a * x / T)) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l200">  rw [<b class="sD73A49F97583">show</b> softPair T l a = _ <b class="sD73A49F97583">from</b> funext (softPair_eq hT l a)]</span>
+<span data-line id="l201">  <b class="sD73A49F97583">have</b> h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; l * a * x / T) (l * a / T) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l202">    simpa using ((hasDerivAt_id x).const_mul (l * a)).div_const T</span>
+<span data-line id="l203">  <b class="sD73A49F97583">have</b> hc : HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; Real.cosh (l * a * x / T)) (Real.sinh (l * a * x / T) * (l * a / T)) x :=</span>
+<span data-line id="l204">    (Real.hasDerivAt_cosh _).comp x h1</span>
+<span data-line id="l205">  <b class="sD73A49F97583">have</b> h2 := ((hc.const_mul <b class="s005CC579B8FF">2</b>).log (<b class="sD73A49F97583">by</b> positivity)).const_mul T</span>
+<span data-line id="l206">  <b class="sD73A49F97583">have</b> h3 : HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; l * (x ^ <b class="s005CC579B8FF">2</b> + a ^ <b class="s005CC579B8FF">2</b>) / <b class="s005CC579B8FF">2</b>) (l * x) x :=</span>
+<span data-line id="l207">    ((((hasDerivAt_pow <b class="s005CC579B8FF">2</b> x).add_const (a ^ <b class="s005CC579B8FF">2</b>)).const_mul l).div_const <b class="s005CC579B8FF">2</b>).congr_deriv (<b class="sD73A49F97583">by</b> simp; ring)</span>
+<span data-line id="l208">  refine (h3.sub h2).congr_deriv ?_</span>
+<span data-line id="l209">  rw [Real.tanh_eq_sinh_div_cosh]</span>
+<span data-line id="l210">  field_simp</span>
+<span data-line id="l211"></span>
+<span data-line id="l212"><b class="s6A737D6A737D">/-- **The curvature in the middle**: positive when hot, negative when cold. -/</b></span>
+<span data-line id="l213"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">deriv_deriv_softPair_zero</b> {T : ℝ} (hT : T ≠ <b class="s005CC579B8FF">0</b>) (l a : ℝ) :</span>
+<span data-line id="l214">    deriv (deriv (softPair T l a)) <b class="s005CC579B8FF">0</b> = l - l ^ <b class="s005CC579B8FF">2</b> * a ^ <b class="s005CC579B8FF">2</b> / T := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l215">  rw [<b class="sD73A49F97583">show</b> deriv (softPair T l a) = _ <b class="sD73A49F97583">from</b> funext <b class="sD73A49F97583">fun</b> x =&gt; (hasDerivAt_softPair hT l a x).deriv]</span>
+<span data-line id="l216">  <b class="sD73A49F97583">have</b> h1 : HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; l * a * x / T) (l * a / T) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l217">    simpa using ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).const_mul (l * a)).div_const T</span>
+<span data-line id="l218">  <b class="sD73A49F97583">have</b> h2 : HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; Real.tanh (l * a * x / T)) (l * a / T) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l219">    <b class="sD73A49F97583">have</b> h3 : HasDerivAt (<b class="sD73A49F97583">fun</b> x =&gt; Real.sinh (l * a * x / T) / Real.cosh (l * a * x / T)) _ <b class="s005CC579B8FF">0</b> :=</span>
+<span data-line id="l220">      HasDerivAt.div ((Real.hasDerivAt_sinh _).comp (<b class="s005CC579B8FF">0</b> : ℝ) h1) ((Real.hasDerivAt_cosh _).comp (<b class="s005CC579B8FF">0</b> : ℝ) h1)</span>
+<span data-line id="l221">        (Real.cosh_pos _).ne&#039;</span>
+<span data-line id="l222">    simp only [Real.tanh_eq_sinh_div_cosh]</span>
+<span data-line id="l223">    exact h3.congr_deriv (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l224">  <b class="sD73A49F97583">have</b> h4 := ((hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).const_mul l).sub (h2.const_mul (l * a))</span>
+<span data-line id="l225">  refine HasDerivAt.deriv (h4.congr_deriv ?_)</span>
+<span data-line id="l226">  ring</span>
+<span data-line id="l227"></span>
+<span data-line id="l228"><b class="s6A737D6A737D">/-- **Above the threshold, and at it, the middle is a global minimum**, for `0 ≤ l`. -/</b></span>
+<span data-line id="l229"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">softPair_zero_le</b> {T l : ℝ} (hT : <b class="s005CC579B8FF">0</b> &lt; T) (hl : <b class="s005CC579B8FF">0</b> ≤ l) {a : ℝ} (h : l * a ^ <b class="s005CC579B8FF">2</b> ≤ T) (x : ℝ) :</span>
+<span data-line id="l230">    softPair T l a <b class="s005CC579B8FF">0</b> ≤ softPair T l a x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l231">  rw [softPair_eq hT.ne&#039;, softPair_eq hT.ne&#039;]</span>
+<span data-line id="l232">  <b class="sD73A49F97583">have</b> h1 : Real.log (<b class="s005CC579B8FF">2</b> * Real.cosh (l * a * x / T)) ≤ Real.log <b class="s005CC579B8FF">2</b> + (l * a * x / T) ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l233">    rw [Real.log_mul two_ne_zero (Real.cosh_pos _).ne&#039;]</span>
+<span data-line id="l234">    gcongr</span>
+<span data-line id="l235">    exact (Real.log_le_iff_le_exp (Real.cosh_pos _)).mpr (Real.cosh_le_exp_half_sq _)</span>
+<span data-line id="l236">  <b class="sD73A49F97583">have</b> h2 : T * ((l * a * x / T) ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) ≤ l * x ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l237">    <b class="sD73A49F97583">have</b> e : T * ((l * a * x / T) ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) = l * x ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> * (l * a ^ <b class="s005CC579B8FF">2</b> / T) := <b class="sD73A49F97583">by</b> field_simp</span>
+<span data-line id="l238">    rw [e]</span>
+<span data-line id="l239">    exact mul_le_of_le_one_right (<b class="sD73A49F97583">by</b> positivity) ((div_le_one hT).mpr h)</span>
+<span data-line id="l240">  <b class="sD73A49F97583">have</b> h3 := mul_le_mul_of_nonneg_left h1 hT.le</span>
+<span data-line id="l241">  simp only [mul_zero, zero_div, Real.cosh_zero, mul_one]</span>
+<span data-line id="l242">  linarith</span>
+<span data-line id="l243"></span>
+<span data-line id="l244"><b class="s6A737D6A737D">/-- **Below the threshold the middle is a local maximum**, although both branches are convex. -/</b></span>
+<span data-line id="l245"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isLocalMax_softPair</b> {T l a : ℝ} (hT : <b class="s005CC579B8FF">0</b> &lt; T) (h : T &lt; l * a ^ <b class="s005CC579B8FF">2</b>) : IsLocalMax (softPair T l a) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l246">  <b class="sD73A49F97583">have</b> hl : <b class="s005CC579B8FF">0</b> &lt; l := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l247">    by_contra h0</span>
+<span data-line id="l248">    nlinarith [sq_nonneg a]</span>
+<span data-line id="l249">  refine isLocalMax_of_deriv_deriv_neg ?_ ?_ (hasDerivAt_softPair hT.ne&#039; l a <b class="s005CC579B8FF">0</b>).continuousAt</span>
+<span data-line id="l250">  · rw [deriv_deriv_softPair_zero hT.ne&#039;, sub_neg, lt_div_iff₀ hT]</span>
+<span data-line id="l251">    nlinarith</span>
+<span data-line id="l252">  · rw [(hasDerivAt_softPair hT.ne&#039; l a <b class="s005CC579B8FF">0</b>).deriv]; simp</span>
+<span data-line id="l253"></span>
+<span data-line id="l254"><b class="s6A737D6A737D">/-- `log (cosh u) = u² / 2 - u⁴ / 12 + o(u⁴)`. -/</b></span>
+<span data-line id="l255"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_log_cosh</b> : Tendsto (<b class="sD73A49F97583">fun</b> u : ℝ =&gt; (Real.log (Real.cosh u) - u ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) / u ^ <b class="s005CC579B8FF">4</b>) (𝓝[≠] <b class="s005CC579B8FF">0</b>) (𝓝 (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">12</b>))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l256">  <b class="sD73A49F97583">have</b> ht : ∀ u : ℝ, HasDerivAt Real.tanh (<b class="s005CC579B8FF">1</b> - Real.tanh u ^ <b class="s005CC579B8FF">2</b>) u := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l257">    <b class="sD73A49F97583">have</b> h := (Real.hasDerivAt_sinh u).div (Real.hasDerivAt_cosh u) (Real.cosh_pos u).ne&#039;</span>
+<span data-line id="l258">    rw [<b class="sD73A49F97583">show</b> Real.sinh / Real.cosh = Real.tanh <b class="sD73A49F97583">from</b> funext <b class="sD73A49F97583">fun</b> v =&gt; (Real.tanh_eq_sinh_div_cosh v).symm] at h</span>
+<span data-line id="l259">    refine h.congr_deriv ?_</span>
+<span data-line id="l260">    rw [Real.tanh_eq_sinh_div_cosh]</span>
+<span data-line id="l261">    <b class="sD73A49F97583">have</b> := (Real.cosh_pos u).ne&#039;</span>
+<span data-line id="l262">    field_simp</span>
+<span data-line id="l263">  <b class="sD73A49F97583">have</b> hc : ∀ u : ℝ, HasDerivAt (<b class="sD73A49F97583">fun</b> u : ℝ =&gt; Real.log (Real.cosh u) - u ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) (Real.tanh u - u) u := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l264">    refine (((Real.hasDerivAt_cosh u).log (Real.cosh_pos u).ne&#039;).sub ((hasDerivAt_pow <b class="s005CC579B8FF">2</b> u).div_const <b class="s005CC579B8FF">2</b>)).congr_deriv ?_</span>
+<span data-line id="l265">    rw [Real.tanh_eq_sinh_div_cosh]</span>
+<span data-line id="l266">    norm_num</span>
+<span data-line id="l267">  <b class="sD73A49F97583">have</b> hne : ∀ᶠ u : ℝ <b class="sD73A49F97583">in</b> 𝓝[≠] <b class="s005CC579B8FF">0</b>, u ≠ <b class="s005CC579B8FF">0</b> := self_mem_nhdsWithin</span>
+<span data-line id="l268">  <b class="sD73A49F97583">have</b> hz : ∀ {f : ℝ → ℝ}, Continuous f → f <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">0</b> → Tendsto f (𝓝[≠] <b class="s005CC579B8FF">0</b>) (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">fun</b> h h0 =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l269">    <b class="sD73A49F97583">have</b> := (h.tendsto <b class="s005CC579B8FF">0</b>).mono_left (nhdsWithin_le_nhds (s := {<b class="s005CC579B8FF">0</b>}ᶜ)); rwa [h0] at this</span>
+<span data-line id="l270">  <b class="sD73A49F97583">have</b> hs : Continuous Real.tanh := continuous_iff_continuousAt.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> u =&gt; (ht u).continuousAt</span>
+<span data-line id="l271">  <b class="sD73A49F97583">have</b> hl : Continuous <b class="sD73A49F97583">fun</b> u : ℝ =&gt; Real.log (Real.cosh u) - u ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b> := continuous_iff_continuousAt.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> u =&gt; (hc u).continuousAt</span>
+<span data-line id="l272">  -- <b class="s6F42C1B392F0">`tanh</b> u / u → <b class="s005CC579B8FF">1</b>`</span>
+<span data-line id="l273">  <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> u : ℝ =&gt; u⁻¹ * Real.tanh u) (𝓝[≠] <b class="s005CC579B8FF">0</b>) (𝓝 <b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l274">    <b class="sD73A49F97583">have</b> h := hasDerivAt_iff_tendsto_slope_zero.<b class="s005CC579B8FF">1</b> (ht <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l275">    simpa using h</span>
+<span data-line id="l276">  refine HasDerivAt.lhopital_zero_nhdsNE (f&#039; := <b class="sD73A49F97583">fun</b> u =&gt; Real.tanh u - u) (g&#039; := <b class="sD73A49F97583">fun</b> u =&gt; <b class="s005CC579B8FF">4</b> * u ^ <b class="s005CC579B8FF">3</b>) (.of_forall hc)</span>
+<span data-line id="l277">    (.of_forall <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b> simpa using hasDerivAt_pow <b class="s005CC579B8FF">4</b> u) (hne.mono <b class="sD73A49F97583">fun</b> u hu =&gt; <b class="sD73A49F97583">by</b> positivity) (hz hl (<b class="sD73A49F97583">by</b> simp)) (hz (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> simp)) ?_</span>
+<span data-line id="l278">  refine HasDerivAt.lhopital_zero_nhdsNE (f&#039; := <b class="sD73A49F97583">fun</b> u =&gt; <b class="s005CC579B8FF">1</b> - Real.tanh u ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>) (g&#039; := <b class="sD73A49F97583">fun</b> u =&gt; <b class="s005CC579B8FF">12</b> * u ^ <b class="s005CC579B8FF">2</b>) (.of_forall <b class="sD73A49F97583">fun</b> u =&gt; (ht u).sub (hasDerivAt_id u))</span>
+<span data-line id="l279">    (.of_forall <b class="sD73A49F97583">fun</b> u =&gt; ((hasDerivAt_pow <b class="s005CC579B8FF">3</b> u).const_mul <b class="s005CC579B8FF">4</b>).congr_deriv (<b class="sD73A49F97583">by</b> norm_num; ring)) (hne.mono <b class="sD73A49F97583">fun</b> u hu =&gt; <b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l280">    (hz (hs.sub continuous_id) (<b class="sD73A49F97583">by</b> simp)) (hz (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> simp)) ?_</span>
+<span data-line id="l281">  <b class="sD73A49F97583">have</b> h2 := (h1.pow <b class="s005CC579B8FF">2</b>).const_mul (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">12</b>))</span>
+<span data-line id="l282">  rw [one_pow, mul_one] at h2</span>
+<span data-line id="l283">  refine h2.congr&#039; (hne.mono <b class="sD73A49F97583">fun</b> u hu =&gt; ?_)</span>
+<span data-line id="l284">  field_simp</span>
+<span data-line id="l285">  ring</span>
+<span data-line id="l286"></span>
+<span data-line id="l287"><b class="s6A737D6A737D">/-- **The quartic coefficient.** Beyond the quadratic term of `deriv_deriv_softPair_zero` the energy is `l⁴ a⁴ / (12 T³) x⁴ + o(x⁴)`. At `T = l a²` the</b></span>
+<span data-line id="l288"><b class="s6A737D6A737D">quadratic term is 0, so the minimum there is flat. -/</b></span>
+<span data-line id="l289"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_softPair_quartic</b> {T l a : ℝ} (hT : T ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l290">    Tendsto (<b class="sD73A49F97583">fun</b> x =&gt; (softPair T l a x - softPair T l a <b class="s005CC579B8FF">0</b> - (l - l ^ <b class="s005CC579B8FF">2</b> * a ^ <b class="s005CC579B8FF">2</b> / T) / <b class="s005CC579B8FF">2</b> * x ^ <b class="s005CC579B8FF">2</b>) / x ^ <b class="s005CC579B8FF">4</b>) (𝓝[≠] <b class="s005CC579B8FF">0</b>) (𝓝 (l ^ <b class="s005CC579B8FF">4</b> * a ^ <b class="s005CC579B8FF">4</b> / (<b class="s005CC579B8FF">12</b> * T ^ <b class="s005CC579B8FF">3</b>))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l291">  <b class="sD73A49F97583">have</b> hE : ∀ x, softPair T l a x - softPair T l a <b class="s005CC579B8FF">0</b> - (l - l ^ <b class="s005CC579B8FF">2</b> * a ^ <b class="s005CC579B8FF">2</b> / T) / <b class="s005CC579B8FF">2</b> * x ^ <b class="s005CC579B8FF">2</b> =</span>
+<span data-line id="l292">      -T * (Real.log (Real.cosh (l * a / T * x)) - (l * a / T * x) ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l293">    rw [softPair_eq hT, softPair_eq hT, Real.log_mul two_ne_zero (Real.cosh_pos _).ne&#039;, Real.log_mul two_ne_zero (Real.cosh_pos _).ne&#039;,</span>
+<span data-line id="l294">      <b class="sD73A49F97583">show</b> l * a * x / T = l * a / T * x <b class="sD73A49F97583">by</b> ring]</span>
+<span data-line id="l295">    simp only [mul_zero, zero_div, Real.cosh_zero, Real.log_one]</span>
+<span data-line id="l296">    field_simp</span>
+<span data-line id="l297">    ring</span>
+<span data-line id="l298">  simp only [hE]</span>
+<span data-line id="l299">  by_cases hc : l * a / T = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l300">  · <b class="sD73A49F97583">have</b> h0 : l * a = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simpa [hT] using hc</span>
+<span data-line id="l301">    rw [<b class="sD73A49F97583">show</b> l ^ <b class="s005CC579B8FF">4</b> * a ^ <b class="s005CC579B8FF">4</b> / (<b class="s005CC579B8FF">12</b> * T ^ <b class="s005CC579B8FF">3</b>) = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">by</b> rw [← mul_pow, h0]; simp]</span>
+<span data-line id="l302">    simp [hc]</span>
+<span data-line id="l303">  · <b class="sD73A49F97583">have</b> hne : ∀ᶠ x : ℝ <b class="sD73A49F97583">in</b> 𝓝[≠] <b class="s005CC579B8FF">0</b>, x ≠ <b class="s005CC579B8FF">0</b> := self_mem_nhdsWithin</span>
+<span data-line id="l304">    <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> x : ℝ =&gt; l * a / T * x) (𝓝[≠] <b class="s005CC579B8FF">0</b>) (𝓝[≠] <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l305">      refine tendsto_nhdsWithin_iff.<b class="s005CC579B8FF">2</b> ⟨?_, hne.mono <b class="sD73A49F97583">fun</b> x hx =&gt; mul_ne_zero hc hx⟩</span>
+<span data-line id="l306">      <b class="sD73A49F97583">have</b> h : Continuous <b class="sD73A49F97583">fun</b> x : ℝ =&gt; l * a / T * x := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l307">      simpa using (h.tendsto <b class="s005CC579B8FF">0</b>).mono_left nhdsWithin_le_nhds</span>
+<span data-line id="l308">    <b class="sD73A49F97583">have</b> h2 := (tendsto_log_cosh.comp h1).const_mul (-T * (l * a / T) ^ <b class="s005CC579B8FF">4</b>)</span>
+<span data-line id="l309">    rw [<b class="sD73A49F97583">show</b> -T * (l * a / T) ^ <b class="s005CC579B8FF">4</b> * -(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">12</b>) = l ^ <b class="s005CC579B8FF">4</b> * a ^ <b class="s005CC579B8FF">4</b> / (<b class="s005CC579B8FF">12</b> * T ^ <b class="s005CC579B8FF">3</b>) <b class="sD73A49F97583">by</b> field_simp] at h2</span>
+<span data-line id="l310">    refine h2.congr&#039; (hne.mono <b class="sD73A49F97583">fun</b> x hx =&gt; ?_)</span>
+<span data-line id="l311">    simp only [Function.comp_apply]</span>
+<span data-line id="l312">    generalize l * a / T = c at hc ⊢</span>
+<span data-line id="l313">    rw [mul_pow c x <b class="s005CC579B8FF">4</b>]</span>
+<span data-line id="l314">    field_simp</span>
+<span data-line id="l315"></span>
+<span data-line id="l316"><b class="sD73A49F97583">end</b> Lenticulum.SoftSwitch</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

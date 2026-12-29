@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LevelBound.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="LevelBound.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/preview/source/lean/Lenticulum/LevelBound.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/preview/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/preview/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/preview/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/preview/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/preview/static/build/Page.astro_astro_type_script_index_0_lang.1RHo8bG9.js"></script><link rel="stylesheet" href="/Lenticulum.jl/preview/static/build/Page.CA2CrI4L.css"></head><body data-slug="source/lean/Lenticulum/LevelBound.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/preview/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/preview/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/preview/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/preview/zh/">zh</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/preview/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/preview/code/">code</a></li><li><a href="/Lenticulum.jl/preview/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/preview/README">README</a></li><li><a href="/Lenticulum.jl/preview/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/preview/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">LevelBound.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/LevelBound.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/3ea0e0379d0e9f0e55676bf1e25421ce6d2ee6da/lean/Lenticulum/LevelBound.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.DampingVector</span>
+<span data-line id="l2"></span>
+<span data-line id="l3"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D"># Bounds for the messages, with a number for the squares of the couplings</b></span>
+<span data-line id="l5"></span>
+<span data-line id="l6"><b class="s6A737D6A737D">`vault/Research Questions/RQ-006 Gaussian Factor Graphs as Cellular Sheaves.md`, for `SweepRate.lean` and `SingleRate.lean`.</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">* `level`: messages that are a multiple of the square of the coupling of their edge.</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `upper_level`: if the squares of the other couplings at each end of an edge add up to at most `q * (1 - q)`, these messages bound the precisions, and the cavity precisions are at least `1 - q`.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l11"></span>
+<span data-line id="l12"><b class="sD73A49F97583">open</b> Matrix</span>
+<span data-line id="l13"><b class="sD73A49F97583">open scoped</b> ComplexOrder MatrixOrder</span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="sD73A49F97583">namespace</b> Lenticulum.SweepRate</span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">open</b> GraphExistence GraphMeans DampingEdge DampingVector</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">section</b> Edge</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">variable</b> {n k : <b class="sD73A49F97583">Type</b>*} [Fintype n] [DecidableEq n] [Fintype k] [DecidableEq k]</span>
+<span data-line id="l22"></span>
+<span data-line id="l23">omit [DecidableEq n] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l24"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">form_conj</b> (M : Matrix n k ℂ) (x : n → ℂ) : star x ⬝ᵥ ((M * Mᴴ) *ᵥ x) = ((len2 (Mᴴ *ᵥ x) : ℝ) : ℂ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l25">  <b class="sD73A49F97583">have</b> := conj_form Mᴴ <b class="s005CC579B8FF">1</b> x x</span>
+<span data-line id="l26">  rw [one_mulVec, Matrix.mul_one, conjTranspose_conjTranspose] at this</span>
+<span data-line id="l27">  rw [← this, len2_coe]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">conj_le</b> {M : Matrix n k ℂ} {a : ℝ} (hM : ∀ x, len2 (Mᴴ *ᵥ x) ≤ a * len2 x) : M * Mᴴ ≤ (a : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l30">  rw [le_iff]</span>
+<span data-line id="l31">  refine PosSemidef.of_dotProduct_mulVec_nonneg (IsHermitian.sub ?_ (isHermitian_mul_conjTranspose_self M)) <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l32">  · rw [IsHermitian, conjTranspose_smul, conjTranspose_one, Complex.star_def, Complex.conj_ofReal]</span>
+<span data-line id="l33">  · <b class="sD73A49F97583">have</b> h1 : star x ⬝ᵥ (((a : ℂ) • (<b class="s005CC579B8FF">1</b> : Matrix n n ℂ) - M * Mᴴ) *ᵥ x) = ((a * len2 x - len2 (Mᴴ *ᵥ x) : ℝ) : ℂ) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l34">      rw [sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul, len2_coe, form_conj, smul_eq_mul]; push_cast; ring</span>
+<span data-line id="l35">    rw [h1]</span>
+<span data-line id="l36">    exact_mod_cast (<b class="sD73A49F97583">by</b> linarith [hM x] : <b class="s005CC579B8FF">0</b> ≤ a * len2 x - len2 (Mᴴ *ᵥ x))</span>
+<span data-line id="l37"></span>
+<span data-line id="l38">omit [Fintype n] [DecidableEq n] [DecidableEq k] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">conj_mono</b> {A B : Matrix k k ℂ} (h : A ≤ B) (M : Matrix n k ℂ) : M * A * Mᴴ ≤ M * B * Mᴴ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l40">  rw [le_iff] at h ⊢</span>
+<span data-line id="l41">  <b class="sD73A49F97583">have</b> := h.mul_mul_conjTranspose_same M</span>
+<span data-line id="l42">  rwa [Matrix.mul_sub, Matrix.sub_mul] at this</span>
+<span data-line id="l43"></span>
+<span data-line id="l44"><b class="s6A737D6A737D">/-- The length after an inverse of at least `p`. -/</b></span>
+<span data-line id="l45"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">len2_inv</b> {P : Matrix k k ℂ} (hP : P.PosDef) {p : ℝ} (hp : <b class="s005CC579B8FF">0</b> &lt; p) (h : (p : ℂ) • <b class="s005CC579B8FF">1</b> ≤ P) (x : k → ℂ) : len2 (P⁻¹ *ᵥ x) ≤ (<b class="s005CC579B8FF">1</b> / p) ^ <b class="s005CC579B8FF">2</b> * len2 x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l46">  <b class="sD73A49F97583">have</b> h1 := len_inv hP hp (form_ge h) x</span>
+<span data-line id="l47">  rw [← len_sq, ← len_sq, ← mul_pow, one_div_mul_eq_div]</span>
+<span data-line id="l48">  exact pow_le_pow_left₀ (len_nonneg _) h1 <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l49"></span>
+<span data-line id="l50">omit [Fintype k] [DecidableEq k] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l51"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">adjoint_le</b> {k : <b class="sD73A49F97583">Type</b>*} [Fintype k] [DecidableEq k] {M : Matrix n k ℂ} {c : ℝ} (h : Mᴴ * M ≤ ((c ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b>) (y : k → ℂ) : len2 (Mᴴᴴ *ᵥ y) ≤ c ^ <b class="s005CC579B8FF">2</b> * len2 y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">  rw [conjTranspose_conjTranspose]; exact DampingVector.sq_le h y</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="s6A737D6A737D">/-- A message is at most `c ^ 2 / p` for a cavity precision of at least `p`. -/</b></span>
+<span data-line id="l55"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">message_bound</b> {M : Matrix n k ℂ} {c p : ℝ} (hM : ∀ x, len2 (Mᴴ *ᵥ x) ≤ c ^ <b class="s005CC579B8FF">2</b> * len2 x) (hp : <b class="s005CC579B8FF">0</b> &lt; p) {P : Matrix k k ℂ} (hP : (p : ℂ) • <b class="s005CC579B8FF">1</b> ≤ P) : M * P⁻¹ * Mᴴ ≤ ((c ^ <b class="s005CC579B8FF">2</b> / p : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l56">  refine (conj_inv_le (smul_one_pos hp) hP M).trans ?_</span>
+<span data-line id="l57">  <b class="sD73A49F97583">have</b> hp&#039; : (p : ℂ) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> exact_mod_cast hp.ne&#039;</span>
+<span data-line id="l58">  <b class="sD73A49F97583">have</b> e : ((p : ℂ) • (<b class="s005CC579B8FF">1</b> : Matrix k k ℂ))⁻¹ = ((<b class="s005CC579B8FF">1</b> / p : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l59">    refine inv_eq_right_inv ?_</span>
+<span data-line id="l60">    rw [smul_mul_smul_comm, Matrix.mul_one, <b class="sD73A49F97583">show</b> (p : ℂ) * ((<b class="s005CC579B8FF">1</b> / p : ℝ) : ℂ) = <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">by</b> push_cast; field_simp, one_smul]</span>
+<span data-line id="l61">  <b class="sD73A49F97583">have</b> h1 := Matrix.nonneg_iff_posSemidef.<b class="s005CC579B8FF">2</b> ((le_iff.<b class="s005CC579B8FF">1</b> (conj_le hM)).smul (a := ((<b class="s005CC579B8FF">1</b> / p : ℝ) : ℂ)) (<b class="sD73A49F97583">by</b> exact_mod_cast (<b class="sD73A49F97583">by</b> positivity : <b class="s005CC579B8FF">0</b> ≤ <b class="s005CC579B8FF">1</b> / p)))</span>
+<span data-line id="l62">  rw [smul_sub, sub_nonneg, smul_smul, ← Complex.ofReal_mul, one_div_mul_eq_div] at h1</span>
+<span data-line id="l63">  rw [e, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul]</span>
+<span data-line id="l64">  exact h1</span>
+<span data-line id="l65"></span>
+<span data-line id="l66"><b class="sD73A49F97583">end</b> Edge</span>
+<span data-line id="l67"></span>
+<span data-line id="l68"><b class="sD73A49F97583">variable</b> {I : <b class="sD73A49F97583">Type</b>*} [Fintype I] [DecidableEq I] {m : I → <b class="sD73A49F97583">Type</b>*} [∀ v, Fintype (m v)] [∀ v, DecidableEq (m v)] {ι : <b class="sD73A49F97583">Type</b>*} [Fintype ι] [DecidableEq ι] {s t : ι → I}</span>
+<span data-line id="l69"><b class="sD73A49F97583">variable</b> {R : ∀ i, Matrix (m (s i)) (m (t i)) ℂ} {c : ι → ℝ} {x : Messages m s t}</span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="s6A737D6A737D">/-- Messages that are a number `D` times the square of the coupling of their edge. -/</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">level</b> (m : I → <b class="sD73A49F97583">Type</b>*) [∀ v, DecidableEq (m v)] (s t : ι → I) (c : ι → ℝ) (D : ℝ) : Messages m s t := (<b class="sD73A49F97583">fun</b> i =&gt; ((D * c i ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> i =&gt; ((D * c i ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l73"></span>
+<span data-line id="l74">omit [Fintype I] [∀ v, Fintype (m v)] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l75"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">load_level</b> (D : ℝ) (v : I) : load (level m s t c D) v = ((D * around s t (<b class="sD73A49F97583">fun</b> j =&gt; c j ^ <b class="s005CC579B8FF">2</b>) v : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l76">  rw [level, load_const (<b class="sD73A49F97583">fun</b> i =&gt; D * c i ^ <b class="s005CC579B8FF">2</b>)]; congr <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l77">  simp only [around, Finset.mul_sum]</span>
+<span data-line id="l78">  exact Finset.sum_congr rfl <b class="sD73A49F97583">fun</b> i _ =&gt; <b class="sD73A49F97583">by</b> split_ifs &lt;;&gt; ring</span>
+<span data-line id="l79"></span>
+<span data-line id="l80">omit [Fintype I] [DecidableEq ι] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l81"><b class="s6A737D6A737D">/-- The certificate for the precisions, with the number `q`. -/</b></span>
+<span data-line id="l82"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">upper_level</b> (hc0 : ∀ i, <b class="s005CC579B8FF">0</b> &lt; c i) (hR : ∀ i, (R i)ᴴ * R i ≤ ((c i ^ <b class="s005CC579B8FF">2</b> : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b>) {q : ℝ} (hq : q &lt; <b class="s005CC579B8FF">1</b>) (h1 : ∀ i, around s t (<b class="sD73A49F97583">fun</b> j =&gt; c j ^ <b class="s005CC579B8FF">2</b>) (s i) - c i ^ <b class="s005CC579B8FF">2</b> ≤ q * (<b class="s005CC579B8FF">1</b> - q))</span>
+<span data-line id="l83">    (h2 : ∀ i, around s t (<b class="sD73A49F97583">fun</b> j =&gt; c j ^ <b class="s005CC579B8FF">2</b>) (t i) - c i ^ <b class="s005CC579B8FF">2</b> ≤ q * (<b class="s005CC579B8FF">1</b> - q)) :</span>
+<span data-line id="l84">    (∀ i, ((<b class="s005CC579B8FF">1</b> - q : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> ≤ atStart (ones m) (level m s t c (<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q))) i) ∧ (∀ i, ((<b class="s005CC579B8FF">1</b> - q : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> ≤ atEnd (ones m) (level m s t c (<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q))) i) ∧</span>
+<span data-line id="l85">      next (ones m) R (level m s t c (<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q))) ≤ level m s t c (<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l86">  <b class="sD73A49F97583">have</b> hp : <b class="s005CC579B8FF">0</b> &lt; <b class="s005CC579B8FF">1</b> - q := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l87">  <b class="sD73A49F97583">have</b> key : ∀ b, b ≤ q * (<b class="s005CC579B8FF">1</b> - q) → <b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q) * b ≤ q := <b class="sD73A49F97583">fun</b> b hb =&gt; <b class="sD73A49F97583">by</b> rw [one_div_mul_eq_div, div_le_iff₀ hp]; exact hb</span>
+<span data-line id="l88">  <b class="sD73A49F97583">have</b> hs : ∀ i, ((<b class="s005CC579B8FF">1</b> - q : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> ≤ atStart (ones m) (level m s t c (<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q))) i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l89">    <b class="sD73A49F97583">have</b> e : atStart (ones m) (level m s t c (<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q))) i = ((<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q) * (around s t (<b class="sD73A49F97583">fun</b> j =&gt; c j ^ <b class="s005CC579B8FF">2</b>) (s i) - c i ^ <b class="s005CC579B8FF">2</b>) : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l90">      rw [atStart, load_level]; simp only [ones, level]; push_cast; module</span>
+<span data-line id="l91">    rw [e]; exact smul_one_le (<b class="sD73A49F97583">by</b> linarith [key _ (h1 i)])</span>
+<span data-line id="l92">  <b class="sD73A49F97583">have</b> ht : ∀ i, ((<b class="s005CC579B8FF">1</b> - q : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> ≤ atEnd (ones m) (level m s t c (<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q))) i := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l93">    <b class="sD73A49F97583">have</b> e : atEnd (ones m) (level m s t c (<b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q))) i = ((<b class="s005CC579B8FF">1</b> - <b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q) * (around s t (<b class="sD73A49F97583">fun</b> j =&gt; c j ^ <b class="s005CC579B8FF">2</b>) (t i) - c i ^ <b class="s005CC579B8FF">2</b>) : ℝ) : ℂ) • <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l94">      rw [atEnd, load_level]; simp only [ones, level]; push_cast; module</span>
+<span data-line id="l95">    rw [e]; exact smul_one_le (<b class="sD73A49F97583">by</b> linarith [key _ (h2 i)])</span>
+<span data-line id="l96">  <b class="sD73A49F97583">have</b> e : ∀ i, c i ^ <b class="s005CC579B8FF">2</b> / (<b class="s005CC579B8FF">1</b> - q) = <b class="s005CC579B8FF">1</b> / (<b class="s005CC579B8FF">1</b> - q) * c i ^ <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> i =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l97">  refine ⟨hs, ht, <b class="sD73A49F97583">fun</b> i =&gt; ?_, <b class="sD73A49F97583">fun</b> i =&gt; ?_⟩</span>
+<span data-line id="l98">  · <b class="sD73A49F97583">have</b> := message_bound (<b class="sD73A49F97583">fun</b> y =&gt; sq_adjoint (hc0 i) (hR i) y) hp (ht i)</span>
+<span data-line id="l99">    rw [e] at this; exact this</span>
+<span data-line id="l100">  · <b class="sD73A49F97583">have</b> := message_bound (M := (R i)ᴴ) (c := c i) (adjoint_le (hR i)) hp (hs i)</span>
+<span data-line id="l101">    rw [e, conjTranspose_conjTranspose] at this; exact this</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="sD73A49F97583">end</b> Lenticulum.SweepRate</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/preview/static/build/Panes.astro_astro_type_script_index_0_lang.B0q8k8SG.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/preview/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/preview/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
