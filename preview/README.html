@@ -322,7 +322,7 @@ newest code, use a clone, and add the packages together, because they depend on 
 <span data-line=""><span style="--shiki-light:#616A74;--shiki-dark:#7D8590"># ... likewise for the other packages under lib/</span></span></code></pre></figure>
 <p>Lenticulum’s suite takes about half an hour; <code>LENTICULUM_SLOW_TESTS=true</code> adds its slow tier. The device tests of
 Mycelium, MyceliumLearning and ImplicitLayers (on JLArrays, without a GPU) run only with <code>LENTICULUM_DEVICE_TESTS=true</code>.
-<code>julia --project=gpu gpu/runtests.jl</code> runs device tests on CUDA; no CI job has a GPU.</p>
+<code>julia --project=gpu gpu/runtests.jl</code> runs device tests on CUDA; no CI job has a GPU, <code>gpu/check.sh</code> runs them on the newest <code>master</code> on a computer of your own.</p>
 <p>Documentation, API and vault together:</p>
 <figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="sh" data-theme="github-light github-dark"><code data-language="sh" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">julia</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --project=docs</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'using Pkg; Pkg.instantiate()'</span></span>
 <span data-line=""><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">julia</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --project=docs</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> docs/make.jl</span><span style="--shiki-light:#616A74;--shiki-dark:#7D8590">          # the tutorials, then the site, into docs/vault-build/</span></span>

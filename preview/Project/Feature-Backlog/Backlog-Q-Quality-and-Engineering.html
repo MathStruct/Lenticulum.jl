@@ -264,8 +264,8 @@ as a gate rather than a record.</p>
 </tr>
 <tr>
 <td>Q67</td>
-<td><strong>Recurring physical GPU checks.</strong> Extend Q8 and I32 with regular runs on hardware. Today they run by hand on the maintainer’s computer (<code>gpu/runtests.jl</code>; no GPU tests on GitHub, Daniel, 2026-11-25). Whether and where they run by themselves is open, Daniel asked for the options on 2026-12-29: a self-hosted runner (prepared in <code>gpu/GPU.yml</code>), the shared JuliaGPU Buildkite, or GitHub’s paid GPU runners. Record device and driver, kernel launches, host synchronisations, peak memory, throughput by batch size and CPU agreement for both primal and adjoint. Publish unsupported paths and retain results.</td>
-<td>proposed</td>
+<td><strong>Recurring physical GPU checks.</strong> Extend Q8 and I32 with regular runs on hardware. Done: <code>gpu/check.sh</code> runs the CUDA tests of the newest <code>master</code> on the maintainer’s computer, weekly by a timer, and shows the result on the commit (Daniel, 2026-12-29; not run on a GPU yet). A self-hosted GitHub runner was dropped, because in a public repository a pull request can bring a workflow that runs on it. Left: record device and driver, kernel launches, host synchronisations, peak memory, throughput by batch size and CPU agreement for both primal and adjoint. Publish unsupported paths and retain results.</td>
+<td>partial</td>
 <td>—</td>
 <td>medium</td>
 <td><a href="/Lenticulum.jl/preview/Project/Problems/LP-127-Production-readiness-and-compositional-learning" class="internal alias" data-slug="Project/Problems/LP-127-Production-readiness-and-compositional-learning">LP-127 Production readiness and compositional learning</a></td>
