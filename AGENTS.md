@@ -42,8 +42,8 @@ The orchestrator on Daniel's computer works by the protocol in `README.md` on th
 
 Pull requests and issues of `DanielBoigk` and `fraktalgemuese` are handled. Leave all others alone and tell Daniel about them.
 
-A session that the orchestrator started does the task in its brief, opens one pull request against `master`, does not merge it, and does
-not take another task by itself. It does not need to read `Status.md`.
+A session that the orchestrator started does the task in its brief, opens one pull request against `master`, does not merge it, does
+not watch its checks (rules 3 and 6 of the next section hold for it too) and does not take another task by itself. It does not need to read `Status.md`.
 
 ## The cloud sessions (Daniel, 2026-12-24, until further notice)
 
@@ -58,16 +58,18 @@ or whether to go on: the answer is yes, unless your status note says that you ar
    status note and stop.
 2. **One task, one branch, one pull request.** Start the branch from the current `origin/master` and open the
    pull request against `master`, with the row's id in the title.
-3. **Run the checks of what you touched** before the pull request: the suites of the changed packages and of those that depend on
-   them, or `lake build` and the axiom check, or the script in full and at smoke size; for notes, `docs/site/check_notes.py`
-   and the vault build. A task whose checks fail is not merged. Say in the pull request what was not run.
+3. **Run the tests of what you changed** before the pull request, and leave the rest to GitHub (Daniel, 2026-12-29): your new tests
+   and the test files of the code you changed, not whole suites and not the packages that depend on it. GitHub runs those on the pull
+   request. Run here what GitHub does not: `lake build` and the axiom check, a script in full and at smoke size, Julia 1.12 where it matters.
+   For notes, `docs/site/check_notes.py`. A task whose checks fail is not merged. Say in the pull request what was not run.
 4. **Do not merge it.** The orchestrator merges into `master`, after a review by another model family where one is needed. Do not wait for that: go
    on with the next task. If `master` has moved and conflicts, merge `master` into your branch. Never force-push, and leave `dev`,
    `dev-danielb` and the branches of other sessions alone. Work that needs an open pull request starts from its branch.
 5. **Update your own status note** in the same pull request, and continue with the next task. In it: what was done
    and with which checks, "not reviewed", what is next, and questions for Daniel or the orchestrator.
    A question does not stop you: write it down, choose the sensible default or take another task.
-6. **Watch your pull requests, but do not wait for them.** Before each new task look at all of yours that are open, and at the ones merged
+6. **Do not watch CI** (Daniel, 2026-12-29). Every wake-up reads the whole conversation again. After opening a pull request do not subscribe
+   to it, poll, sleep or schedule a check, even if your tools suggest it. Before each new task look once at all of yours that are open, and at the ones merged
    since you last looked: comments, failed checks, conflicts with `master`. Fix what concerns your work first, on the same branch, or in
    a new pull request if it is merged already. Then go on with the next task. If the orchestrator has put your
    commits into a pull request of its own (`claude/integrate-…`), leave yours as it is; it closes when that one is merged.
@@ -123,7 +125,8 @@ was not run or not read.
 
 **Commits.** A task ends with a commit: the suites of the packages it touched (and of those
 that depend on them) pass, the review is triaged, `Status.md` and the backlog are updated, and
-then the change is committed, together with those notes. A task whose gates fail is not committed;
+then the change is committed, together with those notes. For work that goes into a pull request, the tests of what
+changed are enough before the commit: GitHub runs the suites. A task whose gates fail is not committed;
 say so instead. Helpers leave changes uncommitted for the orchestrator.
 Write what changed and why; an agent's commit names it as a co-author. The bibliography,
 `CITATION.cff` and `.zenodo.json` are generated: commit them together with the `refs.bib` change
