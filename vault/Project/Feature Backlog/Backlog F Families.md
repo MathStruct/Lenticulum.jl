@@ -47,9 +47,7 @@
 | F63 | **Adaptive switching quadratics.** Extend F30 and L32 with splitting, merging and pruning under a component budget. Track retained mass, minority answers, curvature and runtime against enumeration through repeated composition. | proposed | V128 | high | [[LP-127 Production readiness and compositional learning]] | Bound component growth and detect lost branches. |
 | F64 | **Compose frozen nonlinear models.** Extend F18 in both directions with independently trained encoders, a fitted bridge, rotated coordinates, prior shift and shuffled pairs. Compare with the known joint, naive multiplication and joint retraining. | proposed | I56 | high | [[LP-127 Production readiness and compositional learning]] | Test whether evidence transfers across models without retraining either one. |
 
-## Finite-field factors
-
-FiniteFields R67 and R68, named below, were not on any of that repository's main branches on GitHub on 2026-12-29 (its list ended at R66); F65 and F67 need them.
+## Finite-field factors and language
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|

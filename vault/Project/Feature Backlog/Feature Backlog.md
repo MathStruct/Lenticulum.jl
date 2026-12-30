@@ -58,6 +58,8 @@ below, mark it done there or remove it.
 
 ## Switching quadratics
 
+[[Backlog F Families]] F65–F69 propose finite-field inference, equilibrium cellular automata and language experiments. F65 feeds F66 and F67, which join at F68 before the transfer test F69.
+
 [[Backlog F Families]] F31 covers language modelling; F30, approximation, is done (2026-12-24, [[Universal Approximation by Switching Quadratics]] §6–§7) and led to F35. [[Backlog I Inference and Graph Execution]] I45–I47 cover incremental QR, gauge freedom and curvature. [[Backlog L Learning]] L31–L32 cover parameterisations and adaptive splitting. Start with I45, see the order of 2026-12-23 below. RQ-026 and RQ-028 are both research questions and backlog work. See RQ-025 to RQ-028 and [[Universal Approximation by Switching Quadratics]].
 
 ## Latent symmetries
@@ -81,10 +83,6 @@ factor in a frozen graph) and L26 (gradient cuts). The numbers are stable across
 ## Joint-embedding energies
 
 [[Backlog F Families]] F36–F39 (2026-12-24) read a JEPA as a Lenticulum factor: one energy on a joint embedding, the encoders part of the factor, the polarity chosen at query time, so the reasons F9 was demoted (one-way conditioning, unrolled descent) do not apply. [[Backlog L Learning]] L34 trains it four ways and asks which one makes collapse explicit; [[Backlog V Formal Verification]] V61 states the density question behind it. Proposed order: F37 and L34 first, they reuse the F11/F12 benchmarks and their decision gates; F36 is the only row that would change the library; F38 and F39 are a baseline and an extension. The LenticulumLM item of the same discussion (denoising token embeddings with the readout through a frozen embedding table, against F31) belongs to that repository's backlog.
-
-## Finite-field factors
-
-[[Backlog F Families]] F65–F69 (2026-12-29) propose finite-field inference (`lib/FiniteFieldFactors.jl`), equilibrium cellular automata, local rule learning and language experiments. F65 feeds F66 and F67, which join at F68 before the transfer test F69.
 
 ## What depends on what
 
