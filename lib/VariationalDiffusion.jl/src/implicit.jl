@@ -343,8 +343,9 @@ What inference returns: the state `z`, a primal residual diagnostic, the number 
 and two flags. The diagnostic is the free-coordinate residual norm for `implicit_infer` and
 the splitting gap for `prox_infer`.
 
-- `converged` — the residual is below tolerance. If not, `z` is still returned (an *anytime*
-  answer) but the implicit function theorem does not apply at it.
+- `converged` — the residual is below tolerance, apart from the rounding of precise evidence that
+  `evidence_ulps` of [`implicit_infer`](@ref) allows for; `residual` includes that part. If not, `z` is
+  still returned (an *anytime* answer) but the implicit function theorem does not apply at it.
 - `stable` — the symmetric part of ``J_{FF}`` is positive definite: a strict local minimum
   of the energy when the field is a gradient. A root that is not stable is a saddle or a
   maximum of the energy — on the zero set of ``r``, but not a member of the relation one wants.
@@ -397,10 +398,26 @@ _coarsest_type(x) = nothing
 _ondevice(m::ImplicitDiffusion) = _ondevice(m.predictor)
 _ondevice(m::AbstractImplicitRelation) = false
 
+# The rounding of precise evidence (Q58). A float z_i is known to an ulp, so ρ_i²(z_i - z₀_i) is known to about ε ρ_i²|z_i|, which in Float32 is above
+# the tolerance from ρ² ≈ 300. What is left of |r_i| after `u` relative units of the anchor are taken off: zero exactly if moving z₀_i by
+# at most u·max(|z_i|, |z₀_i|) makes r_i zero. Each coordinate has its own allowance, and one without evidence has none.
+function _beyond_rounding(r, z, z₀, ρ, u)
+    p = ImplicitSolvers.primal
+    a = abs(p(r))
+    return max(a - oftype(a, u * p(ρ)^2 * max(abs(p(z)), abs(p(z₀)))), zero(a))
+end
+# `ulps` in units of the machine epsilon of the state
+function _evidence_rounding(z, ulps)
+    isfinite(ulps) && ulps >= 0 || throw(ArgumentError("evidence_ulps must be finite and non-negative, got $ulps"))
+    T = typeof(ImplicitSolvers.primal(zero(eltype(z))))
+    return T(ulps) * eps(T)
+end
+const _EVIDENCE_ULPS = 2                                          # with the default tolerance; an explicit one is met by the whole residual
+
 """
     implicit_infer(m, z₀, ρ, ps, st; z_init = z₀, tol = default_tolerance(m, z₀, ps), maxiters = 200, step = 0.05,
                    linsolve = DenseSolve(), continuation = (), method = :auto,
-                   radius = nothing, generators = ()) -> (ImplicitSolution, st)
+                   radius = nothing, generators = (), evidence_ulps = 2 by default, 0 with `tol`) -> (ImplicitSolution, st)
 
 Find a stable root of the residual on the free coordinates, warm-started from `z_init`.
 Every residual or energy evaluation advances the model state, including at trial points.
@@ -449,6 +466,13 @@ is not used.
 `tol` is relative, ``\\lVert r_F\\rVert \\le \\mathrm{tol}\\,(1 + \\lVert z\\rVert)``, and defaults to
 [`default_tolerance`](@ref): ``10^{-9}`` in Float64, about ``3.6\\cdot10^{-6}`` for a Float32 network on a device.
 
+**Precise evidence.** The term ``\\rho_i^2(z_i - z_{0,i})`` cannot be brought below the spacing of the floating-point numbers near
+``z_i`` times ``\\rho_i^2``, which in Float32 is above the default tolerance from ``\\rho_i^2 \\approx 300``. With the default tolerance the
+solver therefore tests ``\\max(|r_i| - u\\,\\epsilon\\,\\rho_i^2\\max(|z_i|, |z_{0,i}|),\\ 0)`` in place of ``r_i``, with ``u`` = `evidence_ulps` and
+``\\epsilon`` the machine epsilon of the state: an accepted answer is one, to the tolerance, for targets moved by at most
+``u\\,\\epsilon\\max(|z_i|,|z_{0,i}|)``. The allowance of one coordinate hides no error on another, and `residual` is still ``\\lVert r_F\\rVert``. With an
+explicit `tol` the default is `evidence_ulps = 0`, the whole residual (`implicit.md` §10).
+
 **Known symmetries.** `generators` is a tuple or vector of skew-symmetric matrices ``A`` on the full state such
 that the query does not change under ``z \\mapsto e^{tA}z``. The answers then form orbits, along which ``J_{FF}`` is
 singular, and `stable` tests the curvature across the orbit only. The solve itself is unchanged. Throws if a
@@ -457,32 +481,33 @@ generator is not a symmetry of the query ([`orbit_tangents`](@ref)).
 function implicit_infer(m::AbstractImplicitRelation, z₀, ρ, ps, st;
                         z_init = z₀, tol = nothing, maxiters::Integer = 200, step = 0.05,
                         linsolve::AbstractLinearSolve = DenseSolve(), continuation = (), method::Symbol = :auto,
-                        radius = nothing, generators = ())
-    sol, st = _implicit_infer(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, continuation, method, radius)
+                        radius = nothing, generators = (), evidence_ulps::Real = tol === nothing ? _EVIDENCE_ULPS : 0)
+    sol, st = _implicit_infer(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, continuation, method, radius, evidence_ulps)
     isempty(generators) && return (sol, st)
     return (_across_orbit(linsolve, m, sol, z₀, ρ, ps, st, generators), st)
 end
-function _implicit_infer(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, continuation, method, radius)
+function _implicit_infer(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, continuation, method, radius, ulps)
     method in (:auto, :newton, :trust_region) ||
         throw(ArgumentError("method must be :auto, :newton or :trust_region, got :$method"))
     method === :auto && (method = _has_energy(m) ? :trust_region : :newton)
     tol === nothing && (tol = default_tolerance(m, z₀, ps))
     isempty(continuation) &&
-        return _implicit_solve(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, method, radius)
+        return _implicit_solve(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, method, radius, ulps)
     z, its = z_init, 0
     for c in continuation
-        sc, st = _implicit_solve(_rescaled(m, c), z₀, ρ, ps, st, z, tol, maxiters, step, linsolve, method, radius)
+        sc, st = _implicit_solve(_rescaled(m, c), z₀, ρ, ps, st, z, tol, maxiters, step, linsolve, method, radius, ulps)
         z, its = sc.z, its + sc.iters
     end
-    sol, st = _implicit_solve(m, z₀, ρ, ps, st, z, tol, maxiters, step, linsolve, method, radius)
+    sol, st = _implicit_solve(m, z₀, ρ, ps, st, z, tol, maxiters, step, linsolve, method, radius, ulps)
     return (ImplicitSolution(sol.z, sol.residual, sol.iters + its, sol.converged, sol.stable), st)
 end
 
 # One stage of `implicit_infer`. A barrier: every variable the closures capture is assigned once,
 # so none is boxed (Q25). Residuals and merits update the state, so it lives in a `Ref`.
-function _implicit_solve(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, method, radius)
+function _implicit_solve(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linsolve, method, radius, ulps = 0)
     free = .!isinf.(ρ)
     z = float.(copy(z_init))
+    rounding = _evidence_rounding(z, ulps)
     z[.!free] .= z₀[.!free]
     energetic = method === :trust_region && _has_energy(m)
     stref = _state_cell(m, z, z₀, ρ, ps, st, energetic)
@@ -497,12 +522,13 @@ function _implicit_solve(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linso
         r, stref[] = implicit_residual(m, state(U), z₀, ρ, ps, stref[])
         return reshape(r[free], :, 1)
     end
+    stopping_norms(U, R, cols) = [norm(_beyond_rounding.(R[:, 1], U[:, 1], z₀[free], ρ[free], rounding))]
     if method === :newton
         function system(U, cols)
             sys = _newton_system(linsolve, m, state(U), ρ, ps, stref[])
             return ([sys.stable], (sys.solve,))
         end
-        problem = (; residual, scale, system)
+        problem = (; residual, scale, system, stopping_norms)
         alg = ImplicitSolvers.NewtonDescent(; step)
     else
         function merit(U, R, cols)
@@ -512,7 +538,7 @@ function _implicit_solve(m, z₀, ρ, ps, st, z_init, tol, maxiters, step, linso
         end
         model(U, R, cols) = (_tr_model(linsolve, m, state(U), ρ, ps, stref[], R[:, 1], energetic),)
         stable(U, cols) = [_newton_system(linsolve, m, state(U), ρ, ps, stref[]).stable]
-        problem = (; residual, scale, merit, model, stable)
+        problem = (; residual, scale, merit, model, stable, stopping_norms)
         alg = _trust_region(linsolve, radius, _arith_eps(m, z₀, ps))
     end
     U, reports, flags = ImplicitSolvers.solve_columns(problem, U0, alg;
@@ -740,7 +766,8 @@ explicitly is kept; a non-point message whose `λ` is more than a factor 2 from 
 warns once that its covariances are off by that ratio.
 
 `tol` is the solver's tolerance. Left at `nothing`, every solve uses [`default_tolerance`](@ref) of its own arithmetic,
-``10^{-9}`` in Float64 and about ``3.6\\cdot10^{-6}`` in Float32, which could not reach ``10^{-9}``.
+``10^{-9}`` in Float64 and about ``3.6\\cdot10^{-6}`` in Float32, which could not reach ``10^{-9}``, and allows for the rounding of
+precise evidence (`evidence_ulps` of [`implicit_infer`](@ref)). An explicit `tol` is met by the whole residual.
 
 `evidence` chooses where the precision of a channel comes from:
 - `:polarity` — from the polarity. In a graph that means a hard clamp at the mean of each incoming
@@ -815,6 +842,8 @@ function _resolve_tolerance(prox::ImplicitProx{T}, m, z, ps) where {T}
     tol = prox.tol                               # one read, so that the test narrows it
     return tol === nothing ? T(default_tolerance(m, z, ps)) : tol
 end
+# The solver sees a number in either case, so it is told whether the tolerance was chosen (Q58).
+_resolve_ulps(prox::ImplicitProx) = prox.tol === nothing ? _EVIDENCE_ULPS : 0
 
 # the solver's keyword arguments, as the factor configures them
-_solver_kwargs(p::ImplicitProx, m, z, ps) = (tol = _resolve_tolerance(p, m, z, ps), maxiters = p.maxiters, step = p.step, linsolve = p.linsolve)
+_solver_kwargs(p::ImplicitProx, m, z, ps) = (tol = _resolve_tolerance(p, m, z, ps), evidence_ulps = _resolve_ulps(p), maxiters = p.maxiters, step = p.step, linsolve = p.linsolve)

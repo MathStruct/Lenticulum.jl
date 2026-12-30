@@ -153,6 +153,33 @@ end
     @test 0.5 < only(U) < 0.5 + 1e-6
 end
 
+@testset "Q58 stopping norms" begin
+    # F(u) = [c, u₂]: c stands for the rounding of the first coordinate, which no step removes
+    problem(c) = (residual = (U, cols) -> vcat(fill(c, 1, size(U, 2)), U[2:2, :]),
+                  scale = (U, cols) -> map(norm, eachcol(U)),
+                  system = (U, cols) -> (fill(true, length(cols)), [r -> [0.0, r[2]] for _ in cols]),
+                  merit = (U, R, cols) -> 1.0 .+ U[2, :] .^ 2 ./ 2,
+                  model = (U, R, cols) -> [([0.0, u[2]], Symmetric([1.0 0.0; 0.0 1.0])) for u in eachcol(U)],
+                  stable = (U, cols) -> fill(true, length(cols)))
+    second = (stopping_norms = (U, R, cols) -> abs.(R[2, :]),)
+    tol = Tolerance(atol=1e-10, rtol=0)
+    # At 1e-9 both the merit and the raw residual norm round to 1 before and after the step.
+    for (alg, nfe) in ((NewtonDescent(), 3), (TrustRegion(radius=4.0), 2)), u₂ in (2.0, 1e-9)
+        start = reshape([0.0, u₂], :, 1)
+        U, reports, _ = solve_columns(merge(problem(1.0), second), start, alg; tol, maxiters=20)
+        @test abs(U[2]) <= 1e-10
+        check_report(only(reports), :converged, 1, nfe)
+        @test only(reports).residual == 1.0                    # the report keeps the residual norm
+        @test !only(solve_columns(problem(1.0), start, alg; tol, maxiters=20)[2]).converged
+        # an error on the second coordinate is not accepted, nor a residual that is not finite
+        @test !only(solve_columns(merge(problem(1.0), second), start, alg; tol, maxiters=0)[2]).converged
+        rootstart = zeros(2, 1)
+        @test only(solve_columns(merge(problem(NaN), second), rootstart, alg; tol, maxiters=5)[2]).reason === :nonfinite
+        wrong = merge(problem(1.0), (stopping_norms = (U, R, cols) -> zeros(2),))
+        @test_throws DimensionMismatch solve_columns(wrong, start, alg; tol, maxiters=5)
+    end
+end
+
 @testset "P39 trust-region subproblem" begin
     # KKT: λ=2, p₂=-1/3, and ‖p‖=1. Either sign of p₁ minimizes the model.
     H = Symmetric([-2.0 0.0; 0.0 1.0])

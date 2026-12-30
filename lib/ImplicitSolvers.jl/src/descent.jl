@@ -60,7 +60,12 @@ contains just the columns to evaluate, in the order of their original indices in
   a vector of flags for the reported points.
 
 Optional `residual_norms(R)` supplies the column Euclidean norms when the caller
-needs a particular reduction order. Newton descent also accepts `trial_residual`
+needs a particular reduction order. Optional `stopping_norms(U, R, cols)` supplies one
+norm per column that replaces the residual norm in decisions: the convergence test, the
+line search and the trust region's comparison near the merit's rounding floor. A caller
+that knows the rounding error of each coordinate can leave it out there. The report still
+holds the residual norm, which can then exceed the bound of a converged column, and a
+column whose residual norm is not finite is never accepted. Newton descent also accepts `trial_residual`
 with the same contract as `residual` for line searches that discard model state.
 By default the driver uses primal column norms and the same residual callback at
 all points. Set `round_steps = true` to store directions in the residual element
@@ -150,6 +155,15 @@ end
 _column_norms(R) = [_primal_norm(R[:, b]) for b in axes(R, 2)]
 _column_norms(problem, R) = primal.(_host_array(get(problem, :residual_norms, _column_norms)(R)))
 
+# The norms that decide: the residual norms `nr`, or the caller's `stopping_norms` (Q58) where the residual is finite.
+function _stopping_norms(problem, U, R, cols, nr)
+    stopping = get(problem, :stopping_norms, nothing)
+    stopping === nothing && return nr
+    ns = primal.(_host_array(stopping(U, R, cols)))
+    length(ns) == length(nr) || throw(DimensionMismatch("expected $(length(nr)) stopping norms, got $(length(ns))"))
+    return [isfinite(n) ? oftype(n, s) : n for (n, s) in zip(nr, ns)]
+end
+
 function _column_residual(eval, U, cols, nfe)
     R = eval(U, cols)
     R isa AbstractMatrix && size(R) == size(U) ||
@@ -180,8 +194,9 @@ function _solve_columns!(U, reports, flags, problem, alg::NewtonDescent, tol, ma
         Ua = U[:, active]
         R = _column_residual(problem.residual, Ua, active, nfe)
         nr = _column_norms(problem, R)
+        ns = _stopping_norms(problem, Ua, R, active, nr)
         scale = primal.(_host_array(problem.scale(Ua, active)))
-        reasons = [_column_status(nr[b], scale[b], tol, it == maxiters) for b in eachindex(active)]
+        reasons = [_column_status(ns[b], scale[b], tol, it == maxiters) for b in eachindex(active)]
         valid = findall(!=(:nonfinite), reasons)
         stable = fill(false, length(active))
         solves = if isempty(valid)
@@ -197,7 +212,7 @@ function _solve_columns!(U, reports, flags, problem, alg::NewtonDescent, tol, ma
         # `system` was evaluated on all finite columns, including those finishing now.
         actions = [solves[searchsortedfirst(valid, b)] for b in keep]
         active = active[keep]
-        _newton_columns!(U, R[:, keep], nr[keep], active, stable[keep], actions, nfe, problem, alg)
+        _newton_columns!(U, R[:, keep], ns[keep], active, stable[keep], actions, nfe, problem, alg)
     end
 end
 
@@ -217,7 +232,8 @@ function _newton_columns!(U, R, nr, active, stable, solves, nfe, problem, alg)
         for (b, a) in enumerate(pending)
             Ut[:, b] .+= damping[a] .* D[a]
         end
-        nt = _column_norms(problem, _column_residual(trial_residual, Ut, cols, nfe))
+        Rt = _column_residual(trial_residual, Ut, cols, nfe)
+        nt = _stopping_norms(problem, Ut, Rt, cols, _column_norms(problem, Rt))
         next = Int[]
         for (b, a) in enumerate(pending)
             nt[b] < (1 - alg.armijo * damping[a]) * nr[a] && continue
@@ -248,8 +264,9 @@ function _solve_columns!(U, reports, flags, problem, alg::TrustRegion, tol, maxi
     for it in 0:maxiters
         Ua, Ra = U[:, active], R[:, active]
         nr = _column_norms(problem, Ra)
+        ns = _stopping_norms(problem, Ua, Ra, active, nr)
         scale = primal.(_host_array(problem.scale(Ua, active)))
-        reasons = [_column_status(nr[b], scale[b], tol, it == maxiters,
+        reasons = [_column_status(ns[b], scale[b], tol, it == maxiters,
                         Δ[q] < 10εa * (1 + scale[b]), nf[q]) for (b, q) in enumerate(active)]
         ending = findall(r -> r !== :continue && r !== :nonfinite, reasons)
         stable = fill(false, length(active))
@@ -260,7 +277,7 @@ function _solve_columns!(U, reports, flags, problem, alg::TrustRegion, tol, maxi
         keep = findall(==(:continue), reasons)
         isempty(keep) && break
         active = active[keep]
-        _trust_columns!(U, R, f, Δ, nf, nr[keep], active, nfe, problem, alg, εa, T)
+        _trust_columns!(U, R, f, Δ, nf, ns[keep], active, nfe, problem, alg, εa, T)
     end
 end
 
@@ -288,7 +305,7 @@ function _trust_columns!(U, R, f, Δ, nf, nr, active, nfe, problem, alg, εa, T)
     end
     Rt = _column_residual(problem.residual, Ut, active, nfe)
     ft = _host_array(problem.merit(Ut, Rt, active))
-    nt = _column_norms(problem, Rt)
+    nt = _stopping_norms(problem, Ut, Rt, active, _column_norms(problem, Rt))
     for (b, q) in enumerate(active)
         p, pred = steps[b]
         # A function barrier: `p` and `pred` are inferred abstractly when the model is (a Krylov

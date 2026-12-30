@@ -7,9 +7,9 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**Who works on what.** Three cloud sessions work through their own lists: [[Status Lenticulum 1]] (the library), [[Status Lenticulum 2]] (experiments
-with relations and diffusion) and [[Status Lenticulum Lean]]. They open pull requests, and the orchestrator merges them (`AGENTS.md`). The orchestrator is since 2026-12-27 the cloud session
-"Lenticulum Orchestrator" ([[Status Orchestrator]]), which also keeps this note; the local session "Lenticulum Arch" has the GPU and calls the other model families.
+**2026-12-30.** Daniel handed the lead to the local orchestrator (see `lead.md` on `mail/local`). The GPU setup correction in #285 awaits CI. The small-sample check in #284 needs further work. The local queue and reproductions are in `log.md` on `mail/local`. L-001 waits until January 2.
+
+**Q58** on `claude/q58-precise-evidence` addresses Float32 stopping under precise evidence. See [[LP-124 Findings of the reviews of December 2026]] for the review and checks. The next correctness item after F61 and Q58 is L35, subject to its prerequisites.
 
 **Proposed on 2026-12-29.** [[Backlog F Families]] F65–F69 place finite-field factors in an optional Mycelium package, `FiniteFieldFactors.jl`. FiniteFields R67–R68 supply reference cases and rule learners. Implementation awaits approval.
 
