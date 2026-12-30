@@ -335,6 +335,15 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
         Zs = runs(k -> draw(40.0, k; n = 500))
         @test mean(mean(abs2, Z) for Z in Zs) ≈ 1 / (1 - 0.5 / 0.06^2 + 40^2) rtol = 0.1
 
+        # A valid chain p(x, z) p(z, y) / p(z) with evidence on z is not refused for a single draw either. With one set of random signs 23 % of the seeds refused it
+        c = -3:0.1:3
+        w = normalize(exp.(-c .^ 2 ./ 2), 1)
+        pair = relation([0.5 .* c'; c'], 0.5, w)
+        chain, cp, cs = product([pair => 1:2, pair => [3, 2], relation(reshape(collect(c), 1, :), 0.5, w) => 2:2], 3; weights = [1, 1, -1])
+        @test all(1:60) do seed
+            all(isfinite, first(implicit_sample(chain, zeros(3), [0.0, 1.2, 0.0], cp, cs; n = 1, steps = 60, twisted = true, rng = Xoshiro(seed))))
+        end
+
         # A separator inside a nested product acts only on its mapped coordinate.
         joint, p, s = product([prior => 1:1, (m, ps, st) => 2:2], 2)
         sample(ρ) = first(implicit_sample(joint, zeros(2), ρ, p, s; n = 16, steps = 80, twisted = true, rng = Xoshiro(1)))

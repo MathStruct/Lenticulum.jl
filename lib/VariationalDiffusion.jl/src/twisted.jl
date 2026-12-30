@@ -144,16 +144,19 @@ function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng, likel
     n = size(X, 2)
     n >= 30 || _has_separator(m) || return nothing
     T = eltype(X)
+    # Few draws are probed with several sets of signs, at least 30 columns in all. With one set for one draw the off-diagonal terms decided, and 23 % of the seeds
+    # refused a valid chain (F61, `twisted.md`)
+    X = repeat(X, 1, cld(30, n))
     V = ifelse.(randn(rng, T, size(X)...) .> 0, one(T), -one(T))
     noised, clean = zero(X), zero(X)
     separator = zeros(T, size(X, 1))
     _add_curvatures!(noised, clean, separator, m, X, t, σ, ps, st, V, one(T))
-    average(K) = vec(sum(K; dims = 2)) ./ n
+    average(K) = vec(sum(K; dims = 2)) ./ size(K, 2)
     h, hvar, wall = _likelihood_curvature(likelihood, Z, isinf.(D), T(σ / a))
     e = (σ / a)^2 .* D .+ h                                            # the evidence in the same unit α²/σ²; Inf on a hard clamp
     free = isfinite.(e)
     k = average(clean)
-    se = sqrt.(average((clean .- k) .^ 2) ./ n .+ hvar)
+    se = sqrt.(average((clean .- k) .^ 2) ./ size(X, 2) .+ hvar)
     # F61: even when the evidence restores positive precision, the chains can miss the tails.
     # Refuse where the separators cancel over a fifth of the evidence even after the other
     # relations are counted. A valley of a positive-weight mixture alone must not trigger this.
@@ -162,7 +165,7 @@ function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng, likel
         (max.(k, separator) .+ 3 .* se .< .-e ./ 5)
     i = findfirst(strong)
     isnothing(i) || throw(ArgumentError("twisted = true: a strong separator in coordinate $i can make the draws too narrow " *
-        "even with a normalisable product. Check the separator weight and the evidence precision"))
+        "even with a normalisable product. Use a smaller separator weight or sharper evidence"))
     n >= 30 || return nothing
     held = .!free .| wall .| (k .+ e .+ 3 .* se .> 0)
     known = likelihood === nothing

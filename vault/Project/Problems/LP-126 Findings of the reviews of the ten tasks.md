@@ -29,6 +29,16 @@ The second review read these corrections. Both examples of 1 are right now. Its 
 **Why the draws are too narrow beside a strong separator** (the reviewer's diagnosis; its derivation was not checked here). The rate of the weights is a positive quadratic form in the separator's prediction, and the total weight has an infinite second moment. At finite $n$ the chains in the tails are missing, and the effective sample size does not show it. The error shrinks slowly with $n$: the reviewer found 0.82 of the variance
 with 1000 chains and 0.91 with 50000. About 4 % come from `tmin` $=10^{-3}$. One prediction was checked: sharper evidence should help, and the variance is 0.82, 0.94, 0.97 and 0.98 of the exact one for $\rho=20$, 30, 40 and 60 (24 runs of 1000 chains, standard error 0.01). Not corrected: backlog F61.
 
+### The refusal of strong separators (F61, #284)
+
+Codex wrote it, Claude read it on 2026-12-30 at `0bd861328`, with probe scripts.
+
+| finding | right? | what was done |
+|---|---|---|
+| With a single draw, the default, the check refuses a valid chain $p(x,z)\,p(z,y)/p(z)$ in 93 of 400 seeds, with two draws in 26, with 32 in none: one set of random signs leaves the off-diagonal terms in the curvature | yes | At least 30 columns of signs: none of 400; the strong separator is still refused in 200 of 200. Test in `f60_likelihood.jl` |
+| The cutoff sees only the share of the evidence that is cancelled. Wide separators are refused although their draws are right, and accepted draws can be up to 10 % too narrow | yes | Stated with the measurements in [[twisted]]. The cutoff is unchanged |
+| The error does not say what helps | yes | It names a smaller weight or sharper evidence |
+
 ## Energy discrepancy (L13, #265)
 
 The argument for $w=1$, the kernels, the conditioning on unperturbed channels and the derivative at excluded states were found right.
