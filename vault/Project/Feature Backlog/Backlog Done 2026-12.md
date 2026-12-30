@@ -6,6 +6,10 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-30
+
+- **L35** (Claude Opus 5.5 on `agy`, reviewed by Codex `gpt-6.3-astra` and Gemini Neon; fixes re-checked by Codex): `implicit_pullback` refuses converged unstable roots ($\operatorname{sym}J_{FF}\not\succ0$) by default and differentiates a regular unstable branch only on an explicit `allow_unstable = true` request ([[implicit]], [[Backpropagation through Implicit Inference]] §6). On `DenseSolve` (after convergence and any orbit checks), nonfinite Jacobians and singular or nearly singular folds are diagnosed before stability on a floating-point primal host copy (`float(LenticulumCore.stop_gradient(Matrix(Jff)))`), so folds keep their own diagnosis regardless of `sol.stable` or `allow_unstable`; `KrylovSolve` forms no $J_{FF}$ and checks `sol.stable` only (known limit recorded as `@test_broken`). Tests: `test/l35_unstable_pullback.jl` (719 pass, 1 expected broken). Review findings fixed with regression tests: exact `Int`/`Rational` primal promotion, nonfinite-Jacobian diagnosis before `cond`, Dual/nested-Dual refusal with `stable = true`, exact `implicit_infer` fold with `!s.stable`, qualified docs, and standalone header. Pre-existing limits noted: 1×1 scale-invariant cancellation in `cond` and Dual `z` in `orbit_tangents`.
+
 ## 2026-12-29
 
 **Q36** (Daniel, 2026-12-06 and 2026-12-29): translated pages mirror the English ones. The seven Chinese notes of `vault/zh/` stand beside their originals as `<note>.zh.md`, and `README.zh-CN.md` is on the site as the translation of the README; the page that listed them is a section of `Start Here.zh.md`. They are in the site's explorer, search, graph and bibliography no longer. Every note offers English, German and Chinese at its upper right (the engine's option `languages`), and is shown in English where there is no translation; the choice is kept. The old addresses `zh/…` lead to the new ones. How to add one: `docs/site/README.md`.

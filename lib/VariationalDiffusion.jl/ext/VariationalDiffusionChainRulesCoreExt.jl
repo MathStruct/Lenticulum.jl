@@ -6,8 +6,8 @@
 #     Zygote.gradient(ps -> loss(first(implicit_infer(m, z₀, ρ, ps, st)).z), ps)
 #
 # Conventions (`Backward Signatures.md` §5): no cotangent for `st` or the model, none for the
-# solver's report (residual, iterations, flags), and the pullback refuses a non-converged
-# solution, as `implicit_pullback` does.
+# solver's report (residual, iterations, flags), and the pullback refuses non-converged and
+# unstable solutions by default, as `implicit_pullback` does (L35).
 # ---------------------------------------------------------------------------
 module VariationalDiffusionChainRulesCoreExt
 

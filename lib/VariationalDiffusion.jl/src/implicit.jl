@@ -580,25 +580,58 @@ function _newton_system(ls::KrylovSolve, m, z, ρ, ps, st)
     return (stable = _lambda_min(op.S, op.n, ls, op.T) > 0, solve = solve)
 end
 
+# The refusal of a converged root that is not stable (L35): `regular` says whether J_FF was seen to be regular there.
+function _unstable_root_error(regular::Bool)
+    branch = regular ? "J_FF is regular here, so the roots form a smooth branch through this one; " :
+             "if J_FF is regular here, the roots form a smooth branch through this one; "
+    return ArgumentError(
+        "implicit_pullback at an unstable root: the symmetric part of the free-block Jacobian J_FF is not " *
+        "positive definite (a saddle or a maximum of the energy when the field is a gradient), so the answer is " *
+        "not a member of the relation and its derivative is refused by default " *
+        "(`Backpropagation through Implicit Inference.md` §6). " * branch *
+        "pass `allow_unstable = true` to request the derivative of that branch explicitly.")
+end
+
 # λ_F from J_FFᵀ λ_F = b
 # (with tangents U of an orbit: lifted along them, `orbits.jl`)
-function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing)
+#
+# `stable` is the solution's flag, `allow_unstable` the caller's request (L35). The order of the
+# checks matters: a singular or nearly singular J_FF (a fold or a branch point) is refused as such
+# first, whatever the flag and the request, since the implicit function theorem does not apply
+# there; only a regular J_FF is then refused for being unstable, unless the branch derivative is
+# asked for. The defaults keep direct internal callers as they were.
+function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable::Bool = true, allow_unstable::Bool = false)
     free = .!isinf.(ρ)
     Jff = prior_jacobian(m, z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
     U === nothing || (Jff = _lift(Jff, U))
-    # At a fold or a branch point J_FF is singular and the implicit function theorem does not
-    # apply: refuse rather than return Inf/NaN gradients (review of 2026-11-04).
-    # The check runs on a host copy and is skipped for AD number types (duals).
-    if eltype(Jff) <: AbstractFloat
-        κ = LinearAlgebra.cond(Matrix(Jff), 1)
-        _near_singular(κ, eltype(Jff)) && throw(ArgumentError(
-            "implicit_pullback: the free-block Jacobian is singular or nearly so at the solution (cond₁ = $κ; " *
-            "a fold or branch point), where the implicit function theorem does not apply"))
+    regular = false
+    if !isempty(Jff)
+        # Both checks run on the primal host copy: duals (a ForwardDiff ρ or seed) are stripped,
+        # exact integer/rational Jacobians are promoted to float, and a device matrix is copied
+        # to the host before any scalar access.
+        raw_primal = LenticulumCore.stop_gradient(Matrix(Jff))
+        if eltype(raw_primal) <: Union{AbstractFloat,Integer,Rational}
+            primal = float(raw_primal)
+            all(isfinite, primal) || throw(ArgumentError(
+                "implicit_pullback: the free-block Jacobian has nonfinite entries at the solution"))
+            # At a fold or a branch point J_FF is singular and the implicit function theorem does not
+            # apply: refuse rather than return Inf/NaN gradients (review of 2026-11-04).
+            κ = LinearAlgebra.cond(primal, 1)
+            _near_singular(κ, eltype(primal)) && throw(ArgumentError(
+                "implicit_pullback: the free-block Jacobian is singular or nearly so at the solution (cond₁ = $κ; " *
+                "a fold or branch point), where the implicit function theorem does not apply"))
+            regular = true
+            stable = stable && _stable(primal)
+        end
     end
+    stable || allow_unstable || throw(_unstable_root_error(regular))
     return _dense_adjoint_solve(ls, Jff', b)
 end
 
-function _adjoint_solve(ls::KrylovSolve, m, z, ρ, b, ps, st, U = nothing)
+# Matrix-free: no singularity test (forming J_FF is what KrylovSolve avoids), so only the
+# solution's flag decides. GMRES, and MINRES on a symmetric block, solve a regular indefinite system.
+function _adjoint_solve(ls::KrylovSolve, m, z, ρ, b, ps, st, U = nothing; stable::Bool = true, allow_unstable::Bool = false)
+    stable || allow_unstable || throw(_unstable_root_error(false))
     alg = _krylov_solver(ls, m, ρ)
     op = _free_operators(m, z, ρ, ps, st)
     Jt = U === nothing ? op.Jt : _lift(op.Jt, _probe_size(op.S, op.n, op.T), U)
@@ -625,7 +658,8 @@ _hasparams(ps::Union{NamedTuple,Tuple}) = any(_hasparams, ps)
 _hasparams(a::AbstractArray{<:Number}) = !isempty(a)
 
 """
-    implicit_pullback(m, sol, z₀, ρ, z̄, ps, st; linsolve = DenseSolve(), generators = ()) -> (z₀ = z̄₀, ρ = ρ̄, ps = ps̄)
+    implicit_pullback(m, sol, z₀, ρ, z̄, ps, st; linsolve = DenseSolve(), generators = (),
+                      allow_unstable = false) -> (z₀ = z̄₀, ρ = ρ̄, ps = ps̄)
 
 Reverse-mode derivative of ``z^\\star(z_0,\\rho,\\theta)`` by the adjoint method. Given the
 cotangent `z̄` ``= \\partial\\ell/\\partial z^\\star`` of a downstream loss, solve
@@ -644,12 +678,27 @@ once, and read every gradient off ``\\lambda``:
 | precisions ``\\rho_F`` | ``2\\rho_F\\odot(z^\\star_F - z_{0,F})\\odot\\lambda`` |
 
 **No noise has to be stored from the forward pass**: the nodes are part of the model, and
-the Jacobians are evaluated at ``z^\\star`` afresh. Throws if `sol` did not converge, because the
-implicit function theorem says nothing about a point that is not a root
-(`Backpropagation through Implicit Inference.md` §6).
+the Jacobians are evaluated at ``z^\\star`` afresh.
+
+**What it refuses** (`Backpropagation through Implicit Inference.md` §6), each with an `ArgumentError`, in this order:
+
+1. a solution that did not converge (`sol.converged` false), always, even with `allow_unstable = true`: the
+   implicit function theorem says nothing about a point that is not a root;
+2. with `generators`, an invalid generator or a readout `z̄` that varies along the orbit (checked before the linear
+   system is formed);
+3. with the dense solver, a free-block Jacobian with nonfinite entries, or one that is singular or nearly so
+   (``\\operatorname{cond}_1 J_{FF}\\,\\epsilon \\ge 10^{-2}``): a fold or a branch point, where there is no derivative.
+   On the dense path this diagnosis comes before the stability check, whatever `sol.stable` and `allow_unstable` say;
+4. an **unstable root**, a converged root where ``\\operatorname{sym}J_{FF}`` is not positive definite (a saddle or a
+   maximum of the energy for a gradient field, or a non-dissipative point of a general field): `sol.stable` is false
+   or, with the dense solver, ``\\operatorname{sym}J_{FF}`` fails the test at `sol.z` itself. Such a root is not a
+   member of the relation. Where ``J_{FF}`` is regular the formula above is still the exact derivative of the branch
+   of roots through it, and `allow_unstable = true` asks for that derivative explicitly.
 
 With `linsolve = KrylovSolve()` the adjoint uses GMRES or MINRES on
-vector-Jacobian products and warns if the solver stops short of its tolerance.
+vector-Jacobian products and warns if the solver stops short of its tolerance. It forms no ``J_{FF}``, so it has
+no singularity test, and only `sol.stable` decides whether a root is unstable; MINRES and GMRES both solve a
+regular indefinite system when `allow_unstable = true`.
 
 With `generators`, the known symmetries of the query as in [`implicit_infer`](@ref), the answer is one of an
 orbit and ``J_{FF}`` is singular along it. A readout ``\\ell`` that is the same on the whole orbit still has a
@@ -657,14 +706,17 @@ gradient, from the adjoint across the orbit. Throws if `z̄` has a part along th
 invariant. A `z̄` without one does not prove that it is.
 """
 function implicit_pullback(m::AbstractImplicitRelation, sol::ImplicitSolution, z₀, ρ, z̄, ps, st;
-                           linsolve::AbstractLinearSolve = DenseSolve(), generators = ())
+                           linsolve::AbstractLinearSolve = DenseSolve(), generators = (),
+                           allow_unstable::Bool = false)
+    # first: a non-root is refused even when an unstable branch is asked for
     sol.converged || throw(ArgumentError(
         "implicit_pullback at a non-converged state (residual $(sol.residual)): the implicit " *
         "function theorem does not apply. Re-solve, or use an unrolled/one-step surrogate."))
     z = sol.z
     free = .!isinf.(ρ)
-    λF = isempty(generators) ? -_adjoint_solve(linsolve, m, z, ρ, z̄[free], ps, st) :
-         -_adjoint_across(linsolve, m, sol, z₀, ρ, z̄[free], ps, st, generators)
+    λF = isempty(generators) ?
+         -_adjoint_solve(linsolve, m, z, ρ, z̄[free], ps, st; stable = sol.stable, allow_unstable) :
+         -_adjoint_across(linsolve, m, sol, z₀, ρ, z̄[free], ps, st, generators; allow_unstable)
     return _implicit_cotangents(m, z, z₀, ρ, z̄, λF, free, ps, st)
 end
 

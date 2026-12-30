@@ -28,7 +28,7 @@
 - **Polarity as a precision vector**, the same encoding as `precision_vector(f, polarity)`: `Inf` is a hard clamp, imposed by projection, never as a penalty.
 - **The solver trusts Newton only where it should.** A Newton step is taken when the symmetric part of $J_{FF}$ is positive definite, with backtracking on $\lVert r_F\rVert$; otherwise a fixed descent step along the field. Newton is attracted to every root, saddles and maxima included; restricting it to locally convex regions keeps it on stable roots.
 - **Two flags, not one.** `converged` (the residual is small) and `stable` ($\operatorname{sym}J_{FF}\succ0$) are separate, because a converged unstable root is on the zero set but not in the relation one wants.
-- **The pullback refuses non-converged states.** The IFT says nothing about a non-root, and silently returning a gradient there is what made the first prototype diverge.
+- **The pullback refuses non-converged and unstable states by default.** The IFT says nothing about a non-root, and silently returning a gradient there is what made the first prototype diverge. An unstable root ($\operatorname{sym}J_{FF}\not\succ0$, a saddle or maximum for a gradient field) is not a member of the relation, so it is refused by default too; passing `allow_unstable = true` asks explicitly for the derivative of that branch where $J_{FF}$ is regular (L35). On `DenseSolve`, nonfinite entries and singular or nearly singular folds keep their own diagnosis before the stability check.
 - **No AD dependency.** The input Jacobian has a finite-difference fallback (`epsilon_jacobian`); the parameter VJP is an interface method (`epsilon_vjp_params`) that closed-form predictors implement exactly and a Lux network gets from the AD backend in its `ad` field ([[backends]]). A model with no parameters skips it.
 
 ## 3. Implementation difficulties
@@ -448,7 +448,7 @@ Related: [[analytic]], [[reddiff]], [[factor]], [[energy_network]], [[krylov]], 
 ## Singular Jacobians in the pullback; non-conservative Laplace (2026-11-04, LP-023)
 
 - The dense `implicit_pullback` solve refuses a free-block Jacobian that is singular to working
-  precision ($\mathrm{cond}_1 \cdot \varepsilon \ge 10^{-2}$, on a host copy; skipped for AD number types). At a fold or branch
+  precision ($\mathrm{cond}_1 \cdot \varepsilon \ge 10^{-2}$, on a primal host copy with AD duals stripped). At a fold or branch
   point the implicit function theorem does not apply, and the solve returned Inf/NaN. Tikhonov
   damping, which one review proposed, would return a gradient of a different problem silently.
   The solve uses `ImplicitSolvers.adjoint_solve` after the conditioning check. The Krylov path
@@ -459,6 +459,41 @@ Related: [[analytic]], [[reddiff]], [[factor]], [[energy_network]], [[krylov]], 
   $\lVert J - J^\top \rVert > 2 \cdot 10^{-6} \lVert J \rVert$.
 
 Tests: `test/review_singular.jl` (a stub relation supplies the Jacobian).
+
+## Unstable roots in the pullback (L35, 2026-12-30)
+
+`implicit_pullback` previously refused only non-converged states, not converged unstable roots
+($\operatorname{sym}J_{FF}\not\succ0$, a saddle or maximum), where [[Backpropagation through Implicit Inference]] §6
+says not to backpropagate even though the IFT formula still gives the derivative of that branch
+when $J_{FF}$ is invertible.
+
+`implicit_pullback` now takes `allow_unstable::Bool = false` and checks refusals in strict order:
+
+1. **Non-converged** (`!sol.converged`): always throws `ArgumentError`, even with `allow_unstable = true`.
+2. **Orbit checks** (`!isempty(generators)`): tangent validation and readout invariance along the orbit run before the linear system is formed.
+3. **Nonfinite or singular / nearly singular $J_{FF}$** (`DenseSolve`, including lifted $J_{FF}$ with `generators`):
+   checked on a floating-point primal host copy (`float(LenticulumCore.stop_gradient(Matrix(Jff)))`)
+   **before** stability, so nonfinite entries get a nonfinite diagnosis and a fold or branch point
+   always keeps its `"singular or nearly so … a fold or branch point"` diagnosis regardless of
+   `sol.stable` or `allow_unstable`. Known limits: for a 1×1 free block the condition number is
+   scale-invariant (1 for any nonzero float), so only an exact zero or overflowed reciprocal is
+   caught, not cancellation near zero; `KrylovSolve` forms no $J_{FF}$ and has no dense singularity
+   check.
+4. **Unstable root**: refused by default (`allow_unstable = false`) when `!sol.stable` or, with
+   `DenseSolve`, when `!_stable(primal)` (a saddle or maximum for a gradient field, or a
+   non-dissipative point for a general field). Passing `allow_unstable = true` computes the exact
+   IFT branch derivative of that regular root.
+
+`KrylovSolve` forms no $J_{FF}$, so it has no dense singularity check and relies on `sol.stable`
+alone; with `allow_unstable = true`, MINRES (symmetric energy models) and GMRES both solve regular
+indefinite adjoint systems. The `ChainRulesCore.rrule` of `implicit_infer` calls `implicit_pullback`
+with the default `allow_unstable = false`, so AD through `implicit_infer` refuses unstable roots.
+
+Tests: `test/l35_unstable_pullback.jl` (refusal vs `allow_unstable = true` on the same saddle and
+maximum roots against Newton/closed-form/FD oracles, singular folds keeping the fold diagnosis across
+all flag/opt-in combinations, randomized indefinite `Float64`/`Float32` dense and Krylov systems,
+orbits with `generators`, Zygote `rrule`, ForwardDiff Duals, and all-clamped queries; Krylov fold
+diagnosis recorded as `@test_broken`).
 
 ## Boxed variables in the query drivers (Q25, 2026-11-29)
 
