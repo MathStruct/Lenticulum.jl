@@ -318,12 +318,28 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
             push!(outcomes, Λ <= 0 ? 1 : Z === nothing ? 2 : 3)
         end
         @test sort(unique(outcomes)) == [1, 2, 3]
+    end
 
-        # A known limit, for soft evidence as for a function: where a separator outweighs the relations (precision 1 - 139, with the evidence 262) the draws are too narrow,
-        # by 18 % of the variance, with 1000 as with 12000 chains and 200 as with 800 steps. The cause is not known (`product.md` §5)
-        m, ps, st = one_([1.0, 0.06], [1, -0.5])
-        Zs = runs(k -> first(implicit_sample(m, [0.0], [20.0], ps, st; n = 1000, steps = 200, twisted = true, rng = Xoshiro(k))))
-        @test_broken mean(mean(abs2, Z) for Z in Zs) ≈ 1 / (1 - 0.5 / 0.06^2 + 400) rtol = 0.1
+    @testset "F61: a strong separator can hide missing tails" begin
+        # The posterior exists, but at ρ = 20 the sampler returned only 82–83 % of its variance.
+        prior = relation([0.0;;], 1.0)
+        narrow = relation([0.0;;], 0.06)
+        m, ps, st = product([prior => 1:1, narrow => 1:1], 1; weights = [1, -0.5])
+        draw(ρ, seed; n, steps = 100, likelihood = nothing) = first(implicit_sample(m, [0.0], [ρ], ps, st;
+            n, steps, twisted = true, likelihood, rng = Xoshiro(seed)))
+        for (seed, n) in enumerate((1, 32, 1000))
+            @test_throws "strong separator" draw(20.0, seed; n, steps = 200)
+            @test_throws "strong separator" draw(0.0, seed; n, steps = 200, likelihood = AnyLikelihood(gaussian([0.0], [20.0])))
+        end
+        # The same separator under sharper evidence must remain usable.
+        Zs = runs(k -> draw(40.0, k; n = 500))
+        @test mean(mean(abs2, Z) for Z in Zs) ≈ 1 / (1 - 0.5 / 0.06^2 + 40^2) rtol = 0.1
+
+        # A separator inside a nested product acts only on its mapped coordinate.
+        joint, p, s = product([prior => 1:1, (m, ps, st) => 2:2], 2)
+        sample(ρ) = first(implicit_sample(joint, zeros(2), ρ, p, s; n = 16, steps = 80, twisted = true, rng = Xoshiro(1)))
+        @test_throws "strong separator in coordinate 2" sample([0.0, 20.0])
+        @test all(iszero, sample([20.0, Inf])[2, :])
     end
 
     @testset "Float32, and a network" begin

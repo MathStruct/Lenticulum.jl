@@ -134,23 +134,36 @@ end
 # λᵢ = (α²/σ²) lᵢ/(1 - lᵢ), but the chains follow the product of the *noised* relations, with α²/σ² Σ βᵢlᵢ, and the denoised estimate narrows them once more, by
 # 1 - Σ βᵢlᵢ/B. This is harmless where every relation is wider than σ(tmin).
 # The average of the curvature over a law, evidence included, is its Fisher information, so it is positive for every normalisable law.
-# Per coordinate, and with random signs for the diagonal, so not for fewer than 30 draws.
+# Per coordinate, with random signs for the diagonal. Below 30 draws only the separator check runs.
 # A likelihood given as a function counts like soft evidence, with its average curvature at the draws. But that average can miss a narrow peak or a wall where no draw is, so it can
 # be negative for a valid law. Then nothing is refused: there is a warning if the relations and the soft evidence alone do not hold the law together either.
+_has_separator(::ImplicitDiffusion) = false
+_has_separator(m::ProductRelation) = any(<(0), m.weights) || any(_has_separator, m.relations)
 _check_end(::ImplicitDiffusion, Z, X, t, D, B, a, σ, ps, st, rng, likelihood) = nothing
 function _check_end(m::ProductRelation, Z, X, t, D, B, a, σ, ps, st, rng, likelihood)
     n = size(X, 2)
-    n >= 30 || return nothing
+    n >= 30 || _has_separator(m) || return nothing
     T = eltype(X)
     V = ifelse.(randn(rng, T, size(X)...) .> 0, one(T), -one(T))
     noised, clean = zero(X), zero(X)
-    _add_curvatures!(noised, clean, m, X, t, σ, ps, st, V, one(T))
+    separator = zeros(T, size(X, 1))
+    _add_curvatures!(noised, clean, separator, m, X, t, σ, ps, st, V, one(T))
     average(K) = vec(sum(K; dims = 2)) ./ n
     h, hvar, wall = _likelihood_curvature(likelihood, Z, isinf.(D), T(σ / a))
     e = (σ / a)^2 .* D .+ h                                            # the evidence in the same unit α²/σ²; Inf on a hard clamp
     free = isfinite.(e)
     k = average(clean)
     se = sqrt.(average((clean .- k) .^ 2) ./ n .+ hvar)
+    # F61: even when the evidence restores positive precision, the chains can miss the tails.
+    # Refuse where the separators cancel over a fifth of the evidence even after the other
+    # relations are counted. A valley of a positive-weight mixture alone must not trigger this.
+    # The cutoff is empirical (product.md §5), independent of the width error at tmin.
+    strong = free .& .!wall .& (k .+ e .> 0) .& (e .> 0) .&
+        (max.(k, separator) .+ 3 .* se .< .-e ./ 5)
+    i = findfirst(strong)
+    isnothing(i) || throw(ArgumentError("twisted = true: a strong separator in coordinate $i can make the draws too narrow " *
+        "even with a normalisable product. Check the separator weight and the evidence precision"))
+    n >= 30 || return nothing
     held = .!free .| wall .| (k .+ e .+ 3 .* se .> 0)
     known = likelihood === nothing
     known || all(held .| (k .+ e .- h .> 0)) || @warn "twisted = true: the relations of the product have no normalisable law where the chains end, and no curvature of the likelihood was found that makes up for it. If the likelihood does not hold the law together, the draws mean nothing"
@@ -190,24 +203,26 @@ function _likelihood_curvature(f, Z, C, δ)
         inside = isfinite.(c)
         wall[i] = !all(inside)
         n = count(inside)
-        n > 1 || continue
+        n > 1 || (n == 1 && size(Z, 2) == 1) || continue
         h[i] = sum(c[inside]) / n
         hvar[i] = sum(abs2, c[inside] .- h[i]) / n^2
     end
     return (h, hvar, wall)
 end
 # adds β σ V .* (∂ε/∂x)ᵀV of every single relation to `noised`, and the same over 1 - l to `clean`
-function _add_curvatures!(noised, clean, m::ImplicitDiffusion, X, t, σ, ps, st, V, β)
+function _add_curvatures!(noised, clean, separator, m::ImplicitDiffusion, X, t, σ, ps, st, V, β)
     K = σ .* V .* _eps_vjp_columns(m, X, t, ps, st, V)
     l = sum(K; dims = 2) ./ size(K, 2)
     noised .+= β .* K
-    clean .+= β .* K ./ max.(1 .- l, eps(eltype(X)))
+    denom = max.(1 .- l, eps(eltype(X)))
+    clean .+= β .* K ./ denom
+    β < 0 && (separator .+= β .* vec(l) ./ vec(denom))
     return nothing
 end
-function _add_curvatures!(noised, clean, m::ProductRelation, X, t, σ, ps, st, V, β)
+function _add_curvatures!(noised, clean, separator, m::ProductRelation, X, t, σ, ps, st, V, β)
     for i in eachindex(m.relations)
         c = m.coords[i]
-        _add_curvatures!(view(noised, c, :), view(clean, c, :), m.relations[i], X[c, :], t, σ, ps[i], st[i], V[c, :], β * eltype(X)(m.weights[i]))
+        _add_curvatures!(view(noised, c, :), view(clean, c, :), view(separator, c), m.relations[i], X[c, :], t, σ, ps[i], st[i], V[c, :], β * eltype(X)(m.weights[i]))
     end
     return nothing
 end
