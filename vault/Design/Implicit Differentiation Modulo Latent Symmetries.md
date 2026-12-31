@@ -61,7 +61,7 @@ In Lean: `exists_orbit_branch`, `readout_eq` and `hasGradientAt_readout` in `lea
 
 **What is not new.** The state derivative $-H^\dagger B$ is equation (4) of Arbel and Mairal, transposed to the convention here, and their Proposition 4 has the resulting gradient of an outer objective, direct term minus pseudoinverse term. They prove it for the limit of a gradient flow started at a local minimiser of a Morse–Bott family, without assuming a symmetry. The assumption of a group action gives a shorter proof by the implicit function theorem, covers saddles and shows that an invariant readout has the same gradient for every representative.
 
-The invariance is needed for all nearby $\theta$. For a parameter that breaks the symmetry the formula still returns a number, and that number depends on the representative ([[Observable Derivatives at Constant Rank]] §5). There the theorem is also extended to residuals of constant rank without a group.
+The invariance is needed for all nearby $\theta$. For a parameter that breaks the symmetry the formula still returns a number, and that number can depend on the representative ([[Observable Derivatives at Constant Rank]] §5). There the theorem is also extended to residuals of constant rank without a group.
 
 A loss that selects a particular angle violates the hypothesis. A solver initialisation or a training trajectory can select an angle, but the derivative of that selection requires additional information. See [[Latent Variables and Identifiable Answers]] for the general compatibility equations.
 

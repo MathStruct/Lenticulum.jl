@@ -35,7 +35,7 @@ That number depends on the chosen $W$ and is no derivative.
 
 ## 3. Constant rank
 
-Let $x_0=(h_0,\theta_0)$ be a solution, $h$ in a finite-dimensional space, $F$ and $L$ of class $C^1$ at $x_0$. Choose a projection $Q$ onto $\operatorname{im}J(x_0)$; there is one (`exists_reduction`). The **reduced equations** are $QF=0$. The hypothesis is
+Let $x_0=(h_0,\theta_0)$ be a solution, $h$ in a finite-dimensional space, $\theta$ in a Banach space (finite-dimensional ones included), $F$ and $L$ of class $C^1$ at $x_0$. Choose a projection $Q$ onto $\operatorname{im}J(x_0)$; there is one (`exists_reduction`). The **reduced equations** are $QF=0$. The hypothesis is
 
 > [!definition] constant rank along the reduced equations (`RankAlong`)
 > At every $x$ near $x_0$ with $QF(x)=0$, the rank of $J(x)$ is that of $J(x_0)$.
@@ -101,8 +101,9 @@ In the first row the terms can be read off for $\theta\ne0$: $g=2h$, $J=4h^3$, $
 ## 6. What is not proved
 
 - **Hand argument, not in Lean.** For one real parameter, if $\ell$ is continuous at a transition $\theta_*$, differentiable beside it, and the formula has the same limit $d$ from both sides, then $\ell'(\theta_*)=d$, by the mean value theorem. This is a sufficient condition for a gradient to continue across a change of rank. In terms of singular
-  values the contributions $(gv_j)(u_j^\top B)/\sigma_j$ of the vanishing $\sigma_j$ have to converge, with the same limit on both sides. A condition on $F$ and $L$ at $\theta_*$ alone that guarantees it is the open part of RQ-024.
-- **Hand argument, not in Lean.** If $(J\;B)$ is onto at $x_0$, then $Dc(\theta_0)$ is onto $\ker Q$. By the implicit function theorem the parameters with a solution form a $C^1$ surface, and its tangent space at $\theta_0$ is the space of compatible perturbations.
+  values, the **sum** of the contributions $(gv_j)(u_j^\top B)/\sigma_j$ of the vanishing $\sigma_j$ has to converge, with the same limit on both sides, if the rest of the formula does. Convergence of each contribution is sufficient and not necessary, since they can cancel: for $f(t)=t\sin\log\lvert t\rvert$ (with $f(0)=0$),
+  $F=(t(h_1-f(t)),\,t^2(h_2-f(t)))$ and $L=h_1-h_2$ the contributions are $f'(t)$ and $-f'(t)$, without a limit at $0$, and their sum is $0$. A condition on $F$ and $L$ at $\theta_*$ alone that guarantees it is the open part of RQ-024.
+- **Hand argument, not in Lean.** Let the space of $\theta$ or that of the values of $F$ be finite-dimensional. If $(J\;B)$ is onto at $x_0$, then $Dc(\theta_0)$ is onto $\ker Q$. By the implicit function theorem the parameters with a solution form a $C^1$ surface, and its tangent space at $\theta_0$ is the space of compatible perturbations.
 - **Expectation.** The same results for an infinite-dimensional $h$, if the kernel and the range of $J$ have closed complements and $\dim\ker$ is replaced by a suitable condition. Not worked out.
 - **Not treated.** Distances: all statements are local and give no size of the neighbourhood, no bound on $D\ell$ and no numerical test for constant rank. A small singular value and a zero one are different cases here, and rounding cannot always tell them apart.
 - Mathlib (v4.37.1) has the implicit function theorem but, as far as a text search shows, no constant rank theorem. `exists_chart` is the part of it that is needed here.
@@ -117,14 +118,16 @@ The residual is $r_F$ on the free coordinates. The parameters are $z_0$, $\rho$ 
 | without `generators`, `KrylovSolve()` | the same, **if** $J_{FF}$ is regular | regularity. On an orbit or at a fold it can return a number with no test behind it |
 | with `generators` | $\ker J_{FF}$ is the tangent space of the orbit at the answer (dense, up to the condition limit), and $\bar z$ vanishes on it. If the relation keeps the symmetry for all nearby parameters **and** the readout is invariant on the orbit, the result is the derivative of the readout (§3) | both conditions. It tests the relation, the evidence and the readout at this answer and these parameters only (the table in [[orbits]] §3) |
 
-**A perturbation that breaks the symmetry.** With `generators` the function returns a cotangent for *every* parameter, also for those that break the symmetry when they move. These entries are no derivatives. They depend on which point of the orbit the solver found. For the energy of the fourth counterexample, with $\varepsilon$ as a network parameter
+**A perturbation that breaks the symmetry.** With `generators` the function returns a cotangent for *every* parameter, also for those that break the symmetry when they move. For these there is no guarantee that the entries are derivatives, and they can depend on which point of the orbit the solver found. For the energy of the fourth counterexample, with $\varepsilon$ as a network parameter
 and $\bar z=2z$, the function returned $-1$, $1$, $0$ and $-0.765$ at the angles $0$, $\pi$, $\pi/2$ and $0.7$, dense and matrix-free (measured on 2026-12-31 with a script that is not in the repository). The minimisers have no derivative there: for $\varepsilon\ne0$ the minimum is at $-\operatorname{sign}(\varepsilon)$ times the first axis, so
-$\|h\|^2=1+\lvert\varepsilon\rvert+O(\varepsilon^2)$. The soft targets have the same problem, tested in `lib/VariationalDiffusion.jl/test/f34_orbits.jl` ("a parameter that breaks the symmetry").
+$\|h\|^2=1+\lvert\varepsilon\rvert+O(\varepsilon^2)$. The soft targets have the same problem: the one-sided slopes of $\|u\|^2$ have opposite signs, tested in `lib/VariationalDiffusion.jl/test/f34_orbits.jl` ("a parameter that breaks the symmetry").
 
-What may be used is the pairing of the cotangents with perturbations that keep the symmetry: the sum of $\bar\rho$ over coordinates that are rotated into each other, not its entries, and the parameters of a network that is invariant by construction for all their values. A training step on a network that is
-invariant only at its present parameters uses entries that mean nothing.
+It need not go wrong. For $\frac14(\|h\|^2-1-t)^2+t^2h_2^2$ every $t\ne0$ breaks the symmetry, and the formula gives the right derivative $1$ of $\|h\|^2=1+t$ at every point of the circle. The function cannot tell the two cases apart.
 
-**For L36.** An observable derivative needs from the caller (i) the generators, (ii) that the readout is invariant on the whole orbit, (iii) the parameters that keep the symmetry. (i) can be refuted at one point, (ii) and (iii) can be refuted by a second representative: solve the adjoint at $gz$ as well and compare. Agreement is no proof. At a change of
+What may be used without a further argument is the pairing of the cotangents with perturbations that keep the symmetry: the sum of $\bar\rho$ over coordinates that are rotated into each other, not its entries, and the parameters of a network that is invariant by construction for all their values. A training step on a network that is
+invariant only at its present parameters uses entries that may mean nothing.
+
+**For L36.** An observable derivative needs from the caller (i) the generators, (ii) that the readout is invariant on the whole orbit, (iii) which parameters keep the symmetry. (i) can be refuted at one point. A second representative can refute the result: solve the adjoint at $gz$ as well and compare. If the two differ, there is no derivative that holds on the whole orbit. Agreement is no proof. At a change of
 rank the policy has to be a refusal or a one-sided report.
 
 Related: [[Implicit Differentiation Modulo Latent Symmetries]], [[Latent Variables and Identifiable Answers]], [[Morse-Bott Critical Manifolds]], [[Backpropagation through Implicit Inference]],

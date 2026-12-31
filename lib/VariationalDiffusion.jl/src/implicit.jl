@@ -729,8 +729,9 @@ regular indefinite system when `allow_unstable = true`.
 With `generators`, the known symmetries of the query as in [`implicit_infer`](@ref), the answer is one of an
 orbit and ``J_{FF}`` is singular along it. A readout ``\\ell`` that is the same on the whole orbit still has a
 gradient, from the adjoint across the orbit. Throws if `z̄` has a part along the orbit: then ``\\ell`` is not
-invariant. A `z̄` without one does not prove that it is. The cotangents are derivatives only for changes of `z₀`, `ρ`
-and the parameters that keep the symmetry; the other entries depend on which point of the orbit `sol` is.
+invariant. A `z̄` without one does not prove that it is. The cotangents are derivatives for changes of `z₀`, `ρ`
+and the parameters that keep the symmetry. For other changes there is no guarantee that they are, and they can depend on
+which point of the orbit `sol` is.
 """
 function implicit_pullback(m::AbstractImplicitRelation, sol::ImplicitSolution, z₀, ρ, z̄, ps, st;
                            linsolve::AbstractLinearSolve = DenseSolve(), generators = (),

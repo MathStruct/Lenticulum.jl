@@ -143,8 +143,9 @@ end
         end
     end
 
-    # V129: soft targets of equal precision at the centre keep the rotations, and a target that moves off it breaks them. The cotangent of
-    # the target is then no derivative, although the readout |u|² is invariant: it depends on which answer of the orbit was found.
+    # V129: soft targets of equal precision at the centre keep the rotations, and a target that moves off it breaks them. The readout |u|²
+    # is invariant, but its minimum has a kink there: the answer turns to the side of the target. The cotangent of the target is the slope on
+    # the side of the answer that was found.
     # `vault/Design/Observable Derivatives at Constant Rank.md` §7; in Lean `tilted_circle`.
     @testset "a parameter that breaks the symmetry ($(nameof(typeof(ls))))" for ls in (DenseSolve(), KrylovSolve())
         soft = [0.3, 0.3, 0.3, 0, 0, Inf]
@@ -158,8 +159,19 @@ end
         @test sum(g₊.ρ[1:3]) ≈ sum(g₋.ρ[1:3]) rtol = 1e-8
         @test g₊.ps.K ≈ g₋.ps.K rtol = 1e-8
         # what breaks it has the opposite sign at the opposite answer
-        @test norm(g₊.z₀[1:3]) > 1e-2
-        @test_broken g₊.z₀[1:3] ≈ g₋.z₀[1:3] rtol = 1e-3
+        @test g₊.z₀[1:3] ≈ -g₋.z₀[1:3] rtol = 1e-8
+        # the two slopes of |u|² when the target moves along e: the stable answer lies on the side of the target
+        e, h = s₊.z[1:3] ./ norm(s₊.z[1:3]), 1e-4
+        function moved(δ)
+            s, = implicit_infer(m, [δ .* e; 0; 0; 1.0], soft, ps, (;); z_init = δ > 0 ? s₊.z : s₋.z, tol = 1e-12, linsolve = ls)
+            @test s.converged && s.stable && sign(dot(s.z[1:3], e)) == sign(δ)
+            return sum(abs2, s.z[1:3])
+        end
+        centre = sum(abs2, s₊.z[1:3])
+        right, left = (moved(h) - centre) / h, (centre - moved(-h)) / h
+        @test right > 0.05 && left < -0.05
+        @test dot(g₊.z₀[1:3], e) ≈ right rtol = 1e-3
+        @test dot(g₋.z₀[1:3], e) ≈ left rtol = 1e-3
     end
 
     @testset "in Float32, with rotations about random axes ($(nameof(typeof(ls))))" for ls in (DenseSolve(), KrylovSolve(rtol = 1e-6))
