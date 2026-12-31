@@ -553,6 +553,18 @@ The sweep's steps are factors of 10 (curved Float64, linear Float32), 100 (linea
   backend the singularity test compares with $\varepsilon$ and not with the error of the differences: at $\kappa = 10^{11}$ no digit is right and nothing is said.
 - **A change of branch.** Where a branch ends and the answer jumps to another, the gradient is that of the branch returned. It says nothing about the jump.
 
+## The root behind a gradient (Q70, 2026-12-31)
+
+**The criterion, written before the sweep** (after a pilot on instances 1 to 4 of Q68's sweep). The estimate $e$ is the relative change of the
+adjoint state under one Newton step. A gradient with $e < 10^{-2}$ is returned as it is, one with $10^{-2} \le e < 1/4$ with a warning, and one with
+$e \ge 1/4$ is refused. With the true relative error known from the 256-bit oracle, the diagnostic is accepted if on fresh instances, with an AD backend and after `implicit_infer`,
+
+1. no gradient with an error above $2\cdot10^{-2}$ comes back without a warning;
+2. nothing with an error below $5\cdot10^{-3}$ is flagged at a condition number up to the limits of the table above, in Float64 and Float32;
+3. no gradient with an error below $10^{-1}$ is refused at any condition number of the sweep.
+
+Without a backend, and at the exact root rounded (which no solver returns), the counts are reported.
+
 ## Boxed variables in the query drivers (Q25, 2026-11-29)
 
 A closure that captures a variable assigned more than once gets it in a `Core.Box`: every read is
