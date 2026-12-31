@@ -327,7 +327,7 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
         m, ps, st = product([prior => 1:1, narrow => 1:1], 1; weights = [1, -0.5])
         draw(ρ, seed; n, steps = 100, likelihood = nothing) = first(implicit_sample(m, [0.0], [ρ], ps, st;
             n, steps, twisted = true, likelihood, rng = Xoshiro(seed)))
-        for (seed, n) in enumerate((1, 32, 1000))
+        for (seed, n) in enumerate((60, 200, 1000))
             @test_throws "strong separator" draw(20.0, seed; n, steps = 200)
             @test_throws "strong separator" draw(0.0, seed; n, steps = 200, likelihood = AnyLikelihood(gaussian([0.0], [20.0])))
         end
@@ -335,18 +335,59 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
         Zs = runs(k -> draw(40.0, k; n = 500))
         @test mean(mean(abs2, Z) for Z in Zs) ≈ 1 / (1 - 0.5 / 0.06^2 + 40^2) rtol = 0.1
 
-        # A valid chain p(x, z) p(z, y) / p(z) with evidence on z is not refused for a single draw either. With one set of random signs 23 % of the seeds refused it
+        # A valid chain p(x, z) p(z, y) / p(z) with evidence on z. The first version refused it for a single draw in 23 % of the seeds
         c = -3:0.1:3
         w = normalize(exp.(-c .^ 2 ./ 2), 1)
         pair = relation([0.5 .* c'; c'], 0.5, w)
         chain, cp, cs = product([pair => 1:2, pair => [3, 2], relation(reshape(collect(c), 1, :), 0.5, w) => 2:2], 3; weights = [1, 1, -1])
-        @test all(1:60) do seed
-            all(isfinite, first(implicit_sample(chain, zeros(3), [0.0, 1.2, 0.0], cp, cs; n = 1, steps = 60, twisted = true, rng = Xoshiro(seed))))
+
+        # What the check says over many seeds. It counts the different states drawn, not the sets of random signs that one state is probed with: with these, 5 % of the
+        # seeds refused the first product below at n = 1, and all of them returned a draw of the second, which has no law, without a word (review of #284)
+        function verdicts(r, ρ, n; likelihood = nothing, seeds = 100)
+            out = Vector{Symbol}(undef, seeds)
+            Threads.@threads for k in 1:seeds
+                log = Test.TestLogger()
+                out[k] = Base.CoreLogging.with_logger(log) do
+                    try
+                        implicit_sample(r[1], zeros(length(ρ)), ρ, r[2], r[3]; n, steps = 100, twisted = true, likelihood, rng = Xoshiro(k))
+                        isempty(log.logs) ? :accepted : occursin("different states", log.logs[1].message) ? :undecided : :warned
+                    catch e
+                        e isa ArgumentError || rethrow()
+                        occursin("strong separator", e.msg) ? :strong : occursin("no normalisable law", e.msg) ? :nolaw : rethrow()
+                    end
+                end
+            end
+            return Set(out)
         end
+        wide = product([prior => 1:1, relation([0.0;;], 0.5) => 1:1], 1; weights = [1, -0.5])
+        cases = (                                                                   # what is right, and with how many draws it has to be found
+            (wide, [0.0], AnyLikelihood((Z, v) -> vec(-2 .* Z .^ 4)), :accepted),
+            ((m, ps, st), [40.0], nothing, :accepted),
+            ((chain, cp, cs), [0.0, 1.2, 0.0], nothing, :accepted),
+            ((m, ps, st), [20.0], nothing, :strong),
+            (wide, [0.5], nothing, :nolaw))
+        for (r, ρ, likelihood, right) in cases
+            @test verdicts(r, ρ, 1; likelihood) == verdicts(r, ρ, 2; likelihood) == Set([:undecided])
+            @test verdicts(r, ρ, 30; likelihood) ⊆ Set([right, :undecided])         # resampling can leave fewer than 20 states
+            @test verdicts(r, ρ, 60; likelihood) == Set([right])
+        end
+        # a clamp on all that the separator sees leaves nothing to check
+        @test verdicts((chain, cp, cs), [0.0, Inf, 0.0], 1) == Set([:accepted])
+
+        # The standard error by hand: copies of a state add nothing to it, and one state has none
+        K, share = [1.0 2.0 4.0], [0.5, 0.25, 0.25]
+        k = VariationalDiffusion._shared_average(K, share)
+        @test k == [2.0]
+        @test VariationalDiffusion._shared_variance(K, k, share) ≈ [(0.5^2 * 1 + 0.25^2 * 4) * 3 / 2]
+        @test VariationalDiffusion._shared_variance([1.0;;], [1.0], [1.0]) == [Inf]
+
+        # Known limits (`twisted.md`). For a few draws a product without a law gives a warning, no error. And a wide separator is refused, although its draws are right
+        @test_broken verdicts(wide, [0.5], 1) == Set([:nolaw])
+        @test_broken verdicts(wide, [2.0], 60) == Set([:accepted])
 
         # A separator inside a nested product acts only on its mapped coordinate.
         joint, p, s = product([prior => 1:1, (m, ps, st) => 2:2], 2)
-        sample(ρ) = first(implicit_sample(joint, zeros(2), ρ, p, s; n = 16, steps = 80, twisted = true, rng = Xoshiro(1)))
+        sample(ρ) = first(implicit_sample(joint, zeros(2), ρ, p, s; n = 60, steps = 80, twisted = true, rng = Xoshiro(1)))
         @test_throws "strong separator in coordinate 2" sample([0.0, 20.0])
         @test all(iszero, sample([20.0, Inf])[2, :])
     end

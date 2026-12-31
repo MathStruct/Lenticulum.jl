@@ -50,7 +50,7 @@ with the same kind of smoothing bias as single relations, and sampling needs cor
 (`product.md` §3, §5).
 A strong separator can make the draws too narrow even when evidence restores a normalisable law.
 `implicit_sample(...; twisted = true)` rejects large cancellations of evidence precision
-detected at the draws (`product.md` §5). This local check can miss errors in the tails.
+detected at the draws (`product.md` §5), and warns if there are too few draws to tell. This local check can miss errors in the tails.
 An empty explicit coordinate mapping raises `ArgumentError`.
 """
 struct ProductRelation{M<:Tuple,W<:AbstractVector} <: AbstractImplicitRelation

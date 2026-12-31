@@ -29,13 +29,28 @@ the second differences do not measure confinement by a wall.
 The cutoff is empirical. In the example of [[product]] §5 the relations cancel 34 % of
 the evidence precision at $\rho=20$, 15 % at $30$ and 9 % at $40$. The regression test
 checks refusal at $20$ and compares the second moment at $40$ with the exact Gaussian
-variance. This check also runs below 30 chains, including the default single draw. The
-curvature is estimated with random signs, so few draws are probed with several sets of
-signs, at least 30 columns in all. With one set for a single draw the off-diagonal terms
-decided: a valid chain $p(x,z)\,p(z,y)/p(z)$ with evidence on $z$ was refused in 93 of 400
-seeds, and with 30 columns in none.
+variance.
 
-**Limits.** A coordinate check can miss cancellation along a slanted direction. The cutoff
+**What counts as evidence.** The standard error is that of an average over independent
+states. Resampling copies chains, and a copy says nothing new, so each different state
+enters once, with its share $w_j$ of the draws:
+$\mathrm{SE}^2=\frac{m}{m-1}\sum_j w_j^2\,(K_j-k)^2$ for $m$ states. Random signs for the
+diagonal are drawn once per state. More sets of signs for one state would only remove the
+error of the signs. An earlier version did this below 30 draws, counted the sets as states, and
+let chance decide: with one draw it refused a valid product in 5 of 100 seeds and
+returned a draw of a product without a law in all of them.
+
+**Too few states.** With fewer than 30 draws, or fewer than 20 different states among them,
+the separator check decides nothing. If a separator sees a coordinate that is not clamped,
+a warning says that it was not checked. **The default is a single draw, so there the warning
+always comes.** Draw more at once to have the answer: with 400 seeds each and seven
+combinations of product and evidence, every one was judged rightly at $n=40$ and $60$. At
+$n=30$ resampling left too few states in up to 16 % of the seeds, and the others were judged
+rightly. The checks for a law and for the width run from 30 draws on, whatever the number of states.
+
+**Limits.** For a few draws the answer is a warning, not a refusal, also for a product without a
+law. States can share ancestors from an earlier resampling; they are counted as
+independent all the same. A coordinate check can miss cancellation along a slanted direction. The cutoff
 sees only the share of the evidence that is cancelled, but the width of the separator
 matters too. Measured without the check, for $\mathcal N(0,1)$ over the root of
 $\mathcal N(0,s^2)$, in the last two rows independently in 10 coordinates (16 runs of 1000
@@ -52,4 +67,5 @@ chains, 200 steps):
 | 0.06, 10 coordinates | 0.10 | 0.95 ± 0.01 | accepts |
 
 So accepted draws can still be up to 10 % too narrow, and a wide separator is refused
-without need.
+without need. The table was measured before the states were counted; the cutoff is the same.
+The first and the last limit are `@test_broken` in `test/f60_likelihood.jl`.

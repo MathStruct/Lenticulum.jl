@@ -39,6 +39,13 @@ Codex wrote it, Claude read it on 2026-12-30 at `0bd861328`, with probe scripts.
 | The cutoff sees only the share of the evidence that is cancelled. Wide separators are refused although their draws are right, and accepted draws can be up to 10 % too narrow | yes | Stated with the measurements in [[twisted]]. The cutoff is unchanged |
 | The error does not say what helps | yes | It names a smaller weight or sharper evidence |
 
+The second review (Codex, 2026-12-30, at `0fc6099884`) was followed on `claude/f61-small-samples`, which replaces #284:
+
+| finding | right? | what was done |
+|---|---|---|
+| The columns of signs of the correction above are counted as independent states, so the refusal depends on the seed: a valid product with the likelihood $\exp(-2z^4)$ is refused at seeds 5, 25 and 34 for $n=1$ | yes, 5 of 100 seeds | The error counts different states, and also no longer the copies of resampling. With fewer than 20 states or 30 draws a warning says that nothing was decided. Tests over 100 seeds at $n=1$, 2, 30 and 60, with valid products, a strong separator and a product without a law |
+| At $\rho=0.5$ a product without a law returns a finite draw for $n=1$ | yes, 100 of 100 seeds | The warning. It is no refusal: `@test_broken` and [[twisted]], "Limits" |
+
 ## Energy discrepancy (L13, #265)
 
 The argument for $w=1$, the kernels, the conditioning on unperturbed channels and the derivative at excluded states were found right.
