@@ -265,7 +265,7 @@ function _through_orbit(generators, (; pull, shift, orbit), m, roots, ρ, ps, st
 end
 _factor_roots(prox, m, z₀, ρ, ps, st, generators, broken = ()) =
     _implicit_roots(m, z₀, ρ, ps, st, broken; linsolve = prox.linsolve, tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters,
-                   step = prox.step, nstarts = prox.nstarts, spread = prox.spread, generators)
+                   evidence_ulps = _resolve_ulps(prox), step = prox.step, nstarts = prox.nstarts, spread = prox.spread, generators)
 _some_answer(roots) = isempty(roots) ? throw(ArgumentError(
     "no stable answer found, so the weights of the message are unknown; try more starts or a larger spread")) : roots
 

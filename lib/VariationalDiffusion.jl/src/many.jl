@@ -104,7 +104,7 @@ _ccol(c, a) = view(c, :, a)
 """
     implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps, st; Z_init = Z₀,
                         tol = default_tolerance(m, Z₀, ps), maxiters = 200, step = 0.05, method = :auto,
-                        radius = nothing) -> (Vector{ImplicitSolution}, st)
+                        radius = nothing, evidence_ulps = 2 by default, 0 with `tol`) -> (Vector{ImplicitSolution}, st)
 
 [`implicit_infer`](@ref) for many queries at once: column `b` of `Z₀` is a query (its clamps
 and soft targets), all with the same precisions `ρ`, warm-started from column `b` of `Z_init`.
@@ -129,7 +129,7 @@ The solve returns the final state.
 """
 function implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps, st; Z_init = Z₀,
                              tol = nothing, maxiters::Integer = 200, step = 0.05, method::Symbol = :auto,
-                             radius = nothing)
+                             radius = nothing, evidence_ulps::Real = tol === nothing ? _EVIDENCE_ULPS : 0)
     method in (:auto, :newton, :trust_region) ||
         throw(ArgumentError("method must be :auto, :newton or :trust_region, got :$method"))
     method === :auto && (method = _has_energy(m) ? :trust_region : :newton)
@@ -152,6 +152,8 @@ function implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps,
         return G[free, :] .+ P.diag .* (U .- Z₀[free, cols])
     end
     residual_norms(R) = vec(sqrt.(sum(abs2, R; dims = 1)))
+    rounding = _evidence_rounding(Z, evidence_ulps)
+    stopping_norms(U, R, cols) = residual_norms(_beyond_rounding.(R, U, Z₀[free, cols], ρF, rounding))
     if method === :newton
         scale(U, cols) = map(norm, eachcol(states(U, cols)))
         function system(U, cols)
@@ -159,7 +161,7 @@ function implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps,
             blocks = [Jb[:, :, b] .+ P for b in eachindex(cols)]
             return (map(_stable, blocks), map(A -> r -> A \ r, blocks))
         end
-        problem = (; residual, scale, system, residual_norms, round_steps = true)
+        problem = (; residual, scale, system, residual_norms, stopping_norms, round_steps = true)
         alg = ImplicitSolvers.NewtonDescent(; step)
     else
         energetic = _has_energy(m)
@@ -182,7 +184,7 @@ function implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps,
             E, stref[] = _energy_many(m, states(U, cols), ps, stref[])
             return E .+ vec(sum(abs2, ρF .* (U .- Z₀[free, cols]); dims = 1)) ./ 2
         end
-        problem = (; residual, scale = trust_scale, merit, model, stable, residual_norms, round_steps = true)
+        problem = (; residual, scale = trust_scale, merit, model, stable, residual_norms, stopping_norms, round_steps = true)
         alg = _trust_region(DenseSolve(), radius, _arith_eps(m, Z₀, ps))
     end
     U, reports, flags = ImplicitSolvers.solve_columns(problem, Z[free, :], alg;

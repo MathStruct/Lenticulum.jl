@@ -6,6 +6,12 @@
 
 > Sources: original to this repository; the notes, tests and benchmarks named in each entry.
 
+## 2026-12-30
+
+**Q58** (Claude Opus, reviewed by Gemini Neon and Codex). With precise evidence the default stopping rule of `implicit_infer` allows for each coordinate's rounding separately. Explicit tolerances stay strict by default and the report keeps the full residual. See `lib/VariationalDiffusion.jl/src/implicit.md` §10 and [[LP-124 Findings of the reviews of December 2026]].
+
+Both package suites passed on Julia 1.13.1. The strengthened Q58 tests also passed separately (40 solver and 259 diffusion assertions), as did the strong-evidence circle test (66 assertions per precision). Other dependants, Julia 1.12 and physical GPUs were not tested locally.
+
 ## 2026-12-29
 
 **Q36** (Daniel, 2026-12-06 and 2026-12-29): translated pages mirror the English ones. The seven Chinese notes of `vault/zh/` stand beside their originals as `<note>.zh.md`, and `README.zh-CN.md` is on the site as the translation of the README; the page that listed them is a section of `Start Here.zh.md`. They are in the site's explorer, search, graph and bibliography no longer. Every note offers English, German and Chinese at its upper right (the engine's option `languages`), and is shown in English where there is no translation; the choice is kept. The old addresses `zh/…` lead to the new ones. How to add one: `docs/site/README.md`.
