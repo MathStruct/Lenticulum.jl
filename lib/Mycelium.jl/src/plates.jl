@@ -407,7 +407,8 @@ function _group_plan(g::FactorGraph, grp::Vector{MessageTask}, index::EdgeMessag
     return _GroupPlan(identity.(factors), first.(l1), edges, target, rows, any(t -> g.edges[t.edge].detach, grp), ep,
                       tied ? nothing : [h.params for h in nodes])
 end
-tasks(s::PlateSchedule) = reduce(vcat, s.groups; init = MessageTask[])
+# without `init`, which would copy the tasks once per group
+tasks(s::PlateSchedule) = isempty(s.groups) ? MessageTask[] : reduce(vcat, s.groups)
 
 """
     plate_schedule(g, replica_tasks; plate = nothing) -> PlateSchedule
