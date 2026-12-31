@@ -96,7 +96,14 @@ end
 solution!(x, P::KrylovPlan) = solution!(x, P, P.b)
 function solution!(w, P::KrylovPlan, g)
     ImplicitSolvers.reinit!(P.cache; b = g)
-    x, report = ImplicitSolvers.solve!(P.cache)
+    x, report = try
+        ImplicitSolvers.solve!(P.cache)
+    catch err
+        # a block of the preconditioner is singular (rank loss): a loud failure, recorded as one
+        occursin("reconditioner is not positive definite", sprint(showerror, err)) || rethrow()
+        P.converged = false
+        return fill!(w, NaN)
+    end
     P.iterations += report.iterations
     P.converged &= report.converged
     return copyto!(w, x)
