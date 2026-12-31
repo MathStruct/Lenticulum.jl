@@ -32,21 +32,23 @@ checks refusal at $20$ and compares the second moment at $40$ with the exact Gau
 variance.
 
 **What counts as evidence.** The standard error is that of an average over independent
-states. Resampling copies chains, and a copy says nothing new, so each different state
-enters once, with its share $w_j$ of the draws:
-$\mathrm{SE}^2=\frac{m}{m-1}\sum_j w_j^2\,(K_j-k)^2$ for $m$ states. Random signs for the
-diagonal are drawn once per state. More sets of signs for one state would only remove the
-error of the signs. An earlier version did this below 30 draws, counted the sets as states, and
-let chance decide: with one draw it refused a valid product in 5 of 100 seeds and
-returned a draw of a product without a law in all of them.
+states. Resampling copies chains, and a copy says nothing new. Let chain $j$ have given the
+share $w_j$ of the draws, with the mean $\bar K_j$ over its copies, and let $S=\sum_j w_j^2$. Then
+$$\mathrm{SE}^2=\frac{S}{1-S}\sum_j w_j\,(\bar K_j-k)^2 ,$$
+which is unbiased for independent $\bar K_j$ of equal variance and fixed shares, since then
+$\mathbb E\sum_j w_j(\bar K_j-k)^2=\sigma^2(1-S)$ and $\mathrm{Var}\,k=\sigma^2S$. Several sets of random
+signs for one chain are averaged in $\bar K_j$ and are not counted as states. The first version
+counted them: with one draw it refused a valid product in 5 of 100 seeds, and returned a draw of
+a product without a law in all of them.
 
-**Too few states.** With fewer than 30 draws, or fewer than 20 different states among them,
-the separator check decides nothing. If a separator sees a coordinate that is not clamped,
-a warning says that it was not checked. **The default is a single draw, so there the warning
-always comes.** Draw more at once to have the answer: with 400 seeds each and seven
-combinations of product and evidence, every one was judged rightly at $n=40$ and $60$. At
-$n=30$ resampling left too few states in up to 16 % of the seeds, and the others were judged
-rightly. The checks for a law and for the width run from 30 draws on, whatever the number of states.
+**Too few states.** The separator check decides nothing with fewer than 30 draws, or if the
+effective number of states $1/S$ is below 20. A warning then says so, if a separator sees a
+coordinate that is not clamped (from 30 draws on only if that coordinate has evidence). **The default is a single
+draw, so there the warning always comes.** Draw 60 or more at once to have the answer. With 400
+seeds for each of seven combinations of product and evidence, no answer was wrong. Undecided were up to
+61 % of the seeds at $n=30$, 17 % at $n=40$ and none at $n=60$. Sharper
+evidence or more relations can need more draws. The checks for a law and for the width are those
+from before, over all draws from 30 on, whatever the number of states.
 
 **Limits.** For a few draws the answer is a warning, not a refusal, also for a product without a
 law. States can share ancestors from an earlier resampling; they are counted as

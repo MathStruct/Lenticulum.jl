@@ -116,11 +116,7 @@ function _sample_twisted(m, z₀, ρ, ps, st, ::Type{T}; n, steps, start, rng, l
     i = _systematic(rng, state.logw)
     a, σ = T(alpha(s, last(ts))), T(sigma(s, last(ts)))
     Z = ifelse.(C, z, (state.X[:, i] .- σ .* state.E[:, i] ./ B) ./ a)
-    # Resampling copies chains. A copy is no second state, so the checks see every state once, with its share of the draws
-    first_copy = unique(j -> i[j], eachindex(i))
-    copies = zeros(T, n)
-    foreach(j -> copies[j] += 1, i)
-    _check_end(m, Z[:, first_copy], state.X[:, i[first_copy]], copies[i[first_copy]] ./ T(n), n, last(ts), D, B, a, σ, ps, state.st, rng, likelihood)
+    _check_end(m, Z, state.X[:, i], i, last(ts), D, B, a, σ, ps, state.st, rng, likelihood)
     return (Z, state.st)
 end
 
@@ -138,50 +134,52 @@ end
 # λᵢ = (α²/σ²) lᵢ/(1 - lᵢ), but the chains follow the product of the *noised* relations, with α²/σ² Σ βᵢlᵢ, and the denoised estimate narrows them once more, by
 # 1 - Σ βᵢlᵢ/B. This is harmless where every relation is wider than σ(tmin).
 # The average of the curvature over a law, evidence included, is its Fisher information, so it is positive for every normalisable law.
-# Per coordinate, with random signs for the diagonal, and only from 30 draws on. The standard errors count the different states that were drawn, not the draws or the sets of signs:
-# more signs for one state say nothing about other states. With fewer than 30 draws or `ENOUGH_STATES` states the separator check is not decided, and a warning says so (F61, `twisted.md`).
+# Per coordinate, with random signs for the diagonal, and only from 30 draws on.
 # A likelihood given as a function counts like soft evidence, with its average curvature at the draws. But that average can miss a narrow peak or a wall where no draw is, so it can
 # be negative for a valid law. Then nothing is refused: there is a warning if the relations and the soft evidence alone do not hold the law together either.
-# With 20 states a difference of 3 standard errors has the probability 0.4 % on one side (Student, 19 degrees of freedom), hardly more than with many (0.1 %). 30 draws often leave no 30 states
+# The separator check asks for a standard error over independent states. Copies of a chain from resampling are one state, and so are several sets of signs for it (F61, `twisted.md`).
+# With 20 states a difference of 3 standard errors has the probability 0.4 % on one side (Student, 19 degrees of freedom), hardly more than with many (0.1 %)
 const ENOUGH_STATES = 20
-# The coordinates that a relation with a negative weight sees; the weights along a path through nested products multiply
-_separated(::ImplicitDiffusion, d, β = 1) = fill(β < 0, d)
-function _separated(m::ProductRelation, d, β = 1)
+# The coordinates that a relation with a negative weight sees; the weights along a path through nested products multiply, in the arithmetic of `_add_curvatures!`
+_separated(::ImplicitDiffusion, d, β) = fill(β < 0, d)
+function _separated(m::ProductRelation, d, β)
     seen = falses(d)
     for i in eachindex(m.relations)
-        seen[m.coords[i]] .|= _separated(m.relations[i], length(m.coords[i]), β * m.weights[i])
+        seen[m.coords[i]] .|= _separated(m.relations[i], length(m.coords[i]), β * typeof(β)(m.weights[i]))
     end
     return seen
 end
-_check_end(::ImplicitDiffusion, Z, X, share, n, t, D, B, a, σ, ps, st, rng, likelihood) = nothing
-function _check_end(m::ProductRelation, Z, X, share, n, t, D, B, a, σ, ps, st, rng, likelihood)
-    states = size(X, 2)
-    undecided = (n < 30 || states < ENOUGH_STATES) && any(_separated(m, size(X, 1)) .& isfinite.(D))
-    if n >= 30
-        _check_curvature(m, Z, X, share, !undecided, t, D, B, a, σ, ps, st, rng, likelihood)
+# `origin[j]` is the chain that draw j is a copy of
+_check_end(::ImplicitDiffusion, Z, X, origin, t, D, B, a, σ, ps, st, rng, likelihood) = nothing
+function _check_end(m::ProductRelation, Z, X, origin, t, D, B, a, σ, ps, st, rng, likelihood)
+    T, n = eltype(X), size(X, 2)
+    separated = _separated(m, size(X, 1), one(T)) .& isfinite.(D)
+    if n < 30
+        any(separated) && @warn "twisted = true: the product has a separator, and $n draws are too few to check whether it has a normalisable law and whether the draws are wide enough. " *
+            "Draw more at once, n = 60 for example, to have it checked"
+        return nothing
     end
-    undecided && @warn "twisted = true: $n draws of $states different states are too few to check whether the separators of the product leave it normalisable, and the draws wide enough. " *
-        "Draw more at once, n = 60 for example, to have it checked"
-    return nothing
-end
-function _check_curvature(m, Z, X, share, separators, t, D, B, a, σ, ps, st, rng, likelihood)
-    T = eltype(X)
+    states = 1 / sum(abs2, _shares(origin))                            # their effective number: 1 if one chain gave nearly all draws
+    enough = states >= ENOUGH_STATES
+    enough || !any(separated .& (likelihood !== nothing .|| D .> 0)) ||
+        @warn "twisted = true: the $n draws count as only $(round(states; sigdigits = 2)) independent states, too few to check whether the separators of the product make them too narrow. Draw more at once"
     V = ifelse.(randn(rng, T, size(X)...) .> 0, one(T), -one(T))
     noised, clean = zero(X), zero(X)
     separator = zeros(T, size(X, 1))
-    _add_curvatures!(noised, clean, separator, m, X, share, t, σ, ps, st, V, one(T))
-    average(K) = _shared_average(K, share)
-    h, hvar, wall = _likelihood_curvature(likelihood, Z, share, isinf.(D), T(σ / a))
+    _add_curvatures!(noised, clean, separator, m, X, t, σ, ps, st, V, one(T))
+    average(K) = vec(sum(K; dims = 2)) ./ size(K, 2)
+    h, hvar, hvar_states, wall = _likelihood_curvature(likelihood, Z, origin, isinf.(D), T(σ / a))
     e = (σ / a)^2 .* D .+ h                                            # the evidence in the same unit α²/σ²; Inf on a hard clamp
     free = isfinite.(e)
     k = average(clean)
-    se = sqrt.(_shared_variance(clean, k, share) .+ hvar)
+    se = sqrt.(average((clean .- k) .^ 2) ./ n .+ hvar)
     # F61: even when the evidence restores positive precision, the chains can miss the tails.
     # Refuse where the separators cancel over a fifth of the evidence even after the other
     # relations are counted. A valley of a positive-weight mixture alone must not trigger this.
     # The cutoff is empirical (product.md §5), independent of the width error at tmin.
-    strong = separators .& free .& .!wall .& (k .+ e .> 0) .& (e .> 0) .&
-        (max.(k, separator) .+ 3 .* se .< .-e ./ 5)
+    se_states = sqrt.(_variance_over_states(clean, origin) .+ hvar_states)
+    strong = enough .& free .& .!wall .& (k .+ e .> 0) .& (e .> 0) .&
+        (max.(k, separator) .+ 3 .* se_states .< .-e ./ 5)
     i = findfirst(strong)
     isnothing(i) || throw(ArgumentError("twisted = true: a strong separator in coordinate $i can make the draws too narrow " *
         "even with a normalisable product. Use a smaller separator weight or sharper evidence"))
@@ -205,15 +203,19 @@ function _check_curvature(m, Z, X, share, separators, t, D, B, a, σ, ps, st, rn
     worst <= 0.1 || throw(ArgumentError("twisted = true: a relation of the product is narrower than the noise at tmin = $t in some coordinate, and the draws would have a wrong width. Use a schedule with a smaller tmin"))
     return nothing
 end
-# The average over the draws of -∂²ᵢ f(⋅, 0) in every coordinate, in the unit 1/δ², with the variance of that average, and whether g vanishes near a draw (a `wall`).
-# `share` is every column's part of the draws. From second differences at the distance δ = σ/α: finer structure of g does not matter beside the noise at `tmin`. Pairs with a point where g = 0 are left out: the wall holds
+# The average over the draws of -∂²ᵢ f(⋅, 0) in every coordinate, in the unit 1/δ², with the variance of that average, once over the draws and once over the states they are copies of,
+# and whether g vanishes near a draw (a `wall`).
+# From second differences at the distance δ = σ/α: finer structure of g does not matter beside the noise at `tmin`. Pairs with a point where g = 0 are left out: the wall holds
 # the law together there, but has no curvature. At most 10000 draws over all coordinates, and at least 100 for each.
-_likelihood_curvature(::Nothing, Z, share, C, δ) = (zeros(eltype(Z), size(Z, 1)), zeros(eltype(Z), size(Z, 1)), falses(size(Z, 1)))
-function _likelihood_curvature(f, Z, share, C, δ)
+function _likelihood_curvature(::Nothing, Z, origin, C, δ)
+    none() = zeros(eltype(Z), size(Z, 1))
+    return (none(), none(), none(), falses(size(Z, 1)))
+end
+function _likelihood_curvature(f, Z, origin, C, δ)
     T, d = eltype(Z), size(Z, 1)
-    h, hvar, wall = zeros(T, d), zeros(T, d), falses(d)
+    h, hvar, hvar_states, wall = zeros(T, d), zeros(T, d), zeros(T, d), falses(d)
     some = unique(round.(Int, range(1, size(Z, 2); length = min(size(Z, 2), max(100, 10_000 ÷ d)))))
-    Y, w = Z[:, some], share[some]
+    Y, from = Z[:, some], origin[some]
     value(X) = T.(first(_loglikelihood(f(X, zero(T)))))
     l = value(copy(Y))
     for i in 1:d
@@ -224,35 +226,51 @@ function _likelihood_curvature(f, Z, share, C, δ)
         c = 2 .* l .- value(up) .- value(down)
         inside = isfinite.(c)
         wall[i] = !all(inside)
-        count(inside) > 1 || continue
-        c, p = c[inside]', w[inside] ./ sum(w[inside])
-        h[i] = only(_shared_average(c, p))
-        hvar[i] = only(_shared_variance(c, h[i], p))
+        n = count(inside)
+        n > 1 || continue
+        h[i] = sum(c[inside]) / n
+        hvar[i] = sum(abs2, c[inside] .- h[i]) / n^2
+        hvar_states[i] = only(_variance_over_states(c[inside]', from[inside]))
     end
-    return (h, hvar, wall)
+    return (h, hvar, hvar_states, wall)
 end
-# The average of the columns of K, where column j stands for the part share[j] of the draws, and the variance of that average if the columns are independent.
-# For one column nothing is known about the variance
-_shared_average(K, share) = vec(sum(K .* share'; dims = 2))
-function _shared_variance(K, average, share)
-    c = size(K, 2)
-    c > 1 || return fill(eltype(K)(Inf), size(K, 1))
-    return vec(sum(abs2, (K .- average) .* share'; dims = 2)) .* c ./ (c - 1)
+# The part of the draws that every chain gave
+function _shares(origin)
+    w = zeros(maximum(origin))
+    foreach(j -> w[j] += 1, origin)
+    return w ./ length(origin)
+end
+# The variance of the average of the columns of K if only columns of different origin are independent. With the shares w of the chains and the means K̄ of their columns it is
+# S/(1 - S) Σ wⱼ (K̄ⱼ - k)², S = Σ wⱼ²: unbiased for equal variances and any shares, Inf for a single chain
+function _variance_over_states(K, origin)
+    T, w = eltype(K), _shares(origin)
+    sums = zeros(T, size(K, 1), length(w))
+    for (j, o) in enumerate(origin)
+        sums[:, o] .+= view(K, :, j)
+    end
+    S = T(sum(abs2, w))
+    S < 1 || return fill(T(Inf), size(K, 1))
+    k = vec(sum(K; dims = 2)) ./ size(K, 2)
+    spread = zeros(T, size(K, 1))
+    for o in findall(>(0), w)
+        spread .+= T(w[o]) .* (view(sums, :, o) ./ T(w[o] * length(origin)) .- k) .^ 2
+    end
+    return spread .* S ./ (1 - S)
 end
 # adds β σ V .* (∂ε/∂x)ᵀV of every single relation to `noised`, and the same over 1 - l to `clean`
-function _add_curvatures!(noised, clean, separator, m::ImplicitDiffusion, X, share, t, σ, ps, st, V, β)
+function _add_curvatures!(noised, clean, separator, m::ImplicitDiffusion, X, t, σ, ps, st, V, β)
     K = σ .* V .* _eps_vjp_columns(m, X, t, ps, st, V)
-    l = _shared_average(K, share)
+    l = sum(K; dims = 2) ./ size(K, 2)
     noised .+= β .* K
     denom = max.(1 .- l, eps(eltype(X)))
     clean .+= β .* K ./ denom
-    β < 0 && (separator .+= β .* l ./ denom)
+    β < 0 && (separator .+= β .* vec(l) ./ vec(denom))
     return nothing
 end
-function _add_curvatures!(noised, clean, separator, m::ProductRelation, X, share, t, σ, ps, st, V, β)
+function _add_curvatures!(noised, clean, separator, m::ProductRelation, X, t, σ, ps, st, V, β)
     for i in eachindex(m.relations)
         c = m.coords[i]
-        _add_curvatures!(view(noised, c, :), view(clean, c, :), view(separator, c), m.relations[i], X[c, :], share, t, σ, ps[i], st[i], V[c, :], β * eltype(X)(m.weights[i]))
+        _add_curvatures!(view(noised, c, :), view(clean, c, :), view(separator, c), m.relations[i], X[c, :], t, σ, ps[i], st[i], V[c, :], β * eltype(X)(m.weights[i]))
     end
     return nothing
 end

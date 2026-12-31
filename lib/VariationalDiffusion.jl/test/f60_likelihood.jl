@@ -341,7 +341,7 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
         pair = relation([0.5 .* c'; c'], 0.5, w)
         chain, cp, cs = product([pair => 1:2, pair => [3, 2], relation(reshape(collect(c), 1, :), 0.5, w) => 2:2], 3; weights = [1, 1, -1])
 
-        # What the check says over many seeds. It counts the different states drawn, not the sets of random signs that one state is probed with: with these, 5 % of the
+        # What the check says over many seeds. It counts independent states, not the sets of random signs that one state is probed with: with these, 5 % of the
         # seeds refused the first product below at n = 1, and all of them returned a draw of the second, which has no law, without a word (review of #284)
         function verdicts(r, ρ, n; likelihood = nothing, seeds = 100)
             out = Vector{Symbol}(undef, seeds)
@@ -350,7 +350,7 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
                 out[k] = Base.CoreLogging.with_logger(log) do
                     try
                         implicit_sample(r[1], zeros(length(ρ)), ρ, r[2], r[3]; n, steps = 100, twisted = true, likelihood, rng = Xoshiro(k))
-                        isempty(log.logs) ? :accepted : occursin("different states", log.logs[1].message) ? :undecided : :warned
+                        isempty(log.logs) ? :accepted : any(l -> occursin("too few to check", l.message), log.logs) ? :undecided : :warned
                     catch e
                         e isa ArgumentError || rethrow()
                         occursin("strong separator", e.msg) ? :strong : occursin("no normalisable law", e.msg) ? :nolaw : rethrow()
@@ -368,18 +368,33 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
             (wide, [0.5], nothing, :nolaw))
         for (r, ρ, likelihood, right) in cases
             @test verdicts(r, ρ, 1; likelihood) == verdicts(r, ρ, 2; likelihood) == Set([:undecided])
-            @test verdicts(r, ρ, 30; likelihood) ⊆ Set([right, :undecided])         # resampling can leave fewer than 20 states
+            @test verdicts(r, ρ, 30; likelihood) ⊆ Set([right, :undecided])         # resampling can leave too few states
             @test verdicts(r, ρ, 60; likelihood) == Set([right])
         end
         # a clamp on all that the separator sees leaves nothing to check
         @test verdicts((chain, cp, cs), [0.0, Inf, 0.0], 1) == Set([:accepted])
 
-        # The standard error by hand: copies of a state add nothing to it, and one state has none
-        K, share = [1.0 2.0 4.0], [0.5, 0.25, 0.25]
-        k = VariationalDiffusion._shared_average(K, share)
-        @test k == [2.0]
-        @test VariationalDiffusion._shared_variance(K, k, share) ≈ [(0.5^2 * 1 + 0.25^2 * 4) * 3 / 2]
-        @test VariationalDiffusion._shared_variance([1.0;;], [1.0], [1.0]) == [Inf]
+        # The standard error over states, against the true variance S = Σ w² of a weighted mean of independent numbers. With 81 of 100 draws from one chain the first
+        # formula was 22 times too small (review of L-014)
+        over_states, rng = VariationalDiffusion._variance_over_states, Xoshiro(61)
+        for copies in ([81; ones(Int, 19)], fill(5, 20), [2, 1, 1])
+            origin = reduce(vcat, fill.(eachindex(copies), copies))
+            S = sum(abs2, copies ./ sum(copies))
+            @test mean(only(over_states(randn(rng, length(copies))[origin]', origin)) for _ in 1:20_000) ≈ S rtol = 0.05
+        end
+        @test over_states([1.0 1.0], [3, 3]) == [Inf]
+        # two sets of signs for one chain are averaged, and not counted as two states
+        @test over_states([0.0 2.0 5.0 5.0], [1, 1, 2, 2]) == over_states([1.0 1.0 5.0 5.0], [1, 1, 2, 2])
+        # few draws are looked at in many dimensions, and a chain that gave most of them must be among them
+        Z = zeros(100, 1000); Z[1, 51:950] .= 2
+        h, = VariationalDiffusion._likelihood_curvature((X, v) -> -X[1, :] .^ 4, Z, [1:50; fill(51, 900); 52:101], falses(100), 1.0)
+        @test h[1] ≈ 0.9 * 50 + 0.1 * 2 rtol = 0.05
+        # all draws from one chain: the refusal of a product without a law stays, and the separator check is not decided
+        check(r, D, n, origin) = (t = 1e-3; s = VPSDE(βmin = 0.1, βmax = 20.0); VariationalDiffusion._check_end(r[1], zeros(1, n), zeros(1, n), origin, t, [D], [0.5],
+            VariationalDiffusion.alpha(s, t), VariationalDiffusion.sigma(s, t), r[2], r[3], Xoshiro(1), nothing))
+        @test_logs (:warn, r"independent states") match_mode = :any @test_throws "no normalisable law" check(wide, 0.25, 30, fill(1, 30))
+        @test_logs (:warn, r"independent states") check((m, ps, st), 400.0, 30, fill(1, 30))
+        @test_throws "strong separator" check((m, ps, st), 400.0, 30, collect(1:30))
 
         # Known limits (`twisted.md`). For a few draws a product without a law gives a warning, no error. And a wide separator is refused, although its draws are right
         @test_broken verdicts(wide, [0.5], 1) == Set([:nolaw])

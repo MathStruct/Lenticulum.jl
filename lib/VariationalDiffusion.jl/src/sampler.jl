@@ -80,7 +80,7 @@ needs no energy, only the noise prediction and its derivative by the input (an `
 [`ProductRelation`](@ref) works too, also without any evidence: the weights then also correct the summed scores, without an energy. That needs scores that each belong to one forward diffusion (`product.md` §5). An error is thrown if the product at `T` is not noise (shifts below 0.1 standard deviations pass), if the steps are too few, and, from `n = 30` chains on, if a relation is narrower than the noise at `tmin` or the weights leave no normalisable law where the chains are. The weights should be of order one.
 Also from `n = 30` on, it throws an `ArgumentError` when a strong separator cancels more than
 a fifth of the evidence precision after counting the other relations, within the checks of
-`product.md` §5. With fewer draws, or fewer than 20 different states among them, a warning says that a separator on a free coordinate was not checked; draw 60 or more at once to have it checked. This empirical limit guards against draws with too little variance. It also refuses some products whose draws are right (`twisted.md`).
+`product.md` §5. With fewer draws, or if they count as fewer than 20 independent states after resampling (`twisted.md`), a warning says that a separator on a free coordinate was not checked; draw 60 or more at once to have it checked. This empirical limit guards against draws with too little variance. It also refuses some products whose draws are right (`twisted.md`).
 Soft evidence takes none of the options above. Very sharp evidence leaves few effective chains.
 
 **A likelihood as a function.** With `twisted = true`, `likelihood = f` multiplies the law by ``g(z) = \\exp f(z, 0)``, for any `m`, beside soft evidence and clamps or alone (`ρ = 0`).
