@@ -1,0 +1,96 @@
+#implementation
+
+> A factor with its parameters and state in one file, as a description plus arrays: `save_node`, `load_node`, and the registry of the types that may appear in such a file. Backlog row O2, wanted for saved models ([[LP-127 Production readiness and compositional learning]]).
+
+> Sources: original to this repository; the container is the safetensors format (github.com/huggingface/safetensors, its README is the specification). code: `portable.jl`; the factors of Lenticulum are registered in `lib/Lenticulum.jl/src/portable.jl`; tests: `lib/Lenticulum.jl/test/portable_nodes.jl`.
+
+## What is stored
+
+A node is three things: a **registered type tag with a version**, the **constructor's arguments as plain data**, and the trees `ps` and `st`. Every array of the three goes into the file as raw bytes; the rest is text.
+
+No function, closure or Julia type is stored, and Julia's `Serialization` is not used: its format may change with the Julia version, and reading it can run code. A name from the file is looked up in the registry of
+this process, and nothing else is reachable from it. Reading does not evaluate, `include` or look up a name in a module.
+
+## Where the code lives
+
+- The container, the plain-data codec and the registry are in LenticulumCore, below every package that defines factors, so that Mycelium (graphs, Q66) and VariationalDiffusion can use them too.
+- A type is registered by the package that owns it.
+
+## The format
+
+One file per node, a valid **safetensors** file: 8 bytes with the header's length (little-endian), a JSON header, then the arrays one after another without gaps.
+
+| considered | why not |
+|---|---|
+| HDF5 / JLD2 | HDF5 is a large binary dependency; JLD2 stores Julia types by name and rebuilds them, which is what must not happen here |
+| Arrow | made for tables, a large dependency for a few matrices |
+| Julia `Serialization` | not stable, runs code |
+| safetensors | a page of specification, memory-mappable, read from Python and Rust too, no code in it by design |
+
+Its reader needs only JSON. Rather than a new dependency there is a strict parser of about a hundred lines in `portable.jl`; it refuses duplicate keys, integers beyond `Int64`, deep nesting and text after the end. The only new
+dependency is the standard library `Mmap`.
+
+The header's `__metadata__` holds strings only, by the specification: `lenticulum_format` (the version of the container and the codec), `kind` (`"node"`), and `content`, a JSON text with the description. Arrays are ordered by the size of their element, largest first,
+so that each one is aligned for its element type and can be mapped. Julia stores columns first and safetensors means rows first, so the shape is written **reversed**: Python sees the transpose of a Julia matrix, and no bytes are moved.
+
+Element types: `Bool`, `Int8` to `Int64`, `UInt8` to `UInt64`, `Float16`, `Float32`, `Float64`. Complex and dual numbers are refused when saving, and so are arrays on a device (move them to the CPU first).
+
+### Plain data
+
+`content` consists of these, and nothing else:
+
+| Julia | JSON |
+|---|---|
+| `nothing`, `Bool`, `Int`, `String` | `null`, `true`, `3`, `"text"` |
+| `Symbol`, `Float16/32/64`, `Rational{Int}` | `{"symbol": "x"}`, `{"float32": "0.1"}`, `{"rational": [1, 3]}` |
+| `Tuple`, `NamedTuple` | `{"tuple": […]}`, `{"named": {"A": …}}` |
+| `Array` | `{"array": "ps/A", "eltype": "F32", "size": [2, 3]}`, the name of a tensor of the file, with the element type and size it must have |
+| `Diagonal`, `Symmetric` of an `Array` | `{"diagonal": …}`, `{"symmetric": …, "uplo": "U"}` |
+| a registered type | `{"object": "Lenticulum.GaussianFactor", "version": 1, "data": {"named": …}}` |
+
+Floats are written as Julia prints them, which reads back to the same number; the payload of a `NaN` outside an array is not kept. A registered type can hold another one (a noise prior, a likelihood, the two members of a `ComposedFactor`), each with a version of its own.
+
+## How a type registers itself
+
+```julia
+LenticulumCore.portable_description(f::MyFactor) = (; dim = f.dim, noise = f.Q)      # the arguments, as plain data
+LenticulumCore.portable_construct(::Type{MyFactor}, d::NamedTuple) = MyFactor(d.dim; noise = d.noise)
+LenticulumCore.portable_shapes(f::MyFactor) = (; A = (f.dim, f.dim))                 # the sizes of ps; `nothing`: not checked
+__init__() = LenticulumCore.register_portable!("MyPackage.MyFactor", MyFactor; version = 1)
+```
+
+- `portable_construct` goes through the type's checked constructor, so a file cannot make a factor that the constructor would refuse.
+- After construction the new object is described again and compared with the description it came from, **when saving as well as when loading**. A constructor that rounds, symmetrises or drops something is therefore noticed when the node is saved, not after the original is gone.
+- The registration is in `__init__`, because an entry made while a package is precompiled into the table of another package is not kept.
+
+**Initialisers.** Many factors hold a function that draws the initial parameters. It is code, and it is not needed once the parameters exist. The description records `:default` when it is the constructor's own, which is then restored, and `:custom` otherwise. A factor loaded with a
+`:custom` one works in every respect but `initialparameters`, which throws and says why.
+
+**Factors that hold a function in their model** (a `NonlinearFactor`'s ``f``) are refused when saving, with the reason (`portable_refusal`).
+
+## Versions
+
+Two numbers, for two kinds of change.
+
+- `lenticulum_format` changes when the container or the codec does. A reader refuses a number above its own.
+- Each registered type has its own `version`, raised when its description or its parameters change. A file with version `v` below the current one is passed through
+  `portable_migrate(T, Val(v), d, ps, st) -> (d, ps, st)`, one step at a time, before the constructor sees it. A version above the current one, or a step without a method, is refused. For an object inside another one `ps` and `st` are `nothing`: its parameters are in the tree of the node, and the node's migration moves them.
+
+A release that raises a version keeps a file of the old one in its tests.
+
+## Loading data that is not trusted
+
+Everything is checked before it is used, and a failure is a `PortableFormatError` that names the place in the file: unknown tag, kind or version, a missing or additional argument, an argument of the wrong type, a tensor whose bytes do not match its shape and element type, a
+tensor that differs from what the description says of it, one that nothing refers to, gaps, overlaps, a file that is too short or too long, a `Bool` that is neither 0 nor 1, parameters of the wrong names or sizes. Arrays are allocated only after their size was compared with the size of the file.
+
+What this does not promise: the numbers can be anything of the right shape (also `NaN`), and there is no signature, so a file that was altered with care loads. A large file makes large arrays, and its names stay in Julia's symbol table.
+
+## Reading by memory map
+
+`load_node(path; mmap = true)` maps the arrays of `ps` and `st` instead of reading them. They are ordinary `Array`s, but **read-only**: writing into one is an error, so copy them to train on. The file must not be changed or shortened in place while it is mapped; `save_node` does not do that, it writes a new
+file beside the old one and renames it. Constant arrays of the factor may be copied by its constructor. A mapped `Bool` array is read once, to check it.
+
+## What is left to Q66
+
+Whole graphs with shared parameter keys, solver settings, the optimiser and the random generator's state. The codec takes any tree and the container a `kind`, so a graph is another kind of content with many objects and tensor names such as `nodes/a/ps/A`; what it needs besides is registrations for Mycelium's factors and lists of
+unlike objects in the codec.
