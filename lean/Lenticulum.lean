@@ -102,6 +102,7 @@ import Lenticulum.MultivariateGame
 import Lenticulum.NoMargin
 import Lenticulum.NodeAverage
 import Lenticulum.NodeTilt
+import Lenticulum.ObservableGain
 import Lenticulum.OrbitCollapse
 import Lenticulum.OverlayTropical
 import Lenticulum.Persistence
