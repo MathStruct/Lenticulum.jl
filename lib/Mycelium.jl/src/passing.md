@@ -1194,3 +1194,37 @@ uses its in-place buffer. `LP-113 ML-H8` exercises both missing and existing sta
 Resetting an inference cache discards the residual schedule’s saved sweep for that store.
 
 Residual reuse snapshots the belief, iteration and row-block buffers directly. Comparing an installed row uses its existing block message identity.
+
+## Structured property checks on `ConvergenceReport` (Q63)
+
+`ConvergenceReport` now carries `checks::Vector{PropertyCheck}` (shared from
+`LenticulumCore/src/checks.jl` and re-exported by `Mycelium`), recording `:fixed_point` and
+`:exact_marginals` with their status (`:verified`, `:violated`, `:unknown` or `:inapplicable`),
+method, tolerance, evidence source, assumptions and reason:
+
+- **Exact tree sweep** (undamped one-sweep schedule on an acyclic tree or forest whose task list
+  covers every legal task in valid dependency order, `_tree_exact(g)`, all stored messages finite,
+  and empty `_inexact_reasons`): `:fixed_point => :verified`, `:exact_marginals => :verified`.
+- **Inexact tree fixed point** (`!isempty(_inexact_reasons)` — collapsed mixture,
+  `MixtureReduction`, or factor without `exact_messages`): `:fixed_point => :verified`,
+  `:exact_marginals => :unknown`, with the exact causes from `_inexact_reasons` in `reason`.
+- **Hand-built / incomplete / misordered schedules**: `_valid_tree_schedule` validates acyclicity,
+  completeness and dependency order so an empty, reversed, incomplete or loopy `TreeSchedule`
+  falls through to `_iterate!`. Incomplete static schedules (`!_covers_all_tasks`) never claim
+  `:fixed_point => :verified`.
+- **Iterated schedule (converged)**: `:fixed_point => :verified` (recording the criterion,
+  absolute `Float64` tolerance or relative `(atol, rtol)` tuple, and evidence source), unless
+  damping is so heavy that the implied undamped change `res / (1 - damping)` still exceeds the
+  bound (`:unknown`). `:exact_marginals` is always `:unknown`.
+- **Iterated schedule (not converged)**: `:fixed_point => :violated` when `maxsweeps > 0`, the
+  schedule covers all legal tasks, the stopping tolerance is nonnegative, and the final finite
+  residual exceeds the bound; `:fixed_point => :unknown` when `maxsweeps <= 0` (clamped to 0
+  sweeps), tolerance is negative (`rtol == 0`), residual is nonfinite (`Inf` or `NaN`, including
+  `ResidualSchedule` with `NaN` messages and tree sweeps producing `NaN` messages), or
+  `criterion === :marginals` stopped after only one quiet sweep (`quiet == 1`, `res <= bound`).
+  `tol = NaN`/`Inf` and nonfinite or negative `rtol` throw `ArgumentError`.
+- **Backwards compatibility**: the 4- and 5-argument `ConvergenceReport` constructors accept
+  convertible booleans, define value equality `==` and `hash`, and mark contradictory manual
+  reports (e.g. `converged = true` with `residual = NaN`, or `exact = true` while not converged)
+  as `:unknown`. Tests: `lib/Mycelium.jl/test/report_checks.jl` and
+  `lib/Lenticulum.jl/test/exact_report.jl`.

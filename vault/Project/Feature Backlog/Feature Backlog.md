@@ -25,7 +25,7 @@ moves to the done note with its id, and a new row takes the next free number of 
 
 | Track | Start here | Follow through |
 |---|---|---|
-| Correctness | F61 variance, Q58 stopping rule, L35 unstable roots, Q63 unchecked properties | Q68 gradient review and F60 sampled messages after the affected regimes are safe |
+| Correctness | F61 variance, Q58 stopping rule, L35 unstable roots (Q63 done 2026-12-31) | Q68 gradient review and F60 sampled messages after the affected regimes are safe |
 | CPU release | Q64 supported combinations, Q60 coverage, O2 portable nodes | Q65 installed-package tests, Q66 restart and migration |
 | Execution | I1, I2, I32, Q59 and I54. Give P40 high priority alongside I54. | I53 plans, I35 grouped kernels and Q6 adjoints. I10 and T6 test repeated edits. |
 | Compositional learning | T4 benchmarks and V125–V130 theory. Start L37 with existing fixtures. | I56 then F64 frozen models, F62 geometry, F63 switching, L36 derivatives and I55 method selection |
@@ -104,7 +104,7 @@ graph TD
   V125 --> I56 --> F64
   V128 --> F63
   V128 --> I55
-  Q63 --> I55
+  Q63[Q63 report checks, done] --> I55
   V130 --> F62
 ```
 

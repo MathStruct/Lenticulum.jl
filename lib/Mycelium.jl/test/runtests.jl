@@ -878,6 +878,7 @@ include("anderson.jl")
 include("blocks.jl")
 include("plates.jl")
 include("inference_cache.jl")   # Q11c review regression tests
+include("report_checks.jl")     # Q63: ConvergenceReport property checks
 
 include("ad_matrix.jl")
 include("thread_safety.jl")

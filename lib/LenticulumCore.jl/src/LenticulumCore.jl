@@ -46,6 +46,7 @@ include("extended_gaussian.jl")
 include("interop.jl")
 include("lens.jl")
 include("statistical_game.jl")
+include("checks.jl")
 
 # --- Types -----------------------------------------------------------------
 export AbstractLenticulumFactor,
@@ -94,5 +95,8 @@ export free_energy, scalar_free_energy
 export FreeEnergyUpperBound, FreeEnergyBoundEstimate, free_energy_upper_bound, estimate_free_energy_upper_bound
 export compose_energy, compose_entropy, compose_free_energy, chain_rule_defect
 export DiagonalCoupling, PathwiseCoupling, ScoreFunctionCoupling, ExactCoupling
+
+# --- What a report checked (Q63) --------------------------------------------
+export PropertyCheck, property_checks, property_check, property_status, all_verified, has_violations, properties_with_status
 
 end # module

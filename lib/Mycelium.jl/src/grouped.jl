@@ -87,6 +87,8 @@ _map_tasks(s::GroupedSchedule, f, g) = grouped_schedule(g, _map_tasks(s.inner, f
 _one_sweep(::AbstractSchedule) = false
 _one_sweep(::Union{TreeSchedule,ChainSchedule}) = true
 _one_sweep(s::GroupedSchedule) = _one_sweep(s.inner)
+_valid_tree_schedule(s::GroupedSchedule, g::FactorGraph) = _valid_tree_schedule(s.inner, g)
+_covers_all_tasks(s::GroupedSchedule, g::FactorGraph) = _covers_all_tasks(s.inner, g)
 
 """
     grouped_schedule(g, sched; atleast = 8, stacked = nothing, reuse = true) -> GroupedSchedule

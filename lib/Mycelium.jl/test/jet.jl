@@ -282,7 +282,15 @@ end
         @test length(JET.get_reports((@report_call target_modules = OWN as_plate(flat, :observations, 2)))) <= 4
 
         @test resolve_polarity(g, relay.id, :out, (:in,))[:out] isa Unobserved
-        @test first(propagate!(s, g, sch, nt, nt)) isa ConvergenceReport
+        rep_q63 = first(propagate!(s, g, sch, nt, nt))
+        @test rep_q63 isa ConvergenceReport
+        @test_opt target_modules = OWN property_checks(rep_q63)
+        @test_opt target_modules = OWN property_check(rep_q63, :fixed_point)
+        @test_opt target_modules = OWN property_status(rep_q63, :exact_marginals)
+        @test_opt target_modules = OWN all_verified(rep_q63)
+        @test_opt target_modules = OWN all_verified(rep_q63, (:fixed_point, :exact_marginals))
+        @test_opt target_modules = OWN has_violations(rep_q63)
+        @test_opt target_modules = OWN properties_with_status(rep_q63, :verified)
         @test first(factor_free_energies(s, g, nt, nt)) isa GradedEnergy
         @test validate(g) isa FactorGraph
         @test validate_parameters(g, nt) === nothing
