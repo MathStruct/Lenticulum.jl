@@ -261,8 +261,21 @@ _encode(w, x::Float64, at) = _tagged("float64" => string(x))
 _encode(w, x::Float32, at) = _tagged("float32" => string(x))
 _encode(w, x::Float16, at) = _tagged("float16" => string(x))
 _encode(w, x::Rational{Int}, at) = _tagged("rational" => Any[numerator(x), denominator(x)])
-_encode(w, x::Tuple, at) = _tagged("tuple" => Any[_encode(w, v, "$at/$i") for (i, v) in enumerate(x)])
-_encode(w, x::NamedTuple, at) = _tagged("named" => _JObject([String(k) => _encode(w, v, "$at/$k") for (k, v) in pairs(x)]))
+# loops, not closures, and no specialisation: one compiled method for every tree
+function _encode(w, @nospecialize(x::Tuple), at)
+    out = Any[]
+    for i in 1:length(x)
+        push!(out, _encode(w, x[i], "$at/$i"))
+    end
+    return _tagged("tuple" => out)
+end
+function _encode(w, @nospecialize(x::NamedTuple), at)
+    out = _JObject()
+    for k in keys(x)
+        push!(out, String(k) => _encode(w, getfield(x, k), "$at/$k"))
+    end
+    return _tagged("named" => out)
+end
 function _encode(w, x::Array{T}, at) where {T<:_TensorElement}
     isconcretetype(T) || _refuse(at, " is an array of the abstract element type ", T)
     name, i = at, 1
@@ -294,7 +307,7 @@ function _encode(w, @nospecialize(x), at)
 end
 
 # the object of a description, checked against it
-function _portable_rebuild(e::_PortableType, d, at)
+function _portable_rebuild(e::_PortableType, @nospecialize(d), at)
     d isa NamedTuple || _refuse(at, ": the arguments of ", e.tag, " are not a named tuple")
     x = try
         portable_construct(e.type, d)
@@ -307,8 +320,14 @@ function _portable_rebuild(e::_PortableType, d, at)
     return x
 end
 
-_same_plain(a::NamedTuple, b::NamedTuple) = keys(a) == keys(b) && all(map(_same_plain, values(a), values(b)))
-_same_plain(a::Tuple, b::Tuple) = length(a) == length(b) && all(map(_same_plain, a, b))
+_same_plain(@nospecialize(a::NamedTuple), @nospecialize(b::NamedTuple)) = keys(a) == keys(b) && _same_plain(values(a), values(b))
+function _same_plain(@nospecialize(a::Tuple), @nospecialize(b::Tuple))
+    length(a) == length(b) || return false
+    for i in 1:length(a)
+        _same_plain(a[i], b[i]) || return false
+    end
+    return true
+end
 _same_plain(a::Diagonal, b::Diagonal) = _same_plain(a.diag, b.diag)
 _same_plain(a::Symmetric, b::Symmetric) = a.uplo == b.uplo && _same_plain(parent(a), parent(b))
 function _same_plain(@nospecialize(a), @nospecialize(b))
@@ -508,15 +527,17 @@ end
 
 # --- Nodes -----------------------------------------------------------------------
 
-_no_arrays(shape) = shape isa NamedTuple && all(_no_arrays, values(shape))
+_no_arrays(@nospecialize(shape)) = shape isa NamedTuple && all(_no_arrays, values(shape))
 
-function _check_shapes(x, shape, at)
+function _check_shapes(@nospecialize(x), @nospecialize(shape), at)
     shape === nothing && return nothing
     if shape isa NamedTuple
         x isa NamedTuple || _refuse(at, " must be a named tuple; got a ", typeof(x))
         isempty(x) && _no_arrays(shape) && return nothing        # the state of a composite of stateless factors may be written `(;)`
-        length(x) == length(shape) && all(k -> haskey(x, k), keys(shape)) || _refuse(at, " must have the entries ", keys(shape), "; got ", keys(x))
-        foreach(k -> _check_shapes(x[k], shape[k], "$at/$k"), keys(shape))
+        issetequal(keys(x), keys(shape)) || _refuse(at, " must have the entries ", keys(shape), "; got ", keys(x))
+        for k in keys(shape)
+            _check_shapes(x[k], shape[k], "$at/$k")
+        end
     else
         x isa AbstractArray{<:Real} || _refuse(at, " must be an array of real numbers; got a ", typeof(x))
         size(x) == shape || _refuse(at, " must have the size ", shape, "; got ", size(x))

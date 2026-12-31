@@ -13,7 +13,8 @@ struct UnstoredInitialiser end
     "this factor was loaded from a file and had an initialiser of its own; functions are not stored, so it cannot draw initial parameters. Use the parameters of the file"))
 
 # A keyword constructor has one closure per default when it is called with keywords and another when it is
-# called without, so the factors made in both ways are asked.
+# called without, so the factors made in both ways are asked. A loaded factor gets the first kind: it then has the
+# type of a factor made with keywords, and the code compiled for that one.
 _with_default_inits(::Type{GaussianFactor}, T) = (GaussianFactor(1 => 1), GaussianFactor(1 => 1; noise = 1))
 _with_default_inits(::Type{LinearConstraintFactor}, T) = (LinearConstraintFactor((x = 1,), 1), LinearConstraintFactor((x = 1,), 1; noise = 1))
 _with_default_inits(::Type{HardConstraintFactor}, T) = (HardConstraintFactor((x = 1,), 1), HardConstraintFactor((x = 1,), 1; noise = 1))
@@ -31,7 +32,7 @@ function _init_mark(f, field::Symbol)
 end
 function _init_from(F, T, field::Symbol, mark)
     mark === nothing && return nothing
-    mark === :default && return getfield(first(_with_default_inits(F, T)), field)
+    mark === :default && return getfield(last(_with_default_inits(F, T)), field)
     mark === :custom && return UnstoredInitialiser()
     throw(ArgumentError("an initialiser must be :default, :custom or nothing; got $mark"))
 end

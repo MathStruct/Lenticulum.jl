@@ -10,6 +10,9 @@
 [LenticulumCore]
 "_Erased.tree" = "erased on purpose: the wrapper hides a parameter tree's type from the AD primitive that carries it (the name says so)"
 "_ErasedPullback.back" = "erased on purpose: the pullback of `_Erased`, so the primitive's return type stays concrete"
+"_PortableType.type" = "the registry of portable files names types; read once per stored object, never in inference (O2, portable.md)"
+"_PortableWriter.arrays" = "the arrays of one file, of any element type and number of dimensions; each is written once"
+"_Tensor.type" = "the element type a file gives for one array; the barrier is `_read_tensor`"
 
 [Mycelium]
 "_EdgeSnapshot.beliefs" = "copies heterogeneous EdgeMessages beliefs for residual invalidation by identity, with no dispatch on their types"

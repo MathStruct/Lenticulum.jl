@@ -2,7 +2,7 @@
 
 > A factor with its parameters and state in one file, as a description plus arrays: `save_node`, `load_node`, and the registry of the types that may appear in such a file. Backlog row O2, wanted for saved models ([[LP-127 Production readiness and compositional learning]]).
 
-> Sources: original to this repository; the container is the safetensors format (github.com/huggingface/safetensors, its README is the specification). code: `portable.jl`; the factors of Lenticulum are registered in `lib/Lenticulum.jl/src/portable.jl`; tests: `lib/Lenticulum.jl/test/portable_nodes.jl`.
+> Sources: original to this repository; the container is the safetensors format (github.com/huggingface/safetensors, its README is the specification). code: `portable.jl`; the factors of Lenticulum are registered in `lib/Lenticulum.jl/src/portable.jl`; tests: `lib/LenticulumCore.jl/test/portable.jl`, `lib/Lenticulum.jl/test/portable_nodes.jl`.
 
 ## What is stored
 
@@ -55,7 +55,7 @@ Floats are written as Julia prints them, which reads back to the same number; th
 ```julia
 LenticulumCore.portable_description(f::MyFactor) = (; dim = f.dim, noise = f.Q)      # the arguments, as plain data
 LenticulumCore.portable_construct(::Type{MyFactor}, d::NamedTuple) = MyFactor(d.dim; noise = d.noise)
-LenticulumCore.portable_shapes(f::MyFactor) = (; A = (f.dim, f.dim))                 # the sizes of ps; `nothing`: not checked
+LenticulumCore.portable_shapes(f::MyFactor) = (; ps = (; A = (f.dim, f.dim)), st = (;))     # sizes; `nothing` in place of a tree: not checked
 __init__() = LenticulumCore.register_portable!("MyPackage.MyFactor", MyFactor; version = 1)
 ```
 
@@ -64,7 +64,7 @@ __init__() = LenticulumCore.register_portable!("MyPackage.MyFactor", MyFactor; v
 - The registration is in `__init__`, because an entry made while a package is precompiled into the table of another package is not kept.
 
 **Initialisers.** Many factors hold a function that draws the initial parameters. It is code, and it is not needed once the parameters exist. The description records `:default` when it is the constructor's own, which is then restored, and `:custom` otherwise. A factor loaded with a
-`:custom` one works in every respect but `initialparameters`, which throws and says why.
+`:custom` one works in every respect but `initialparameters`, which throws and says why. (Lenticulum's `portable.md` tells how the default is recognised.)
 
 **Factors that hold a function in their model** (a `NonlinearFactor`'s ``f``) are refused when saving, with the reason (`portable_refusal`).
 
@@ -89,6 +89,13 @@ What this does not promise: the numbers can be anything of the right shape (also
 
 `load_node(path; mmap = true)` maps the arrays of `ps` and `st` instead of reading them. They are ordinary `Array`s, but **read-only**: writing into one is an error, so copy them to train on. The file must not be changed or shortened in place while it is mapped; `save_node` does not do that, it writes a new
 file beside the old one and renames it. Constant arrays of the factor may be copied by its constructor. A mapped `Bool` array is read once, to check it.
+
+## What was checked
+
+- A file written out by hand from the tables above loads, so the format is pinned by a test and not only by its own writer.
+- Every truncation of a small file and 3000 randomly damaged copies give a `PortableError` or a node, never another error.
+- Once by hand (2026-12-31, not in the repository): the `safetensors` package for Python reads a file of `save_node`, with the shapes reversed as described.
+- Not checked: a big-endian machine (refused), Windows (renaming over a file that is mapped may fail there), files beyond a few kilobytes.
 
 ## What is left to Q66
 
