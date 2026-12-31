@@ -136,7 +136,7 @@ emit("Times in ms: median (lower–upper quartile).\n")
 # 1 and 2 -----------------------------------------------------------------------------------------
 const DS = SMOKE ? (2,) : (2, 8, 32, 64)
 const RUNS = ((fa, "lik → z", SMOKE ? (3,) : (10, 100, 1000, 10_000, 100_000)),
-              (chains, "lik → x", SMOKE ? (3,) : (10, 100, 1000, 10_000, 100_000)))
+              (chains, "lik → x", SMOKE ? (3,) : (10, 100, 1000, 10_000)))   # 10⁵ chains: about 20 GB, and not done after 9 minutes
 for (model, message, ns) in RUNS
     emit("\n## $model: one sweep, and the message `$message` alone\n")
     emit("| T | d | n | build, s | sweep CPU | sweep CUDA | CUDA/CPU | message CPU | message CUDA | CUDA/CPU | rel. difference |")
