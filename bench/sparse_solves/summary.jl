@@ -71,7 +71,7 @@ function summary_tables(dir)
         ratio = [b.reused_ms / a.reused_ms for (a, b) in both]
         slow = [b.reused_ms / a.reused_ms for (a, b) in both if a.reused_ms > 0.1]
         @printf("| %s | %d | %d | %d | %.2f | %.2f | %.2f | %d | %d | %d |\n", m, length(pairs), count(((a, b),) -> a.claims && !b.claims, pairs),
-                count(((a, b),) -> b.claims && !a.claims, pairs), geomean(ratio), minimum(ratio), maximum(slow; init = NaN),
+                count(((a, b),) -> b.claims && !a.claims, pairs), geomean(ratio), minimum(ratio), maximum(slow; init = 0.0),
                 maximum(a.reused_bytes for (a, _) in pairs), maximum(b.reused_bytes for (_, b) in pairs),
                 count(((a, b),) -> b.err_grad > max(10a.err_grad, 1e-8), both))
     end
