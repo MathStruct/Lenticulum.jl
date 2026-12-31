@@ -40,6 +40,7 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[Beliefs]] — what travels on an edge: [[Trivial Belief]], [[Dirac Belief]], [[Gaussian Belief]], [[Sample Belief]], [[Categorical Belief]], [[Mixture Belief]], and how they pool (`combine`)
 - [[Belief Algebra]] — every other operation (addition, mixture, logic, projection, tempering) as a factor whose messages are the operation; what exists, what is missing, what to build first
 - [[Exchanging Beliefs Between Frozen Models]] — learning an interface from paired evidence (F18)
+- [[Gluing Models with a Shared Prior]] — when two models with a shared variable have a joint law, when a posterior supplies a likelihood, and why cycles need more (V125)
 - [[Messages are Inversions]] — a factor → variable message is $c'_\pi$; both exclusion principles
 - [[Polarity Resolution]] — target + available messages → a `Polarity`; the two legality checks
 - [[Schedules]] — the schedule zoo; tree exactness; pruning by edge direction

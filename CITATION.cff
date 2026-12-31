@@ -4266,3 +4266,29 @@ references:
         given-names: "Simo"
     year: 2022
     url: "https://arxiv.org/abs/2207.00426"
+  - type: article
+    title: "Hyper Markov Laws in the Statistical Analysis of Decomposable Graphical Models"
+    authors:
+      - family-names: "Dawid"
+        given-names: "A. P."
+      - family-names: "Lauritzen"
+        given-names: "S. L."
+    year: 1993
+    journal: "The Annals of Statistics"
+    volume: "21"
+    issue: "3"
+    start: "1272"
+    end: "1317"
+    doi: "10.1214/aos/1176349260"
+  - type: article
+    title: "Consistent Families of Measures and Their Extensions"
+    authors:
+      - family-names: "Vorob'ev"
+        given-names: "N. N."
+    year: 1962
+    journal: "Theory of Probability and its Applications"
+    volume: "7"
+    issue: "2"
+    start: "147"
+    end: "163"
+    doi: "10.1137/1107014"
