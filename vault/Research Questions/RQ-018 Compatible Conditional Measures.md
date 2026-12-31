@@ -26,6 +26,6 @@ Correct support can coexist with wrong branch weights. Independently fitted cond
 
 ## Leads
 
-F22 is done: weights swapped at rare evidence attain the bound, and a model of too small a class makes this error by itself. For continuous data bound the oscillation of the conditional law on each query ball.
+F22 is done: weights swapped at rare evidence attain the bound, and a model of too small a class makes this error by itself. [[Training over Queries]] trains such a model: even in a class that contains the truth the joint loss often makes the error, and weighting rare evidence repairs it. For continuous data bound the oscillation of the conditional law on each query ball.
 
 [[Backlog F Families]] records the experiment design.
