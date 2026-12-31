@@ -7,8 +7,8 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**2026-12-31.** The cloud leads again. L35, Q58 and the GPU script (Q67) are merged; #284 and #288 to #291 are open, and four cloud sessions work on Q60, V129, L37 and on a wrong mean that `tree_schedule` reports as exact on nearly noiseless chains (found by #291).
-What each needs, and what is next: [[Status Orchestrator]], "Handover of 2026-12-31".
+**2026-12-31.** The cloud leads again. L35, Q58, the GPU script (Q67), Q63, L37 and the first part of T4 are merged. #289, #290 and #294 wait for a review by another model family, #284 is on hold, and cloud sessions work on Q68, O2, Q64, V126 to V128, V130, I54, I10, T4 and on a wrong mean that `tree_schedule` reports as exact on nearly noiseless chains (found by #291).
+What each needs, and what is next: [[Status Orchestrator]], "Running now".
 
 **Proposed on 2026-12-29.** [[Backlog F Families]] F65–F69 place finite-field factors in an optional Mycelium package, `FiniteFieldFactors.jl`. FiniteFields R67–R68 supply reference cases and rule learners. Implementation awaits approval.
 
@@ -31,6 +31,8 @@ What Codex or Gemini read is in [[LP-124 Findings of the reviews of December 202
 | the corrections 88 to 92 of LP-124 (`hypergradient`, `edge_gates`, the check of the energy edges) | #257 and the next | small, each with a test |
 | the last corrections of #263 (`_check_end`) and #265 (`energy_discrepancy`) | #263, #265 | tests pass; the orchestrator read them |
 | Q17, the rest, and L23 | #264, #266 | scripts and notes |
+| T4, first part, and L37 | #291, #293 | scripts and notes |
+| the last correction of Q63 (`_residual_sweep_scan!`) | #288 | the reference scan of a test follows the NaN rule of the schedule; tests pass |
 
 ## Branches and worktrees
 
