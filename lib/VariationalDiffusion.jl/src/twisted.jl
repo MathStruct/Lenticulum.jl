@@ -159,7 +159,7 @@ function _check_end(m::ProductRelation, Z, X, origin, t, D, B, a, σ, ps, st, rn
             "Draw more at once, n = 60 for example, to have it checked"
         return nothing
     end
-    states = 1 / sum(abs2, _shares(origin))                            # their effective number: 1 if one chain gave nearly all draws
+    states = _states(origin)                            # their effective number: 1 if one chain gave nearly all draws
     enough = states >= ENOUGH_STATES
     enough || !any(separated .& (likelihood !== nothing .|| D .> 0)) ||
         @warn "twisted = true: the $n draws count as only $(round(states; sigdigits = 2)) independent states, too few to check whether the separators of the product make them too narrow. Draw more at once"
@@ -240,6 +240,8 @@ function _shares(origin)
     foreach(j -> w[j] += 1, origin)
     return w ./ length(origin)
 end
+# The effective number of states, 1 / Σ w² = n² / Σ nⱼ², from the counts nⱼ, so that 20 chains with equally many copies give 20 and not 19.999999999999993
+_states(origin) = length(origin)^2 / sum(abs2, round.(Int, _shares(origin) .* length(origin)))
 # The variance of the average of the columns of K if only columns of different origin are independent. With the shares w of the chains and the means K̄ of their columns it is
 # S/(1 - S) Σ wⱼ (K̄ⱼ - k)², S = Σ wⱼ²: unbiased for equal variances and any shares, Inf for a single chain
 function _variance_over_states(K, origin)

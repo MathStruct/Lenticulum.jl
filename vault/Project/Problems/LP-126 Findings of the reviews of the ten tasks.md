@@ -55,6 +55,12 @@ Codex and Gemini Neon High read the first form of that correction on 2026-12-31 
 | If all draws come from one chain, a product without a law is no longer refused | yes | The older checks use all draws again, as on `master`. Test |
 | The warning claims too much at 30 draws and more; the test helper reads one message only; the sign of a weight was asked before its conversion | yes | Corrected |
 
+The second look of both found the calculation right and asked for small corrections, all made: 20 chains with equal shares counted as 19.999999999999993, a sentence in [[sampler]] still said "at any sample count",
+the 10 % was worded as a bound, and tests were missing.
+
+The measurement behind the shares of undecided seeds in [[twisted]]: `verdicts` of `f60_likelihood.jl` with 400 seeds at $n=1$, 2, 30, 40 and 60, for its five cases, the strong separator with its evidence as a likelihood function, and
+the chain with $z$ clamped (2026-12-31, after the change to effective states). The largest shares belong to the separator at $\rho=40$: 242 of 400 at $n=30$, 67 at $n=40$.
+
 ## Energy discrepancy (L13, #265)
 
 The argument for $w=1$, the kernels, the conditioning on unperturbed channels and the derivative at excluded states were found right.

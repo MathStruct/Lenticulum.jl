@@ -385,6 +385,14 @@ VariationalDiffusion._most(::GentlyLimited, T) = T(0.5)
         @test over_states([1.0 1.0], [3, 3]) == [Inf]
         # two sets of signs for one chain are averaged, and not counted as two states
         @test over_states([0.0 2.0 5.0 5.0], [1, 1, 2, 2]) == over_states([1.0 1.0 5.0 5.0], [1, 1, 2, 2])
+        # 20 chains with equally many copies are 20 states, without rounding
+        @test VariationalDiffusion._states(repeat(1:20, inner = 3)) >= 20 > VariationalDiffusion._states([1; 1; 2:20])
+        @test VariationalDiffusion._states([fill(3, 81); 4:22]) ≈ 1 / 0.658
+        # a negative weight that vanishes in the arithmetic of the draws is no separator, and one in a nested product is
+        thin = relation([0.0;;], 1.0; T = Float32)[1]
+        @test VariationalDiffusion._separated(ProductRelation(thin, thin; weights = [1.0, -1e-50]), 1, 1f0) == [false]
+        nested = ProductRelation(ProductRelation(thin, thin; weights = [1.0, -0.5]), thin; weights = [1.0, 1.0])
+        @test VariationalDiffusion._separated(nested, 1, 1f0) == [true] && VariationalDiffusion._separated(nested, 1, -1f0) == [true]
         # few draws are looked at in many dimensions, and a chain that gave most of them must be among them
         Z = zeros(100, 1000); Z[1, 51:950] .= 2
         h, = VariationalDiffusion._likelihood_curvature((X, v) -> -X[1, :] .^ 4, Z, [1:50; fill(51, 900); 52:101], falses(100), 1.0)
