@@ -2,10 +2,10 @@
 # elimination and preconditioned Krylov, fresh and with a reused plan, on chains, grids, plates and rank loss; and
 # GMRES with its restarts, in-house and Krylov.jl, on the message adjoint. Plan, criteria and results:
 # `bench/sparse_solves.md`.
-# Run:  julia -t 1 --project=bench bench/sparse_solves.jl            (PART=rows, adjoint or load for one part; SEEDS="2 3")
+# Run:  julia -t 1 --project=bench bench/sparse_solves.jl            (PART=rows, adjoint, restart, pairs or load for one part; SEEDS="2 3")
 #       julia --project=bench bench/sparse_solves.jl summary DIR     the tables again from the raw rows in DIR
 # Raw rows go to `$OUT` (default `~/.cache/lenticulum/sparse_solves/`) as `rows_<seeds>.tsv`,
-# `adjoint.tsv` and `load.tsv`. Seed 1 is timed: run it alone on the machine, the others in parallel if you like.
+# `<part>.tsv`. Seed 1 is timed: run it alone on the machine, the others in parallel if you like.
 # Smoke: LENTICULUM_SMOKE=true (bench/smoke.jl) runs every method once on the smallest member of each family.
 @isdefined(provenance) || include(joinpath(@__DIR__, "provenance.jl"))
 abspath(PROGRAM_FILE) == (@__FILE__) && provenance()
@@ -183,6 +183,36 @@ function rows_study(io, smoke, seeds)
     end
 end
 
+# Added after the first full run, for criterion A: both backends in turn on the same reused systems, so that a slow
+# phase of the machine meets both.
+function pairs_study(io, smoke)
+    println("\nIn-house against KrylovJL in turn, reused (minimum and median of the rounds)\n")
+    println("| problem | method | iterations | KrylovJL | ms | KrylovJL ms | ratio of minima | ratio of medians |\n|---|---|---:|---:|---:|---:|---:|---:|")
+    plans = Dict(KRYLOV)
+    minima, medians = Float64[], Float64[]
+    for make in problems(smoke), method in ("MINRES", "GMRES + BJ")
+        s = make(Xoshiro(1))
+        s.family == "weak anchor" && continue
+        g, a = cotangent(s), Answer(s)
+        pair = map(name -> plans[name](s), (method, "KrylovJL " * method))
+        foreach(p -> answer!(a, p, s, g, false), pair)
+        t, start = (Float64[], Float64[]), time()
+        while length(t[1]) < (smoke ? 1 : 7) || (!smoke && length(t[1]) < 300 && time() - start < 0.4)
+            foreach((v, p) -> push!(v, 1e3 * @elapsed answer!(a, p, s, g, false)), t, pair)
+        end
+        lo, mid = map(minimum, t), map(median, t)
+        push!(minima, lo[2] / lo[1]); push!(medians, mid[2] / mid[1])
+        @printf("| %s %s | %s | %d | %d | %.3f | %.3f | %.2f | %.2f |\n", s.family, s.param, method, pair[1].iterations, pair[2].iterations,
+                lo..., minima[end], medians[end])
+        println(io, join((s.family, s.param, method, pair[1].iterations, pair[2].iterations, pair[1].converged, pair[2].converged, lo..., mid...), '\t'))
+        flush(io)
+    end
+    for (k, method) in enumerate(("MINRES", "GMRES + BJ"))
+        @printf("\n%s: geometric mean of the ratios %.2f (minima), %.2f (medians); range %.2f to %.2f (minima)\n", method,
+                geomean(minima[k:2:end]), geomean(medians[k:2:end]), extrema(minima[k:2:end])...)
+    end
+end
+
 # `using` in fresh processes, with everything precompiled.
 function load_study(io)
     println("\nLoad time in a fresh process, median of 5 (s)\n")
@@ -211,6 +241,8 @@ function main()
         1 in seeds && summary_tables(out)
     end
     part in ("all", "adjoint") && open(io -> message_adjoint(io, SMOKE), joinpath(out, "adjoint.tsv"), "w")
+    part in ("all", "restart") && open(io -> restart_study(io, SMOKE), joinpath(out, "restart.tsv"), "w")
+    part in ("all", "pairs") && open(io -> pairs_study(io, SMOKE), joinpath(out, "pairs.tsv"), "w")
     part in ("all", "load") && open(load_study, joinpath(out, "load.tsv"), "w")
     return nothing
 end

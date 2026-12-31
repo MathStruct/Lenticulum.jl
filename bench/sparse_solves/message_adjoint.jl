@@ -70,3 +70,49 @@ function message_adjoint(io, smoke)
         end
     end
 end
+
+# Added after the first full run, in which identical work differed by up to a factor of 2 in time: the restarts in
+# turn, `rounds` times, at more chain lengths; and both backends on the same operators with a random cotangent, since
+# the free energy's vanishes at the fixed point of the loopy grids.
+function restart_study(io, smoke; rounds = smoke ? 1 : 7)
+    println("\nThe restart, timed in turn ($rounds rounds, minimum and median)\n")
+    println("| graph | n | restart | iterations | gradient, Zygote, ms | median ms | MB | iterations, random cotangent | KrylovJL | in-house ms | KrylovJL ms |")
+    println("|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    names = ("30" => 30, "60" => 60, "budget" => typemax(Int))
+    graphs = Any[("chain T=$T", () -> kalman_chain(T; coupling = ExactCoupling()), true) for T in (smoke ? (1,) : (8, 12, 16, 20, 24, 32))]
+    append!(graphs, [("grid $w x $w", () -> grid_graph(w, pv)[1:3], false) for (w, pv) in (smoke ? ((2, 1.0),) : ((5, 1.0), (5, 100.0), (8, 100.0)))])
+    for (name, make, tree) in graphs
+        g, ps, st = make()
+        schedule = tree ? tree_schedule(g) : spanning_tree_schedule(g)
+        grad() = free_energy_gradient(MessageStore(g), g, ps, st; ad = AutoZygote(), schedule, adjoint = :implicit,
+                                      linear_solver = :krylov, maxsweeps = 10_000, tol = tree ? 1e-10 : 1e-12)
+        algs = [name => (n, k) -> GMRES(restart = min(n, k, r), maxiters = k) for (name, r) in names]
+        PROBE.alg = last(first(algs)); PROBE.system = nothing
+        PROBE.capture = true; grad(); PROBE.capture = false
+        Dt, rhs = PROBE.system
+        n, b = length(rhs), randn(Xoshiro(7), length(rhs))
+        times, bytes, iterations = [Float64[] for _ in algs], zeros(Int, 3), zeros(Int, 3)
+        for _ in 1:(tree ? rounds : 1), (i, (_, alg)) in enumerate(algs)
+            PROBE.alg = alg
+            empty!(PROBE.reports)
+            r = @timed grad()
+            push!(times[i], 1e3r.time); bytes[i] = r.bytes; iterations[i] = last(PROBE.reports).iterations
+        end
+        for (i, (label, r)) in enumerate(names)
+            pair = map((GMRES(restart = min(n, 1000, r), maxiters = 1000), KrylovJL(:gmres; memory = min(n, 1000, r), maxiters = 1000))) do alg
+                init(LinearSystem(FixedPointOperator(Dt), b), alg; tol = Tolerance(atol = 0.0, rtol = 1e-10))
+            end
+            reports = map(last ∘ ImplicitSolvers.solve!, pair)
+            linear = [Float64[], Float64[]]
+            for _ in 1:rounds, k in 1:2
+                push!(linear[k], 1e3 * @elapsed ImplicitSolvers.solve!(pair[k]))
+            end
+            counts = map(r -> r.converged ? string(r.iterations) : "$(r.iterations) ($(r.reason))", reports)
+            @printf("| %s | %d | %s | %d | %.1f | %.1f | %.1f | %s | %s | %.3f | %.3f |\n", name, n, label, iterations[i], minimum(times[i]),
+                    median(times[i]), bytes[i] / 1e6, counts..., minimum.(linear)...)
+            println(io, join((name, n, label, iterations[i], minimum(times[i]), median(times[i]), bytes[i], counts..., minimum.(linear)...), '\t'))
+            flush(io)
+        end
+        flush(stdout)
+    end
+end
