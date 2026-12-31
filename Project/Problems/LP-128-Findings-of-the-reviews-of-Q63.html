@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LP-128 Findings of the reviews of Q63 · Lenticulum</title><meta name="description" content="problem Status: closed (2026-12-31), with the regression L-013 below."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="LP-128 Findings of the reviews of Q63 · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="problem Status: closed (2026-12-31), with the regression L-013 below."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-128-Findings-of-the-reviews-of-Q63"><link rel="canonical" href="https://mathstruct.org/Lenticulum.jl/Project/Problems/LP-128-Findings-of-the-reviews-of-Q63"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="Project/Problems/LP-128-Findings-of-the-reviews-of-Q63"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul><li><details><summary><a href="/Lenticulum.jl/Project/Decisions/">Decisions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/Feature-Backlog/">Feature Backlog</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/Project/Problems/">Problems</a></summary><ul><li><a href="/Lenticulum.jl/Project/Problems/LP-001-The-vault-build-uses-GNU-only-sed">LP-001 The vault build uses GNU-only sed</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-002-The-Jacobian-side-is-not-implemented">LP-002 The Jacobian side is not implemented</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-003-SquaredNorm-does-not-check-its-metric">LP-003 SquaredNorm does not check its metric</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-004-link_sources-rewrites-unrelated-notes">LP-004 link_sources rewrites unrelated notes</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-005-Learning-the-noise-covariance">LP-005 Learning the noise covariance</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-006-Gaussian-entropies-are-relative-to-Lebesgue-measure">LP-006 Gaussian entropies are relative to Lebesgue measure</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-007-Missing-implementation-notes">LP-007 Missing implementation notes</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-008-No-conformance-test-for-the-factor-interface">LP-008 No conformance test for the factor interface</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-009-Game-level-free-energy-is-declared-but-not-implemented">LP-009 Game-level free energy is declared but not implemented</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-010-Where-the-graph-of-a-problem-comes-from">LP-010 Where the graph of a problem comes from</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-011-Gradient-couplings-and-isfrozen-are-declared-but-unused">LP-011 Gradient couplings and isfrozen are declared but unused</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-012-Factor-graphs-and-schemes">LP-012 Factor graphs and schemes</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-013-Defects-found-in-the-review-of-master">LP-013 Defects found in the review of master</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-014-Emitting-edges-drop-the-cavity-message-from-the-free-energy">LP-014 Emitting edges drop the cavity message from the free energy</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-015-Momentum-had-the-wrong-sign-on-its-decay">LP-015 Momentum had the wrong sign on its decay</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-016-RatioFactor-emits-a-particle-posterior-as-a-likelihood">LP-016 RatioFactor emits a particle posterior as a likelihood</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-017-DiffusionFactor-omits-supported-polarities">LP-017 DiffusionFactor omits supported polarities</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-018-Defects-found-in-the-review-of-the-older-packages">LP-018 Defects found in the review of the older packages</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-019-Defects-found-in-the-review-of-the-core-packages">LP-019 Defects found in the review of the core packages</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-020-The-fixed-message-parameter-gradient-is-not-the-free-energy-gradient">LP-020 The fixed-message parameter gradient is not the free-energy gradient</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-021-The-coupled-gradient-drivers-cut-diagonal-edges-at-fixed-messages">LP-021 The coupled gradient drivers cut diagonal edges at fixed messages</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-022-Constraint-factors-are-normalised-in-their-residual,-not-their-channels">LP-022 Constraint factors are normalised in their residual, not their channels</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-023-Findings-of-the-external-reviews-of-2026-11-04">LP-023 Findings of the external reviews of 2026-11-04</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-024-Findings-of-the-review-of-2026-11-09">LP-024 Findings of the review of 2026-11-09</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-025-Findings-of-the-review-of-I5">LP-025 Findings of the review of I5</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-026-Findings-of-the-review-of-I18">LP-026 Findings of the review of I18</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-027-Findings-of-the-review-of-the-I18-plans">LP-027 Findings of the review of the I18 plans</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-028-Findings-of-the-review-of-P1">LP-028 Findings of the review of P1</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-029-Findings-of-the-review-of-P17-and-P18">LP-029 Findings of the review of P17 and P18</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-030-Findings-of-the-review-of-round_trip">LP-030 Findings of the review of round_trip</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-031-Findings-of-the-review-of-the-query-report">LP-031 Findings of the review of the query report</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-032-Findings-of-the-review-of-I6">LP-032 Findings of the review of I6</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-033-Findings-of-the-review-of-the-ridge-residual">LP-033 Findings of the review of the ridge residual</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-034-Findings-of-the-review-of-I19">LP-034 Findings of the review of I19</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-035-Findings-of-the-review-of-I20">LP-035 Findings of the review of I20</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-036-Findings-of-the-review-of-I21">LP-036 Findings of the review of I21</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-037-Findings-of-the-review-of-P23">LP-037 Findings of the review of P23</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-038-Findings-of-the-review-of-P21">LP-038 Findings of the review of P21</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-039-Findings-of-the-review-of-P13">LP-039 Findings of the review of P13</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-040-Findings-of-the-review-of-P24">LP-040 Findings of the review of P24</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-041-Findings-of-the-review-of-P26">LP-041 Findings of the review of P26</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-042-Findings-of-the-review-of-P25">LP-042 Findings of the review of P25</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-043-Findings-of-the-review-of-P4">LP-043 Findings of the review of P4</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-044-Findings-of-the-review-of-P6">LP-044 Findings of the review of P6</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-045-Findings-of-the-review-of-P2">LP-045 Findings of the review of P2</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-046-Findings-of-the-review-of-P27">LP-046 Findings of the review of P27</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-047-Findings-of-the-review-of-P5">LP-047 Findings of the review of P5</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-048-Findings-of-the-review-of-P3">LP-048 Findings of the review of P3</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-049-Findings-of-the-review-of-P28">LP-049 Findings of the review of P28</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-050-Findings-of-the-review-of-P29">LP-050 Findings of the review of P29</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-051-Findings-of-the-review-of-P9">LP-051 Findings of the review of P9</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-052-Findings-of-the-review-of-I22">LP-052 Findings of the review of I22</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-053-Findings-of-the-review-of-I23">LP-053 Findings of the review of I23</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-054-Findings-of-the-review-of-I24">LP-054 Findings of the review of I24</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-055-Findings-of-the-review-of-PR-23">LP-055 Findings of the review of PR 23</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-056-Findings-of-the-review-of-I3">LP-056 Findings of the review of I3</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-057-Findings-of-the-review-of-I25">LP-057 Findings of the review of I25</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-058-Findings-of-the-review-of-P8">LP-058 Findings of the review of P8</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-059-Findings-of-the-review-of-P30">LP-059 Findings of the review of P30</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-060-Findings-of-the-review-of-P31">LP-060 Findings of the review of P31</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-061-Findings-of-the-review-of-P32">LP-061 Findings of the review of P32</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-062-Findings-of-the-review-of-P33">LP-062 Findings of the review of P33</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-063-Findings-of-the-review-of-P12">LP-063 Findings of the review of P12</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-064-Findings-of-the-review-of-P34">LP-064 Findings of the review of P34</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-065-Findings-of-the-review-of-P15">LP-065 Findings of the review of P15</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-066-Findings-of-the-review-of-P35">LP-066 Findings of the review of P35</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-067-Findings-of-the-review-of-P36">LP-067 Findings of the review of P36</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-068-Findings-of-the-review-of-P10">LP-068 Findings of the review of P10</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-069-Findings-of-the-review-of-U2">LP-069 Findings of the review of U2</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-070-Findings-of-the-review-of-U3">LP-070 Findings of the review of U3</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-071-Findings-of-the-review-of-I26">LP-071 Findings of the review of I26</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-072-Findings-of-the-review-of-I4">LP-072 Findings of the review of I4</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-073-Findings-of-the-review-of-I16">LP-073 Findings of the review of I16</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-074-Findings-of-the-review-of-I17">LP-074 Findings of the review of I17</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-075-Findings-of-the-review-of-I27-and-I28">LP-075 Findings of the review of I27 and I28</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-076-Findings-of-the-review-of-I1">LP-076 Findings of the review of I1</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-077-Findings-of-the-review-of-I30">LP-077 Findings of the review of I30</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-078-Findings-of-the-reviews-of-the-Mycelium-coverage-tests-and-the-Anderson-and-block-AD-fixes">LP-078 Findings of the reviews of the Mycelium coverage tests and the Anderson and block AD fixes</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-079-Findings-of-the-reviews-of-P14-W2-and-W3">LP-079 Findings of the reviews of P14 W2 and W3</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-080-Findings-of-the-review-of-I31">LP-080 Findings of the review of I31</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-081-Findings-of-the-review-of-P14-W4">LP-081 Findings of the review of P14 W4</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-082-Findings-of-the-reviews-of-P14-W5">LP-082 Findings of the reviews of P14 W5</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-083-Findings-of-the-review-of-P37">LP-083 Findings of the review of P37</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-084-Findings-of-the-review-of-P38">LP-084 Findings of the review of P38</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-085-Findings-of-the-review-of-P39">LP-085 Findings of the review of P39</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-086-Findings-of-the-review-of-P41">LP-086 Findings of the review of P41</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-087-Findings-of-the-review-of-P42">LP-087 Findings of the review of P42</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-088-Findings-of-the-review-of-Q13">LP-088 Findings of the review of Q13</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-089-Findings-of-the-review-of-Q5">LP-089 Findings of the review of Q5</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-090-Two-Enzyme-defects-met-by-the-AD-matrix">LP-090 Two Enzyme defects met by the AD matrix</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-091-Findings-of-the-review-of-Q4">LP-091 Findings of the review of Q4</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-092-Findings-of-the-reviews-of-Q7">LP-092 Findings of the reviews of Q7</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-093-Findings-of-the-hardware-GPU-run-and-the-review-of-Q8">LP-093 Findings of the hardware GPU run and the review of Q8</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-094-Findings-of-the-reviews-of-Q19">LP-094 Findings of the reviews of Q19</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-095-Findings-of-the-CUDA-run-and-the-review-of-Q20">LP-095 Findings of the CUDA run and the review of Q20</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-096-Findings-of-the-review-of-Q21">LP-096 Findings of the review of Q21</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-097-Findings-of-the-reviews-of-Q11a-and-Q11c">LP-097 Findings of the reviews of Q11a and Q11c</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-098-Findings-of-the-review-of-Q11b">LP-098 Findings of the review of Q11b</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-099-Findings-of-the-review-of-Q11d">LP-099 Findings of the review of Q11d</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-100-Findings-of-the-review-of-Q12">LP-100 Findings of the review of Q12</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-101-Findings-of-the-review-of-Q2">LP-101 Findings of the review of Q2</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-102-Findings-of-the-review-of-Q22">LP-102 Findings of the review of Q22</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-103-Findings-of-the-review-of-T3">LP-103 Findings of the review of T3</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-104-Findings-of-the-review-of-Q3a">LP-104 Findings of the review of Q3a</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-105-Findings-of-the-review-of-Q3b">LP-105 Findings of the review of Q3b</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-106-Findings-of-the-review-of-Q24">LP-106 Findings of the review of Q24</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-107-Findings-of-the-review-of-I38">LP-107 Findings of the review of I38</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-108-Findings-of-the-review-of-Q27">LP-108 Findings of the review of Q27</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-109-Findings-of-the-review-of-Q25">LP-109 Findings of the review of Q25</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-110-Findings-of-the-review-of-Q23">LP-110 Findings of the review of Q23</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-111-Findings-of-the-review-of-Q9">LP-111 Findings of the review of Q9</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-112-Findings-of-the-review-of-Q10a">LP-112 Findings of the review of Q10a</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-113-Findings-of-the-Gemini-Neon-review-of-2026-12-04">LP-113 Findings of the Gemini Neon review of 2026-12-04</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-114-Medium-and-low-findings-of-the-Gemini-Neon-review">LP-114 Medium and low findings of the Gemini Neon review</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-115-Findings-of-the-review-of-PR-46">LP-115 Findings of the review of PR 46</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-116-Findings-of-the-reviews-of-Q28">LP-116 Findings of the reviews of Q28</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-117-Findings-of-the-review-of-PR-54">LP-117 Findings of the review of PR 54</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-118-Findings-of-the-review-of-PR-55">LP-118 Findings of the review of PR 55</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-119-Findings-of-the-review-of-I45">LP-119 Findings of the review of I45</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-120-Findings-of-the-review-of-I46">LP-120 Findings of the review of I46</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-121-One-note-from-two-versions-of-Scalar-and-Multivariate-Energy">LP-121 One note from two versions of Scalar and Multivariate Energy</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-122-Findings-of-the-review-of-the-composition-experiments">LP-122 Findings of the review of the composition experiments</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-123-Findings-of-the-review-of-the-relation-and-clock-experiments">LP-123 Findings of the review of the relation and clock experiments</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-124-Findings-of-the-reviews-of-December-2026">LP-124 Findings of the reviews of December 2026</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-125-Open-points-of-the-Gemini-Neon-issues">LP-125 Open points of the Gemini Neon issues</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-126-Findings-of-the-reviews-of-the-ten-tasks">LP-126 Findings of the reviews of the ten tasks</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-127-Production-readiness-and-compositional-learning">LP-127 Production readiness and compositional learning</a></li><li><a href="/Lenticulum.jl/Project/Problems/LP-128-Findings-of-the-reviews-of-Q63" aria-current="page">LP-128 Findings of the reviews of Q63</a></li><li><a href="/Lenticulum.jl/Project/Problems/Problem-Log">Problem Log</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/Specifications/">Specifications</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Project/Branch-Inventory-2026-12">Branch Inventory 2026-12</a></li><li><a href="/Lenticulum.jl/Project/Refactor-2026-11">Refactor 2026-11</a></li><li><a href="/Lenticulum.jl/Project/Status">Status</a></li><li><a href="/Lenticulum.jl/Project/Status-Lenticulum-1">Status Lenticulum 1</a></li><li><a href="/Lenticulum.jl/Project/Status-Lenticulum-2">Status Lenticulum 2</a></li><li><a href="/Lenticulum.jl/Project/Status-Lenticulum-Lean">Status Lenticulum Lean</a></li><li><a href="/Lenticulum.jl/Project/Status-Orchestrator">Status Orchestrator</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><nav class="language-switch" aria-label="Language"><a href="/Lenticulum.jl/Project/Problems/LP-128-Findings-of-the-reviews-of-Q63" lang="en" hreflang="en" aria-current="true">English</a><a href="/Lenticulum.jl/Project/Problems/LP-128-Findings-of-the-reviews-of-Q63" lang="de" class="missing" title="Diese Seite gibt es noch nicht auf Deutsch.">Deutsch</a><a href="/Lenticulum.jl/Project/Problems/LP-128-Findings-of-the-reviews-of-Q63" lang="zh" class="missing" title="本页尚无中文版。">中文</a><small role="status"></small></nav><script type="module" src="/Lenticulum.jl/static/build/LanguageSwitch.astro_astro_type_script_index_0_lang.BNFO0Lx8.js"></script><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><a href="/Lenticulum.jl/Project/Problems/">Problems</a><span aria-current="page">LP-128 Findings of the reviews of Q63</span></nav><h1 class="article-title">LP-128 Findings of the reviews of Q63</h1><p class="content-meta"><time datetime="2026-12-31">31 Dec 2026</time>, 9 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/problem">problem</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/problem" class="tag-link internal alias" data-slug="tags/problem">problem</a></p>
+<blockquote>
+<p><strong>Status: closed (2026-12-31), with the regression L-013 below.</strong> Dual-family independent reviews of Q63 (report what was checked)
+by Codex (<code>gpt-6.3-astra</code>, full diff + three targeted re-checks) and Claude Opus CLI
+(<code>claude --model opus</code>, Gemini-authored <a href="/Lenticulum.jl/code/Mycelium/" class="internal" data-slug="code/Mycelium/index"><code>Mycelium</code></a>/<a href="/Lenticulum.jl/code/VariationalDiffusion/" class="internal" data-slug="code/VariationalDiffusion/index"><code>VariationalDiffusion</code></a>/<a href="/Lenticulum.jl/code/Lenticulum/" class="internal" data-slug="code/Lenticulum/index"><code>Lenticulum</code></a>/docs),
+alongside Gemini Neon’s review of Claude Opus’s <code>LenticulumCore/src/checks.jl</code>. Every confirmed
+finding was fixed with regression tests and re-checked to <code>APPROVE</code> by Codex.
+Related: <a href="/Lenticulum.jl/Project/Problems/LP-127-Production-readiness-and-compositional-learning" class="internal alias" data-slug="Project/Problems/LP-127-Production-readiness-and-compositional-learning">LP-127 Production readiness and compositional learning</a>, <a href="/Lenticulum.jl/lib/LenticulumCore.jl/checks" class="internal" data-slug="lib/LenticulumCore.jl/checks">checks</a>, <a href="/Lenticulum.jl/lib/Mycelium.jl/passing" class="internal" data-slug="lib/Mycelium.jl/passing">passing</a>, <span class="broken-link" title="Either this page is private or doesn&#x27;t exist.">report</span>.</p>
+</blockquote>
+<blockquote>
+<p>Sources: Codex (<code>gpt-6.3-astra</code>) reviews on 2026-12-31 (round 1 + 3 re-checks); Claude Opus CLI
+review on 2026-12-31; code: <a href="/Lenticulum.jl/source/lib/LenticulumCore.jl/src/checks.jl" class="internal" data-slug="source/lib/LenticulumCore.jl/src/checks.jl"><code>lib/LenticulumCore.jl/src/checks.jl</code></a>,
+<a href="/Lenticulum.jl/source/lib/Mycelium.jl/src/passing.jl" class="internal" data-slug="source/lib/Mycelium.jl/src/passing.jl"><code>lib/Mycelium.jl/src/passing.jl</code></a>, <a href="/Lenticulum.jl/source/lib/Mycelium.jl/src/grouped.jl" class="internal" data-slug="source/lib/Mycelium.jl/src/grouped.jl"><code>lib/Mycelium.jl/src/grouped.jl</code></a>,
+<a href="/Lenticulum.jl/source/lib/Mycelium.jl/src/anderson.jl" class="internal" data-slug="source/lib/Mycelium.jl/src/anderson.jl"><code>lib/Mycelium.jl/src/anderson.jl</code></a>, <a href="/Lenticulum.jl/source/lib/VariationalDiffusion.jl/src/answers.jl" class="internal" data-slug="source/lib/VariationalDiffusion.jl/src/answers.jl"><code>lib/VariationalDiffusion.jl/src/answers.jl</code></a>,
+<a href="/Lenticulum.jl/source/lib/VariationalDiffusion.jl/src/report.jl" class="internal" data-slug="source/lib/VariationalDiffusion.jl/src/report.jl"><code>lib/VariationalDiffusion.jl/src/report.jl</code></a>; tests: <code>lib/LenticulumCore.jl/test/checks.jl</code>,
+<code>lib/Mycelium.jl/test/report_checks.jl</code>, <code>lib/VariationalDiffusion.jl/test/q63_report_checks.jl</code>,
+<code>lib/Lenticulum.jl/test/exact_report.jl</code></p>
+</blockquote>
+<h2 id="round-1-findings-codex-gpt-63-astra-claude-opus-cli-gemini-neon">Round 1 findings (Codex <code>gpt-6.3-astra</code>, Claude Opus CLI, Gemini Neon)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#round-1-findings-codex-gpt-63-astra-claude-opus-cli-gemini-neon" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>source</th>
+<th>finding</th>
+<th>right?</th>
+<th>what was done</th>
+<th>test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Codex H1, Claude H3, M6</td>
+<td>Empty, incomplete or misordered hand-built schedules (<a href="/Lenticulum.jl/code/Mycelium/TreeSchedule" class="internal" data-slug="code/Mycelium/TreeSchedule"><code>TreeSchedule([], [])</code></a>, reversed <a href="/Lenticulum.jl/code/Mycelium/TreeSchedule" class="internal" data-slug="code/Mycelium/TreeSchedule"><code>TreeSchedule</code></a>, empty/partial <a href="/Lenticulum.jl/code/Mycelium/SequentialSchedule" class="internal" data-slug="code/Mycelium/SequentialSchedule"><code>SequentialSchedule</code></a>) verified <code>:fixed_point</code> and <code>:exact_marginals</code></td>
+<td>yes</td>
+<td>Added <a href="/Lenticulum.jl/code/Mycelium/_is_acyclic" class="internal" data-slug="code/Mycelium/_is_acyclic"><code>_is_acyclic</code></a>, <a href="/Lenticulum.jl/code/Mycelium/_valid_tree_schedule" class="internal" data-slug="code/Mycelium/_valid_tree_schedule"><code>_valid_tree_schedule</code></a> (acyclicity including forests, legality, dependency order, completeness) and <a href="/Lenticulum.jl/code/Mycelium/_covers_all_tasks" class="internal" data-slug="code/Mycelium/_covers_all_tasks"><code>_covers_all_tasks</code></a> for static schedules</td>
+<td><code>Mycelium/test/report_checks.jl</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Codex H2, Claude M4</td>
+<td><code>tol = Inf</code> verified <code>residual = Inf</code> (<code>Inf &#x3C;= Inf</code>); <code>tol = NaN</code> or <code>-1</code> falsely reported <code>:violated</code> at <code>residual = 0</code></td>
+<td>yes</td>
+<td>Rejected <code>tol = NaN</code>/<code>Inf</code> and nonfinite/negative <code>rtol</code> in <a href="/Lenticulum.jl/code/Mycelium/_check_propagate" class="internal" data-slug="code/Mycelium/_check_propagate"><code>_check_propagate</code></a>; kept <code>tol &#x3C; 0</code> (<code>rtol == 0</code>) for <code>parallel_flooding.jl:244</code> while marking <code>:fixed_point => :unknown</code>; required finite <code>res</code> and <code>bound >= 0</code> in <a href="/Lenticulum.jl/code/Mycelium/_iterate!" class="internal" data-slug="code/Mycelium/_iterate!"><code>_iterate!</code></a></td>
+<td><code>Mycelium/test/report_checks.jl</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Codex H3, Claude H4</td>
+<td><code>alpha = NaN</code> verified <code>:coverage</code>; underpowered calibration set (<code>n_scores / (1 + ncal) >= alpha</code>, e.g. <code>ncal = 10</code>) verified <code>:coverage</code> when the Bonferroni test cannot reject</td>
+<td>yes</td>
+<td>Validated finite <code>alpha in (0, 1)</code>; marked <code>:coverage => :unknown</code> when <code>min(1.0, n_scores / (1 + ncal)) >= alpha</code> or <code>!isfinite(cov.p)</code></td>
+<td><code>VariationalDiffusion/test/q63_report_checks.jl</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Codex H4, L1, Claude M4</td>
+<td>Invalid <code>unique_tol</code> (<code>Inf</code>, <code>NaN</code>, <code>&#x3C; 0</code>) could merge distinct roots or give bogus <code>:violated</code>; invalid <code>round_trip_tol</code>/<code>ridge_tol</code> (<code>NaN</code>, <code>Inf</code>, <code>&#x3C; 0</code>) classified finite distances as <code>:violated</code></td>
+<td>yes</td>
+<td>Validated <code>unique_tol</code>, <code>round_trip_tol</code> and <code>ridge_tol</code> (when set) as finite and non-negative</td>
+<td><code>VariationalDiffusion/test/q63_report_checks.jl</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Codex H5, Claude H1</td>
+<td>Caller-supplied contradictory solutions (<a href="/Lenticulum.jl/code/VariationalDiffusion/ImplicitSolution" class="internal" data-slug="code/VariationalDiffusion/ImplicitSolution"><code>ImplicitSolution(z₀, NaN, ...)</code></a>, non-root <code>[0.3, 5.0]</code> or ring-centre saddle <code>[0, 0]</code> claimed converged/stable; manual <a href="/Lenticulum.jl/code/Mycelium/ConvergenceReport" class="internal" data-slug="code/Mycelium/ConvergenceReport"><code>ConvergenceReport(true, 0, NaN, "", true)</code></a>) verified <code>:converged</code>/<code>:stable</code>/<code>:fixed_point</code>/<code>:exact_marginals</code></td>
+<td>yes</td>
+<td>Evaluated <a href="/Lenticulum.jl/code/VariationalDiffusion/implicit_residual" class="internal" data-slug="code/VariationalDiffusion/implicit_residual"><code>implicit_residual</code></a> and checked <code>cnd.lambda_min</code> for caller <a href="/Lenticulum.jl/code/LenticulumCore/solution" class="internal" data-slug="code/LenticulumCore/solution"><code>solution</code></a>; guarded <a href="/Lenticulum.jl/code/VariationalDiffusion/_conditioning" class="internal" data-slug="code/VariationalDiffusion/_conditioning"><code>_conditioning(::DenseSolve, ...)</code></a> and <a href="/Lenticulum.jl/code/VariationalDiffusion/round_trip" class="internal" data-slug="code/VariationalDiffusion/round_trip"><code>round_trip</code></a>/<a href="/Lenticulum.jl/code/VariationalDiffusion/ridge_residual" class="internal" data-slug="code/VariationalDiffusion/ridge_residual"><code>ridge_residual</code></a> against nonfinite states/Jacobians; marked contradictory manual <a href="/Lenticulum.jl/code/Mycelium/ConvergenceReport" class="internal" data-slug="code/Mycelium/ConvergenceReport"><code>ConvergenceReport</code></a>s <code>:unknown</code></td>
+<td><code>Mycelium/test/report_checks.jl</code>, <code>VariationalDiffusion/test/q63_report_checks.jl</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Codex M1, Claude H2</td>
+<td>Duplicate starts (<code>starts = [z₀, z₀]</code>, <code>spread = 0</code>) and non-converging starts counted toward <code>:unique</code> and <code>:lowest_energy</code></td>
+<td>yes</td>
+<td>Added <a href="/Lenticulum.jl/code/VariationalDiffusion/_implicit_roots_stats" class="internal" data-slug="code/VariationalDiffusion/_implicit_roots_stats"><code>_implicit_roots_stats</code></a> tracking distinct starts and converged distinct starts; required <code>>= 2</code> converged distinct starts before verifying <code>:unique</code> or <code>:lowest_energy</code></td>
+<td><code>VariationalDiffusion/test/q63_report_checks.jl</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Codex M2, Claude L1</td>
+<td>Nonfinite query energy (<code>NaN</code>) or unconverged answer at a root position verified <code>:lowest_energy</code></td>
+<td>yes</td>
+<td>Replaced boolean <a href="/Lenticulum.jl/code/VariationalDiffusion/_lower_root" class="internal" data-slug="code/VariationalDiffusion/_lower_root"><code>_lower_root</code></a> with three-way <a href="/Lenticulum.jl/code/VariationalDiffusion/_energy_comparison" class="internal" data-slug="code/VariationalDiffusion/_energy_comparison"><code>_energy_comparison</code></a> (<code>:lower</code>, <code>:not_lower</code>, <code>:nonfinite</code>) and required a converged stable answer</td>
+<td><code>VariationalDiffusion/test/q63_report_checks.jl</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Codex M3, Claude M2</td>
+<td>Symmetry <code>generators</code> ignored by <code>rank</code>, <code>:stable</code>, <code>:unique</code>, <code>:conditioning</code> and <code>:ridge</code></td>
+<td>yes</td>
+<td>Matched <code>rank</code> modulo symmetry orbit (<a href="/Lenticulum.jl/code/VariationalDiffusion/_match_root_rank" class="internal" data-slug="code/VariationalDiffusion/_match_root_rank"><code>_match_root_rank</code></a>); reported across-orbit stability without misleading full-space <code>λ_min</code>; marked <code>:conditioning</code>, <code>:ridge</code> and single-orbit <code>:unique</code> <code>:unknown</code> when <code>generators</code> are given</td>
+<td><code>VariationalDiffusion/test/q63_report_checks.jl</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Codex M4, Claude M7</td>
+<td>Filtered/lengthless <code>starts</code> iterators threw <code>MethodError</code> on <code>length(starts)</code>; <code>ForwardDiff.Dual</code> tolerances threw <code>MethodError</code> on <code>Float64(...)</code></td>
+<td>yes</td>
+<td>Collected <code>starts</code> once at the start of <a href="/Lenticulum.jl/code/VariationalDiffusion/query_report" class="internal" data-slug="code/VariationalDiffusion/query_report"><code>query_report</code></a>; stripped duals via <a href="/Lenticulum.jl/code/LenticulumCore/stop_gradient" class="internal" data-slug="code/LenticulumCore/stop_gradient"><code>stop_gradient</code></a> before converting tolerances</td>
+<td><code>VariationalDiffusion/test/q63_report_checks.jl</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Codex M5</td>
+<td>Duplicate property names in <code>checks</code> allowed <a href="/Lenticulum.jl/code/LenticulumCore/all_verified" class="internal" data-slug="code/LenticulumCore/all_verified"><code>all_verified(cs, :p)</code></a> to hide a later <code>:violated</code> behind an earlier <code>:verified</code></td>
+<td>yes</td>
+<td>Combined duplicate entries conservatively in <a href="/Lenticulum.jl/code/LenticulumCore/property_status" class="internal" data-slug="code/LenticulumCore/property_status"><code>property_status</code></a> (<code>:violated</code> > <code>:unknown</code> > <code>:verified</code> > <code>:inapplicable</code>)</td>
+<td><code>LenticulumCore/test/checks.jl</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Codex M6</td>
+<td><code>criterion = :marginals</code> stopping at <code>maxsweeps</code> after 1 quiet sweep (<code>res &#x3C;= bound</code>) falsely reported <code>:violated</code> (“above stopping bound”)</td>
+<td>yes</td>
+<td>Passed <code>quiet</code> into <a href="/Lenticulum.jl/code/Mycelium/_iterated_checks" class="internal" data-slug="code/Mycelium/_iterated_checks"><code>_iterated_checks</code></a>; reported <code>:fixed_point => :unknown</code> with accurate quiet-window reason</td>
+<td><code>Mycelium/test/report_checks.jl</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>Claude M1</td>
+<td>Krylov Lanczos upper bound <code>λ_min > 0</code> verified <code>:stable</code> on a high-dimensional saddle when <code>nfree > linsolve.lanczos</code></td>
+<td>yes</td>
+<td>Marked <code>:stable => :unknown</code> under <a href="/Lenticulum.jl/code/VariationalDiffusion/KrylovSolve" class="internal" data-slug="code/VariationalDiffusion/KrylovSolve"><code>KrylovSolve</code></a> whenever <code>λ_min > 0</code> and <code>nfree > linsolve.lanczos</code></td>
+<td><code>VariationalDiffusion/test/q63_report_checks.jl</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Claude M3</td>
+<td>Heavy damping (<code>1 - 1e-9</code>) shrunk the post-damping residual so a non-fixed point verified <code>:fixed_point</code></td>
+<td>yes</td>
+<td>Checked implied undamped step <code>res / (1 - damping) &#x3C;= bound</code> when <code>damping > 0</code>; marked <code>:unknown</code> if exceeded</td>
+<td><code>Mycelium/test/report_checks.jl</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Claude M5</td>
+<td><a href="/Lenticulum.jl/code/Mycelium/ResidualSchedule" class="internal" data-slug="code/Mycelium/ResidualSchedule"><code>ResidualSchedule</code></a> with <code>NaN</code> beliefs returned <code>0.0</code> (queue skipped <code>NaN</code>) and verified <code>:fixed_point</code>; tree sweep on <code>NaN</code> beliefs also verified</td>
+<td>yes</td>
+<td>Returned <code>oftype(maxres, NaN)</code> when <code>h.nans > 0</code> in <a href="/Lenticulum.jl/code/Mycelium/ResidualSchedule" class="internal" data-slug="code/Mycelium/ResidualSchedule"><code>ResidualSchedule</code></a> <a href="/Lenticulum.jl/code/Mycelium/sweep!" class="internal" data-slug="code/Mycelium/sweep!"><code>sweep!</code></a>; added <a href="/Lenticulum.jl/code/Mycelium/_all_messages_finite" class="internal" data-slug="code/Mycelium/_all_messages_finite"><code>_all_messages_finite</code></a> check after one-sweep tree pass</td>
+<td><code>Mycelium/test/report_checks.jl</code></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Claude M8</td>
+<td>Skipped <code>:round_trip</code> and <code>:ridge</code> on unconverged/unstable solutions were marked <code>:inapplicable</code> instead of <code>:unknown</code></td>
+<td>yes</td>
+<td>Changed skipped prerequisite status to <code>:unknown</code>, keeping <code>:inapplicable</code> for queries with no hard clamps / no free coordinates</td>
+<td><code>VariationalDiffusion/test/q63_report_checks.jl</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td>Codex L2, Gemini #1</td>
+<td><a href="/Lenticulum.jl/code/LenticulumCore/PropertyCheck" class="internal" data-slug="code/LenticulumCore/PropertyCheck"><code>PropertyCheck</code></a> accepted non-<code>Real</code> fields in <code>(atol=..., rtol=...)</code> (<code>MethodError</code> on strings, silent conversion on <code>Complex</code>)</td>
+<td>yes</td>
+<td>Restricted <a href="/Lenticulum.jl/code/LenticulumCore/_normalize_check_tolerance" class="internal" data-slug="code/LenticulumCore/_normalize_check_tolerance"><code>_normalize_check_tolerance</code></a> to <code>NamedTuple{(:atol, :rtol),&#x3C;:Tuple{Real,Real}}</code></td>
+<td><code>LenticulumCore/test/checks.jl</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td>Codex L3</td>
+<td><a href="/Lenticulum.jl/code/LenticulumCore/all_verified" class="internal" data-slug="code/LenticulumCore/all_verified"><code>all_verified(cs, ())</code></a> returned <code>true</code> vacuously; non-<code>Symbol</code> elements threw <code>TypeError</code> or were skipped by short-circuit</td>
+<td>yes</td>
+<td>Returned <code>false</code> on empty <code>props</code> and validated every element as <code>Symbol</code> with <code>ArgumentError</code></td>
+<td><code>LenticulumCore/test/checks.jl</code></td>
+</tr>
+<tr>
+<td>18</td>
+<td>Claude L2, L3, L4, Minor</td>
+<td><a href="/Lenticulum.jl/code/Mycelium/ConvergenceReport" class="internal" data-slug="code/Mycelium/ConvergenceReport"><code>ConvergenceReport</code></a> lacked value <code>==</code>/<code>hash</code>, rejected convertible <code>Bool</code> inputs, excluded disconnected forests, reported negative <code>sweeps</code> on <code>maxsweeps &#x3C; 0</code>; <a href="/Lenticulum.jl/code/Mycelium/propagate!" class="internal" data-slug="code/Mycelium/propagate!"><code>propagate!</code></a> docstring lagged</td>
+<td>yes</td>
+<td>Defined <code>==</code>/<code>hash</code>, converted <code>Bool</code>/<code>Int</code>, replaced <a href="/Lenticulum.jl/code/Mycelium/istree" class="internal" data-slug="code/Mycelium/istree"><code>istree</code></a> with <a href="/Lenticulum.jl/code/Mycelium/_is_acyclic" class="internal" data-slug="code/Mycelium/_is_acyclic"><code>_is_acyclic</code></a> (allowing valid forest schedules), clamped <code>sweeps >= 0</code>, updated docstring</td>
+<td><code>Mycelium/test/report_checks.jl</code></td>
+</tr>
+<tr>
+<td>19</td>
+<td>Codex N1, Claude docs</td>
+<td>Migration prose overstated when <code>flags</code> remain empty and omitted <a href="/Lenticulum.jl/code/LenticulumCore/all_verified" class="internal" data-slug="code/LenticulumCore/all_verified"><code>all_verified</code></a> limits; <code>report.md</code> dropped the “Not tested” list</td>
+<td>yes</td>
+<td>Tightened migration wording in <code>report.jl</code>, <code>report.md</code> and <code>docs/src/packages/variationaldiffusion/implicit.md</code>; restored and updated “Not tested” in <code>report.md</code></td>
+<td>docs / <code>check_notes.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="re-check-rounds-codex-gpt-63-astra">Re-check rounds (Codex <code>gpt-6.3-astra</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#re-check-rounds-codex-gpt-63-astra" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>round</th>
+<th>finding</th>
+<th>right?</th>
+<th>what was done</th>
+<th>test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20</td>
+<td>re-check 1 H1</td>
+<td>Hard-clamped caller solutions bypassed verification (<code>caller_res</code> checked only free coordinates)</td>
+<td>yes</td>
+<td>Added per-coordinate hard-clamp verification (<a href="/Lenticulum.jl/code/VariationalDiffusion/_caller_clamp_check" class="internal" data-slug="code/VariationalDiffusion/_caller_clamp_check"><code>_caller_clamp_check</code></a>)</td>
+<td><code>VariationalDiffusion/test/q63_report_checks.jl</code></td>
+</tr>
+<tr>
+<td>21</td>
+<td>re-check 1 H2</td>
+<td>Empty <a href="/Lenticulum.jl/code/Mycelium/HybridSchedule" class="internal" data-slug="code/Mycelium/HybridSchedule"><code>HybridSchedule</code></a> was absent from <a href="/Lenticulum.jl/code/Mycelium/_covers_all_tasks" class="internal" data-slug="code/Mycelium/_covers_all_tasks"><code>_covers_all_tasks</code></a> and verified <code>:fixed_point</code></td>
+<td>yes</td>
+<td>Added <a href="/Lenticulum.jl/code/Mycelium/HybridSchedule" class="internal" data-slug="code/Mycelium/HybridSchedule"><code>HybridSchedule</code></a> to <a href="/Lenticulum.jl/code/Mycelium/_covers_all_tasks" class="internal" data-slug="code/Mycelium/_covers_all_tasks"><code>_covers_all_tasks</code></a></td>
+<td><code>Mycelium/test/report_checks.jl</code></td>
+</tr>
+<tr>
+<td>22</td>
+<td>re-check 1 H3</td>
+<td>Single-pass <code>Iterators.Stateful</code> was exhausted by the first loop in <a href="/Lenticulum.jl/code/LenticulumCore/all_verified" class="internal" data-slug="code/LenticulumCore/all_verified"><code>all_verified(r, props)</code></a>, returning <code>true</code> on a violated check</td>
+<td>yes</td>
+<td>Rewrote <a href="/Lenticulum.jl/code/LenticulumCore/all_verified" class="internal" data-slug="code/LenticulumCore/all_verified"><code>all_verified(r, props)</code></a> as a single-pass loop validating every element while evaluating status</td>
+<td><code>LenticulumCore/test/checks.jl</code></td>
+</tr>
+<tr>
+<td>23</td>
+<td>re-check 1 M1</td>
+<td><a href="/Lenticulum.jl/code/Mycelium/_belief_finite" class="internal" data-slug="code/Mycelium/_belief_finite"><code>_belief_finite</code></a> rejected valid <code>-Inf</code> entries in <code>CategoricalBelief.logp</code> (e.g. <code>[1.0, 0.0]</code>) and <code>MixtureBelief.logw</code></td>
+<td>yes</td>
+<td>Added <a href="/Lenticulum.jl/code/Mycelium/_valid_logp" class="internal" data-slug="code/Mycelium/_valid_logp"><code>_valid_logp</code></a> permitting <code>-Inf</code> while rejecting <code>NaN</code>/<code>+Inf</code> and requiring at least one finite entry</td>
+<td><code>Mycelium/test/report_checks.jl</code></td>
+</tr>
+<tr>
+<td>24</td>
+<td>re-check 2 H1</td>
+<td>Initial hard-clamp check scaled tolerance by <code>norm(sol.z)</code> so a large unrelated coordinate (<code>1e12</code>) masked an <code>8.7</code> violation on another clamped coordinate</td>
+<td>yes</td>
+<td>Checked each hard-clamped coordinate independently against `tol * (1 +</td>
+<td>z₀_i</td>
+</tr>
+<tr>
+<td>25</td>
+<td>full suite (<code>lp114.jl</code>)</td>
+<td>Mock <code>Q43DiagnosticDistance &#x3C;: AbstractImplicitRelation</code> defines no <a href="/Lenticulum.jl/code/VariationalDiffusion/prior_field" class="internal" data-slug="code/VariationalDiffusion/prior_field"><code>prior_field</code></a>, causing <code>MethodError</code> when verifying a caller-supplied <a href="/Lenticulum.jl/code/LenticulumCore/solution" class="internal" data-slug="code/LenticulumCore/solution"><code>solution</code></a></td>
+<td>yes</td>
+<td>Guarded <code>caller_res</code> evaluation with <code>applicable(prior_field, m, sol.z, ps, st)</code>, leaving <code>:converged => :unknown</code> when absent</td>
+<td><code>VariationalDiffusion/test/lp114.jl</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-regression-on-mean-field-graphs-l-013-2026-12-31">The regression on mean-field graphs (L-013, 2026-12-31)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-regression-on-mean-field-graphs-l-013-2026-12-31" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>GitHub’s run of pull request 288 failed in <code>lib/Lenticulum.jl</code>: <code>test/switching_constraint.jl</code> and <code>test/mean_field_free_energy.jl</code> got
+<code>report.converged == false</code> for graphs with mean-field nodes. These suites had not been run before the pull request was opened.</p>
+<p><strong>Cause.</strong> The fix of finding 1 also made <a href="/Lenticulum.jl/code/Mycelium/_iterate!" class="internal" data-slug="code/Mycelium/_iterate!"><code>_iterate!</code></a> stop only if the schedule covers every legal task. A mean-field node reads marginals, not the
+messages sent to it, so <a href="/Lenticulum.jl/code/Mycelium/hybrid_schedule" class="internal" data-slug="code/Mycelium/hybrid_schedule"><code>hybrid_schedule</code></a> leaves these out, and hand-written sweeps leave out the messages of the data after sending them once. Such
+runs had settled, went on to <code>maxsweeps</code> and were reported as not converged.</p>
+<p><strong>Correction</strong> (Claude Opus 5.6). <code>converged</code> means what it did before Q63: the sweep’s residual met the tolerance. Coverage decides only whether
+<code>:fixed_point</code> is <code>:verified</code> or <code>:unknown</code>, and messages to a mean-field node do not count as left out. Therefore an empty or partial schedule
+is <code>converged</code> again, as before Q63, with <code>:fixed_point => :unknown</code> and <code>exact == false</code>; the four assertions of finding 1 and 21 that expected
+<code>converged == false</code> were changed accordingly. Whether an empty schedule should count as converged is open.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>source</th>
+<th>finding</th>
+<th>right?</th>
+<th>what was done</th>
+<th>test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>26</td>
+<td>GitHub, <code>lib/Lenticulum.jl</code></td>
+<td>mean-field graphs reported as not converged</td>
+<td>yes</td>
+<td>see above</td>
+<td><code>Mycelium/test/report_checks.jl</code>, “a mean-field graph converges” (fails on <code>f112817e14</code>); the two failing files unchanged</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Codex, high</td>
+<td>An incomplete <a href="/Lenticulum.jl/code/Mycelium/PlateSchedule" class="internal" data-slug="code/Mycelium/PlateSchedule"><code>PlateSchedule</code></a> verified <code>:fixed_point</code>: coverage was assumed for every type without a method</td>
+<td>yes</td>
+<td><a href="/Lenticulum.jl/code/Mycelium/_covers_all_tasks" class="internal" data-slug="code/Mycelium/_covers_all_tasks"><code>_covers_all_tasks</code></a> asks every type for its <a href="/Lenticulum.jl/code/Mycelium/tasks" class="internal" data-slug="code/Mycelium/tasks"><code>tasks</code></a>, once, when the run has converged</td>
+<td><code>Mycelium/test/report_checks.jl</code>, “a schedule of any type can be built by hand”</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Codex, high, then medium</td>
+<td><a href="/Lenticulum.jl/code/Mycelium/AndersonSchedule" class="internal" data-slug="code/Mycelium/AndersonSchedule"><code>AndersonSchedule</code></a> holds a stored message to a mean-field node in its state, so an out-of-date one is read but not checked</td>
+<td>yes for the speed, no wrong answer found</td>
+<td>Not changed, older than Q63. The coordinate has no residual of its own, but it enters the scale that all coordinates share (<a href="/Lenticulum.jl/code/Mycelium/_anderson_scales" class="internal" data-slug="code/Mycelium/_anderson_scales"><code>_anderson_scales</code></a>). An extreme value costs sweeps (Codex: 4 with η = 7, 30 with η = 1e15) and is written back with a rounding error. Leaving such messages out of <a href="/Lenticulum.jl/code/Mycelium/_anderson_state" class="internal" data-slug="code/Mycelium/_anderson_state"><code>_anderson_state</code></a> would mend it</td>
+<td>the same testset, starting from an out-of-date message: closed form reached</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Codex, medium</td>
+<td>The test of an unsettled sweep used a complete schedule only</td>
+<td>yes</td>
+<td>Assertion for an incomplete one, <code>:violated</code>; <code>passing.md</code> says so</td>
+<td>the same testset</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Codex re-checks, high</td>
+<td><a href="/Lenticulum.jl/code/Mycelium/GroupedSchedule" class="internal" data-slug="code/Mycelium/GroupedSchedule"><code>GroupedSchedule</code></a> runs levels made from a copy of the tasks, but coverage and tree order were asked of its inner schedule only; one changed after wrapping verified an incomplete sweep</td>
+<td>yes</td>
+<td>Both the inner schedule and the tasks in the levels must pass</td>
+<td><code>Mycelium/test/report_checks.jl</code>, “a grouped schedule keeps a copy”</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Codex re-check, medium</td>
+<td><a href="/Lenticulum.jl/code/Mycelium/tasks" class="internal" data-slug="code/Mycelium/tasks"><code>tasks(::PlateSchedule)</code></a> copied the list once per group: 200 MB for 5,000 groups, now met on convergence</td>
+<td>yes</td>
+<td>One copy</td>
+<td>the same testset, by allocation</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Codex re-check, low</td>
+<td>The reason of <code>:exact_marginals</code> said “converged to a fixed point” where <code>:fixed_point</code> is <code>:unknown</code></td>
+<td>yes</td>
+<td>It says “settled”</td>
+<td>none, wording</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Codex, last re-check, wording</td>
+<td>A test comment said that misordered schedules never verify <code>:fixed_point</code>; iterated, a reversed tree schedule does, rightly</td>
+<td>yes</td>
+<td>Comment corrected; no other finding was left</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="found-by-the-tests-on-github-corrected-by-the-cloud-orchestrator-2026-12-31">Found by the tests on GitHub, corrected by the cloud orchestrator (2026-12-31)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#found-by-the-tests-on-github-corrected-by-the-cloud-orchestrator-2026-12-31" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>A sweep of <a href="/Lenticulum.jl/code/Mycelium/ResidualSchedule" class="internal" data-slug="code/Mycelium/ResidualSchedule"><code>ResidualSchedule</code></a> returns <code>NaN</code> since Q63 when a residual that it knows is NaN. The full scan that serves as its reference (<a href="/Lenticulum.jl/code/Mycelium/_residual_sweep_scan!" class="internal" data-slug="code/Mycelium/_residual_sweep_scan!"><code>_residual_sweep_scan!</code></a>) still returned the largest residual, so
+<code>lib/Lenticulum.jl/test/residual_queue.jl:338</code> failed. The scan now follows the same rule; the test and the schedule itself are unchanged. Not read by another model family.</p></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="page">This page</button><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
+    if (localStorage.graph) document.currentScript.previousElementSibling.open = true
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#round-1-findings-codex-gpt-63-astra-claude-opus-cli-gemini-neon">Round 1 findings (Codex gpt-6.3-astra, Claude Opus CLI, Gemini Neon)</a></li><li><a href="#re-check-rounds-codex-gpt-63-astra">Re-check rounds (Codex gpt-6.3-astra)</a></li><li><a href="#the-regression-on-mean-field-graphs-l-013-2026-12-31">The regression on mean-field graphs (L-013, 2026-12-31)</a></li><li><a href="#found-by-the-tests-on-github-corrected-by-the-cloud-orchestrator-2026-12-31">Found by the tests on GitHub, corrected by the cloud orchestrator (2026-12-31)</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a><p>… reviewed by Codex <code>gpt-6.3-astra</code> + 3 re-checks and Claude Opus CLI, triaged in <b>LP-128 Findings of the reviews of Q63</b>): shared concrete <code>PropertyCheck</code> record (<code>:verified</code>, <code>:violated</code>, <code>:unknown</code>, …</p></li><li><a href="/Lenticulum.jl/Project/Problems/Problem-Log">Problem Log</a><p><b>LP-128 Findings of the reviews of Q63</b> · Dual-family reviews of Q63 (Codex <code>gpt-6.3-astra</code> + 3 re-checks, Claude Opus CLI, Gemini Neon on <code>checks.jl</code>): 24 findings on incomplete schedules, invalid …</p></li><li><a href="/Lenticulum.jl/lib/VariationalDiffusion.jl/report">report</a><p>Codex and Claude’s reviews of Q63 (<b>LP-128 Findings of the reviews of Q63</b>) caught contradictory caller solutions, duplicate/non-converging starts, underpowered conformal calibration sets, incomplete …</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div></body></html>

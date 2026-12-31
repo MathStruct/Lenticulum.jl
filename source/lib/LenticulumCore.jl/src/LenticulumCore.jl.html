@@ -20,7 +20,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">LenticulumCore.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/LenticulumCore.jl/src/LenticulumCore.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/4f6038799949d672bafdeb6cbeb2aff6ee922c7f/lib/LenticulumCore.jl/src/LenticulumCore.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="2"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">LenticulumCore.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/LenticulumCore.jl/src/LenticulumCore.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/2866863f92055f9a3edf66ad72f911ab32583a83/lib/LenticulumCore.jl/src/LenticulumCore.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
 <span data-line id="l2"><b class="s032F629ECBFF">    LenticulumCore</b></span>
 <span data-line id="l3"></span>
 <span data-line id="l4"><b class="s032F629ECBFF">Core abstractions for Lenticulum.jl: **factors as parameterized statistical games**.</b></span>
@@ -68,53 +68,57 @@
 <span data-line id="l46"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;interop.jl&quot;</b>)</span>
 <span data-line id="l47"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;lens.jl&quot;</b>)</span>
 <span data-line id="l48"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;statistical_game.jl&quot;</b>)</span>
-<span data-line id="l49"></span>
-<span data-line id="l50"><b class="s6A737D6A737D"># --- Types -----------------------------------------------------------------</b></span>
-<span data-line id="l51"><b class="sD73A49F97583">export</b> AbstractLenticulumFactor,</span>
-<span data-line id="l52">    AbstractLenticulumContainerFactor,</span>
-<span data-line id="l53">    AbstractLenticulumWrapperFactor,</span>
-<span data-line id="l54">    AbstractOpenModel,</span>
-<span data-line id="l55">    AbstractBelief,</span>
-<span data-line id="l56">    AbstractInversion,</span>
-<span data-line id="l57">    AbstractBayesianLens,</span>
-<span data-line id="l58">    AbstractEnergySpace,</span>
-<span data-line id="l59">    AbstractScalarisation,</span>
-<span data-line id="l60">    AbstractChannelPolarity,</span>
-<span data-line id="l61">    AbstractGradientCoupling</span>
-<span data-line id="l62"></span>
-<span data-line id="l63"><b class="s6A737D6A737D"># --- Polarity (note: `Channel` is intentionally NOT exported; it shadows Base.Channel) ---</b></span>
-<span data-line id="l64"><b class="sD73A49F97583">export</b> Observed, Unobserved, Latent, Polarity</span>
-<span data-line id="l65"><b class="sD73A49F97583">export</b> channels, channelname, channelspace, supports_polarity, supported_polarities, assemble</span>
-<span data-line id="l66"><b class="sD73A49F97583">export</b> polarities, hasnopolarity, isunidirectional, islearnable, isfrozen</span>
-<span data-line id="l67"><b class="sD73A49F97583">export</b> default_precision</span>
-<span data-line id="l68"><b class="sD73A49F97583">export</b> select, observed_channels, unobserved_channels, latent_channels, channel_precision, ispartition</span>
-<span data-line id="l69"></span>
-<span data-line id="l70"><b class="s6A737D6A737D"># --- Energy ----------------------------------------------------------------</b></span>
-<span data-line id="l71"><b class="sD73A49F97583">export</b> ScalarEnergySpace, EuclideanEnergySpace, GradedEnergySpace, GradedEnergy</span>
-<span data-line id="l72"><b class="sD73A49F97583">export</b> AbstractPointScalarisation, IdentityScalarisation, WeightedSum, SquaredNorm, GradedScalarisation, SampsonNorm</span>
-<span data-line id="l73"><b class="sD73A49F97583">export</b> localise, sampson_damping</span>
-<span data-line id="l74"><b class="sD73A49F97583">export</b> energyspace, scalarisation, pointwise_energyspace, pointwise_scalarisation, scalarise, islinear, jensen_gap, oplus, <b class="sD73A49F97583">⊕</b>, dimension</span>
-<span data-line id="l75"><b class="sD73A49F97583">export</b> energy, entropy, scalar_energy, energy_jacobian, gauss_newton_metric</span>
-<span data-line id="l76"><b class="sD73A49F97583">export</b> energy_gradient, free_energy_gradient, parameter_gradient</span>
-<span data-line id="l77"></span>
-<span data-line id="l78"><b class="s6A737D6A737D"># --- Models and lenses -----------------------------------------------------</b></span>
-<span data-line id="l79"><b class="sD73A49F97583">export</b> OpenModelResult, DiracBelief, SampleBelief, TrivialBelief</span>
-<span data-line id="l80"><b class="sD73A49F97583">export</b> AbstractPotentialBelief, LogPotentialBelief</span>
-<span data-line id="l81"><b class="sD73A49F97583">export</b> CategoricalBelief, MixtureBelief, probabilities, bernoulli, mixture_weights</span>
-<span data-line id="l82"><b class="sD73A49F97583">export</b> GaussianBelief, Gaussian, uninformative, isuninformative, belief_mean, belief_cov, isproper, logpartition</span>
-<span data-line id="l83"><b class="sD73A49F97583">export</b> ExtendedGaussian, extended, flat_directions, hard_directions, marginalise, preimage, support_entropy</span>
-<span data-line id="l84"><b class="sD73A49F97583">export</b> as_distribution, as_belief</span>
-<span data-line id="l85"><b class="sD73A49F97583">export</b> forward, logdensity, pushforward, isexact, ispure</span>
-<span data-line id="l86"><b class="sD73A49F97583">export</b> latentspace, observedspace, unobservedspace</span>
-<span data-line id="l87"><b class="sD73A49F97583">export</b> BayesianLens, ComposedLens, TensorLens, invert, likelihood_message, invert_is_extrinsic, compose</span>
-<span data-line id="l88"><b class="sD73A49F97583">export</b> ExactInversion, AmortisedInversion, SolverInversion, ProximalInversion, TrivialInversion</span>
-<span data-line id="l89"></span>
-<span data-line id="l90"><b class="s6A737D6A737D"># --- Games -----------------------------------------------------------------</b></span>
-<span data-line id="l91"><b class="sD73A49F97583">export</b> ComposedFactor, TensorFactor, setup</span>
-<span data-line id="l92"><b class="sD73A49F97583">export</b> stop_gradient, straight_through</span>
-<span data-line id="l93"><b class="sD73A49F97583">export</b> free_energy, scalar_free_energy</span>
-<span data-line id="l94"><b class="sD73A49F97583">export</b> FreeEnergyUpperBound, FreeEnergyBoundEstimate, free_energy_upper_bound, estimate_free_energy_upper_bound</span>
-<span data-line id="l95"><b class="sD73A49F97583">export</b> compose_energy, compose_entropy, compose_free_energy, chain_rule_defect</span>
-<span data-line id="l96"><b class="sD73A49F97583">export</b> DiagonalCoupling, PathwiseCoupling, ScoreFunctionCoupling, ExactCoupling</span>
-<span data-line id="l97"></span>
-<span data-line id="l98"><b class="sD73A49F97583">end </b><b class="s6A737D6A737D"># module</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
+<span data-line id="l49"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;checks.jl&quot;</b>)</span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="s6A737D6A737D"># --- Types -----------------------------------------------------------------</b></span>
+<span data-line id="l52"><b class="sD73A49F97583">export</b> AbstractLenticulumFactor,</span>
+<span data-line id="l53">    AbstractLenticulumContainerFactor,</span>
+<span data-line id="l54">    AbstractLenticulumWrapperFactor,</span>
+<span data-line id="l55">    AbstractOpenModel,</span>
+<span data-line id="l56">    AbstractBelief,</span>
+<span data-line id="l57">    AbstractInversion,</span>
+<span data-line id="l58">    AbstractBayesianLens,</span>
+<span data-line id="l59">    AbstractEnergySpace,</span>
+<span data-line id="l60">    AbstractScalarisation,</span>
+<span data-line id="l61">    AbstractChannelPolarity,</span>
+<span data-line id="l62">    AbstractGradientCoupling</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s6A737D6A737D"># --- Polarity (note: `Channel` is intentionally NOT exported; it shadows Base.Channel) ---</b></span>
+<span data-line id="l65"><b class="sD73A49F97583">export</b> Observed, Unobserved, Latent, Polarity</span>
+<span data-line id="l66"><b class="sD73A49F97583">export</b> channels, channelname, channelspace, supports_polarity, supported_polarities, assemble</span>
+<span data-line id="l67"><b class="sD73A49F97583">export</b> polarities, hasnopolarity, isunidirectional, islearnable, isfrozen</span>
+<span data-line id="l68"><b class="sD73A49F97583">export</b> default_precision</span>
+<span data-line id="l69"><b class="sD73A49F97583">export</b> select, observed_channels, unobserved_channels, latent_channels, channel_precision, ispartition</span>
+<span data-line id="l70"></span>
+<span data-line id="l71"><b class="s6A737D6A737D"># --- Energy ----------------------------------------------------------------</b></span>
+<span data-line id="l72"><b class="sD73A49F97583">export</b> ScalarEnergySpace, EuclideanEnergySpace, GradedEnergySpace, GradedEnergy</span>
+<span data-line id="l73"><b class="sD73A49F97583">export</b> AbstractPointScalarisation, IdentityScalarisation, WeightedSum, SquaredNorm, GradedScalarisation, SampsonNorm</span>
+<span data-line id="l74"><b class="sD73A49F97583">export</b> localise, sampson_damping</span>
+<span data-line id="l75"><b class="sD73A49F97583">export</b> energyspace, scalarisation, pointwise_energyspace, pointwise_scalarisation, scalarise, islinear, jensen_gap, oplus, <b class="sD73A49F97583">⊕</b>, dimension</span>
+<span data-line id="l76"><b class="sD73A49F97583">export</b> energy, entropy, scalar_energy, energy_jacobian, gauss_newton_metric</span>
+<span data-line id="l77"><b class="sD73A49F97583">export</b> energy_gradient, free_energy_gradient, parameter_gradient</span>
+<span data-line id="l78"></span>
+<span data-line id="l79"><b class="s6A737D6A737D"># --- Models and lenses -----------------------------------------------------</b></span>
+<span data-line id="l80"><b class="sD73A49F97583">export</b> OpenModelResult, DiracBelief, SampleBelief, TrivialBelief</span>
+<span data-line id="l81"><b class="sD73A49F97583">export</b> AbstractPotentialBelief, LogPotentialBelief</span>
+<span data-line id="l82"><b class="sD73A49F97583">export</b> CategoricalBelief, MixtureBelief, probabilities, bernoulli, mixture_weights</span>
+<span data-line id="l83"><b class="sD73A49F97583">export</b> GaussianBelief, Gaussian, uninformative, isuninformative, belief_mean, belief_cov, isproper, logpartition</span>
+<span data-line id="l84"><b class="sD73A49F97583">export</b> ExtendedGaussian, extended, flat_directions, hard_directions, marginalise, preimage, support_entropy</span>
+<span data-line id="l85"><b class="sD73A49F97583">export</b> as_distribution, as_belief</span>
+<span data-line id="l86"><b class="sD73A49F97583">export</b> forward, logdensity, pushforward, isexact, ispure</span>
+<span data-line id="l87"><b class="sD73A49F97583">export</b> latentspace, observedspace, unobservedspace</span>
+<span data-line id="l88"><b class="sD73A49F97583">export</b> BayesianLens, ComposedLens, TensorLens, invert, likelihood_message, invert_is_extrinsic, compose</span>
+<span data-line id="l89"><b class="sD73A49F97583">export</b> ExactInversion, AmortisedInversion, SolverInversion, ProximalInversion, TrivialInversion</span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="s6A737D6A737D"># --- Games -----------------------------------------------------------------</b></span>
+<span data-line id="l92"><b class="sD73A49F97583">export</b> ComposedFactor, TensorFactor, setup</span>
+<span data-line id="l93"><b class="sD73A49F97583">export</b> stop_gradient, straight_through</span>
+<span data-line id="l94"><b class="sD73A49F97583">export</b> free_energy, scalar_free_energy</span>
+<span data-line id="l95"><b class="sD73A49F97583">export</b> FreeEnergyUpperBound, FreeEnergyBoundEstimate, free_energy_upper_bound, estimate_free_energy_upper_bound</span>
+<span data-line id="l96"><b class="sD73A49F97583">export</b> compose_energy, compose_entropy, compose_free_energy, chain_rule_defect</span>
+<span data-line id="l97"><b class="sD73A49F97583">export</b> DiagonalCoupling, PathwiseCoupling, ScoreFunctionCoupling, ExactCoupling</span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="s6A737D6A737D"># --- What a report checked (Q63) --------------------------------------------</b></span>
+<span data-line id="l100"><b class="sD73A49F97583">export</b> PropertyCheck, property_checks, property_check, property_status, all_verified, has_violations, properties_with_status</span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="sD73A49F97583">end </b><b class="s6A737D6A737D"># module</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

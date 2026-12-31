@@ -20,160 +20,673 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">report.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/report.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/4f6038799949d672bafdeb6cbeb2aff6ee922c7f/lib/VariationalDiffusion.jl/src/report.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
-<span data-line id="l2"><b class="s6A737D6A737D"># The query report (P11): every query returns a root; this says how far it can be trusted.</b></span>
-<span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
-<span data-line id="l4"><b class="s6A737D6A737D"># It gathers the checks the package already has into one record:</b></span>
-<span data-line id="l5"><b class="s6A737D6A737D">#   the solve       converged, stable (ImplicitSolution)</b></span>
-<span data-line id="l6"><b class="s6A737D6A737D">#   other starts    the stable roots `implicit_roots` reaches, and where the answer is among them</b></span>
-<span data-line id="l7"><b class="s6A737D6A737D">#   conditioning    cond₁ J_FF (the pullback&#039;s test) and the smallest eigenvalue of sym J_FF</b></span>
-<span data-line id="l8"><b class="s6A737D6A737D">#   on the relation `round_trip`, `ridge_residual` (dense solves), and `coverage` when a reference is given</b></span>
-<span data-line id="l9"><b class="s6A737D6A737D"># and lists what failed as flags. See `report.md`.</b></span>
-<span data-line id="l10"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
-<span data-line id="l11"></span>
-<span data-line id="l12"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l13"><b class="s032F629ECBFF">    QueryReport</b></span>
-<span data-line id="l14"></span>
-<span data-line id="l15"><b class="s032F629ECBFF">What [`query_report`](@ref) found about one answer to a query. Fields:</b></span>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">report.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/report.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/2866863f92055f9a3edf66ad72f911ab32583a83/lib/VariationalDiffusion.jl/src/report.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l2"><b class="s6A737D6A737D"># The query report (P11, extended by Q63): every query returns a root; this says what was</b></span>
+<span data-line id="l3"><b class="s6A737D6A737D"># checked on that root, with which method, tolerance, evidence source, assumptions and reason.</b></span>
+<span data-line id="l4"><b class="s6A737D6A737D">#</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># It gathers the checks the package already has into one record:</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D">#   the solve       converged, stable (ImplicitSolution)</b></span>
+<span data-line id="l7"><b class="s6A737D6A737D">#   other starts    the stable roots `implicit_roots` reaches, and where the answer is among them</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">#   conditioning    cond₁ J_FF (the pullback&#039;s test) and the smallest eigenvalue of sym J_FF</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">#   on the relation `round_trip`, `ridge_residual` (dense solves), and `coverage` when a reference is given</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D"># records each property as `:verified`, `:violated`, `:unknown` or `:inapplicable` in `checks`,</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D"># and retains the legacy `flags` / `trusted` interface for documented migration. See `report.md`.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+<span data-line id="l13"></span>
+<span data-line id="l14"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l15"><b class="s032F629ECBFF">    QueryReport</b></span>
 <span data-line id="l16"></span>
-<span data-line id="l17"><b class="s032F629ECBFF">| field | meaning |</b></span>
-<span data-line id="l18"><b class="s032F629ECBFF">|---|---|</b></span>
-<span data-line id="l19"><b class="s032F629ECBFF">| `solution` | the answer, an [`ImplicitSolution`](@ref) |</b></span>
-<span data-line id="l20"><b class="s032F629ECBFF">| `converged`, `stable` | from the solve |</b></span>
-<span data-line id="l21"><b class="s032F629ECBFF">| `roots` | the distinct stable roots reached from other starts ([`implicit_roots`](@ref)), lowest energy first when the relation has one |</b></span>
-<span data-line id="l22"><b class="s032F629ECBFF">| `rank` | the answer&#039;s position in `roots`, `0` if it is not among them |</b></span>
-<span data-line id="l23"><b class="s032F629ECBFF">| `conditioning` | `(cond, lambda_min)`: ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{cond}_1 J_{FF}`` (`nothing` with [`KrylovSolve`](@ref)) and the smallest eigenvalue of ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{sym} J_{FF}`` |</b></span>
-<span data-line id="l24"><b class="s032F629ECBFF">| `round_trip` | the result of [`round_trip`](@ref), `nothing` for an answer that did not converge to a stable root |</b></span>
-<span data-line id="l25"><b class="s032F629ECBFF">| `ridge` | the result of [`ridge_residual`](@ref) (codimension the number of free coordinates), `nothing` for an answer that did not converge to a stable root or with [`KrylovSolve`](@ref) |</b></span>
-<span data-line id="l26"><b class="s032F629ECBFF">| `coverage` | the result of [`coverage`](@ref), `nothing` without a reference |</b></span>
-<span data-line id="l27"><b class="s032F629ECBFF">| `flags` | what failed, a vector of symbols (below) |</b></span>
-<span data-line id="l28"></span>
-<span data-line id="l29"><b class="s032F629ECBFF">Flags: `:not_converged`, `:unstable`, `:other_roots` (more than one stable root was found),</b></span>
-<span data-line id="l30"><b class="s032F629ECBFF">`:not_lowest` (a root found has a query energy below the answer&#039;s by more than ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">epsilon``</b></span>
-<span data-line id="l31"><b class="s032F629ECBFF">relative; only for a relation with an energy), `:ill_conditioned`</b></span>
-<span data-line id="l32"><b class="s032F629ECBFF">(``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{cond}_1 J_{FF}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">epsilon </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ge 10^{-2}`` with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">epsilon`` of ``J_{FF}``&#039;s element type:</b></span>
-<span data-line id="l33"><b class="s032F629ECBFF">[`implicit_pullback`](@ref) refuses such an answer), `:round_trip` (the reversed query found no</b></span>
-<span data-line id="l34"><b class="s032F629ECBFF">stable point, or moved the clamped coordinates by more than `round_trip_tol`), `:off_ridge` (the</b></span>
-<span data-line id="l35"><b class="s032F629ECBFF">ridge distance is nonfinite, or above `ridge_tol`), `:atypical`</b></span>
-<span data-line id="l36"><b class="s032F629ECBFF">(`coverage` flagged it).</b></span>
-<span data-line id="l37"><b class="s032F629ECBFF">`isempty(r.flags)` (or `trusted(r)`) when none applies.</b></span>
-<span data-line id="l38"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l39"><b class="sD73A49F97583">struct</b> QueryReport{S<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">ImplicitSolution</b>,R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector</b>,C<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">NamedTuple</b>,RT,RR,CV}</span>
-<span data-line id="l40">    solution<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
-<span data-line id="l41">    converged<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
-<span data-line id="l42">    stable<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
-<span data-line id="l43">    roots<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b></span>
-<span data-line id="l44">    rank<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
-<span data-line id="l45">    conditioning<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b></span>
-<span data-line id="l46">    round_trip<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RT</b></span>
-<span data-line id="l47">    ridge<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RR</b></span>
-<span data-line id="l48">    coverage<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">CV</b></span>
-<span data-line id="l49">    flags<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Symbol}</b></span>
-<span data-line id="l50"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l51"></span>
-<span data-line id="l52"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l53"><b class="s032F629ECBFF">    trusted(r::QueryReport) -&gt; Bool</b></span>
-<span data-line id="l54"></span>
-<span data-line id="l55"><b class="s032F629ECBFF">True when the report has no flag.</b></span>
-<span data-line id="l56"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l57"><b class="s6F42C1B392F0">trusted</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">QueryReport</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(r<b class="sD73A49F97583">.</b>flags)</span>
-<span data-line id="l58"></span>
-<span data-line id="l59"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l60"><b class="s032F629ECBFF">    query_report(m, z₀, ρ, ps, st; solution = nothing, z_init = z₀, nstarts = 16, spread = 1.0,</b></span>
-<span data-line id="l61"><b class="s032F629ECBFF">                 starts = nothing, rng = Xoshiro(0), unique_tol = 1e-3, reference = nothing,</b></span>
-<span data-line id="l62"><b class="s032F629ECBFF">                 alpha = 0.05, round_trip_tol = nothing, ridge_tol = nothing, linsolve = DenseSolve(),</b></span>
-<span data-line id="l63"><b class="s032F629ECBFF">                 kwargs...)</b></span>
-<span data-line id="l64"><b class="s032F629ECBFF">        -&gt; (QueryReport, st)</b></span>
-<span data-line id="l65"></span>
-<span data-line id="l66"><b class="s032F629ECBFF">Answer the query `(z₀, ρ)` and say how far the answer can be trusted. The answer is `solution`</b></span>
-<span data-line id="l67"><b class="s032F629ECBFF">when given, otherwise [`implicit_infer`](@ref) from `z_init`. Then:</b></span>
-<span data-line id="l68"></span>
-<span data-line id="l69"><b class="s032F629ECBFF">1. **Other starts.** [`implicit_roots`](@ref) with `nstarts`, `spread`, `starts`, `rng` and</b></span>
-<span data-line id="l70"><b class="s032F629ECBFF">   `unique_tol`: every distinct stable root found, and the answer&#039;s place among them. A</b></span>
-<span data-line id="l71"><b class="s032F629ECBFF">   multivalued relation has several; with an energy, they are ordered lowest first.</b></span>
-<span data-line id="l72"><b class="s032F629ECBFF">2. **Conditioning** at the answer: ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{cond}_1 J_{FF}``, the test</b></span>
-<span data-line id="l73"><b class="s032F629ECBFF">   [`implicit_pullback`](@ref) applies (dense only), and the smallest eigenvalue of</b></span>
-<span data-line id="l74"><b class="s032F629ECBFF">   ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{sym}J_{FF}``, the curvature of the flattest direction (by Lanczos with</b></span>
-<span data-line id="l75"><b class="s032F629ECBFF">   [`KrylovSolve`](@ref)). A small eigenvalue means a wide Laplace covariance along it.</b></span>
-<span data-line id="l76"><b class="s032F629ECBFF">3. **On the relation.** [`round_trip`](@ref) for a converged, stable answer. It is flagged when</b></span>
-<span data-line id="l77"><b class="s032F629ECBFF">   the reversed distance is nonfinite, and otherwise only against</b></span>
-<span data-line id="l78"><b class="s032F629ECBFF">   `round_trip_tol`, since the distance is in data units (none by default: the value is reported,</b></span>
-<span data-line id="l79"><b class="s032F629ECBFF">   not judged). It also fails where the relation is parallel to the clamped coordinates, so a</b></span>
-<span data-line id="l80"><b class="s032F629ECBFF">   flag there is not proof of an answer off the relation (`calibration.md`, &quot;Remedies&quot;).</b></span>
-<span data-line id="l81"><b class="s032F629ECBFF">   With [`DenseSolve`](@ref) also [`ridge_residual`](@ref), the first-order distance to the ridge</b></span>
-<span data-line id="l82"><b class="s032F629ECBFF">   from the field at the answer alone, with codimension the number of free coordinates; flagged</b></span>
-<span data-line id="l83"><b class="s032F629ECBFF">   when the distance is nonfinite and otherwise only against `ridge_tol`, in data</b></span>
-<span data-line id="l84"><b class="s032F629ECBFF">   units like `round_trip_tol`. It forms the full Jacobian, one pass per coordinate and level.</b></span>
-<span data-line id="l85"><b class="s032F629ECBFF">4. **Coverage**, when `reference` (a [`CoverageReference`](@ref)) is given: [`coverage`](@ref)</b></span>
-<span data-line id="l86"><b class="s032F629ECBFF">   of the answer at level `alpha`.</b></span>
-<span data-line id="l87"></span>
-<span data-line id="l88"><b class="s032F629ECBFF">`linsolve` and `kwargs` (`tol`, `maxiters`, `method`, …) go to every solve. The cost is about</b></span>
-<span data-line id="l89"><b class="s032F629ECBFF">`nstarts + 3` solves and, with `DenseSolve`, one full Jacobian.</b></span>
-<span data-line id="l90"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l91"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">query_report</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, z₀, ρ, ps, st; solution <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, z_init <b class="sD73A49F97583">=</b> z₀,</span>
-<span data-line id="l92">                      nstarts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">16</b>, spread <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1.0</b>, starts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG </b><b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Xoshiro</b>(<b class="s005CC579B8FF">0</b>),</span>
-<span data-line id="l93">                      unique_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-3</b>, reference <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, alpha<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.05</b>, round_trip_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
-<span data-line id="l94">                      ridge_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>(), kwargs<b class="sD73A49F97583">...</b>)</span>
-<span data-line id="l95">    sol, solved_state <b class="sD73A49F97583">=</b> solution <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">implicit_infer</b>(m, z₀, ρ, ps, st; z_init, linsolve, kwargs<b class="sD73A49F97583">...</b>) <b class="sD73A49F97583">:</b> (solution, st)</span>
-<span data-line id="l96">    roots, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">implicit_roots</b>(m, z₀, ρ, ps, solved_state; nstarts, spread, starts, rng, unique_tol, linsolve, kwargs<b class="sD73A49F97583">...</b>)</span>
-<span data-line id="l97">    rank <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">something</b>(<b class="s005CC579B8FF">findfirst</b>(r <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">norm</b>(r<b class="sD73A49F97583">.</b>z <b class="sD73A49F97583">.-</b> sol<b class="sD73A49F97583">.</b>z) <b class="sD73A49F97583">≤</b> unique_tol <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">norm</b>(sol<b class="sD73A49F97583">.</b>z)), roots), <b class="s005CC579B8FF">0</b>)</span>
-<span data-line id="l98">    cnd, Tj <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_conditioning</b>(linsolve, m, sol<b class="sD73A49F97583">.</b>z, ρ, ps, st)</span>
-<span data-line id="l99">    rt, rr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, <b class="s005CC579B8FF">nothing</b></span>
-<span data-line id="l100">    <b class="sD73A49F97583">if</b> sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable</span>
-<span data-line id="l101">        rt, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">round_trip</b>(m, sol, z₀, ρ, ps, st; linsolve, kwargs<b class="sD73A49F97583">...</b>)</span>
-<span data-line id="l102">        linsolve <b class="sD73A49F97583">isa</b> DenseSolve <b class="sD73A49F97583">&amp;&amp;</b> ((rr, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ridge_residual</b>(m, sol, ρ, ps, st))</span>
-<span data-line id="l103">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l104">    cov <b class="sD73A49F97583">=</b> reference <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">coverage</b>(reference, sol; alpha)</span>
-<span data-line id="l105"></span>
-<span data-line id="l106">    flags <b class="sD73A49F97583">=</b> Symbol[]</span>
-<span data-line id="l107">    sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:not_converged</b>)</span>
-<span data-line id="l108">    sol<b class="sD73A49F97583">.</b>stable <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:unstable</b>)</span>
-<span data-line id="l109">    <b class="s005CC579B8FF">length</b>(roots) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:other_roots</b>)</span>
-<span data-line id="l110">    <b class="s005CC579B8FF">_has_energy</b>(m) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_lower_root</b>(m, sol, roots, z₀, ρ, ps, st) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:not_lowest</b>)</span>
-<span data-line id="l111">    cnd<b class="sD73A49F97583">.</b>cond <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_near_singular</b>(cnd<b class="sD73A49F97583">.</b>cond, Tj) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:ill_conditioned</b>)</span>
-<span data-line id="l112">    rt <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> (<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isfinite</b>(rt<b class="sD73A49F97583">.</b>distance) <b class="sD73A49F97583">||</b> (round_trip_tol <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; !</b>(rt<b class="sD73A49F97583">.</b>distance <b class="sD73A49F97583">≤</b> round_trip_tol))) <b class="sD73A49F97583">&amp;&amp;</b></span>
-<span data-line id="l113">        <b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:round_trip</b>)</span>
-<span data-line id="l114">    rr <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> (<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isfinite</b>(rr<b class="sD73A49F97583">.</b>distance) <b class="sD73A49F97583">||</b> (ridge_tol <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; !</b>(rr<b class="sD73A49F97583">.</b>distance <b class="sD73A49F97583">≤</b> ridge_tol))) <b class="sD73A49F97583">&amp;&amp;</b></span>
-<span data-line id="l115">        <b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:off_ridge</b>)</span>
-<span data-line id="l116">    cov <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> cov<b class="sD73A49F97583">.</b>flagged <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:atypical</b>)</span>
-<span data-line id="l117">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">QueryReport</b>(sol, sol<b class="sD73A49F97583">.</b>converged, sol<b class="sD73A49F97583">.</b>stable, roots, rank, cnd, rt, rr, cov, flags), st)</span>
-<span data-line id="l118"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l17"><b class="s032F629ECBFF">What [`query_report`](@ref) found about one answer to a query. Fields:</b></span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="s032F629ECBFF">| field | meaning |</b></span>
+<span data-line id="l20"><b class="s032F629ECBFF">|---|---|</b></span>
+<span data-line id="l21"><b class="s032F629ECBFF">| `solution` | the answer, an [`ImplicitSolution`](@ref) |</b></span>
+<span data-line id="l22"><b class="s032F629ECBFF">| `converged`, `stable` | from the solve |</b></span>
+<span data-line id="l23"><b class="s032F629ECBFF">| `roots` | the distinct stable roots reached from other starts ([`implicit_roots`](@ref)), lowest energy first when the relation has one |</b></span>
+<span data-line id="l24"><b class="s032F629ECBFF">| `rank` | the answer&#039;s position in `roots`, `0` if it is not among them |</b></span>
+<span data-line id="l25"><b class="s032F629ECBFF">| `conditioning` | `(cond, lambda_min)`: ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{cond}_1 J_{FF}`` (`nothing` with [`KrylovSolve`](@ref)) and the smallest eigenvalue of ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{sym} J_{FF}`` |</b></span>
+<span data-line id="l26"><b class="s032F629ECBFF">| `round_trip` | the result of [`round_trip`](@ref), `nothing` for an answer that did not converge to a stable root |</b></span>
+<span data-line id="l27"><b class="s032F629ECBFF">| `ridge` | the result of [`ridge_residual`](@ref) (codimension the number of free coordinates), `nothing` for an answer that did not converge to a stable root or with [`KrylovSolve`](@ref) |</b></span>
+<span data-line id="l28"><b class="s032F629ECBFF">| `coverage` | the result of [`coverage`](@ref), `nothing` without a reference |</b></span>
+<span data-line id="l29"><b class="s032F629ECBFF">| `flags` | legacy vector of failed flag symbols (below) |</b></span>
+<span data-line id="l30"><b class="s032F629ECBFF">| `checks` | `Vector{PropertyCheck}` (Q63): per-property status (`:verified`, `:violated`, `:unknown`, `:inapplicable`), method, tolerance, evidence, assumptions and reason for `:converged`, `:stable`, `:unique`, `:lowest_energy`, `:conditioning`, `:round_trip`, `:ridge`, `:coverage` |</b></span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s032F629ECBFF">Prefer [`property_checks`](@ref), [`property_check`](@ref), [`property_status`](@ref),</b></span>
+<span data-line id="l33"><b class="s032F629ECBFF">[`all_verified`](@ref), [`has_violations`](@ref) and [`properties_with_status`](@ref) over the</b></span>
+<span data-line id="l34"><b class="s032F629ECBFF">legacy `flags` / [`trusted`](@ref) interface: an unchecked property (missing `reference`, unset</b></span>
+<span data-line id="l35"><b class="s032F629ECBFF">`round_trip_tol` or `ridge_tol`, `KrylovSolve` without `cond₁`) stays `:unknown`, and multiple</b></span>
+<span data-line id="l36"><b class="s032F629ECBFF">valid roots violate `:unique` only when `require_unique = true`.</b></span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="s032F629ECBFF">Legacy flags: `:not_converged`, `:unstable`, `:other_roots` (more than one stable root was found),</b></span>
+<span data-line id="l39"><b class="s032F629ECBFF">`:not_lowest` (a root found has a query energy below the answer&#039;s by more than ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">sqrt</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">epsilon``</b></span>
+<span data-line id="l40"><b class="s032F629ECBFF">relative; only for a relation with an energy), `:ill_conditioned`</b></span>
+<span data-line id="l41"><b class="s032F629ECBFF">(``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{cond}_1 J_{FF}</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">,</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">epsilon </b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ge 10^{-2}`` with ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">epsilon`` of ``J_{FF}``&#039;s element type:</b></span>
+<span data-line id="l42"><b class="s032F629ECBFF">[`implicit_pullback`](@ref) refuses such an answer), `:round_trip` (the reversed query found no</b></span>
+<span data-line id="l43"><b class="s032F629ECBFF">stable point, or moved the clamped coordinates by more than `round_trip_tol`), `:off_ridge` (the</b></span>
+<span data-line id="l44"><b class="s032F629ECBFF">ridge distance is nonfinite, or above `ridge_tol`), `:atypical`</b></span>
+<span data-line id="l45"><b class="s032F629ECBFF">(`coverage` flagged it).</b></span>
+<span data-line id="l46"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l47"><b class="sD73A49F97583">struct</b> QueryReport{S<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">ImplicitSolution</b>,R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector</b>,C<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">NamedTuple</b>,RT,RR,CV}</span>
+<span data-line id="l48">    solution<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b></span>
+<span data-line id="l49">    converged<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l50">    stable<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l51">    roots<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b></span>
+<span data-line id="l52">    rank<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l53">    conditioning<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b></span>
+<span data-line id="l54">    round_trip<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RT</b></span>
+<span data-line id="l55">    ridge<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RR</b></span>
+<span data-line id="l56">    coverage<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">CV</b></span>
+<span data-line id="l57">    flags<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Symbol}</b></span>
+<span data-line id="l58">    checks<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{PropertyCheck}</b></span>
+<span data-line id="l59"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l60"></span>
+<span data-line id="l61"><b class="s6A737D6A737D"># 10-argument compatibility constructor for callers constructing a QueryReport directly.</b></span>
+<span data-line id="l62"><b class="s005CC579B8FF">QueryReport</b>(solution<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">S</b>, converged<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, stable<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, roots<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">R</b>, rank<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, conditioning<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">C</b>,</span>
+<span data-line id="l63">            round_trip<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RT</b>, ridge<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">RR</b>, coverage<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">CV</b>, flags<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Symbol}</b>) <b class="sD73A49F97583">where</b></span>
+<span data-line id="l64">           {S<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">ImplicitSolution</b>,R<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractVector</b>,C<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">NamedTuple</b>,RT,RR,CV} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l65">    <b class="s005CC579B8FF">QueryReport{S,R,C,RT,RR,CV}</b>(solution, converged, stable, roots, rank, conditioning,</span>
+<span data-line id="l66">                                round_trip, ridge, coverage, flags, PropertyCheck[])</span>
+<span data-line id="l67"></span>
+<span data-line id="l68">LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">property_checks</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">QueryReport</b>) <b class="sD73A49F97583">=</b> r<b class="sD73A49F97583">.</b>checks</span>
+<span data-line id="l69"></span>
+<span data-line id="l70"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l71"><b class="s032F629ECBFF">    trusted(r::QueryReport) -&gt; Bool</b></span>
+<span data-line id="l72"></span>
+<span data-line id="l73"><b class="s032F629ECBFF">Legacy predicate: true when `r.flags` is empty.</b></span>
+<span data-line id="l74"></span>
+<span data-line id="l75"><b class="s032F629ECBFF">**Migration (Q63).** `trusted(r)` conflates unchecked properties with passed checks and treats</b></span>
+<span data-line id="l76"><b class="s032F629ECBFF">`:other_roots` as a failure even on multivalued queries:</b></span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="s032F629ECBFF">- Missing `reference`, unset `round_trip_tol`/`ridge_tol`, or `KrylovSolve` (no `cond₁` or ridge</b></span>
+<span data-line id="l79"><b class="s032F629ECBFF">  check) can leave `r.flags` empty (`trusted(r) == true`, provided no other legacy flag fires)</b></span>
+<span data-line id="l80"><b class="s032F629ECBFF">  even though those properties are `:unknown`.</b></span>
+<span data-line id="l81"><b class="s032F629ECBFF">- Multiple valid roots add `:other_roots` (`trusted(r) == false`) even when uniqueness was not</b></span>
+<span data-line id="l82"><b class="s032F629ECBFF">  required.</b></span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="s032F629ECBFF">Migrate callers to the structured check queries:</b></span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="s032F629ECBFF">- `all_verified(r)` — every applicable property is `:verified` (rejects both `:violated` and</b></span>
+<span data-line id="l87"><b class="s032F629ECBFF">  `:unknown`; allows `:inapplicable`, such as `:unique` when `require_unique = false`). Note that</b></span>
+<span data-line id="l88"><b class="s032F629ECBFF">  `all_verified(r)` cannot be `true` without a `reference`, or under `KrylovSolve` when any</b></span>
+<span data-line id="l89"><b class="s032F629ECBFF">  coordinate is free, or with unset `round_trip_tol`/`ridge_tol` where those checks apply.</b></span>
+<span data-line id="l90"><b class="s032F629ECBFF">- `all_verified(r, (:converged, :stable, :conditioning))` — every requested property is</b></span>
+<span data-line id="l91"><b class="s032F629ECBFF">  `:verified` (a missing or `:unknown` property returns `false`).</b></span>
+<span data-line id="l92"><b class="s032F629ECBFF">- `has_violations(r)` — true if any checked property is `:violated`.</b></span>
+<span data-line id="l93"><b class="s032F629ECBFF">- `property_status(r, prop)`, `property_check(r, prop)`, `properties_with_status(r, :unknown)` —</b></span>
+<span data-line id="l94"><b class="s032F629ECBFF">  inspect individual properties and why any check was `:unknown`, `:violated` or `:inapplicable`.</b></span>
+<span data-line id="l95"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l96"><b class="s6F42C1B392F0">trusted</b>(r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">QueryReport</b>) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(r<b class="sD73A49F97583">.</b>flags)</span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s6A737D6A737D"># Validate finite nonnegative tolerances (stripping ForwardDiff duals via stop_gradient).</b></span>
+<span data-line id="l99"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_nonneg_tol</b>(name<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, val)</span>
+<span data-line id="l100">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(val))</span>
+<span data-line id="l101">    (<b class="s005CC579B8FF">isfinite</b>(v) <b class="sD73A49F97583">&amp;&amp;</b> v <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">0.0</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$name</b><b class="s032F629ECBFF"> must be finite and non-negative; got </b><b class="s005CC579B8FF">$val</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l102">    <b class="sD73A49F97583">return</b> v</span>
+<span data-line id="l103"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_alpha</b>(val)</span>
+<span data-line id="l105">    v <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(val))</span>
+<span data-line id="l106">    (<b class="s005CC579B8FF">isfinite</b>(v) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">0.0 </b><b class="sD73A49F97583">&lt;</b> v <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">1.0</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;alpha must be finite and in (0, 1); got </b><b class="s005CC579B8FF">$val</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l107">    <b class="sD73A49F97583">return</b> v</span>
+<span data-line id="l108"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l109"></span>
+<span data-line id="l110"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l111"><b class="s032F629ECBFF">    query_report(m, z₀, ρ, ps, st; solution = nothing, z_init = z₀, nstarts = 16, spread = 1.0,</b></span>
+<span data-line id="l112"><b class="s032F629ECBFF">                 starts = nothing, rng = Xoshiro(0), unique_tol = 1e-3, reference = nothing,</b></span>
+<span data-line id="l113"><b class="s032F629ECBFF">                 alpha = 0.05, round_trip_tol = nothing, ridge_tol = nothing,</b></span>
+<span data-line id="l114"><b class="s032F629ECBFF">                 linsolve = DenseSolve(), require_unique = false, kwargs...)</b></span>
+<span data-line id="l115"><b class="s032F629ECBFF">        -&gt; (QueryReport, st)</b></span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s032F629ECBFF">Answer the query `(z₀, ρ)` and report what was checked on the answer. The answer is `solution`</b></span>
+<span data-line id="l118"><b class="s032F629ECBFF">when given, otherwise [`implicit_infer`](@ref) from `z_init`. Then:</b></span>
 <span data-line id="l119"></span>
-<span data-line id="l120"><b class="s6A737D6A737D"># the pullback&#039;s test: cond₁ J_FF so large that a solve with J_FF loses all accuracy</b></span>
-<span data-line id="l121"><b class="s6F42C1B392F0">_near_singular</b>(κ, T) <b class="sD73A49F97583">= !</b>(<b class="s005CC579B8FF">isfinite</b>(κ) <b class="sD73A49F97583">&amp;&amp;</b> κ <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(T) <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">1e-2</b>)</span>
-<span data-line id="l122"></span>
-<span data-line id="l123"><b class="s6A737D6A737D"># Is there a root whose query energy is below the answer&#039;s? Compared by energy, not by rank: the</b></span>
-<span data-line id="l124"><b class="s6A737D6A737D"># answer may be missing from `roots`, and tied roots are in no particular order (LP-031 F2, F3).</b></span>
-<span data-line id="l125"><b class="s6A737D6A737D"># The margin √ε (relative) lies above the energy error of a root solved to the tolerance.</b></span>
-<span data-line id="l126"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_lower_root</b>(m, sol, roots, z₀, ρ, ps, st)</span>
-<span data-line id="l127">    <b class="s005CC579B8FF">isempty</b>(roots) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">false</b></span>
-<span data-line id="l128">    E <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_query_energy</b>(m, sol<b class="sD73A49F97583">.</b>z, z₀, ρ, ps, st)</span>
-<span data-line id="l129">    Emin <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">minimum</b>(<b class="s005CC579B8FF">_query_energy</b>(m, r<b class="sD73A49F97583">.</b>z, z₀, ρ, ps, st) <b class="sD73A49F97583">for</b> r <b class="sD73A49F97583">in</b> roots)</span>
-<span data-line id="l130">    <b class="sD73A49F97583">return</b> Emin <b class="sD73A49F97583">&lt;</b> E <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(sol<b class="sD73A49F97583">.</b>z)))) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">abs</b>(E))</span>
-<span data-line id="l131"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l132"></span>
-<span data-line id="l133"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_conditioning</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DenseSolve</b>, m, z, ρ, ps, st)</span>
-<span data-line id="l134">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
-<span data-line id="l135">    <b class="s005CC579B8FF">any</b>(free) <b class="sD73A49F97583">|| return</b> ((cond <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1.0</b>, lambda_min <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Inf</b>), Float64)</span>
-<span data-line id="l136">    J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">prior_jacobian</b>(m, z, ps, st; coords <b class="sD73A49F97583">=</b> free) <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">Diagonal</b>(ρ[free] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>)</span>
-<span data-line id="l137">    Jh <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix</b>(J)</span>
-<span data-line id="l138">    <b class="s6A737D6A737D"># the element type of J_FF is the arithmetic the pullback&#039;s test uses (LP-031 F1)</b></span>
-<span data-line id="l139">    <b class="sD73A49F97583">return</b> ((cond <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cond</b>(Jh, <b class="s005CC579B8FF">1</b>)), lambda_min <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigmin</b>(<b class="s005CC579B8FF">Symmetric</b>((Jh <b class="sD73A49F97583">.+</b> Jh<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b>)))),</span>
-<span data-line id="l140">            <b class="s005CC579B8FF">eltype</b>(Jh))</span>
-<span data-line id="l141"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l142"></span>
-<span data-line id="l143"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_conditioning</b>(ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">KrylovSolve</b>, m, z, ρ, ps, st)</span>
-<span data-line id="l144">    op <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_free_operators</b>(m, z, ρ, ps, st)</span>
-<span data-line id="l145">    <b class="sD73A49F97583">return</b> ((cond <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, lambda_min <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">_lambda_min</b>(op<b class="sD73A49F97583">.</b>S, op<b class="sD73A49F97583">.</b>n, ls, op<b class="sD73A49F97583">.</b>T))), Float64)</span>
-<span data-line id="l146"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l147"></span>
-<span data-line id="l148"><b class="sD73A49F97583">function</b> Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">show</b>(io<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">IO</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MIME&quot;text/plain&quot;</b>, r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">QueryReport</b>)</span>
-<span data-line id="l149">    <b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;QueryReport: &quot;</b>, <b class="s005CC579B8FF">trusted</b>(r) <b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot;no flags&quot; </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">join</b>(r<b class="sD73A49F97583">.</b>flags, <b class="s032F629ECBFF">&quot;, &quot;</b>))</span>
-<span data-line id="l150">    <b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;  converged = &quot;</b>, r<b class="sD73A49F97583">.</b>converged, <b class="s032F629ECBFF">&quot;, stable = &quot;</b>, r<b class="sD73A49F97583">.</b>stable, <b class="s032F629ECBFF">&quot;, residual = &quot;</b>, r<b class="sD73A49F97583">.</b>solution<b class="sD73A49F97583">.</b>residual,</span>
-<span data-line id="l151">            <b class="s032F629ECBFF">&quot;, iters = &quot;</b>, r<b class="sD73A49F97583">.</b>solution<b class="sD73A49F97583">.</b>iters)</span>
-<span data-line id="l152">    <b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;  roots from other starts: &quot;</b>, <b class="s005CC579B8FF">length</b>(r<b class="sD73A49F97583">.</b>roots), <b class="s032F629ECBFF">&quot;, the answer&#039;s rank: &quot;</b>, r<b class="sD73A49F97583">.</b>rank)</span>
-<span data-line id="l153">    <b class="s6F42C1B392F0">println</b>(io, <b class="s032F629ECBFF">&quot;  cond₁ J_FF = &quot;</b>, r<b class="sD73A49F97583">.</b>conditioning<b class="sD73A49F97583">.</b>cond, <b class="s032F629ECBFF">&quot;, λ_min(sym J_FF) = &quot;</b>, r<b class="sD73A49F97583">.</b>conditioning<b class="sD73A49F97583">.</b>lambda_min)</span>
-<span data-line id="l154">    r<b class="sD73A49F97583">.</b>round_trip <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;  round trip distance = &quot;</b>, r<b class="sD73A49F97583">.</b>round_trip<b class="sD73A49F97583">.</b>distance)</span>
-<span data-line id="l155">    r<b class="sD73A49F97583">.</b>ridge <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;  ridge distance = &quot;</b>, r<b class="sD73A49F97583">.</b>ridge<b class="sD73A49F97583">.</b>distance, <b class="s032F629ECBFF">&quot;, gap = &quot;</b>, r<b class="sD73A49F97583">.</b>ridge<b class="sD73A49F97583">.</b>gap)</span>
-<span data-line id="l156">    r<b class="sD73A49F97583">.</b>coverage <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">print</b>(io, <b class="s032F629ECBFF">&quot;  coverage p = &quot;</b>, r<b class="sD73A49F97583">.</b>coverage<b class="sD73A49F97583">.</b>p, r<b class="sD73A49F97583">.</b>coverage<b class="sD73A49F97583">.</b>flagged <b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot; (flagged)&quot; </b><b class="sD73A49F97583">: </b><b class="s032F629ECBFF">&quot;&quot;</b>)</span>
-<span data-line id="l157"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
+<span data-line id="l120"><b class="s032F629ECBFF">1. **Other starts.** [`implicit_roots`](@ref) with `nstarts`, `spread`, `starts`, `rng` and</b></span>
+<span data-line id="l121"><b class="s032F629ECBFF">   `unique_tol`: every distinct stable root found, and the answer&#039;s place among them. A</b></span>
+<span data-line id="l122"><b class="s032F629ECBFF">   multivalued relation has several; with an energy, they are ordered lowest first. Multiple</b></span>
+<span data-line id="l123"><b class="s032F629ECBFF">   valid roots violate `:unique` only when `require_unique = true`; otherwise `:unique` is</b></span>
+<span data-line id="l124"><b class="s032F629ECBFF">   recorded as `:inapplicable`. Verifying `:unique` or `:lowest_energy` requires at least two</b></span>
+<span data-line id="l125"><b class="s032F629ECBFF">   distinct starting points that converged to stable roots.</b></span>
+<span data-line id="l126"><b class="s032F629ECBFF">2. **Conditioning** at the answer: ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{cond}_1 J_{FF}``, the test</b></span>
+<span data-line id="l127"><b class="s032F629ECBFF">   [`implicit_pullback`](@ref) applies (dense only), and the smallest eigenvalue of</b></span>
+<span data-line id="l128"><b class="s032F629ECBFF">   ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{sym}J_{FF}``, the curvature of the flattest direction (by Lanczos with</b></span>
+<span data-line id="l129"><b class="s032F629ECBFF">   [`KrylovSolve`](@ref)). With [`KrylovSolve`](@ref), `:conditioning` is recorded as `:unknown`</b></span>
+<span data-line id="l130"><b class="s032F629ECBFF">   because ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">operatorname{cond}_1 J_{FF}`` is not estimated, and a positive Lanczos Ritz bound</b></span>
+<span data-line id="l131"><b class="s032F629ECBFF">   leaves `:stable` as `:unknown` when the free dimension exceeds `linsolve.lanczos`.</b></span>
+<span data-line id="l132"><b class="s032F629ECBFF">3. **On the relation.** [`round_trip`](@ref) for a converged, stable answer. Without hard clamps</b></span>
+<span data-line id="l133"><b class="s032F629ECBFF">   (`!any(isinf, ρ)`), `:round_trip` is `:inapplicable`. If the answer did not converge to a</b></span>
+<span data-line id="l134"><b class="s032F629ECBFF">   stable root, `:round_trip` and `:ridge` are `:unknown` (skipped prerequisite). A nonfinite</b></span>
+<span data-line id="l135"><b class="s032F629ECBFF">   reversed distance is `:violated` even without `round_trip_tol`; a finite distance without</b></span>
+<span data-line id="l136"><b class="s032F629ECBFF">   `round_trip_tol` is `:unknown`. With [`DenseSolve`](@ref) also [`ridge_residual`](@ref)</b></span>
+<span data-line id="l137"><b class="s032F629ECBFF">   (codimension the number of free coordinates): `:unknown` under [`KrylovSolve`](@ref) or when</b></span>
+<span data-line id="l138"><b class="s032F629ECBFF">   `ridge_tol === nothing` with a finite distance, `:violated` when nonfinite or above</b></span>
+<span data-line id="l139"><b class="s032F629ECBFF">   `ridge_tol`.</b></span>
+<span data-line id="l140"><b class="s032F629ECBFF">4. **Coverage**, when `reference` (a [`CoverageReference`](@ref)) is given: [`coverage`](@ref)</b></span>
+<span data-line id="l141"><b class="s032F629ECBFF">   of the answer at level `alpha` (must lie in `(0, 1)`). Without `reference`, or when the</b></span>
+<span data-line id="l142"><b class="s032F629ECBFF">   calibration set is too small for the Bonferroni p-value to ever fall below `alpha`,</b></span>
+<span data-line id="l143"><b class="s032F629ECBFF">   `:coverage` stays `:unknown`.</b></span>
+<span data-line id="l144"></span>
+<span data-line id="l145"><b class="s032F629ECBFF">`linsolve` and `kwargs` (`tol`, `maxiters`, `method`, `generators`, …) go to every solve.</b></span>
+<span data-line id="l146"><b class="s032F629ECBFF">`unique_tol`, `round_trip_tol` and `ridge_tol` (when set) must be finite and non-negative.</b></span>
+<span data-line id="l147"><b class="s032F629ECBFF">The cost is about `nstarts + 3` solves and, with `DenseSolve`, one full Jacobian.</b></span>
+<span data-line id="l148"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l149"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">query_report</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, z₀, ρ, ps, st; solution <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, z_init <b class="sD73A49F97583">=</b> z₀,</span>
+<span data-line id="l150">                      nstarts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">16</b>, spread <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1.0</b>, starts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, rng<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractRNG </b><b class="sD73A49F97583">=</b> Random<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Xoshiro</b>(<b class="s005CC579B8FF">0</b>),</span>
+<span data-line id="l151">                      unique_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-3</b>, reference <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, alpha<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.05</b>, round_trip_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l152">                      ridge_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>(),</span>
+<span data-line id="l153">                      require_unique<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l154">    utol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_check_nonneg_tol</b>(<b class="s005CC579B8FF">:unique_tol</b>, unique_tol)</span>
+<span data-line id="l155">    rt_tol <b class="sD73A49F97583">=</b> round_trip_tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_check_nonneg_tol</b>(<b class="s005CC579B8FF">:round_trip_tol</b>, round_trip_tol)</span>
+<span data-line id="l156">    rr_tol <b class="sD73A49F97583">=</b> ridge_tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_check_nonneg_tol</b>(<b class="s005CC579B8FF">:ridge_tol</b>, ridge_tol)</span>
+<span data-line id="l157">    alpha_val <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_check_alpha</b>(alpha)</span>
+<span data-line id="l158">    collected_starts <b class="sD73A49F97583">=</b> starts <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">collect</b>(starts)</span>
+<span data-line id="l159"></span>
+<span data-line id="l160">    from_caller <b class="sD73A49F97583">=</b> solution <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l161">    sol, solved_state <b class="sD73A49F97583">=</b> from_caller <b class="sD73A49F97583">?</b> (solution, st) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">implicit_infer</b>(m, z₀, ρ, ps, st; z_init, linsolve, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l162">    gens <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">get</b>(kwargs, <b class="s005CC579B8FF">:generators</b>, ())</span>
+<span data-line id="l163">    has_generators <b class="sD73A49F97583">= !</b><b class="s005CC579B8FF">isempty</b>(gens)</span>
+<span data-line id="l164">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l165">    nfree <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">count</b>(free)</span>
+<span data-line id="l166">    has_free <b class="sD73A49F97583">=</b> nfree <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l167">    has_hard <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">any</b>(isinf, ρ)</span>
+<span data-line id="l168"></span>
+<span data-line id="l169">    roots, st, n_attempted, n_distinct_starts, n_conv_distinct <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_implicit_roots_stats</b>(</span>
+<span data-line id="l170">        m, z₀, ρ, ps, solved_state; nstarts, spread, starts <b class="sD73A49F97583">=</b> collected_starts, rng,</span>
+<span data-line id="l171">        unique_tol <b class="sD73A49F97583">=</b> utol, linsolve, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l172">    rank <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_match_root_rank</b>(m, sol, roots, free, gens, utol, ps)</span>
+<span data-line id="l173">    cnd, Tj <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_conditioning</b>(linsolve, m, sol<b class="sD73A49F97583">.</b>z, ρ, ps, st)</span>
+<span data-line id="l174"></span>
+<span data-line id="l175">    <b class="s6A737D6A737D"># For a caller-supplied solution, verify both free residual (when `prior_field` is defined)</b></span>
+<span data-line id="l176">    <b class="s6A737D6A737D"># and per-coordinate hard clamps.</b></span>
+<span data-line id="l177">    caller_res <b class="sD73A49F97583">= if</b> from_caller <b class="sD73A49F97583">&amp;&amp;</b> has_free <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">applicable</b>(prior_field, m, sol<b class="sD73A49F97583">.</b>z, ps, st)</span>
+<span data-line id="l178">        r_vec, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">implicit_residual</b>(m, sol<b class="sD73A49F97583">.</b>z, z₀, ρ, ps, st)</span>
+<span data-line id="l179">        <b class="s005CC579B8FF">Float64</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(<b class="s005CC579B8FF">norm</b>(r_vec[free])))</span>
+<span data-line id="l180">    <b class="sD73A49F97583">elseif</b> from_caller <b class="sD73A49F97583">&amp;&amp; !</b>has_free</span>
+<span data-line id="l181">        <b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l182">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l183">        <b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l184">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l185">    raw_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">get</b>(kwargs, <b class="s005CC579B8FF">:tol</b>, <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l186">    sol_tol <b class="sD73A49F97583">=</b> raw_tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">default_tolerance</b>(m, z₀, ps) <b class="sD73A49F97583">:</b> raw_tol</span>
+<span data-line id="l187">    tol_val <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(sol_tol))</span>
+<span data-line id="l188">    caller_clamp_ok, caller_clamp_err <b class="sD73A49F97583">= if</b> from_caller <b class="sD73A49F97583">&amp;&amp;</b> has_hard</span>
+<span data-line id="l189">        <b class="s005CC579B8FF">_caller_clamp_check</b>(sol<b class="sD73A49F97583">.</b>z, z₀, free, tol_val)</span>
+<span data-line id="l190">    <b class="sD73A49F97583">elseif</b> from_caller</span>
+<span data-line id="l191">        (<b class="s005CC579B8FF">true</b>, <b class="s005CC579B8FF">0.0</b>)</span>
+<span data-line id="l192">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l193">        (<b class="s005CC579B8FF">true</b>, <b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l194">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l195"></span>
+<span data-line id="l196">    rt, rr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, <b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l197">    <b class="sD73A49F97583">if</b> sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">all</b>(x <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">isfinite</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(x)), sol<b class="sD73A49F97583">.</b>z)</span>
+<span data-line id="l198">        rt, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">round_trip</b>(m, sol, z₀, ρ, ps, st; linsolve, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l199">        linsolve <b class="sD73A49F97583">isa</b> DenseSolve <b class="sD73A49F97583">&amp;&amp;</b> ((rr, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">ridge_residual</b>(m, sol, ρ, ps, st))</span>
+<span data-line id="l200">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l201">    cov <b class="sD73A49F97583">=</b> reference <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">coverage</b>(reference, sol; alpha <b class="sD73A49F97583">=</b> alpha_val)</span>
+<span data-line id="l202">    has_energy <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_has_energy</b>(m)</span>
+<span data-line id="l203">    energy_cmp <b class="sD73A49F97583">=</b> has_energy <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_energy_comparison</b>(m, sol, roots, z₀, ρ, ps, st) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:none</b></span>
+<span data-line id="l204">    lower <b class="sD73A49F97583">=</b> energy_cmp <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:lower</b></span>
+<span data-line id="l205">    near_sing <b class="sD73A49F97583">=</b> cnd<b class="sD73A49F97583">.</b>cond <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_near_singular</b>(cnd<b class="sD73A49F97583">.</b>cond, Tj)</span>
+<span data-line id="l206"></span>
+<span data-line id="l207">    flags <b class="sD73A49F97583">=</b> Symbol[]</span>
+<span data-line id="l208">    sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:not_converged</b>)</span>
+<span data-line id="l209">    sol<b class="sD73A49F97583">.</b>stable <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:unstable</b>)</span>
+<span data-line id="l210">    <b class="s005CC579B8FF">length</b>(roots) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:other_roots</b>)</span>
+<span data-line id="l211">    lower <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:not_lowest</b>)</span>
+<span data-line id="l212">    near_sing <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:ill_conditioned</b>)</span>
+<span data-line id="l213">    rt <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> (<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isfinite</b>(rt<b class="sD73A49F97583">.</b>distance) <b class="sD73A49F97583">||</b> (rt_tol <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; !</b>(rt<b class="sD73A49F97583">.</b>distance <b class="sD73A49F97583">≤</b> rt_tol))) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l214">        <b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:round_trip</b>)</span>
+<span data-line id="l215">    rr <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> (<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isfinite</b>(rr<b class="sD73A49F97583">.</b>distance) <b class="sD73A49F97583">||</b> (rr_tol <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; !</b>(rr<b class="sD73A49F97583">.</b>distance <b class="sD73A49F97583">≤</b> rr_tol))) <b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l216">        <b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:off_ridge</b>)</span>
+<span data-line id="l217">    cov <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b> cov<b class="sD73A49F97583">.</b>flagged <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(flags, <b class="s005CC579B8FF">:atypical</b>)</span>
+<span data-line id="l218"></span>
+<span data-line id="l219">    sol_maxiters <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Int</b>(<b class="s005CC579B8FF">get</b>(kwargs, <b class="s005CC579B8FF">:maxiters</b>, <b class="s005CC579B8FF">200</b>))</span>
+<span data-line id="l220">    ncal <b class="sD73A49F97583">=</b> reference <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">length</b>(reference<b class="sD73A49F97583">.</b>distance)</span>
+<span data-line id="l221">    n_cov_scores <b class="sD73A49F97583">=</b> reference <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">:</b> (reference<b class="sD73A49F97583">.</b>energy <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">3</b>)</span>
+<span data-line id="l222">    checks <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_query_checks</b>(sol, roots, rank, cnd, Tj, near_sing, rt, rr, cov,</span>
+<span data-line id="l223">                           has_energy, energy_cmp, has_free, nfree, has_hard, from_caller,</span>
+<span data-line id="l224">                           caller_res, caller_clamp_ok, caller_clamp_err, has_generators, linsolve,</span>
+<span data-line id="l225">                           sol_tol, sol_maxiters,</span>
+<span data-line id="l226">                           n_attempted, n_distinct_starts, n_conv_distinct, utol,</span>
+<span data-line id="l227">                           rt_tol, rr_tol, alpha_val, ncal, n_cov_scores, require_unique)</span>
+<span data-line id="l228">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">QueryReport</b>(sol, sol<b class="sD73A49F97583">.</b>converged, sol<b class="sD73A49F97583">.</b>stable, roots, rank, cnd, rt, rr, cov, flags, checks), st)</span>
+<span data-line id="l229"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l230"></span>
+<span data-line id="l231"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_caller_clamp_check</b>(sol_z, z₀, free, tol_val<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b>)</span>
+<span data-line id="l232">    <b class="s005CC579B8FF">isfinite</b>(tol_val) <b class="sD73A49F97583">|| return</b> (<b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">NaN</b>)</span>
+<span data-line id="l233">    worst <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l234">    <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(free)</span>
+<span data-line id="l235">        free[i] <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l236">        zi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(sol_z[i]))</span>
+<span data-line id="l237">        z0i <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(z₀[i]))</span>
+<span data-line id="l238">        (<b class="s005CC579B8FF">isfinite</b>(zi) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(z0i)) <b class="sD73A49F97583">|| return</b> (<b class="s005CC579B8FF">false</b>, <b class="s005CC579B8FF">NaN</b>)</span>
+<span data-line id="l239">        err <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">abs</b>(zi <b class="sD73A49F97583">-</b> z0i)</span>
+<span data-line id="l240">        err <b class="sD73A49F97583">&gt;</b> tol_val <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1.0 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">abs</b>(z0i)) <b class="sD73A49F97583">&amp;&amp; return</b> (<b class="s005CC579B8FF">false</b>, err)</span>
+<span data-line id="l241">        err <b class="sD73A49F97583">&gt;</b> worst <b class="sD73A49F97583">&amp;&amp;</b> (worst <b class="sD73A49F97583">=</b> err)</span>
+<span data-line id="l242">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l243">    <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">true</b>, worst)</span>
+<span data-line id="l244"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l245"></span>
+<span data-line id="l246"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_match_root_rank</b>(m, sol, roots, free, gens, utol, ps)</span>
+<span data-line id="l247">    <b class="s005CC579B8FF">isempty</b>(roots) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l248">    <b class="sD73A49F97583">for</b> (i, r) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(roots)</span>
+<span data-line id="l249">        <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">norm</b>(r<b class="sD73A49F97583">.</b>z <b class="sD73A49F97583">.-</b> sol<b class="sD73A49F97583">.</b>z) <b class="sD73A49F97583">≤</b> utol <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">norm</b>(sol<b class="sD73A49F97583">.</b>z))</span>
+<span data-line id="l250">            <b class="sD73A49F97583">return</b> i</span>
+<span data-line id="l251">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l252">        <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">isempty</b>(gens) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_on_known_orbit</b>([r], sol<b class="sD73A49F97583">.</b>z, free, gens, utol, <b class="s005CC579B8FF">_orbit_tol</b>(m, sol<b class="sD73A49F97583">.</b>z, ps))</span>
+<span data-line id="l253">            <b class="sD73A49F97583">return</b> i</span>
+<span data-line id="l254">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l255">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l256">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l257"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l258"></span>
+<span data-line id="l259"><b class="s6A737D6A737D"># Barrier building the eight per-property checks for QueryReport so `query_report` keeps its</b></span>
+<span data-line id="l260"><b class="s6A737D6A737D"># JET inference budget while recording concrete PropertyCheck metadata for every property.</b></span>
+<span data-line id="l261"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_query_checks</b>(sol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolution</b>, roots, rank<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, cnd, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Type{Tj}</b>, near_sing<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>,</span>
+<span data-line id="l262">                       rt, rr, cov, has_energy<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, energy_cmp<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, has_free<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>,</span>
+<span data-line id="l263">                       nfree<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, has_hard<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, from_caller<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, caller_res,</span>
+<span data-line id="l264">                       caller_clamp_ok<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, caller_clamp_err,</span>
+<span data-line id="l265">                       has_generators<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve</b>, sol_tol,</span>
+<span data-line id="l266">                       sol_maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, n_attempted<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, n_distinct_starts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>,</span>
+<span data-line id="l267">                       n_conv_distinct<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, utol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b>, rt_tol, rr_tol, alpha_val<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Float64</b>,</span>
+<span data-line id="l268">                       ncal<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, n_cov_scores<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, require_unique<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>) <b class="sD73A49F97583">where</b> {Tj}</span>
+<span data-line id="l269">    is_dense <b class="sD73A49F97583">=</b> linsolve <b class="sD73A49F97583">isa</b> DenseSolve</span>
+<span data-line id="l270">    z_eps_sqrt <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(sol<b class="sD73A49F97583">.</b>z))))</span>
+<span data-line id="l271">    nroots <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(roots)</span>
+<span data-line id="l272">    has_other_root <b class="sD73A49F97583">=</b> nroots <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">||</b> (sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable <b class="sD73A49F97583">&amp;&amp;</b> nroots <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp;</b> rank <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l273">    tol_val <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(sol_tol))</span>
+<span data-line id="l274">    sol_res <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(sol<b class="sD73A49F97583">.</b>residual))</span>
+<span data-line id="l275">    sol_z_finite <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">all</b>(x <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">isfinite</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(x)), sol<b class="sD73A49F97583">.</b>z)</span>
+<span data-line id="l276">    sol_z_norm <b class="sD73A49F97583">=</b> sol_z_finite <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">Float64</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(<b class="s005CC579B8FF">norm</b>(sol<b class="sD73A49F97583">.</b>z))) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">NaN</b></span>
+<span data-line id="l277">    lmin <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Float64</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">stop_gradient</b>(cnd<b class="sD73A49F97583">.</b>lambda_min))</span>
+<span data-line id="l278"></span>
+<span data-line id="l279">    clamp_ok <b class="sD73A49F97583">= !</b>from_caller <b class="sD73A49F97583">||</b> (caller_clamp_ok <b class="sD73A49F97583">&amp;&amp;</b> caller_clamp_err <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp;</b></span>
+<span data-line id="l280">        <b class="s005CC579B8FF">isfinite</b>(caller_clamp_err) <b class="sD73A49F97583">&amp;&amp;</b> sol_z_finite <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">isfinite</b>(tol_val))</span>
+<span data-line id="l281"></span>
+<span data-line id="l282">    <b class="s6A737D6A737D"># 1. :converged</b></span>
+<span data-line id="l283">    c_conv <b class="sD73A49F97583">= if !</b>from_caller</span>
+<span data-line id="l284">        <b class="sD73A49F97583">if !</b>sol<b class="sD73A49F97583">.</b>converged</span>
+<span data-line id="l285">            <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:converged</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l286">                method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:implicit_infer</b>, tolerance <b class="sD73A49F97583">=</b> tol_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:solver_residual</b>,</span>
+<span data-line id="l287">                assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;relative residual stopping rule of implicit_infer (maxiters = </b><b class="s005CC579B8FF">$sol_maxiters</b><b class="s032F629ECBFF">)&quot;</b>,</span>
+<span data-line id="l288">                reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;did not converge (residual = </b><b class="s005CC579B8FF">$sol_res</b><b class="s032F629ECBFF">, iters = </b><b class="s005CC579B8FF">$(sol</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">iters)</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l289">        <b class="sD73A49F97583">elseif !</b><b class="s005CC579B8FF">isfinite</b>(sol_res) <b class="sD73A49F97583">|| !</b>sol_z_finite</span>
+<span data-line id="l290">            <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:converged</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l291">                method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:implicit_infer</b>, tolerance <b class="sD73A49F97583">=</b> tol_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:solver_residual</b>,</span>
+<span data-line id="l292">                assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;relative residual stopping rule of implicit_infer (maxiters = </b><b class="s005CC579B8FF">$sol_maxiters</b><b class="s032F629ECBFF">)&quot;</b>,</span>
+<span data-line id="l293">                reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;solver reported converged with nonfinite residual or state (residual = </b><b class="s005CC579B8FF">$sol_res</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l294">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l295">            <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:converged</b>, <b class="s005CC579B8FF">:verified</b>;</span>
+<span data-line id="l296">                method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:implicit_infer</b>, tolerance <b class="sD73A49F97583">=</b> tol_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:solver_residual</b>,</span>
+<span data-line id="l297">                assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;relative residual stopping rule of implicit_infer (maxiters = </b><b class="s005CC579B8FF">$sol_maxiters</b><b class="s032F629ECBFF">)&quot;</b>,</span>
+<span data-line id="l298">                reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;converged in </b><b class="s005CC579B8FF">$(sol</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">iters)</b><b class="s032F629ECBFF"> iterations (residual = </b><b class="s005CC579B8FF">$sol_res</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l299">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l300">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l301">        <b class="s6A737D6A737D"># Caller-supplied solution: check evaluated residual and hard-clamp consistency against tol_val.</b></span>
+<span data-line id="l302">        <b class="sD73A49F97583">if !</b>sol<b class="sD73A49F97583">.</b>converged</span>
+<span data-line id="l303">            <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:converged</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l304">                method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:provided_solution</b>, tolerance <b class="sD73A49F97583">=</b> tol_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:caller_solution</b>,</span>
+<span data-line id="l305">                assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;caller-supplied ImplicitSolution checked against residual and hard-clamp bound </b><b class="s005CC579B8FF">$tol_val</b><b class="s032F629ECBFF"> * (1 + ||z||)&quot;</b>,</span>
+<span data-line id="l306">                reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;caller-supplied solution is marked not converged (residual = </b><b class="s005CC579B8FF">$sol_res</b><b class="s032F629ECBFF">, evaluated = </b><b class="s005CC579B8FF">$caller_res</b><b class="s032F629ECBFF">, clamp_err = </b><b class="s005CC579B8FF">$caller_clamp_err</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l307">        <b class="sD73A49F97583">elseif</b> caller_res <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l308">            <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:converged</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l309">                method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:provided_solution</b>, tolerance <b class="sD73A49F97583">=</b> tol_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:caller_solution</b>,</span>
+<span data-line id="l310">                assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;caller-supplied ImplicitSolution cannot be re-evaluated without a prior_field method&quot;</b>,</span>
+<span data-line id="l311">                reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;relation has no prior_field method; caller-supplied convergence is unknown&quot;</b>)</span>
+<span data-line id="l312">        <b class="sD73A49F97583">elseif !</b><b class="s005CC579B8FF">isfinite</b>(sol_res) <b class="sD73A49F97583">|| !</b><b class="s005CC579B8FF">isfinite</b>(caller_res) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l313">               caller_clamp_err <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| !</b><b class="s005CC579B8FF">isfinite</b>(caller_clamp_err) <b class="sD73A49F97583">|| !</b>sol_z_finite <b class="sD73A49F97583">|| !</b><b class="s005CC579B8FF">isfinite</b>(tol_val)</span>
+<span data-line id="l314">            <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:converged</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l315">                method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:residual_check</b>, tolerance <b class="sD73A49F97583">=</b> tol_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:solver_residual</b>,</span>
+<span data-line id="l316">                assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;caller-supplied ImplicitSolution requires finite state, clamps and residual&quot;</b>,</span>
+<span data-line id="l317">                reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;nonfinite residual, clamp error or state on caller-supplied solution (reported = </b><b class="s005CC579B8FF">$sol_res</b><b class="s032F629ECBFF">, evaluated = </b><b class="s005CC579B8FF">$caller_res</b><b class="s032F629ECBFF">, clamp_err = </b><b class="s005CC579B8FF">$caller_clamp_err</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l318">        <b class="sD73A49F97583">elseif !</b>clamp_ok</span>
+<span data-line id="l319">            <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:converged</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l320">                method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:residual_check</b>, tolerance <b class="sD73A49F97583">=</b> tol_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:solver_residual</b>,</span>
+<span data-line id="l321">                assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;caller-supplied ImplicitSolution must satisfy each hard-clamped coordinate within tol * (1 + |z₀_i|)&quot;</b>,</span>
+<span data-line id="l322">                reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;caller-supplied solution violates a hard clamp (coordinate error = </b><b class="s005CC579B8FF">$caller_clamp_err</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l323">        <b class="sD73A49F97583">elseif</b> caller_res <b class="sD73A49F97583">≤</b> tol_val <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1.0 </b><b class="sD73A49F97583">+</b> sol_z_norm)</span>
+<span data-line id="l324">            <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:converged</b>, <b class="s005CC579B8FF">:verified</b>;</span>
+<span data-line id="l325">                method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:residual_check</b>, tolerance <b class="sD73A49F97583">=</b> tol_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:solver_residual</b>,</span>
+<span data-line id="l326">                assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;caller-supplied ImplicitSolution verified by evaluating implicit_residual and hard clamps against tol * (1 + ||z||)&quot;</b>,</span>
+<span data-line id="l327">                reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;evaluated free residual </b><b class="s005CC579B8FF">$caller_res</b><b class="s032F629ECBFF"> and hard-clamp error </b><b class="s005CC579B8FF">$caller_clamp_err</b><b class="s032F629ECBFF"> &lt;= </b><b class="s005CC579B8FF">$(tol_val </b><b class="sD73A49F97583">*</b><b class="s005CC579B8FF"> (1.0 </b><b class="sD73A49F97583">+</b><b class="s005CC579B8FF"> sol_z_norm))</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l328">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l329">            <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:converged</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l330">                method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:residual_check</b>, tolerance <b class="sD73A49F97583">=</b> tol_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:solver_residual</b>,</span>
+<span data-line id="l331">                assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;caller-supplied ImplicitSolution verified by evaluating implicit_residual and hard clamps against tol * (1 + ||z||)&quot;</b>,</span>
+<span data-line id="l332">                reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;caller-supplied solution claimed converged, but evaluated free residual </b><b class="s005CC579B8FF">$caller_res</b><b class="s032F629ECBFF"> &gt; </b><b class="s005CC579B8FF">$(tol_val </b><b class="sD73A49F97583">*</b><b class="s005CC579B8FF"> (1.0 </b><b class="sD73A49F97583">+</b><b class="s005CC579B8FF"> sol_z_norm))</b><b class="s032F629ECBFF">&quot;</b>)</span>
+<span data-line id="l333">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l334">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l335"></span>
+<span data-line id="l336">    <b class="s6A737D6A737D"># 2. :stable</b></span>
+<span data-line id="l337">    c_stab <b class="sD73A49F97583">= if !</b>has_free</span>
+<span data-line id="l338">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:stable</b>, (sol<b class="sD73A49F97583">.</b>stable <b class="sD73A49F97583">&amp;&amp;</b> clamp_ok) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:verified </b><b class="sD73A49F97583">:</b> (<b class="sD73A49F97583">!</b>sol<b class="sD73A49F97583">.</b>stable <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:violated </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:unknown</b>);</span>
+<span data-line id="l339">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:all_clamped</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:query_clamp</b>,</span>
+<span data-line id="l340">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;no free coordinates; answer must respect hard clamps&quot;</b>,</span>
+<span data-line id="l341">            reason <b class="sD73A49F97583">= !</b>sol<b class="sD73A49F97583">.</b>stable <b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot;solution marked unstable despite having no free coordinates&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l342">                (<b class="sD73A49F97583">!</b>clamp_ok <b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot;caller-supplied solution violates hard clamps; stability of the clamped solution is unknown&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l343">                 <b class="s032F629ECBFF">&quot;all coordinates are hard-clamped; trivially stable&quot;</b>))</span>
+<span data-line id="l344">    <b class="sD73A49F97583">elseif</b> has_generators</span>
+<span data-line id="l345">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:stable</b>, sol<b class="sD73A49F97583">.</b>stable <b class="sD73A49F97583">?</b> (from_caller <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:unknown </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:verified</b>) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l346">            method <b class="sD73A49F97583">=</b> from_caller <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:provided_solution </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:across_orbit_curvature</b>,</span>
+<span data-line id="l347">            tolerance <b class="sD73A49F97583">=</b> from_caller <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0.0</b>,</span>
+<span data-line id="l348">            evidence <b class="sD73A49F97583">=</b> from_caller <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:caller_solution </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:jacobian_spectrum</b>,</span>
+<span data-line id="l349">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;symmetry generators provided: stability tests curvature across the orbit, not along orbit tangents&quot;</b>,</span>
+<span data-line id="l350">            reason <b class="sD73A49F97583">= !</b>sol<b class="sD73A49F97583">.</b>stable <b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot;across-orbit Jacobian is not positive definite&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l351">                (from_caller <b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot;caller-supplied stability across symmetry orbit was not re-evaluated&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l352">                 <b class="s032F629ECBFF">&quot;across-orbit symmetric Jacobian is positive definite&quot;</b>))</span>
+<span data-line id="l353">    <b class="sD73A49F97583">elseif !</b>sol<b class="sD73A49F97583">.</b>stable</span>
+<span data-line id="l354">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:stable</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l355">            method <b class="sD73A49F97583">=</b> is_dense <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:dense_sym_eigen </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:lanczos_sym_jacobian</b>,</span>
+<span data-line id="l356">            tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:jacobian_spectrum</b>,</span>
+<span data-line id="l357">            assumptions <b class="sD73A49F97583">=</b> is_dense <b class="sD73A49F97583">?</b></span>
+<span data-line id="l358">                <b class="s032F629ECBFF">&quot;local stability from positive definiteness of sym(J_FF) at returned iterate&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l359">                <b class="s032F629ECBFF">&quot;local stability from Lanczos estimate of λ_min(sym(J_FF)) at returned iterate&quot;</b>,</span>
+<span data-line id="l360">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;returned iterate is not locally stable (λ_min = </b><b class="s005CC579B8FF">$lmin</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l361">    <b class="sD73A49F97583">elseif !</b><b class="s005CC579B8FF">isfinite</b>(lmin)</span>
+<span data-line id="l362">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:stable</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l363">            method <b class="sD73A49F97583">=</b> is_dense <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:dense_sym_eigen </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:lanczos_sym_jacobian</b>,</span>
+<span data-line id="l364">            tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:jacobian_spectrum</b>,</span>
+<span data-line id="l365">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;local stability requires a finite λ_min(sym(J_FF))&quot;</b>,</span>
+<span data-line id="l366">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;λ_min(sym(J_FF)) is nonfinite (</b><b class="s005CC579B8FF">$lmin</b><b class="s032F629ECBFF">); stability cannot be verified&quot;</b>)</span>
+<span data-line id="l367">    <b class="sD73A49F97583">elseif</b> lmin <b class="sD73A49F97583">≤ </b><b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l368">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:stable</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l369">            method <b class="sD73A49F97583">=</b> is_dense <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:dense_sym_eigen </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:lanczos_sym_jacobian</b>,</span>
+<span data-line id="l370">            tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:jacobian_spectrum</b>,</span>
+<span data-line id="l371">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;computed λ_min(sym(J_FF)) must be strictly positive&quot;</b>,</span>
+<span data-line id="l372">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;computed λ_min(sym(J_FF)) = </b><b class="s005CC579B8FF">$lmin</b><b class="s032F629ECBFF"> &lt;= 0 contradicts stability&quot;</b>)</span>
+<span data-line id="l373">    <b class="sD73A49F97583">elseif !</b>is_dense <b class="sD73A49F97583">&amp;&amp;</b> nfree <b class="sD73A49F97583">&gt;</b> linsolve<b class="sD73A49F97583">.</b>lanczos</span>
+<span data-line id="l374">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:stable</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l375">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:lanczos_sym_jacobian</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:jacobian_spectrum</b>,</span>
+<span data-line id="l376">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;Lanczos Ritz value is an upper bound on λ_min(sym(J_FF)); requires lanczos &gt;= nfree to certify positivity&quot;</b>,</span>
+<span data-line id="l377">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;Lanczos upper bound λ_min = </b><b class="s005CC579B8FF">$lmin</b><b class="s032F629ECBFF"> &gt; 0 used </b><b class="s005CC579B8FF">$(linsolve</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">lanczos)</b><b class="s032F629ECBFF"> steps in </b><b class="s005CC579B8FF">$nfree</b><b class="s032F629ECBFF"> free dimensions; cannot certify positive definiteness&quot;</b>)</span>
+<span data-line id="l378">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l379">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:stable</b>, <b class="s005CC579B8FF">:verified</b>;</span>
+<span data-line id="l380">            method <b class="sD73A49F97583">=</b> is_dense <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:dense_sym_eigen </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:lanczos_sym_jacobian</b>,</span>
+<span data-line id="l381">            tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:jacobian_spectrum</b>,</span>
+<span data-line id="l382">            assumptions <b class="sD73A49F97583">=</b> is_dense <b class="sD73A49F97583">?</b></span>
+<span data-line id="l383">                <b class="s032F629ECBFF">&quot;local stability from positive definiteness of sym(J_FF) at returned iterate&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l384">                <b class="s032F629ECBFF">&quot;local stability from full-dimension Lanczos λ_min(sym(J_FF)) (</b><b class="s005CC579B8FF">$(linsolve</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">lanczos)</b><b class="s032F629ECBFF"> &gt;= </b><b class="s005CC579B8FF">$nfree</b><b class="s032F629ECBFF">)&quot;</b>,</span>
+<span data-line id="l385">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;symmetric free-coordinate Jacobian is positive definite (λ_min = </b><b class="s005CC579B8FF">$lmin</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l386">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l387"></span>
+<span data-line id="l388">    <b class="s6A737D6A737D"># 3. :unique</b></span>
+<span data-line id="l389">    c_uniq <b class="sD73A49F97583">= if !</b>require_unique</span>
+<span data-line id="l390">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:unique</b>, <b class="s005CC579B8FF">:inapplicable</b>;</span>
+<span data-line id="l391">            method <b class="sD73A49F97583">=</b> n_distinct_starts <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:multistart_roots </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l392">            tolerance <b class="sD73A49F97583">=</b> n_distinct_starts <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">?</b> utol <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l393">            evidence <b class="sD73A49F97583">=</b> n_distinct_starts <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:multistart_search </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l394">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;uniqueness is not required by this query (require_unique = false)&quot;</b>,</span>
+<span data-line id="l395">            reason <b class="sD73A49F97583">=</b> has_other_root <b class="sD73A49F97583">?</b></span>
+<span data-line id="l396">                <b class="s032F629ECBFF">&quot;found </b><b class="s005CC579B8FF">$nroots</b><b class="s032F629ECBFF"> stable root(s) (rank = </b><b class="s005CC579B8FF">$rank</b><b class="s032F629ECBFF">), but uniqueness was not required&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l397">                <b class="s032F629ECBFF">&quot;uniqueness was not required by this query&quot;</b>)</span>
+<span data-line id="l398">    <b class="sD73A49F97583">elseif !</b>has_free</span>
+<span data-line id="l399">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:unique</b>, clamp_ok <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:verified </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l400">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:all_clamped</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:query_clamp</b>,</span>
+<span data-line id="l401">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;no free coordinates; answer must match hard-clamped coordinates&quot;</b>,</span>
+<span data-line id="l402">            reason <b class="sD73A49F97583">=</b> clamp_ok <b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot;all coordinates are hard-clamped; answer is uniquely determined&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l403">                <b class="s032F629ECBFF">&quot;caller-supplied solution does not match the unique hard-clamped point&quot;</b>)</span>
+<span data-line id="l404">    <b class="sD73A49F97583">elseif</b> has_other_root</span>
+<span data-line id="l405">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:unique</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l406">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_roots</b>, tolerance <b class="sD73A49F97583">=</b> utol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_search</b>,</span>
+<span data-line id="l407">            assumptions <b class="sD73A49F97583">=</b> has_generators <b class="sD73A49F97583">?</b></span>
+<span data-line id="l408">                <b class="s032F629ECBFF">&quot;distinct stable orbits separated beyond relative unique_tol = </b><b class="s005CC579B8FF">$utol</b><b class="s032F629ECBFF">&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l409">                <b class="s032F629ECBFF">&quot;distinct stable roots separated beyond relative unique_tol = </b><b class="s005CC579B8FF">$utol</b><b class="s032F629ECBFF">&quot;</b>,</span>
+<span data-line id="l410">            reason <b class="sD73A49F97583">=</b> has_generators <b class="sD73A49F97583">?</b></span>
+<span data-line id="l411">                <b class="s032F629ECBFF">&quot;multiple distinct stable orbits found (orbits = </b><b class="s005CC579B8FF">$nroots</b><b class="s032F629ECBFF">, rank = </b><b class="s005CC579B8FF">$rank</b><b class="s032F629ECBFF">); caller requires uniqueness&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l412">                <b class="s032F629ECBFF">&quot;multiple distinct stable roots found (roots = </b><b class="s005CC579B8FF">$nroots</b><b class="s032F629ECBFF">, rank = </b><b class="s005CC579B8FF">$rank</b><b class="s032F629ECBFF">); caller requires uniqueness&quot;</b>)</span>
+<span data-line id="l413">    <b class="sD73A49F97583">elseif</b> has_generators</span>
+<span data-line id="l414">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:unique</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l415">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_roots</b>, tolerance <b class="sD73A49F97583">=</b> utol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_search</b>,</span>
+<span data-line id="l416">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;continuous symmetry generators define orbits of equivalent solutions, not isolated unique points&quot;</b>,</span>
+<span data-line id="l417">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;symmetry generators present (</b><b class="s005CC579B8FF">$nroots</b><b class="s032F629ECBFF"> orbit(s) found across </b><b class="s005CC579B8FF">$n_conv_distinct</b><b class="s032F629ECBFF">/</b><b class="s005CC579B8FF">$n_distinct_starts</b><b class="s032F629ECBFF"> converged distinct starts); pointwise uniqueness is unknown&quot;</b>)</span>
+<span data-line id="l418">    <b class="sD73A49F97583">elseif</b> n_distinct_starts <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">||</b> n_conv_distinct <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l419">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:unique</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l420">            method <b class="sD73A49F97583">=</b> n_distinct_starts <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:multistart_roots </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l421">            tolerance <b class="sD73A49F97583">=</b> n_distinct_starts <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">?</b> utol <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l422">            evidence <b class="sD73A49F97583">=</b> n_distinct_starts <b class="sD73A49F97583">&gt;= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:multistart_search </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l423">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;multistart uniqueness check requires at least 2 distinct starts that converge to stable roots&quot;</b>,</span>
+<span data-line id="l424">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;insufficient distinct exploration (</b><b class="s005CC579B8FF">$n_conv_distinct</b><b class="s032F629ECBFF"> converged of </b><b class="s005CC579B8FF">$n_distinct_starts</b><b class="s032F629ECBFF"> distinct / </b><b class="s005CC579B8FF">$n_attempted</b><b class="s032F629ECBFF"> attempted starts); uniqueness is unknown&quot;</b>)</span>
+<span data-line id="l425">    <b class="sD73A49F97583">elseif !</b>(sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable) <b class="sD73A49F97583">||</b> rank <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l426">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:unique</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l427">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_roots</b>, tolerance <b class="sD73A49F97583">=</b> utol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_search</b>,</span>
+<span data-line id="l428">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;answer must be a converged stable root matched in multistart search&quot;</b>,</span>
+<span data-line id="l429">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;returned solution is not a converged stable root matched by multistart search; uniqueness is unknown&quot;</b>)</span>
+<span data-line id="l430">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l431">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:unique</b>, <b class="s005CC579B8FF">:verified</b>;</span>
+<span data-line id="l432">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_roots</b>, tolerance <b class="sD73A49F97583">=</b> utol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_search</b>,</span>
+<span data-line id="l433">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;empirical multistart search (</b><b class="s005CC579B8FF">$n_conv_distinct</b><b class="s032F629ECBFF">/</b><b class="s005CC579B8FF">$n_distinct_starts</b><b class="s032F629ECBFF"> distinct starts converged, </b><b class="s005CC579B8FF">$n_attempted</b><b class="s032F629ECBFF"> attempted, unique_tol = </b><b class="s005CC579B8FF">$utol</b><b class="s032F629ECBFF">); absence of another found root does not prove global uniqueness&quot;</b>,</span>
+<span data-line id="l434">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;no other distinct stable root found (</b><b class="s005CC579B8FF">$n_conv_distinct</b><b class="s032F629ECBFF">/</b><b class="s005CC579B8FF">$n_distinct_starts</b><b class="s032F629ECBFF"> distinct starts converged)&quot;</b>)</span>
+<span data-line id="l435">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l436"></span>
+<span data-line id="l437">    <b class="s6A737D6A737D"># 4. :lowest_energy</b></span>
+<span data-line id="l438">    c_low <b class="sD73A49F97583">= if !</b>has_energy</span>
+<span data-line id="l439">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:lowest_energy</b>, <b class="s005CC579B8FF">:inapplicable</b>;</span>
+<span data-line id="l440">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l441">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;requires a relation with a query energy&quot;</b>,</span>
+<span data-line id="l442">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;relation has no energy function&quot;</b>)</span>
+<span data-line id="l443">    <b class="sD73A49F97583">elseif !</b>has_free</span>
+<span data-line id="l444">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:lowest_energy</b>, <b class="s005CC579B8FF">:inapplicable</b>;</span>
+<span data-line id="l445">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:all_clamped</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:query_clamp</b>,</span>
+<span data-line id="l446">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;no free coordinates to compare&quot;</b>,</span>
+<span data-line id="l447">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;all coordinates are hard-clamped&quot;</b>)</span>
+<span data-line id="l448">    <b class="sD73A49F97583">elseif</b> energy_cmp <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:nonfinite</b></span>
+<span data-line id="l449">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:lowest_energy</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l450">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_energy</b>, tolerance <b class="sD73A49F97583">=</b> z_eps_sqrt, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:query_energy</b>,</span>
+<span data-line id="l451">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;query energy comparison requires finite energies at the answer and compared roots&quot;</b>,</span>
+<span data-line id="l452">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;query energy was nonfinite at the answer or a compared root; lowest_energy is unknown&quot;</b>)</span>
+<span data-line id="l453">    <b class="sD73A49F97583">elseif</b> energy_cmp <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:lower</b></span>
+<span data-line id="l454">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:lowest_energy</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l455">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_energy</b>, tolerance <b class="sD73A49F97583">=</b> z_eps_sqrt, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:query_energy</b>,</span>
+<span data-line id="l456">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;relative energy margin √ε across stable roots found by multistart search (</b><b class="s005CC579B8FF">$n_conv_distinct</b><b class="s032F629ECBFF">/</b><b class="s005CC579B8FF">$n_distinct_starts</b><b class="s032F629ECBFF"> distinct starts converged)&quot;</b>,</span>
+<span data-line id="l457">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;a stable root found by multistart search has strictly lower query energy than the answer&quot;</b>)</span>
+<span data-line id="l458">    <b class="sD73A49F97583">elseif !</b>(sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable)</span>
+<span data-line id="l459">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:lowest_energy</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l460">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_energy</b>, tolerance <b class="sD73A49F97583">=</b> z_eps_sqrt, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:query_energy</b>,</span>
+<span data-line id="l461">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;lowest_energy requires the returned answer to be a converged stable root&quot;</b>,</span>
+<span data-line id="l462">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;returned solution is not a converged stable root; lowest_energy cannot be verified&quot;</b>)</span>
+<span data-line id="l463">    <b class="sD73A49F97583">elseif</b> nroots <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">||</b> n_distinct_starts <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">||</b> n_conv_distinct <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l464">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:lowest_energy</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l465">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l466">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;comparing query energy requires at least 2 distinct starts that converge to stable roots&quot;</b>,</span>
+<span data-line id="l467">            reason <b class="sD73A49F97583">=</b> nroots <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">?</b></span>
+<span data-line id="l468">                <b class="s032F629ECBFF">&quot;no stable roots found to compare energies against&quot; </b><b class="sD73A49F97583">:</b></span>
+<span data-line id="l469">                <b class="s032F629ECBFF">&quot;insufficient distinct exploration (</b><b class="s005CC579B8FF">$n_conv_distinct</b><b class="s032F629ECBFF"> converged of </b><b class="s005CC579B8FF">$n_distinct_starts</b><b class="s032F629ECBFF"> distinct / </b><b class="s005CC579B8FF">$n_attempted</b><b class="s032F629ECBFF"> attempted starts); lowest_energy is unknown&quot;</b>)</span>
+<span data-line id="l470">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l471">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:lowest_energy</b>, <b class="s005CC579B8FF">:verified</b>;</span>
+<span data-line id="l472">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:multistart_energy</b>, tolerance <b class="sD73A49F97583">=</b> z_eps_sqrt, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:query_energy</b>,</span>
+<span data-line id="l473">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;compared only against stable roots found by multistart search (</b><b class="s005CC579B8FF">$n_conv_distinct</b><b class="s032F629ECBFF">/</b><b class="s005CC579B8FF">$n_distinct_starts</b><b class="s032F629ECBFF"> distinct starts converged, </b><b class="s005CC579B8FF">$n_attempted</b><b class="s032F629ECBFF"> attempted) with relative margin √ε; does not certify global minimum&quot;</b>,</span>
+<span data-line id="l474">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;no stable root found across </b><b class="s005CC579B8FF">$n_conv_distinct</b><b class="s032F629ECBFF">/</b><b class="s005CC579B8FF">$n_distinct_starts</b><b class="s032F629ECBFF"> converged distinct starts has lower query energy than the answer&quot;</b>)</span>
+<span data-line id="l475">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l476"></span>
+<span data-line id="l477">    <b class="s6A737D6A737D"># 5. :conditioning</b></span>
+<span data-line id="l478">    c_cond <b class="sD73A49F97583">= if !</b>has_free</span>
+<span data-line id="l479">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:conditioning</b>, <b class="s005CC579B8FF">:inapplicable</b>;</span>
+<span data-line id="l480">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:all_clamped</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:query_clamp</b>,</span>
+<span data-line id="l481">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;no free coordinates; J_FF is empty&quot;</b>,</span>
+<span data-line id="l482">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;all coordinates are hard-clamped; no free-coordinate Jacobian to condition&quot;</b>)</span>
+<span data-line id="l483">    <b class="sD73A49F97583">elseif</b> has_generators</span>
+<span data-line id="l484">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:conditioning</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l485">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l486">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;dense cond₁(J_FF) inspects the full free Jacobian, which is singular along symmetry generators&quot;</b>,</span>
+<span data-line id="l487">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;across-orbit conditioning is not computed when symmetry generators are given; unchecked&quot;</b>)</span>
+<span data-line id="l488">    <b class="sD73A49F97583">elseif</b> cnd<b class="sD73A49F97583">.</b>cond <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l489">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:conditioning</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l490">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l491">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;KrylovSolve computes λ_min by Lanczos only and does not estimate cond₁(J_FF)&quot;</b>,</span>
+<span data-line id="l492">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;no condition number estimate available under KrylovSolve; conditioning is unchecked&quot;</b>)</span>
+<span data-line id="l493">    <b class="sD73A49F97583">elseif </b><b class="s005CC579B8FF">isnan</b>(cnd<b class="sD73A49F97583">.</b>cond)</span>
+<span data-line id="l494">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:conditioning</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l495">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:cond1_dense_jacobian</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-2</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:dense_jacobian</b>,</span>
+<span data-line id="l496">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;dense 1-norm condition test requires finite free Jacobian entries&quot;</b>,</span>
+<span data-line id="l497">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;free Jacobian contains NaN; conditioning cannot be evaluated&quot;</b>)</span>
+<span data-line id="l498">    <b class="sD73A49F97583">elseif</b> near_sing</span>
+<span data-line id="l499">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:conditioning</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l500">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:cond1_dense_jacobian</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-2</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:dense_jacobian</b>,</span>
+<span data-line id="l501">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;dense 1-norm condition test cond₁(J_FF) * eps(</b><b class="s005CC579B8FF">$Tj</b><b class="s032F629ECBFF">) &lt; 1e-2, matching implicit_pullback&quot;</b>,</span>
+<span data-line id="l502">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ill-conditioned free Jacobian: cond₁ = </b><b class="s005CC579B8FF">$(cnd</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cond)</b><b class="s032F629ECBFF">, cond₁ * eps(</b><b class="s005CC579B8FF">$Tj</b><b class="s032F629ECBFF">) = </b><b class="s005CC579B8FF">$(cnd</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cond </b><b class="sD73A49F97583">*</b><b class="s005CC579B8FF"> eps(Tj))</b><b class="s032F629ECBFF"> &gt;= 1e-2&quot;</b>)</span>
+<span data-line id="l503">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l504">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:conditioning</b>, <b class="s005CC579B8FF">:verified</b>;</span>
+<span data-line id="l505">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:cond1_dense_jacobian</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-2</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:dense_jacobian</b>,</span>
+<span data-line id="l506">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;dense 1-norm condition test cond₁(J_FF) * eps(</b><b class="s005CC579B8FF">$Tj</b><b class="s032F629ECBFF">) &lt; 1e-2, matching implicit_pullback&quot;</b>,</span>
+<span data-line id="l507">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;well-conditioned free Jacobian: cond₁ = </b><b class="s005CC579B8FF">$(cnd</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cond)</b><b class="s032F629ECBFF">, cond₁ * eps(</b><b class="s005CC579B8FF">$Tj</b><b class="s032F629ECBFF">) = </b><b class="s005CC579B8FF">$(cnd</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cond </b><b class="sD73A49F97583">*</b><b class="s005CC579B8FF"> eps(Tj))</b><b class="s032F629ECBFF"> &lt; 1e-2&quot;</b>)</span>
+<span data-line id="l508">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l509"></span>
+<span data-line id="l510">    <b class="s6A737D6A737D"># 6. :round_trip</b></span>
+<span data-line id="l511">    c_rt <b class="sD73A49F97583">= if !</b>has_hard</span>
+<span data-line id="l512">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:round_trip</b>, <b class="s005CC579B8FF">:inapplicable</b>;</span>
+<span data-line id="l513">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">=</b> rt_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:query_clamp</b>,</span>
+<span data-line id="l514">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;round_trip reverses hard-clamped coordinates&quot;</b>,</span>
+<span data-line id="l515">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;query has no hard-clamped coordinates; round_trip does not apply&quot;</b>)</span>
+<span data-line id="l516">    <b class="sD73A49F97583">elseif !</b>(sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable) <b class="sD73A49F97583">||</b> rt <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l517">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:round_trip</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l518">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">=</b> rt_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l519">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;round_trip runs only on a finite converged stable root&quot;</b>,</span>
+<span data-line id="l520">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;skipped because the solution is not a finite converged stable root; round_trip is unchecked&quot;</b>)</span>
+<span data-line id="l521">    <b class="sD73A49F97583">elseif !</b><b class="s005CC579B8FF">isfinite</b>(rt<b class="sD73A49F97583">.</b>distance)</span>
+<span data-line id="l522">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:round_trip</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l523">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:round_trip</b>, tolerance <b class="sD73A49F97583">=</b> rt_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:reversed_query</b>,</span>
+<span data-line id="l524">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;reversed query from the answer must converge to a stable root&quot;</b>,</span>
+<span data-line id="l525">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;reversed query found no stable point (distance = </b><b class="s005CC579B8FF">$(rt</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">distance)</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l526">    <b class="sD73A49F97583">elseif</b> rt_tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l527">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:round_trip</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l528">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:round_trip</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:reversed_query</b>,</span>
+<span data-line id="l529">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;finite round-trip distance in data units requires a caller-supplied round_trip_tol&quot;</b>,</span>
+<span data-line id="l530">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;round-trip distance </b><b class="s005CC579B8FF">$(rt</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">distance)</b><b class="s032F629ECBFF"> is finite, but round_trip_tol was not set&quot;</b>)</span>
+<span data-line id="l531">    <b class="sD73A49F97583">elseif</b> rt<b class="sD73A49F97583">.</b>distance <b class="sD73A49F97583">≤</b> rt_tol</span>
+<span data-line id="l532">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:round_trip</b>, <b class="s005CC579B8FF">:verified</b>;</span>
+<span data-line id="l533">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:round_trip</b>, tolerance <b class="sD73A49F97583">=</b> rt_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:reversed_query</b>,</span>
+<span data-line id="l534">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;reversed local solve within caller tolerance round_trip_tol; may false-fail where relation is parallel to clamped coordinates&quot;</b>,</span>
+<span data-line id="l535">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;round-trip distance </b><b class="s005CC579B8FF">$(rt</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">distance)</b><b class="s032F629ECBFF"> &lt;= round_trip_tol (</b><b class="s005CC579B8FF">$rt_tol</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l536">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l537">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:round_trip</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l538">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:round_trip</b>, tolerance <b class="sD73A49F97583">=</b> rt_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:reversed_query</b>,</span>
+<span data-line id="l539">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;reversed local solve within caller tolerance round_trip_tol; may false-fail where relation is parallel to clamped coordinates&quot;</b>,</span>
+<span data-line id="l540">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;round-trip distance </b><b class="s005CC579B8FF">$(rt</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">distance)</b><b class="s032F629ECBFF"> &gt; round_trip_tol (</b><b class="s005CC579B8FF">$rt_tol</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l541">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l542"></span>
+<span data-line id="l543">    <b class="s6A737D6A737D"># 7. :ridge</b></span>
+<span data-line id="l544">    c_ridge <b class="sD73A49F97583">= if !</b>has_free</span>
+<span data-line id="l545">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:ridge</b>, <b class="s005CC579B8FF">:inapplicable</b>;</span>
+<span data-line id="l546">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">=</b> rr_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:query_clamp</b>,</span>
+<span data-line id="l547">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ridge_residual requires at least one free coordinate (codim &gt; 0)&quot;</b>,</span>
+<span data-line id="l548">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;all coordinates are hard-clamped (codim = 0); ridge check does not apply&quot;</b>)</span>
+<span data-line id="l549">    <b class="sD73A49F97583">elseif</b> has_generators</span>
+<span data-line id="l550">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:ridge</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l551">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">=</b> rr_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l552">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ridge_residual uses full-space normal codimension and does not project out symmetry generators&quot;</b>,</span>
+<span data-line id="l553">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ridge residual is unchecked when symmetry generators are given&quot;</b>)</span>
+<span data-line id="l554">    <b class="sD73A49F97583">elseif !</b>(sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable) <b class="sD73A49F97583">|| !</b>sol_z_finite</span>
+<span data-line id="l555">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:ridge</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l556">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">=</b> rr_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l557">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ridge_residual runs only on a finite converged stable root&quot;</b>,</span>
+<span data-line id="l558">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;skipped because the solution is not a finite converged stable root; ridge is unchecked&quot;</b>)</span>
+<span data-line id="l559">    <b class="sD73A49F97583">elseif</b> rr <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l560">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:ridge</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l561">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">=</b> rr_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l562">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ridge_residual requires DenseSolve to form the full Jacobian&quot;</b>,</span>
+<span data-line id="l563">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ridge residual is not computed under KrylovSolve; unchecked&quot;</b>)</span>
+<span data-line id="l564">    <b class="sD73A49F97583">elseif !</b><b class="s005CC579B8FF">isfinite</b>(rr<b class="sD73A49F97583">.</b>distance)</span>
+<span data-line id="l565">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:ridge</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l566">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:ridge_residual</b>, tolerance <b class="sD73A49F97583">=</b> rr_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:full_jacobian</b>,</span>
+<span data-line id="l567">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;first-order ridge check requires positive normal curvature&quot;</b>,</span>
+<span data-line id="l568">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ridge distance is nonfinite (</b><b class="s005CC579B8FF">$(rr</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">distance)</b><b class="s032F629ECBFF">); normal curvature is not positive&quot;</b>)</span>
+<span data-line id="l569">    <b class="sD73A49F97583">elseif</b> rr_tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l570">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:ridge</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l571">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:ridge_residual</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:full_jacobian</b>,</span>
+<span data-line id="l572">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;finite ridge distance in data units requires a caller-supplied ridge_tol&quot;</b>,</span>
+<span data-line id="l573">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ridge distance </b><b class="s005CC579B8FF">$(rr</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">distance)</b><b class="s032F629ECBFF"> is finite, but ridge_tol was not set&quot;</b>)</span>
+<span data-line id="l574">    <b class="sD73A49F97583">elseif</b> rr<b class="sD73A49F97583">.</b>distance <b class="sD73A49F97583">≤</b> rr_tol</span>
+<span data-line id="l575">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:ridge</b>, <b class="s005CC579B8FF">:verified</b>;</span>
+<span data-line id="l576">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:ridge_residual</b>, tolerance <b class="sD73A49F97583">=</b> rr_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:full_jacobian</b>,</span>
+<span data-line id="l577">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;first-order local ridge distance within caller tolerance ridge_tol&quot;</b>,</span>
+<span data-line id="l578">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ridge distance </b><b class="s005CC579B8FF">$(rr</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">distance)</b><b class="s032F629ECBFF"> &lt;= ridge_tol (</b><b class="s005CC579B8FF">$rr_tol</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l579">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l580">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:ridge</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l581">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:ridge_residual</b>, tolerance <b class="sD73A49F97583">=</b> rr_tol, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:full_jacobian</b>,</span>
+<span data-line id="l582">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;first-order local ridge distance within caller tolerance ridge_tol&quot;</b>,</span>
+<span data-line id="l583">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;ridge distance </b><b class="s005CC579B8FF">$(rr</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">distance)</b><b class="s032F629ECBFF"> &gt; ridge_tol (</b><b class="s005CC579B8FF">$rr_tol</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l584">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l585"></span>
+<span data-line id="l586">    <b class="s6A737D6A737D"># 8. :coverage</b></span>
+<span data-line id="l587">    min_cov_p <b class="sD73A49F97583">=</b> ncal <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">min</b>(<b class="s005CC579B8FF">1.0</b>, n_cov_scores <b class="sD73A49F97583">/</b> (<b class="s005CC579B8FF">1.0 </b><b class="sD73A49F97583">+</b> ncal)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">1.0</b></span>
+<span data-line id="l588">    c_cov <b class="sD73A49F97583">= if</b> cov <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l589">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:coverage</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l590">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>, tolerance <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:none</b>,</span>
+<span data-line id="l591">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;conformal coverage requires a CoverageReference built from in-distribution data&quot;</b>,</span>
+<span data-line id="l592">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;no CoverageReference supplied; coverage is unchecked&quot;</b>)</span>
+<span data-line id="l593">    <b class="sD73A49F97583">elseif</b> cov<b class="sD73A49F97583">.</b>flagged</span>
+<span data-line id="l594">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:coverage</b>, <b class="s005CC579B8FF">:violated</b>;</span>
+<span data-line id="l595">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:conformal_coverage</b>, tolerance <b class="sD73A49F97583">=</b> alpha_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:coverage_reference</b>,</span>
+<span data-line id="l596">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;empirical conformal p-value against </b><b class="s005CC579B8FF">$ncal</b><b class="s032F629ECBFF"> calibration points (</b><b class="s005CC579B8FF">$n_cov_scores</b><b class="s032F629ECBFF"> scores, Bonferroni) at level alpha = </b><b class="s005CC579B8FF">$alpha_val</b><b class="s032F629ECBFF">&quot;</b>,</span>
+<span data-line id="l597">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;coverage flagged answer as atypical (p = </b><b class="s005CC579B8FF">$(cov</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">p)</b><b class="s032F629ECBFF">, alpha = </b><b class="s005CC579B8FF">$alpha_val</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l598">    <b class="sD73A49F97583">elseif !</b><b class="s005CC579B8FF">isfinite</b>(cov<b class="sD73A49F97583">.</b>p)</span>
+<span data-line id="l599">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:coverage</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l600">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:conformal_coverage</b>, tolerance <b class="sD73A49F97583">=</b> alpha_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:coverage_reference</b>,</span>
+<span data-line id="l601">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;empirical conformal p-value must be finite&quot;</b>,</span>
+<span data-line id="l602">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;coverage p-value is nonfinite (</b><b class="s005CC579B8FF">$(cov</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">p)</b><b class="s032F629ECBFF">); coverage cannot be verified&quot;</b>)</span>
+<span data-line id="l603">    <b class="sD73A49F97583">elseif</b> min_cov_p <b class="sD73A49F97583">≥</b> alpha_val</span>
+<span data-line id="l604">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:coverage</b>, <b class="s005CC579B8FF">:unknown</b>;</span>
+<span data-line id="l605">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:conformal_coverage</b>, tolerance <b class="sD73A49F97583">=</b> alpha_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:coverage_reference</b>,</span>
+<span data-line id="l606">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;Bonferroni conformal test requires n_scores / (1 + ncal) &lt; alpha to have power to reject&quot;</b>,</span>
+<span data-line id="l607">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;conformal test cannot reject at alpha = </b><b class="s005CC579B8FF">$alpha_val</b><b class="s032F629ECBFF"> with </b><b class="s005CC579B8FF">$ncal</b><b class="s032F629ECBFF"> calibration points and </b><b class="s005CC579B8FF">$n_cov_scores</b><b class="s032F629ECBFF"> scores (minimum possible p = </b><b class="s005CC579B8FF">$min_cov_p</b><b class="s032F629ECBFF"> &gt;= alpha)&quot;</b>)</span>
+<span data-line id="l608">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l609">        <b class="s005CC579B8FF">PropertyCheck</b>(<b class="s005CC579B8FF">:coverage</b>, <b class="s005CC579B8FF">:verified</b>;</span>
+<span data-line id="l610">            method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:conformal_coverage</b>, tolerance <b class="sD73A49F97583">=</b> alpha_val, evidence <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:coverage_reference</b>,</span>
+<span data-line id="l611">            assumptions <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;empirical conformal p-value against </b><b class="s005CC579B8FF">$ncal</b><b class="s032F629ECBFF"> calibration points (</b><b class="s005CC579B8FF">$n_cov_scores</b><b class="s032F629ECBFF"> scores, Bonferroni, min p = </b><b class="s005CC579B8FF">$min_cov_p</b><b class="s032F629ECBFF"> &lt; alpha) at level alpha = </b><b class="s005CC579B8FF">$alpha_val</b><b class="s032F629ECBFF">&quot;</b>,</span>
+<span data-line id="l612">            reason <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;coverage p-value </b><b class="s005CC579B8FF">$(cov</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">p)</b><b class="s032F629ECBFF"> &gt;= alpha (</b><b class="s005CC579B8FF">$alpha_val</b><b class="s032F629ECBFF">)&quot;</b>)</span>
+<span data-line id="l613">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l614"></span>
+<span data-line id="l615">    <b class="sD73A49F97583">return</b> PropertyCheck[c_conv, c_stab, c_uniq, c_low, c_cond, c_rt, c_ridge, c_cov]</span>
+<span data-line id="l616"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l617"></span>
+<span data-line id="l618"><b class="s6A737D6A737D"># the pullback&#039;s test: cond₁ J_FF so large that a solve with J_FF loses all accuracy</b></span>
+<span data-line id="l619"><b class="s6F42C1B392F0">_near_singular</b>(κ, T) <b class="sD73A49F97583">= !</b>(<b class="s005CC579B8FF">isfinite</b>(κ) <b class="sD73A49F97583">&amp;&amp;</b> κ <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">eps</b>(T) <b class="sD73A49F97583">&lt; </b><b class="s005CC579B8FF">1e-2</b>)</span>
+<span data-line id="l620"></span>
+<span data-line id="l621"><b class="s6A737D6A737D"># Three-way energy comparison: `:lower` if some root has strictly lower query energy by &gt; √ε</b></span>
+<span data-line id="l622"><b class="s6A737D6A737D"># relative, `:nonfinite` if the answer&#039;s energy or any root&#039;s energy is nonfinite, `:not_lower`</b></span>
+<span data-line id="l623"><b class="s6A737D6A737D"># otherwise. Keeps NaN energies from being silently treated as verified (LP-128).</b></span>
+<span data-line id="l624"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_energy_comparison</b>(m, sol, roots, z₀, ρ, ps, st)</span>
+<span data-line id="l625">    <b class="s005CC579B8FF">isempty</b>(roots) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">:not_lower</b></span>
+<span data-line id="l626">    E <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_query_energy</b>(m, sol<b class="sD73A49F97583">.</b>z, z₀, ρ, ps, st)</span>
+<span data-line id="l627">    <b class="s005CC579B8FF">isfinite</b>(E) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">:nonfinite</b></span>
+<span data-line id="l628">    Emin <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Inf</b></span>
+<span data-line id="l629">    <b class="sD73A49F97583">for</b> r <b class="sD73A49F97583">in</b> roots</span>
+<span data-line id="l630">        Er <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_query_energy</b>(m, r<b class="sD73A49F97583">.</b>z, z₀, ρ, ps, st)</span>
+<span data-line id="l631">        <b class="s005CC579B8FF">isfinite</b>(Er) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">:nonfinite</b></span>
+<span data-line id="l632">        Er <b class="sD73A49F97583">&lt;</b> Emin <b class="sD73A49F97583">&amp;&amp;</b> (Emin <b class="sD73A49F97583">=</b> Er)</span>
+<span data-line id="l633">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l634">    <b class="sD73A49F97583">return</b> Emin <b class="sD73A49F97583">&lt;</b> E <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">sqrt</b>(<b class="s005CC579B8FF">eps</b>(<b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(sol<b class="sD73A49F97583">.</b>z)))) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">abs</b>(E)) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:lower </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:not_lower</b></span>
+<span data-line id="l635"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l636"><b class="s6F42C1B392F0">_lower_root</b>(m, sol, roots, z₀, ρ, ps, st) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_energy_comparison</b>(m, sol, roots, z₀, ρ, ps, st) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:lower</b></span>
+<span data-line id="l637"></span>
+<span data-line id="l638"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_conditioning</b>(<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">DenseSolve</b>, m, z, ρ, ps, st)</span>
+<span data-line id="l639">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l640">    <b class="s005CC579B8FF">any</b>(free) <b class="sD73A49F97583">|| return</b> ((cond <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1.0</b>, lambda_min <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Inf</b>), Float64)</span>
+<span data-line id="l641">    J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">prior_jacobian</b>(m, z, ps, st; coords <b class="sD73A49F97583">=</b> free) <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">Diagonal</b>(ρ[free] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l642">    Jh <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Matrix</b>(J)</span>
+<span data-line id="l643">    <b class="s005CC579B8FF">all</b>(isfinite, Jh) <b class="sD73A49F97583">|| return</b> ((cond <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(Jh))(<b class="s005CC579B8FF">NaN</b>), lambda_min <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">eltype</b>(Jh))(<b class="s005CC579B8FF">NaN</b>)), <b class="s005CC579B8FF">eltype</b>(Jh))</span>
+<span data-line id="l644">    <b class="s6A737D6A737D"># the element type of J_FF is the arithmetic the pullback&#039;s test uses (LP-031 F1)</b></span>
+<span data-line id="l645">    <b class="sD73A49F97583">return</b> ((cond <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cond</b>(Jh, <b class="s005CC579B8FF">1</b>)), lambda_min <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">eigmin</b>(<b class="s005CC579B8FF">Symmetric</b>((Jh <b class="sD73A49F97583">.+</b> Jh<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b>)))),</span>
+<span data-line id="l646">            <b class="s005CC579B8FF">eltype</b>(Jh))</span>
+<span data-line id="l647"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l648"></span>
+<span data-line id="l649"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_conditioning</b>(ls<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">KrylovSolve</b>, m, z, ρ, ps, st)</span>
+<span data-line id="l650">    op <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_free_operators</b>(m, z, ρ, ps, st)</span>
+<span data-line id="l651">    <b class="sD73A49F97583">return</b> ((cond <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, lambda_min <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">_lambda_min</b>(op<b class="sD73A49F97583">.</b>S, op<b class="sD73A49F97583">.</b>n, ls, op<b class="sD73A49F97583">.</b>T))), Float64)</span>
+<span data-line id="l652"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l653"></span>
+<span data-line id="l654"><b class="sD73A49F97583">function</b> Base<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">show</b>(io<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">IO</b>, <b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MIME&quot;text/plain&quot;</b>, r<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">QueryReport</b>)</span>
+<span data-line id="l655">    <b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;QueryReport: &quot;</b>, <b class="s005CC579B8FF">trusted</b>(r) <b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot;no flags&quot; </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">join</b>(r<b class="sD73A49F97583">.</b>flags, <b class="s032F629ECBFF">&quot;, &quot;</b>))</span>
+<span data-line id="l656">    <b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;  converged = &quot;</b>, r<b class="sD73A49F97583">.</b>converged, <b class="s032F629ECBFF">&quot;, stable = &quot;</b>, r<b class="sD73A49F97583">.</b>stable, <b class="s032F629ECBFF">&quot;, residual = &quot;</b>, r<b class="sD73A49F97583">.</b>solution<b class="sD73A49F97583">.</b>residual,</span>
+<span data-line id="l657">            <b class="s032F629ECBFF">&quot;, iters = &quot;</b>, r<b class="sD73A49F97583">.</b>solution<b class="sD73A49F97583">.</b>iters)</span>
+<span data-line id="l658">    <b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;  roots from other starts: &quot;</b>, <b class="s005CC579B8FF">length</b>(r<b class="sD73A49F97583">.</b>roots), <b class="s032F629ECBFF">&quot;, the answer&#039;s rank: &quot;</b>, r<b class="sD73A49F97583">.</b>rank)</span>
+<span data-line id="l659">    <b class="s6F42C1B392F0">println</b>(io, <b class="s032F629ECBFF">&quot;  cond₁ J_FF = &quot;</b>, r<b class="sD73A49F97583">.</b>conditioning<b class="sD73A49F97583">.</b>cond, <b class="s032F629ECBFF">&quot;, λ_min(sym J_FF) = &quot;</b>, r<b class="sD73A49F97583">.</b>conditioning<b class="sD73A49F97583">.</b>lambda_min)</span>
+<span data-line id="l660">    r<b class="sD73A49F97583">.</b>round_trip <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;  round trip distance = &quot;</b>, r<b class="sD73A49F97583">.</b>round_trip<b class="sD73A49F97583">.</b>distance)</span>
+<span data-line id="l661">    r<b class="sD73A49F97583">.</b>ridge <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;  ridge distance = &quot;</b>, r<b class="sD73A49F97583">.</b>ridge<b class="sD73A49F97583">.</b>distance, <b class="s032F629ECBFF">&quot;, gap = &quot;</b>, r<b class="sD73A49F97583">.</b>ridge<b class="sD73A49F97583">.</b>gap)</span>
+<span data-line id="l662">    r<b class="sD73A49F97583">.</b>coverage <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">println</b>(io, <b class="s032F629ECBFF">&quot;  coverage p = &quot;</b>, r<b class="sD73A49F97583">.</b>coverage<b class="sD73A49F97583">.</b>p, r<b class="sD73A49F97583">.</b>coverage<b class="sD73A49F97583">.</b>flagged <b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot; (flagged)&quot; </b><b class="sD73A49F97583">: </b><b class="s032F629ECBFF">&quot;&quot;</b>)</span>
+<span data-line id="l663">    <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">isempty</b>(r<b class="sD73A49F97583">.</b>checks)</span>
+<span data-line id="l664">        <b class="s005CC579B8FF">print</b>(io, <b class="s032F629ECBFF">&quot;  checks:&quot;</b>)</span>
+<span data-line id="l665">        <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> r<b class="sD73A49F97583">.</b>checks</span>
+<span data-line id="l666">            <b class="s005CC579B8FF">println</b>(io)</span>
+<span data-line id="l667">            <b class="s005CC579B8FF">_show_check_line</b>(io, c; indent <b class="sD73A49F97583">= </b><b class="s032F629ECBFF">&quot;    &quot;</b>)</span>
+<span data-line id="l668">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l669">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l670"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
