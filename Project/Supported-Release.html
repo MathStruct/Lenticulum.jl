@@ -1,0 +1,964 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Supported Release · Lenticulum</title><meta name="description" content="overview A proposal (Q64), 2026-12-31. Daniel decides; nothing here is in force."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="Supported Release · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="overview A proposal (Q64), 2026-12-31. Daniel decides; nothing here is in force."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/Project/Supported-Release"><link rel="canonical" href="https://mathstruct.org/Lenticulum.jl/Project/Supported-Release"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/katex.min.uARQPmEO.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/math.CE7yVzOR.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="Project/Supported-Release"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul><li><details><summary><a href="/Lenticulum.jl/Project/Decisions/">Decisions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/Feature-Backlog/">Feature Backlog</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/Problems/">Problems</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/Specifications/">Specifications</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Project/Branch-Inventory-2026-12">Branch Inventory 2026-12</a></li><li><a href="/Lenticulum.jl/Project/Refactor-2026-11">Refactor 2026-11</a></li><li><a href="/Lenticulum.jl/Project/Status">Status</a></li><li><a href="/Lenticulum.jl/Project/Status-Lenticulum-1">Status Lenticulum 1</a></li><li><a href="/Lenticulum.jl/Project/Status-Lenticulum-2">Status Lenticulum 2</a></li><li><a href="/Lenticulum.jl/Project/Status-Lenticulum-Lean">Status Lenticulum Lean</a></li><li><a href="/Lenticulum.jl/Project/Status-Orchestrator">Status Orchestrator</a></li><li><a href="/Lenticulum.jl/Project/Supported-Release" aria-current="page">Supported Release</a></li><li><a href="/Lenticulum.jl/Project/Supported-Release-Symbols">Supported Release Symbols</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><nav class="language-switch" aria-label="Language"><a href="/Lenticulum.jl/Project/Supported-Release" lang="en" hreflang="en" aria-current="true">English</a><a href="/Lenticulum.jl/Project/Supported-Release" lang="de" class="missing" title="Diese Seite gibt es noch nicht auf Deutsch.">Deutsch</a><a href="/Lenticulum.jl/Project/Supported-Release" lang="zh" class="missing" title="本页尚无中文版。">中文</a><small role="status"></small></nav><script type="module" src="/Lenticulum.jl/static/build/LanguageSwitch.astro_astro_type_script_index_0_lang.BNFO0Lx8.js"></script><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Project/">Project</a><span aria-current="page">Supported Release</span></nav><h1 class="article-title">Supported Release</h1><p class="content-meta"><time datetime="2026-12-31">31 Dec 2026</time>, 11 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a></p>
+<blockquote>
+<p><strong>A proposal (Q64), 2026-12-31. Daniel decides; nothing here is in force.</strong> What a first release could promise,
+per factor, schedule, precision, derivative, platform and Julia version, what backs each promise, and what happens
+outside it. The public symbols are in <a href="/Lenticulum.jl/Project/Supported-Release-Symbols" class="internal alias" data-slug="Project/Supported-Release-Symbols">Supported Release Symbols</a>. Not reviewed.</p>
+</blockquote>
+<blockquote>
+<p>Sources: the test files listed under <em>Evidence</em>, <code>.github/workflows/</code>, <a href="/Lenticulum.jl/Project/Problems/LP-127-Production-readiness-and-compositional-learning" class="internal alias" data-slug="Project/Problems/LP-127-Production-readiness-and-compositional-learning">LP-127 Production readiness and compositional learning</a>.
+Code: <code>tools/support_matrix.py</code>, <code>tools/public_api.jl</code>.</p>
+</blockquote>
+<p><code>python3 tools/support_matrix.py</code> fails when a factor or schedule is added without a row, a cited test file is gone or
+no longer included, the runners or Julia versions of the workflows change, or the AD matrices change
+(<code>--write</code> rewrites that table). It cannot tell whether a test shows what a cell says: that was read by hand, from
+test names, headers and the cited parts, not from every line.</p>
+<h2 id="words">Words<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#words" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>word</th>
+<th>meaning here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>supported</td>
+<td>on CPU, run by CI on pull requests that change it, compared with an oracle that does not use the code under test (dense joint solve, closed form, enumeration, quadrature), and in the proposed scope</td>
+</tr>
+<tr>
+<td>experimental</td>
+<td>a passing test, but the oracle is narrow (fixtures, one instance, another path of the same code), the method is an approximation, the run is emulated or weekly, or it is outside the proposed scope</td>
+</tr>
+<tr>
+<td>refused</td>
+<td>throws on purpose, and a test asserts it</td>
+</tr>
+<tr>
+<td>untested</td>
+<td>no test found</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Proposed scope:</strong> linear Gaussian trees with fixed structure, and enumerable categorical trees, on CPU.
+“Supported” on a learned or iterative component is not proposed, however well it is tested.</p>
+<h2 id="factors">Factors<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#factors" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>The device column is JLArrays, which runs on the CPU. No CI job has a GPU; see <em>Platforms</em>.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>factor</th>
+<th>CPU Float64</th>
+<th>CPU Float32</th>
+<th>JLArrays</th>
+<th>reviewer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/GaussianFactor" class="internal" data-slug="code/Lenticulum/GaussianFactor"><code>GaussianFactor</code></a>, <a href="/Lenticulum.jl/code/Lenticulum/GaussianPrior" class="internal" data-slug="code/Lenticulum/GaussianPrior"><code>GaussianPrior</code></a></td>
+<td>supported [oracle]</td>
+<td>supported [f32]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/DataFactor" class="internal" data-slug="code/Mycelium/DataFactor"><code>DataFactor</code></a></td>
+<td>supported [oracle]</td>
+<td>supported [f32]</td>
+<td>experimental [devg]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/InputFactor" class="internal" data-slug="code/Mycelium/InputFactor"><code>InputFactor</code></a></td>
+<td>supported [input]</td>
+<td>untested</td>
+<td>experimental [devg]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/LinearConstraintFactor" class="internal" data-slug="code/Lenticulum/LinearConstraintFactor"><code>LinearConstraintFactor</code></a></td>
+<td>supported [hard] [spanning]</td>
+<td>supported [f32]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/HardConstraintFactor" class="internal" data-slug="code/Lenticulum/HardConstraintFactor"><code>HardConstraintFactor</code></a></td>
+<td>supported [hard] [hardF]</td>
+<td>supported [f32]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/SumFactor" class="internal" data-slug="code/Lenticulum/SumFactor"><code>SumFactor</code></a></td>
+<td>supported [glue]</td>
+<td>experimental [elt]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/SplitFactor" class="internal" data-slug="code/Lenticulum/SplitFactor"><code>SplitFactor</code></a></td>
+<td>supported [split]</td>
+<td>experimental [split]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/ScaleShiftFactor" class="internal" data-slug="code/Lenticulum/ScaleShiftFactor"><code>ScaleShiftFactor</code></a></td>
+<td>supported [scale]</td>
+<td>experimental [elt]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/SharedNormalFactor" class="internal" data-slug="code/Lenticulum/SharedNormalFactor"><code>SharedNormalFactor</code></a>, <a href="/Lenticulum.jl/code/Lenticulum/NormalGammaPrior" class="internal" data-slug="code/Lenticulum/NormalGammaPrior"><code>NormalGammaPrior</code></a></td>
+<td>supported [ng]</td>
+<td>experimental [elt]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/TableFactor" class="internal" data-slug="code/Mycelium/TableFactor"><code>TableFactor</code></a></td>
+<td>supported [table]</td>
+<td>untested</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/ClusterFactor" class="internal" data-slug="code/Mycelium/ClusterFactor"><code>ClusterFactor</code></a></td>
+<td>supported [cluster]</td>
+<td>experimental [mel]</td>
+<td>experimental [devg]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/RelayFactor" class="internal" data-slug="code/Mycelium/RelayFactor"><code>RelayFactor</code></a></td>
+<td>supported [relay]</td>
+<td>experimental [mel]</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/SwitchingConstraintFactor" class="internal" data-slug="code/Lenticulum/SwitchingConstraintFactor"><code>SwitchingConstraintFactor</code></a></td>
+<td>experimental [switch] [cluster]</td>
+<td>experimental [f32b]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/RegimeFactor" class="internal" data-slug="code/Lenticulum/RegimeFactor"><code>RegimeFactor</code></a></td>
+<td>experimental [regime]</td>
+<td>experimental [f32b]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/NonlinearFactor" class="internal" data-slug="code/Lenticulum/NonlinearFactor"><code>NonlinearFactor</code></a></td>
+<td>experimental (linearised) [nl]</td>
+<td>experimental [f32b]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/FunctionFactor" class="internal" data-slug="code/Lenticulum/FunctionFactor"><code>FunctionFactor</code></a></td>
+<td>experimental (linearised) [glue]</td>
+<td>experimental [elt]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/LikelihoodFactor" class="internal" data-slug="code/Lenticulum/LikelihoodFactor"><code>LikelihoodFactor</code></a></td>
+<td>experimental (Laplace, EP) [lik]</td>
+<td>experimental [elt]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/PriorFactor" class="internal" data-slug="code/Mycelium/PriorFactor"><code>PriorFactor</code></a>, <a href="/Lenticulum.jl/code/Mycelium/LossFactor" class="internal" data-slug="code/Mycelium/LossFactor"><code>LossFactor</code></a>, <a href="/Lenticulum.jl/code/Mycelium/OptimiserFactor" class="internal" data-slug="code/Mycelium/OptimiserFactor"><code>OptimiserFactor</code></a></td>
+<td>experimental [conf]</td>
+<td>untested</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/OverlayFactor" class="internal" data-slug="code/Mycelium/OverlayFactor"><code>OverlayFactor</code></a></td>
+<td>experimental [overlay]</td>
+<td>untested</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/ExposedFactor" class="internal" data-slug="code/Mycelium/ExposedFactor"><code>ExposedFactor</code></a></td>
+<td>experimental [exposed]</td>
+<td>untested</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/LenticulumCore/ComposedFactor" class="internal" data-slug="code/LenticulumCore/ComposedFactor"><code>ComposedFactor</code></a>, <a href="/Lenticulum.jl/code/LenticulumCore/TensorFactor" class="internal" data-slug="code/LenticulumCore/TensorFactor"><code>TensorFactor</code></a></td>
+<td>experimental [game]</td>
+<td>experimental [elt]</td>
+<td>experimental [dev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/MyceliumLearning/StraightThroughFactor" class="internal" data-slug="code/MyceliumLearning/StraightThroughFactor"><code>StraightThroughFactor</code></a></td>
+<td>experimental [st]</td>
+<td>untested</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/AlgebraicFactors/ToricFactor" class="internal" data-slug="code/AlgebraicFactors/ToricFactor"><code>ToricFactor</code></a>, <a href="/Lenticulum.jl/code/AlgebraicFactors/PolynomialFactor" class="internal" data-slug="code/AlgebraicFactors/PolynomialFactor"><code>PolynomialFactor</code></a>, <a href="/Lenticulum.jl/code/AlgebraicFactors/PluckerFactor" class="internal" data-slug="code/AlgebraicFactors/PluckerFactor"><code>PluckerFactor</code></a></td>
+<td>experimental [alg]</td>
+<td>experimental [aelt]</td>
+<td>experimental [adev]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/AdversarialFactors/GeneratorFactor" class="internal" data-slug="code/AdversarialFactors/GeneratorFactor"><code>GeneratorFactor</code></a>, <a href="/Lenticulum.jl/code/AdversarialFactors/RatioFactor" class="internal" data-slug="code/AdversarialFactors/RatioFactor"><code>RatioFactor</code></a>, <a href="/Lenticulum.jl/code/AdversarialFactors/NoiseSource" class="internal" data-slug="code/AdversarialFactors/NoiseSource"><code>NoiseSource</code></a></td>
+<td>experimental [adv]</td>
+<td>experimental [advl]</td>
+<td>experimental [advl]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/ImplicitLayers/DEQFactor" class="internal" data-slug="code/ImplicitLayers/DEQFactor"><code>DEQFactor</code></a>, <a href="/Lenticulum.jl/code/ImplicitLayers/NeuralODEFactor" class="internal" data-slug="code/ImplicitLayers/NeuralODEFactor"><code>NeuralODEFactor</code></a></td>
+<td>experimental [layers]</td>
+<td>untested</td>
+<td>untested in CI (the files exist: [ldev])</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/ImplicitLayers/LuxFactor" class="internal" data-slug="code/ImplicitLayers/LuxFactor"><code>LuxFactor</code></a></td>
+<td>experimental [layers]</td>
+<td>untested</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/VariationalDiffusion/DiffusionFactor" class="internal" data-slug="code/VariationalDiffusion/DiffusionFactor"><code>DiffusionFactor</code></a></td>
+<td>experimental [vd]</td>
+<td>experimental [q54] [q58]</td>
+<td>experimental [vdev]</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="/Lenticulum.jl/code/ImplicitLayers/" class="internal" data-slug="code/ImplicitLayers/index"><code>ImplicitLayers</code></a>’ device tests run in no CI job: its test job leaves <code>LENTICULUM_DEVICE_TESTS</code> unset, and the <code>device</code>
+and <a href="/Lenticulum.jl/code/VariationalDiffusion/coverage" class="internal" data-slug="code/VariationalDiffusion/coverage"><code>coverage</code></a> jobs do not list the package.</p>
+<h2 id="schedules-and-solvers">Schedules and solvers<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#schedules-and-solvers" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>“Loopy” means Gaussian means only: the variances of loopy belief propagation are approximate by construction, and
+<a href="/Lenticulum.jl/code/Mycelium/ConvergenceReport" class="internal" data-slug="code/Mycelium/ConvergenceReport"><code>ConvergenceReport</code></a> leaves <code>exact_marginals</code> unknown for an iterated schedule ([report]).</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>schedule or solver</th>
+<th>Gaussian tree</th>
+<th>loopy Gaussian</th>
+<th>mixtures, switching</th>
+<th>reviewer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/TreeSchedule" class="internal" data-slug="code/Mycelium/TreeSchedule"><code>TreeSchedule</code></a></td>
+<td>supported [oracle]</td>
+<td>refused by <a href="/Lenticulum.jl/code/Mycelium/tree_schedule" class="internal" data-slug="code/Mycelium/tree_schedule"><code>tree_schedule</code></a> [mrun]</td>
+<td>experimental (collapsed, reported inexact) [exact]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/SequentialSchedule" class="internal" data-slug="code/Mycelium/SequentialSchedule"><code>SequentialSchedule</code></a></td>
+<td>experimental [coupled] [adjoint]</td>
+<td>experimental [coupled]</td>
+<td>experimental [switch]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/FloodingSchedule" class="internal" data-slug="code/Mycelium/FloodingSchedule"><code>FloodingSchedule</code></a></td>
+<td>experimental [pflood]</td>
+<td>experimental [p9]</td>
+<td>experimental [mix]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/ResidualSchedule" class="internal" data-slug="code/Mycelium/ResidualSchedule"><code>ResidualSchedule</code></a></td>
+<td>experimental [queue]</td>
+<td>experimental [p9]</td>
+<td>experimental [queue]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/spanning_tree_schedule" class="internal" data-slug="code/Mycelium/spanning_tree_schedule"><code>spanning_tree_schedule</code></a></td>
+<td>supported [spanning]</td>
+<td>experimental [spanning] [p9]</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/AndersonSchedule" class="internal" data-slug="code/Mycelium/AndersonSchedule"><code>AndersonSchedule</code></a></td>
+<td>experimental [anderson]</td>
+<td>experimental [spanning] [p9]</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/ForwardBackwardSchedule" class="internal" data-slug="code/Mycelium/ForwardBackwardSchedule"><code>ForwardBackwardSchedule</code></a></td>
+<td>experimental [alg]</td>
+<td>untested</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/HybridSchedule" class="internal" data-slug="code/Mycelium/HybridSchedule"><code>HybridSchedule</code></a></td>
+<td>experimental [mplates]</td>
+<td>untested</td>
+<td>experimental [switch]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/PlateSchedule" class="internal" data-slug="code/Mycelium/PlateSchedule"><code>PlateSchedule</code></a></td>
+<td>supported [plates]</td>
+<td>experimental [plates]</td>
+<td>experimental [regplate]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/GroupedSchedule" class="internal" data-slug="code/Mycelium/GroupedSchedule"><code>GroupedSchedule</code></a></td>
+<td>experimental [grouped]</td>
+<td>experimental [grouped]</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/ChainSchedule" class="internal" data-slug="code/Mycelium/ChainSchedule"><code>ChainSchedule</code></a>, <a href="/Lenticulum.jl/code/Mycelium/smooth_chain" class="internal" data-slug="code/Mycelium/smooth_chain"><code>smooth_chain</code></a></td>
+<td>supported [chain]</td>
+<td>refused (not a chain) [chain]</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/kalman_smoother" class="internal" data-slug="code/Mycelium/kalman_smoother"><code>kalman_smoother</code></a></td>
+<td>supported [kalman]</td>
+<td>not applicable</td>
+<td>not applicable</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/smooth_trajectory" class="internal" data-slug="code/Mycelium/smooth_trajectory"><code>smooth_trajectory</code></a></td>
+<td>experimental [traj]</td>
+<td>not applicable</td>
+<td>not applicable</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/GibbsSampler" class="internal" data-slug="code/Mycelium/GibbsSampler"><code>GibbsSampler</code></a></td>
+<td>experimental [gibbs]</td>
+<td>untested</td>
+<td>experimental [gibbs]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/MyceliumLearning/fit_em" class="internal" data-slug="code/MyceliumLearning/fit_em"><code>fit_em</code></a></td>
+<td>experimental [em]</td>
+<td>untested</td>
+<td>experimental [em]</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="/Lenticulum.jl/code/Mycelium/AndersonSchedule" class="internal" data-slug="code/Mycelium/AndersonSchedule"><code>AndersonSchedule</code></a> of a <a href="/Lenticulum.jl/code/Mycelium/ResidualSchedule" class="internal" data-slug="code/Mycelium/ResidualSchedule"><code>ResidualSchedule</code></a> is refused (<code>lib/Lenticulum.jl/test/runtests.jl</code>). The loopy column is
+outside the proposed scope, so nothing in it says “supported”.</p>
+<p>Schedule by factor by precision is not crossed: most schedule tests use a handful of factors, so a factor and a
+schedule that each say “supported” need not have been run together.</p>
+<h2 id="derivatives">Derivatives<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#derivatives" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>target</th>
+<th>status</th>
+<th>reviewer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>envelope gradient of the free energy (fixed factor beliefs), Gaussian trees</td>
+<td>supported [oracle] [zkeys]</td>
+<td></td>
+</tr>
+<tr>
+<td>the named meaning of <a href="/Lenticulum.jl/code/LenticulumCore/free_energy_gradient" class="internal" data-slug="code/LenticulumCore/free_energy_gradient"><code>free_energy_gradient</code></a> (<a href="/Lenticulum.jl/code/MyceliumLearning/gradient_semantics" class="internal" data-slug="code/MyceliumLearning/gradient_semantics"><code>gradient_semantics</code></a>)</td>
+<td>supported [semantics]</td>
+<td></td>
+</tr>
+<tr>
+<td>implicit graph adjoint and replay through sweeps</td>
+<td>experimental [adjoint]</td>
+<td></td>
+</tr>
+<tr>
+<td>DEQ implicit solve, Euler and RK4 flows</td>
+<td>experimental [lpar]</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/VariationalDiffusion/implicit_pullback" class="internal" data-slug="code/VariationalDiffusion/implicit_pullback"><code>implicit_pullback</code></a> of a diffusion relation</td>
+<td>experimental [vd] [l35]; refuses unstable and singular roots [l35] [sing]</td>
+<td></td>
+</tr>
+<tr>
+<td>reverse mode through <a href="/Lenticulum.jl/code/Mycelium/infer!" class="internal" data-slug="code/Mycelium/infer!"><code>infer!</code></a> with plate, hybrid or grouped schedules</td>
+<td>refused [lp114ml]</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>By backend, one fixture per row against finite differences. “passes” is experimental evidence, not support.
+“fails” is a recorded <code>@test_broken</code>: in the recorded runs the backend threw, but <code>@test_broken</code> would also
+accept a wrong value.</p>
+<!-- generated: derivatives -->
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>factor</th>
+<th>ForwardDiff</th>
+<th>Zygote</th>
+<th>Enzyme</th>
+<th>Mooncake</th>
+<th>file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/GaussianFactor" class="internal" data-slug="code/Lenticulum/GaussianFactor"><code>GaussianFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>fails: message, free energy</td>
+<td>passes</td>
+<td><code>lib/Lenticulum.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/GaussianPrior" class="internal" data-slug="code/Lenticulum/GaussianPrior"><code>GaussianPrior</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>fails: free energy</td>
+<td>passes</td>
+<td><code>lib/Lenticulum.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/HardConstraintFactor" class="internal" data-slug="code/Lenticulum/HardConstraintFactor"><code>HardConstraintFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>fails: message, free energy</td>
+<td>fails: message, free energy</td>
+<td><code>lib/Lenticulum.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/LikelihoodFactor" class="internal" data-slug="code/Lenticulum/LikelihoodFactor"><code>LikelihoodFactor</code></a></td>
+<td>passes</td>
+<td>fails: message</td>
+<td>fails: message, free energy</td>
+<td>fails: message</td>
+<td><code>lib/Lenticulum.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/LinearConstraintFactor" class="internal" data-slug="code/Lenticulum/LinearConstraintFactor"><code>LinearConstraintFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>fails: energy, message, free energy</td>
+<td>fails: message</td>
+<td><code>lib/Lenticulum.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/NonlinearFactor" class="internal" data-slug="code/Lenticulum/NonlinearFactor"><code>NonlinearFactor</code></a></td>
+<td>passes</td>
+<td>fails: message, free energy</td>
+<td>fails: message, free energy</td>
+<td>fails: message, free energy</td>
+<td><code>lib/Lenticulum.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/RegimeFactor" class="internal" data-slug="code/Lenticulum/RegimeFactor"><code>RegimeFactor</code></a></td>
+<td>passes</td>
+<td>fails: message</td>
+<td>fails: message, free energy</td>
+<td>passes</td>
+<td><code>lib/Lenticulum.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/ScaleShiftFactor" class="internal" data-slug="code/Lenticulum/ScaleShiftFactor"><code>ScaleShiftFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>message not run</td>
+<td>fails: message, free energy</td>
+<td><code>lib/Lenticulum.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/SplitFactor" class="internal" data-slug="code/Lenticulum/SplitFactor"><code>SplitFactor</code></a></td>
+<td>passes</td>
+<td>fails: message, free energy</td>
+<td>fails: message, free energy</td>
+<td>fails: message, free energy</td>
+<td><code>lib/Lenticulum.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/SwitchingConstraintFactor" class="internal" data-slug="code/Lenticulum/SwitchingConstraintFactor"><code>SwitchingConstraintFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>fails: energy, message, free energy</td>
+<td>passes</td>
+<td><code>lib/Lenticulum.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/ClusterFactor" class="internal" data-slug="code/Mycelium/ClusterFactor"><code>ClusterFactor</code></a></td>
+<td>passes</td>
+<td>fails: message</td>
+<td>fails: message, free energy</td>
+<td>passes</td>
+<td><code>lib/Mycelium.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/DataFactor" class="internal" data-slug="code/Mycelium/DataFactor"><code>DataFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>passes</td>
+<td>passes</td>
+<td><code>lib/Mycelium.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/ExposedFactor" class="internal" data-slug="code/Mycelium/ExposedFactor"><code>ExposedFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>passes, but changes captured data</td>
+<td>passes</td>
+<td><code>lib/Mycelium.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/LossFactor" class="internal" data-slug="code/Mycelium/LossFactor"><code>LossFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>passes</td>
+<td>passes</td>
+<td><code>lib/Mycelium.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/OptimiserFactor" class="internal" data-slug="code/Mycelium/OptimiserFactor"><code>OptimiserFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>passes</td>
+<td>passes</td>
+<td><code>lib/Mycelium.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/OverlayFactor" class="internal" data-slug="code/Mycelium/OverlayFactor"><code>OverlayFactor</code></a></td>
+<td>passes</td>
+<td>fails: message, free energy</td>
+<td>fails: message, free energy</td>
+<td>passes</td>
+<td><code>lib/Mycelium.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/PriorFactor" class="internal" data-slug="code/Mycelium/PriorFactor"><code>PriorFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>passes</td>
+<td>passes</td>
+<td><code>lib/Mycelium.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/RelayFactor" class="internal" data-slug="code/Mycelium/RelayFactor"><code>RelayFactor</code></a></td>
+<td>passes</td>
+<td>fails: free energy</td>
+<td>passes</td>
+<td>passes</td>
+<td><code>lib/Mycelium.jl/test/ad_matrix.jl</code></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/TableFactor" class="internal" data-slug="code/Mycelium/TableFactor"><code>TableFactor</code></a></td>
+<td>passes</td>
+<td>passes</td>
+<td>passes</td>
+<td>passes</td>
+<td><code>lib/Mycelium.jl/test/ad_matrix.jl</code></td>
+</tr>
+</tbody>
+</table></div>
+<!-- end generated -->
+<h2 id="platforms">Platforms<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#platforms" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>platform</th>
+<th>status</th>
+<th>CI job</th>
+<th>reviewer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux x86_64 (<code>ubuntu-latest</code>)</td>
+<td>supported [ci]</td>
+<td><code>CI.yml</code> test, <code>Slow.yml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>macOS, Windows</td>
+<td>untested</td>
+<td>none (Q65)</td>
+<td></td>
+</tr>
+<tr>
+<td>Linux aarch64</td>
+<td>untested</td>
+<td>none</td>
+<td></td>
+</tr>
+<tr>
+<td>CUDA GPU</td>
+<td>experimental, by hand</td>
+<td>none; <code>gpu/check.sh</code> on the maintainer’s computer (Q67)</td>
+<td></td>
+</tr>
+<tr>
+<td>other GPUs</td>
+<td>untested</td>
+<td>none</td>
+<td></td>
+</tr>
+<tr>
+<td>Reactant, CPU backend (<a href="/Lenticulum.jl/code/VariationalDiffusion/" class="internal" data-slug="code/VariationalDiffusion/index"><code>VariationalDiffusion</code></a>)</td>
+<td>experimental [reactant]</td>
+<td><code>Weekly.yml</code> reactant</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="julia-versions">Julia versions<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#julia-versions" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><code>[compat]</code> says <code>julia = "1.12"</code>, so Pkg refuses anything older. <code>1</code> is the newest release when the job runs.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>package</th>
+<th><code>1</code> on pull requests</th>
+<th>1.12, weekly</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ImplicitSolvers</code></td>
+<td>tested</td>
+<td>tested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/LenticulumCore/" class="internal" data-slug="code/LenticulumCore/index"><code>LenticulumCore</code></a></td>
+<td>tested</td>
+<td>tested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/" class="internal" data-slug="code/Mycelium/index"><code>Mycelium</code></a></td>
+<td>tested</td>
+<td>tested</td>
+<td>no device tests on 1.12</td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/MyceliumLearning/" class="internal" data-slug="code/MyceliumLearning/index"><code>MyceliumLearning</code></a></td>
+<td>tested</td>
+<td>tested</td>
+<td>no device tests on 1.12</td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Lenticulum/" class="internal" data-slug="code/Lenticulum/index"><code>Lenticulum</code></a></td>
+<td>tested</td>
+<td><strong>no green run</strong></td>
+<td>the last 1.12 run (2026-12-29, run 52497227829) failed two tests of <code>grouped_schedule.jl</code>; <code>699884b</code> changed the test afterwards and says it was checked by hand</td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/VariationalDiffusion/" class="internal" data-slug="code/VariationalDiffusion/index"><code>VariationalDiffusion</code></a></td>
+<td>tested</td>
+<td>tested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/AlgebraicFactors/" class="internal" data-slug="code/AlgebraicFactors/index"><code>AlgebraicFactors</code></a></td>
+<td>when code changes</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/AdversarialFactors/" class="internal" data-slug="code/AdversarialFactors/index"><code>AdversarialFactors</code></a></td>
+<td>when code changes</td>
+<td>untested</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/ImplicitLayers/" class="internal" data-slug="code/ImplicitLayers/index"><code>ImplicitLayers</code></a></td>
+<td>when it or a dependency changes</td>
+<td>untested</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The slow tier of <a href="/Lenticulum.jl/code/Lenticulum/" class="internal" data-slug="code/Lenticulum/index"><code>Lenticulum</code></a> runs on <code>1</code> only, and so do [f32] and [f32b].</p>
+<h2 id="what-happens-outside-the-supported-set">What happens outside the supported set<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-happens-outside-the-supported-set" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><strong>A wrong answer with no error or warning.</strong> These block a promise in the area they touch.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>case</th>
+<th>where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>draws too narrow where a strong separator outweighs the relations (82 % of the variance)</td>
+<td>F61; <code>@test_broken</code> [f60]</td>
+</tr>
+<tr>
+<td>weak evidence on an orbit whose generator is not given</td>
+<td>the test asserts the wrong answer without a warning [f50]</td>
+</tr>
+<tr>
+<td>a weakly coupled pair of circles: the variance is off (Float64)</td>
+<td><code>@test_broken</code> [lp124]</td>
+</tr>
+<tr>
+<td>Float32 extended Gaussian with variances <span class="katex" data-tex="10^6"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span></span></span></span> apart: a direction is taken for hard, the free energy is wrong</td>
+<td><code>@test_broken</code> [split]; no backlog row found</td>
+</tr>
+<tr>
+<td>mixtures collapsed to moments, and loopy variances: approximate. Only the report says so (<code>exact_marginals</code>)</td>
+<td>[exact] [report]</td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/MyceliumLearning/energy_level" class="internal" data-slug="code/MyceliumLearning/energy_level"><code>energy_level</code></a>: a mode that neither points nor reference reach</td>
+<td>L14; <code>@test_broken</code> [elevel]</td>
+</tr>
+<tr>
+<td>energy discrepancy: no slope in the weight of modes that lie apart</td>
+<td>L13; <code>@test_broken</code> [ediscr]</td>
+</tr>
+<tr>
+<td>ForwardDiff through a zero-step warm start of a root solver gives tangent 0</td>
+<td><code>@test_broken</code> [roots]</td>
+</tr>
+<tr>
+<td>Enzyme changes the caller’s captured messages for <a href="/Lenticulum.jl/code/Mycelium/ExposedFactor" class="internal" data-slug="code/Mycelium/ExposedFactor"><code>ExposedFactor</code></a></td>
+<td>LP-090 (upstream)</td>
+</tr>
+<tr>
+<td>the matrix-free pullback with <code>allow_unstable</code> does not detect a fold</td>
+<td><code>@test_broken</code> [l35]</td>
+</tr>
+<tr>
+<td><a href="/Lenticulum.jl/code/Mycelium/AndersonSchedule" class="internal" data-slug="code/Mycelium/AndersonSchedule"><code>AndersonSchedule</code></a> keeps an out-of-date message to a mean-field node (no wrong answer found)</td>
+<td>I57</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Refused, with a test.</strong> <a href="/Lenticulum.jl/code/Mycelium/tree_schedule" class="internal" data-slug="code/Mycelium/tree_schedule"><code>tree_schedule</code></a> on a loopy graph [mrun]; an exact relation on a <a href="/Lenticulum.jl/code/Mycelium/MeanField" class="internal" data-slug="code/Mycelium/MeanField"><code>MeanField()</code></a> node
+[hplates]; <a href="/Lenticulum.jl/code/Mycelium/grouped_schedule" class="internal" data-slug="code/Mycelium/grouped_schedule"><code>grouped_schedule</code></a> of a <a href="/Lenticulum.jl/code/Mycelium/ResidualSchedule" class="internal" data-slug="code/Mycelium/ResidualSchedule"><code>ResidualSchedule</code></a> [grouped]; Zygote through plate, hybrid or grouped replay, and
+Zygote in <a href="/Lenticulum.jl/code/MyceliumLearning/sample_gradient" class="internal" data-slug="code/MyceliumLearning/sample_gradient"><code>sample_gradient</code></a> through inference [lp114ml]; BigFloat without <code>GenericLinearAlgebra</code> [bigfloat];
+<a href="/Lenticulum.jl/code/VariationalDiffusion/implicit_pullback" class="internal" data-slug="code/VariationalDiffusion/implicit_pullback"><code>implicit_pullback</code></a> at a singular or unstable root [sing] [l35]; incremental Gibbs under a flooding schedule [gsamp].</p>
+<p><strong>Refused although correct.</strong> <a href="/Lenticulum.jl/code/VariationalDiffusion/implicit_pullback" class="internal" data-slug="code/VariationalDiffusion/implicit_pullback"><code>implicit_pullback</code></a> at a regular root in Float32 with very unequal precisions (Q69).
+A determined row that <a href="/Lenticulum.jl/code/LenticulumCore/RowQR" class="internal" data-slug="code/LenticulumCore/RowQR"><code>RowQR</code></a> cannot tell apart (<code>@test_broken</code> [rowqr]).</p>
+<p><strong>Warns.</strong> A skipped expectation-propagation update [mix]; the Laplace covariance of a non-conservative field [sing].</p>
+<p><strong>Fails without a promise of how.</strong> The “fails” cells of the backend table. Zygote 0.7.24 or newer with SciMLBase’s
+extension throws a <code>MethodError</code> in gradients through <a href="/Lenticulum.jl/code/CommonSolve/solve" class="internal" data-slug="code/CommonSolve/solve"><code>solve</code></a> (only the test environment of <a href="/Lenticulum.jl/code/ImplicitLayers/" class="internal" data-slug="code/ImplicitLayers/index"><code>ImplicitLayers</code></a> bounds
+Zygote; a user’s environment is not protected).</p>
+<p><strong>Not run.</strong> Every “untested” cell above: nothing is known about what happens there.</p>
+<p>Production items that are still open: model format (O2, Q66), installed-package tests (Q65), implicit gradient
+validation (Q68), derivative policies (L36).</p>
+<h2 id="public-symbols">Public symbols<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#public-symbols" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><a href="/Lenticulum.jl/Project/Supported-Release-Symbols" class="internal alias" data-slug="Project/Supported-Release-Symbols">Supported Release Symbols</a> lists them per package. 48 names have no docstring: 22 in <a href="/Lenticulum.jl/code/Mycelium/" class="internal" data-slug="code/Mycelium/index"><code>Mycelium</code></a>, 11 in
+<a href="/Lenticulum.jl/code/ImplicitLayers/" class="internal" data-slug="code/ImplicitLayers/index"><code>ImplicitLayers</code></a>, 8 in <a href="/Lenticulum.jl/code/LenticulumCore/" class="internal" data-slug="code/LenticulumCore/index"><code>LenticulumCore</code></a>, 6 in <a href="/Lenticulum.jl/code/AdversarialFactors/" class="internal" data-slug="code/AdversarialFactors/index"><code>AdversarialFactors</code></a>, 1 in <a href="/Lenticulum.jl/code/VariationalDiffusion/" class="internal" data-slug="code/VariationalDiffusion/index"><code>VariationalDiffusion</code></a>; <code>ImplicitSolvers</code> has
+no module docstring. <a href="/Lenticulum.jl/code/Mycelium/" class="internal" data-slug="code/Mycelium/index"><code>Mycelium</code></a> makes 226 names public and <a href="/Lenticulum.jl/code/LenticulumCore/" class="internal" data-slug="code/LenticulumCore/index"><code>LenticulumCore</code></a> 137. A release cannot promise all of them.</p>
+<h2 id="compatibility-bounds">Compatibility bounds<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#compatibility-bounds" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><strong>Missing.</strong> No package bounds its sibling packages <a href="/Lenticulum.jl/code/LenticulumCore/" class="internal" data-slug="code/LenticulumCore/index"><code>LenticulumCore</code></a>, <a href="/Lenticulum.jl/code/Mycelium/" class="internal" data-slug="code/Mycelium/index"><code>Mycelium</code></a>, <a href="/Lenticulum.jl/code/MyceliumLearning/" class="internal" data-slug="code/MyceliumLearning/index"><code>MyceliumLearning</code></a> (only
+<code>ImplicitSolvers = "0.2"</code> is there). The Aqua tests ignore exactly these, “their compat entries come with
+registration”. The README says the packages are registered; unless the registry adds bounds (not read here), any
+version of one can be installed with any version of another. All other dependencies and weak dependencies have a bound.</p>
+<p><strong>Not backed by a run.</strong></p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>bound</th>
+<th>what is not tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ForwardDiff = "0.10, 1"</code>, <code>SciMLBase = "2, 3"</code>, <code>OrdinaryDiffEqCore = "3, 4"</code>, <code>OrdinaryDiffEqSDIRK = "1, 2"</code>, <code>CUDA = "5, 6"</code></td>
+<td>no job asks for the older major version</td>
+</tr>
+<tr>
+<td>every lower bound (<code>Mooncake = "0.5.60"</code>, <code>Reactant = "0.2.289"</code>, <code>SciMLSensitivity = "7.106"</code>, <code>HomotopyContinuation = "2.22.4"</code>, …)</td>
+<td>no job resolves to the lowest versions</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Unexplained.</strong> The exact floors above have no reason in the files. <code>julia = "1.12"</code> is explained (<code>Weekly.yml</code>).</p>
+<h2 id="versions-deprecations-changelog-proposed">Versions, deprecations, changelog (proposed)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#versions-deprecations-changelog-proposed" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Now: <a href="/Lenticulum.jl/code/Lenticulum/" class="internal" data-slug="code/Lenticulum/index"><code>Lenticulum</code></a> is <code>20261229.0.0-proto</code>, <code>ImplicitSolvers</code> <code>0.2.0</code>, the others <code>0.0.x-dev</code>. A date as a major
+version tells Pkg that every release breaks every other one.</p>
+<ol>
+<li>Semantic versioning per package, as Julia reads it: before 1.0 a change of the minor number is breaking, a change of
+the patch number is not. <a href="/Lenticulum.jl/code/Lenticulum/" class="internal" data-slug="code/Lenticulum/index"><code>Lenticulum</code></a> goes back to <code>0.y.z</code> if the registry permits it (not checked: a number below a
+registered one may need a new registry entry). Dates stay as names of git tags.</li>
+<li>The promise covers supported cells only. Names outside them may change in a minor release.</li>
+<li>A supported name is removed only after one minor release in which it works and calls <code>Base.depwarn</code>.</li>
+<li>A change of a number that a user can rely on (a supported cell) is a fix or is breaking, and the changelog says which.</li>
+<li><code>CHANGELOG.md</code> at the root, one section per release, the entries named by package. It is started.</li>
+</ol>
+<h2 id="decisions-for-daniel">Decisions for Daniel<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#decisions-for-daniel" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th></th>
+<th>question</th>
+<th>recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Is the scope “linear Gaussian and enumerable categorical trees on Linux CPU”?</td>
+<td>Yes. Everything learned stays experimental.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Float32 in the first promise?</td>
+<td>Yes, only for the four factor rows with [f32].</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Julia 1.12 and 1?</td>
+<td>Yes, after a green 1.12 run of <a href="/Lenticulum.jl/code/Lenticulum/" class="internal" data-slug="code/Lenticulum/index"><code>Lenticulum</code></a>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sibling bounds and a version scheme</td>
+<td><code>0.y</code> for all, bound siblings, before the next registration.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Which names are public API?</td>
+<td>Only those the supported cells need; document them; say the rest may change.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Reviewers for the supported paths</td>
+<td>Yours to assign; the column is empty.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Run <code>tools/support_matrix.py</code> in CI?</td>
+<td>Yes, in the <code>tooling</code> job of <code>CI.yml</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="evidence">Evidence<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#evidence" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li>[oracle] <code>lib/Lenticulum.jl/test/gaussian_oracle.jl</code></li>
+<li>[f32] <code>lib/Lenticulum.jl/test/p30_element_type.jl</code></li>
+<li>[f32b] <code>lib/Lenticulum.jl/test/p31_element_type.jl</code></li>
+<li>[elt] <code>lib/Lenticulum.jl/test/eltypes.jl</code></li>
+<li>[dev] <code>lib/Lenticulum.jl/test/device_arrays.jl</code></li>
+<li>[devg] <code>lib/Lenticulum.jl/test/device_graphs.jl</code></li>
+<li>[input] <code>lib/Lenticulum.jl/test/input_data.jl</code></li>
+<li>[hard] <code>lib/Lenticulum.jl/test/hard_constraint.jl</code></li>
+<li>[hardF] <code>lib/Lenticulum.jl/test/hard_free_energy.jl</code></li>
+<li>[hplates] <code>lib/Lenticulum.jl/test/hard_plates.jl</code></li>
+<li>[glue] <code>lib/Lenticulum.jl/test/glue.jl</code></li>
+<li>[split] <code>lib/Lenticulum.jl/test/split.jl</code></li>
+<li>[scale] <code>lib/Lenticulum.jl/test/scale_shift.jl</code></li>
+<li>[ng] <code>lib/Lenticulum.jl/test/normal_gamma.jl</code></li>
+<li>[table] <code>lib/Mycelium.jl/test/cluster.jl</code></li>
+<li>[cluster] <code>lib/Lenticulum.jl/test/cluster.jl</code></li>
+<li>[mel] <code>lib/Mycelium.jl/test/element_type.jl</code></li>
+<li>[relay] <code>lib/Mycelium.jl/test/lp019.jl</code></li>
+<li>[switch] <code>lib/Lenticulum.jl/test/switching_constraint.jl</code></li>
+<li>[regime] <code>lib/Lenticulum.jl/test/regime.jl</code></li>
+<li>[regplate] <code>lib/Lenticulum.jl/test/regime_plate.jl</code></li>
+<li>[nl] <code>lib/Lenticulum.jl/test/p28_no_input.jl</code></li>
+<li>[lik] <code>lib/Lenticulum.jl/test/lp018.jl</code></li>
+<li>[conf] <code>lib/Mycelium.jl/test/conformance.jl</code></li>
+<li>[overlay] <code>lib/Lenticulum.jl/test/overlay.jl</code></li>
+<li>[exposed] <code>lib/Mycelium.jl/test/p36_exposure.jl</code></li>
+<li>[game] <code>lib/LenticulumCore.jl/test/statistical_game.jl</code></li>
+<li>[st] <code>lib/MyceliumLearning.jl/test/gradient_couplings.jl</code></li>
+<li>[alg] <code>lib/AlgebraicFactors.jl/test/runtests.jl</code></li>
+<li>[aelt] <code>lib/AlgebraicFactors.jl/test/eltypes.jl</code></li>
+<li>[adev] <code>lib/AlgebraicFactors.jl/test/device_arrays.jl</code></li>
+<li>[adv] <code>lib/AdversarialFactors.jl/test/runtests.jl</code></li>
+<li>[advl] <code>lib/AdversarialFactors.jl/test/lp114.jl</code></li>
+<li>[layers] <code>lib/ImplicitLayers.jl/test/conformance.jl</code></li>
+<li>[ldev] <code>lib/ImplicitLayers.jl/test/device_arrays.jl</code></li>
+<li>[lpar] <code>lib/ImplicitLayers.jl/test/parameter_ad.jl</code></li>
+<li>[vd] <code>lib/VariationalDiffusion.jl/test/runtests.jl</code></li>
+<li>[vdev] <code>lib/VariationalDiffusion.jl/test/device_arrays.jl</code></li>
+<li>[q54] <code>lib/VariationalDiffusion.jl/test/q54_float32.jl</code></li>
+<li>[q58] <code>lib/VariationalDiffusion.jl/test/q58_precise_evidence.jl</code></li>
+<li>[exact] <code>lib/Lenticulum.jl/test/exact_report.jl</code></li>
+<li>[report] <code>lib/Mycelium.jl/test/report_checks.jl</code></li>
+<li>[mrun] <code>lib/Mycelium.jl/test/runtests.jl</code></li>
+<li>[plates] <code>lib/Lenticulum.jl/test/plates.jl</code></li>
+<li>[coupled] <code>lib/Lenticulum.jl/test/coupled_spec.jl</code></li>
+<li>[p9] <code>lib/Lenticulum.jl/test/p9_relative_tol.jl</code></li>
+<li>[spanning] <code>lib/Lenticulum.jl/test/i3_spanning_trees.jl</code></li>
+<li>[mix] <code>lib/Lenticulum.jl/test/mixture_rules.jl</code></li>
+<li>[queue] <code>lib/Lenticulum.jl/test/residual_queue.jl</code></li>
+<li>[anderson] <code>lib/Mycelium.jl/test/anderson.jl</code></li>
+<li>[mplates] <code>lib/Mycelium.jl/test/plates.jl</code></li>
+<li>[pflood] <code>lib/Mycelium.jl/test/parallel_flooding.jl</code></li>
+<li>[grouped] <code>lib/Lenticulum.jl/test/grouped_schedule.jl</code></li>
+<li>[chain] <code>lib/Lenticulum.jl/test/chain_schedule.jl</code></li>
+<li>[kalman] <code>lib/Lenticulum.jl/test/kalman_smoother.jl</code></li>
+<li>[traj] <code>lib/Lenticulum.jl/test/trajectory.jl</code></li>
+<li>[gibbs] <code>lib/Lenticulum.jl/test/gibbs_incremental.jl</code></li>
+<li>[gsamp] <code>lib/Mycelium.jl/test/sampling.jl</code></li>
+<li>[em] <code>lib/Lenticulum.jl/test/em.jl</code></li>
+<li>[zkeys] <code>lib/Lenticulum.jl/test/zygote_keys.jl</code></li>
+<li>[semantics] <code>lib/MyceliumLearning.jl/test/gradient_semantics.jl</code></li>
+<li>[adjoint] <code>lib/MyceliumLearning.jl/test/graph_adjoint.jl</code></li>
+<li>[l35] <code>lib/VariationalDiffusion.jl/test/l35_unstable_pullback.jl</code></li>
+<li>[sing] <code>lib/VariationalDiffusion.jl/test/review_singular.jl</code></li>
+<li>[lp114ml] <code>lib/MyceliumLearning.jl/test/lp114.jl</code></li>
+<li>[ci] <code>.github/workflows/CI.yml</code></li>
+<li>[reactant] <code>lib/VariationalDiffusion.jl/test/reactant/runtests.jl</code></li>
+<li>[f60] <code>lib/VariationalDiffusion.jl/test/f60_likelihood.jl</code></li>
+<li>[f50] <code>lib/VariationalDiffusion.jl/test/f50_weak_evidence.jl</code></li>
+<li>[lp124] <code>lib/VariationalDiffusion.jl/test/lp124_review.jl</code></li>
+<li>[elevel] <code>lib/MyceliumLearning.jl/test/energy_level.jl</code></li>
+<li>[ediscr] <code>lib/MyceliumLearning.jl/test/energy_discrepancy.jl</code></li>
+<li>[roots] <code>lib/ImplicitSolvers.jl/test/roots.jl</code></li>
+<li>[bigfloat] <code>lib/Lenticulum.jl/test/lp094.jl</code></li>
+<li>[rowqr] <code>lib/LenticulumCore.jl/test/row_qr.jl</code></li>
+</ul></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="page">This page</button><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
+    if (localStorage.graph) document.currentScript.previousElementSibling.open = true
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#words">Words</a></li><li><a href="#factors">Factors</a></li><li><a href="#schedules-and-solvers">Schedules and solvers</a></li><li><a href="#derivatives">Derivatives</a></li><li><a href="#platforms">Platforms</a></li><li><a href="#julia-versions">Julia versions</a></li><li><a href="#what-happens-outside-the-supported-set">What happens outside the supported set</a></li><li><a href="#public-symbols">Public symbols</a></li><li><a href="#compatibility-bounds">Compatibility bounds</a></li><li><a href="#versions-deprecations-changelog-proposed">Versions, deprecations, changelog (proposed)</a></li><li><a href="#decisions-for-daniel">Decisions for Daniel</a></li><li><a href="#evidence">Evidence</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Q-Quality-and-Engineering">Backlog Q Quality and Engineering</a><p>proposed: written up in <b>Supported Release</b>, waiting for Daniel (2026-12-31)</p></li><li><a href="/Lenticulum.jl/Project/Supported-Release-Symbols">Supported Release Symbols</a><p>The public symbols of each package in <code>lib/</code> (exported or <code>public</code>), for <b>Supported Release</b>.</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/static/build/CopySource.astro_astro_type_script_index_0_lang.D1wNZ7cC.js"></script></body></html>
