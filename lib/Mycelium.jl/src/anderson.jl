@@ -211,3 +211,4 @@ anderson_restarts(sched::AndersonSchedule, s::MessageStore) =
 # `reinit!(cache; reset = true)` of an inference or EM cache drops this store's memory and restart
 # count, so the next solve equals one on a fresh store (`passing.jl`, `_forget!`).
 _forget!(sched::AndersonSchedule, store) = (delete!(sched.memory, store); nothing)
+_covers_all_tasks(s::AndersonSchedule, g::FactorGraph) = _covers_all_tasks(s.inner, g)

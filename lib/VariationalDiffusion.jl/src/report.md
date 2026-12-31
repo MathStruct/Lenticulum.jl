@@ -1,89 +1,111 @@
 #implementation
 
-> Every query returns a root, and the root alone does not say how far it can be trusted.
-> `query_report` answers the query and runs the checks the package already has on the answer:
-> the solve's own flags, the roots reached from other starts, the conditioning of the
-> free-coordinate Jacobian, the round trip, the ridge residual and, given data, coverage. What failed is listed as
-> flags. Feature P11.
+> Every query returns a root, and the root alone does not say what was checked on it.
+> `query_report` answers the query, runs the package's diagnostics and records each property in
+> `checks::Vector{PropertyCheck}` as `:verified`, `:violated`, `:unknown` or `:inapplicable`,
+> together with its method, tolerance, evidence source, assumptions and reason. Features P11 and
+> Q63.
 
-> Sources: code: `report.jl`, `answers.jl` (`implicit_roots`, `round_trip`, `ridge_residual`), `coverage.jl`, `implicit.jl` (`_adjoint_solve`'s singularity test), `krylov.jl` (`_lambda_min`); tests: `test/runtests.jl`, testset "query report: what an answer can be trusted for (P11)"
+> Sources: code: `lib/LenticulumCore.jl/src/checks.jl`, `report.jl`, `answers.jl` (`implicit_roots`, `round_trip`, `ridge_residual`), `coverage.jl`, `implicit.jl` (`_adjoint_solve`'s singularity test), `krylov.jl` (`_lambda_min`); tests: `test/runtests.jl` ("query report: what an answer can be trusted for (P11)"), `test/q63_report_checks.jl`
 >
-> Theory: [[Open Problems in Implicit Diffusion Learning]] (T1, T4, T5) · [[implicit]] §5 · [[coverage]] · [calibration](https://github.com/MathStruct/Lenticulum.jl/blob/master/lib/VariationalDiffusion.jl/examples/calibration.md) "Remedies"
+> Theory: [[Open Problems in Implicit Diffusion Learning]] (T1, T4, T5) · [[LP-127 Production readiness and compositional learning]] #4 · [[implicit]] §5 · [[coverage]] · [calibration](https://github.com/MathStruct/Lenticulum.jl/blob/master/lib/VariationalDiffusion.jl/examples/calibration.md) "Remedies"
 
 ## 1. What it reports
 
-| check | how | flag |
-|---|---|---|
-| the solve | `ImplicitSolution.converged`, `.stable` | `:not_converged`, `:unstable` |
-| other starts | `implicit_roots` with `nstarts` random starts around `z₀` (and `z₀` itself); `rank` is the answer's index among the distinct stable roots, 0 if absent | `:other_roots` when more than one root is found; `:not_lowest` when the relation has an energy and a root found has a query energy below the answer's by more than $\sqrt\epsilon$ relative |
-| conditioning | dense: $\operatorname{cond}_1 J_{FF}$ and $\lambda_{\min}(\operatorname{sym}J_{FF})$; `KrylovSolve`: $\lambda_{\min}$ by Lanczos, no condition number | `:ill_conditioned` when $\operatorname{cond}_1 J_{FF}\,\epsilon \ge 10^{-2}$, ε of $J_{FF}$'s element type |
-| on the relation | `round_trip`, for a converged stable answer only | `:round_trip` when the reversed query finds no stable point, or the distance exceeds `round_trip_tol` (none by default) |
-| on the ridge | `ridge_residual` with codimension the number of free coordinates, for a converged stable answer and `DenseSolve` only (it forms the full Jacobian) | `:off_ridge` when the distance is `Inf` (a normal curvature not positive), or exceeds `ridge_tol` (none by default) |
-| coverage | `coverage(reference, sol; alpha)` when a `CoverageReference` is passed | `:atypical` when `coverage` flags it |
+Every `QueryReport` records eight `PropertyCheck`s in `r.checks` (read via `property_checks`,
+`property_check`, `property_status`, `all_verified`, `has_violations`, `properties_with_status`)
+and retains the legacy `r.flags` vector:
 
-`trusted(r)` is `isempty(r.flags)`.
+| property | legacy flag | verified | violated | unknown | inapplicable |
+|---|---|---|---|---|---|
+| `:converged` | `:not_converged` | `sol.converged` with finite state/residual (and for a caller `solution`, evaluated free residual `<= tol * (1 + ||z||)`) | `!sol.converged`, or caller `solution` fails residual bound | nonfinite state/residual | — |
+| `:stable` | `:unstable` | `sol.stable` and `λ_min(sym J_FF) > 0` (dense, or `KrylovSolve` with `nfree <= lanczos`, or solver across-orbit check with `generators`) | `!sol.stable`, or computed `λ_min <= 0` | nonfinite `λ_min`, `KrylovSolve` with `nfree > lanczos`, or caller `solution` with `generators` | — |
+| `:unique` | `:other_roots` | `require_unique` and all clamped, or single root found with ≥ 2 distinct converged starts (no `generators`) | `require_unique` and multiple distinct stable roots/orbits found | `require_unique` with < 2 distinct converged starts, `generators` with ≤ 1 orbit, or unmatched/unconverged answer | `!require_unique` (default) |
+| `:lowest_energy` | `:not_lowest` | energy present, free coords, converged stable answer, finite energies, ≥ 2 distinct converged starts, no lower root | another found root has lower query energy by > √ε relative | nonfinite energy, non-root answer, no roots or < 2 distinct converged starts | no energy, or no free coords |
+| `:conditioning` | `:ill_conditioned` | dense `cond₁(J_FF) * eps(T) < 1e-2` (no `generators`) | dense `cond₁(J_FF) * eps(T) >= 1e-2` or nonfinite | `KrylovSolve` (no `cond₁` estimate) or `generators` given | no free coords |
+| `:round_trip` | `:round_trip` | finite distance `<= round_trip_tol` | nonfinite distance, or `> round_trip_tol` | solve not converged/stable, or finite distance with `round_trip_tol === nothing` | no hard clamps |
+| `:ridge` | `:off_ridge` | dense finite distance `<= ridge_tol` (no `generators`) | nonfinite distance, or `> ridge_tol` | solve not converged/stable, `KrylovSolve`, `generators` given, or finite distance with `ridge_tol === nothing` | no free coords |
+| `:coverage` | `:atypical` | `reference` given, `!cov.flagged`, finite `p`, and `n_scores / (1 + ncal) < alpha` | `reference` given and `cov.flagged` | `reference === nothing`, nonfinite `p`, or calibration set too small to reject at `alpha` | — |
 
-## 2. Design decisions
+## 2. Migrating from `trusted`
 
-1. **One record, no new checks.** Every check existed; what was missing is that nothing ran them
-   together or said which failed. The report adds no heuristic of its own.
-2. **The singularity test is the pullback's.** `:ill_conditioned` uses the rule by which
-   `implicit_pullback` refuses an answer (`_near_singular`, now shared by both), so a report
-   without that flag means the gradient through the answer exists numerically.
-3. **A finite round-trip distance is judged only against a caller's tolerance.** No stable
-   point on the way back is always flagged. The distance is in data units, and the calibration benchmark showed it fails also on true roots where the
-   relation is parallel to the clamped coordinates (`calibration.md` "Remedies", point 3). A
-   default tolerance would be a claim about the data's scale that the library cannot make. The
-   ridge distance is judged the same way, for the same reason.
-4. **`:not_lowest` by energy, and only with an energy.** The query energies of the answer and the
-   roots are compared, not ranks: the answer may be missing from the roots, and tied roots come in
-   no particular order (LP-031). Without an energy, `implicit_roots` orders roots as found, and
-   nothing says which is more plausible.
-5. **`:other_roots` is a flag, not a failure of the answer.** A multivalued relation (a circle
-   queried for $y$ given $x$) has several correct answers; the flag says that the answer is one of
-   several, which a caller that wants one value must know (T1). `implicit_mixture` returns all.
+`trusted(r)` (`isempty(r.flags)`) is preserved as a legacy predicate for backwards compatibility,
+but has two structural blind spots identified in [[LP-127 Production readiness and compositional learning]] #4:
 
-## 3. What it does not do
+1. **Unchecked properties could look passed.** Without `reference`, `round_trip_tol` or
+   `ridge_tol`, or under `KrylovSolve` (no `cond₁` or ridge check), `r.flags` can stay empty and
+   `trusted(r)` return `true` (provided no other legacy flag fires). Under Q63, those properties
+   are `:unknown` and `all_verified(r)` returns `false`. Note that `all_verified(r)` cannot be
+   `true` without a `reference`, or under `KrylovSolve` while any coordinate is free, or with
+   unset `round_trip_tol`/`ridge_tol` where those checks apply.
+2. **Multiple valid roots looked like a failure.** A multivalued relation (such as the ring)
+   pushed `:other_roots` into `r.flags`, making `trusted(r)` return `false` even when every branch
+   is valid. Under Q63, `:unique` is `:inapplicable` unless the caller passes
+   `require_unique = true`.
 
-- It does not find every root: `implicit_roots` has no guarantee, so the absence of
-  `:other_roots` is not proof of uniqueness.
-- No ridge residual with `KrylovSolve`: it needs the full Jacobian.
+| old idiom | Q63 replacement |
+|---|---|
+| `trusted(r)` (strict, no unchecked gaps) | `all_verified(r)` |
+| `trusted(r)` for a chosen subset of checks | `all_verified(r, (:converged, :stable, :conditioning))` |
+| checking whether any check failed | `has_violations(r)` / `properties_with_status(r, :violated)` |
+| finding what was left unchecked | `properties_with_status(r, :unknown)` |
+| inspecting one property and its evidence/assumptions | `property_status(r, prop)` / `property_check(r, prop)` |
+| requiring a unique root | `query_report(...; require_unique = true)` then `property_status(r, :unique)` or `all_verified(r)` |
+
+## 3. Design decisions
+
+1. **One record, explicit assumptions.** Every check records `method`, `tolerance`, `evidence`,
+   `assumptions` and `reason`. Finite multistart searches (`:unique`, `:lowest_energy`) track
+   distinct converged starts (so duplicate starts, `spread = 0`, or non-converging attempts stay
+   `:unknown`) and record in `assumptions` that finite multistart does not prove global
+   uniqueness or global optimality.
+2. **The singularity test is the pullback's.** `:conditioning` uses `_near_singular`, shared with
+   `implicit_pullback`, so `:conditioning => :verified` means the dense pullback does not refuse
+   the answer on conditioning.
+3. **Unset tolerances stay `:unknown`, invalid tolerances throw.** `unique_tol`, `round_trip_tol`
+   and `ridge_tol` (when given) must be finite and nonnegative, and `alpha` must lie in `(0, 1)`.
+   Without caller-supplied `round_trip_tol` or `ridge_tol`, a finite distance stays `:unknown`
+   while a nonfinite distance (no stable reversed root, or non-positive normal curvature) is
+   `:violated`.
+4. **Caller-supplied solutions are checked, not blindly trusted.** `query_report(...; solution)`
+   evaluates the free residual and `λ_min(sym J_FF)` so contradictory flags (such as a non-root
+   or saddle claimed as converged/stable) are reported as `:violated` or `:unknown`.
+5. **`:unique` requires caller intent.** Multivalued relations are first-class; multiple valid
+   roots violate `:unique` only when `require_unique = true`.
+
+## 4. What it does not do
+
+- It does not certify global uniqueness or global optimality: `implicit_roots` searches finitely
+  many starts.
+- No ridge residual or condition number with `KrylovSolve` (both stay `:unknown`, and `:stable`
+  stays `:unknown` when Lanczos steps are fewer than the free dimension).
+- No across-orbit conditioning or ridge check when `generators` are supplied (`:conditioning`,
+  `:ridge` and single-orbit `:unique` stay `:unknown`).
 - No energy threshold, no annealing.
-- The condition number is not computed matrix-free.
 
-## 4. Difficulties
+## 5. Difficulties
 
-Mistral's review found four flags that did not mean what the docstring said
+Mistral's review of P11 found four flags that did not mean what the docstring said
 ([[LP-031 Findings of the review of the query report]]): ε taken from the state instead of
-$J_{FF}$ (so a Float32 state with Float64 precisions was flagged where the pullback works), rank used
-for energy (twice), and an `Inf` round trip unflagged without a tolerance. The cost is the point to know: about `nstarts + 3` solves (the answer, the
-starts, the round trip), plus one Jacobian block and, with `DenseSolve`, the full Jacobian for the
-ridge residual, plus the coverage scores.
+$J_{FF}$, rank used for energy (twice), and an `Inf` round trip unflagged without a tolerance.
+Codex and Claude's reviews of Q63 ([[LP-128 Findings of the reviews of Q63]]) caught
+contradictory caller solutions, duplicate/non-converging starts, underpowered conformal
+calibration sets, incomplete Krylov Lanczos bounds on high-dimensional saddles, `generators`
+interactions, `NaN` energies and tolerances, and iterator/dual input regressions. Q63 keeps the
+check builder behind `_query_checks` so `query_report` stays within its existing JET budget
+(`<= 20`) and adds zero type-audit exceptions.
 
-## 5. How it is tested
+## 6. How it is tested
 
-Closed forms where they exist (`test/runtests.jl`, the testset named above):
-
-- one Gaussian: one root, $J_{FF} = \kappa + \rho^2$, so $\operatorname{cond}_1 = 1$ and
-  $\lambda_{\min} = \kappa + 4$ to $10^{-10}$; the Lanczos value agrees to $10^{-8}$; the round trip
-  sends the clamp $x = 0.3$ to the slice mode $x = 0$, and the flag follows the tolerance;
-- the ring: two roots for $y$ given $x$, flagged `:other_roots` and nothing else; the query
-  $x = 1.3$ flagged `:round_trip`, and with a coverage reference `:atypical`, the on-ring answer
-  not; the query $x = 1.3$ has a ridge distance above 0.25, flagged `:off_ridge` only with
-  `ridge_tol`; at the top ($x = 0$) the round trip flags a true root and the ridge residual does not;
-- two components of weights 0.8 and 0.2: from a start near the lighter one the answer has rank 2
-  and `:not_lowest`, from the heavier one rank 1; with the answer missing from the roots (rank 0)
-  still `:not_lowest`; with equal weights and the answer found second, not;
-- a Float32 state with Float64 precisions at $\operatorname{cond}_1 \approx 6\cdot10^7$: no
-  `:ill_conditioned`, and the pullback runs; a reversed query with no stable point: `:round_trip`
-  without a tolerance;
-- a given unconverged, unstable solution: both flags, no round trip; an unreachable tolerance
-  gives `:not_converged`.
-
-Not tested: `:ill_conditioned` on a real fold (only the shared rule is tested on numbers), a
-non-conservative network, the $\sqrt\epsilon$ margin of `:not_lowest` with a Float32 network.
-
-Krylov reports probe the free block in the primal type of its arithmetic.
-
-Round-trip and ridge flags include any nonfinite distance, independently of
-whether a finite-distance tolerance was supplied.
+- Closed-form P11 checks in `test/runtests.jl` ("query report: what an answer can be trusted for (P11)").
+- Q63 property-status tests in `test/q63_report_checks.jl`: missing `reference`, underpowered
+  calibration set, unset `round_trip_tol`/`ridge_tol`, invalid tolerances (`NaN`, `Inf`, `< 0`,
+  `alpha` outside `(0, 1)`), `KrylovSolve` without `cond₁`/ridge and on a high-dimensional
+  saddle (`nfree > lanczos`), multiple valid roots with `require_unique = false` vs `true`,
+  `nstarts = 0`, `spread = 0`, duplicate `starts`, non-converging starts, filtered iterator
+  `starts`, `ForwardDiff.Dual` tolerances, `rank == 0` custom starts, symmetry `generators`,
+  `NaN` energy, all-clamped and pure-soft queries, non-energy predictors, contradictory caller
+  solutions, and explicit migration contrasts against `trusted`.
+- Not tested: `:ill_conditioned` on a real fold (only the shared `_near_singular` rule is tested
+  on numbers), a non-conservative trained network, the $\sqrt\epsilon$ margin of `:lowest_energy`
+  with a Float32 network.
