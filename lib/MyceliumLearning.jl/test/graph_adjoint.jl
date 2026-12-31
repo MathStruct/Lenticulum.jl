@@ -228,6 +228,93 @@ end
         Val(:gmres),nothing,rhs,ctx,1e-10,30)
 end
 
+# Q59: with ForwardDiff or differences one product J'v takes as many evaluations of the message map as all of J, so
+# :gmres must not evaluate the map once per iteration. The counts are of calls, not of time.
+@testset "Q59: map evaluations of the :gmres adjoint" begin
+    n=50; rng=Random.Xoshiro(59)
+    D=Matrix(Diagonal(range(0.05,0.95,length=n)))+triu(0.2randn(rng,n,n)/sqrt(n),1)
+    rhs=randn(rng,n); expected=(I-D')\rhs; count=Ref(0)
+    function evaluations(ad,solver)
+        ctx=AdjointSolveTestContext(zeros(n),(;),ad,1e-6,x->(count[]+=1; D*x))
+        count[]=0
+        λ=MyceliumLearning._graph_linear_solve(Val(solver),nothing,rhs,ctx,ad===nothing ? 2e-7 : 1e-10,200)
+        @test λ ≈ expected rtol=(ad===nothing ? 1e-6 : 1e-8)
+        return count[]
+    end
+    @test evaluations(AutoForwardDiff(),:gmres) == evaluations(AutoForwardDiff(),:dense) == cld(n,12)
+    @test evaluations(nothing,:gmres) == evaluations(nothing,:dense) == 2n+1
+    # Zygote stays matrix-free: one evaluation per product, so more of them than iterations (more than one cycle of 30 here).
+    products=evaluations(AutoZygote(),:gmres)
+    @test 30 < products <= 200
+end
+
+# A unary factor that counts the messages computed from it, for the same count through `free_energy_gradient`.
+struct AdjointCounted <: AbstractLenticulumFactor
+    calls::Base.RefValue{Int}
+end
+LenticulumCore.channels(::AdjointCounted) = channels(AdjointUnary())
+LenticulumCore.supported_polarities(::AdjointCounted) = supported_polarities(AdjointUnary())
+LenticulumCore.supports_polarity(::AdjointCounted,p::Polarity) = p in supported_polarities(AdjointUnary())
+LenticulumCore.islearnable(::AdjointCounted) = true
+Mycelium.uses_cavity(::AdjointCounted) = true
+function Mycelium.factor_message(f::AdjointCounted,target::Symbol,pol,inputs,prior,ps,st)
+    f.calls[]+=1
+    return Mycelium.factor_message(AdjointUnary(),target,pol,inputs,prior,ps,st)
+end
+Mycelium.local_free_energy(::AdjointCounted,beliefs,ps,st) = Mycelium.local_free_energy(AdjointUnary(),beliefs,ps,st)
+
+function adjoint_chain(n,calls,rng)
+    b=GraphBuilder(); ps=Pair{Symbol,Any}[]
+    for i in 1:n
+        variable!(b,Symbol(:x,i))
+        factor!(b,Symbol(:u,i),i==1 ? AdjointCounted(calls) : AdjointUnary())
+        connect!(b,Symbol(:u,i),:x,Symbol(:x,i);coupling=ExactCoupling())
+        push!(ps,Symbol(:u,i)=>(q=0.3+rand(rng),h=randn(rng)))
+    end
+    for i in 1:n-1
+        factor!(b,Symbol(:p,i),AdjointPair())
+        connect!(b,Symbol(:p,i),:x,Symbol(:x,i);coupling=ExactCoupling())
+        connect!(b,Symbol(:p,i),:y,Symbol(:x,i+1);coupling=ExactCoupling())
+        push!(ps,Symbol(:p,i)=>(k=1+2rand(rng),))
+    end
+    p=(;ps...)
+    return build(b),p,map(_->(;),p)
+end
+
+@testset "Q59: :gmres on chains, against :dense, differences and the joint Gaussian" begin
+    rng=Random.Xoshiro(590); calls=Ref(0)
+    for n in (5,18)      # the longest path of the messages of the second one exceeds a GMRES cycle of 30
+        g,p,st=adjoint_chain(n,calls,rng); sched=tree_schedule(g)
+        function closed(q)
+            Q=diagm([q[Symbol(:u,i)].q for i in 1:n]); h=[q[Symbol(:u,i)].h for i in 1:n]
+            for i in 1:n-1
+                k=q[Symbol(:p,i)].k
+                Q+=k*[(a==b)-(a!=b) for a in 1:n, b in 1:n].*[a in (i,i+1) && b in (i,i+1) for a in 1:n, b in 1:n]
+            end
+            return (logdet(Q)-n*log(2π)-dot(h,Q\h))/2
+        end
+        function gradient(ad,solver)
+            calls[]=0
+            d=free_energy_gradient(MessageStore(g),g,p,st;ad,schedule=sched,adjoint=:implicit,
+                linear_solver=solver,tol=1e-12,linear_tol=ad===nothing ? 2e-7 : 1e-10)
+            return adjoint_flat(d),calls[]
+        end
+        dense,ndense=gradient(AutoForwardDiff(),:dense)
+        gmres,ngmres=gradient(AutoForwardDiff(),:gmres)
+        @test ngmres == ndense
+        @test gmres ≈ dense rtol=1e-9
+        @test gmres ≈ adjoint_flat(parameter_gradient(closed,p;ad=AutoForwardDiff())) rtol=1e-8
+        differences=parameter_gradient(p) do q
+            _,_,_,s=infer!(g,sched,q,st;tol=1e-13,maxsweeps=100)
+            first(scalar_free_energy(s,g,q,st))
+        end
+        @test gmres ≈ adjoint_flat(differences) rtol=1e-6
+        n == 5 || continue      # the other backends compile for long on a new structure
+        @test first(gradient(AutoZygote(),:gmres)) ≈ dense rtol=1e-8
+        @test first(gradient(nothing,:gmres)) ≈ dense rtol=1e-6
+    end
+end
+
 # Correlated two-dimensional messages exercise full precision coordinates,
 # including symmetric off-diagonal directions (the scalar fixture cannot).
 struct AdjointDenseUnary <: AbstractLenticulumFactor end
