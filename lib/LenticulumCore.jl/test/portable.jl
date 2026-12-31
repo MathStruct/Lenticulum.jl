@@ -1,0 +1,260 @@
+# Portable nodes (O2), the part of this package: the container, the plain data, versions, and the refusal of everything else.
+# The factors of Lenticulum are in lib/Lenticulum.jl/test/portable_nodes.jl.
+module PortableTests
+
+using LenticulumCore, LinearAlgebra, Random, Test
+using LenticulumCore: AbstractLenticulumFactor
+const LC = LenticulumCore
+
+# any plain data and any tree of arrays
+struct Holder{D} <: AbstractLenticulumFactor
+    data::D
+end
+LC.portable_description(f::Holder) = (; f.data)
+LC.portable_construct(::Type{Holder}, d::NamedTuple) = Holder(d.data)
+
+# version 2 of a type whose version 1 had `width` for `dim` and one matrix `W` for `A` and `b`
+struct Versioned <: AbstractLenticulumFactor
+    dim::Int
+end
+LC.portable_description(f::Versioned) = (; f.dim)
+LC.portable_construct(::Type{Versioned}, d::NamedTuple) = Versioned(d.dim)
+LC.portable_shapes(f::Versioned) = (; ps = (; A = (f.dim, f.dim), b = (f.dim,)), st = (;))
+LC.portable_migrate(::Type{Versioned}, ::Val{1}, d, ps, st) =
+    ((; dim = d.width), ps === nothing ? nothing : (; A = ps.W[:, 1:(end - 1)], b = ps.W[:, end]), st)
+
+struct Unregistered <: AbstractLenticulumFactor end
+mutable struct Rounding <: AbstractLenticulumFactor      # its constructor does not keep its argument
+    x::Float64
+end
+LC.portable_description(f::Rounding) = (; f.x)
+LC.portable_construct(::Type{Rounding}, d::NamedTuple) = Rounding(round(d.x))
+
+register_portable!("Test.Holder", Holder)
+register_portable!("Test.Versioned", Versioned; version = 2)
+register_portable!("Test.Rounding", Rounding)
+
+same(a, b) = LC._same_plain(a, b)
+bits(x::Array{Bool}) = x
+bits(x::Array) = reinterpret(UInt8, vec(x))
+bitwise(a::NamedTuple, b::NamedTuple) = keys(a) == keys(b) && all(bitwise(a[k], b[k]) for k in keys(a))
+bitwise(a::Tuple, b::Tuple) = length(a) == length(b) && all(map(bitwise, a, b))
+bitwise(a::Array, b::Array) = typeof(a) === typeof(b) && size(a) == size(b) && bits(a) == bits(b)
+bitwise(a, b) = a === b
+
+message(f) = try f(); "" catch e; e isa PortableError ? sprint(showerror, e) : rethrow() end
+refused(f, part) = occursin(part, message(f))
+
+# the file as (header, data), changed and written back
+function rewrite(change, path)
+    bytes = read(path)
+    n = Int(only(reinterpret(UInt64, bytes[1:8])))
+    header, data = LC._parse_json(String(bytes[9:(8 + n)]), "the header"), bytes[(9 + n):end]
+    header, data = change(header, data)
+    text = header isa String ? header : LC._json(header)
+    out = tempname()
+    write(out, UInt64(ncodeunits(text)), text, data)
+    return out
+end
+put(x, k, v) = Pair{String,Any}[p.first == k ? k => v : p for p in x]
+at(x, k) = only(p.second for p in x if p.first == k)
+content(change) = (header, data) -> begin
+    meta = at(header, "__metadata__")
+    (put(header, "__metadata__", put(meta, "content", LC._json(change(LC._parse_json(at(meta, "content"), ""))))), data)
+end
+tensor(change, name) = (header, data) -> (put(header, name, change(at(header, name))), data)
+
+random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : rand(rng, T, dims...)
+
+@testset "Portable nodes: container and codec (O2)" begin
+    path = tempname()
+
+    @testset "plain data" begin
+        data = (; a = nothing, b = true, c = -3, d = typemin(Int), s = "\"é\\\n\u1f600 𝄞\0", sym = Symbol("odd name/#"), f = 0.1, g = 0.1f0, h = Float16(0.1),
+                  inf = (Inf, -Inf32, -0.0), q = 2 // 3, empty = (;), t = (), nested = ((; x = (1, (2.5,))),), D = Diagonal([1.0f0, 2.0f0]),
+                  S = Symmetric([1.0 2.0; 7.0 3.0], :L), obj = Holder((; k = [1, 2])))
+        save_node(path, Holder(data))
+        f = load_node(path).factor
+        @test same(f, Holder(data))
+        @test typeof(f.data.g) === Float32 && f.data.sym === data.sym && f.data.s == data.s
+        @test f.data.S.uplo == 'L' && parent(f.data.S) == parent(data.S)       # the triangle that is not read, too
+        @test f.data.inf[3] === -0.0
+        save_node(path, Holder(NaN))
+        @test isnan(load_node(path).factor.data)
+    end
+
+    @testset "arrays: every element type, nested trees, mapped" begin
+        rng = Xoshiro(1)
+        leaf(T) = (; v = random_array(rng, T, (5,)), m = random_array(rng, T, (3, 2)), t = random_array(rng, T, (2, 1, 3)), none = random_array(rng, T, (0, 4)), point = fill(first(random_array(rng, T, (1,)))))
+        ps = NamedTuple(Symbol(T) => (leaf(T), (; deep = (; er = leaf(T)))) for (T, _) in LC._TENSOR_TYPES)
+        ps = merge(ps, (; special = [NaN, reinterpret(Float64, 0x7ff8000000000123), -0.0, 5.0e-324], n = 3))
+        # different paths of the same text
+        st = NamedTuple{(Symbol("a/b"), :a)}(([1.0], (; b = [2.0])))
+        save_node(path, Holder(1), ps, st)
+        n = load_node(path)
+        @test bitwise(n.ps, ps) && bitwise(n.st, st)
+        m = load_node(path; mmap = true)
+        @test bitwise(m.ps, ps) && bitwise(m.st, st)
+        @test_throws ReadOnlyMemoryError m.ps.Float64[1].v[1] = 0.0
+        n.ps.Float64[1].v[1] = 0.0                                              # read, not mapped: writable
+        save_node(path, Holder(2))                                              # replaces the file that is mapped
+        @test bitwise(m.ps, ps) && load_node(path).factor.data == 2
+        mktempdir() do dir                                                      # nothing is left beside the file
+            save_node(joinpath(dir, "node"), Holder(2)); save_node(joinpath(dir, "node"), Holder(3))
+            @test readdir(dir) == ["node"]
+        end
+    end
+
+    # written by hand from the specification: what stands in files must stay readable
+    @testset "a file of format 1" begin
+        content = """{"factor":{"object":"Test.Holder","version":1,"data":{"named":{"data":{"tuple":[{"float32":"0.5"},{"symbol":"x"}]}}}},""" *
+                  """"ps":{"named":{"A":{"array":"ps/A","eltype":"F32","size":[3,2]}}},"st":{"named":{}}}"""
+        header = """{"__metadata__":{"lenticulum_format":"1","kind":"node","content":$(repr(content))},""" *
+                 """"ps/A":{"dtype":"F32","shape":[2,3],"data_offsets":[0,24]}}"""
+        write(path, UInt64(ncodeunits(header)), header, Float32[1, 2, 3, 4, 5, 6])
+        n = load_node(path)
+        @test n.factor.data === (0.5f0, :x) && n.ps.A == Float32[1 4; 2 5; 3 6] && n.st === (;)
+        if ncodeunits(header) % 4 == 0
+            @test load_node(path; mmap = true).ps.A == n.ps.A
+        else
+            @test refused(() -> load_node(path; mmap = true), "not aligned")
+        end
+    end
+
+    @testset "versions" begin
+        ps = (; A = [1.0 2.0; 3.0 4.0], b = [5.0, 6.0])
+        save_node(path, Versioned(2), ps)
+        @test load_node(path).ps == ps
+        # the same node as version 1 wrote it
+        save_node(path, Holder((; width = 2)), (; W = [1.0 2.0 5.0; 3.0 4.0 6.0]))
+        old(version) = rewrite(content(c -> put(c, "factor", Pair{String,Any}["object" => "Test.Versioned", "version" => version,
+            "data" => at(at(at(c, "factor"), "data"), "named")[1].second])), path)
+        n = load_node(old(1))
+        @test n.factor === Versioned(2) && n.ps == ps
+        @test refused(() -> load_node(old(3)), "reads versions up to 2")
+        @test refused(() -> load_node(old(0)), "not a positive integer")
+        # an object inside another one is migrated without the trees
+        save_node(path, Holder(Holder((; width = 2))))
+        inner = rewrite(content(function (c)
+            f = at(c, "factor"); d = at(f, "data"); o = at(at(d, "named"), "data")
+            v1 = Pair{String,Any}["object" => "Test.Versioned", "version" => 1, "data" => at(at(o, "data"), "named")[1].second]
+            return put(c, "factor", put(f, "data", put(d, "named", put(at(d, "named"), "data", v1))))
+        end), path)
+        @test load_node(inner).factor.data === Versioned(2)
+        # a step without a method
+        register_portable!("Test.Holder", Holder; version = 2)
+        @test refused(() -> load_node(path), "no migration")
+        register_portable!("Test.Holder", Holder; version = 1)
+        @test_throws ArgumentError register_portable!("Test.Holder", Versioned)
+        @test_throws ArgumentError register_portable!("Test.New", Holder; version = 0)
+    end
+
+    @testset "what cannot be saved" begin
+        rm(path; force = true)
+        no(part, f, ps = (;), st = (;)) = refused(() -> save_node(path, f, ps, st), part) && !isfile(path)
+        @test no("no registered type tag", Unregistered())
+        @test no("function", Holder(sin))
+        let k = 2
+            @test no("function", Holder((; g = x -> k * x)))
+        end
+        @test no("ps/f is a function", Holder(1), (; f = sin))
+        @test no("only an Array", Holder(1), (; A = 1:3))
+        @test no("only an Array", Holder(1), (; A = view([1.0, 2.0], 1:1)))
+        @test no("only an Array", Holder(1), (; A = [1.0im]))
+        @test no("only an Array", Holder(1), (; A = Any[1.0]))
+        @test no("no registered type tag", Holder(1), (; A = 1.0im))
+        @test no("do not come back", Rounding(1.5))
+        @test no("a node needs a factor", (; a = 1))
+        @test no("must be named tuples", Holder(1), ([1.0],))
+        @test no("size", Versioned(2), (; A = zeros(2, 2), b = zeros(3)))
+        @test no("entries", Versioned(2), (; A = zeros(2, 2)))
+        @test no("real numbers", Versioned(2), (; A = zeros(2, 2), b = 1.0))
+        @test no("nested too deeply", Holder(foldl((x, _) -> (x,), 1:200; init = 1)))
+    end
+
+    @testset "what cannot be loaded" begin
+        ps = (; A = [1.0 2.0; 3.0 4.0], b = [5.0, 6.0])
+        save_node(path, Versioned(2), ps)
+        no(part, change) = refused(() -> load_node(rewrite(change, path)), part)
+        @test load_node(rewrite((h, d) -> (h, d), path)).ps == ps
+        factor(change) = content(c -> put(c, "factor", change(at(c, "factor"))))
+        # tags: neither a type nor a function is looked up
+        for tag in ("Test.Unregistered", "Main.PortableTests.Unregistered", "Base.run", "run", "")
+            @test no("unknown type tag", factor(f -> put(f, "object", tag)))
+        end
+        @test no("version", factor(f -> put(f, "version", 3)))
+        @test no("version", factor(f -> put(f, "version", "2")))
+        # arguments
+        arg(x) = factor(f -> put(f, "data", Pair{String,Any}["named" => x]))
+        @test no("refuses its stored arguments", arg(Pair{String,Any}[]))
+        @test no("refuses its stored arguments", arg(Pair{String,Any}["dim" => "2"]))
+        @test no("do not come back", arg(Pair{String,Any}["dim" => 2, "more" => 1]))
+        @test no("unknown kind", arg(Pair{String,Any}["dim" => Pair{String,Any}["call" => "exit"]]))
+        @test no("must have the size", arg(Pair{String,Any}["dim" => 3]))
+        # arrays
+        @test no("unknown element type", tensor(t -> put(t, "dtype", "F31"), "ps/A"))
+        @test no("bytes", tensor(t -> put(t, "dtype", "F32"), "ps/A"))
+        @test no("bytes", tensor(t -> put(t, "shape", Any[2, 3]), "ps/A"))
+        @test no("too large", tensor(t -> put(t, "shape", Any[2^40, 2^40, 0]), "ps/A"))
+        @test no("too large", tensor(t -> put(t, "shape", Any[typemax(Int), typemax(Int)]), "ps/A"))
+        @test no("shape", tensor(t -> put(t, "shape", Any[-2, -2]), "ps/A"))
+        @test no("description gives", tensor(t -> put(t, "shape", Any[4, 1]), "ps/A"))
+        @test no("description gives", tensor(t -> put(t, "dtype", "I64"), "ps/A"))
+        @test no("overlap", tensor(t -> put(t, "data_offsets", Any[0, 16]), "ps/b"))
+        @test no("truncated", tensor(t -> put(t, "data_offsets", Any[2^40, 2^40 + 16]), "ps/b"))
+        @test no("data_offsets", tensor(t -> put(t, "data_offsets", Any[-16, 0]), "ps/b"))
+        @test no("belong to no array", (h, d) -> (h, [d; 0x00]))
+        @test no("truncated", (h, d) -> (h, d[1:(end - 1)]))
+        @test no("no array", content(c -> put(c, "ps", LC._parse_json("""{"named":{"A":{"array":"x","eltype":"F64","size":[2,2]}}}""", ""))))
+        @test no("does not use", content(c -> put(c, "ps", Pair{String,Any}["named" => Pair{String,Any}[]])))
+        # the frame
+        meta(k, v) = (h, d) -> (put(h, "__metadata__", put(at(h, "__metadata__"), k, v)), d)
+        @test no("unknown format version", meta("lenticulum_format", "2"))
+        @test no("holds a \"graph\"", meta("kind", "graph"))
+        @test no("not the JSON", meta("content", "{"))
+        @test no("no entry", (h, d) -> (filter(p -> p.first != "__metadata__", h), d))
+        for bad in ("[1,2", "{\"a\":1,\"a\":2}", "{\"a\":1.5}", "{\"a\":99999999999999999999}", "{} x", "{\"a\":\"\\ud800\"}", "{\"a\":01}", "\"\\q\"", "["^10_000, "{\"\\u00zz\":1}", "", "nul")
+            @test no("not the JSON", (h, d) -> (bad, d))
+        end
+        # a Bool that is neither
+        save_node(path, Holder(1), (; b = [true, false]))
+        @test no("neither true nor false", (h, d) -> (h, [0x01, 0x02]))
+        for bytes in (UInt8[], zeros(UInt8, 7), fill(0xff, 100), zeros(UInt8, 100))
+            write(path, bytes)
+            @test_throws PortableError load_node(path)
+        end
+    end
+
+    # Damaged at random: a PortableError or a node, and nothing else.
+    @testset "damaged files" begin
+        rng = Xoshiro(2)
+        save_node(path, Holder((; s = :x, f = 0.5, D = Diagonal([1.0]))), (; A = rand(rng, Float32, 2, 3), b = [true]), (; n = [1, 2]))
+        bytes = read(path)
+        outcome(b) = (write(path, b); try load_node(path); :read catch e; e isa PortableError ? :refused : rethrow() end)
+        @test outcome(bytes) === :read
+        @test all(n -> outcome(bytes[1:n]) === :refused, 0:(length(bytes) - 1))
+        results = map(1:3000) do _
+            b = copy(bytes)
+            foreach(_ -> b[rand(rng, eachindex(b))] = rand(rng, Bool) ? rand(rng, UInt8) : rand(rng, codeunits("{}[]\",:0129")), 1:rand(rng, 1:3))
+            outcome(b)
+        end
+        @test count(==(:refused), results) > 2000
+    end
+
+    @testset "composites" begin
+        a, b = Versioned(2), Versioned(1)
+        ps = (first = (A = rand(2, 2), b = rand(2)), second = (A = rand(1, 1), b = rand(1)))
+        for coupling in (DiagonalCoupling(), PathwiseCoupling(), ExactCoupling(), ScoreFunctionCoupling(), ScoreFunctionCoupling(0.5f0)), st in ((;), (first = (;), second = (;)))
+            save_node(path, ComposedFactor(a, b; coupling), ps, st)
+            n = load_node(path)
+            @test n.factor === ComposedFactor(a, b; coupling) && bitwise(n.ps, ps) && n.st === st
+        end
+        save_node(path, TensorFactor((u = a, v = b)), (u = ps.first, v = ps.second))
+        n = load_node(path)
+        @test n.factor === TensorFactor((u = a, v = b)) && bitwise(n.ps, (u = ps.first, v = ps.second))
+        @test refused(() -> save_node(path, ComposedFactor(a, b), (first = ps.second, second = ps.first)), "ps/first/A")
+        @test refused(() -> save_node(path, ComposedFactor(a, Unregistered())), "Unregistered")
+    end
+end
+
+end

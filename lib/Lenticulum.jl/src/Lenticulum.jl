@@ -37,6 +37,7 @@ turned out to be wrong; see `The Gaussian Factor.md` §"What this caught".
   side is chosen by a discrete outcome, closed form in every direction; see `switching.md`.
 - `coupling.jl` — [`coupling_weights`](@ref): each factor's coupling strength, as default weights
   for `spanning_tree_schedule`; see `coupling.md`.
+- `portable.jl` — the factors that [`save_node`](@ref) can write to a file: their type tags and descriptions; see `portable.md`.
 - `precompile.jl` — small graphs that run while the package is precompiled; see `precompile.md`.
 """
 module Lenticulum
@@ -52,6 +53,7 @@ using MyceliumLearning: MyceliumLearning
 using SpecialFunctions: SpecialFunctions
 using LenticulumCore: GaussianBelief, Gaussian, uninformative, belief_mean, belief_cov, isproper,
     logpartition, dimension, _chol, _spd_inv, _improper_check, ExtendedGaussian
+using LenticulumCore: save_node, load_node          # re-exported (O2)
 
 using LenticulumCore: _first_device, _isimpossible, _device_leaf, _on_device, _eye, _matrix, _trace,
     _host_spectral, _eigen, _eigvals, _entry, _only_entry, _triangular_inverse, _symmetric_cholesky,
@@ -74,6 +76,7 @@ include("split.jl")
 include("scale_shift.jl")
 include("glue.jl")
 include("normal_gamma.jl")
+include("portable.jl")
 
 # The factors whose belief-propagation messages are exact for point, categorical and Gaussian
 # inputs (also flat ones), each tested against a closed form (`test/gaussian_oracle.jl`,
@@ -110,6 +113,7 @@ export FrozenGaussianBelief, FrozenSwitchingBeliefs
 export LikelihoodFactor, LikelihoodModel, Laplace, ExpectationPropagation, predictive, log_evidence
 export AbstractLikelihood, PoissonLikelihood, BivariatePoissonLikelihood, OrdinalProbitLikelihood
 export coupling_precision, coupling_weights
+export save_node, load_node
 export npredictors, obsdim, loglikelihood, loglikelihood_derivatives, outcomes, outcome_logprobs
 
 include("precompile.jl")    # last: it runs the package

@@ -80,7 +80,7 @@ A release that raises a version keeps a file of the old one in its tests.
 
 ## Loading data that is not trusted
 
-Everything is checked before it is used, and a failure is a `PortableFormatError` that names the place in the file: unknown tag, kind or version, a missing or additional argument, an argument of the wrong type, a tensor whose bytes do not match its shape and element type, a
+Everything is checked before it is used, and a failure is a `PortableError` that names the place in the file: unknown tag, kind or version, a missing or additional argument, an argument of the wrong type, a tensor whose bytes do not match its shape and element type, a
 tensor that differs from what the description says of it, one that nothing refers to, gaps, overlaps, a file that is too short or too long, a `Bool` that is neither 0 nor 1, parameters of the wrong names or sizes. Arrays are allocated only after their size was compared with the size of the file.
 
 What this does not promise: the numbers can be anything of the right shape (also `NaN`), and there is no signature, so a file that was altered with care loads. A large file makes large arrays, and its names stay in Julia's symbol table.
