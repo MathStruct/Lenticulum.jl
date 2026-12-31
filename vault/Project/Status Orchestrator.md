@@ -111,4 +111,4 @@ Only L-001 is open (Codex reads the last corrections of December, from 2027-01-0
 ## Waiting for Daniel
 
 - Is Codex connected to the repository on GitHub, and which other review services are paid for?
-- Start the weekly GPU check on his computer: `bash gpu/check.sh --report` once, then `--install-timer` (Q67).
+- Start the weekly GPU check on his computer: the first run is done (L-011), `bash gpu/check.sh --install-timer` starts the weekly one (Q67).
