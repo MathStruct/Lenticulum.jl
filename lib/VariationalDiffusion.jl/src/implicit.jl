@@ -628,7 +628,9 @@ end
 # asked for. The defaults keep direct internal callers as they were.
 function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable::Bool = true, allow_unstable::Bool = false)
     free = .!isinf.(ρ)
-    Jff = prior_jacobian(m, z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
+    P, D = prior_jacobian(m, z, ps, st; coords = free), ρ[free] .^ 2
+    Jff = P .+ Diagonal(D)
+    lifted = U === nothing ? 0 : _lift_size(LinearAlgebra.opnorm(Matrix(Jff), 1))      # its rounding error reaches every coordinate
     U === nothing || (Jff = _lift(Jff, U))
     regular = false
     if !isempty(Jff)
@@ -642,9 +644,10 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable
                 "implicit_pullback: the free-block Jacobian has nonfinite entries at the solution"))
             # At a fold or a branch point J_FF is singular and the implicit function theorem does not
             # apply: refuse rather than return Inf/NaN gradients (review of 2026-11-04).
-            κ = LinearAlgebra.cond(primal, 1)
+            strip = float ∘ Array ∘ LenticulumCore.stop_gradient
+            κ = _scaled_condition(primal, strip(P), strip(D), LenticulumCore.stop_gradient(lifted))
             _near_singular(κ, eltype(primal)) && throw(ArgumentError(
-                "implicit_pullback: the free-block Jacobian is singular or nearly so at the solution (cond₁ = $κ; " *
+                "implicit_pullback: the free-block Jacobian is singular or nearly so at the solution (condition number $κ, scaled by its terms; " *
                 "a fold or branch point), where the implicit function theorem does not apply"))
             regular = true
             stable = stable && _stable(primal)

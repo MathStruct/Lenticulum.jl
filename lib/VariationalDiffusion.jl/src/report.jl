@@ -5,7 +5,7 @@
 # It gathers the checks the package already has into one record:
 #   the solve       converged, stable (ImplicitSolution)
 #   other starts    the stable roots `implicit_roots` reaches, and where the answer is among them
-#   conditioning    cond₁ J_FF (the pullback's test) and the smallest eigenvalue of sym J_FF
+#   conditioning    cond₁ J_FF, the scaled condition number (the pullback's test) and the smallest eigenvalue of sym J_FF
 #   on the relation `round_trip`, `ridge_residual` (dense solves), and `coverage` when a reference is given
 # records each property as `:verified`, `:violated`, `:unknown` or `:inapplicable` in `checks`,
 # and retains the legacy `flags` / `trusted` interface for documented migration. See `report.md`.
@@ -22,7 +22,7 @@ What [`query_report`](@ref) found about one answer to a query. Fields:
 | `converged`, `stable` | from the solve |
 | `roots` | the distinct stable roots reached from other starts ([`implicit_roots`](@ref)), lowest energy first when the relation has one |
 | `rank` | the answer's position in `roots`, `0` if it is not among them |
-| `conditioning` | `(cond, lambda_min)`: ``\\operatorname{cond}_1 J_{FF}`` (`nothing` with [`KrylovSolve`](@ref)) and the smallest eigenvalue of ``\\operatorname{sym} J_{FF}`` |
+| `conditioning` | `(cond, scaled, lambda_min)`: ``\\operatorname{cond}_1 J_{FF}``, the condition number scaled by the terms of ``J_{FF}`` that the pullback tests (both `nothing` with [`KrylovSolve`](@ref)) and the smallest eigenvalue of ``\\operatorname{sym} J_{FF}`` |
 | `round_trip` | the result of [`round_trip`](@ref), `nothing` for an answer that did not converge to a stable root |
 | `ridge` | the result of [`ridge_residual`](@ref) (codimension the number of free coordinates), `nothing` for an answer that did not converge to a stable root or with [`KrylovSolve`](@ref) |
 | `coverage` | the result of [`coverage`](@ref), `nothing` without a reference |
@@ -123,8 +123,8 @@ when given, otherwise [`implicit_infer`](@ref) from `z_init`. Then:
    valid roots violate `:unique` only when `require_unique = true`; otherwise `:unique` is
    recorded as `:inapplicable`. Verifying `:unique` or `:lowest_energy` requires at least two
    distinct starting points that converged to stable roots.
-2. **Conditioning** at the answer: ``\\operatorname{cond}_1 J_{FF}``, the test
-   [`implicit_pullback`](@ref) applies (dense only), and the smallest eigenvalue of
+2. **Conditioning** at the answer: ``\\operatorname{cond}_1 J_{FF}``, the scaled condition number
+   that [`implicit_pullback`](@ref) tests (dense only; `report.md` §3), and the smallest eigenvalue of
    ``\\operatorname{sym}J_{FF}``, the curvature of the flattest direction (by Lanczos with
    [`KrylovSolve`](@ref)). With [`KrylovSolve`](@ref), `:conditioning` is recorded as `:unknown`
    because ``\\operatorname{cond}_1 J_{FF}`` is not estimated, and a positive Lanczos Ritz bound
@@ -202,7 +202,7 @@ function query_report(m::AbstractImplicitRelation, z₀, ρ, ps, st; solution = 
     has_energy = _has_energy(m)
     energy_cmp = has_energy ? _energy_comparison(m, sol, roots, z₀, ρ, ps, st) : :none
     lower = energy_cmp === :lower
-    near_sing = cnd.cond !== nothing && _near_singular(cnd.cond, Tj)
+    near_sing = cnd.scaled !== nothing && _near_singular(cnd.scaled, Tj)
 
     flags = Symbol[]
     sol.converged || push!(flags, :not_converged)
@@ -492,19 +492,19 @@ function _query_checks(sol::ImplicitSolution, roots, rank::Int, cnd, ::Type{Tj},
             reason = "no condition number estimate available under KrylovSolve; conditioning is unchecked")
     elseif isnan(cnd.cond)
         PropertyCheck(:conditioning, :unknown;
-            method = :cond1_dense_jacobian, tolerance = 1e-2, evidence = :dense_jacobian,
+            method = :scaled_cond1_dense_jacobian, tolerance = 1e-2, evidence = :dense_jacobian,
             assumptions = "dense 1-norm condition test requires finite free Jacobian entries",
             reason = "free Jacobian contains NaN; conditioning cannot be evaluated")
     elseif near_sing
         PropertyCheck(:conditioning, :violated;
-            method = :cond1_dense_jacobian, tolerance = 1e-2, evidence = :dense_jacobian,
-            assumptions = "dense 1-norm condition test cond₁(J_FF) * eps($Tj) < 1e-2, matching implicit_pullback",
-            reason = "ill-conditioned free Jacobian: cond₁ = $(cnd.cond), cond₁ * eps($Tj) = $(cnd.cond * eps(Tj)) >= 1e-2")
+            method = :scaled_cond1_dense_jacobian, tolerance = 1e-2, evidence = :dense_jacobian,
+            assumptions = "dense 1-norm condition number of J_FF, scaled by the size of its terms, times eps($Tj) < 1e-2, matching implicit_pullback",
+            reason = "ill-conditioned free Jacobian: scaled condition number $(cnd.scaled), times eps($Tj) = $(cnd.scaled * eps(Tj)) >= 1e-2")
     else
         PropertyCheck(:conditioning, :verified;
-            method = :cond1_dense_jacobian, tolerance = 1e-2, evidence = :dense_jacobian,
-            assumptions = "dense 1-norm condition test cond₁(J_FF) * eps($Tj) < 1e-2, matching implicit_pullback",
-            reason = "well-conditioned free Jacobian: cond₁ = $(cnd.cond), cond₁ * eps($Tj) = $(cnd.cond * eps(Tj)) < 1e-2")
+            method = :scaled_cond1_dense_jacobian, tolerance = 1e-2, evidence = :dense_jacobian,
+            assumptions = "dense 1-norm condition number of J_FF, scaled by the size of its terms, times eps($Tj) < 1e-2, matching implicit_pullback",
+            reason = "well-conditioned free Jacobian: scaled condition number $(cnd.scaled), times eps($Tj) = $(cnd.scaled * eps(Tj)) < 1e-2")
     end
 
     # 6. :round_trip
@@ -615,7 +615,18 @@ function _query_checks(sol::ImplicitSolution, roots, rank::Int, cnd, ::Type{Tj},
     return PropertyCheck[c_conv, c_stab, c_uniq, c_low, c_cond, c_rt, c_ridge, c_cov]
 end
 
-# the pullback's test: cond₁ J_FF so large that a solve with J_FF loses all accuracy
+# How far rounding errors are magnified by a solve with J = P + Diagonal(ρ²), the condition number of the pullback's test (Q69). ρ² is known to its own relative precision, and P only
+# to that of its norm, so the entry J_ij carries an error of about eps(T) √(dᵢ dⱼ) or less with d = ρ² + ‖P‖₁. In coordinates scaled by √d all these errors have the size eps(T), and the
+# number is ‖(J_ij / √(dᵢ dⱼ))⁻¹‖₁. A spread of the precisions alone leaves it small, unlike cond₁ J. Where ρ² and P cancel, as at a fold, it is large, also for a single coordinate.
+# `floor` is the size of a term that was added to J in all coordinates (`_lift`).
+function _scaled_condition(J, P, ρ², floor = 0)
+    s = sqrt.(ρ² .+ LinearAlgebra.opnorm(P, 1) .+ floor)
+    F = LinearAlgebra.lu(J ./ s ./ s'; check = false)
+    LinearAlgebra.issuccess(F) || return oftype(float(one(eltype(J))), Inf)
+    return LinearAlgebra.opnorm(LinearAlgebra.inv(F), 1)
+end
+
+# the pullback's test: a condition number so large that a solve with J_FF loses all accuracy
 _near_singular(κ, T) = !(isfinite(κ) && κ * eps(T) < 1e-2)
 
 # Three-way energy comparison: `:lower` if some root has strictly lower query energy by > √ε
@@ -637,18 +648,18 @@ _lower_root(m, sol, roots, z₀, ρ, ps, st) = _energy_comparison(m, sol, roots,
 
 function _conditioning(::DenseSolve, m, z, ρ, ps, st)
     free = .!isinf.(ρ)
-    any(free) || return ((cond = 1.0, lambda_min = Inf), Float64)
-    J = prior_jacobian(m, z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
-    Jh = Matrix(J)
-    all(isfinite, Jh) || return ((cond = float(eltype(Jh))(NaN), lambda_min = float(eltype(Jh))(NaN)), eltype(Jh))
+    any(free) || return ((cond = 1.0, scaled = 1.0, lambda_min = Inf), Float64)
+    P, D = Matrix(prior_jacobian(m, z, ps, st; coords = free)), Vector(ρ[free] .^ 2)
+    Jh = P .+ Diagonal(D)
+    all(isfinite, Jh) || return ((cond = float(eltype(Jh))(NaN), scaled = float(eltype(Jh))(NaN), lambda_min = float(eltype(Jh))(NaN)), eltype(Jh))
     # the element type of J_FF is the arithmetic the pullback's test uses (LP-031 F1)
-    return ((cond = float(LinearAlgebra.cond(Jh, 1)), lambda_min = float(LinearAlgebra.eigmin(Symmetric((Jh .+ Jh') ./ 2)))),
+    return ((cond = float(LinearAlgebra.cond(Jh, 1)), scaled = float(_scaled_condition(Jh, P, D)), lambda_min = float(LinearAlgebra.eigmin(Symmetric((Jh .+ Jh') ./ 2)))),
             eltype(Jh))
 end
 
 function _conditioning(ls::KrylovSolve, m, z, ρ, ps, st)
     op = _free_operators(m, z, ρ, ps, st)
-    return ((cond = nothing, lambda_min = float(_lambda_min(op.S, op.n, ls, op.T))), Float64)
+    return ((cond = nothing, scaled = nothing, lambda_min = float(_lambda_min(op.S, op.n, ls, op.T))), Float64)
 end
 
 function Base.show(io::IO, ::MIME"text/plain", r::QueryReport)
@@ -656,7 +667,7 @@ function Base.show(io::IO, ::MIME"text/plain", r::QueryReport)
     println(io, "  converged = ", r.converged, ", stable = ", r.stable, ", residual = ", r.solution.residual,
             ", iters = ", r.solution.iters)
     println(io, "  roots from other starts: ", length(r.roots), ", the answer's rank: ", r.rank)
-    println(io, "  cond₁ J_FF = ", r.conditioning.cond, ", λ_min(sym J_FF) = ", r.conditioning.lambda_min)
+    println(io, "  cond₁ J_FF = ", r.conditioning.cond, ", scaled = ", r.conditioning.scaled, ", λ_min(sym J_FF) = ", r.conditioning.lambda_min)
     r.round_trip === nothing || println(io, "  round trip distance = ", r.round_trip.distance)
     r.ridge === nothing || println(io, "  ridge distance = ", r.ridge.distance, ", gap = ", r.ridge.gap)
     r.coverage === nothing || println(io, "  coverage p = ", r.coverage.p, r.coverage.flagged ? " (flagged)" : "")

@@ -1,0 +1,58 @@
+# Q69: the singularity test of the dense pullback does not depend on the spread of the precisions, and still refuses folds.
+struct Q69Stub{M<:AbstractMatrix} <: VariationalDiffusion.AbstractImplicitRelation
+    P::M
+end
+VariationalDiffusion.prior_jacobian(m::Q69Stub, z, ps, st; coords = Colon()) = m.P[coords, coords]
+q69_solve(P, ρ, b) = VariationalDiffusion._adjoint_solve(DenseSolve(), Q69Stub(P), zero(ρ), ρ, b, (;), (;); allow_unstable = true)
+
+@testset "Q69: the fold test and the scale of the coordinates" begin
+    @testset "one Gaussian, ρ² = ($w, 0.49), $T" for T in (Float32, Float64), w in (1e2, 1e4, 1e5, 1e6, 1e8)
+        sched = VPSDE(βmin = T(0.1f0), βmax = T(20))
+        μ, z₀, ρ, t = T[0.3, -0.4], T[0.7, 0.2], T[sqrt(w), 0.7], T(0.1f0)
+        m = ImplicitDiffusion(NoisePredictor(GaussianMixtureEps(sched, reshape(μ, 2, 1); s = T(0.2f0)), sched), FieldNodes([t], zeros(T, 2, 1), T[1]); λ = T(2))
+        ps = (μ = reshape(μ, 2, 1),)
+        sol, _ = implicit_infer(m, z₀, ρ, ps, (;))
+        @test sol.converged && sol.stable
+        # the relation is k (z - c), so ∂z/∂z₀ = ρ² / (ρ² + k) in each coordinate
+        k = VariationalDiffusion.prior_jacobian(m, sol.z, ps, (;))[1, 1]
+        @test implicit_pullback(m, sol, z₀, ρ, T[1, 1], ps, (;)).z₀ ≈ ρ .^ 2 ./ (ρ .^ 2 .+ k) rtol = 100 * eps(T)
+        r, _ = query_report(m, z₀, ρ, ps, (;); nstarts = 1)
+        @test !(:ill_conditioned in r.flags) && r.conditioning.scaled < 100
+    end
+
+    @testset "random Jacobians, spread 10^$decades, $T, d = $d" for T in (Float32, Float64), d in (1, 2, 5), decades in (0, 4, 8)
+        rng = Xoshiro(100d + decades)
+        for _ in 1:20
+            A = randn(rng, d, d)
+            P = A * A' ./ d + I
+            ρ = 10 .^ (decades / 2 .* rand(rng, d))
+            d > 1 && (ρ[1] = 10^(decades / 2); ρ[2] = 1)
+            b = randn(rng, d)
+            # regular: accepted and right, compared with the same numbers in BigFloat, in each coordinate
+            PT, ρT, bT = T.(P), T.(ρ), T.(b)
+            exact = (big.(PT) + Diagonal(big.(ρT) .^ 2))' \ big.(bT)
+            s = sqrt.(ρT .^ 2 .+ opnorm(PT, 1))
+            @test norm(s .* (q69_solve(PT, ρT, bT) .- exact)) <= 1000 * eps(T) * norm(s .* exact)
+            # a fold: P is shifted along one direction v until J v = 0, up to rounding. v weighs the coordinates as their precisions allow, so P stays of moderate size
+            J = Symmetric(P + Diagonal(ρ .^ 2))
+            u = randn(rng, d) ./ ρ .^ 2
+            v = u ./ sqrt(dot(u, J, u))
+            fold = Matrix(J) - (J * v) * (J * v)'
+            Pf = fold - Diagonal(ρ .^ 2)
+            @test norm(fold * v) <= 1e-6 * norm(J * v)
+            @test_throws "singular or nearly so" q69_solve(T.(Pf), ρT, bT)
+        end
+    end
+
+    # a fold in one coordinate beside others that are known very precisely, or not at all
+    for T in (Float32, Float64), w in T[0, 1, 1e4, 1e8], δ in T[0, 2, -2]
+        near = -(one(T) + δ * eps(T))                                   # ρ₁² = 1 cancels it
+        @test_throws "singular or nearly so" q69_solve(T[near 0; 0 1], T[1, sqrt(w)], T[1, 1])
+        @test_throws "singular or nearly so" q69_solve(fill(near, 1, 1), T[1], T[1])
+    end
+    # A coordinate without evidence and with a curvature far below that of the others counts as a fold: P is not known better than that
+    @test_throws "singular or nearly so" q69_solve(Float32[1 0; 0 1f-6], zeros(Float32, 2), ones(Float32, 2))
+    # Known limit: cancellation inside P itself leaves no trace in a single coordinate without evidence
+    tiny = try q69_solve(fill(1f-12, 1, 1), zeros(Float32, 1), ones(Float32, 1)); "accepted" catch e; e isa ArgumentError ? "refused" : rethrow() end
+    @test_broken tiny == "refused"
+end

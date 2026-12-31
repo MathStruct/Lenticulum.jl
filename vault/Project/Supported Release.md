@@ -181,7 +181,7 @@ The slow tier of `Lenticulum` runs on `1` only, and so do [f32] and [f32b].
 Zygote in `sample_gradient` through inference [lp114ml]; BigFloat without `GenericLinearAlgebra` [bigfloat];
 `implicit_pullback` at a singular or unstable root [sing] [l35]; incremental Gibbs under a flooding schedule [gsamp].
 
-**Refused although correct.** `implicit_pullback` at a regular root in Float32 with very unequal precisions (Q69).
+**Refused although correct.** `implicit_pullback` with `generators` at a regular root in Float32 with very unequal precisions (without them it is accepted, Q69).
 A determined row that `RowQR` cannot tell apart (`@test_broken` [rowqr]).
 
 **Warns.** A skipped expectation-propagation update [mix]; the Laplace covariance of a non-conservative field [sing].
