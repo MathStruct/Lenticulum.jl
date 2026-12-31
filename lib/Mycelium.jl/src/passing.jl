@@ -901,8 +901,10 @@ function _residual_sweep_scan!(s::MessageStore, g::FactorGraph, sched::ResidualS
     isempty(ts) && return 0.0, st
     nsteps = min(sched.maxtasks, length(ts))
     maxres = 0.0
+    nans = false            # whether the last scan met a NaN, reported like the queue's `h.nans > 0`
     ps, st = _indexed(ps), _statebuffer(st)
     for _ in 1:nsteps
+        nans = false
         best_idx = 0
         best_res = -1.0
         best_age = typemax(Int)
@@ -912,6 +914,7 @@ function _residual_sweep_scan!(s::MessageStore, g::FactorGraph, sched::ResidualS
             # chosen on the primal value: a dual breaks ties by its partials, and the
             # tangents must not choose the order of the updates (LP-053 F1)
             res = _primal(res)
+            nans |= isnan(res)
             age = _task_age(s, t)
             if res > best_res || (res == best_res && age < best_age)
                 best_idx = i
@@ -925,7 +928,7 @@ function _residual_sweep_scan!(s::MessageStore, g::FactorGraph, sched::ResidualS
         maxres = max(maxres, res)
         best_res == 0.0 && break
     end
-    return maxres, _tree(st)
+    return (nans ? oftype(maxres, NaN) : maxres), _tree(st)
 end
 
 """

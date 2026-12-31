@@ -74,3 +74,8 @@ is `converged` again, as before Q63, with `:fixed_point => :unknown` and `exact 
 | 31 | Codex re-check, medium | `tasks(::PlateSchedule)` copied the list once per group: 200 MB for 5,000 groups, now met on convergence | yes | One copy | the same testset, by allocation |
 | 32 | Codex re-check, low | The reason of `:exact_marginals` said "converged to a fixed point" where `:fixed_point` is `:unknown` | yes | It says "settled" | none, wording |
 | 33 | Codex, last re-check, wording | A test comment said that misordered schedules never verify `:fixed_point`; iterated, a reversed tree schedule does, rightly | yes | Comment corrected; no other finding was left | none |
+
+## Found by the tests on GitHub, corrected by the cloud orchestrator (2026-12-31)
+
+A sweep of `ResidualSchedule` returns `NaN` since Q63 when a residual that it knows is NaN. The full scan that serves as its reference (`_residual_sweep_scan!`) still returned the largest residual, so
+`lib/Lenticulum.jl/test/residual_queue.jl:338` failed. The scan now follows the same rule; the test and the schedule itself are unchanged. Not read by another model family.
