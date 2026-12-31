@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The CUDA tests of the newest `master`, on a computer of your own (Backlog Q67).
 #
-#     bash gpu/check.sh                     # test, keep the log
+#     bash gpu/check.sh                     # test, keep the log (35 min on an RTX 3080, 2026-12-30)
 #     bash gpu/check.sh --report            # also show the result on the commit at GitHub (needs `gh`, signed in)
 #     bash gpu/check.sh --benchmarks        # also the device benchmarks (about 10 min)
 #     bash gpu/check.sh --install-timer     # every Monday 10:00, or when the computer is next on (systemd)
@@ -71,6 +71,8 @@ step() {
   step "instantiate" julia --project=gpu -e 'using Pkg; Pkg.instantiate()'
   # VariationalDiffusion's device tests run in its own test environment (gpu/runtests.jl)
   step "instantiate VariationalDiffusion" julia --project=lib/VariationalDiffusion.jl -e 'using Pkg; Pkg.instantiate()'
+  # one of ImplicitSolvers' tests starts Julia in the package's own environment (test/krylovjl.jl)
+  step "instantiate ImplicitSolvers" julia --project=lib/ImplicitSolvers.jl -e 'using Pkg; Pkg.instantiate()'
   step "device tests" julia --project=gpu gpu/runtests.jl
   $benchmarks && step "benchmarks" julia --project=gpu gpu/benchmarks.jl
   if [[ -z "$failed" ]]; then echo "RESULT success"; else echo "RESULT failure: $failed"; fi
