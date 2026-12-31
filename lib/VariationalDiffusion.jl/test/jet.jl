@@ -197,6 +197,13 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         @test_opt target_modules = OWN coverage(reference, x)
         report = first(query_report(m, x, ρ, ps, st; solution=sol, nstarts=2))
         @test_opt target_modules = OWN trusted(report)
+        @test_opt target_modules = OWN property_checks(report)
+        @test_opt target_modules = OWN property_check(report, :conditioning)
+        @test_opt target_modules = OWN property_status(report, :coverage)
+        @test_opt target_modules = OWN all_verified(report)
+        @test_opt target_modules = OWN all_verified(report, (:converged, :stable))
+        @test_opt target_modules = OWN has_violations(report)
+        @test_opt target_modules = OWN properties_with_status(report, :unknown)
 
         psol, _ = prox_infer(prox, x, ρ, t, ps, st; λ, tol)
         # The linear solver's working type is inferred as DataType, and the resulting abstract
