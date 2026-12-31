@@ -133,6 +133,32 @@ disabled. The device suite checks the CPU-coordinate requirement for all three
 implicit solvers and exercises their CPU paths alongside device replay. See
 LP-002's dated batch C section for run measurements and verification results.
 
+## To which condition number a gradient is valid (Q68, 2026-12-31)
+
+Measured by `test/q68_implicit_gradients.jl` (slow tier) on random Gaussian loops of three variables, three instances for each column,
+against belief propagation in 256-bit arithmetic written in the test. Weak unary potentials bring the spectral radius of $D_mT$
+to 1. The entries are the largest relative error of the whole gradient, in norm, so a small component can be worse. Not
+reviewed by a person.
+
+| condition of $I - D_mT$ (radius) | 15 (0.68) | 150 (0.88) | 9600 (0.96) | $9.9\cdot10^5$ (0.988) |
+|---|---|---|---|---|
+| Float64, ForwardDiff or Zygote, `:dense` or `:gmres` | 4e-11 | 6e-11 | 3e-11 | 5e-12 |
+| Float64, differences, `linear_tol = 1e-6` | 1e-9 | 3e-10 | 2e-10 | 2e-10 |
+| Float32, ForwardDiff or Zygote, `:dense` | 3e-6 | 6e-6 | 2e-6 | not run |
+| Float32, ForwardDiff or Zygote, `:gmres` | 1e-4 | 6e-6 | 2e-6 | not run |
+| Float32, differences | refused or 1e-2 | refused or 6e-4 | 8e-3 | not run |
+
+Float64 has `tol = 1e-10`, `linear_tol = 1e-10`; Float32 `tol = 1e-5`, `linear_tol = 1e-4` (differences `1e-2`). With `tol = 1e-13` the last
+column is refused, because the reference inference does not converge in $10^5$ sweeps.
+
+Diagnosed: a singular $I - D_mT$ (`:dense` says so, `:gmres` does not converge), and an inference that has not converged. Not diagnosed
+(`@test_broken`, on the loop $x = \tanh(wx + b)$):
+
+- a fold, once `maxsweeps` is large enough for the slowing sweeps to meet `tol` before the root is reached;
+- an unstable fixed point, reached from a start that is exactly on it. The number is the derivative of that branch, which
+  `implicit_pullback` of VariationalDiffusion refuses by default (L35);
+- with `:gmres`, a singular system whose right-hand side is zero: $\lambda = 0$ is accepted and the gradient is zero.
+
 ## Fully cut factors at fixed beliefs (LP-021, 2026-11-02)
 
 The objective of the coupled drivers (`_graph_scalar`, used by the unrolled replay and by the

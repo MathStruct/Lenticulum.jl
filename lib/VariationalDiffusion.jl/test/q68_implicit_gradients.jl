@@ -206,7 +206,7 @@ function q68_clamp_derivative(layer, c; start, linsolve = DenseSolve(), kw...)
     end
 end
 
-@testset "Q68: implicit gradients" begin
+@testset verbose = true "Q68: implicit gradients" begin
     @testset "the oracle against directional differences of its own root ($kind)" for kind in (:field, :energy)
         rng = Xoshiro(680)
         for κ in (1e1, 1e6)
@@ -232,7 +232,7 @@ end
         end
     end
 
-    @testset "Float32, $kind, $solver" for kind in (Q68_SLOW ? (:field, :energy) : (:energy,)), (solver, ls) in q68_solvers(kind, Float32)
+    @testset "Float32, $kind, $solver" for kind in (Q68_SLOW ? (:field, :energy) : (:energy,)), (solver, ls) in q68_solvers(kind, Float32)[1:(Q68_SLOW ? end : 1)]
         ad = q68_backend(kind)
         for seed in 1:3
             inst = q68_instance(Xoshiro(seed), kind, 10, Float32)
@@ -295,7 +295,7 @@ end
         @test first(derivative(-1e-2)) === :notconverged                      # no root
         solver == "dense" && @test first(derivative(0.0; start = 0.0)) === :singular       # exactly at the fold
         # Known limit. Within the residual tolerance of the fold a converged, stable answer need not be near a root, and
-        # nothing says so: at c = 1e-10 the derivative is wrong by a factor, at c = 0 it is infinite, and at c = -1e-10
+        # nothing says so: at c = 1e-10 the derivative is wrong by more than 10 %, at c = 0 it is infinite, and at c = -1e-10
         # there is no root at all. Each returns a number without a warning. A tighter `tol` moves the limit.
         sound((outcome, _, dz), exact) = outcome !== :ok || isapprox(dz, exact; rtol = 1e-1)
         @test_broken sound(derivative(1e-10), 1 / (2sqrt(1e-10)))
@@ -320,8 +320,10 @@ end
     @testset "known limits of the diagnostics" begin
         # Without a backend J_FF carries the error of the differences, but the singularity test compares cond₁ with the
         # machine epsilon: at κ = 1e11 the gradient has no correct digit and is returned without a warning.
-        runs = [q68_run(q68_instance(Xoshiro(s), :field, 1e11, Float64; bend = 0), nothing, DenseSolve(), Float64; solve = false) for s in 1:6]
-        @test_broken all(((e, outcome),) -> outcome !== :ok || e < 0.1, runs)
+        if Q68_SLOW
+            runs = [q68_run(q68_instance(Xoshiro(s), :field, 1e11, Float64; bend = 0), nothing, DenseSolve(), Float64; solve = false) for s in 1:6]
+            @test_broken all(((e, outcome),) -> outcome !== :ok || e < 0.1, runs)
+        end
         # A curved relation at κ = 1e4, solved to the default tolerance: converged, stable, no warning, and wrong in the
         # second digit. The same with tol = 1e-14 is right to 1e-5.
         inst = [q68_instance(Xoshiro(s), :energy, 1e4, Float64) for s in 1:6]
