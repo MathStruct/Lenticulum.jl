@@ -20,7 +20,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">many.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/many.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/e5cf3c3d352904aaa1bd5bb1a278754c5ddb2cab/lib/VariationalDiffusion.jl/src/many.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">many.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/many.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/0a5e25a13130a0460446d212a4974c91440840f7/lib/VariationalDiffusion.jl/src/many.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
 <span data-line id="l2"><b class="s6A737D6A737D"># Many queries at once: B independent queries with the same polarity, solved together so that</b></span>
 <span data-line id="l3"><b class="s6A737D6A737D"># every network call evaluates all of them (one call per noise level per iteration, with</b></span>
 <span data-line id="l4"><b class="s6A737D6A737D"># `batched = true`), instead of B solves that each call the network on their own.</b></span>
@@ -126,7 +126,7 @@
 <span data-line id="l104"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
 <span data-line id="l105"><b class="s032F629ECBFF">    implicit_infer_many(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps, st; Z_init = Z₀,</b></span>
 <span data-line id="l106"><b class="s032F629ECBFF">                        tol = default_tolerance(m, Z₀, ps), maxiters = 200, step = 0.05, method = :auto,</b></span>
-<span data-line id="l107"><b class="s032F629ECBFF">                        radius = nothing) -&gt; (Vector{ImplicitSolution}, st)</b></span>
+<span data-line id="l107"><b class="s032F629ECBFF">                        radius = nothing, evidence_ulps = 2 by default, 0 with `tol`) -&gt; (Vector{ImplicitSolution}, st)</b></span>
 <span data-line id="l108"></span>
 <span data-line id="l109"><b class="s032F629ECBFF">[`implicit_infer`](@ref) for many queries at once: column `b` of `Z₀` is a query (its clamps</b></span>
 <span data-line id="l110"><b class="s032F629ECBFF">and soft targets), all with the same precisions `ρ`, warm-started from column `b` of `Z_init`.</b></span>
@@ -151,7 +151,7 @@
 <span data-line id="l129"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
 <span data-line id="l130"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">implicit_infer_many</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion</b>, Z₀<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, ρ, ps, st; Z_init <b class="sD73A49F97583">=</b> Z₀,</span>
 <span data-line id="l131">                             tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">200</b>, step <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.05</b>, method<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:auto</b>,</span>
-<span data-line id="l132">                             radius <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l132">                             radius <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, evidence_ulps<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Real </b><b class="sD73A49F97583">=</b> tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> _EVIDENCE_ULPS <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0</b>)</span>
 <span data-line id="l133">    method <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:auto</b>, <b class="s005CC579B8FF">:newton</b>, <b class="s005CC579B8FF">:trust_region</b>) <b class="sD73A49F97583">||</b></span>
 <span data-line id="l134">        <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;method must be :auto, :newton or :trust_region, got :</b><b class="s005CC579B8FF">$method</b><b class="s032F629ECBFF">&quot;</b>))</span>
 <span data-line id="l135">    method <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:auto </b><b class="sD73A49F97583">&amp;&amp;</b> (method <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_has_energy</b>(m) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">:trust_region </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">:newton</b>)</span>
@@ -174,145 +174,147 @@
 <span data-line id="l152">        <b class="sD73A49F97583">return</b> G[free, :] <b class="sD73A49F97583">.+</b> P<b class="sD73A49F97583">.</b>diag <b class="sD73A49F97583">.*</b> (U <b class="sD73A49F97583">.-</b> Z₀[free, cols])</span>
 <span data-line id="l153">    <b class="sD73A49F97583">end</b></span>
 <span data-line id="l154">    <b class="s6F42C1B392F0">residual_norms</b>(R) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">sqrt</b>.(<b class="s005CC579B8FF">sum</b>(abs2, R; dims <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)))</span>
-<span data-line id="l155">    <b class="sD73A49F97583">if</b> method <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:newton</b></span>
-<span data-line id="l156">        <b class="s6F42C1B392F0">scale</b>(U, cols) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(norm, <b class="s005CC579B8FF">eachcol</b>(<b class="s005CC579B8FF">states</b>(U, cols)))</span>
-<span data-line id="l157">        <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">system</b>(U, cols)</span>
-<span data-line id="l158">            Jb <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_jacobian_many</b>(m, <b class="s005CC579B8FF">states</b>(U, cols), free, ps, stref[])   <b class="s6A737D6A737D"># not `J`: that is the trust region&#039;s Ref, and would be boxed (Q25)</b></span>
-<span data-line id="l159">            blocks <b class="sD73A49F97583">=</b> [Jb[:, :, b] <b class="sD73A49F97583">.+</b> P <b class="sD73A49F97583">for</b> b <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(cols)]</span>
-<span data-line id="l160">            <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">map</b>(_stable, blocks), <b class="s005CC579B8FF">map</b>(A <b class="sD73A49F97583">-&gt;</b> r <b class="sD73A49F97583">-&gt;</b> A <b class="sD73A49F97583">\</b> r, blocks))</span>
-<span data-line id="l161">        <b class="sD73A49F97583">end</b></span>
-<span data-line id="l162">        problem <b class="sD73A49F97583">=</b> (; residual, scale, system, residual_norms, round_steps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>)</span>
-<span data-line id="l163">        alg <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">NewtonDescent</b>(; step)</span>
-<span data-line id="l164">    <b class="sD73A49F97583">else</b></span>
-<span data-line id="l165">        energetic <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_has_energy</b>(m)</span>
-<span data-line id="l166"></span>
-<span data-line id="l167">        <b class="s6A737D6A737D"># The Jacobian at the current points is shared by the final stability checks</b></span>
-<span data-line id="l168">        <b class="s6A737D6A737D"># and the models for continuing queries. Keep its original evaluation batch.</b></span>
-<span data-line id="l169">        active <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Ref{Vector{Int}}</b>()</span>
-<span data-line id="l170">        J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Ref{Array{eltype(Z),3}}</b>()</span>
-<span data-line id="l171">        <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">trust_scale</b>(U, cols)</span>
-<span data-line id="l172">            Za <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">states</b>(U, cols)</span>
-<span data-line id="l173">            active[] <b class="sD73A49F97583">=</b> cols</span>
-<span data-line id="l174">            J[] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_jacobian_many</b>(m, Za, free, ps, stref[])</span>
-<span data-line id="l175">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">map</b>(norm, <b class="s005CC579B8FF">eachcol</b>(Za))</span>
-<span data-line id="l176">        <b class="sD73A49F97583">end</b></span>
-<span data-line id="l177">        <b class="s6F42C1B392F0">block</b>(q) <b class="sD73A49F97583">=</b> J[][:, :, <b class="s005CC579B8FF">searchsortedfirst</b>(active[], q)] <b class="sD73A49F97583">.+</b> P</span>
-<span data-line id="l178">        <b class="s6F42C1B392F0">stable</b>(U, cols) <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_stable</b>(<b class="s005CC579B8FF">block</b>(q)) <b class="sD73A49F97583">for</b> q <b class="sD73A49F97583">in</b> cols]</span>
-<span data-line id="l179">        <b class="s6F42C1B392F0">model</b>(U, R, cols) <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_tr_model</b>(<b class="s005CC579B8FF">block</b>(q), R[:, b], energetic) <b class="sD73A49F97583">for</b> (b, q) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(cols)]</span>
-<span data-line id="l180">        <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">merit</b>(U, R, cols)</span>
-<span data-line id="l181">            energetic <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">sum</b>(abs2, R; dims <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b></span>
-<span data-line id="l182">            E, stref[] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_energy_many</b>(m, <b class="s005CC579B8FF">states</b>(U, cols), ps, stref[])</span>
-<span data-line id="l183">            <b class="sD73A49F97583">return</b> E <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">sum</b>(abs2, ρF <b class="sD73A49F97583">.*</b> (U <b class="sD73A49F97583">.-</b> Z₀[free, cols]); dims <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b></span>
-<span data-line id="l184">        <b class="sD73A49F97583">end</b></span>
-<span data-line id="l185">        problem <b class="sD73A49F97583">=</b> (; residual, scale <b class="sD73A49F97583">=</b> trust_scale, merit, model, stable, residual_norms, round_steps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>)</span>
-<span data-line id="l186">        alg <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_trust_region</b>(<b class="s005CC579B8FF">DenseSolve</b>(), radius, <b class="s005CC579B8FF">_arith_eps</b>(m, Z₀, ps))</span>
-<span data-line id="l187">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l188">    U, reports, flags <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">solve_columns</b>(problem, Z[free, :], alg;</span>
-<span data-line id="l189">        tol <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Tolerance</b>(atol <b class="sD73A49F97583">=</b> tol, rtol <b class="sD73A49F97583">=</b> tol), maxiters)</span>
-<span data-line id="l190">    Z[free, :] .<b class="sD73A49F97583">=</b> U</span>
-<span data-line id="l191">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(Z)</span>
-<span data-line id="l192">    Rtype <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(<b class="s005CC579B8FF">zero</b>(T)))</span>
-<span data-line id="l193">    sols <b class="sD73A49F97583">=</b> ImplicitSolution{Vector{T},Rtype}[</span>
-<span data-line id="l194">        <b class="s005CC579B8FF">ImplicitSolution</b>(Z[:, b], r<b class="sD73A49F97583">.</b>residual, r<b class="sD73A49F97583">.</b>iterations, r<b class="sD73A49F97583">.</b>converged, flags[b])</span>
-<span data-line id="l195">        <b class="sD73A49F97583">for</b> (b, r) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(reports)]</span>
-<span data-line id="l196">    <b class="sD73A49F97583">return</b> (sols, stref[])</span>
-<span data-line id="l197"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l198"></span>
-<span data-line id="l199"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_many_state_cell</b>(m, Z, ps, st, energetic)</span>
-<span data-line id="l200">    R <b class="sD73A49F97583">=</b> Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">promote_op</b>(_field_many, <b class="s005CC579B8FF">typeof</b>(m), <b class="s005CC579B8FF">typeof</b>(Z), <b class="s005CC579B8FF">typeof</b>(ps), <b class="s005CC579B8FF">typeof</b>(st))</span>
-<span data-line id="l201">    E <b class="sD73A49F97583">=</b> energetic <b class="sD73A49F97583">?</b> Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">promote_op</b>(_energy_many, <b class="s005CC579B8FF">typeof</b>(m), <b class="s005CC579B8FF">typeof</b>(Z), <b class="s005CC579B8FF">typeof</b>(ps), <b class="s005CC579B8FF">typeof</b>(st)) <b class="sD73A49F97583">:</b> R</span>
-<span data-line id="l202">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_state_cell</b>(st, R, E)</span>
-<span data-line id="l203"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l204"></span>
-<span data-line id="l205"><b class="s6F42C1B392F0">_many_state_cell</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion{&lt;:NoisePredictor{&lt;:GaussianMixtureEps}}</b>, Z, ps, st, energetic) <b class="sD73A49F97583">=</b></span>
-<span data-line id="l206">    <b class="s005CC579B8FF">Ref</b>(st)</span>
-<span data-line id="l207"></span>
-<span data-line id="l208"><b class="s6A737D6A737D"># the relation&#039;s energy U of every column of Z, one network call per noise level when batched</b></span>
-<span data-line id="l209"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_energy_many</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion</b>, Z, ps, st)</span>
-<span data-line id="l210">    s <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>predictor<b class="sD73A49F97583">.</b>schedule</span>
-<span data-line id="l211">    B <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(Z, <b class="s005CC579B8FF">2</b>)</span>
-<span data-line id="l212">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">float</b>(Z)), B)</span>
-<span data-line id="l213">    <b class="sD73A49F97583">for</b> grp <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">_levels</b>(m)</span>
-<span data-line id="l214">        t <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>t[<b class="s005CC579B8FF">first</b>(grp)]</span>
-<span data-line id="l215">        _, _, λc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_coefs</b>(m, t)</span>
-<span data-line id="l216">        E, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_energy_columns</b>(m, <b class="s005CC579B8FF">_many_inputs</b>(m, Z, grp), t, ps, st)</span>
-<span data-line id="l217">        <b class="sD73A49F97583">for</b> (a, k) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(grp)</span>
-<span data-line id="l218">            Ek <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">view</b>(E, ((a <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">*</b> B <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>(a <b class="sD73A49F97583">*</b> B))</span>
-<span data-line id="l219">            U <b class="sD73A49F97583">.+=</b> m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>w[k] <b class="sD73A49F97583">.*</b> ((m<b class="sD73A49F97583">.</b>λ <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sigma</b>(s, t)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">alpha</b>(s, t)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">.*</b> Ek <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">vec</b>((λc <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">view</b>(m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>ε, :, k))<b class="sD73A49F97583">&#039; *</b> Z))</span>
-<span data-line id="l220">        <b class="sD73A49F97583">end</b></span>
-<span data-line id="l221">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l222">    <b class="sD73A49F97583">return</b> (U, st)</span>
-<span data-line id="l223"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l224"></span>
-<span data-line id="l225"><b class="s6F42C1B392F0">_energy_columns</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion{&lt;:NoisePredictor{&lt;:GaussianMixtureEps}}</b>, X, t, ps, st) <b class="sD73A49F97583">=</b></span>
-<span data-line id="l226">    ([<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">mixture_logdensity</b>(m<b class="sD73A49F97583">.</b>predictor<b class="sD73A49F97583">.</b>model, x, <b class="s005CC579B8FF">_mixture_times</b>(m, t), ps) <b class="sD73A49F97583">for</b> x <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachcol</b>(X)], st)</span>
-<span data-line id="l227"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_energy_columns</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion{&lt;:NoisePredictor{&lt;:EnergyNetwork}}</b>, X, t, ps, st)</span>
-<span data-line id="l228">    p <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>predictor</span>
-<span data-line id="l229">    t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_times</b>(m, t)</span>
-<span data-line id="l230">    m<b class="sD73A49F97583">.</b>batched <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">energy_columns</b>(p, X, t, ps, st)</span>
-<span data-line id="l231">    E <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">float</b>(X)), <b class="s005CC579B8FF">size</b>(X, <b class="s005CC579B8FF">2</b>))</span>
-<span data-line id="l232">    <b class="sD73A49F97583">for</b> b <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(X, <b class="s005CC579B8FF">2</b>)</span>
-<span data-line id="l233">        E[b], st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">energy</b>(p, X[:, b], t, ps, st)</span>
-<span data-line id="l234">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l235">    <b class="sD73A49F97583">return</b> (E, st)</span>
-<span data-line id="l236"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l237"></span>
-<span data-line id="l238"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l239"><b class="s032F629ECBFF">    implicit_classify(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps, st; label, classes,</b></span>
-<span data-line id="l240"><b class="s032F629ECBFF">                      labels = nothing, radius = nothing, unique_tol = 1e-3, kwargs...)</b></span>
-<span data-line id="l241"><b class="s032F629ECBFF">        -&gt; (Vector{answer}, st)</b></span>
-<span data-line id="l242"></span>
-<span data-line id="l243"><b class="s032F629ECBFF">[`implicit_classify`](@ref) for many queries at once, the columns of `Z₀` (all with the same</b></span>
-<span data-line id="l244"><b class="s032F629ECBFF">`ρ`). Every query is started from every class code, and all starts of all queries are solved</b></span>
-<span data-line id="l245"><b class="s032F629ECBFF">together by [`implicit_infer_many`](@ref) (`kwargs` go to it); the Laplace covariances and the</b></span>
-<span data-line id="l246"><b class="s032F629ECBFF">energies are computed in batches after filtering for converged, stable, distinct roots. Each answer is what the single-query</b></span>
-<span data-line id="l247"><b class="s032F629ECBFF">method returns: the same roots, weights and class probabilities.</b></span>
-<span data-line id="l248"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l249"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">implicit_classify</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion</b>, Z₀<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, ρ, ps, st; label, classes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>,</span>
-<span data-line id="l250">                           labels <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, radius <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, temperature <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, cov_scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>, unique_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-3</b>,</span>
-<span data-line id="l251">                           kwargs<b class="sD73A49F97583">...</b>)</span>
-<span data-line id="l252">    idx <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_indices</b>(label)</span>
-<span data-line id="l253">    <b class="s005CC579B8FF">length</b>(idx) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(classes, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
-<span data-line id="l254">        <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(length(idx))</b><b class="s032F629ECBFF"> label coordinates, class codes of length </b><b class="s005CC579B8FF">$(size(classes, 1))</b><b class="s032F629ECBFF">&quot;</b>))</span>
-<span data-line id="l255">    <b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">!</b>isinf, ρ[idx]) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the label coordinates must not be hard-clamped&quot;</b>))</span>
-<span data-line id="l256">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
-<span data-line id="l257">    B, K <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(Z₀, <b class="s005CC579B8FF">2</b>), <b class="s005CC579B8FF">size</b>(classes, <b class="s005CC579B8FF">2</b>)</span>
-<span data-line id="l258">    starts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">repeat</b>(<b class="s005CC579B8FF">float</b>.(Z₀), <b class="s005CC579B8FF">1</b>, K)                                  <b class="s6A737D6A737D"># start (b, k) is column (k - 1)B + b</b></span>
-<span data-line id="l259">    <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>K</span>
-<span data-line id="l260">        starts[idx, ((k <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">*</b> B <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>(k <b class="sD73A49F97583">*</b> B)] .<b class="sD73A49F97583">=</b> classes[:, k]</span>
-<span data-line id="l261">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l262">    sols, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">implicit_infer_many</b>(m, <b class="s005CC579B8FF">repeat</b>(Z₀, <b class="s005CC579B8FF">1</b>, K), ρ, ps, st; Z_init <b class="sD73A49F97583">=</b> starts, kwargs<b class="sD73A49F97583">...</b>)</span>
-<span data-line id="l263">    kept <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>B) <b class="sD73A49F97583">do</b> b</span>
-<span data-line id="l264">        keep <b class="sD73A49F97583">=</b> Int[]</span>
-<span data-line id="l265">        <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>K</span>
-<span data-line id="l266">            c <b class="sD73A49F97583">=</b> (k <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">*</b> B <b class="sD73A49F97583">+</b> b</span>
-<span data-line id="l267">            sol <b class="sD73A49F97583">=</b> sols[c]</span>
-<span data-line id="l268">            (sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable) <b class="sD73A49F97583">|| continue</b></span>
-<span data-line id="l269">            <b class="s005CC579B8FF">any</b>(j <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">norm</b>(sols[j]<b class="sD73A49F97583">.</b>z <b class="sD73A49F97583">.-</b> sol<b class="sD73A49F97583">.</b>z) <b class="sD73A49F97583">≤</b> unique_tol <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">norm</b>(sol<b class="sD73A49F97583">.</b>z)), keep) <b class="sD73A49F97583">&amp;&amp; continue</b></span>
-<span data-line id="l270">            <b class="s005CC579B8FF">push!</b>(keep, c)</span>
-<span data-line id="l271">        <b class="sD73A49F97583">end</b></span>
-<span data-line id="l272">        <b class="s005CC579B8FF">isempty</b>(keep) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;query </b><b class="s005CC579B8FF">$b</b><b class="s032F629ECBFF">: no stable answer found&quot;</b>))</span>
-<span data-line id="l273">        keep</span>
-<span data-line id="l274">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l275">    Zr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(hcat, [sols[c]<b class="sD73A49F97583">.</b>z <b class="sD73A49F97583">for</b> keep <b class="sD73A49F97583">in</b> kept <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> keep])</span>
-<span data-line id="l276">    J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_jacobian_many</b>(m, Zr, free, ps, st)</span>
-<span data-line id="l277">    energetic <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_has_energy</b>(m)</span>
-<span data-line id="l278">    U <b class="sD73A49F97583">=</b> energetic <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">_energy_many</b>(m, Zr, ps, st)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">size</b>(Zr, <b class="s005CC579B8FF">2</b>))</span>
-<span data-line id="l279">    offsets <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cumsum</b>(<b class="s005CC579B8FF">vcat</b>(<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">length</b>.(kept)))</span>
-<span data-line id="l280">    pos <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cumsum</b>(free)[idx]                                            <b class="s6A737D6A737D"># the label among the free coordinates</b></span>
-<span data-line id="l281">    answers <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>B) <b class="sD73A49F97583">do</b> b</span>
-<span data-line id="l282">        comps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((offsets[b] <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>offsets[b <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>]) <b class="sD73A49F97583">do</b> c</span>
-<span data-line id="l283">            C <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cholesky</b>(<b class="s005CC579B8FF">Symmetric</b>((J[:, :, c] <b class="sD73A49F97583">.+</b> J[:, :, c]<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">Diagonal</b>(ρ[free] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>)); check <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
-<span data-line id="l284">            LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">||</b></span>
-<span data-line id="l285">                <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;query </b><b class="s005CC579B8FF">$b</b><b class="s032F629ECBFF">: the symmetric part of J_FF is not positive definite at the solution&quot;</b>))</span>
-<span data-line id="l286">            Σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(C)</span>
-<span data-line id="l287">            hld <b class="sD73A49F97583">=</b> energetic <b class="sD73A49F97583">? -</b>LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">logdet</b>(C) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0.0</b></span>
-<span data-line id="l288">            E <b class="sD73A49F97583">=</b> U[c] <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">sum</b>(abs2, ρ[free] <b class="sD73A49F97583">.*</b> (Zr[free, c] <b class="sD73A49F97583">.-</b> Z₀[free, b])) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
-<span data-line id="l289">            (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Gaussian</b>(Zr[idx, c], <b class="s005CC579B8FF">Matrix</b>(<b class="s005CC579B8FF">Symmetric</b>(Σ[pos, pos]))), energetic <b class="sD73A49F97583">? -</b>E <b class="sD73A49F97583">+</b> hld <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0.0</b>)</span>
-<span data-line id="l290">        <b class="sD73A49F97583">end</b></span>
-<span data-line id="l291">        logw <b class="sD73A49F97583">=</b> [c[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> comps]</span>
-<span data-line id="l292">        mix <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">MixtureBelief</b>([c[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> comps], <b class="s005CC579B8FF">exp</b>.(logw <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">maximum</b>(logw)))</span>
-<span data-line id="l293">        (<b class="s005CC579B8FF">categorical_answer</b>(mix, classes; labels, radius, temperature, cov_scale)<b class="sD73A49F97583">...</b>, mixture <b class="sD73A49F97583">=</b> mix)</span>
-<span data-line id="l294">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l295">    <b class="sD73A49F97583">return</b> (answers, st)</span>
-<span data-line id="l296"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
+<span data-line id="l155">    rounding <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_evidence_rounding</b>(Z, evidence_ulps)</span>
+<span data-line id="l156">    <b class="s6F42C1B392F0">stopping_norms</b>(U, R, cols) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">residual_norms</b>(<b class="s005CC579B8FF">_beyond_rounding</b>.(R, U, Z₀[free, cols], ρF, rounding))</span>
+<span data-line id="l157">    <b class="sD73A49F97583">if</b> method <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:newton</b></span>
+<span data-line id="l158">        <b class="s6F42C1B392F0">scale</b>(U, cols) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(norm, <b class="s005CC579B8FF">eachcol</b>(<b class="s005CC579B8FF">states</b>(U, cols)))</span>
+<span data-line id="l159">        <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">system</b>(U, cols)</span>
+<span data-line id="l160">            Jb <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_jacobian_many</b>(m, <b class="s005CC579B8FF">states</b>(U, cols), free, ps, stref[])   <b class="s6A737D6A737D"># not `J`: that is the trust region&#039;s Ref, and would be boxed (Q25)</b></span>
+<span data-line id="l161">            blocks <b class="sD73A49F97583">=</b> [Jb[:, :, b] <b class="sD73A49F97583">.+</b> P <b class="sD73A49F97583">for</b> b <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(cols)]</span>
+<span data-line id="l162">            <b class="sD73A49F97583">return</b> (<b class="s005CC579B8FF">map</b>(_stable, blocks), <b class="s005CC579B8FF">map</b>(A <b class="sD73A49F97583">-&gt;</b> r <b class="sD73A49F97583">-&gt;</b> A <b class="sD73A49F97583">\</b> r, blocks))</span>
+<span data-line id="l163">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l164">        problem <b class="sD73A49F97583">=</b> (; residual, scale, system, residual_norms, stopping_norms, round_steps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l165">        alg <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">NewtonDescent</b>(; step)</span>
+<span data-line id="l166">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l167">        energetic <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_has_energy</b>(m)</span>
+<span data-line id="l168"></span>
+<span data-line id="l169">        <b class="s6A737D6A737D"># The Jacobian at the current points is shared by the final stability checks</b></span>
+<span data-line id="l170">        <b class="s6A737D6A737D"># and the models for continuing queries. Keep its original evaluation batch.</b></span>
+<span data-line id="l171">        active <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Ref{Vector{Int}}</b>()</span>
+<span data-line id="l172">        J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Ref{Array{eltype(Z),3}}</b>()</span>
+<span data-line id="l173">        <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">trust_scale</b>(U, cols)</span>
+<span data-line id="l174">            Za <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">states</b>(U, cols)</span>
+<span data-line id="l175">            active[] <b class="sD73A49F97583">=</b> cols</span>
+<span data-line id="l176">            J[] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_jacobian_many</b>(m, Za, free, ps, stref[])</span>
+<span data-line id="l177">            <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">map</b>(norm, <b class="s005CC579B8FF">eachcol</b>(Za))</span>
+<span data-line id="l178">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l179">        <b class="s6F42C1B392F0">block</b>(q) <b class="sD73A49F97583">=</b> J[][:, :, <b class="s005CC579B8FF">searchsortedfirst</b>(active[], q)] <b class="sD73A49F97583">.+</b> P</span>
+<span data-line id="l180">        <b class="s6F42C1B392F0">stable</b>(U, cols) <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_stable</b>(<b class="s005CC579B8FF">block</b>(q)) <b class="sD73A49F97583">for</b> q <b class="sD73A49F97583">in</b> cols]</span>
+<span data-line id="l181">        <b class="s6F42C1B392F0">model</b>(U, R, cols) <b class="sD73A49F97583">=</b> [<b class="s005CC579B8FF">_tr_model</b>(<b class="s005CC579B8FF">block</b>(q), R[:, b], energetic) <b class="sD73A49F97583">for</b> (b, q) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(cols)]</span>
+<span data-line id="l182">        <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">merit</b>(U, R, cols)</span>
+<span data-line id="l183">            energetic <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">sum</b>(abs2, R; dims <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l184">            E, stref[] <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_energy_many</b>(m, <b class="s005CC579B8FF">states</b>(U, cols), ps, stref[])</span>
+<span data-line id="l185">            <b class="sD73A49F97583">return</b> E <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">vec</b>(<b class="s005CC579B8FF">sum</b>(abs2, ρF <b class="sD73A49F97583">.*</b> (U <b class="sD73A49F97583">.-</b> Z₀[free, cols]); dims <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>)) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l186">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l187">        problem <b class="sD73A49F97583">=</b> (; residual, scale <b class="sD73A49F97583">=</b> trust_scale, merit, model, stable, residual_norms, stopping_norms, round_steps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">true</b>)</span>
+<span data-line id="l188">        alg <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_trust_region</b>(<b class="s005CC579B8FF">DenseSolve</b>(), radius, <b class="s005CC579B8FF">_arith_eps</b>(m, Z₀, ps))</span>
+<span data-line id="l189">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l190">    U, reports, flags <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">solve_columns</b>(problem, Z[free, :], alg;</span>
+<span data-line id="l191">        tol <b class="sD73A49F97583">=</b> ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Tolerance</b>(atol <b class="sD73A49F97583">=</b> tol, rtol <b class="sD73A49F97583">=</b> tol), maxiters)</span>
+<span data-line id="l192">    Z[free, :] .<b class="sD73A49F97583">=</b> U</span>
+<span data-line id="l193">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">eltype</b>(Z)</span>
+<span data-line id="l194">    Rtype <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">typeof</b>(ImplicitSolvers<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">primal</b>(<b class="s005CC579B8FF">zero</b>(T)))</span>
+<span data-line id="l195">    sols <b class="sD73A49F97583">=</b> ImplicitSolution{Vector{T},Rtype}[</span>
+<span data-line id="l196">        <b class="s005CC579B8FF">ImplicitSolution</b>(Z[:, b], r<b class="sD73A49F97583">.</b>residual, r<b class="sD73A49F97583">.</b>iterations, r<b class="sD73A49F97583">.</b>converged, flags[b])</span>
+<span data-line id="l197">        <b class="sD73A49F97583">for</b> (b, r) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(reports)]</span>
+<span data-line id="l198">    <b class="sD73A49F97583">return</b> (sols, stref[])</span>
+<span data-line id="l199"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l200"></span>
+<span data-line id="l201"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_many_state_cell</b>(m, Z, ps, st, energetic)</span>
+<span data-line id="l202">    R <b class="sD73A49F97583">=</b> Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">promote_op</b>(_field_many, <b class="s005CC579B8FF">typeof</b>(m), <b class="s005CC579B8FF">typeof</b>(Z), <b class="s005CC579B8FF">typeof</b>(ps), <b class="s005CC579B8FF">typeof</b>(st))</span>
+<span data-line id="l203">    E <b class="sD73A49F97583">=</b> energetic <b class="sD73A49F97583">?</b> Base<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">promote_op</b>(_energy_many, <b class="s005CC579B8FF">typeof</b>(m), <b class="s005CC579B8FF">typeof</b>(Z), <b class="s005CC579B8FF">typeof</b>(ps), <b class="s005CC579B8FF">typeof</b>(st)) <b class="sD73A49F97583">:</b> R</span>
+<span data-line id="l204">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_state_cell</b>(st, R, E)</span>
+<span data-line id="l205"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l206"></span>
+<span data-line id="l207"><b class="s6F42C1B392F0">_many_state_cell</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion{&lt;:NoisePredictor{&lt;:GaussianMixtureEps}}</b>, Z, ps, st, energetic) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l208">    <b class="s005CC579B8FF">Ref</b>(st)</span>
+<span data-line id="l209"></span>
+<span data-line id="l210"><b class="s6A737D6A737D"># the relation&#039;s energy U of every column of Z, one network call per noise level when batched</b></span>
+<span data-line id="l211"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_energy_many</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion</b>, Z, ps, st)</span>
+<span data-line id="l212">    s <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>predictor<b class="sD73A49F97583">.</b>schedule</span>
+<span data-line id="l213">    B <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(Z, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l214">    U <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">float</b>(Z)), B)</span>
+<span data-line id="l215">    <b class="sD73A49F97583">for</b> grp <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">_levels</b>(m)</span>
+<span data-line id="l216">        t <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>t[<b class="s005CC579B8FF">first</b>(grp)]</span>
+<span data-line id="l217">        _, _, λc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_coefs</b>(m, t)</span>
+<span data-line id="l218">        E, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_energy_columns</b>(m, <b class="s005CC579B8FF">_many_inputs</b>(m, Z, grp), t, ps, st)</span>
+<span data-line id="l219">        <b class="sD73A49F97583">for</b> (a, k) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(grp)</span>
+<span data-line id="l220">            Ek <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">view</b>(E, ((a <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">*</b> B <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>(a <b class="sD73A49F97583">*</b> B))</span>
+<span data-line id="l221">            U <b class="sD73A49F97583">.+=</b> m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>w[k] <b class="sD73A49F97583">.*</b> ((m<b class="sD73A49F97583">.</b>λ <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">sigma</b>(s, t)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">alpha</b>(s, t)<b class="sD73A49F97583">^</b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">.*</b> Ek <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">vec</b>((λc <b class="sD73A49F97583">.* </b><b class="s005CC579B8FF">view</b>(m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>ε, :, k))<b class="sD73A49F97583">&#039; *</b> Z))</span>
+<span data-line id="l222">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l223">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l224">    <b class="sD73A49F97583">return</b> (U, st)</span>
+<span data-line id="l225"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="s6F42C1B392F0">_energy_columns</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion{&lt;:NoisePredictor{&lt;:GaussianMixtureEps}}</b>, X, t, ps, st) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l228">    ([<b class="sD73A49F97583">-</b><b class="s005CC579B8FF">mixture_logdensity</b>(m<b class="sD73A49F97583">.</b>predictor<b class="sD73A49F97583">.</b>model, x, <b class="s005CC579B8FF">_mixture_times</b>(m, t), ps) <b class="sD73A49F97583">for</b> x <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachcol</b>(X)], st)</span>
+<span data-line id="l229"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_energy_columns</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion{&lt;:NoisePredictor{&lt;:EnergyNetwork}}</b>, X, t, ps, st)</span>
+<span data-line id="l230">    p <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>predictor</span>
+<span data-line id="l231">    t <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_times</b>(m, t)</span>
+<span data-line id="l232">    m<b class="sD73A49F97583">.</b>batched <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">energy_columns</b>(p, X, t, ps, st)</span>
+<span data-line id="l233">    E <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">eltype</b>(<b class="s005CC579B8FF">float</b>(X)), <b class="s005CC579B8FF">size</b>(X, <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l234">    <b class="sD73A49F97583">for</b> b <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">axes</b>(X, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l235">        E[b], st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">energy</b>(p, X[:, b], t, ps, st)</span>
+<span data-line id="l236">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l237">    <b class="sD73A49F97583">return</b> (E, st)</span>
+<span data-line id="l238"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l239"></span>
+<span data-line id="l240"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l241"><b class="s032F629ECBFF">    implicit_classify(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps, st; label, classes,</b></span>
+<span data-line id="l242"><b class="s032F629ECBFF">                      labels = nothing, radius = nothing, unique_tol = 1e-3, kwargs...)</b></span>
+<span data-line id="l243"><b class="s032F629ECBFF">        -&gt; (Vector{answer}, st)</b></span>
+<span data-line id="l244"></span>
+<span data-line id="l245"><b class="s032F629ECBFF">[`implicit_classify`](@ref) for many queries at once, the columns of `Z₀` (all with the same</b></span>
+<span data-line id="l246"><b class="s032F629ECBFF">`ρ`). Every query is started from every class code, and all starts of all queries are solved</b></span>
+<span data-line id="l247"><b class="s032F629ECBFF">together by [`implicit_infer_many`](@ref) (`kwargs` go to it); the Laplace covariances and the</b></span>
+<span data-line id="l248"><b class="s032F629ECBFF">energies are computed in batches after filtering for converged, stable, distinct roots. Each answer is what the single-query</b></span>
+<span data-line id="l249"><b class="s032F629ECBFF">method returns: the same roots, weights and class probabilities.</b></span>
+<span data-line id="l250"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l251"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">implicit_classify</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion</b>, Z₀<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>, ρ, ps, st; label, classes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractMatrix</b>,</span>
+<span data-line id="l252">                           labels <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, radius <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, temperature <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, cov_scale <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>, unique_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-3</b>,</span>
+<span data-line id="l253">                           kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l254">    idx <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_indices</b>(label)</span>
+<span data-line id="l255">    <b class="s005CC579B8FF">length</b>(idx) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">size</b>(classes, <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">DimensionMismatch</b>(</span>
+<span data-line id="l256">        <b class="s032F629ECBFF">&quot;</b><b class="s005CC579B8FF">$(length(idx))</b><b class="s032F629ECBFF"> label coordinates, class codes of length </b><b class="s005CC579B8FF">$(size(classes, 1))</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l257">    <b class="s005CC579B8FF">all</b>(<b class="sD73A49F97583">!</b>isinf, ρ[idx]) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;the label coordinates must not be hard-clamped&quot;</b>))</span>
+<span data-line id="l258">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l259">    B, K <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">size</b>(Z₀, <b class="s005CC579B8FF">2</b>), <b class="s005CC579B8FF">size</b>(classes, <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l260">    starts <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">repeat</b>(<b class="s005CC579B8FF">float</b>.(Z₀), <b class="s005CC579B8FF">1</b>, K)                                  <b class="s6A737D6A737D"># start (b, k) is column (k - 1)B + b</b></span>
+<span data-line id="l261">    <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>K</span>
+<span data-line id="l262">        starts[idx, ((k <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">*</b> B <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>(k <b class="sD73A49F97583">*</b> B)] .<b class="sD73A49F97583">=</b> classes[:, k]</span>
+<span data-line id="l263">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l264">    sols, st <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">implicit_infer_many</b>(m, <b class="s005CC579B8FF">repeat</b>(Z₀, <b class="s005CC579B8FF">1</b>, K), ρ, ps, st; Z_init <b class="sD73A49F97583">=</b> starts, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l265">    kept <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>B) <b class="sD73A49F97583">do</b> b</span>
+<span data-line id="l266">        keep <b class="sD73A49F97583">=</b> Int[]</span>
+<span data-line id="l267">        <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>K</span>
+<span data-line id="l268">            c <b class="sD73A49F97583">=</b> (k <b class="sD73A49F97583">- </b><b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">*</b> B <b class="sD73A49F97583">+</b> b</span>
+<span data-line id="l269">            sol <b class="sD73A49F97583">=</b> sols[c]</span>
+<span data-line id="l270">            (sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">&amp;&amp;</b> sol<b class="sD73A49F97583">.</b>stable) <b class="sD73A49F97583">|| continue</b></span>
+<span data-line id="l271">            <b class="s005CC579B8FF">any</b>(j <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">norm</b>(sols[j]<b class="sD73A49F97583">.</b>z <b class="sD73A49F97583">.-</b> sol<b class="sD73A49F97583">.</b>z) <b class="sD73A49F97583">≤</b> unique_tol <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">norm</b>(sol<b class="sD73A49F97583">.</b>z)), keep) <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l272">            <b class="s005CC579B8FF">push!</b>(keep, c)</span>
+<span data-line id="l273">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l274">        <b class="s005CC579B8FF">isempty</b>(keep) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;query </b><b class="s005CC579B8FF">$b</b><b class="s032F629ECBFF">: no stable answer found&quot;</b>))</span>
+<span data-line id="l275">        keep</span>
+<span data-line id="l276">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l277">    Zr <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">reduce</b>(hcat, [sols[c]<b class="sD73A49F97583">.</b>z <b class="sD73A49F97583">for</b> keep <b class="sD73A49F97583">in</b> kept <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> keep])</span>
+<span data-line id="l278">    J <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_jacobian_many</b>(m, Zr, free, ps, st)</span>
+<span data-line id="l279">    energetic <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_has_energy</b>(m)</span>
+<span data-line id="l280">    U <b class="sD73A49F97583">=</b> energetic <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">first</b>(<b class="s005CC579B8FF">_energy_many</b>(m, Zr, ps, st)) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">zeros</b>(<b class="s005CC579B8FF">size</b>(Zr, <b class="s005CC579B8FF">2</b>))</span>
+<span data-line id="l281">    offsets <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cumsum</b>(<b class="s005CC579B8FF">vcat</b>(<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">length</b>.(kept)))</span>
+<span data-line id="l282">    pos <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">cumsum</b>(free)[idx]                                            <b class="s6A737D6A737D"># the label among the free coordinates</b></span>
+<span data-line id="l283">    answers <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(<b class="s005CC579B8FF">1</b><b class="sD73A49F97583">:</b>B) <b class="sD73A49F97583">do</b> b</span>
+<span data-line id="l284">        comps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((offsets[b] <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>)<b class="sD73A49F97583">:</b>offsets[b <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">1</b>]) <b class="sD73A49F97583">do</b> c</span>
+<span data-line id="l285">            C <b class="sD73A49F97583">=</b> LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">cholesky</b>(<b class="s005CC579B8FF">Symmetric</b>((J[:, :, c] <b class="sD73A49F97583">.+</b> J[:, :, c]<b class="sD73A49F97583">&#039;</b>) <b class="sD73A49F97583">./ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">Diagonal</b>(ρ[free] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>)); check <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l286">            LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">issuccess</b>(C) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l287">                <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;query </b><b class="s005CC579B8FF">$b</b><b class="s032F629ECBFF">: the symmetric part of J_FF is not positive definite at the solution&quot;</b>))</span>
+<span data-line id="l288">            Σ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">inv</b>(C)</span>
+<span data-line id="l289">            hld <b class="sD73A49F97583">=</b> energetic <b class="sD73A49F97583">? -</b>LinearAlgebra<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">logdet</b>(C) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0.0</b></span>
+<span data-line id="l290">            E <b class="sD73A49F97583">=</b> U[c] <b class="sD73A49F97583">+ </b><b class="s005CC579B8FF">sum</b>(abs2, ρ[free] <b class="sD73A49F97583">.*</b> (Zr[free, c] <b class="sD73A49F97583">.-</b> Z₀[free, b])) <b class="sD73A49F97583">/ </b><b class="s005CC579B8FF">2</b></span>
+<span data-line id="l291">            (LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">Gaussian</b>(Zr[idx, c], <b class="s005CC579B8FF">Matrix</b>(<b class="s005CC579B8FF">Symmetric</b>(Σ[pos, pos]))), energetic <b class="sD73A49F97583">? -</b>E <b class="sD73A49F97583">+</b> hld <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0.0</b>)</span>
+<span data-line id="l292">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l293">        logw <b class="sD73A49F97583">=</b> [c[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> comps]</span>
+<span data-line id="l294">        mix <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">MixtureBelief</b>([c[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">for</b> c <b class="sD73A49F97583">in</b> comps], <b class="s005CC579B8FF">exp</b>.(logw <b class="sD73A49F97583">.- </b><b class="s005CC579B8FF">maximum</b>(logw)))</span>
+<span data-line id="l295">        (<b class="s005CC579B8FF">categorical_answer</b>(mix, classes; labels, radius, temperature, cov_scale)<b class="sD73A49F97583">...</b>, mixture <b class="sD73A49F97583">=</b> mix)</span>
+<span data-line id="l296">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l297">    <b class="sD73A49F97583">return</b> (answers, st)</span>
+<span data-line id="l298"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
