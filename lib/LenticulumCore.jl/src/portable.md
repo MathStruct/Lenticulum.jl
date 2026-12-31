@@ -87,7 +87,7 @@ What this does not promise: the numbers can be anything of the right shape (also
 
 ## Reading by memory map
 
-`load_node(path; mmap = true)` maps the arrays of `ps` and `st` instead of reading them. They are ordinary `Array`s, but **read-only**: writing into one is an error, so copy them to train on. The file must not be changed or shortened in place while it is mapped; `save_node` does not do that, it writes a new
+`load_node(path; mmap = true)` maps the arrays of `ps` and `st` instead of reading them. They are ordinary `Array`s, but **read-only**. Never write into one, and copy them before training or any in-place update: a write throws on Julia 1.13 (not always the right error) and **ends the process** with a segmentation fault on 1.12.7. That is Julia's handling of any read-only map, seen without this package too. The file must not be changed or shortened in place while it is mapped; `save_node` does not do that, it writes a new
 file beside the old one and renames it. Constant arrays of the factor may be copied by its constructor. A mapped `Bool` array is read once, to check it.
 
 ## What was checked

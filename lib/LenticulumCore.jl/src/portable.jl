@@ -573,8 +573,8 @@ end
 """
     load_node(path; mmap = false) -> (; factor, ps, st)
 
-Read a node that [`save_node`](@ref) wrote. With `mmap = true` the arrays of `ps` and `st` are mapped from the file instead of read: they are read-only, and the file must not be changed in
-place while they are in use.
+Read a node that [`save_node`](@ref) wrote. With `mmap = true` the arrays of `ps` and `st` are mapped from the file instead of read. Copy them before any in-place update: they are
+read-only, and writing into one can end the process. The file must not be changed in place while they are in use.
 
 Nothing in the file is run. An unknown type tag or version, arguments that the factor's constructor refuses, arrays of the wrong size or element type and a truncated file throw a
 [`PortableError`](@ref).
