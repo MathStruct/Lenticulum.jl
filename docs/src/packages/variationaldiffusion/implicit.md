@@ -117,7 +117,11 @@ is split between modes, which local moves cannot. Both `:mala` and `smc` need lo
 
 With ChainRulesCore loaded (Zygote loads it), `implicit_infer` has an `rrule` whose pullback is
 `implicit_pullback`: `Zygote.gradient(ps -> loss(first(implicit_infer(m, z₀, ρ, ps, st)).z), ps)`
-works without unrolling the solver, and gives gradients for `z₀` and `ρ` too.
+works without unrolling the solver, and gives gradients for `z₀` and `ρ` too. `implicit_pullback`
+refuses non-converged states and unstable roots by default (on the dense path, after any orbit
+checks, nonfinite Jacobians and singular folds are diagnosed before stability; `KrylovSolve` checks
+`sol.stable` only); pass `allow_unstable = true` to `implicit_pullback` to explicitly differentiate
+a regular unstable branch.
 
 ## Products of relations
 
