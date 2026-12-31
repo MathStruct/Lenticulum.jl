@@ -121,13 +121,19 @@ end
 
 _graph_solver_tolerance(tol) = ImplicitSolvers.Tolerance(; atol=tol/2, rtol=tol/2)
 
-_message_jacobian(ctx) = LenticulumCore._graph_jacobian(ctx.ad, _graph_state_map, ctx.x, ctx.ps, ctx; ε=ctx.ε)
+# In the type of the system, not of the messages: the right-hand side of Float32 messages can be Float64, and a difference
+# with ε = 1e-6 in Float32 is mostly rounding (Q59).
+function _message_jacobian(ctx, rhs)
+    T = promote_type(eltype(ctx.x), eltype(rhs))
+    c = T === eltype(ctx.x) ? ctx : merge(ctx, (; x = T.(ctx.x)))
+    return LenticulumCore._graph_jacobian(c.ad, _graph_state_map, c.x, c.ps, c; ε=c.ε)
+end
 # Backends that differentiate the message map column by column: reference differences and ForwardDiff. For them one
 # product v -> J'v takes as many evaluations of the map as all of J (Q59).
 _columnwise(ad) = ad === nothing || nameof(typeof(ad)) === :AutoForwardDiff
 
 function _graph_linear_solve(::Val{:dense}, A, rhs, ctx, tol, maxiter)
-    J = _message_jacobian(ctx)
+    J = _message_jacobian(ctx, rhs)
     J === nothing && return copy(rhs)
     M = Matrix{eltype(J)}(LinearAlgebra.I, size(J)...) - J'
     λ, report = ImplicitSolvers.linsolve(M, rhs, ImplicitSolvers.DenseSolve(); tol=_graph_solver_tolerance(tol))
@@ -142,7 +148,7 @@ end
 
 function _graph_linear_solve(::Union{Val{:gmres},Val{:krylov}}, A, rhs, ctx, tol, maxiter)
     if _columnwise(ctx.ad)
-        J = _message_jacobian(ctx)          # once, instead of the same work in every GMRES product
+        J = _message_jacobian(ctx, rhs)     # once, instead of the same work in every GMRES product
         J === nothing && return copy(rhs)
         return _graph_gmres(J', rhs, tol, maxiter)
     end

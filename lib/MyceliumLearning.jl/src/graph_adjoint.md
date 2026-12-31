@@ -123,9 +123,9 @@ Its differentiation memory does not grow with the reference sweep count.
 
 ForwardDiff has no cheap transposed product: $(D_mT)^\top v$ is the gradient of $v^\top T$, and forward mode
 computes it with $\lceil N/12\rceil$ evaluations of the map (chunk 12), as many as the whole Jacobian takes. Reference
-differences take $2N+1$, also as many. Until Q59 `:gmres` paid this in every product. On a tree the message Jacobian is nilpotent (a message
-depends on the messages before it), so without restarts GMRES needs at most as many iterations as the longest path has
-messages, and on a chain that length, $N$ and the cost of one evaluation all grow with the steps: the work was cubic. Counted
+differences take $2N+1$, also as many. Until Q59 `:gmres` paid this in every product. On a tree and without damping the message
+Jacobian is nilpotent (a message depends on the messages before it; a damped one also keeps `damping` times its old value, which is on
+the diagonal), so without restarts GMRES needs at most as many iterations as the longest path has messages, and on a chain that length, $N$ and the cost of one evaluation all grow with the steps: the work was cubic. Counted
 on the chain of `benchmark/kalman.jl`, with a counter in the map:
 
 | steps | $N$ | GMRES iterations | evaluations, `:dense` | `:gmres` before | `:gmres` now |
@@ -157,8 +157,16 @@ steps, and `:dense` 2.6, 10, 55 and 230 ms.
 - **ForwardDiff** (and differences): either solver; they cost the same up to the solve itself, which is small here.
   `:dense` also reports a singular $I-D_mT$ as such.
 - **Zygote**: `:gmres`. A product is one reverse pass, while `:dense` needs one reverse pass per message coordinate.
-- On these chains ForwardDiff was the faster backend at every size measured. Its work grows quadratically with the steps and so does that of Zygote with
-  `:gmres` as long as the iterations grow with the path, so no crossing is claimed.
+- On these chains ForwardDiff was the faster backend at every size measured. Assembling its Jacobian grows quadratically with the steps
+  and dominates here. The solve is cubic in the end with both solvers: LU costs $O(N^3)$, and a GMRES product with the matrix
+  costs $O(N^2)$, once per iteration, whose number grows with the path. Zygote with `:gmres` is quadratic as long as the iterations grow
+  with the path. Where the two cross was not measured.
+
+The Jacobian is assembled in the promoted type of the messages and the right-hand side. With Float32 messages, ForwardDiff and
+differences give a Float64 right-hand side (the objective's constants), and a difference in Float32 with `ε = 1e-6` is mostly rounding:
+`:dense` was refused with `ad = nothing` for this (linear residual 0.01), and so was the first version of the assembled `:gmres` (review
+of pull request 290). Test: "Q59: Float32 messages with an assembled Jacobian". With Zygote the right-hand side stays Float32, and
+a `linear_tol` below its rounding, 1e-8 for example, can be refused.
 
 Not changed: the restart length of 30. With Zygote a chain whose longest path is longer than that pays for restarts (60 iterations
 instead of 36 at 16 steps). The default solver stays `:dense` (P40 is the maintainer's decision).
