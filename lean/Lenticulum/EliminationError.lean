@@ -123,7 +123,7 @@ theorem truncated_error_le [DecidableEq Ω] {w R T : Ω → ℝ} {τ : ℝ} (hw 
   have hsplit : p - prob (fun x => w x * T x) A =
       ((1 - p) * (∑ x ∈ A, w x * R x - ∑ x ∈ A, w x * T x) - p * (∑ x ∈ Aᶜ, w x * R x - ∑ x ∈ Aᶜ, w x * T x)) / D := by
     rw [prob, eq_div_iff hD.ne', sub_mul, div_mul_cancel₀ _ hD.ne']
-    linear_combination p * hDe - p * hZe - hN + 0 * hWe
+    linear_combination p * hDe - p * hZe - hN
   rw [hsplit, abs_div, abs_of_pos hD]
   refine div_le_div_of_nonneg_right ?_ hD.le
   rw [hWe, mul_add, abs_le]
@@ -555,8 +555,8 @@ theorem merge_chain_marginal {E : ℕ → Type*} [∀ n, MeasurableSpace (E n)] 
       |(∫⁻ x, K n x ∂message κ μ n).toReal - (∫⁻ x, K n x ∂ν n).toReal| ≤ ∑ i ∈ range (n + 1), (B i * δ i : ℝ) := fun K hK hKB hKb => by
     have fin : ∫⁻ x, K n x ∂ν n ≠ ∞ :=
       ((lintegral_mono (hKB n)).trans_lt (by rw [lintegral_const]; exact ENNReal.mul_lt_top ENNReal.coe_lt_top (measure_lt_top _ _))).ne
-    have a1 := merge_chain κ μ ν hK hKB hKb (fun A hA => (h0 A hA).1) (fun n A hA => (h n A hA).1) n
-    have a2 := merge_chain' κ μ ν hK hKB hKb (fun A hA => (h0 A hA).2) (fun n A hA => (h n A hA).2) n
+    have a1 := merge_chain (δ := fun i => (δ i : ℝ≥0∞)) κ μ ν hK hKB hKb (fun A hA => (h0 A hA).1) (fun n A hA => (h n A hA).1) n
+    have a2 := merge_chain' (δ := fun i => (δ i : ℝ≥0∞)) κ μ ν hK hKB hKb (fun A hA => (h0 A hA).2) (fun n A hA => (h n A hA).2) n
     have fin' : ∫⁻ x, K n x ∂message κ μ n ≠ ∞ := (a1.trans_lt (ENNReal.add_lt_top.2 ⟨fin.lt_top, hS ▸ ENNReal.coe_lt_top⟩)).ne
     have := r fin a1
     have := r fin' a2

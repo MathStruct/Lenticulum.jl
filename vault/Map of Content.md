@@ -46,6 +46,7 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[The Linear Gaussian Chain]] — the worked example: GTSAM's `OdometryExample`, exact marginals against the joint information matrix, and what this library is *not*
 - [[Bethe Free Energy]] — Theorem 23 generalised to graphs; energies add, entropies get a counting correction
 - [[Loopy Message Passing]] — what breaks off a tree, and the monodromy problem
+- [[Errors of Approximate Elimination]] — separate bounds for cutting loops and for merging messages, and converged beliefs that are wrong
 - [[Implicit Differentiation Modulo Latent Symmetries]] — solve in normal directions and test when the observable gradient is unique
 - [[Latent Variables and Identifiable Answers]] — when singular hidden states still give unique answers and gradients
 - [[Square-Root Factors and Gaussian Branches]] — training coordinates, conditional Gaussian solves and branch evidence

@@ -437,4 +437,6 @@ in [[Open Problems in Algebraic Implicit Learning]] §7b, and it lands here.
 And: **check `istree(g)` before believing any number the graph produces.** It is one integer
 subtraction and it decides whether you have an answer or an approximation.
 
-Related: [[Schedules]], [[Bethe Free Energy]], [[Branches and the Discriminant]], [[passing]]
+How wrong a converged run on finite discrete variables can be, and a bound computed from its messages: [[Errors of Approximate Elimination]].
+
+Related: [[Schedules]], [[Bethe Free Energy]], [[Errors of Approximate Elimination]], [[Branches and the Discriminant]], [[passing]]
