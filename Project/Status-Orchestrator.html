@@ -157,12 +157,14 @@ on it, since <code>CI.yml</code> runs only for pull requests to <code>master</co
 </tbody>
 </table></div>
 <p>No review bot had commented among the recent comments of this repository on 2026-12-27; reviews by other families ran on the local machine.</p>
-<h2 id="handover-of-2026-12-31-for-the-next-orchestrator-session">Handover of 2026-12-31, for the next orchestrator session<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#handover-of-2026-12-31-for-the-next-orchestrator-session" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
-<p>Daniel, 2026-12-31: do Lenticulum tasks until Saturday, 2027-01-02, 04:00 CET, and go on with the next ones; Claude does most of the work, <code>codex</code> and <code>agy</code> review. In the evening he asked the
-orchestrator to bring its work to git, and starts a new one. The weekly allowance of Claude and of Codex begins again on 2027-01-02.</p>
+<h2 id="running-now-2026-12-31-1745-utc">Running now (2026-12-31, 17:45 UTC)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#running-now-2026-12-31-1745-utc" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Daniel, 2026-12-31: do Lenticulum tasks until Saturday, 2027-01-02, 04:00 CET (03:00 UTC), and go on with the next ones; Claude does most of the work, <code>codex</code> and <code>agy</code> review.
+In the evening he added: new tasks may be started until then, to use up the weekly allowance; on Saturday at 04:00 CET the orchestrator is woken by a reminder, <strong>finishes the tasks already started, starts no new ones, and stops</strong>.
+A new orchestrator session took over at 17:35 UTC. The weekly allowance of Claude and of Codex begins again on 2027-01-02 at 04:00 CET; sessions that stop before that push their work, and get a message on Saturday to go on.</p>
 <p><strong>Do not call <code>confirm_repository_trust</code> in the orchestrator session if it is to run unattended.</strong> It allows direct messages to sessions on Daniel’s computer, but from then on no scheduled task or reminder can wake the session
 (measured: <code>ACCESS_DENIED</code>; it cannot be undone), and it switches Auto mode off. Without it the mailbox is the way to the local machine: “Lenticulum Arch” there waits with <code>watch.sh</code>.</p>
-<p>Merged: #285 (Q67), #286 (Q58), #287 (L35). The state of each open pull request is in its last comment by the orchestrator:</p>
+<p>Merged on 2026-12-31: #285 (Q67), #286 (Q58), #287 (L35), #288 (Q63), #291 (T4, first part), #293 (L37). #291 and #293 are class B and not yet read by another family.
+The last correction of #288, in the reference scan <a href="/Lenticulum.jl/code/Mycelium/_residual_sweep_scan!" class="internal" data-slug="code/Mycelium/_residual_sweep_scan!"><code>_residual_sweep_scan!</code></a>, was not read by another family either.</p>
 <div class="table-container"><table>
 <thead>
 <tr>
@@ -173,14 +175,14 @@ orchestrator to bring its work to git, and starts a new one. The weekly allowanc
 </thead>
 <tbody>
 <tr>
-<td>#288, Q63, structured checks</td>
-<td>A</td>
-<td>green checks of its last head; then merge it first, since LO-15 builds on it</td>
+<td>#295, Q60, tests</td>
+<td>B</td>
+<td>green checks after <code>master</code> was merged in; then merge</td>
 </tr>
 <tr>
 <td>#289, V125, Lean</td>
 <td>A</td>
-<td>checks are green; Codex or <code>agy</code> reads the statements (L-016, part 3)</td>
+<td>Codex or <code>agy</code> reads the statements (L-016, part 3)</td>
 </tr>
 <tr>
 <td>#290, Q59, <code>:gmres</code> adjoint</td>
@@ -188,9 +190,9 @@ orchestrator to bring its work to git, and starts a new one. The weekly allowanc
 <td>Codex or <code>agy</code> reads it (L-016, part 2)</td>
 </tr>
 <tr>
-<td>#291, T4, benchmark</td>
-<td>B</td>
-<td>green checks, then merge; the review comes afterwards</td>
+<td>#294, V129, Lean</td>
+<td>A</td>
+<td>Codex or <code>agy</code> reads the statements (L-018)</td>
 </tr>
 <tr>
 <td>#284, F61, small samples</td>
@@ -199,7 +201,7 @@ orchestrator to bring its work to git, and starts a new one. The weekly allowanc
 </tr>
 </tbody>
 </table></div>
-<p>Cloud sessions that end by themselves with a pull request (tag <code>lenticulum-lo</code>; archive each when its pull request is merged; LO-11, LO-13 and LO-14 are finished and wait for that):</p>
+<p>Cloud sessions that end by themselves with a pull request (tag <code>lenticulum-lo</code>; archive each when its pull request is merged; LO-11, LO-12, LO-13 and LO-16 are finished and wait for that):</p>
 <div class="table-container"><table>
 <thead>
 <tr>
@@ -210,35 +212,71 @@ orchestrator to bring its work to git, and starts a new one. The weekly allowanc
 </thead>
 <tbody>
 <tr>
-<td>LO-12</td>
-<td>Q60, tests for <a href="/Lenticulum.jl/source/lib/Mycelium.jl/src/anderson.jl" class="internal" data-slug="source/lib/Mycelium.jl/src/anderson.jl"><code>anderson.jl</code></a>, <a href="/Lenticulum.jl/source/lib/Mycelium.jl/src/blocks.jl" class="internal" data-slug="source/lib/Mycelium.jl/src/blocks.jl"><code>blocks.jl</code></a>, <a href="/Lenticulum.jl/source/lib/Mycelium.jl/src/plates.jl" class="internal" data-slug="source/lib/Mycelium.jl/src/plates.jl"><code>plates.jl</code></a></td>
-<td><code>claude/lo12-q60-coverage</code></td>
-</tr>
-<tr>
 <td>LO-15</td>
 <td>a wrong mean reported as exact on nearly noiseless chains, and a raw <code>MethodError</code>, both found by #291. The most serious open finding</td>
-<td><code>claude/lo15-nearly-noiseless</code>, from the branch of #288</td>
+<td><code>claude/lo15-nearly-noiseless</code></td>
 </tr>
 <tr>
-<td>LO-16</td>
-<td>V129, observable derivatives, Lean</td>
-<td><code>claude/lo16-v129-observable-derivatives</code></td>
+<td>LO-18</td>
+<td>Q68, implicit gradients against independent references</td>
+<td><code>claude/lo18-q68-implicit-gradients</code></td>
 </tr>
 <tr>
-<td>LO-17</td>
-<td>L37, training over queries</td>
-<td><code>claude/lo17-l37-query-training</code></td>
+<td>LO-19</td>
+<td>O2, portable nodes</td>
+<td><code>claude/lo19-o2-portable-nodes</code></td>
+</tr>
+<tr>
+<td>LO-20</td>
+<td>V130, geometry and mass, Lean</td>
+<td><code>claude/lo20-v130-geometry-mass</code></td>
+</tr>
+<tr>
+<td>LO-21</td>
+<td>Q64, the supported release, a proposal</td>
+<td><code>claude/lo21-q64-supported-release</code></td>
+</tr>
+<tr>
+<td>LO-22</td>
+<td>V126, observable error under composition, Lean</td>
+<td><code>claude/lo22-v126-observable-error</code></td>
+</tr>
+<tr>
+<td>LO-23</td>
+<td>V127, rare evidence, Lean</td>
+<td><code>claude/lo23-v127-rare-evidence</code></td>
+</tr>
+<tr>
+<td>LO-24</td>
+<td>V128, approximation after elimination, Lean and a script</td>
+<td><code>claude/lo24-v128-elimination-error</code></td>
+</tr>
+<tr>
+<td>LO-25</td>
+<td>I54 with P40, sparse solves and workspaces, a benchmark</td>
+<td><code>claude/lo25-i54-sparse-solves</code></td>
+</tr>
+<tr>
+<td>LO-26</td>
+<td>I10, incremental inference on trees. <strong>Not running</strong>: see below</td>
+<td><code>claude/lo26-i10-incremental-inference</code></td>
+</tr>
+<tr>
+<td>LO-27</td>
+<td>T4, the second part. <strong>Not running</strong>: see below</td>
+<td><code>claude/lo27-t4-second-part</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>Look first whether one of them waits for an approval: LO-15 to LO-17 were started after Auto mode had gone off in the orchestrator.</p>
-<p>Next, in the order of the <a href="/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>: Q64 (supported release), O2, I54 with P40, I1 and I2, Q68 (L35 is done), V126 to V128 and V130. The done lines of Q59, V125 and T4 are in the texts of their pull requests; move them to
-<a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12" class="internal alias" data-slug="Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a> after the merge, and take Q59, Q60 and L35 out of the order in the index where they still stand.</p>
+<p>About nine cloud sessions can run at once (measured on 2026-12-31: with LO-15 and LO-18 to LO-25 running, the start of the next was refused). A session created beyond that keeps its brief: when another has ended, send it one short message to start; do not
+create it again.</p>
+<p>Next, in the order of the <a href="/Lenticulum.jl/Project/Feature-Backlog/Feature-Backlog" class="internal alias" data-slug="Project/Feature-Backlog/Feature-Backlog">Feature Backlog</a>: I1 and I2 (after LO-15), I56 (after #289), L36 (after #294), F62 (after V130), F63 and I55 (after V128), Q65 and Q66 (after Q64 and O2). The done lines of Q59, Q60, V125 and V129 are in the texts of their pull requests; move them to
+<a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12" class="internal alias" data-slug="Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a> after the merge, and take the rows out of the order and the graph in the index.</p>
 <p>What worked before: open the pull request as soon as the changed packages pass; a second short review of the corrections; one merge into <code>master</code> at a time. The batch of 2026-12-27 is in <a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12" class="internal alias" data-slug="Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a>.
 A cloud session can push to the registry, but not a tag or a GitHub release (403): Daniel publishes those.</p>
 <h2 id="queue-for-the-local-machine">Queue for the local machine<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#queue-for-the-local-machine" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
 <p>On <code>mail/cloud</code>. “Lenticulum Arch” did L-012 and L-013 on 2026-12-31 and had claimed L-015 when its session was archived at 15:06 UTC; nobody works on it now, and no branch of it was pushed.
-Order: L-015 (I32, GPU timings), L-016 (reviews of #290 and #289), L-014 (#284), L-017 (Q69). L-001 (Codex reads the last corrections of December) from 2027-01-02.
+Order: L-015 (I32, GPU timings), L-016 (reviews of #290 and #289), L-018 (review of #294), L-014 (#284), L-017 (Q69). L-001 (Codex reads the last corrections of December) from 2027-01-02.
 <code>dev</code> and <code>dev-danielb</code> follow <code>master</code> after a batch of merges; not done since 2026-12-28.</p>
 <h2 id="waiting-for-daniel">Waiting for Daniel<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#waiting-for-daniel" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
 <ul>
@@ -248,4 +286,4 @@ Order: L-015 (I32, GPU timings), L-016 (reviews of #290 and #289), L-014 (#284),
 <li>Start the weekly GPU check on his computer: <code>bash gpu/check.sh --install-timer</code> (Q67).</li>
 </ul></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="page">This page</button><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
     if (localStorage.graph) document.currentScript.previousElementSibling.open = true
-  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#the-role-daniel-2026-12-27">The role (Daniel, 2026-12-27)</a></li><li><a href="#the-mailbox">The mailbox</a></li><li><a href="#after-a-clear-or-a-compaction">After a clear or a compaction</a></li><li><a href="#which-model">Which model</a></li><li><a href="#pull-requests-and-reviews">Pull requests and reviews</a></li><li><a href="#handover-of-2026-12-31-for-the-next-orchestrator-session">Handover of 2026-12-31, for the next orchestrator session</a></li><li><a href="#queue-for-the-local-machine">Queue for the local machine</a></li><li><a href="#waiting-for-daniel">Waiting for Daniel</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a><p>The ten tasks of 2026-12-27 (<b>Status Orchestrator</b>).</p></li><li><a href="/Lenticulum.jl/Project/Status">Status</a><p>What each needs, and what is next: <b>Status Orchestrator</b>, “Handover of 2026-12-31”.</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div></body></html>
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#the-role-daniel-2026-12-27">The role (Daniel, 2026-12-27)</a></li><li><a href="#the-mailbox">The mailbox</a></li><li><a href="#after-a-clear-or-a-compaction">After a clear or a compaction</a></li><li><a href="#which-model">Which model</a></li><li><a href="#pull-requests-and-reviews">Pull requests and reviews</a></li><li><a href="#running-now-2026-12-31-1745-utc">Running now (2026-12-31, 17:45 UTC)</a></li><li><a href="#queue-for-the-local-machine">Queue for the local machine</a></li><li><a href="#waiting-for-daniel">Waiting for Daniel</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-Done-2026-12">Backlog Done 2026-12</a><p>The ten tasks of 2026-12-27 (<b>Status Orchestrator</b>).</p></li><li><a href="/Lenticulum.jl/Project/Status">Status</a><p>What each needs, and what is next: <b>Status Orchestrator</b>, “Running now”.</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div></body></html>
