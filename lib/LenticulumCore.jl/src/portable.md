@@ -95,7 +95,8 @@ file beside the old one and renames it. Constant arrays of the factor may be cop
 - A file written out by hand from the tables above loads, so the format is pinned by a test and not only by its own writer.
 - Every truncation of a small file and 3000 randomly damaged copies give a `PortableError` or a node, never another error.
 - Once by hand (2026-12-31, not in the repository): the `safetensors` package for Python reads a file of `save_node`, with the shapes reversed as described.
-- Not checked: a big-endian machine (refused), Windows (renaming over a file that is mapped may fail there), files beyond a few kilobytes.
+- Once by hand, a relation of 96 MB (`GaussianFactor(4000 => 2000)`), saved and loaded in different processes, read and mapped: equal.
+- Not checked: a big-endian machine (refused), Windows (renaming over a file that is mapped may fail there).
 
 ## What is left to Q66
 
