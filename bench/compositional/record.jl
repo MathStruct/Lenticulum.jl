@@ -1,7 +1,7 @@
 # One run as one row, and nothing lost: status, claim, verdict and measures of the compositional benchmark (`PROTOCOL.md`).
 
 const COLUMNS = (:family, :case, :seed, :method, :status, :claim, :verdict, :expected, :err_mean, :err_sd, :err_logz, :err_prob,
-                 :err_logodds, :err_abs, :sweeps, :time_s, :alloc_bytes, :detail)
+                 :err_logodds, :err_abs, :sweeps, :time_s, :compile_s, :alloc_bytes, :detail)
 
 "What a method returns. `NaN` or `nothing`: not answered. `claim`: `:exact`, `:converged` or `:none`."
 answer(; mean = nothing, sd = nothing, logz = NaN, prob = nothing, claim = :none, sweeps = nothing, converged = true, detail = "") =
@@ -55,7 +55,7 @@ function run_row(family, case, seed, method, f, ref)
     a = out.value
     warned = isempty(log.texts) ? "" : "warned: " * first(log.texts)
     detail = oneline(join(filter(!isempty, (warned, a.detail)), "; "))
-    base = (; base..., sweeps = a.sweeps, time_s = max(out.time - out.compile_time, 0.0), alloc_bytes = out.bytes)
+    base = (; base..., sweeps = a.sweeps, time_s = max(out.time - out.compile_time, 0.0), compile_s = out.compile_time, alloc_bytes = out.bytes)
     finite(a) || return (; base..., status = "error", claim = "none", verdict = "wrong", detail = oneline("not finite; " * detail))
     claim = !a.converged || !isempty(warned) ? "none" : String(a.claim)
     status = a.converged ? "ok" : "not_converged"

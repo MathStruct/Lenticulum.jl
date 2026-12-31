@@ -16,12 +16,19 @@ using RxInfer: @model, MvNormalMeanCovariance, infer, GraphPPL
         x_prev = x[t]
     end
 end
-"Means and standard deviations of x0 … x_T and log p(y)."
+"""
+Means and standard deviations of x0 … x_T and log p(y). RxInfer refuses a last state without a sensor, and has no rule for the
+transition when that state gets its `Uninformative` factor. So its model ends at the last sensor, and the steps after it are predicted here.
+"""
 function smooth(m, seen)
-    steps = findall(seen)
-    r = infer(model = masked_ssm(; steps, m.T, m.A, m.H, m.Q, m.R, m.μ0, m.P0), data = (y = m.ys[steps],), free_energy = true,
+    steps = findall(seen); L = last(steps)
+    r = infer(model = masked_ssm(; steps, T = L, m.A, m.H, m.Q, m.R, m.μ0, m.P0), data = (y = m.ys[steps],), free_energy = true,
               options = (limit_stack_depth = 100,))
     q = [r.posteriors[:x0]; r.posteriors[:x]]
-    return (; mean = reduce(hcat, RxInfer.mean.(q)), sd = reduce(hcat, [sqrt.([V[1, 1], V[2, 2]]) for V in RxInfer.cov.(q)]), logz = -last(r.free_energy))
+    means, covs = Vector{Float64}[RxInfer.mean.(q)...], Matrix{Float64}[RxInfer.cov.(q)...]
+    for _ in L+1:m.T
+        push!(means, m.A * last(means)); push!(covs, m.A * last(covs) * m.A' + m.Q)
+    end
+    return (; mean = reduce(hcat, means), sd = reduce(hcat, [sqrt.([V[1, 1], V[2, 2]]) for V in covs]), logz = -last(r.free_energy))
 end
 end

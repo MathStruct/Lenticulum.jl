@@ -57,4 +57,4 @@ function main(args)
     check(rows)
 end
 
-main(ARGS)
+abspath(PROGRAM_FILE) == (@__FILE__) && main(ARGS)

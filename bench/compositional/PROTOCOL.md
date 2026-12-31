@@ -56,6 +56,7 @@ One instance gives one number per measure, the largest over all variables.
 - `err_prob`, `err_logodds`: absolute error of a switch probability, and error of its log odds. A rare event can have a small first and a large second.
 - `err_abs`: for `fixtures`, the largest absolute error over the requested values.
 - `time_s`: one call, without compilation (each method runs once on the smallest case before). Building the graph counts.
+- `compile_s`: compilation inside the call, which `time_s` leaves out. After the first run of a method it is what a new structure costs. The tables give the largest of a case.
 - `alloc_bytes`: bytes allocated in that call. It is not the peak memory.
 - `sweeps`: for iterative methods.
 
@@ -84,7 +85,7 @@ The summary gives the median and an interval for the median from order statistic
 `results/<size>.tsv`: lines starting with `#` give the provenance, then a header and one row per run, tab separated, empty where a
 measure does not apply. Columns:
 
-`family case seed method status claim verdict expected err_mean err_sd err_logz err_prob err_logodds err_abs sweeps time_s alloc_bytes detail`
+`family case seed method status claim verdict expected err_mean err_sd err_logz err_prob err_logodds err_abs sweeps time_s compile_s alloc_bytes detail`
 
 `case` is `key=value` pairs separated by `;`. The summary (`results/<size>.md`) is computed from the rows alone:
 `julia bench/compositional/summary.jl results/full.tsv`.
@@ -96,10 +97,14 @@ treewidth, edits of switching graphs, masks on loopy graphs, sequences of many e
 
 ## Changes after the first runs
 
-All of 2026-12-31, after two smoke runs and an aborted full run, before the run whose rows are kept. No threshold and no case was changed.
+All of 2026-12-31, after two smoke runs and three aborted full runs, before the run whose rows are kept. No threshold and no case was changed.
 
 - `chain`, `flooding`: for $T\ge100$ only the first two seeds run, and $T=1000$ not at all, because a message needs two sweeps per step and
   the limit is 1,000. The first full run spent most of its time there. The other seeds are rows with the status `skipped`.
+- `compile_s` is a new column. The third full run showed that each random mask at $T=1000$ costs `tree` about a minute of compilation, which
+  the time without compilation hid. For the same reason `tree` runs that mask at $T=1000$ for two seeds, and skips the others.
+- RxInfer's model ends at the last sensor, and the later steps are predicted by the adapter: its first version failed on every mask without a
+  sensor at the last step, through the adapter and not through a wrong answer of RxInfer.
 - `clamp`: where the library gives marginals but refuses the free energy, the marginals are graded and the refusal is kept in `detail`. Before,
   the whole answer counted as refused.
 - `switching`: the last sensor is a relation to an observed variable instead of a Gaussian factor, because the free energy of the clustered graph fails

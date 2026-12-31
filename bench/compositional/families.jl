@@ -85,7 +85,9 @@ function chain_local(d)
     end
     return answer(; mean = reduce(hcat, means), sd = reduce(hcat, sds))
 end
-const DIRECT = ["tree" => chain_answer, "kalman_smoother" => d -> chain_kalman(d; method = :sequential),
+"A new mask is a new structure, and compiling for T = 1000 takes about a minute."
+chain_tree(d) = d.m.T >= 1000 && get(d, :kind, "") == "half" && d.seed > 2 ? throw(Skip("only two seeds: each random mask of T = 1000 is compiled anew")) : chain_answer(d)
+const DIRECT = ["tree" => chain_tree, "kalman_smoother" => d -> chain_kalman(d; method = :sequential),
                 "kalman_smoother scan" => d -> chain_kalman(d; method = :scan), "smooth_chain" => chain_potential, "dense" => chain_dense]
 
 mask(rng, T, kind) = kind == "all" ? trues(T) : kind == "half" ? BitVector(rand(rng, T) .< 0.5) :
@@ -93,7 +95,7 @@ mask(rng, T, kind) = kind == "all" ? trues(T) : kind == "half" ? BitVector(rand(
 function chain_family()
     instances = map(Iterators.product(1:SEEDS, ("all", "half", "gap", "last"), SMOKE ? (10, 40) : (10, 100, 1000))) do (i, kind, T)
         rng = rng_of(i); m = Chains.ssm_data(rng, T); seen = mask(rng, T, kind)
-        (; case = "T=$T;mask=$kind", seed = i, data = (; m, seen, seed = i), ref = smoother_reference(m; seen))
+        (; case = "T=$T;mask=$kind", seed = i, data = (; m, seen, seed = i, kind), ref = smoother_reference(m; seen))
     end
     methods = Any[DIRECT...; "flooding" => chain_flooding; "local" => chain_local]
     SMOKE || push!(methods, "RxInfer" => d -> answer(; External.smooth(d.m, d.seen)..., claim = :exact))
@@ -328,7 +330,7 @@ function fixtures_family()
         status, claim, verdict = r.status == :error ? ("error", "none", "wrong") : ("ok", "none", r.status == :pass ? "exact" : "wrong")
         verdict == "exact" && c.atol > 1e-6 && (verdict = "close")
         push!(rows, keep((; family = "fixtures", case = String(c.id), seed = 0, method = name, status, claim, verdict, expected = "answer", err_abs = r.error === missing ? nothing : r.error,
-                     time_s = max(t.time - t.compile_time, 0.0), alloc_bytes = t.bytes, detail = oneline("tolerance $(c.atol); " * r.detail))))
+                     time_s = max(t.time - t.compile_time, 0.0), compile_s = t.compile_time, alloc_bytes = t.bytes, detail = oneline("tolerance $(c.atol); " * r.detail))))
     end
     return rows
 end

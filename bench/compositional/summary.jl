@@ -32,6 +32,8 @@ function rate(k, n)
     return @sprintf("%d/%d [%.0f, %.0f]", k, n, 100max(c - w, 0), 100min(c + w, 1))
 end
 milli(x) = short(1000x)
+"The largest, since the first run of a structure pays; empty below 1 ms."
+slowest(v) = (v = filter(!isnan, v); isempty(v) || maximum(v) < 1e-3 ? "–" : milli(maximum(v)))
 overconfident(r) = (r[:claim] == "exact" && r[:verdict] != "exact") || (r[:claim] == "converged" && r[:verdict] == "wrong")
 
 "Markdown tables: an overview by family and method, and one line per case and method."
@@ -49,11 +51,11 @@ function summarise(path)
     for f in families
         R = [r for r in rows if r[:family] == f]
         measures = [k for k in (:err_mean, :err_sd, :err_logz, :err_prob, :err_logodds, :err_abs) if any(r -> !isempty(r[k]), R)]
-        println(io, "## ", f, "\n\n| case | method | ok | ", join(replace.(String.(measures), "err_" => ""), " | "), " | sweeps | ms | MB allocated |\n|", "---|"^(6 + length(measures)))
+        println(io, "## ", f, "\n\n| case | method | ok | ", join(replace.(String.(measures), "err_" => ""), " | "), " | sweeps | ms | compile ms | MB allocated |\n|", "---|"^(7 + length(measures)))
         for c in unique(r[:case] for r in R), m in unique(r[:method] for r in R if r[:case] == c)
             G = [r for r in R if r[:case] == c && r[:method] == m]; col(k; kw...) = interval([number(r, k) for r in G]; kw...)
             println(io, "| ", join((c, "`$m`", "$(count(r -> r[:status] == "ok", G))/$(length(G))", (col(k) for k in measures)..., col(:sweeps; f = x -> string(round(Int, x))),
-                                    col(:time_s; f = milli), col(:alloc_bytes; f = x -> short(x / 1e6))), " | "), " |")
+                                    col(:time_s; f = milli), slowest([number(r, :compile_s) for r in G]), col(:alloc_bytes; f = x -> short(x / 1e6))), " | "), " |")
         end
         println(io)
     end
