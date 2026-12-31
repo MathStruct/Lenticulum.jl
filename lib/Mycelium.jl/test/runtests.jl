@@ -875,9 +875,13 @@ include("block_ad.jl")
 include("store_ad.jl")      # Q22
 
 include("anderson.jl")
+include("anderson_coverage.jl")   # Q60
 include("blocks.jl")
+include("blocks_coverage.jl")   # Q60
 include("plates.jl")
+include("plates_coverage.jl")   # Q60
 include("inference_cache.jl")   # Q11c review regression tests
+include("report_checks.jl")     # Q63: ConvergenceReport property checks
 
 include("ad_matrix.jl")
 include("thread_safety.jl")

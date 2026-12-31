@@ -25,10 +25,10 @@ moves to the done note with its id, and a new row takes the next free number of 
 
 | Track | Start here | Follow through |
 |---|---|---|
-| Correctness | F61 variance, Q63 unchecked properties | Q68 gradient review and F60 sampled messages after the affected regimes are safe |
+| Correctness | F61 variance, Q68 gradient review | F60 sampled messages after the affected regimes are safe |
 | CPU release | Q64 supported combinations, Q60 coverage, O2 portable nodes | Q65 installed-package tests, Q66 restart and migration |
 | Execution | I1, I2, I32, Q59 and I54. Give P40 high priority alongside I54. | I53 plans, I35 grouped kernels and Q6 adjoints. I10 and T6 test repeated edits. |
-| Compositional learning | T4 benchmarks and V125–V130 theory. Start L37 with existing fixtures. | I56 then F64 frozen models, F62 geometry, F63 switching, L36 derivatives and I55 method selection |
+| Compositional learning | V125–V130 theory and the rest of T4 (first part done). | I56 then F64 frozen models, F62 geometry, F63 switching, L36 derivatives and I55 method selection |
 | External validation | T5 physical inverse problems and T6 streaming estimation | Q67 hardware checks before claiming device support. L38 tests acceleration against fixed solvers. |
 
 Keep O2 for persistence. Defer the out-of-core engine, Q16 Sophia compilation, new games, broad structure search, sandpiles and the F9 baseline. Prioritize proofs tied to an inference claim and benchmark existing learners before adding more variants.
@@ -93,8 +93,6 @@ graph TD
   F61 --> F60
   Q64 --> Q65
   O2 --> Q66
-  L35 --> Q68
-  L35 --> L36
   V129 --> L36
   I2 --> I53
   I2 --> I37
@@ -104,7 +102,6 @@ graph TD
   V125 --> I56 --> F64
   V128 --> F63
   V128 --> I55
-  Q63 --> I55
   V130 --> F62
 ```
 

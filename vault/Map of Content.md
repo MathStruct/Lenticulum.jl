@@ -138,6 +138,7 @@ Design notes that cut across the paths.
 - [[Specifications]] — `L-SPEC-nnn`: contracts precise enough to test against, starting with [[L-SPEC-001 The Factor Interface]]
 - [[Feature Backlog]] — every feature still to implement, with its source, its motivation and a proposed priority
 - [[Small Adversarial Cases for Relational Models]] — analytic checks for RQ-001 through RQ-009, T1 through T13 and editable models
+- [[Training over Queries]] — joint training against training on sampled queries at equal compute, scored on rare evidence
 - [[Research Questions]] — open mathematical questions (`RQ-nnn`)
 
 ## Implementation notes

@@ -142,4 +142,24 @@ LenticulumCore.supports_polarity(::ParameterResidual, p::Polarity) =
     end
 end
 
+# Q63: the check queries are type-stable on a vector of checks, and so are the reports' (Mycelium,
+# VariationalDiffusion), whose `property_checks` return a concrete `Vector{PropertyCheck}`.
+@testset "Q63 JET: property checks" begin
+    cs = [PropertyCheck(:a, :verified), PropertyCheck(:b, :unknown; tolerance = (atol = 1e-8, rtol = 1e-6))]
+    @test_opt target_modules = OWN PropertyCheck(:a, :verified, :m, 1e-3, :e, "", "")
+    @test_opt target_modules = OWN PropertyCheck(:a, :verified; tolerance = 1e-3)
+    @test_opt target_modules = OWN PropertyCheck(:a, :verified; tolerance = (atol = 1e-8, rtol = 1e-6))
+    @test_opt target_modules = OWN property_checks(cs)
+    @test_opt target_modules = OWN property_check(cs, :a)
+    @test_opt target_modules = OWN property_status(cs, :a)
+    @test_opt target_modules = OWN properties_with_status(cs, :verified)
+    @test_opt target_modules = OWN has_violations(cs)
+    @test_opt target_modules = OWN all_verified(cs)
+    @test_opt target_modules = OWN all_verified(cs, (:a, :b))
+    @test_opt target_modules = OWN all_verified(cs, [:a, :b])
+    @test_opt target_modules = OWN all_verified(cs, :a; allow_inapplicable = true)
+    @test_opt target_modules = OWN (cs[1] == cs[2])
+    @test_opt target_modules = OWN hash(cs[2], UInt(0))
+end
+
 end
