@@ -46,7 +46,9 @@ using OhMyThreads: DynamicScheduler, Scheduler, SerialScheduler, tforeach
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
 using LenticulumCore: LenticulumCore, AbstractGradientCoupling, DiagonalCoupling,
-    GaussianBelief, dimension, isproper
+    GaussianBelief, PropertyCheck, property_checks, property_check, property_status,
+    all_verified, has_violations, properties_with_status, _show_check_line,
+    dimension, isproper
 using LinearAlgebra: LinearAlgebra, logdet
 
 using LenticulumCore: _first_device, _isimpossible, _device_leaf, _on_device, _matrix, _vector, _entry, _only_entry,
@@ -111,6 +113,7 @@ export flooding_schedule, tree_schedule, GroupedSchedule, grouped_schedule, line
 # --- Passing ---------------------------------------------------------------
 export factor_message, factor_messages, mean_field_message, mean_field_energy, available_channels, step!, sweep!, propagate!, infer!
 export ConvergenceReport
+export PropertyCheck, property_checks, property_check, property_status, all_verified, has_violations, properties_with_status
 # The problem/cache form of inference (Q11c, C8). `init`, `solve` and `solve!` are CommonSolve's
 # verbs and are not re-exported: user code defines its own `solve` (`examples/regime_lines.jl`), and
 # a re-export would refuse that definition. Callers write `using CommonSolve: init, solve!` (or
