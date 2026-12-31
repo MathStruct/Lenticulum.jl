@@ -1,6 +1,7 @@
 # A whole run, of either size: groups of families in processes of their own, and their rows in one file. Included by `compositional.jl`.
-const PARTS = SMOKE ? (["chain", "singular", "clamp"], ["width", "wide", "edits"], ["switching"], ["fixtures"]) :
-                      (["chain", "clamp"], ["width", "wide", "edits"], ["singular", "switching", "fixtures"])     # one core stays free
+const PARTS = SMOKE ? (["chain", "singular", "clamp", "f32_chain"], ["width", "wide", "edits", "masks", "f32_grid"], ["switching", "switching_edits", "f32_switching", "sequences"], ["fixtures", "discrete"]) :
+                      (["chain", "clamp"], ["width", "wide", "edits"], ["singular", "switching", "fixtures", "switching_edits", "f32_switching"],
+                       ["masks", "sequences", "discrete", "f32_chain", "f32_grid"])
 let out = output_folder(ARGS), script = joinpath(dirname(@__DIR__), "compositional.jl"), project = dirname(Base.active_project()), size_ = SMOKE ? "smoke" : "full"
     runs = map(PARTS) do part
         log = joinpath(out, join(part, "-") * ".log")

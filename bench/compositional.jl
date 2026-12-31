@@ -30,6 +30,7 @@ SMOKE || include("compositional/rxinfer.jl")
 include("compositional/reference.jl")
 include("compositional/record.jl")
 include("compositional/families.jl")
+include("compositional/families2.jl")
 
 function main(args)
     BLAS.set_num_threads(1)

@@ -108,13 +108,20 @@ above; what differs is said here. Later changes are listed under "Changes to the
 | `discrete` | side $n\in\{3,4,6,10\}$ of a binary grid (treewidth $n$) × coupling $J\in\{0.2, 0.6, 1.2\}$, all positive or of random sign | unary and pairwise tables, fields at random | forward–backward over whole columns ($2^n$ states), checked against enumeration for $n\le4$ | `flooding`, `flooding+damping`, `residual`, `spanning`, `spanning+anderson`, `cluster` (one, exact), `columns` (one cluster per column) | naive mean field | `local`: each variable from its field |
 | `f32_chain`, `f32_grid`, `f32_switching` | everything in Float32: the chain (length $\times$ noise), the grid (size × variance of the priors), the switching chain (rarity × outlier) | as above | as above, from the Float32 numbers that the model holds | as above | as above | `local`, `prior` |
 
-In the smoke run: two seeds, the small sizes, 6 edits instead of 50.
+In the smoke run: two seeds, the small sizes (binary grids of side 2 and 3), 6 edits instead of 50.
 
 **What counts as a failure.** The verdicts and false confidence as above. In the `f32` families a verdict is `exact` up to $10^{-3}$ instead of
 $10^{-6}$ (about $\sqrt{\varepsilon}$ of Float32 is $3\cdot10^{-4}$), `close` up to 0.1 as before; iterative methods stop at a residual of $10^{-5}$.
 In these families an answer that is not held in Float32 is noted in `detail`. An edited model that answers as before the edit is `wrong` like any
 other. A refusal of `cluster` above its limit of $2^{16}$ joint states is expected from its error message and is still recorded as `needless`,
 since the model has an answer. For the outside competitors and the controls, a failure says something about the instance, not about the library.
+
+### Changes to the second part
+
+All on 2026-12-31, after smoke runs and timing single calls, before the first full run of these families.
+
+- `discrete`: `cluster` at $n=4$ runs for two seeds (about ten seconds a run), `columns` at $n=6$ for one (about 45 s a run); the other seeds are
+  rows with the status `skipped`.
 
 ## Changes after the first runs
 
