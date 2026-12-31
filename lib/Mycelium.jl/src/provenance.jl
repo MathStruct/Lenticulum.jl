@@ -48,13 +48,13 @@ _evidence_ids(x) = throw(ArgumentError(
     "Provenance: give the evidence as a tuple, vector or set of identities, or one Symbol; got $(typeof(x))"))
 
 """
-    provenance(factor, channel::Symbol) -> Union{Nothing,Provenance}
+    declared_provenance(factor, channel::Symbol) -> Union{Nothing,Provenance}
 
 What `factor` declares about its message on `channel`, a [`Provenance`](@ref). The default is `nothing`: not
 declared. Add a method for a factor type that knows; for one frozen model, pass `declarations` to
 [`check_composition`](@ref) instead. Inference never calls this.
 """
-provenance(factor, channel::Symbol) = nothing
+declared_provenance(factor, channel::Symbol) = nothing
 
 """
     CompositionReport
@@ -422,7 +422,7 @@ Compare what the factors declare about their messages ([`Provenance`](@ref)), be
 `GraphBuilder`, before the graph is built (I56). The second form takes the declarations of the messages that meet in
 one variable, `[:parser => Provenance(…), :entity => Provenance(…)]`; `nothing` stands for one that is not declared.
 
-A factor's declaration is [`provenance`](@ref)`(factor, channel)`; `declarations`, by factor and channel name,
+A factor's declaration is [`declared_provenance`](@ref)`(factor, channel)`; `declarations`, by factor and channel name,
 `(parser = (y = Provenance(…),),)`, takes precedence. `targets`, by variable name, says what the product at a
 variable should be: a `Provenance` with its prior, coordinates and reference measure, each optional.
 
@@ -481,7 +481,7 @@ function check_composition(g::Union{FactorGraph,GraphBuilder}; declarations = (;
     for e in g.edges
         f = g.factors[e.factor]
         own = get(get(declarations, f.name, (;)), e.channel, nothing)
-        d = _declared(f.name, own === nothing ? provenance(f.factor, e.channel) : own)
+        d = _declared(f.name, own === nothing ? declared_provenance(f.factor, e.channel) : own)
         push!(of_factor[e.factor], d)
         emits(e.direction) && push!(at_variable[e.variable], d)   # an absorbing edge sends the variable nothing
     end

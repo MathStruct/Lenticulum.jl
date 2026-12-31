@@ -33,7 +33,7 @@ The numbers in a message do not show whether it is $L_i$ or $a_iL_i$. So the gra
 | `evidence` | the identities of the observations in the message at query time; `()` for none. Not the training data |
 
 **Where it lives.** In Mycelium, beside the graph: the beliefs come from LenticulumCore, and every package that defines factors to be composed depends on both. A factor type declares with a method of
-`provenance(factor, channel)`, whose default is `nothing`. A frozen model whose type says nothing is declared at the call, `check_composition(g; declarations = (encoder = (y = Provenance(…),),))`, which takes precedence.
+`declared_provenance(factor, channel)`, whose default is `nothing`. A frozen model whose type says nothing is declared at the call, `check_composition(g; declarations = (encoder = (y = Provenance(…),),))`, which takes precedence.
 Nothing is stored in the graph and no message computation calls either, so a graph without declarations runs as before.
 
 The structural factors declare nothing by themselves. A `PriorFactor` is also used to feed in a stored message, whatever that means, so its type does not settle the question.

@@ -46,7 +46,7 @@ LenticulumCore.channels(d::Declaring) = LenticulumCore.channels(d.f)
 LenticulumCore.supports_polarity(d::Declaring, p::Polarity) = LenticulumCore.supports_polarity(d.f, p)
 LenticulumCore.supported_polarities(d::Declaring) = LenticulumCore.supported_polarities(d.f)
 Mycelium.factor_message(d::Declaring, a::Symbol, b, c, e, ps, st) = Mycelium.factor_message(d.f, a, b, c, e, ps, st)
-Mycelium.provenance(d::Declaring, ::Symbol) = d.declared
+Mycelium.declared_provenance(d::Declaring, ::Symbol) = d.declared
 
 # One random composition on a finite table: y with K states, observations independent given y.
 function table_case(rng)
@@ -137,7 +137,7 @@ end # module I56
         @test Provenance(; evidence = ()).evidence == []
         @test Provenance(; evidence = :x).evidence == [:x]
         @test Provenance(; evidence = Set([1])).evidence == [1]
-        @test provenance(DataFactor(:x, 1.0), :x) === nothing
+        @test declared_provenance(DataFactor(:x, 1.0), :x) === nothing
         L = Provenance(:likelihood; prior = :none)
         @test_throws ArgumentError check_composition(Pair{Symbol,Provenance}[])
         @test_throws ArgumentError check_composition([:a => L, :a => L])
