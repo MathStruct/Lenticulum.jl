@@ -45,6 +45,7 @@ means are off by 67 standard deviations (interval 0.6 to 200) and the log eviden
 a flat prior the same method is right to $2\cdot10^{-8}$, and `kalman_smoother` is right in both. Milder loss: up to $6\cdot10^{-4}$ standard deviations with a flat prior
 and ordinary noise. The documentation of `smooth_chain` recommends `tree_schedule` for such chains. The cause is probably that the
 messages are in information form, where a nearly singular precision matrix loses the small directions; this was not proved.
+**Fixed on 2026-12-31** ([[LP-129 Nearly noiseless Gaussian chains]]); the rows here are from before. The information form was not the cause.
 
 **2. `smooth_chain` has wrong log evidence with small noise.** Means and variances stay good in most cases, but the log evidence is off by 0.04 to 0.4 as soon as one
 noise is $10^{-12}$. It warned in 20 of the 57 wrong or 63 close runs; 47 runs were wrong with a silent claim. The dense solve fails in the same way (67 wrong), so this is the

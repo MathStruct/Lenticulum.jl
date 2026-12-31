@@ -1121,8 +1121,12 @@ the fixed point (provided every stored message is finite), and the loop stops af
 hand-built `TreeSchedule` on a loopy graph, or one that omits tasks or orders them against
 dependencies, is iterated and checked instead. The report calls it **exact** (`report.exact`)
 only when nothing approximated: every node that sends a message declares [`exact_messages`](@ref),
-none is a `MixtureReduction` node, and no factor received a mixture on one edge and sent on
-another (it collapses the mixture to its moments); otherwise `reason` names each of these.
+none is a `MixtureReduction` node, no factor received a mixture on one edge and sent on
+another (it collapses the mixture to its moments), and rounding is estimated to have moved no Gaussian
+mean by more than $(_ROUNDING_TOL) of its standard deviations and no covariance by more than that
+fraction; otherwise `reason` names each of these. Rounding also gives a warning, once per graph. It
+matters when a noise is very small beside other uncertainty or beside the values themselves
+(`rounding.md`); [`kalman_smoother`](@ref) or a wider number type helps there.
 [`ExpectationPropagationRule`](@ref) and [`MeanField`](@ref) messages also depend on the target's
 side, so such graphs are iterated. With damping a tree schedule is iterated and checked like any
 other, since a damped sweep keeps part of each previously stored message. For loopy graphs there
@@ -1296,7 +1300,8 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
     # of each stored message, and an incomplete, misordered or loopy TreeSchedule has no one-sweep
     # guarantee: iterate and check like any schedule.
     if _one_sweep(sched) && iszero(damping) && _tree_exact(g) && _valid_tree_schedule(sched, g)
-        _, st = sweep!(s, g, sched, ps, st; damping)
+        lost = Threads.Atomic{Bool}(false)               # set by a sweep that saw its own digits go (`_chain_warn`)
+        _, st = Base.ScopedValues.with(() -> sweep!(s, g, sched, ps, st; damping), _SWEEP_LOST => lost)
         sname = nameof(typeof(sched))
         if !_all_messages_finite(s, g)
             fp = PropertyCheck(:fixed_point, :unknown; method = :tree_sweep, tolerance = 0.0,
@@ -1312,22 +1317,24 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
                 PropertyCheck[fp, ex]), st
         end
         why = _inexact_reasons(s, g)
+        rounding = _rounding_reason(s, g, lost[], _chain_edges(sched))         # exact in exact arithmetic is not enough (LP-129)
+        rounding === nothing || push!(why, rounding)
         fp = PropertyCheck(:fixed_point, :verified; method = :tree_sweep, tolerance = 0.0,
             evidence = :graph_structure,
             assumptions = "acyclic graph, complete dependency-ordered undamped schedule ($sname), BeliefPropagation/MixtureReduction without cavity-reading messages, finite messages",
             reason = "one undamped tree sweep reaches the message fixed point")
         if isempty(why)
             ex = PropertyCheck(:exact_marginals, :verified; method = :exact_messages_audit,
-                tolerance = nothing, evidence = :graph_and_store,
-                assumptions = "acyclic topology, valid one-sweep schedule, undamped BeliefPropagation, all emitting factors declare exact_messages, no collapsed MixtureBelief; assumes declared factors are exact on encountered input beliefs",
+                tolerance = _ROUNDING_TOL, evidence = :graph_and_store,
+                assumptions = "acyclic topology, valid one-sweep schedule, undamped BeliefPropagation, all emitting factors declare exact_messages, no collapsed MixtureBelief; assumes declared factors are exact on encountered input beliefs; the tolerance bounds the estimated rounding (a mean in its standard deviations, a covariance relative), which reads Gaussian messages in floating point only",
                 reason = "tree schedule: one sweep is exact")
             return ConvergenceReport(true, 1, 0.0, "tree schedule: one sweep is exact", true,
                 PropertyCheck[fp, ex]), st
         end
         joined = join(why, "; ")
-        ex = PropertyCheck(:exact_marginals, :unknown; method = :exact_messages_audit,
-            tolerance = nothing, evidence = :graph_and_store,
-            assumptions = "tree exactness requires exact_messages on every emitting factor, no MixtureReduction, and no collapsed MixtureBelief",
+        ex = PropertyCheck(:exact_marginals, :unknown; method = rounding === nothing ? :exact_messages_audit : :rounding_estimate,
+            tolerance = rounding === nothing ? nothing : _ROUNDING_TOL, evidence = :graph_and_store,
+            assumptions = "tree exactness requires exact_messages on every emitting factor, no MixtureReduction, no collapsed MixtureBelief, and an estimated rounding below the tolerance",
             reason = "one sweep is a fixed point, but exact marginals are not verified: " * joined)
         return ConvergenceReport(true, 1, 0.0,
             "tree schedule: one sweep is the fixed point, not exact: " * joined, false,

@@ -158,6 +158,19 @@ function _split_pinv(V, K)
     return (S + S') / 2
 end
 
+# The mean Λ⁺η (of every column, if η is a matrix) and the covariance Λ⁺ of a precision split as Λ = V K Vᵀ. The mean is computed one factor
+# at a time. `_split_pinv(V, K) * η` is the same number, but each entry of that product cancels terms of the size of the largest covariance times
+# the largest information, and what is left over does not know which direction is the tight one: with
+# precisions 10¹² and 1 the mean was off by many of its standard deviations (LP-129). Here the rounding
+# of Vᵀη stays in the direction it arises in.
+function _split_moments(V, K, η)
+    n = size(V, 1)
+    size(K, 1) == 0 && return _zeros_like(V, promote_type(eltype(V), eltype(η)), size(η)...), _zeros_like(V, eltype(V), n, n)
+    Ki = _spd_inv(K, "the range part of a precision")
+    S = V * Ki * V'
+    return V * (Ki * (V' * η)), (S + S') / 2
+end
+
 # An orthonormal basis of the column space of M (columns below the tolerance dropped). With
 # M = U S Vᵀ at the value and B₀ the first r columns of U: B = B₀ + (I − B₀B₀ᵀ) Δ Vᵣ S⁻¹.
 function _orth(M::AbstractMatrix)
@@ -201,13 +214,19 @@ flat_directions(b::ExtendedGaussian) = b.D
 An orthonormal basis of the directions in which `b` has no variance and is not flat: the linear
 constraints `Hᵀx = Hᵀμ` it imposes exactly.
 """
-function hard_directions(b::ExtendedGaussian{T}) where {T}
+hard_directions(b::ExtendedGaussian) = _support_split(b, "the hard directions of an extended Gaussian")[1]
+
+# (H, V, K): the hard directions, and the covariance on the Gaussian ones as V K Vᵀ. Split on D⊥, not on all
+# of ℝⁿ: Σ is zero along D only to rounding, and an eigenvector of a small variance beside a large one
+# would lean towards D by that rounding over its variance. The mean it fixes then moved with the flat
+# coordinate (LP-129).
+function _support_split(b::ExtendedGaussian{T}, what) where {T}
     n = length(b.μ)
     U = _complement(b.D)                       # D⊥
-    size(U, 2) == 0 && return _zeros_like(U, T, n, 0)
+    size(U, 2) == 0 && return _zeros_like(U, T, n, 0), _zeros_like(U, T, n, 0), _zeros_like(U, T, 0, 0)
     S = U' * b.Σ * U
-    _, _, N = _psd_split((S + S') / 2, "the hard directions of an extended Gaussian")
-    return U * N
+    V, K, N = _psd_split((S + S') / 2, what)
+    return U * N, U * V, K
 end
 
 """
@@ -246,9 +265,8 @@ end
 # hard directions out is how a factor with a smooth density takes a hard input, as it takes a
 # point (`extended_gaussian.md`, "Entropy").
 function _hard_reduction(b::ExtendedGaussian)
-    H = hard_directions(b)
+    H, η, Λ = _hard_and_canonical(b)
     U = _complement(H)
-    η, Λ = _canonical_part(b)
     Λs = U' * Λ * U
     return H * (H' * b.μ), U, U' * η, (Λs + Λs') / 2
 end
@@ -256,9 +274,14 @@ end
 # The quadratic part on the Gaussian directions: Λ = Σ⁺ (zero on the flat and hard directions)
 # and η = Λμ.
 function _canonical_part(b::ExtendedGaussian)
-    V, K, _ = _psd_split(b.Σ, "the covariance of an extended Gaussian")
+    _, V, K = _support_split(b, "the covariance of an extended Gaussian")
     Λ = _split_pinv(V, K)
     return Λ * b.μ, Λ
+end
+function _hard_and_canonical(b::ExtendedGaussian)
+    H, V, K = _support_split(b, "the covariance of an extended Gaussian")
+    Λ = _split_pinv(V, K)
+    return H, Λ * b.μ, Λ
 end
 
 """
@@ -308,8 +331,8 @@ function _flat_split(η::AbstractVector, Λ::AbstractMatrix)
     ηv, Nv = stop_gradient(η), stop_gradient(N)
     Tv = eltype(_values(Λ))
     norm(Nv' * ηv) <= sqrt(eps(float(Tv))) * norm(ηv) || throw(_information_outside_range())
-    S = _split_pinv(V, K)
-    return (S * η, S, N)
+    μ, S = _split_moments(V, K, η)
+    return (μ, S, N)
 end
 function extended(b::DiracBelief)
     v = b.value isa AbstractVector ? float.(b.value) : [float(b.value)]
@@ -387,16 +410,25 @@ end
 function _conjoin(a::ExtendedGaussian, b::ExtendedGaussian; wa::Real = 1, wb::Real = 1, strict::Bool = true)
     n = length(a.μ)
     n == length(b.μ) || throw(DimensionMismatch("beliefs of dimension $n and $(length(b.μ))"))
-    Ha, Hb = hard_directions(a), hard_directions(b)
+    Ha, ηa, Λa = _hard_and_canonical(a)
+    Hb, ηb, Λb = _hard_and_canonical(b)
     # integer weights (the default 1) take the beliefs' float type, so `sqrt` does not widen (P30)
     T = float(promote_type(eltype(a.μ), eltype(b.μ)))
     wa, wb = _weight(wa, T), _weight(wb, T)
     C = vcat(sqrt(wa) .* Ha', sqrt(wb) .* Hb')
     c = vcat(sqrt(wa) .* (Ha' * a.μ), sqrt(wb) .* (Hb' * b.μ))
-    ηa, Λa = _canonical_part(a)
-    ηb, Λb = _canonical_part(b)
     return _from_potential(C, c, wa .* ηa .+ wb .* ηb, wa .* Λa .+ wb .* Λb;
                            strict, scale = max(norm(stop_gradient(a.μ)), norm(stop_gradient(b.μ))))
+end
+
+# A proper Gaussian joins in canonical form. As an extended one it would go through its covariance, where
+# a direction 10¹⁴ times tighter than another is below the rank tolerance and counts as hard: the product then
+# ignored what the other side says along it (LP-129).
+function _conjoin(a::ExtendedGaussian, b::GaussianBelief)
+    isproper(b) || return _conjoin(a, extended(b))
+    length(a.μ) == dimension(b) || throw(DimensionMismatch("beliefs of dimension $(length(a.μ)) and $(dimension(b))"))
+    H, η, Λ = _hard_and_canonical(a)
+    return _from_potential(_matrix(H'), H' * a.μ, η .+ b.η, Λ .+ b.Λ; scale = norm(stop_gradient(a.μ)))
 end
 
 _weight(w::Integer, ::Type{T}) where {T} = T(w)
@@ -439,8 +471,8 @@ function _from_potential(C::AbstractMatrix, c::AbstractVector, η::AbstractVecto
     Λz = N' * Λ * N
     ηz = N' * (η - Λ * x0)
     V, K, W = _psd_split((Λz + Λz') / 2, "the precision of a product")
-    Sz = _split_pinv(V, K)
-    μ = x0 + N * (Sz * ηz)
+    μz, Sz = _split_moments(V, K, ηz)
+    μ = x0 + N * μz
     return ExtendedGaussian(μ, N * Sz * N', N * W)
 end
 
@@ -461,8 +493,7 @@ function preimage(b::ExtendedGaussian, M::AbstractMatrix, c = 0)
     b = _extended_on(device, b)
     M = _on_device(device, M)
     cv = _on_device(device, cv)
-    H = hard_directions(b)
-    η, Λ = _canonical_part(b)
+    H, η, Λ = _hard_and_canonical(b)
     return _from_potential(H' * M, H' * (b.μ .- cv), M' * (η .- Λ * cv), M' * Λ * M;
                            scale = norm(stop_gradient(b.μ)))
 end

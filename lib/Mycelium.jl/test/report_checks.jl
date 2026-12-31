@@ -83,7 +83,7 @@ Mycelium.mean_field_message(f::_Q63MeanFieldPair, target, polarity, beliefs, ps,
         ex = property_check(rep, :exact_marginals)
         @test fp.method === :tree_sweep && fp.tolerance === 0.0 && fp.evidence === :graph_structure
         @test !isempty(fp.assumptions) && !isempty(fp.reason)
-        @test ex.method === :exact_messages_audit && ex.tolerance === nothing && ex.evidence === :graph_and_store
+        @test ex.method === :exact_messages_audit && ex.tolerance === Mycelium._ROUNDING_TOL && ex.evidence === :graph_and_store   # LP-129
         @test !isempty(ex.assumptions) && ex.reason == "tree schedule: one sweep is exact"
     end
 
