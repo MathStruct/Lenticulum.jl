@@ -84,16 +84,33 @@ fresh data points get `p < 0.05`, and the answer to the clamp $x = 1.3$, which c
 
 ## How far an answer can be trusted
 
-`query_report(m, z₀, ρ, ps, st)` answers the query and gathers these checks into one
-`QueryReport`: whether the solve converged to a stable root, the other stable roots reached from
-random starts and where the answer stands among them, the conditioning of the free-coordinate
-Jacobian (the test `implicit_pullback` applies, and the smallest curvature), the round trip, the
-ridge distance (with the dense solver), and,
-with `reference = coverage_reference(...)`, the coverage p-value. `r.flags` lists what failed
-(`:not_converged`, `:unstable`, `:other_roots`, `:not_lowest`, `:ill_conditioned`,
-`:round_trip`, `:off_ridge`, `:atypical`); `trusted(r)` is true when it is empty. A round trip
-that finds no stable point, and a ridge distance of `Inf`, are always flagged; a finite distance
-only against `round_trip_tol` or `ridge_tol`, tolerances in data units that the caller supplies.
+`query_report(m, z₀, ρ, ps, st; require_unique = false, ...)` answers the query and records a
+[`PropertyCheck`](@ref) for each property (`:converged`, `:stable`, `:unique`, `:lowest_energy`,
+`:conditioning`, `:round_trip`, `:ridge`, `:coverage`) in `r.checks` with its status (`:verified`,
+`:violated`, `:unknown` or `:inapplicable`), method, tolerance, evidence source, assumptions and
+reason:
+
+- Without `reference`, `:coverage` stays `:unknown`.
+- Without `round_trip_tol` or `ridge_tol`, a finite distance stays `:unknown` (a nonfinite
+  distance — no stable reversed root, or non-positive normal curvature — is always `:violated`).
+- With `KrylovSolve()`, `:conditioning` and `:ridge` stay `:unknown` because neither
+  ``\operatorname{cond}_1 J_{FF}`` nor the full Jacobian is computed.
+- Multiple valid roots leave `:unique` as `:inapplicable` by default and violate `:unique` only
+  when the caller passes `require_unique = true`.
+
+Read the checks with [`property_checks`](@ref), [`property_check`](@ref),
+[`property_status`](@ref), [`all_verified`](@ref), [`has_violations`](@ref) and
+[`properties_with_status`](@ref).
+
+**Migrating from `trusted`.** The legacy `r.flags` vector (`:not_converged`, `:unstable`,
+`:other_roots`, `:not_lowest`, `:ill_conditioned`, `:round_trip`, `:off_ridge`, `:atypical`) and
+`trusted(r) = isempty(r.flags)` remain for backwards compatibility, but can leave `flags` empty
+when checks were skipped (provided no other legacy flag fires) and flag `:other_roots` on valid
+multivalued queries. Replace `trusted(r)` with `all_verified(r)` (strict: no `:violated` or
+`:unknown` checks — note this cannot be `true` without a `reference`, under `KrylovSolve` with
+free coordinates, or with unset `round_trip_tol`/`ridge_tol` where they apply),
+`all_verified(r, props)` for a chosen property set, or `has_violations(r)` /
+`properties_with_status(r, :unknown)` when inspecting gaps.
 
 ## Samples, not only modes
 
@@ -117,7 +134,11 @@ is split between modes, which local moves cannot. Both `:mala` and `smc` need lo
 
 With ChainRulesCore loaded (Zygote loads it), `implicit_infer` has an `rrule` whose pullback is
 `implicit_pullback`: `Zygote.gradient(ps -> loss(first(implicit_infer(m, z₀, ρ, ps, st)).z), ps)`
-works without unrolling the solver, and gives gradients for `z₀` and `ρ` too.
+works without unrolling the solver, and gives gradients for `z₀` and `ρ` too. `implicit_pullback`
+refuses non-converged states and unstable roots by default (on the dense path, after any orbit
+checks, nonfinite Jacobians and singular folds are diagnosed before stability; `KrylovSolve` checks
+`sol.stable` only); pass `allow_unstable = true` to `implicit_pullback` to explicitly differentiate
+a regular unstable branch.
 
 ## Products of relations
 

@@ -4292,3 +4292,17 @@ references:
     start: "147"
     end: "163"
     doi: "10.1137/1107014"
+  - type: conference-paper
+    title: "Distributionally Robust Neural Networks for Group Shifts: On the Importance of Regularization for Worst-Case Generalization"
+    authors:
+      - family-names: "Sagawa"
+        given-names: "Shiori"
+      - family-names: "Koh"
+        given-names: "Pang Wei"
+      - family-names: "Hashimoto"
+        given-names: "Tatsunori B."
+      - family-names: "Liang"
+        given-names: "Percy"
+    year: 2020
+    collection-title: "International Conference on Learning Representations (ICLR)"
+    url: "https://arxiv.org/abs/1911.08731"

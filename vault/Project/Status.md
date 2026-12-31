@@ -7,14 +7,13 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**2026-12-30.** Daniel handed the lead to the local orchestrator (see `lead.md` on `mail/local`). The GPU setup correction in #285 awaits CI. The small-sample check in #284 needs further work. The local queue and reproductions are in `log.md` on `mail/local`. L-001 waits until January 2.
-
-**Q58** on `claude/q58-precise-evidence` addresses Float32 stopping under precise evidence. See [[LP-124 Findings of the reviews of December 2026]] for the review and checks. The next correctness item after F61 and Q58 is L35, subject to its prerequisites.
+**2026-12-31.** The cloud leads again. L35, Q58 and the GPU script (Q67) are merged; #284 and #288 to #291 are open, and four cloud sessions work on Q60, V129, L37 and on a wrong mean that `tree_schedule` reports as exact on nearly noiseless chains (found by #291).
+What each needs, and what is next: [[Status Orchestrator]], "Handover of 2026-12-31".
 
 **Proposed on 2026-12-29.** [[Backlog F Families]] F65–F69 place finite-field factors in an optional Mycelium package, `FiniteFieldFactors.jl`. FiniteFields R67–R68 supply reference cases and rule learners. Implementation awaits approval.
 
-**Now (2026-12-28).** The ten tasks of 2026-12-27 are merged ([[Status Orchestrator]]), and nothing is running. Codex and Gemini have read the work that was merged since 2026-12-25 without a review: [[LP-124 Findings of the reviews of December 2026]] has 92 findings, and all are corrected or stated as limits (70 to 87 by Lenticulum 1 in #255 and #256, 88 to 92 by the orchestrator).
-The three sessions start no new task until Daniel asks them to. Their finished rows are in [[Backlog Done 2026-12]].
+**Now (2026-12-28).** The ten tasks of 2026-12-27 are merged ([[Status Orchestrator]]), and nothing of that batch is running. Codex and Gemini have read the work that was merged since 2026-12-25 without a review: [[LP-124 Findings of the reviews of December 2026]] has 92 findings, and all are corrected or stated as limits (70 to 87 by Lenticulum 1 in #255 and #256, 88 to 92 by the orchestrator).
+The three old sessions ("Lenticulum 1", "2", "Lean") start no new task until Daniel asks them to. Their finished rows are in [[Backlog Done 2026-12]].
 
 **History.** Finished rows are in [[Backlog Done 2026-12]] and [[Backlog Done 2026-11]], review findings in the problem notes
 ([[Problem Log]]), research proposals in the notes under `vault/Research Questions/`.

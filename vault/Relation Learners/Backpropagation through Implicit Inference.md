@@ -138,13 +138,20 @@ graph anyway.
 ## 6. When the energy is not reduced
 
 The IFT is a statement about a **root**. At a point that is not a root it computes the derivative
-of nothing in particular. `implicit_pullback` therefore refuses non-converged solutions. The
-options, from most to least principled:
+of nothing in particular. `implicit_pullback` therefore refuses non-converged solutions, and by
+default refuses converged unstable roots too: although the IFT formula still gives the derivative
+of the branch of roots through an unstable regular point (invertible $J_{FF}$), a root with
+$\operatorname{sym}J_{FF}\not\succ0$ (a saddle or maximum for a gradient field) is not a member of
+the relation, so differentiating it requires an explicit `allow_unstable = true` request. On the
+dense path (after orbit validation when `generators` are given), nonfinite Jacobians and singular
+or nearly singular folds keep their own diagnosis before the stability check (`KrylovSolve` forms
+no $J_{FF}$ and checks `sol.stable` only; `test/l35_unstable_pullback.jl`). The options, from most
+to least principled:
 
 | situation | what to do |
 |---|---|
 | converged, stable | the adjoint (§2) is exact |
-| converged, **unstable** (saddle or maximum of $\mathcal E$) | do not backpropagate; the point is not in the relation. Restart inference, or anchor with $\rho_y > 0$ |
+| converged, **unstable** (saddle or maximum of $\mathcal E$) | refused by default (`implicit_pullback` throws); the point is not in the relation. Restart inference, anchor with $\rho_y > 0$, or pass `allow_unstable = true` if you explicitly want the derivative of that regular branch |
 | not converged, residual small | continue iterating from the current state (warm start), then backpropagate |
 | not converged, budget exhausted | backpropagate through the **unrolled** last $k$ steps (exact for the truncated map), or use **Jacobian-free** backpropagation (replace $J_{FF}^{-1}$ by the identity, as in JFB), a descent direction under a condition (§9) |
 | no root at all (input outside the relation) | inference returns the nearest ridge point; the residual reports the distance |

@@ -27,3 +27,46 @@ function chain(T; nx = 2, H = [1.0 0.0; 0.0 1.0], A = [1.0 1.0; 0.0 1.0], coupli
     ks = keys(ps)
     return g, NamedTuple{ks}(Tuple(kv[k] for k in ks)), st
 end
+
+# The same chain with position-only sensors and random data, as plain data and as a graph (`rxinfer_baseline.jl`, `compositional.jl`).
+# `q`, `r` and `p` scale the noises and the prior variance of the model (`compositional.jl`); x0 is drawn with p = 1
+function ssm_data(rng, T; q = 1, r = 1, p = 1)
+    A = [1.0 1.0; 0.0 1.0]
+    H = [1.0 0.0]
+    Q = q * [0.05 0.0; 0.0 0.02]
+    R = r * fill(0.5, 1, 1)
+    μ0, P0 = [0.0, 1.0], Matrix(1.0I, 2, 2)
+    x = μ0 + cholesky(P0).L * randn(rng, 2)
+    ys = Vector{Vector{Float64}}(undef, T)
+    for t in 1:T
+        x = A * x + cholesky(Q).L * randn(rng, 2)
+        ys[t] = H * x + sqrt(R[1]) * randn(rng, 1)
+    end
+    return (; A, H, Q, R, μ0, P0 = p * P0, ys, T)
+end
+
+# `seen[t]`: whether step t has a sensor
+function ssm_lenticulum_graph(m; seen = trues(m.T))
+    gb = GraphBuilder()
+    for t in 0:m.T; variable!(gb, Symbol(:x, t), 2); end
+    factor!(gb, :prior, GaussianPrior(:x, m.μ0, m.P0)); connect!(gb, :prior, :x, :x0)
+    for t in 1:m.T
+        f, h, d, y = Symbol(:f, t), Symbol(:h, t), Symbol(:d, t), Symbol(:y, t)
+        factor!(gb, f, GaussianFactor(2 => 2; noise = m.Q, channels = (:a, :b)))
+        connect!(gb, f, :a, Symbol(:x, t - 1)); connect!(gb, f, :b, Symbol(:x, t))
+        seen[t] || continue
+        variable!(gb, y, 1)
+        factor!(gb, h, GaussianFactor(2 => 1; noise = m.R, channels = (:a, :b)))
+        connect!(gb, h, :a, Symbol(:x, t)); connect!(gb, h, :b, y)
+        factor!(gb, d, DataFactor(:v, m.ys[t])); connect!(gb, d, :v, y; direction = Emitting())
+    end
+    g = validate(build(gb))
+    ps0 = LuxCore.initialparameters(Xoshiro(0), g)
+    kv = Dict{Symbol,Any}(pairs(ps0))
+    for t in 1:m.T
+        kv[Symbol(:f, t)] = (A = m.A, b = zeros(2))
+        seen[t] && (kv[Symbol(:h, t)] = (A = m.H, b = zeros(1)))
+    end
+    ps = NamedTuple{keys(ps0)}(Tuple(kv[k] for k in keys(ps0)))
+    return g, ps, LuxCore.initialstates(Xoshiro(0), g)
+end
