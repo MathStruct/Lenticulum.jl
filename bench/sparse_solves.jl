@@ -1,0 +1,192 @@
+# Which linear solver for the library's systems (I54, for the default of P40): block QR, sparse Cholesky, Schur
+# elimination and preconditioned Krylov, fresh and with a reused plan, on chains, grids, plates and rank loss; and
+# GMRES with its restarts, in-house and Krylov.jl, on the message adjoint. Plan, criteria and results:
+# `bench/sparse_solves.md`.
+# Run:  julia -t 1 --project=bench bench/sparse_solves.jl            (PART=rows, adjoint or load for one part; SEEDS="2 3")
+#       julia --project=bench bench/sparse_solves.jl summary DIR     the tables again from the raw rows in DIR
+# Raw rows go to `$OUT` (default `~/.cache/lenticulum/sparse_solves/`) as `rows_<seeds>.tsv`,
+# `adjoint.tsv` and `load.tsv`. Seed 1 is timed: run it alone on the machine, the others in parallel if you like.
+# Smoke: LENTICULUM_SMOKE=true (bench/smoke.jl) runs every method once on the smallest member of each family.
+@isdefined(provenance) || include(joinpath(@__DIR__, "provenance.jl"))
+abspath(PROGRAM_FILE) == (@__FILE__) && provenance()
+
+using ADTypes, DifferentiationInterface, ImplicitSolvers, Krylov, Lenticulum, LenticulumCore, LinearAlgebra, Mycelium, MyceliumLearning
+using Printf, Random, SparseArrays, Statistics, Zygote
+using ImplicitSolvers: init, DenseSolve, GMRES, MINRES, KrylovJL, LinearSystem, InPlace, FixedPointOperator, Tolerance
+
+include(joinpath(@__DIR__, "divider.jl"))              # grid_graph; defines SMOKE
+include(joinpath(@__DIR__, "..", "benchmark", "kalman.jl"))
+include("sparse_solves/problems.jl")
+include("sparse_solves/direct.jl")
+include("sparse_solves/krylov.jl")
+include("sparse_solves/message_adjoint.jl")
+include("sparse_solves/summary.jl")
+
+# Minimum and median time and the bytes of one warm call.
+function timed(f, smoke; budget = 0.12)
+    f()
+    GC.gc()
+    bytes = @allocated f()
+    times = Float64[]
+    start = time()
+    while isempty(times) || (!smoke && length(times) < 200 && time() - start < budget)
+        push!(times, @elapsed f())
+    end
+    return (min = minimum(times), median = median(times), bytes = bytes)
+end
+
+struct Answer
+    x::Vector{Float64}
+    w::Vector{Float64}
+    d̄::Vector{Float64}
+    R̄::Vector{Float64}          # on the entries of R
+    e::Vector{Float64}
+    r::Vector{Float64}
+    z::Vector{Float64}
+end
+Answer(s::Rows) = ((m, n) = size(s.R); Answer(zeros(n), zeros(n), zeros(m), zeros(nnz(s.R)), zeros(m), zeros(n), zeros(n)))
+
+function gradients!(a::Answer, s::Rows)
+    mul!(a.d̄, s.R, a.w)
+    mul!(a.e, s.R, a.x)
+    a.e .-= s.d
+    @inbounds for j in axes(s.R, 2), q in nzrange(s.R, j)
+        i = rowvals(s.R)[q]
+        a.R̄[q] = -a.e[i] * a.w[j] - a.d̄[i] * a.x[j]
+    end
+    return a
+end
+
+# The whole operation; true if the method claims success.
+function answer!(a::Answer, plan, s::Rows, g, correct)
+    ok = refill!(plan, s)
+    solution!(a.x, plan)
+    solution!(a.w, plan, g)
+    if correct
+        mul!(a.e, s.R, a.x); a.e .= s.d .- a.e; mul!(a.r, s.R', a.e)
+        solution!(a.z, plan, a.r); a.x .+= a.z
+        mul!(a.e, s.R, a.w); mul!(a.r, s.R', a.e); a.r .= g .- a.r
+        solution!(a.z, plan, a.r); a.w .+= a.z
+    end
+    gradients!(a, s)
+    return plan isa KrylovPlan ? plan.converged : ok
+end
+
+# The reference: x (or the readout), d̄ and R̄ on the entries of R.
+function reference(s::Rows)
+    m, n = size(s.R)
+    I, J, _ = findnz(s.R)
+    g = cotangent(s)
+    if s.C !== nothing
+        S = LenticulumCore.RowQR(Matrix(s.R), s.d)
+        ad = LenticulumCore.readout_adjoint(S, Matrix(s.C), s.ȳ)
+        return (kind = "dense RowQR, rank $(LinearAlgebra.rank(S)) of $n", y = LenticulumCore.readout(S, Matrix(s.C)),
+                d̄ = ad.offsets, R̄ = [ad.rows[i, j] for (i, j) in zip(I, J)], N = LenticulumCore.free_directions(S))
+    elseif n <= 130
+        R, d = BigFloat.(Matrix(s.R)), BigFloat.(s.d)
+        T = UpperTriangular(qr(R).R)
+        x = T \ (T' \ (R' * d))
+        w = T \ (T' \ BigFloat.(g))
+        kind = "dense BigFloat"
+    elseif n <= 2100
+        S = LenticulumCore.RowQR(Matrix(s.R), s.d)
+        x, w = LenticulumCore.solution(S), nothing
+        ad = LenticulumCore.solution_adjoint(S, g)
+        return (kind = "dense RowQR", y = x, d̄ = ad.offsets, R̄ = [ad.rows[i, j] for (i, j) in zip(I, J)], N = nothing)
+    else
+        P = setprecision(() -> BlockQR(s, BigFloat), BigFloat, 128)
+        x, w = setprecision(BigFloat, 128) do
+            refill!(P, s)
+            solution!(zeros(BigFloat, n), P), solution!(zeros(BigFloat, n), P, g)
+        end
+        kind = "sparse BigFloat (not dense)"
+    end
+    R = s.R
+    e, d̄ = R * x - s.d, R * w
+    return (kind = kind, y = Float64.(x), d̄ = Float64.(d̄), R̄ = Float64.([-e[i] * w[j] - d̄[i] * x[j] for (i, j) in zip(I, J)]), N = nothing)
+end
+
+relative(a, b) = all(isfinite, a) ? norm(a - b) / norm(b) : Inf
+function errors(a::Answer, s::Rows, ref)
+    ref.N === nothing && return relative(a.x, ref.y), max(relative(a.d̄, ref.d̄), relative(a.R̄, ref.R̄))
+    # below full rank: the readout, and the gradient that every gauge projects to (`row_qr.md` §6)
+    all(isfinite, a.x) && all(isfinite, a.w) || return Inf, Inf
+    b = deepcopy(a)
+    b.x .-= ref.N * (ref.N' * b.x); b.w .-= ref.N * (ref.N' * b.w)
+    gradients!(b, s)
+    return relative(s.C * a.x, ref.y), max(relative(a.d̄, ref.d̄), relative(b.R̄, ref.R̄))
+end
+function residuals(a::Answer, s::Rows, g)
+    all(isfinite, a.x) && all(isfinite, a.w) || return Inf, Inf
+    return norm(s.R' * (s.R * a.x - s.d)) / norm(s.R' * s.d), norm(s.R' * (s.R * a.w) - g) / norm(g)
+end
+
+const DIRECT = ["dense Cholesky" => DenseCholesky, "block QR" => BlockQR, "SPQR" => SPQR,
+                "Cholesky" => SparseCholesky, "Schur" => Schur]
+
+# Other values on the same structure: what a reused plan has seen before.
+other(s::Rows) = (r = Xoshiro(99); Rows(s.family, s.param, SparseMatrixCSC(size(s.R)..., SparseArrays.getcolptr(s.R), rowvals(s.R),
+                  nonzeros(s.R) .* (1 .+ rand(r, nnz(s.R)) ./ 4)), reverse(s.d), s.blocks, s.C, s.ȳ))
+
+const COLUMNS = ("family", "param", "m", "n", "nnzR", "seed", "method", "claims", "iterations", "stored", "fresh_ms", "fresh_median_ms",
+                 "fresh_bytes", "reused_ms", "reused_median_ms", "reused_bytes", "res_x", "res_w", "err_x", "err_grad", "reuse_diff", "reference")
+
+function rows_study(io, smoke, seeds)
+    println(io, join(COLUMNS, '\t'))
+    for make in problems(smoke), seed in seeds
+        s = make(Xoshiro(seed))
+        n, g, ref, before = size(s.R, 2), cotangent(s), reference(s), other(s)
+        methods = Any[(c ? "$name +1" : name, plan, c) for (name, plan) in DIRECT if name != "dense Cholesky" || n <= 600 for c in (false, true)]
+        append!(methods, [(name, plan, false) for (name, plan) in KRYLOV])
+        for (name, make_plan, correct) in methods
+            a, b = Answer(s), Answer(s)
+            plan = prepare!(make_plan(before), before)
+            answer!(b, plan, before, g, correct)
+            claims = answer!(b, plan, s, g, correct)
+            entries, iterations = stored(plan), plan isa KrylovPlan ? plan.iterations : 0
+            fresh_claims = answer!(a, make_plan(s), s, g, correct)
+            difference = all(isfinite, a.x) ? relative([b.x; b.w], [a.x; a.w]) : NaN
+            # the pattern does not depend on the seed, so only the first is timed
+            untimed = (min = NaN, median = NaN, bytes = -1)
+            fresh = seed == 1 ? timed(() -> answer!(a, make_plan(s), s, g, correct), smoke) : untimed
+            again = seed == 1 ? timed(() -> answer!(b, plan, s, g, correct), smoke) : untimed
+            println(io, join((s.family, s.param, size(s.R)..., nnz(s.R), seed, name, claims && fresh_claims, iterations, entries,
+                              1e3fresh.min, 1e3fresh.median, fresh.bytes, 1e3again.min, 1e3again.median, again.bytes,
+                              residuals(b, s, g)..., errors(b, s, ref)..., difference, ref.kind), '\t'))
+            flush(io)
+        end
+        println(stderr, s.family, " ", s.param, " seed ", seed, ", reference ", ref.kind)
+    end
+end
+
+# `using` in fresh processes, with everything precompiled.
+function load_study(io)
+    println("\nLoad time in a fresh process, median of 5 (s)\n")
+    for code in ("using ImplicitSolvers", "using ImplicitSolvers, Krylov", "using MyceliumLearning", "using MyceliumLearning, Krylov")
+        run1() = parse(Float64, readchomp(`$(Base.julia_cmd()) --project=$(Base.active_project()) -e "print(@elapsed(@eval $code))"`))
+        run1()
+        t = median(run1() for _ in 1:(SMOKE ? 1 : 5))
+        @printf("- `%s`: %.2f\n", code, t)
+        println(io, code, '\t', t)
+    end
+end
+
+function main()
+    if !isempty(ARGS) && ARGS[1] == "summary"
+        return summary_tables(ARGS[2])
+    end
+    BLAS.set_num_threads(1)
+    out = mkpath(get(ENV, "OUT", joinpath(homedir(), ".cache", "lenticulum", "sparse_solves")))
+    part = get(ENV, "PART", "all")
+    println("BLAS threads: 1; Krylov ", pkgversion(Krylov), "; rows in ", out)
+    if part in ("all", "rows")
+        checks()
+        seeds = parse.(Int, split(get(ENV, "SEEDS", SMOKE ? "1" : "1 2 3")))
+        open(io -> rows_study(io, SMOKE, seeds), joinpath(out, "rows_$(join(seeds)).tsv"), "w")
+        1 in seeds && summary_tables(out)
+    end
+    part in ("all", "adjoint") && open(io -> message_adjoint(io, SMOKE), joinpath(out, "adjoint.tsv"), "w")
+    part in ("all", "load") && open(load_study, joinpath(out, "load.tsv"), "w")
+    return nothing
+end
+main()
