@@ -55,6 +55,9 @@ proof that the relation or the readout is invariant.
 For a field that is no gradient, an input can also push along the orbit. Then there is no root near the old one, and
 the derivative describes a circle on which the field still turns. This is not tested for.
 
+**Parameters that break the symmetry (V129).** The pullback returns a cotangent for every parameter. An entry is a derivative only for a change that keeps the symmetry: for the sum of $\bar\rho$ over the rotated coordinates, not for one of them, and not for a soft target that leaves the centre. The other entries depend on which
+point of the orbit was found ([[Observable Derivatives at Constant Rank]] §7). This is not refused; `test/f34_orbits.jl` records it.
+
 A network that is only approximately symmetric is refused. Its answers are isolated points, and no orbit.
 
 ## 4. How it is tested

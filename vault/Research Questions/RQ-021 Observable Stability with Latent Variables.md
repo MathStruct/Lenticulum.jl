@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: open; the linear case with fixed rows is answered (2026-12-24).** Area: implicit differentiation. Related: [[Latent Variables and Identifiable Answers]].
+> **Status: open; the linear case with fixed rows is answered (2026-12-24), and nonlinear residuals of constant rank (V129, 2026-12-31, not reviewed).** Area: implicit differentiation. Related: [[Latent Variables and Identifiable Answers]].
 
 > Sources: original to this vault. The linked note gives the derivations and references.
 
@@ -32,6 +32,9 @@ So the certificate needs the old rows only and composes over any number of appen
 nor about gradients in the entries of $A$: these contain $h$ itself and can grow without bound at gain 1. Rounding also sees the size of $h$. [[Composition Experiments]] §13 has an example of each. The rows are
 whitened: the gain is per unit of noise.
 
+**Nonlinear residuals of constant rank** ([[Observable Derivatives at Constant Rank]], proved in Lean, `lean/Lenticulum/ObservableDerivatives.lean`). Near a solution the readout has one value for all solutions with the same parameter if and only if it vanishes on the kernel at every solution near by, not only at one (`invariant_iff`).
+It then has a derivative in the compatible directions, the same from every tangent and every adjoint (`exists_observable`). Two failures at a change of rank, where all linear tests pass at the point: no derivative (`quartic_fold`), and a wrong one (`cubed_square`).
+
 ## What would count as an answer
 
 Give a compositional test for constant-rank branches, including invariance across representatives and a threshold on readout sensitivity. Exhibit failures at rank changes.
@@ -42,4 +45,4 @@ A solver may reject a well-defined answer or silently return gradients that depe
 
 ## Leads
 
-L27 is done ([[Composition Experiments]] §13). Open: residuals that are not linear, where the rows change with the state, and a bound on the parameter gradient that uses the size of the hidden state.
+L27 is done ([[Composition Experiments]] §13). Open: a compositional test for constant rank after a graph edit, a size of the neighbourhood, and a bound on the parameter gradient that uses the size of the hidden state.

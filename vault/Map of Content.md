@@ -47,6 +47,7 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[Bethe Free Energy]] — Theorem 23 generalised to graphs; energies add, entropies get a counting correction
 - [[Loopy Message Passing]] — what breaks off a tree, and the monodromy problem
 - [[Implicit Differentiation Modulo Latent Symmetries]] — solve in normal directions and test when the observable gradient is unique
+- [[Observable Derivatives at Constant Rank]] — which derivatives of an observable survive a hidden state that is not unique, and how they fail where the rank changes (V129)
 - [[Latent Variables and Identifiable Answers]] — when singular hidden states still give unique answers and gradients
 - [[Square-Root Factors and Gaussian Branches]] — training coordinates, conditional Gaussian solves and branch evidence
 - [[Curvature of Soft Switches]] — when a small matrix certifies negative and zero curvature
