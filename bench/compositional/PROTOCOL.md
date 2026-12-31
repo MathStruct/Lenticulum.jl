@@ -93,3 +93,15 @@ measure does not apply. Columns:
 
 Learned and nonlinear relations in a graph (folds, tangencies: only through `fixtures`), discrete graphs of larger
 treewidth, edits of switching graphs, masks on loopy graphs, sequences of many edits, Float32, GPUs, training.
+
+## Changes after the first runs
+
+All of 2026-12-31, after two smoke runs and an aborted full run, before the run whose rows are kept. No threshold and no case was changed.
+
+- `chain`, `flooding`: for $T\ge100$ only the first two seeds run, and $T=1000$ not at all, because a message needs two sweeps per step and
+  the limit is 1,000. The first full run spent most of its time there. The other seeds are rows with the status `skipped`.
+- `clamp`: where the library gives marginals but refuses the free energy, the marginals are graded and the refusal is kept in `detail`. Before,
+  the whole answer counted as refused.
+- `switching`: the last sensor is a relation to an observed variable instead of a Gaussian factor, because the free energy of the clustered graph fails
+  when only a Gaussian factor is left outside the cluster. The model is the same. The failure is described in the pull request of T4.
+- The smoke run is split over four processes, since nearly all of it is compilation. Its times are therefore not comparable with the full run's.

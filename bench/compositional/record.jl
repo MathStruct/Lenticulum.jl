@@ -70,3 +70,6 @@ cell(x::AbstractFloat) = @sprintf("%.6g", x)
 cell(x) = replace(string(x), r"[\t\r\n]" => " ")
 write_header(io) = println(io, join(COLUMNS, '\t'))
 write_row(io, r) = println(io, join((cell(get(r, c, nothing)) for c in COLUMNS), '\t'))
+"Rows are written as soon as they exist, so that an interrupted run keeps them."
+const SINK = Ref{IO}(devnull)
+keep(r) = (write_row(SINK[], r); flush(SINK[]); r)

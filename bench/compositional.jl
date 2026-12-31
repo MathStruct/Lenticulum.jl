@@ -9,9 +9,14 @@
 # The summary is computed from the rows: julia bench/compositional/summary.jl <file.tsv>
 #
 # Results and what they mean: `vault/Gaussian Graphs/Compositional Benchmark.md`.
+const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
+include("compositional/summary.jl")
+if SMOKE && all(startswith("--"), ARGS)
+    include("compositional/parallel.jl")     # nearly all of the smoke run is compilation: four processes, then one table
+    exit()
+end
 using Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, LuxCore, Random, Printf, Logging
 @isdefined(provenance) || include(joinpath(@__DIR__, "provenance.jl"))
-const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
 
 # The models of other benchmarks, without their runs. RxInfer takes long to load and compile, so it runs only at full size.
 module Wide; include("gain_bounds.jl"); end                # wide_graph; and grid_graph by way of divider.jl
@@ -25,25 +30,23 @@ SMOKE || include("compositional/rxinfer.jl")
 include("compositional/reference.jl")
 include("compositional/record.jl")
 include("compositional/families.jl")
-include("compositional/summary.jl")
 
 function main(args)
     BLAS.set_num_threads(1)
     named = filter(a -> !startswith(a, "--"), args)
     unknown = setdiff(named, first.(FAMILIES)); isempty(unknown) || error("unknown families: ", join(unknown, ", "))
-    size_ = SMOKE ? "smoke" : "full"
-    out = something((a[7:end] for a in args if startswith(a, "--out="))..., get(ENV, "OUT", SMOKE ? mktempdir() : joinpath(@__DIR__, "compositional", "results")))
-    mkpath(out)
+    size_ = SMOKE ? "smoke" : "full"; out = output_folder(args)
     name = isempty(named) ? size_ : size_ * "-" * join(named, "-")
     path = joinpath(out, name * ".tsv")
     rows = Any[]
     open(path, "w") do io
         print(io, "# "); provenance(io)
         println(io, "# T4 compositional benchmark, size ", size_, "; protocol: bench/compositional/PROTOCOL.md"); write_header(io)
+        SINK[] = io
         for (family, run_family) in FAMILIES
             isempty(named) || family in named || continue
             seconds = @elapsed new = run_family()
-            foreach(r -> write_row(io, r), new); flush(io); append!(rows, new)
+            append!(rows, new)
             @printf("%-10s %5d rows  %6.1f s\n", family, length(new), seconds); flush(stdout)
         end
     end

@@ -12,7 +12,7 @@ function sweep_family(family, instances, methods; warmup = first(instances))
     for (_, f) in methods
         try; Logging.with_logger(() -> f(warmup.data), Warnings(String[])); catch; end
     end
-    return [run_row(family, x.case, x.seed, name, () -> f(x.data), x.ref) for x in instances for (name, f) in methods]
+    return [keep(run_row(family, x.case, x.seed, name, () -> f(x.data), x.ref)) for x in instances for (name, f) in methods]
 end
 
 # ── chain, singular, clamp ───────────────────────────────────────────────────────────────────────────────
@@ -25,7 +25,8 @@ function chain_answer(d; schedule = tree_schedule, kw...)
                   claim = claim_of(rep), rep.converged, rep.sweeps, detail = rep.exact ? "" : rep.reason)
 end
 function chain_flooding(d)
-    # a message crosses one factor in two sweeps, and has to go through the chain
+    # a message crosses one factor in two sweeps, and has to go through the chain: the cost grows like T^2
+    d.m.T >= 100 && d.seed > 2 && throw(Skip("only two seeds: several seconds a run"))
     2 * d.m.T > SWEEPS && throw(Skip("information needs at least $(2 * d.m.T) sweeps, the limit is $SWEEPS"))
     chain_answer(d; schedule = flooding_schedule, maxsweeps = SWEEPS, tol = TOL)
 end
@@ -92,7 +93,7 @@ mask(rng, T, kind) = kind == "all" ? trues(T) : kind == "half" ? BitVector(rand(
 function chain_family()
     instances = map(Iterators.product(1:SEEDS, ("all", "half", "gap", "last"), SMOKE ? (10, 40) : (10, 100, 1000))) do (i, kind, T)
         rng = rng_of(i); m = Chains.ssm_data(rng, T); seen = mask(rng, T, kind)
-        (; case = "T=$T;mask=$kind", seed = i, data = (; m, seen), ref = smoother_reference(m; seen))
+        (; case = "T=$T;mask=$kind", seed = i, data = (; m, seen, seed = i), ref = smoother_reference(m; seen))
     end
     methods = Any[DIRECT...; "flooding" => chain_flooding; "local" => chain_local]
     SMOKE || push!(methods, "RxInfer" => d -> answer(; External.smooth(d.m, d.seen)..., claim = :exact))
@@ -122,8 +123,9 @@ function clamp_answer(d; noise)
     st = merge(st, NamedTuple(n => (;) for n in names))
     marg, rep, _, s = infer!(g, tree_schedule(g), ps, st)
     x = [marg[Symbol(:x, t)] for t in 0:d.m.T]
-    F = first(scalar_free_energy(s, g, ps, st))
-    return answer(; mean = reduce(hcat, belief_mean.(x)), sd = reduce(hcat, sd_of.(x)), logz = -F, claim = claim_of(rep), rep.converged, rep.sweeps, detail = rep.exact ? "" : rep.reason)
+    # the free energy can be refused where the marginals are not; then the marginals are the answer
+    logz, why = try -first(scalar_free_energy(s, g, ps, st)), "" catch e; e isa ArgumentError || rethrow(); NaN, "free energy refused: " * sprint(showerror, e) end
+    return answer(; mean = reduce(hcat, belief_mean.(x)), sd = reduce(hcat, sd_of.(x)), logz, claim = claim_of(rep), rep.converged, rep.sweeps, detail = rep.exact ? why : rep.reason * why)
 end
 function clamp_family()
     T = SMOKE ? 5 : 20; at = T ÷ 2
@@ -154,7 +156,7 @@ function graph_cluster(g, ps, st)
     gc = cluster(g, :all, [f.name for f in g.factors if f.id != outside])
     pc = cluster_parameters(gc, ps)
     _, rep, _, s = infer!(gc, tree_schedule(gc), pc, (;))
-    b = [cluster_marginal(s, gc, :all, v.name, pc.all) for v in g.variables]
+    b = [cluster_marginal(s, gc, :all, v.name, pc) for v in g.variables]
     return answer(; mean = [belief_mean(x)[1] for x in b], sd = [sd_of(x)[1] for x in b], logz = -first(scalar_free_energy(s, gc, pc, (;))),
                   claim = claim_of(rep), rep.converged, rep.sweeps, detail = rep.exact ? "" : rep.reason)
 end
@@ -191,7 +193,7 @@ function edited(rng, kind, n, pv; seed)
     g, ps, st, = Wide.grid_graph(n, pv; seed)
     node() = Symbol(:x, rand(rng, 1:n), :_, rand(rng, 1:n))
     link(q = 1.0) = (A = (a = ones(1, 1), b = -ones(1, 1)), c = [0.0])
-    with(b, ps, st) = (g = validate(build(b)); k = Tuple(f.name for f in g.factors); (g, NamedTuple{k}(ps), NamedTuple{k}(st)))
+    with(b, ps, st) = (new = validate(build(b)); k = Tuple(f.name for f in new.factors); (new, NamedTuple{k}(ps), NamedTuple{k}(st)))
     function sensor()
         b = GraphBuilder(g); factor!(b, :sensor, GaussianPrior(:x, [3randn(rng)], fill(0.1, 1, 1))); connect!(b, :sensor, :x, node())
         with(b, merge(ps, (sensor = (;),)), merge(st, (sensor = (;),)))
@@ -232,13 +234,19 @@ end
 
 # ── switching: rare × conflicting ────────────────────────────────────────────────────────────────────────
 
-"The switching chain `c` as a graph: x_t with its sensor as a prior factor, s_t with tables."
+"""
+The switching chain `c` as a graph: x_t with its sensor as a prior factor, s_t with tables. The last sensor is a relation to an
+observed variable, so that something other than a belief is left outside when everything is clustered.
+"""
 function switching_graph(c)
     n = length(c.y); b = GraphBuilder(); ps = Dict{Symbol,Any}()
     foreach(t -> variable!(b, Symbol(:x, t), 1), 1:n); foreach(t -> variable!(b, Symbol(:s, t), 2), 1:n-1)
     add!(name, f, edges, p = (;)) = (factor!(b, name, f); foreach(((ch, v),) -> connect!(b, name, ch, v), edges); ps[name] = p)
     add!(:start, GaussianPrior(:x, [c.m], fill(c.v, 1, 1)), [(:x, :x1)])
-    foreach(t -> add!(Symbol(:sensor, t), GaussianPrior(:x, [c.y[t]], fill(c.r, 1, 1)), [(:x, Symbol(:x, t))]), 1:n)
+    foreach(t -> add!(Symbol(:sensor, t), GaussianPrior(:x, [c.y[t]], fill(c.r, 1, 1)), [(:x, Symbol(:x, t))]), 1:n-1)
+    variable!(b, :y, 1); factor!(b, :data, DataFactor(:v, [c.y[n]])); connect!(b, :data, :v, :y; direction = Emitting()); ps[:data] = (;)
+    add!(Symbol(:sensor, n), LinearConstraintFactor((x = 1, y = 1), 1; noise = fill(c.r, 1, 1)), [(:x, Symbol(:x, n)), (:y, :y)],
+         (A = (x = ones(1, 1), y = -ones(1, 1)), c = [0.0]))
     add!(:first, TableFactor((k = 2,), log.(c.first)), [(:k, :s1)])
     foreach(t -> add!(Symbol(:table, t), TableFactor((k = 2, l = 2), log.(c.P)), [(:k, Symbol(:s, t)), (:l, Symbol(:s, t + 1))]), 1:n-2)
     for t in 1:n-1                                     # x_{t+1} = a_s x_t + b_s + noise of variance q_s
@@ -259,11 +267,11 @@ end
 function switching_cluster(c; width = nothing)
     g, ps, st = switching_graph(c); n = length(c.y)
     if width === nothing
-        gc = cluster(g, :all, [f.name for f in g.factors if f.name !== :start]); pc = cluster_parameters(gc, ps)
+        gc = cluster(g, :all, [f.name for f in g.factors if f.name !== :data]); pc = cluster_parameters(gc, ps)
         _, rep, _, s = infer!(gc, tree_schedule(gc), pc, (;))
         # the switch of each step carries the weight 1/2 in its RegimeFactor
         logz = -first(scalar_free_energy(s, gc, pc, (;))) + (n - 1) * log(2)
-        return read_switching(v -> cluster_marginal(s, gc, :all, v, pc.all), n; logz, claim = claim_of(rep), rep.converged, rep.sweeps)
+        return read_switching(v -> cluster_marginal(s, gc, :all, v, pc), n; logz, claim = claim_of(rep), rep.converged, rep.sweeps)
     end
     groups = [Symbol(:window, k) => [[Symbol(:step, t) for t in ts]; [Symbol(:table, t) for t in ts if t <= n - 2]; [Symbol(:sensor, t + 1) for t in ts]]
               for (k, ts) in enumerate(Iterators.partition(1:n-1, width))]
@@ -273,7 +281,7 @@ function switching_cluster(c; width = nothing)
         haskey(gc.variable_index, v) && return marginal(s, gc, gc.variable_index[v])
         near = [g.factors[g.edges[e].factor].name for e in g.edges_of_variable[g.variable_index[v]]]
         name = first(only(gr for gr in groups if any(in(last(gr)), near)))
-        cluster_marginal(s, gc, name, v, pc[name])
+        cluster_marginal(s, gc, name, v, pc)
     end
     return read_switching(find, n; claim = claim_of(rep), rep.converged, rep.sweeps, detail = "no log evidence")
 end
@@ -319,8 +327,8 @@ function fixtures_family()
         t = @timed only(A.evaluate(f; suite = [c])); r = t.value
         status, claim, verdict = r.status == :error ? ("error", "none", "wrong") : ("ok", "none", r.status == :pass ? "exact" : "wrong")
         verdict == "exact" && c.atol > 1e-6 && (verdict = "close")
-        push!(rows, (; family = "fixtures", case = String(c.id), seed = 0, method = name, status, claim, verdict, expected = "answer", err_abs = r.error === missing ? nothing : r.error,
-                     time_s = max(t.time - t.compile_time, 0.0), alloc_bytes = t.bytes, detail = oneline("tolerance $(c.atol); " * r.detail)))
+        push!(rows, keep((; family = "fixtures", case = String(c.id), seed = 0, method = name, status, claim, verdict, expected = "answer", err_abs = r.error === missing ? nothing : r.error,
+                     time_s = max(t.time - t.compile_time, 0.0), alloc_bytes = t.bytes, detail = oneline("tolerance $(c.atol); " * r.detail))))
     end
     return rows
 end

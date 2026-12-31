@@ -1,6 +1,9 @@
 # The summary of the compositional benchmark from its rows alone: julia bench/compositional/summary.jl <file.tsv>
 using Printf: @printf, @sprintf
 
+output_folder(args) = mkpath(something((a[7:end] for a in args if startswith(a, "--out="))...,
+    get(ENV, "OUT", get(ENV, "LENTICULUM_SMOKE", "false") == "true" ? mktempdir(; cleanup = false) : joinpath(@__DIR__, "results"))))
+
 function read_rows(path)
     lines = filter(l -> !startswith(l, "#"), readlines(path)); head = Symbol.(split(first(lines), '\t'))
     return [Dict(zip(head, String.(split(l, '\t')))) for l in lines[2:end]]
