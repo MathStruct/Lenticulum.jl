@@ -104,7 +104,7 @@ with Zygote is at least 20 % faster end to end, never more than 5 % slower, and 
 
 ## Results
 
-Julia 1.13.4, Krylov.jl 0.10.14, one Julia and one BLAS thread, a cloud container with an Intel Xeon at 2.30 GHz,
+Julia 1.13.4, Krylov.jl 0.10.14, one Julia and one BLAS thread, in a cloud container with an Intel Xeon at 2.30 GHz,
 2026-12-31. Raw rows: `bench/sparse_solves/results/`, with every table in `tables.md` there. Run with
 `julia -t 1 --project=bench bench/sparse_solves.jl`.
 
@@ -202,7 +202,19 @@ The lengths 12, 20 and 24 were added after the first run.
 The remark of pull request 290 holds: at 16 steps the restart costs 60 iterations instead of 36, and 37 % less time without it.
 The gain is largest just after the longest path exceeds the restart. At 32 steps the tolerance is met before the path ends,
 and a restart as long as the budget still needs 66. A longer basis costs only vectors of length $N$, small beside a Zygote product.
-The two backends take the same iterations everywhere. LOOPS_TEXT
+The two backends take the same iterations everywhere.
+
+On trees $D$ is nilpotent, so GMRES ends after the longest path. The planned loopy grids turned out to test nothing: `grid_graph` has the
+default couplings, which cut every message, so $D=0$ and one iteration suffices (their rows in `adjoint.tsv` and `restart.tsv` say
+only that). The same grids with exact couplings were added (`loops.tsv`; minimum of seven rounds):
+
+| grid | prior variance | N | spectral radius of $D$ | iterations, restart 30 | 60 | budget | ms, 30 | 60 | budget |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3 × 3 | 1 | 132 | 0.729 | 42 | 36 | 36 | 316 | 276 | 274 |
+| 5 × 5 | 1 | 420 | 0.787 | 52 | 47 | 47 | 1312 | 1143 | 1179 |
+| 5 × 5 | 100 | 420 | 0.996 | 150 | 103 | 76 | 3708 | 2765 | 2140 |
+
+With loops and weak priors a restart of 60 still costs iterations, and the whole budget is the fastest, 42 % less time than 30.
 
 ## Verdicts by the criteria
 
@@ -213,7 +225,7 @@ The two backends take the same iterations everywhere. LOOPS_TEXT
   loss, and there the block QR is the one to use: no silent error on any problem or seed. Krylov is not the fastest on every member of any family.
 - **C: worth it, but no code now.** Reuse saves 62 % of the Cholesky's time with identical answers. Nothing in `lib/` solves such a sparse
   system (no file under `lib/*/src` or `lib/*/ext` uses SparseArrays), so there is no caller. The dense and Krylov solves have `LinearCache` already.
-- **D: not met as written.** Only 16 of the planned lengths gains 20 %. With the lengths added later, 16 and 20 do, and the
+- **D: not met as written.** Of the planned lengths only 16 steps gains 20 %. With the rows added later, 20 steps and the loopy grid with weak priors do too, and the
   only loss with a restart of 60 is 5 % at 8 steps, where the iterations are the same and the difference is noise.
 
 ## Recommendation (the decision is Daniel's)
@@ -222,7 +234,8 @@ The two backends take the same iterations everywhere. LOOPS_TEXT
    cheaper in-house gain to try first: a second orthogonalisation only when the first cancelled much. That it closes the gap is an expectation.
 2. **If the library gets a sparse solve of whitened rows** (I10 would be a caller): CHOLMOD on $R^\top R$ with a kept symbolic factor
    and one corrected solve, and a QR when the factorisation refuses or the condition estimate is poor. `RowQR` stays for small dense systems.
-3. **Restart 60 instead of 30 for the message adjoint**, in or after Q59. The evidence is moderate, the cost 30 more vectors.
+3. **A longer restart for the message adjoint**, at least 60 instead of 30, in or after Q59. Criterion D was not met on the planned
+   lengths; the reasons are the later rows (20 steps, the loopy grid with weak priors). The cost is 30 more vectors of length $N$.
 
 ## Not measured
 
