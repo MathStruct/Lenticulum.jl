@@ -207,7 +207,7 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <tr>
 <td>I54</td>
 <td><strong>Sparse solves and reusable workspaces.</strong> Build on I45–I46. Compare block QR, Cholesky where positive definite, Schur elimination and preconditioned Krylov with reused symbolic orderings. Measure fill, bytes, true residual and gradient error against dense references, including rank loss.</td>
-<td>proposed</td>
+<td>done 2026-12-31, not reviewed (<code>bench/sparse_solves.md</code>): on chains, grids, plates and rank loss the sparse Cholesky with a kept symbolic factor is fastest or close to it (at most 3 times the best) and refuses rank loss, where a block QR gives the determined readouts; Krylov does not win; reuse is bit for bit the same and saves 62 % of the Cholesky’s time. No code in <code>lib/</code>, since nothing there solves such a system</td>
 <td>—</td>
 <td>high</td>
 <td><a href="/Lenticulum.jl/Project/Problems/LP-127-Production-readiness-and-compositional-learning" class="internal alias" data-slug="Project/Problems/LP-127-Production-readiness-and-compositional-learning">LP-127 Production readiness and compositional learning</a></td>
