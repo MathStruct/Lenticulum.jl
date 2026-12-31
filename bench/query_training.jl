@@ -13,7 +13,8 @@
 #   masks   -log q(rest | observed), masks drawn uniformly from the 20 trained ones
 #   rare    the same, but the evidence is drawn uniformly from the values seen in the data: weight 1 / frequency
 #   worst   the same as masks, with weights on the masks that rise with their excess loss (group DRO)
-# Controls: the exact table, the table of counts, the joint loss started at the exact parameters, and m = 1/2.
+# Controls: the exact table, the table of counts, the joint loss started at the exact parameters, m = 1/2, and the joint loss
+# with both sources weighted equally (`balanced`, and `restored` with the frequency of the source put back).
 #   julia -t auto bench/query_training.jl     (standard library only; LENTICULUM_SMOKE=true: smaller; OUT=dir: writes tables)
 #   PILOT=true: seeds from 1001, for choosing settings
 using Printf: @printf, @sprintf
@@ -200,7 +201,8 @@ const BINS = (0.1, 0.01, 0.001, 0.0)                           # lower ends of t
 """
 Every query against the exact law p. For one value of the evidence: the total variation of the answers; the calibration
 error of the most probable answer, |confidence - chance of being right|; the recall, the share of the branches (answers
-with p ≥ 0.05) that get at least half of their probability; and whether an impossible answer (p = 0) gets 0.05 or more.
+with p ≥ 0.05) that get at least half of their probability; and whether an impossible answer (p = 0) gets 0.05 or more
+(NaN in `weights`, where no answer is impossible).
 """
 function measure(world, m, p, q, held)
     F = direction(world)
@@ -216,7 +218,7 @@ function measure(world, m, p, q, held)
             c, top = findmax(b)
             branches = findall(>=(0.05), a)
             v = [sum(abs, a .- b) / 2, abs(c - a[top]), count(i -> b[i] >= a[i] / 2, branches) / length(branches),
-                 Float64(any(i -> a[i] == 0 && b[i] >= 0.05, eachindex(a)))]
+                 world == :copy ? Float64(any(i -> a[i] == 0 && b[i] >= 0.05, eachindex(a))) : NaN]
             k = findfirst(<=(P[e + 1] * (1 + 1e-9)), BINS)
             foreach(i -> push!(bins[i, k, h], v[i]), 1:4)
             total += P[e + 1] * v[1]
@@ -236,11 +238,15 @@ end
 # ── one cell: a world, a mass, a number of classes and a way to hold out, for all seeds and arms ─
 "Streams that do not depend on the Julia version, unlike `hash`."
 stream(numbers...) = Xoshiro(foldl((s, n) -> 1009s + n, numbers))
+"Counts of the N samples: the same for every K, arm and way to hold out."
+function data(world, m, seed)
+    rng, c, counts = stream(1, world == :copy ? 1 : 2, round(Int, 1 / m), seed), cumsum(table(world, m)), zeros(STATES)
+    foreach(_ -> counts[draw(rng, c)] += 1, 1:N)
+    return counts
+end
 function run_seed(world, m, K, kind, seed; steps = STEPS, rate = RATE)
     p = table(world, m)
-    rng = stream(1, world == :copy ? 1 : 2, round(Int, 1 / m), seed)               # the same data for every K, arm and way to hold out
-    c, counts = cumsum(p), zeros(STATES)
-    foreach(_ -> counts[draw(rng, c)] += 1, 1:N)
+    counts = data(world, m, seed)
     held = hold_out(stream(2, seed), world, kind)
     masks = setdiff(1:FULL-1, held)
     θ = start(stream(3, K, seed), K)             # the same start for every arm
@@ -255,7 +261,7 @@ function run_seed(world, m, K, kind, seed; steps = STEPS, rate = RATE)
         θ1, _ = train(stream(4, 1, seed), exact_start(world, m), K, counts, masks, :joint; steps, rate)
         out[:from_exact] = measure(world, m, p, model_table(θ1, K), held)
     end
-    @assert out[:exact].rare == 0 && out[:exact].recall == 1 && out[:exact].false_accept == 0 && out[:exact].calibration < 1e-12
+    @assert out[:exact].rare == 0 && out[:exact].recall == 1 && (world == :weights || out[:exact].false_accept == 0) && out[:exact].calibration < 1e-12
     @assert allequal(first.(values(cost))) && first(cost[:joint]) == steps * UNITS
     return (; out, cost)
 end
@@ -269,7 +275,7 @@ end
 show_interval((a, l, h)) = isnan(a) ? "—" : @sprintf("%.3f [%.3f, %.3f]", a, l, h)
 
 const COLUMNS = (:joint, :average, :average_held, :rare, :rare_trained, :rare_held, :common, :calibration, :recall, :false_accept)
-const NAMES = (:exact, :counts, :from_exact, ARMS...)
+const NAMES = (:exact, :counts, :from_exact, ARMS..., :balanced, :restored)
 values_of(runs, arm, column) = [getproperty(r.out[arm], column) for r in runs]
 
 "The criteria of the plan for one cell. `scope` is the measure of the rare direction they are applied to."
@@ -364,9 +370,27 @@ function write_tables(dir, cells)
         println(io, join(["seed", "arm", COLUMNS...], '\t'))
         runs = cells[findfirst(c -> c[1] == MAIN, cells)][2]
         for (seed, r) in zip(SEEDS, runs), arm in NAMES
-            arm == :exact || println(io, join([seed, arm, (number(getproperty(r.out[arm], c)) for c in COLUMNS)...], '\t'))
+            arm != :exact && haskey(r.out, arm) && println(io, join([seed, arm, (number(getproperty(r.out[arm], c)) for c in COLUMNS)...], '\t'))
         end
     end
+end
+
+"""
+Added after the first full run: is it the queries that repair, or the weights? The joint loss on data in which both
+sources have the same weight, so with 1/frequency of S as in `rare`. `balanced` is that model; `restored` is the same
+model times a factor on S that gives S its frequency in the data again. Returns the runs with these two arms added.
+"""
+function balanced(world, m, K, kind, runs)
+    return fetch.([Threads.@spawn begin
+        p, counts = table(world, m), data(world, m, seed)
+        held = hold_out(stream(2, seed), world, kind)
+        by_source = sums(counts, 1)
+        θ, n = train(stream(4, 5, seed), start(stream(3, K, seed), K), K, counts ./ by_source, [FULL], :joint)
+        @assert n == STEPS * UNITS
+        q = model_table(θ, K)
+        back = q .* by_source ./ N ./ sums(q, 1)
+        merge(run, (; out = merge(run.out, Dict(:balanced => measure(world, m, p, q, held), :restored => measure(world, m, p, back, held)))))
+    end for (seed, run) in zip(SEEDS, runs)])
 end
 
 const MAIN = (:copy, 1/64, 4, :random)
@@ -375,6 +399,7 @@ function main()
     cells = Pair[]
     for world in (:copy, :weights), K in CLASSES, kind in (:random, :direction), m in MASSES
         runs = cell(world, m, K, kind)
+        K > 3 && m < 1/2 && kind == :random && (runs = balanced(world, m, K, kind, runs))
         push!(cells, (world, m, K, kind) => runs)
         show_cell(label(world, m, K, kind), runs)
         K == 4 && m == 1/64 && show_bins(runs)
