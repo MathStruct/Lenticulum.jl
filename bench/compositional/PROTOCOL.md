@@ -75,7 +75,7 @@ Every pair of instance and method is a row, also when it fails.
 
 ## Seeds and intervals
 
-Instance $i$ uses `Xoshiro(1000 + i)`, the same for all methods, so methods are compared on equal instances. Full: 10 seeds, smoke: 2.
+Instance $i$ uses `Xoshiro(1000 + i)`, the same for all methods, so methods are compared on equal instances. Full: 10 seeds, smoke: 2. Expensive cases run for two seeds at full size as well (listed under the changes).
 The summary gives the median and an interval for the median from order statistics, without an assumption on the distribution: the second smallest and the second largest of 10
 (coverage 97.9 %), or the smallest and largest of 2 (50 %). For a rate it gives the 95 % interval of Wilson. A deterministic case has no interval.
 `fixtures` and `wide` have no random part and run once.
@@ -97,7 +97,7 @@ treewidth, edits of switching graphs, masks on loopy graphs, sequences of many e
 
 ## Changes after the first runs
 
-All of 2026-12-31, after two smoke runs and three aborted full runs, before the run whose rows are kept. No threshold and no case was changed.
+All of 2026-12-31, after two smoke runs and four aborted full runs, before the run whose rows are kept. No threshold was changed, and no case was removed.
 
 - `chain`, `flooding`: for $T\ge100$ only the first two seeds run, and $T=1000$ not at all, because a message needs two sweeps per step and
   the limit is 1,000. The first full run spent most of its time there. The other seeds are rows with the status `skipped`.
@@ -109,4 +109,7 @@ All of 2026-12-31, after two smoke runs and three aborted full runs, before the 
   the whole answer counted as refused.
 - `switching`: the last sensor is a relation to an observed variable instead of a Gaussian factor, because the free energy of the clustered graph fails
   when only a Gaussian factor is left outside the cluster. The model is the same. The failure is described in the pull request of T4.
-- The smoke run is split over four processes, since nearly all of it is compilation. Its times are therefore not comparable with the full run's.
+- `width`: $n=12$ runs for two seeds, not ten, since one instance takes half a minute. `edits`: a prior variance of 10 is added, and 100 runs for two
+  seeds. There the start, which is not measured, needs more than 5,000 sweeps, and gets up to 10,000. The fourth full run ended in an error at this point.
+- Both sizes are split over processes, one thread each: four for the smoke run, three for the full run (four cores). All methods of a family run in
+  the same process, so they compare with each other; the absolute times contain whatever the processes take from each other.

@@ -11,8 +11,8 @@
 # Results and what they mean: `vault/Gaussian Graphs/Compositional Benchmark.md`.
 const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
 include("compositional/summary.jl")
-if SMOKE && all(startswith("--"), ARGS)
-    include("compositional/parallel.jl")     # nearly all of the smoke run is compilation: four processes, then one table
+if all(startswith("--"), ARGS)
+    include("compositional/parallel.jl")     # groups of families in processes of their own, then one table
     exit()
 end
 using Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, LuxCore, Random, Printf, Logging

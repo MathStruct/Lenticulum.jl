@@ -102,7 +102,7 @@ function chain_family()
     return sweep_family("chain", vec(instances), methods)
 end
 
-power(x) = x == 1 ? "1" : @sprintf("1e%d", round(Int, log10(x)))
+power(x) = x in (1, 10) ? string(Int(x)) : @sprintf("1e%d", round(Int, log10(x)))
 function singular_family()
     levels = (1.0, 1e-6, 1e-12); T = SMOKE ? 5 : 20
     instances = map(Iterators.product(1:SEEDS, levels, levels, (1.0, 1e12))) do (i, r, q, p)
@@ -179,10 +179,11 @@ const LOOPY = ["flooding" => ((g, ps, st),) -> graph_answer(g, ps, st, flooding_
 
 function width_family()
     instances = map(Iterators.product(1:SEEDS, (1.0, 1e2, 1e4), SMOKE ? (2, 4) : (2, 4, 8, 12))) do (i, pv, n)
+        n == 12 && i > 2 && return nothing           # half a minute for one instance
         g, ps, st, = Wide.grid_graph(n, pv; seed = 1000 + i)
         (; case = "n=$n;prior=$(power(pv))", seed = i, data = (g, ps, st), ref = joint_solve(n^2, equations(g, ps)))
     end
-    return sweep_family("width", vec(instances), LOOPY)
+    return sweep_family("width", filter(!isnothing, vec(instances)), LOOPY)
 end
 function wide_family()
     data = Wide.wide_graph(); g, ps, = data
@@ -216,21 +217,22 @@ end
 function edits_family()
     n = SMOKE ? 3 : 6
     kinds = ("add sensor", "remove sensor", "strengthen link", "remove link", "close long loop")
-    instances = map(Iterators.product(1:SEEDS, (1.0, 1e2), kinds)) do (i, pv, kind)
+    instances = map(Iterators.product(1:SEEDS, SMOKE ? (1.0, 1e2) : (1.0, 10.0, 1e2), kinds)) do (i, pv, kind)
+        pv == 1e2 && i > 2 && return nothing         # the start takes more than 5,000 sweeps
         before, after = edited(rng_of(i), kind, n, pv; seed = 1000 + i)
         g, ps, st = before
-        _, rep, _, store = infer!(g, flooding_schedule(g), ps, st; maxsweeps = SWEEPS, tol = TOL)
-        rep.converged || SMOKE || error("the start of an edit did not converge")
+        _, rep, _, store = infer!(g, flooding_schedule(g), ps, st; maxsweeps = 10_000, tol = TOL)    # not measured
         stale = joint_solve(n^2, equations(g, ps), Float64)
-        (; case = "edit=$kind;prior=$(power(pv))", seed = i, data = (; before, after, store, stale), ref = joint_solve(n^2, equations(after[1], after[2])))
+        (; case = "edit=$kind;prior=$(power(pv))", seed = i, data = (; before, after, store, stale, started = rep.converged), ref = joint_solve(n^2, equations(after[1], after[2])))
     end
     function warm(d)
+        d.started || throw(Skip("the messages before the edit did not converge in 10,000 sweeps"))
         g, ps, st = d.after
         s = transfer(d.store, d.before[1], g)
         rep, _ = propagate!(s, g, flooding_schedule(g), ps, st; maxsweeps = SWEEPS, tol = TOL)
         return read_graph(g, ps, st, s, rep)
     end
-    return sweep_family("edits", vec(instances), ["fresh" => d -> graph_answer(d.after..., flooding_schedule), "warm" => warm,
+    return sweep_family("edits", filter(!isnothing, vec(instances)), ["fresh" => d -> graph_answer(d.after..., flooding_schedule), "warm" => warm,
                                                   "dense" => d -> graph_dense(d.after), "stale" => d -> answer(; d.stale...)])
 end
 
