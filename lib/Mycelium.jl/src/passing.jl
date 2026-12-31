@@ -1234,11 +1234,15 @@ function _valid_tree_schedule(sched::AbstractSchedule, g::FactorGraph)
     return true
 end
 
-# Whether a schedule covers every legal task of `g`. Dynamic/block schedules cover all tasks by
-# construction (partial ResidualSchedule checks `_max_pending`); static task schedules are checked.
-_covers_all_tasks(::AbstractSchedule, ::FactorGraph) = true
-function _covers_all_tasks(sched::Union{SequentialSchedule,FloodingSchedule,TreeSchedule,ForwardBackwardSchedule,HybridSchedule},
-                           g::FactorGraph)
+# Whether a schedule updates every message of `g` that something reads. A mean-field node reads marginals, not
+# the messages sent to it (`_dependents!`), so those may be left out, as `hybrid_schedule` does. Every schedule is
+# asked for its `tasks`, whatever its type, since each can be built by hand; one without a method is not known to
+# cover the graph. A ResidualSchedule draws from all tasks (`_max_pending` checks a partial one). This decides
+# what `:fixed_point` can claim, not `converged`: a hand-written sweep may leave out messages that an earlier
+# sweep has set, such as those of the data (L-013).
+_covers_all_tasks(::ResidualSchedule, ::FactorGraph) = true
+function _covers_all_tasks(sched::AbstractSchedule, g::FactorGraph)
+    applicable(tasks, sched) || return false
     ne = nedges(g)
     seen_tv = falses(ne)
     seen_tf = falses(ne)
@@ -1249,7 +1253,7 @@ function _covers_all_tasks(sched::Union{SequentialSchedule,FloodingSchedule,Tree
     for ei in 1:ne
         d = g.edges[ei].direction
         emits(d) && !seen_tv[ei] && return false
-        absorbs(d) && !seen_tf[ei] && return false
+        absorbs(d) && !seen_tf[ei] && !(g.factors[g.edges[ei].factor].rule isa MeanField) && return false
     end
     return true
 end
@@ -1340,7 +1344,6 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
     margs = criterion === :marginals ? _all_marginals(s, g) : nothing
     quiet = 0           # consecutive sweeps whose residual met the bound (I22)
     bound = rel === nothing ? _primal(tol) : 1.0
-    all_covered = _covers_all_tasks(sched, g)
     sweeps_budget = max(0, maxsweeps)
     # A residual sweep with `maxtasks` below the number of tasks commits only part of the
     # messages, possibly only messages to factors, so quiet marginals say nothing about the rest
@@ -1371,7 +1374,7 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
         # the priors have reached the variables, but not yet the factors that pass them on); the
         # change reaches the marginals one sweep later. So `:marginals` needs two quiet sweeps in
         # a row (I22); `:messages` sees every message and needs one.
-        if all_covered && quiet >= (criterion === :marginals ? 2 : 1)
+        if quiet >= (criterion === :marginals ? 2 : 1)
             if partial
                 p = _max_pending(s, g, ps, st, damping, sched)
                 res = max(res, p)
@@ -1380,14 +1383,12 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
             what = !partial ? (criterion === :marginals ? "marginals changed, in two sweeps in a row, by less than " : "residual below ") :
                 "marginals changed, in two sweeps in a row, and every pending message residual (partial residual sweeps), by less than "
             reason = what * (rel === nothing ? "tol" : "tol + rtol·scale (residual in units of that bound)")
-            checks = _iterated_checks(true, i, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, all_covered)
+            checks = _iterated_checks(true, i, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g)
             return ConvergenceReport(true, i, res, reason, false, checks), st
         end
     end
     reason = if sweeps_budget == 0
         "maxsweeps is $maxsweeps: no sweeps ran, so convergence cannot be verified"
-    elseif !all_covered
-        "schedule does not cover all legal tasks of the graph; fixed-point convergence cannot be verified"
     elseif rel === nothing && _primal(tol) < 0
         "negative tolerance ($(Float64(_primal(tol)))) disables the stopping check; ran $sweeps_budget sweep(s)"
     elseif isfinite(res)
@@ -1397,13 +1398,13 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
     else
         "residual is $res: convergence cannot be verified (no `belief_distance` method or nonfinite belief; see messages.md). Ran to maxsweeps rather than claim success."
     end
-    checks = _iterated_checks(false, sweeps_budget, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, all_covered)
+    checks = _iterated_checks(false, sweeps_budget, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g)
     return ConvergenceReport(false, sweeps_budget, res, reason, false, checks), st
 end
 
 function _iterated_checks(converged::Bool, sweeps::Int, maxsweeps::Int, res::Real, bound::Real, quiet::Int,
                           reason::String, sched::AbstractSchedule, tol, rel, damping, criterion::Symbol,
-                          partial::Bool, all_covered::Bool)
+                          partial::Bool, g::FactorGraph)
     sname = nameof(typeof(sched))
     check_tol = rel === nothing ? Float64(_primal(tol)) : (atol = rel[1], rtol = rel[2])
     fp_method = partial ? :iterated_partial_residual :
@@ -1422,9 +1423,6 @@ function _iterated_checks(converged::Bool, sweeps::Int, maxsweeps::Int, res::Rea
     fp = if maxsweeps == 0
         PropertyCheck(:fixed_point, :unknown; method = :none, tolerance = check_tol,
                       evidence = :none, assumptions = fp_assumptions, reason = reason)
-    elseif !all_covered
-        PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
-                      evidence = fp_evidence, assumptions = fp_assumptions, reason = reason)
     elseif rel === nothing && _primal(tol) < 0
         PropertyCheck(:fixed_point, :unknown; method = :none, tolerance = check_tol,
                       evidence = :none, assumptions = fp_assumptions, reason = reason)
@@ -1437,6 +1435,10 @@ function _iterated_checks(converged::Bool, sweeps::Int, maxsweeps::Int, res::Rea
             PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
                           evidence = fp_evidence, assumptions = fp_assumptions,
                           reason = "damped residual ($rval) met bound, but implied undamped change ($undamped) exceeds bound ($bval) under damping = $damp_val")
+        elseif !_covers_all_tasks(sched, g)
+            PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
+                          evidence = fp_evidence, assumptions = fp_assumptions,
+                          reason = "$reason, but the schedule leaves out messages that others read, and these were not checked")
         else
             PropertyCheck(:fixed_point, :verified; method = fp_method, tolerance = check_tol,
                           evidence = fp_evidence, assumptions = fp_assumptions,
@@ -1452,7 +1454,7 @@ function _iterated_checks(converged::Bool, sweeps::Int, maxsweeps::Int, res::Rea
                       reason = "hit maxsweeps = $maxsweeps with residual = $rval above stopping bound ($bval)")
     end
     ex_reason = converged ?
-        "iterated schedule ($sname) converged to a fixed point, but marginal exactness is unchecked" :
+        "iterated schedule ($sname) settled, but marginal exactness is unchecked" :
         "propagation did not converge; marginal exactness is unchecked"
     ex = PropertyCheck(:exact_marginals, :unknown; method = :none, tolerance = nothing,
                        evidence = :none,

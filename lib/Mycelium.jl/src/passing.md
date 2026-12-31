@@ -1210,14 +1210,16 @@ method, tolerance, evidence source, assumptions and reason:
   `:exact_marginals => :unknown`, with the exact causes from `_inexact_reasons` in `reason`.
 - **Hand-built / incomplete / misordered schedules**: `_valid_tree_schedule` validates acyclicity,
   completeness and dependency order so an empty, reversed, incomplete or loopy `TreeSchedule`
-  falls through to `_iterate!`. Incomplete static schedules (`!_covers_all_tasks`) never claim
-  `:fixed_point => :verified`.
+  falls through to `_iterate!`. A schedule of any type that leaves out a message that something reads
+  (`!_covers_all_tasks`) never claims `:fixed_point => :verified`: the check is `:unknown`, or `:violated` when the sweep has not settled. `converged` is not
+  affected and still means that the sweep itself has settled, because a hand-written sweep may leave out
+  messages that an earlier sweep has set. Messages to a [`MeanField`](@ref) node do not count as left out, since
+  the node reads marginals; `hybrid_schedule` omits them and is verified.
 - **Iterated schedule (converged)**: `:fixed_point => :verified` (recording the criterion,
   absolute `Float64` tolerance or relative `(atol, rtol)` tuple, and evidence source), unless
   damping is so heavy that the implied undamped change `res / (1 - damping)` still exceeds the
   bound (`:unknown`). `:exact_marginals` is always `:unknown`.
-- **Iterated schedule (not converged)**: `:fixed_point => :violated` when `maxsweeps > 0`, the
-  schedule covers all legal tasks, the stopping tolerance is nonnegative, and the final finite
+- **Iterated schedule (not converged)**: `:fixed_point => :violated` when `maxsweeps > 0`, the stopping tolerance is nonnegative, and the final finite
   residual exceeds the bound; `:fixed_point => :unknown` when `maxsweeps <= 0` (clamped to 0
   sweeps), tolerance is negative (`rtol == 0`), residual is nonfinite (`Inf` or `NaN`, including
   `ResidualSchedule` with `NaN` messages and tree sweeps producing `NaN` messages), or

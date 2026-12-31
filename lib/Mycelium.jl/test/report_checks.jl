@@ -52,6 +52,15 @@ function _q63_loopy_graph()
     return build(b)
 end
 
+# exp(-(u - v)²/(2s)) on mean field: to one variable, the average of its log over the other's marginal.
+struct _Q63MeanFieldPair <: AbstractLenticulumFactor
+    s::Float64
+end
+LenticulumCore.channels(::_Q63MeanFieldPair) = (LenticulumCore.Channel(:u, 1), LenticulumCore.Channel(:v, 1))
+LenticulumCore.supports_polarity(::_Q63MeanFieldPair, ::Polarity) = true
+Mycelium.mean_field_message(f::_Q63MeanFieldPair, target, polarity, beliefs, ps, st) =
+    (GaussianBelief(belief_mean(getfield(beliefs, target === :u ? :v : :u)) ./ f.s, fill(1 / f.s, 1, 1)), st)
+
 @testset "Q63: ConvergenceReport property checks" begin
     nt = NamedTuple()
 
@@ -230,9 +239,11 @@ end
         g = _q63_exact_tree()
         gl = _q63_loopy_graph()
 
-        # Empty, incomplete, and misordered hand-built schedules never verify fixed_point or exact_marginals
+        # Empty and incomplete hand-built schedules never verify fixed_point or exact_marginals. A misordered tree schedule
+        # loses the one-sweep guarantee and exactness, but iterating it can still verify the fixed point.
+        # `converged` says only that the sweep itself has settled, which an empty one does at once (L-013).
         _, re_tree, _, _ = infer!(g, TreeSchedule(MessageTask[], MessageTask[], 0), nt, nt)
-        @test !re_tree.converged && !re_tree.exact
+        @test re_tree.converged && !re_tree.exact
         @test property_status(re_tree, :fixed_point) === :unknown
         @test property_status(re_tree, :exact_marginals) === :unknown
 
@@ -241,13 +252,38 @@ end
         @test !r_rev.exact && property_status(r_rev, :exact_marginals) === :unknown
 
         _, r_seq0, _, _ = infer!(g, SequentialSchedule(MessageTask[]), nt, nt)
-        @test !r_seq0.converged && property_status(r_seq0, :fixed_point) === :unknown
+        @test r_seq0.converged && property_status(r_seq0, :fixed_point) === :unknown
 
         _, r_part, _, _ = infer!(g, SequentialSchedule(all_tasks(g)[1:1]), nt, nt)
-        @test !r_part.converged && property_status(r_part, :fixed_point) === :unknown
+        @test r_part.converged && property_status(r_part, :fixed_point) === :unknown
+
+        # a schedule of any type can be built by hand, wrapped or not (Codex, L-013)
+        part = all_tasks(g)[1:1]
+        for sched in (PlateSchedule([part]), PlateSchedule(Vector{MessageTask}[]), AndersonSchedule(PlateSchedule([part])),
+                      FloodingSchedule(part), AndersonSchedule(SequentialSchedule(part)))
+            r, _ = propagate!(MessageStore(g), g, sched, nt, nt)
+            @test r.converged && !r.exact && property_status(r, :fixed_point) === :unknown
+        end
+        # a grouped schedule keeps a copy of the tasks: one that its inner schedule has outgrown is incomplete
+        inner = SequentialSchedule(copy(part))
+        grouped = grouped_schedule(g, inner; stacked = true)
+        append!(inner.tasks, all_tasks(g)[2:end])
+        r_grp, _ = propagate!(MessageStore(g), g, grouped, nt, nt)
+        @test property_status(r_grp, :fixed_point) === :unknown
+        append!(grouped.tasks, all_tasks(g)[2:end])      # its levels, which are what runs, still lack them
+        r_grp, _ = propagate!(MessageStore(g), g, grouped, nt, nt)
+        @test property_status(r_grp, :fixed_point) === :unknown
+        r_grp, _ = propagate!(MessageStore(g), g, grouped_schedule(g, inner; stacked = true), nt, nt)
+        @test r_grp.converged && property_status(r_grp, :fixed_point) === :verified
+        # the tasks of many groups cost one copy, not one per group
+        many = PlateSchedule([part for _ in 1:5000])
+        tasks(many)
+        @test (@allocated tasks(many)) < 10^6 && tasks(PlateSchedule(Vector{MessageTask}[])) == MessageTask[]
+        r_full, _ = propagate!(MessageStore(g), g, PlateSchedule([[t] for t in all_tasks(g)]), nt, nt)
+        @test r_full.converged && property_status(r_full, :fixed_point) === :verified
 
         _, r_hyb0, _, _ = infer!(g, HybridSchedule(MessageTask[]), nt, nt)
-        @test !r_hyb0.converged && property_status(r_hyb0, :fixed_point) === :unknown
+        @test r_hyb0.converged && property_status(r_hyb0, :fixed_point) === :unknown
 
         # Valid zero-probability categorical prior ([1.0, 0.0] -> logp has -Inf) still verifies exact tree
         b_cat = GraphBuilder()
@@ -322,5 +358,70 @@ end
         @test r_int.converged && r_int.exact
         @test ConvergenceReport(true, 1, 0.0, "ok", true) == ConvergenceReport(true, 1, 0.0, "ok", true)
         @test hash(ConvergenceReport(true, 1, 0.0, "ok", true)) == hash(ConvergenceReport(true, 1, 0.0, "ok", true))
+    end
+
+    # A sweep may leave out the messages to a mean-field node, which reads marginals, and messages that an earlier sweep
+    # has set. Neither keeps it from converging; #288 first reported "not converged" for both (L-013).
+    @testset "a mean-field graph converges, criterion $criterion" for criterion in (:messages, :marginals)
+        μ, V, s = [0.3, -0.4], [1.5, 0.8], 0.5
+        b = GraphBuilder()
+        variable!(b, :u, 1); variable!(b, :v, 1)
+        for (i, x) in enumerate((:u, :v))
+            factor!(b, Symbol(:p, x), PriorFactor(x, GaussianBelief([μ[i] / V[i]], fill(1 / V[i], 1, 1)), z -> only(z .- μ[i])^2 / 2V[i]))
+            connect!(b, Symbol(:p, x), x, x; direction = Emitting())
+        end
+        factor!(b, :mf, _Q63MeanFieldPair(s); rule = MeanField())
+        connect!(b, :mf, :u, :u); connect!(b, :mf, :v, :v)
+        g = build(b)
+        # naive mean field: the exact posterior means, and each precision without the coupling
+        means = (Diagonal(1 ./ V) + [1 -1; -1 1] ./ s) \ (μ ./ V)
+        function check(st, status)
+            rep, _ = st
+            store = last(st)
+            @test rep.converged && !rep.exact && rep.sweeps < 200
+            @test property_status(rep, :fixed_point) === status
+            @test property_status(rep, :exact_marginals) === :unknown
+            q = [marginal(store, g, g.variable_index[x]) for x in (:u, :v)]
+            @test [only(belief_mean(x)) for x in q] ≈ means atol = 1e-9
+            @test [only(x.Λ) for x in q] ≈ 1 ./ V .+ 1 / s
+        end
+        function run(sched, init = nothing)
+            store = MessageStore(g)
+            init === nothing || sweep!(store, g, init, nt, nt)
+            rep, _ = propagate!(store, g, sched, nt, nt; maxsweeps = 200, tol = 1e-11, criterion)
+            return rep, store
+        end
+        to_node = [t for t in all_tasks(g) if t.kind === :to_factor]
+        @test length(to_node) == 2                       # both to the mean-field node, which reads marginals
+        hybrid = hybrid_schedule(g)
+        @test isempty(intersect(tasks(hybrid), to_node))
+        check(run(hybrid), :verified)
+        check(run(SequentialSchedule(all_tasks(g))), :verified)
+        # the priors once, then only the mean-field messages: settled, but the priors' messages were not checked
+        edge(f) = [t for t in all_tasks(g) if t.kind === :to_variable && g.edges[t.edge].factor == g.factor_index[f]]
+        priors = SequentialSchedule(vcat(edge(:pu), edge(:pv)))
+        rep, store = run(SequentialSchedule(edge(:mf)), priors)
+        check((rep, store), :unknown)
+        @test occursin("leaves out messages", property_check(rep, :fixed_point).reason)
+        # a message to the mean-field node that an earlier sweep left behind is out of date, and no message reads
+        # it. Anderson steps hold it in their state, where it takes part in the scaling: the answer is the same, but an
+        # extreme one costs sweeps (`LP-128`, 28)
+        store = MessageStore(g)
+        propagate!(store, g, SequentialSchedule(all_tasks(g)), nt, nt; maxsweeps = 200, tol = 1e-11, criterion)
+        stale = GaussianBelief([7.0], fill(3.0, 1, 1))
+        store.to_factor[to_node[1].edge] = Mycelium.Message(stale, 1)
+        for x in (:pu, :pv, :mf), t in edge(x)          # and start the others away from the answer
+            store.to_variable[t.edge] = Mycelium.Message(GaussianBelief([0.1], fill(1.0, 1, 1)), 1)
+        end
+        rep, _ = propagate!(store, g, AndersonSchedule(hybrid), nt, nt; maxsweeps = 200, tol = 1e-11, criterion)
+        check((rep, store), :verified)
+        @test store.to_factor[to_node[1].edge].belief.η ≈ stale.η
+        # a sweep that has not settled is not converged, whatever it covers
+        store = MessageStore(g)
+        sweep!(store, g, priors, nt, nt)
+        rep2, _ = propagate!(store, g, SequentialSchedule(edge(:mf)), nt, nt; maxsweeps = 2, tol = 1e-11, criterion)
+        @test !rep2.converged && property_status(rep2, :fixed_point) === :violated
+        rep1, _ = propagate!(MessageStore(g), g, hybrid, nt, nt; maxsweeps = 2, tol = 1e-11, criterion)
+        @test !rep1.converged && property_status(rep1, :fixed_point) === :violated
     end
 end
