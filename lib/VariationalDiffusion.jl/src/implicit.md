@@ -324,6 +324,28 @@ Found on MNIST ([[MNIST in Both Directions]] §6; Open Problems I13):
   `Float64` beliefs; 14 cases, max difference $4.6\cdot10^{-6}$) and score `MLP` (`AutoZygote`, 12 single-evidence
   cases, max difference $2.2\cdot10^{-4}$), keeping `Float32` beliefs for `Float32` evidence (`104/104` assertions);
   `GaussianMixtureEps` is a host analytic oracle whose `epsilon` bypasses `DeviceTransfer`.
+- **Precise evidence (Q58).** The state is a floating-point number, so $\rho_i^2(z_i - z_{0,i})$ moves in steps of about
+  $\epsilon\rho_i^2\lvert z_i\rvert$. In Float32 that is above the default tolerance from $\rho_i^2\approx300$, and a query answered to the last
+  digit did not count as converged (LP-124). A looser norm would also accept errors on the other coordinates. With the default tolerance the
+  solver now decides on
+
+  $$
+  e_i = \max\bigl(\lvert r_i\rvert - u\,\epsilon\,\rho_i^2\max(\lvert z_i\rvert, \lvert z_{0,i}\rvert),\ 0\bigr),\qquad
+  \lVert e\rVert \le \mathrm{tol}\,(1 + \lVert z\rVert),
+  $$
+
+  with $u$ = `evidence_ulps` = 2 and $\epsilon$ of the state's type. This is a backward error: changing the target $z_{0,i}$ by $\delta_i$ changes $r_i$ by
+  $-\rho_i^2\delta_i$, so an accepted $z$ meets the old bound for targets moved by at most $u\,\epsilon\max(\lvert z_i\rvert,\lvert z_{0,i}\rvert)$. A coordinate without evidence has no
+  allowance. The line search and the trust region's residual comparison use $\lVert e\rVert$ as well, since progress on a soft coordinate is
+  invisible in $\lVert r\rVert$ beside a large rounding error. The Newton direction $d=-J^{-1}r$ also decreases $\lVert e\rVert$ at first order: with the
+  allowance held fixed, the slope of $\tfrac12\lVert e\rVert^2$ along it is $-\sum_i e_i\lvert r_i\rvert\le-\lVert e\rVert^2$. `residual` stays $\lVert r_F\rVert$ and can be above the bound of
+  a converged answer. An explicit `tol` is met by the whole residual, unless `evidence_ulps` is given too. `implicit_infer_many` and `ImplicitProx`
+  follow the same rule. Test: `test/q58_precise_evidence.jl`, against closed forms.
+
+  Limits. The scale $1+\lVert z\rVert$ is the old one, over all coordinates, so a large coordinate still loosens the test of a small one. An error $\delta$ on
+  a coordinate of curvature $\kappa$ is seen only if $\kappa\delta$ exceeds the bound. The allowance covers the evidence term, not the rounding of a field with a large
+  curvature of its own. The Gauss–Newton model (`:trust_region` without an energy) squares the condition number, so in Float32 it can stall under precise evidence.
+  `ProxDM`, and the extra solve of the flatness check for `generators` ([[orbits]]), keep their tolerances.
 - **Continuation in the noise level.** `implicit_infer(…; continuation = (8, 3))` solves first
   with every node's level multiplied by 8 (capped at 1), then by 3, each from the previous
   answer, then the actual relation. A smoother field has fewer, wider basins. With

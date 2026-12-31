@@ -54,7 +54,7 @@ a sphere and a circle in slightly turned coordinates were refused; a circle of s
 Not corrected: one rotation of two circles in turned coordinates, where the pull is measured by the size of both ([[orbits]] §5), and an answer at the centre of a well so flat that the solver stops farther from the centre than the limit for a movement, about 0.003 in Float32.
 
 Not a defect: rotations of frequency 1 and 5/4 (Codex). Its example gives the answer a curvature that the symmetry does not allow; Gemini gives the proof. Not reproduced: the refusal of a curved valley with `KrylovSolve` (Gemini); the search for the flat direction was made more careful anyway.
-Known limits, not corrected: evidence symmetric about the centre with a flat well there, $t^4$ without `generators`, or beside a coordinate that is flatter still, two circles with a coupling so weak that the energy almost has a second symmetry (`@test_broken`), and the solver in Float32 under precise evidence ([[Backlog Q Quality and Engineering|Q58]]).
+Known limits, not corrected: evidence symmetric about the centre with a flat well there, $t^4$ without `generators`, or beside a coordinate that is flatter still, two circles with a coupling so weak that the energy almost has a second symmetry (`@test_broken`), and, at the time of this review, the solver in Float32 under precise evidence (Q58 below).
 
 ## Lenticulum 1
 
@@ -215,3 +215,14 @@ No false or empty Lean statement was found. The findings are on what the notes s
 
 Codex found cases in which the twisted sampler on products was far off without a warning, also with exact predictors: a start that is not noise, and laws narrower than the noise at the last step. After the corrections it found two more,
 a narrow factor with a small weight and a product without a normalisable law. All four are now refused, and the pull request is merged. The findings, what was done and the limits that are only named are in its description and in [[product]] §5. No other model has read the second round of corrections.
+
+
+## Q58 follow-up, 2026-12-30
+
+Claude Opus implemented coordinate-wise allowances for rounding of the evidence term. The solver still reports the raw residual. See `lib/VariationalDiffusion.jl/src/implicit.md` §10 for the bound. Codex and Gemini Neon reviewed the implementation.
+
+- Confirmed two gaps in the original tests. The factor now receives the same numerical tolerance as the default explicitly, so the test distinguishes the two policies. A constant offset makes the merit round to the same value before and after the small step, exercising the trust-region comparison.
+- Confirmed a sign error in the derivation. The clipped magnitudes multiply absolute residuals. The target displacement is measured against the larger of the state and target magnitudes. Both descriptions were corrected.
+- A stall at extreme precision was suggested but has not been reproduced. The explicit-tolerance path still evaluates the coordinate check with zero allowance. Its cost was not measured.
+
+On Julia 1.13, the Q58 test set of `lib/ImplicitSolvers.jl/test/descent.jl` passed 40 assertions and `lib/VariationalDiffusion.jl/test/q58_precise_evidence.jl` passed 259 with the suite's RidgeTestField fixture. These focused runs did not cover devices or the full dependency graph.
