@@ -84,7 +84,8 @@ No review bot had commented among the recent comments of this repository on 2026
 ## Running now (2026-12-31, 17:45 UTC)
 
 Daniel, 2026-12-31: do Lenticulum tasks until Saturday, 2027-01-02, 04:00 CET (03:00 UTC), and go on with the next ones; Claude does most of the work, `codex` and `agy` review.
-A new orchestrator session took over at 17:35 UTC. The weekly allowance of Claude and of Codex begins again on 2027-01-02 at 04:00 CET; before that it is nearly used up, so few sessions run at once.
+In the evening he added: new tasks may be started until then, to use up the weekly allowance; on Saturday at 04:00 CET the orchestrator is woken by a reminder, **finishes the tasks already started, starts no new ones, and stops**.
+A new orchestrator session took over at 17:35 UTC. The weekly allowance of Claude and of Codex begins again on 2027-01-02 at 04:00 CET; sessions that stop before that push their work, and get a message on Saturday to go on.
 
 **Do not call `confirm_repository_trust` in the orchestrator session if it is to run unattended.** It allows direct messages to sessions on Daniel's computer, but from then on no scheduled task or reminder can wake the session
 (measured: `ACCESS_DENIED`; it cannot be undone), and it switches Auto mode off. Without it the mailbox is the way to the local machine: "Lenticulum Arch" there waits with `watch.sh`.
@@ -109,8 +110,17 @@ Cloud sessions that end by themselves with a pull request (tag `lenticulum-lo`; 
 | LO-19 | O2, portable nodes | `claude/lo19-o2-portable-nodes` |
 | LO-20 | V130, geometry and mass, Lean | `claude/lo20-v130-geometry-mass` |
 | LO-21 | Q64, the supported release, a proposal | `claude/lo21-q64-supported-release` |
+| LO-22 | V126, observable error under composition, Lean | `claude/lo22-v126-observable-error` |
+| LO-23 | V127, rare evidence, Lean | `claude/lo23-v127-rare-evidence` |
+| LO-24 | V128, approximation after elimination, Lean and a script | `claude/lo24-v128-elimination-error` |
+| LO-25 | I54 with P40, sparse solves and workspaces, a benchmark | `claude/lo25-i54-sparse-solves` |
+| LO-26 | I10, incremental inference on trees. **Not running**: see below | `claude/lo26-i10-incremental-inference` |
+| LO-27 | T4, the second part. **Not running**: see below | `claude/lo27-t4-second-part` |
 
-Next, in the order of the [[Feature Backlog]]: I54 with P40 (after #290), I1 and I2 (after LO-15), V126 to V128, I56 (after #289), L36 (after #294), Q65 and Q66. The done lines of Q59, Q60, V125 and V129 are in the texts of their pull requests; move them to
+About nine cloud sessions can run at once (measured on 2026-12-31: with LO-15 and LO-18 to LO-25 running, the start of the next was refused). A session created beyond that keeps its brief: when another has ended, send it one short message to start; do not
+create it again.
+
+Next, in the order of the [[Feature Backlog]]: I1 and I2 (after LO-15), I56 (after #289), L36 (after #294), F62 (after V130), F63 and I55 (after V128), Q65 and Q66 (after Q64 and O2). The done lines of Q59, Q60, V125 and V129 are in the texts of their pull requests; move them to
 [[Backlog Done 2026-12]] after the merge, and take the rows out of the order and the graph in the index.
 
 What worked before: open the pull request as soon as the changed packages pass; a second short review of the corrections; one merge into `master` at a time. The batch of 2026-12-27 is in [[Backlog Done 2026-12]].
