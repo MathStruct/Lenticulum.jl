@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Training over Queries · Lenticulum</title><meta name="description" content="overview comparison Does a good average joint fit hide a failed direction, and does training over queries repair it? One small learner, trained on the joint law and on sampled queries with the same number of gradients, and scored exactly on every query (backlog L37)."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="Training over Queries · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="overview comparison Does a good average joint fit hide a failed direction, and does training over queries repair it? One small learner, trained on the joint law and on sampled queries with the same number of gradients, and scored exactly on every query (backlog L37)."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/Research-Questions/Training-over-Queries"><link rel="canonical" href="https://mathstruct.org/Lenticulum.jl/Research-Questions/Training-over-Queries"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/katex.min.uARQPmEO.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/math.CE7yVzOR.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="Research-Questions/Training-over-Queries"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul><li><a href="/Lenticulum.jl/Research-Questions/Composition-Experiments">Composition Experiments</a></li><li><a href="/Lenticulum.jl/Research-Questions/Relation-and-Clock-Experiments">Relation and Clock Experiments</a></li><li><a href="/Lenticulum.jl/Research-Questions/Research-Questions">Research Questions</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-001-One-Potential,-Every-Polarity">RQ-001 One Potential, Every Polarity</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-002-Shift-Deconvolution-with-Three-or-More-Noise-Draws">RQ-002 Shift Deconvolution with Three or More Noise Draws</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-003-When-Local-Gradients-Are-Exact">RQ-003 When Local Gradients Are Exact</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-004-Is-the-Bethe-Criterion-Consistent-for-Structure-Learning">RQ-004 Is the Bethe Criterion Consistent for Structure Learning</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-005-A-Chain-Rule-for-the-Fisher-Metric-on-Factor-Graphs">RQ-005 A Chain Rule for the Fisher Metric on Factor Graphs</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-006-Gaussian-Factor-Graphs-as-Cellular-Sheaves">RQ-006 Gaussian Factor Graphs as Cellular Sheaves</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-007-Risk-Scalarisations-and-Local-Decomposition">RQ-007 Risk Scalarisations and Local Decomposition</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-008-Overlays,-Mixtures-and-Tropical-Limits">RQ-008 Overlays, Mixtures and Tropical Limits</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-009-Calibrated-Samples-from-an-Energy-in-Every-Polarity">RQ-009 Calibrated Samples from an Energy in Every Polarity</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-010-Composing-Solver-Guarantees">RQ-010 Composing Solver Guarantees</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-011-Local-Gradients-After-Graph-Edits">RQ-011 Local Gradients After Graph Edits</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-012-Reusing-Guarantees-After-Graph-Edits">RQ-012 Reusing Guarantees After Graph Edits</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-013-Potential-Games-Under-Wiring">RQ-013 Potential Games Under Wiring</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-014-From-Relations-to-Statistical-Games">RQ-014 From Relations to Statistical Games</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-015-Scalarisation-Under-Composition">RQ-015 Scalarisation Under Composition</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-016-Choosing-Solvers-for-Owned-Objectives">RQ-016 Choosing Solvers for Owned Objectives</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-017-Uniform-Answers-Under-Composition">RQ-017 Uniform Answers Under Composition</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-018-Compatible-Conditional-Measures">RQ-018 Compatible Conditional Measures</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-019-Calibrating-Local-Diffusion-Clocks">RQ-019 Calibrating Local Diffusion Clocks</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-020-Order-and-Adaptivity-of-Diffusion-Clocks">RQ-020 Order and Adaptivity of Diffusion Clocks</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-021-Observable-Stability-with-Latent-Variables">RQ-021 Observable Stability with Latent Variables</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-022-Certifying-Critical-Manifolds-After-Edits">RQ-022 Certifying Critical Manifolds After Edits</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-023-Approximating-Orbits-with-Finite-Learners">RQ-023 Approximating Orbits with Finite Learners</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-024-Gradients-Across-Symmetry-Changes">RQ-024 Gradients Across Symmetry Changes</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-025-Branch-Complexity-of-Switching-Quadratics">RQ-025 Branch Complexity of Switching Quadratics</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-026-Learning-and-Updating-Square-Root-Factors">RQ-026 Learning and Updating Square-Root Factors</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-027-Curvature-Certificates-for-Soft-Switches">RQ-027 Curvature Certificates for Soft Switches</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-028-Learning-Sparse-Switching-Graphs">RQ-028 Learning Sparse Switching Graphs</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-029-Confluence-Under-Switching">RQ-029 Confluence Under Switching</a></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-030-Implicit-in-All-Three-Senses">RQ-030 Implicit in All Three Senses</a></li><li><a href="/Lenticulum.jl/Research-Questions/Small-Adversarial-Cases-for-Relational-Models">Small Adversarial Cases for Relational Models</a></li><li><a href="/Lenticulum.jl/Research-Questions/Training-over-Queries" aria-current="page">Training over Queries</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><nav class="language-switch" aria-label="Language"><a href="/Lenticulum.jl/Research-Questions/Training-over-Queries" lang="en" hreflang="en" aria-current="true">English</a><a href="/Lenticulum.jl/Research-Questions/Training-over-Queries" lang="de" class="missing" title="Diese Seite gibt es noch nicht auf Deutsch.">Deutsch</a><a href="/Lenticulum.jl/Research-Questions/Training-over-Queries" lang="zh" class="missing" title="本页尚无中文版。">中文</a><small role="status"></small></nav><script type="module" src="/Lenticulum.jl/static/build/LanguageSwitch.astro_astro_type_script_index_0_lang.BNFO0Lx8.js"></script><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a><span aria-current="page">Training over Queries</span></nav><h1 class="article-title">Training over Queries</h1><p class="content-meta"><time datetime="2026-12-31">31 Dec 2026</time>, 12 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/overview">overview</a></li><li><a class="tag-link" href="/Lenticulum.jl/tags/comparison">comparison</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/overview" class="tag-link internal alias" data-slug="tags/overview">overview</a> <a href="/Lenticulum.jl/tags/comparison" class="tag-link internal alias" data-slug="tags/comparison">comparison</a></p>
+<blockquote>
+<p>Does a good average joint fit hide a failed direction, and does training over queries repair it? One small learner, trained on the joint
+law and on sampled queries with the same number of gradients, and scored exactly on every query (backlog L37). The joint fit does hide it.
+Sampling queries does not repair it, nor does weighting the worst mask; giving rare evidence more weight does, and it does so for the joint loss as well.</p>
+</blockquote>
+<blockquote>
+<p>Sources: original to this vault; Sagawa, Koh, Hashimoto &#x26; Liang, <em>Distributionally Robust Neural Networks for Group Shifts</em>, ICLR 2020 (Algorithm 1, the weights of the arm <em>worst</em>; <code>sagawa2020groupdro</code>); code: <code>bench/query_training.jl</code>. The setting is that of <a href="/Lenticulum.jl/Research-Questions/Relation-and-Clock-Experiments#prop-conditional" class="internal alias" data-slug="Research-Questions/Relation-and-Clock-Experiments">the bound for rare evidence</a> (F22) and <a href="/Lenticulum.jl/Research-Questions/RQ-018-Compatible-Conditional-Measures" class="internal alias" data-slug="Research-Questions/RQ-018-Compatible-Conditional-Measures">RQ-018</a>, the fixtures are from <a href="/Lenticulum.jl/Research-Questions/Small-Adversarial-Cases-for-Relational-Models" class="internal alias" data-slug="Research-Questions/Small-Adversarial-Cases-for-Relational-Models">Small Adversarial Cases for Relational Models</a>, the learner is from <a href="/Lenticulum.jl/Foundations/Exchanging-Beliefs-Between-Frozen-Models" class="internal alias" data-slug="Foundations/Exchanging-Beliefs-Between-Frozen-Models">Exchanging Beliefs Between Frozen Models</a> §6.</p>
+<p>Bibliography: <a href="/Lenticulum.jl/Bibliography#sagawa2020groupdro" class="internal alias" data-slug="Bibliography">Sagawa et al. 2020</a></p>
+</blockquote>
+<h2 id="1-plan">1. Plan<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#1-plan" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Written on 2026-12-31, before the first full run. Changes made later are listed at the end of this section.</p>
+<p><strong>Worlds.</strong> Five binary variables, so all 32 states can be listed: a source <span class="katex" data-tex="S"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span>, rare with mass <span class="katex" data-tex="m"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>; a reading <span class="katex" data-tex="R"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span> of it, right in 90 % of the cases; a fair first letter <span class="katex" data-tex="A"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span>; a reading <span class="katex" data-tex="M"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span> of <span class="katex" data-tex="A"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span>, right in 90 %; a last letter <span class="katex" data-tex="Z"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span>.</p>
+<ul>
+<li><em>copy</em>: the common source copies <span class="katex" data-tex="A"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> to <span class="katex" data-tex="Z"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span>, the rare one reverses it (the fixtures <code>copy</code> and <code>duplicate</code>). Some answers are impossible.</li>
+<li><em>weights</em>: <span class="katex" data-tex="Z"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span> has the branch weights <span class="katex" data-tex="(0.9,0.1)"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.9</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.1</span><span class="mclose">)</span></span></span></span>, swapped for the rare source (F22). Every answer is possible, only the weights can be wrong.</li>
+</ul>
+<p>The rare mass is <span class="katex" data-tex="m=1/2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> (a control), <span class="katex" data-tex="1/8"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/8</span></span></span></span>, <span class="katex" data-tex="1/64"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/64</span></span></span></span> and <span class="katex" data-tex="1/512"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/512</span></span></span></span>. The data are 4096 samples: about 64 from the rare source at <span class="katex" data-tex="m=1/64"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/64</span></span></span></span>, 8 at <span class="katex" data-tex="1/512"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/512</span></span></span></span>.</p>
+<p><strong>Learner.</strong> The latent class model of F18, a mixture of <span class="katex" data-tex="K"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span></span></span></span> classes with independent variables in each. All its marginals and conditionals are closed forms. Four classes represent both worlds exactly, three do not, and eight have room to spare.</p>
+<p><strong>Queries.</strong> A query observes a set of variables (a mask) and asks for the joint law of the others: 30 masks. Ten are held out for each seed, in one of two ways. <em>Random</em>: two of the eight masks of the <em>rare direction</em> below and eight others. <em>Direction</em>: all eight of these and two others.</p>
+<p><strong>Rare direction.</strong> The masks for which the two sources give different answers: <span class="katex" data-tex="S"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> and exactly one of <span class="katex" data-tex="A,Z"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">A</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span> observed in <em>copy</em>, <span class="katex" data-tex="S"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> but not <span class="katex" data-tex="Z"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span> in <em>weights</em>. The main measure is the total variation (TV) between the exact answer and the model’s, given that the source is the rare one, averaged over the evidence with its probability and over the eight masks.</p>
+<p><strong>Arms.</strong> All use Adam with the same start and the same data.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>arm</th>
+<th>loss of one example</th>
+<th>gradients of a log marginal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>joint</td>
+<td><span class="katex" data-tex="-\log q(x)"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></td>
+<td>1</td>
+</tr>
+<tr>
+<td>masks</td>
+<td><span class="katex" data-tex="-\log q(x_{\text{rest}}\mid x_{\text{observed}})"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">rest</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">observed</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>, mask uniform over the 20 trained ones</td>
+<td>2</td>
+</tr>
+<tr>
+<td>rare</td>
+<td>the same, with the evidence drawn uniformly from the values seen in the data, so with weight 1/frequency</td>
+<td>2</td>
+</tr>
+<tr>
+<td>worst</td>
+<td>as masks, with weights on the masks that grow with their excess loss (group DRO, step 0.01)</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Equal compute.</strong> Every step has 256 gradients of a log marginal, so the joint arm sees 256 examples a step and the others 128. The program counts them and stops if two arms differ. There are 4000 steps.</li>
+<li><strong>Rare branches are reweighted through the evidence</strong>, not through the answer: a weight that depends on the answer would change the conditional law that is learned.</li>
+<li><strong>The worst polarity is the worst mask</strong>, measured by the loss above the conditional entropy in the data. The plain loss would only find the mask with the most uncertain answer.</li>
+</ul>
+<p><strong>Settings.</strong> The rate 0.03, multiplied by 0.3 after each quarter, is that of <code>bench/symmetry_learner.jl</code>. A pilot on other seeds looked at the joint arm only: its joint error, and its rare direction for <span class="katex" data-tex="m=1/2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span>. It covered the rates 0.01, 0.03 and 0.1 with 4000 and 16,000 steps, and gave no reason to change them. A smoke run with two seeds and 500 steps, all arms, was seen before this plan was written; there the arm <em>rare</em> had the lowest error in the rare direction of <em>copy</em>, and the joint fit was not yet good.</p>
+<p><strong>Measures.</strong> For every value of the evidence: the TV; the calibration error of the most probable answer, |confidence − chance of being right|, exact; the branch recall, the share of the answers with <span class="katex" data-tex="p\ge0.05"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span></span></span></span> that get at least half of their probability; false acceptance, whether an impossible answer gets 0.05 or more (<em>copy</em> only). They are reported for the rare direction and by the frequency of the evidence, for trained and held-out masks. Joint TV and the average TV over all queries measure the average fit.</p>
+<p><strong>What counts.</strong> 20 seeds; 95 % intervals of the mean (Student’s <span class="katex" data-tex="t"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span>), and of the paired difference between arms. The main cell is <em>copy</em>, <span class="katex" data-tex="m=1/64"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/64</span></span></span></span>, four classes, random masks held out.</p>
+<ul>
+<li><em>Hidden: yes</em> if the median joint TV of the joint arm is at most 0.05 and the lower end of the interval for its rare direction is at least 0.25. <em>No</em> if the upper end is below 0.25, otherwise <em>undecided</em>. If the joint TV is larger, the failure is not hidden and the cell does not answer the question.</li>
+<li><em>Repaired</em> if the paired improvement in the rare direction has an interval above 0 and the mean error is at most half of the joint arm’s. <em>Partly</em> if only the first holds, <em>harm</em> if the interval is below 0, otherwise <em>undecided</em>. The same is asked of the held-out masks of the direction alone.</li>
+<li><em>At a price</em> is added if the interval of the change in average query TV goes above 0.02.</li>
+</ul>
+<p><strong>Controls that must succeed</strong>, or the program stops: the exact table has error 0, recall 1 and no false acceptance; the joint loss started at the exact parameters stays below 0.25 in the rare direction (<span class="katex" data-tex="K=4"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>); with <span class="katex" data-tex="m=1/2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> and eight classes the joint arm stays below 0.1. The table of counts, without a model, shows what the data allow.</p>
+<p><strong>Sensitivity</strong> in the main cell: rates 0.01 and 0.1, and four times the steps.</p>
+<p><strong>Expected</strong> (not a result): the joint arm fails, <em>rare</em> repairs it, <em>masks</em> and <em>worst</em> do little, since a mask averages over its evidence and a rare source weighs <span class="katex" data-tex="m"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> in each of them.</p>
+<h3 id="changes-to-the-plan">Changes to the plan<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#changes-to-the-plan" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>After the first full run, 2026-12-31:</p>
+<ul>
+<li><strong>Two arms added</strong>, to separate the queries from the weights. <em>Balanced</em> is the joint loss on data in which both sources have the same weight. <em>Restored</em> is that model times a factor on <span class="katex" data-tex="S"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> which gives <span class="katex" data-tex="S"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> its frequency in the data again. Both have the same number of gradients. They were run for four and eight classes, <span class="katex" data-tex="m<1/2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&#x3C;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span>, random masks. Unlike the arm <em>rare</em> they use the knowledge that <span class="katex" data-tex="S"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> is the evidence that matters.</li>
+<li><strong>False acceptance is left blank in <em>weights</em></strong>, where no answer is impossible. The first run printed 0.</li>
+<li>The final run repeats the first one: all its other means and intervals are the same to the four digits written.</li>
+</ul>
+<h2 id="2-result">2. Result<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#2-result" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>2026-12-31, Julia 1.13.4, 4 CPU cores, 4.5 minutes. 48 cells of 20 seeds, and three more for the sensitivity. Tables: <code>bench/data/query_training/cells.tsv</code> (all cells), <code>bins.tsv</code> (by the frequency of the evidence, four classes), <code>seeds.tsv</code> (the main cell, each seed). All controls passed. Every run had 1,024,000 gradients of a log marginal and took 0.20 to 0.22 s in the mean of each arm.</p>
+<h3 id="the-main-cell">The main cell<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-main-cell" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p><em>copy</em>, <span class="katex" data-tex="m=1/64"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/64</span></span></span></span>, four classes, random masks held out. Mean and 95 % interval; the last four columns are for the rare direction. <em>Failed</em> counts the seeds with a TV of 0.25 or more there.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>arm</th>
+<th>joint TV</th>
+<th>average query TV</th>
+<th>TV, rare direction</th>
+<th>failed</th>
+<th>branch recall</th>
+<th>false acceptance</th>
+<th>calibration error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>table of counts</td>
+<td>0.014</td>
+<td>0.008</td>
+<td>0.042 [0.038, 0.047]</td>
+<td>0/20</td>
+<td>0.90</td>
+<td>0.00</td>
+<td>0.037</td>
+</tr>
+<tr>
+<td>joint, from the exact start</td>
+<td>0.013</td>
+<td>0.007</td>
+<td>0.036 [0.032, 0.040]</td>
+<td>0/20</td>
+<td>0.92</td>
+<td>0.00</td>
+<td>0.032</td>
+</tr>
+<tr>
+<td>joint</td>
+<td>0.021</td>
+<td>0.014</td>
+<td>0.423 [0.315, 0.531]</td>
+<td>14/20</td>
+<td>0.59</td>
+<td>0.79</td>
+<td>0.317</td>
+</tr>
+<tr>
+<td>masks</td>
+<td>0.020</td>
+<td>0.013</td>
+<td>0.365 [0.245, 0.484]</td>
+<td>11/20</td>
+<td>0.65</td>
+<td>0.67</td>
+<td>0.274</td>
+</tr>
+<tr>
+<td>worst</td>
+<td>0.020</td>
+<td>0.014</td>
+<td>0.391 [0.275, 0.507]</td>
+<td>12/20</td>
+<td>0.62</td>
+<td>0.73</td>
+<td>0.294</td>
+</tr>
+<tr>
+<td>rare</td>
+<td>0.051</td>
+<td>0.031</td>
+<td>0.072 [0.030, 0.114]</td>
+<td>2/20</td>
+<td>0.89</td>
+<td>0.04</td>
+<td>0.062</td>
+</tr>
+<tr>
+<td>balanced</td>
+<td>0.500</td>
+<td>0.132</td>
+<td>0.064 [0.026, 0.102]</td>
+<td>2/20</td>
+<td>0.90</td>
+<td>0.05</td>
+<td>0.053</td>
+</tr>
+<tr>
+<td>restored</td>
+<td>0.048</td>
+<td>0.035</td>
+<td>0.064 [0.026, 0.102]</td>
+<td>2/20</td>
+<td>0.90</td>
+<td>0.05</td>
+<td>0.053</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Hidden: yes.</strong> The joint fit is off by 0.021 in TV, close to the 0.014 of the counts, and in 14 of 20 seeds it gives the common source’s answer to a question about the rare one.</li>
+<li><strong>Masks and worst: undecided</strong>, with means far from repair (11 and 12 failed seeds). <strong>Rare: repaired, at a price.</strong> On the held-out masks alone the verdicts are the same (0.431 for joint, 0.368, 0.399 and 0.064).</li>
+<li><strong>The price comes from two seeds.</strong> In 18 seeds of <em>rare</em> the common source is nearly as good as in the joint fit (TV at most 0.014, against 0.010); in the other two both sources are wrong, by 0.17 and 0.33. <em>Restored</em> has two such seeds as well.</li>
+<li><strong>The failure is one of the search.</strong> Four classes represent the world, and the joint loss started at the exact parameters stays there. A likely reason is that the rare source’s gradient, of size <span class="katex" data-tex="m"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>, does not pull a class out of the common pattern in the time given; this was not looked at directly. With four times the steps 10 of 20 seeds still fail, for <em>masks</em> and <em>worst</em> too.</li>
+</ul>
+<p>By the frequency of the evidence, TV / false acceptance, all evidence values counted once, on the held-out masks:</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>frequency of the evidence</th>
+<th>counts</th>
+<th>joint</th>
+<th>masks</th>
+<th>worst</th>
+<th>rare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>≥ 0.1</td>
+<td>0.007 / 0.00</td>
+<td>0.009 / 0.00</td>
+<td>0.009 / 0.00</td>
+<td>0.009 / 0.00</td>
+<td>0.029 / 0.05</td>
+</tr>
+<tr>
+<td>0.01 to 0.1</td>
+<td>0.019 / 0.00</td>
+<td>0.051 / 0.05</td>
+<td>0.045 / 0.04</td>
+<td>0.047 / 0.04</td>
+<td>0.043 / 0.05</td>
+</tr>
+<tr>
+<td>0.001 to 0.01</td>
+<td>0.040 / 0.00</td>
+<td>0.294 / 0.57</td>
+<td>0.263 / 0.47</td>
+<td>0.279 / 0.51</td>
+<td>0.068 / 0.04</td>
+</tr>
+<tr>
+<td>&#x3C; 0.001</td>
+<td>0.131 / 0.12</td>
+<td>0.478 / 0.86</td>
+<td>0.430 / 0.85</td>
+<td>0.436 / 0.85</td>
+<td>0.118 / 0.25</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="it-is-the-weights-not-the-queries">It is the weights, not the queries<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#it-is-the-weights-not-the-queries" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p><em>Restored</em> never sees a query. In all twelve cells where it was run its mean error in the rare direction is within 0.03 of that of <em>rare</em>, or lower. <em>Masks</em> sees queries, with the natural frequencies, and is not called repaired in any of the 48 cells; neither is <em>worst</em>. This was expected of the loss: averaged over its evidence, a mask that contains <span class="katex" data-tex="S"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> still gives the rare source the weight <span class="katex" data-tex="m"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>. The worst mask has the same defect, so a worst-polarity objective needs groups of evidence, not only of masks.</p>
+<h3 id="the-other-cells">The other cells<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-other-cells" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>TV in the rare direction, random masks held out, failed seeds of 20 in brackets:</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>world, classes</th>
+<th><span class="katex" data-tex="m"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span></th>
+<th>counts</th>
+<th>joint</th>
+<th>masks</th>
+<th>worst</th>
+<th>rare</th>
+<th>restored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>copy, 4</td>
+<td>1/8</td>
+<td>0.017 (0)</td>
+<td>0.159 (5)</td>
+<td>0.102 (3)</td>
+<td>0.158 (5)</td>
+<td>0.029 (1)</td>
+<td>0.053 (2)</td>
+</tr>
+<tr>
+<td>copy, 4</td>
+<td>1/512</td>
+<td>0.148 (0)</td>
+<td>0.637 (20)</td>
+<td>0.589 (20)</td>
+<td>0.610 (20)</td>
+<td>0.216 (5)</td>
+<td>0.144 (1)</td>
+</tr>
+<tr>
+<td>copy, 8</td>
+<td>1/64</td>
+<td>0.042 (0)</td>
+<td>0.153 (3)</td>
+<td>0.093 (1)</td>
+<td>0.116 (2)</td>
+<td>0.044 (0)</td>
+<td>0.040 (0)</td>
+</tr>
+<tr>
+<td>copy, 8</td>
+<td>1/512</td>
+<td>0.148 (0)</td>
+<td>0.415 (18)</td>
+<td>0.376 (16)</td>
+<td>0.396 (15)</td>
+<td>0.159 (0)</td>
+<td>0.141 (0)</td>
+</tr>
+<tr>
+<td>weights, 4</td>
+<td>1/8</td>
+<td>0.035 (0)</td>
+<td>0.166 (9)</td>
+<td>0.155 (9)</td>
+<td>0.141 (8)</td>
+<td>0.074 (3)</td>
+<td>0.056 (2)</td>
+</tr>
+<tr>
+<td>weights, 4</td>
+<td>1/64</td>
+<td>0.110 (0)</td>
+<td>0.269 (14)</td>
+<td>0.281 (15)</td>
+<td>0.269 (14)</td>
+<td>0.161 (5)</td>
+<td>0.109 (1)</td>
+</tr>
+<tr>
+<td>weights, 4</td>
+<td>1/512</td>
+<td>0.301 (14)</td>
+<td>0.515 (20)</td>
+<td>0.453 (20)</td>
+<td>0.454 (19)</td>
+<td>0.333 (13)</td>
+<td>0.291 (13)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Spare classes help the joint fit.</strong> With eight of them it is not hidden at <span class="katex" data-tex="m=1/64"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/64</span></span></span></span> by the criterion, though 3 of 20 seeds fail, and <em>rare</em> is as good as the counts at no price in <em>copy</em>.</li>
+<li><strong>Too few classes cannot be repaired.</strong> With three, <em>rare</em> helps the rare source in <em>copy</em> by giving up the common one in part of the seeds: at <span class="katex" data-tex="m=1/64"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/64</span></span></span></span> the rare direction falls from 0.596 to 0.358, and the common source rises from 0.006 to 0.221.</li>
+<li><strong>With the whole direction held out</strong> <em>rare</em> still repairs <em>copy</em> at four classes and <span class="katex" data-tex="m=1/64"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/64</span></span></span></span> (0.140, 4 failed seeds, against 0.423): the masks that observe <span class="katex" data-tex="A"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> and <span class="katex" data-tex="Z"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span> and ask for <span class="katex" data-tex="S"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> contain the same relation, and are mostly among the trained ones. In <em>weights</em> it does not: at <span class="katex" data-tex="m=1/64"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/64</span></span></span></span> it is undecided (0.241 against 0.269), and <em>harm</em> in two cells (three classes at 1/64, eight at 1/512). A direction that nobody asks for is not safe under query training.</li>
+<li><strong>At <span class="katex" data-tex="m=1/512"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/512</span></span></span></span> in <em>weights</em> the data are the limit.</strong> Eight samples do not fix a weight; the table of counts fails in 14 seeds too.</li>
+<li><strong>Sensitivity.</strong> With the rates 0.01 and 0.1 the main cell stays <em>hidden: yes</em> and <em>rare</em> repaired at a price. With four times the steps <em>hidden</em> is undecided: the mean is 0.305, but the interval starts at 0.176. There <em>worst</em> is called <em>harm</em> for a difference of about 0.001, which only shows that both arms end in nearly the same place.</li>
+</ul>
+<h3 id="answer">Answer<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#answer" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>For this learner, yes to the first half: a joint fit about 0.02 away from the truth in TV hid a direction that was wrong in most seeds. To the second half: training over queries alone did not repair it. Weighting the evidence by its inverse frequency did, with or without queries. In practice: score rare evidence separately, and if it fails, give it weight in the loss and restore its frequency by a factor afterwards.</p>
+<h3 id="not-covered">Not covered<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#not-covered" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>One learner with exact marginals, and 32 states; whether a network behaves the same is not measured. A learner without a tractable joint law cannot choose the joint loss, and that is where training on queries is needed for another reason. Evidence was reweighted by counting it, which does not carry over to continuous evidence or to evidence never seen. Not tried: several starts, annealing, weights between uniform and 1/frequency, a worst case over evidence, another step for the weights of <em>worst</em>. The verdicts of the 48 cells are not corrected for their number; the main cell was named in advance.</p></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="page">This page</button><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
+    if (localStorage.graph) document.currentScript.previousElementSibling.open = true
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#1-plan">1. Plan</a></li><li style="padding-left:1rem"><a href="#changes-to-the-plan">Changes to the plan</a></li><li><a href="#2-result">2. Result</a></li><li style="padding-left:1rem"><a href="#the-main-cell">The main cell</a></li><li style="padding-left:1rem"><a href="#it-is-the-weights-not-the-queries">It is the weights, not the queries</a></li><li style="padding-left:1rem"><a href="#the-other-cells">The other cells</a></li><li style="padding-left:1rem"><a href="#answer">Answer</a></li><li style="padding-left:1rem"><a href="#not-covered">Not covered</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a><p>International Conference on Learning Representations (ICLR). arXiv:1911.08731 (cited in <b>Training over Queries</b>) <code>sagawa2020groupdro</code></p></li><li><a href="/Lenticulum.jl/Project/Problems/LP-127-Production-readiness-and-compositional-learning">LP-127 Production readiness and compositional learning</a><p>L37 varied the distribution of masks and scored rare queries separately (<b>Training over Queries</b>): on a small learner the joint fit hides the failure, and weights on rare evidence repair it where …</p></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a><p><b>Training over Queries</b> — joint training against training on sampled queries at equal compute, scored on rare evidence</p></li><li><a href="/Lenticulum.jl/Research-Questions/Research-Questions">Research Questions</a><p>Joint training against training on queries is compared in <b>Training over Queries</b>.</p></li><li><a href="/Lenticulum.jl/Research-Questions/RQ-018-Compatible-Conditional-Measures">RQ-018 Compatible Conditional Measures</a><p><b>Training over Queries</b> trains such a model: even in a class that contains the truth the joint loss often makes the error, and weighting rare evidence repairs it.</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2026</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/static/build/CopySource.astro_astro_type_script_index_0_lang.D1wNZ7cC.js"></script></body></html>
