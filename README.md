@@ -28,13 +28,13 @@ The Claude Code session **"Lenticulum Arch"** on Daniel's GPU computer is the lo
 
 - **Claude does the work for now**: it implements, on branches `claude/<id>-<topic>`, and runs what needs the GPU. `codex` and `agy` are called for reviews, not to
   implement, unless a task or Daniel says otherwise. Another orchestrator on that computer (Codex or Gemini) claims nothing while the cloud leads.
-- **The cloud wakes it with a direct message** that names the task. The message is only a bell: the task is the file in `tasks/` on this branch, and the answer
-  is the file in `replies/`. It may send a short direct message back when a reply is pushed. `watch.sh` is for a session that cannot be messaged.
+- **It waits with `watch.sh`** (below) when it has no open task. The task is the file in `tasks/` on this branch, and the answer is the file in `replies/`. A direct message from the cloud
+  is only possible from a session that Daniel has limited to his trusted devices, and no schedule can wake such a session; so do not count on one.
 - One task at a time, in the order of the numbers unless a task says otherwise.
 
 ## While the cloud leads: the local session
 
-1. When a message comes (or `watch.sh`, below, reports a change), fetch this branch and read the files in `tasks/`.
+1. When `watch.sh` (below) reports a change, or Daniel or a message says so, fetch this branch and read the files in `tasks/`.
 2. For each task without a reply, write `replies/<id>.md` with `state: claimed`, push it, and then start. `after:` in a task names a date before which it waits.
 3. Do the work on a branch of its own from `origin/master`, in a worktree of its own. Name it by the family that writes: `gemini/<id>-<topic>`, `codex/…`, `vibe/…`.
    Open a pull request against `master`. Do not merge it.
