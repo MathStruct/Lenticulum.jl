@@ -52,8 +52,9 @@ errors are the worst of the three. The builders are checked at small size agains
 - *Nearly lost rank*: the chain of 128 differences with an anchor of weight 1e-4 and 1e-8.
 
 **References.** Dense `RowQR` up to $n=2100$; its `readout` and `readout_adjoint` for rank loss; a dense QR in
-`BigFloat` up to $n=130$. The larger problems have no dense reference: there the block QR in 128-bit
-`BigFloat` stands in, and the rows say so.
+`BigFloat` up to $n=130$. The larger problems have no dense reference: there a Float64
+solution corrected with residuals in 128-bit `BigFloat` stands in, and the rows say so. (The plan said a block QR in
+`BigFloat`; the first run was stopped at the 128 × 128 grid, where that took minutes, and started again with this.)
 
 **Recorded per row**: entries stored (the factor, or the Krylov basis and the preconditioner), bytes and
 minimum and median time (one BLAS thread, one Julia thread), iterations, the true residuals

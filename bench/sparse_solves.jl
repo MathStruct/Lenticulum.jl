@@ -94,16 +94,40 @@ function reference(s::Rows)
         ad = LenticulumCore.solution_adjoint(S, g)
         return (kind = "dense RowQR", y = x, d̄ = ad.offsets, R̄ = [ad.rows[i, j] for (i, j) in zip(I, J)], N = nothing)
     else
-        P = setprecision(() -> BlockQR(s, BigFloat), BigFloat, 128)
-        x, w = setprecision(BigFloat, 128) do
-            refill!(P, s)
-            solution!(zeros(BigFloat, n), P), solution!(zeros(BigFloat, n), P, g)
-        end
-        kind = "sparse BigFloat (not dense)"
+        x, w = refined(s, g)
+        kind = "refined in BigFloat (not dense)"
     end
     R = s.R
     e, d̄ = R * x - s.d, R * w
     return (kind = kind, y = Float64.(x), d̄ = Float64.(d̄), R̄ = Float64.([-e[i] * w[j] - d̄[i] * x[j] for (i, j) in zip(I, J)]), N = nothing)
+end
+
+# Solutions of `R'R x = R'd` and `R'R w = g` from the block QR in Float64, corrected with residuals in 128-bit
+# BigFloat until the correction is below 1e-25. `check_refined` compares it with the dense BigFloat solve.
+function refined(s::Rows, g)
+    P = BlockQR(s)
+    refill!(P, s) || error("the refined reference needs full rank")
+    return setprecision(BigFloat, 128) do
+        R = SparseMatrixCSC(size(s.R)..., SparseArrays.getcolptr(s.R), rowvals(s.R), BigFloat.(nonzeros(s.R)))
+        map((R' * BigFloat.(s.d), BigFloat.(g))) do b
+            x, z = zeros(BigFloat, length(b)), zeros(length(b))
+            for _ in 1:20
+                x .+= solution!(z, P, Float64.(b .- R' * (R * x)))
+                norm(z) <= 1e-25 * Float64(norm(x)) && return x
+            end
+            error("the refined reference did not converge")
+        end
+    end
+end
+function check_refined()
+    e = maximum((chain_rows(20, Xoshiro(1)), grid_rows(6, 10, 1e4, Xoshiro(1)), plate_rows(20, Xoshiro(1)))) do s
+        J = Symmetric(BigFloat.(Matrix(s.R))' * BigFloat.(Matrix(s.R)))
+        x, w = refined(s, s.ȳ)
+        max(norm(J * x - s.R' * BigFloat.(s.d)) / norm(s.R' * s.d), norm(J * w - s.ȳ) / norm(s.ȳ),
+            norm(J \ (Matrix(BigFloat.(s.R))' * s.d) - x) / norm(x), norm(J \ s.ȳ - w) / norm(w))
+    end
+    @printf("the refined reference against a dense BigFloat solve: %.1e\n", e)
+    e < 1e-20 || error("the refined reference is wrong")
 end
 
 relative(a, b) = all(isfinite, a) ? norm(a - b) / norm(b) : Inf
@@ -181,6 +205,7 @@ function main()
     println("BLAS threads: 1; Krylov ", pkgversion(Krylov), "; rows in ", out)
     if part in ("all", "rows")
         checks()
+        check_refined()
         seeds = parse.(Int, split(get(ENV, "SEEDS", SMOKE ? "1" : "1 2 3")))
         open(io -> rows_study(io, SMOKE, seeds), joinpath(out, "rows_$(join(seeds)).tsv"), "w")
         1 in seeds && summary_tables(out)
