@@ -12,7 +12,7 @@
 > Theory (CT-ML wiki): [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion)
 
 Everything in §1 to §4 is about finite sets and is proved in Lean, except where it says otherwise. §5 and §6 are not in Lean. The proofs were
-not reviewed by another person or model.
+not reviewed by another person or model. Another model read the definitions, the statements and this note (2026-12-31); its five corrections to the note are included.
 
 ## 1. The rule
 
@@ -47,7 +47,7 @@ The formula can still be evaluated when $a\ne b$. Call $b$ **absolutely continuo
 > $$
 > \sum_z w(x,y,z)=\frac{p(x,y)}{a(y)}\,b(y),\qquad \sum_x w(x,y,z)=\begin{cases}q(y,z)&a(y)>0\\0&a(y)=0\end{cases}
 > $$
-> (`margXY_glue_eq`, `margYZ_glue_eq`).
+> (`margXY_glue_eq`, `margYZ_glue_eq`). Here and in §3 a quotient by $a(y)$ is read as 0 where $a(y)=0$. Its numerator is 0 there too, so it is $0/0$, and Lean's division gives 0.
 
 ^thm-exchange
 
@@ -67,12 +67,17 @@ The posterior of the first model, divided by **the prior it was formed under**, 
 | condition | without it |
 |---|---|
 | the prior $a$ of the sending model is known, and divided out once | the prior is counted again: $p(x,y)\,q(y,z)=a(y)\,w(x,y,z)$ (`mul_eq_prior_mul_glue`), with numbers in `echo_example` |
-| $b\ll a$ | the likelihood is not determined where $a(y)=0$ (`likelihood_undetermined`, below) |
+| $b\ll a$ | the likelihood need not be determined where $a(y)=0$ (`likelihood_undetermined`, below) |
 | $p(x\mid y)$ is the same in the joint world | an assumption about the world; the two laws cannot show it when $a\ne b$ |
-| $x$ and $z$ are independent given $y$, so no observation is in both | another joint law with the same marginals may be the right one (`not_unique_example`) |
+| $x$ and $z$ are independent given $y$ in the joint world | another joint law with the same marginals may be the right one (`not_unique_example`) |
+| no observation is used twice: the second posterior was formed without $x$ | the evidence of $x$ is counted twice (example below) |
 
 For the second row take two channels from $y$ to $x$: under both, $y=0$ gives $x=0$, and $y=1$ gives $x=0$ under the first and $x=1$ under the second. With the prior $(1,0)$ their joint laws are the same. Under a fair prior the
 probability of $x=0$ is $1$ and $\tfrac12$. No processing of the first model recovers which one holds. An implementation should refuse here or ask for the likelihood itself.
+
+The last two rows are separate conditions. Conditional independence does not say that the two sides hold different observations: if $x$, $y$ and $z$ are one fair bit, $x$ and $z$ are independent given $y$. It only says that an observation on both sides is determined by $y$, up to probability 0, because it is
+independent of itself given $y$. Such a repetition changes no answer. Any other one does: let $x$ be a copy of a fair bit $y$ that is right with probability $9/10$, and let $z$ be the same observation $x$. After $x=z=0$ the formula gives $y=0$ the probability $81/82$, and the right answer is $9/10$. The two laws
+$p$ and $q$ do not show that $z$ is $x$, so a composition has to track which observations each message contains. (This paragraph is not in Lean.)
 
 If a model exposes a likelihood, nothing is divided. If it exposes only a posterior and its prior is unknown, the product is not defined by the two outputs.
 
@@ -90,7 +95,8 @@ $$
 \sum_{x,y,z}\frac{p(x,y)\,q(y,z)\,r(x,z)}{p(x)\,p(y)\,q(z)}=2
 $$
 
-(`cycle_formula`). One assumption that settles the cycle: if $x$ and $z$ are to be independent given $y$, a joint law exists exactly when $r$ is the marginal $\sum_y w(x,y,z)$ of the gluing (`cycle_condIndep_iff`). The third model then adds nothing.
+(`cycle_formula`). One assumption that settles the cycle: let $p$ and $q$ give $y$ the same prior, $a=b$, and let $x$ and $z$ be independent given $y$. Then a joint law exists exactly when $r$ is the marginal $\sum_y w(x,y,z)$ of the gluing (`cycle_condIndep_iff`). The third model then adds nothing. Without $a=b$ there is none, whatever $r$ is (§1): for
+$p=\operatorname{diag}(\tfrac12,\tfrac12)$ and $q=r=\operatorname{diag}(\tfrac9{10},\tfrac1{10})$ the formula still has the marginal $r$.
 
 ## 5. General measures (not in Lean)
 
@@ -108,9 +114,12 @@ Let $X,Y,Z$ be measurable spaces, $P$ a probability measure on $X\times Y$ and $
 ^prop-gluing-measures
 
 - **Densities.** If $P$ and $Q$ have densities $p,q$ relative to products of σ-finite measures, $W$ has the density $p(x,y)\,q(y,z)/a(y)$ where $0<a(y)<\infty$, and 0 elsewhere. The set that is left out has mass 0 under $a$.
-- **Absolute continuity.** The kernel is determined only up to a set of mass 0 under $a$. With another prior $b$ the law $Q(dy,dz)\,\kappa(y,dx)$ is therefore determined by $P$ and $Q$ if $b\ll a$. If not, it depends on the version of $\kappa$, unless something outside the joint law chooses one, for example a continuous density.
+- **Absolute continuity.** The kernel is determined only up to a set of mass 0 under $a$. With another prior $b$ the law $Q(dy,dz)\,\kappa(y,dx)$ is therefore determined by $P$ and $Q$ if $b\ll a$. If not, it can depend on the version of $\kappa$ (not always: if $X$ has one point there is only one kernel). Then something outside the joint law has to choose the version, for example a continuous density.
 - **Hard evidence.** A clamp $y=y_0$ is the prior $\delta_{y_0}$. It is not absolutely continuous with respect to a prior without atoms. So a posterior of a continuous model can be used at a clamped value only through such a choice.
-- For Gaussian or learned continuous models the condition is on the supports. A finite likelihood ratio $b/a$ can still have infinite variance as an importance weight. This note says nothing about that.
+- **Supports are not enough in general.** The Cantor distribution has its support inside $[0,1]$ and is not absolutely continuous with respect to the uniform law there. The condition is $b\ll a$. It can be read off the supports in these cases: on a finite or countable discrete set, $b\ll a$ says that the support of $b$ lies in that of $a$;
+  if both laws have densities relative to one reference measure and the density of $a$ is positive almost everywhere on its support, it is enough that the support of $b$ lies in that of $a$; two Gaussians with invertible covariances are always absolutely continuous with respect to each other, and with singular covariances exactly if their supports, two affine subspaces, are equal. For a
+  learned model it has to be known that it has such a density.
+- A finite likelihood ratio $b/a$ can still have infinite variance as an importance weight. This note says nothing about that.
 
 ## 6. Overlapping interfaces in general (not in Lean)
 
