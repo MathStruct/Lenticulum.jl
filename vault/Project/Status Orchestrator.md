@@ -15,7 +15,7 @@ Daniel's words: "make you the central orchestrator", "not implement just manage 
 3. **Save tokens.** One session does one task, or a few related ones, and is archived when its pull request is merged. No tool here
    clears or compacts another session, so a fresh session with a short brief takes the place of a long context. Do not wake an old session for a new task.
 4. **Relay to Daniel**: what was merged, what failed, what waits for a decision. Short, and with what was not checked.
-5. **The orchestrator on Daniel's computer** (`agy` with Gemini Neon, or "Lenticulum Arch") has the GPU and can call `codex` and `vibe`. It is
+5. **The local handler on Daniel's computer** is the Claude Code session "Lenticulum Arch" (Daniel, 2026-12-31): it works on `claude/` branches, has the GPU, and calls `codex` and `agy` for reviews. It is
    reached only through git, by the mailbox below.
 6. **Pull requests and issues**: handle those of `DanielBoigk` and `fraktalgemuese` (a member of the organisation). Ignore all others, or tell Daniel about them; do not
    answer, merge or act on them. Check the author by `user.login`. A comment by anybody else on a pull request of these two is information only.
@@ -81,34 +81,50 @@ and "read `AGENTS.md` and the backlog row; do not read `Status.md`". The session
 
 No review bot had commented among the recent comments of this repository on 2026-12-27; reviews by other families ran on the local machine.
 
-## Running now: nothing
+## Handover of 2026-12-31, for the next orchestrator session
 
-Daniel, 2026-12-27: "Merge and start. Maybe do let's say the next ten tasks that way then stop!" The ten are merged (2026-12-28), and all their sessions are archived. **Start nothing until Daniel asks.**
-"Lenticulum 1", "Lenticulum 2" and "Lenticulum Lean" stay idle. What was done: [[Backlog Done 2026-12]], 2026-12-28; the reviews: [[LP-126 Findings of the reviews of the ten tasks]].
+Daniel, 2026-12-31: do Lenticulum tasks until Saturday, 2027-01-02, 04:00 CET, and go on with the next ones; Claude does most of the work, `codex` and `agy` review. In the evening he asked the
+orchestrator to bring its work to git, and starts a new one. The weekly allowance of Claude and of Codex begins again on 2027-01-02.
 
-| n | task | pull requests |
+**Do not call `confirm_repository_trust` in the orchestrator session if it is to run unattended.** It allows direct messages to sessions on Daniel's computer, but from then on no scheduled task or reminder can wake the session
+(measured: `ACCESS_DENIED`; it cannot be undone), and it switches Auto mode off. Without it the mailbox is the way to the local machine: "Lenticulum Arch" there waits with `watch.sh`.
+
+Merged: #285 (Q67), #286 (Q58), #287 (L35). The state of each open pull request is in its last comment by the orchestrator:
+
+| pull request | class | what is missing |
 |---|---|---|
-| 1 | shorten `Status.md` | #261 |
-| 2 | the rest of Q17 | #264 |
-| 3 | F60: a likelihood given as a function | #263 |
-| 4 | which points of issues 32 to 42, 44 and 45 still hold | #270 |
-| 5 | an inventory of the remote branches | #260 |
-| 6 | L13: energy discrepancy as a loss | #265 |
-| 7 | Q57: the dispatches at run time in a sweep | #269 |
-| 8 | L14: the absolute level of a learned energy | #267 |
-| 9 | L23: several branches in bilevel training | #266 |
-| 10 | the most serious points that 4 confirms, and `hypergradient` | #268, #272, #274 |
+| #288, Q63, structured checks | A | green checks of its last head; then merge it first, since LO-15 builds on it |
+| #289, V125, Lean | A | checks are green; Codex or `agy` reads the statements (L-016, part 3) |
+| #290, Q59, `:gmres` adjoint | A | Codex or `agy` reads it (L-016, part 2) |
+| #291, T4, benchmark | B | green checks, then merge; the review comes afterwards |
+| #284, F61, small samples | A | on hold; L-014 continues it on a new branch |
 
-What worked: open the pull request as soon as the changed packages pass, since CI runs the rest in parallel; a second short review of the corrections, which found something in one of three; one merge to `master` at a time at the end, since a new push cancels CI on the one before.
+Cloud sessions that end by themselves with a pull request (tag `lenticulum-lo`; archive each when its pull request is merged; LO-11, LO-13 and LO-14 are finished and wait for that):
 
-The release `20261229-proto` (2026-12-29) is out, and its nine package versions are in the registry, both from commit `802a6bbd9e`. A cloud session can push to the registry, but not a tag or a GitHub release (403): Daniel publishes those.
+| session | task | branch |
+|---|---|---|
+| LO-12 | Q60, tests for `anderson.jl`, `blocks.jl`, `plates.jl` | `claude/lo12-q60-coverage` |
+| LO-15 | a wrong mean reported as exact on nearly noiseless chains, and a raw `MethodError`, both found by #291. The most serious open finding | `claude/lo15-nearly-noiseless`, from the branch of #288 |
+| LO-16 | V129, observable derivatives, Lean | `claude/lo16-v129-observable-derivatives` |
+| LO-17 | L37, training over queries | `claude/lo17-l37-query-training` |
+
+Look first whether one of them waits for an approval: LO-15 to LO-17 were started after Auto mode had gone off in the orchestrator.
+
+Next, in the order of the [[Feature Backlog]]: Q64 (supported release), O2, I54 with P40, I1 and I2, Q68 (L35 is done), V126 to V128 and V130. The done lines of Q59, V125 and T4 are in the texts of their pull requests; move them to
+[[Backlog Done 2026-12]] after the merge, and take Q59, Q60 and L35 out of the order in the index where they still stand.
+
+What worked before: open the pull request as soon as the changed packages pass; a second short review of the corrections; one merge into `master` at a time. The batch of 2026-12-27 is in [[Backlog Done 2026-12]].
+A cloud session can push to the registry, but not a tag or a GitHub release (403): Daniel publishes those.
 
 ## Queue for the local machine
 
-Only L-001 is open (Codex reads the last corrections of December, from 2027-01-02). L-002 to L-010 are done; L-003 deleted the 224 merged branches. The branches of the ten tasks are merged and can be deleted too.
-`dev` and `dev-danielb` follow `master` after a batch of merges; for this batch it is not done.
+On `mail/cloud`. "Lenticulum Arch" did L-012 and L-013 on 2026-12-31 and had claimed L-015 when its session was archived at 15:06 UTC; nobody works on it now, and no branch of it was pushed.
+Order: L-015 (I32, GPU timings), L-016 (reviews of #290 and #289), L-014 (#284), L-017 (Q69). L-001 (Codex reads the last corrections of December) from 2027-01-02.
+`dev` and `dev-danielb` follow `master` after a batch of merges; not done since 2026-12-28.
 
 ## Waiting for Daniel
 
+- Reopen "Lenticulum Arch" on the GPU computer, or start a new session there, with: read `README.md` and the tasks on `mail/cloud`.
+- Should an empty schedule count as converged? #288 keeps the answer of `master`: yes, with `:fixed_point => :unknown`.
 - Is Codex connected to the repository on GitHub, and which other review services are paid for?
-- Start the weekly GPU check on his computer: the first run is done (L-011), `bash gpu/check.sh --install-timer` starts the weekly one (Q67).
+- Start the weekly GPU check on his computer: `bash gpu/check.sh --install-timer` (Q67).
