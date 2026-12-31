@@ -72,15 +72,38 @@ function message_adjoint(io, smoke)
 end
 
 # Added after the first full run, in which identical work differed by up to a factor of 2 in time: the restarts in
-# turn, `rounds` times, at more chain lengths; and both backends on the same operators with a random cotangent, since
-# the free energy's vanishes at the fixed point of the loopy grids.
-function restart_study(io, smoke; rounds = smoke ? 1 : 7)
+# turn, `rounds` times, at more chain lengths; and both backends on the same operators with a random cotangent.
+const RESTART_CHAINS = [("chain T=$T", () -> kalman_chain(T; coupling = ExactCoupling()), true) for T in (SMOKE ? (1,) : (8, 12, 16, 20, 24, 32))]
+const RESTART_LOOPS = [("exact grid $w x $w pv=$pv", () -> exact_grid(w, pv), false) for (w, pv) in (SMOKE ? ((2, 1.0),) : ((3, 1.0), (5, 1.0), (5, 100.0)))]
+
+# `grid_graph` has the default couplings, which cut every message (`D = 0`); here they are exact.
+function exact_grid(w, pv)
+    rng, b, ps = Xoshiro(1), GraphBuilder(), Dict{Symbol,Any}()
+    at(i, j) = Symbol(:x, i, :_, j)
+    for j in 1:w, i in 1:w
+        variable!(b, at(i, j), 1)
+        u = Symbol(:u, i, :_, j)
+        factor!(b, u, GaussianPrior(:x, randn(rng, 1), fill(pv, 1, 1)))
+        connect!(b, u, :x, at(i, j); coupling = ExactCoupling())
+        ps[u] = (;)
+    end
+    for j in 1:w, i in 1:w, (di, dj) in ((1, 0), (0, 1))
+        (i + di <= w && j + dj <= w) || continue
+        f = Symbol(:s, i, :_, j, :_, di)
+        factor!(b, f, LinearConstraintFactor((a = 1, b = 1), 1; noise = fill(1.0, 1, 1)))
+        connect!(b, f, :a, at(i, j); coupling = ExactCoupling())
+        connect!(b, f, :b, at(i + di, j + dj); coupling = ExactCoupling())
+        ps[f] = (A = (a = ones(1, 1), b = -ones(1, 1)), c = [0.0])
+    end
+    g = build(b)
+    return g, (; (f.name => ps[f.name] for f in g.factors)...), (;)
+end
+
+function restart_study(io, smoke, graphs; rounds = smoke ? 1 : 7)
     println("\nThe restart, timed in turn ($rounds rounds, minimum and median)\n")
     println("| graph | n | restart | iterations | gradient, Zygote, ms | median ms | MB | iterations, random cotangent | KrylovJL | in-house ms | KrylovJL ms |")
     println("|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     names = ("30" => 30, "60" => 60, "budget" => typemax(Int))
-    graphs = Any[("chain T=$T", () -> kalman_chain(T; coupling = ExactCoupling()), true) for T in (smoke ? (1,) : (8, 12, 16, 20, 24, 32))]
-    append!(graphs, [("grid $w x $w", () -> grid_graph(w, pv)[1:3], false) for (w, pv) in (smoke ? ((2, 1.0),) : ((5, 1.0), (5, 100.0), (8, 100.0)))])
     for (name, make, tree) in graphs
         g, ps, st = make()
         schedule = tree ? tree_schedule(g) : spanning_tree_schedule(g)
@@ -90,9 +113,11 @@ function restart_study(io, smoke; rounds = smoke ? 1 : 7)
         PROBE.alg = last(first(algs)); PROBE.system = nothing
         PROBE.capture = true; grad(); PROBE.capture = false
         Dt, rhs = PROBE.system
+        iszero(Dt) && error("$name: every message is cut")
+        println(stderr, name, ": spectral radius of D ", maximum(abs, eigvals(Dt)))
         n, b = length(rhs), randn(Xoshiro(7), length(rhs))
         times, bytes, iterations = [Float64[] for _ in algs], zeros(Int, 3), zeros(Int, 3)
-        for _ in 1:(tree ? rounds : 1), (i, (_, alg)) in enumerate(algs)
+        for _ in 1:rounds, (i, (_, alg)) in enumerate(algs)
             PROBE.alg = alg
             empty!(PROBE.reports)
             r = @timed grad()

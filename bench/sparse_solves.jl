@@ -2,7 +2,7 @@
 # elimination and preconditioned Krylov, fresh and with a reused plan, on chains, grids, plates and rank loss; and
 # GMRES with its restarts, in-house and Krylov.jl, on the message adjoint. Plan, criteria and results:
 # `bench/sparse_solves.md`.
-# Run:  julia -t 1 --project=bench bench/sparse_solves.jl            (PART=rows, adjoint, restart, pairs or load for one part; SEEDS="2 3")
+# Run:  julia -t 1 --project=bench bench/sparse_solves.jl            (PART=rows, adjoint, restart, loops, pairs or load for one part; SEEDS="2 3")
 #       julia --project=bench bench/sparse_solves.jl summary DIR     the tables again from the raw rows in DIR
 # Raw rows go to `$OUT` (default `~/.cache/lenticulum/sparse_solves/`) as `rows_<seeds>.tsv`,
 # `<part>.tsv`. Seed 1 is timed: run it alone on the machine, the others in parallel if you like.
@@ -240,10 +240,16 @@ function main()
         open(io -> rows_study(io, SMOKE, seeds), joinpath(out, "rows_$(join(seeds)).tsv"), "w")
         1 in seeds && summary_tables(out)
     end
-    part in ("all", "adjoint") && open(io -> message_adjoint(io, SMOKE), joinpath(out, "adjoint.tsv"), "w")
-    part in ("all", "restart") && open(io -> restart_study(io, SMOKE), joinpath(out, "restart.tsv"), "w")
-    part in ("all", "pairs") && open(io -> pairs_study(io, SMOKE), joinpath(out, "pairs.tsv"), "w")
-    part in ("all", "load") && open(load_study, joinpath(out, "load.tsv"), "w")
+    study(f, name, header) = part in ("all", name) &&
+        open(io -> (println(io, replace(header, ' ' => '\t')); f(io)), joinpath(out, "$name.tsv"), "w")
+    study("adjoint", "graph n solver restart iterations converged linear_ms linear_median_ms linear_bytes residual err_lambda gradient_ms gradient_median_ms gradient_bytes err_gradient") do io
+        message_adjoint(io, SMOKE)
+    end
+    for (name, graphs) in ("restart" => RESTART_CHAINS, "loops" => RESTART_LOOPS)
+        study(io -> restart_study(io, SMOKE, graphs), name, "graph n restart iterations gradient_ms gradient_median_ms gradient_bytes random_iterations random_iterations_KrylovJL random_ms random_ms_KrylovJL")
+    end
+    study(io -> pairs_study(io, SMOKE), "pairs", "family param method iterations iterations_KrylovJL converged converged_KrylovJL ms ms_KrylovJL median_ms median_ms_KrylovJL")
+    study(load_study, "load", "code seconds")
     return nothing
 end
 main()
