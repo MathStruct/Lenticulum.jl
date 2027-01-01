@@ -22,7 +22,7 @@ and regulation (largely unknown).
 
 ## Underdetermination is the whole problem, and it is an argument for posteriors
 
-The equality alone gives $\ker S$, of dimension $n-\operatorname{rank} S$ for $n$ fluxes. Linear inequalities give a polyhedron. Finite box bounds on every coordinate make it bounded, hence a polytope when feasible. For $S=(1,-1)$ the line $(t,t)$ becomes a segment with $0\le t\le1$.
+The equality alone gives $\ker S$, of dimension $n-\operatorname{rank} S$ for $n$ fluxes. Linear inequalities give a polyhedron. Finite box bounds on every coordinate make it bounded, hence a polytope when feasible. For $S=(1,-1)$ with box bounds $0\le v_1,v_2\le 1$, the line $(t,t)$ becomes a segment with $0\le t\le 1$.
 
 Flux balance analysis optimises a linear functional. A constant objective on the segment leaves all points optimal. A Bayesian analysis additionally needs a prior and observation likelihood that produce a proper posterior. Truncation by bounds generally leaves the Gaussian family. Report sensitivity to the prior along unobserved directions.
 

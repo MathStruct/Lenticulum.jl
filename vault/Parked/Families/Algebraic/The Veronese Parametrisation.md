@@ -28,7 +28,7 @@ $$
 $$
 
 with the relation
-$R_\Theta = V_\mathbb{R}(r_\Theta) = \{x : \Theta\, v_d(x) = 0\}$.
+$R_\Theta = V_{\mathbb{R}}(r_\Theta) = \{x : \Theta\, v_d(x) = 0\}$.
 
 ## Why this is the right coordinatisation
 
@@ -51,7 +51,7 @@ Everything learnable is in the linear part. Consequences, each derived in its ow
 |---|---|
 | complete-data algebraic-distance fitting has a **global** SVD optimum; Sampson fitting is non-convex | [[Fitting is a Nullspace Problem]] |
 | the parameter cotangent is **rank at most one (regular square solve)** per data point | [[Backpropagation by the Implicit Function Theorem]] |
-| $\Theta$ is identified only up to $GL_k$, so $P = Gr(k,m)$ | [[The Parameter is a Grassmannian]] |
+| full-row-rank $\Theta$ defines a fixed-degree residual subspace up to $GL_k$ row gauge, so $P = \mathrm{Gr}(k,m)$ | [[The Parameter is a Grassmannian]] |
 | all Jacobians are $\Theta \cdot Dv_d(x)$ — **no autodiff needed** | below |
 
 This is a genuinely unusual profile. A neural network is nonconvex in its parameters and

@@ -13,7 +13,7 @@
 ^prop-scalar-root
 
 > [!proof]
-> Positive definiteness gives the zero-set claim. In the product rule for the second derivative only terms differentiating both residual factors survive. The quadratic form on $v$ is $\|M^{1/2}Jv\|^2$, proving the kernel identity. With a square invertible target block $J_y$, solve $H_{yy}S=-H_{yx}$ by cancelling $J_y^\top M$ to get $S=-J_y^{-1}J_x$.
+> Positive definiteness gives the zero-set claim. In the product rule for the second derivative only terms differentiating both residual factors survive. The quadratic form on $v$ is $\|M^{1/2}Jv\|^2$, proving the kernel identity. Writing $H=\nabla^2 E$ and $S=Db$, with a square invertible target block $J_y$ one solves $H_{yy}S=-H_{yx}$ by cancelling $J_y^\top M$ to get $S=-J_y^{-1}J_x$.
 
 Thus a scalar objective can recover regular sensitivity at second order. The vector residual gives it at first order and distinguishes the constraints. At a nonzero residual extra curvature terms survive. Even at zero, replacing $y$ by $y^2$ destroys regularity of the presentation.
 
@@ -24,7 +24,7 @@ Thus a scalar objective can recover regular sensitivity at second order. The vec
 3. Intrinsic volume uses the metric induced on the zero set, possibly multiplied by an explicit density.
 
 > [!proposition] Regular chart weights
-> Write $z=(x,y)$ with $k$ residuals and $k$ target coordinates. On a regular chart with $J_y$ invertible, the residual delta against $dz$ induces $dx/|\det J_y|$ along the graph. Multiplication by $\sqrt{\det(JJ^\top)}$ gives induced Euclidean graph volume.
+> Write $z=(x,y)$ with $k$ $C^1$ residuals $r$ and $k$ target coordinates, and let $dz=dx\,dy$ be Lebesgue measure. On a regular chart where $(x,y)\mapsto(x,r(x,y))$ is a diffeomorphism (so $J_y$ is invertible), the residual delta against $dz$ induces $dx/|\det J_y|$ along the graph. Multiplication by $\sqrt{\det(JJ^\top)}$ gives induced Euclidean graph volume.
 ^prop-chart-volume
 
 > [!proof]
@@ -46,7 +46,7 @@ Conditioning the volume law of a positive-dimensional graph on $x$ can retain it
 
 ## A branch objective
 
-For finitely many regular roots with positive unnormalised masses $a_j$ and probability vector $w$, use
+For finitely many (at least one) regular roots with positive unnormalised masses $a_j$ and probability vector $w$, use
 $$
 F(w)=\sum_j w_j\log(w_j/a_j)
 =\mathrm{KL}(w\Vert a/Z)-\log Z,\qquad Z=\sum_j a_j.

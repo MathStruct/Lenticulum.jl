@@ -5,7 +5,7 @@
 > [[Scalar and Multivariate Energy|scalarisation]] — and shows what the energy space $E$
 > *is*: the space the noise lives in.
 
-> Sources: original analysis; Chojnacki, Brooks, van den Hengel & Gawley (2000), *On the fitting of surfaces to data with covariances*, §4.1–§4.2, Fig. 1; Absil, Mahony & Sepulchre (2008), *Optimization Algorithms on Matrix Manifolds*, Chapter 7, Algorithms 10–11; code: `lib/LenticulumCore.jl/src/energy.jl` (`SampsonNorm`, `localise`, `sampson_damping`), `lib/LenticulumCore.jl/test/runtests.jl` (circle closed form), `lib/AlgebraicFactors.jl/src/polynomial.jl`, `polyfit.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl` (real factor gauge/basis tests and fitting).
+> Sources: original analysis; Chojnacki, Brooks, van den Hengel & Gawley (2000), *On the fitting of surfaces to data with covariances*, §4.1–§4.2, Fig. 1; Absil, Mahony & Sepulchre (2008), *Optimization Algorithms on Matrix Manifolds*, Chapter 7, Algorithms 10–11; code: `lib/LenticulumCore.jl/src/energy.jl` (`SampsonNorm`, `localise`, `sampson_damping`), `lib/LenticulumCore.jl/test/runtests.jl` (circle closed form), `lib/AlgebraicFactors.jl/src/polynomial.jl`, `polyfit.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl`, `lib/AlgebraicFactors.jl/test/runtests.jl` (real factor gauge/basis tests and fitting).
 > tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^chojnacki2000fitting|Chojnacki et al. 2000]] · [[Bibliography#^absil2008optimization|Absil et al. 2008]]
@@ -95,7 +95,7 @@ $M = (J\Sigma J^\top)^{-1}$ generally depends on both $x$ and $\Theta$. That bre
 things that made the algebraic distance attractive:
 
 1. **The objective is no longer quadratic in $\Theta$.**
-   $f(\Theta)=\sum_i r_i^\top M(\Theta,x_i)r_i$ does not have the fixed-metric
+   $f(\Theta)=\tfrac12\sum_i r_i^\top M(\Theta,x_i)r_i$ does not have the fixed-metric
    nullspace solution of [[Fitting is a Nullspace Problem]]. Freezing the metrics and
    resolving a quadratic subproblem omits derivatives of those metrics. Such
    naive reweighting does not in general minimise the full Sampson objective.

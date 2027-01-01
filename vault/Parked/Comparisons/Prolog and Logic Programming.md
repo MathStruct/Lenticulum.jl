@@ -4,7 +4,7 @@
 >
 > Modes describe which arguments are supplied. A logical program can also specify recursion, substitutions and alternative answers beyond the scope of a single grounded factor graph.
 >
-> The slogan is also, in its most literal reading, already taken — see §7.
+> The slogan is also, in its most literal reading, already taken — see §8.
 
 > Sources: Somogyi, Henderson & Conway, *The execution algorithm of Mercury*; Dechter, *Bucket Elimination: A Unifying Framework for Reasoning*, Artificial Intelligence 113, 1999 (and Constraints 2(1), 1997); Bistarelli, Montanari & Rossi, *Semiring-Based Constraint Satisfaction and Optimization*, JACM 44(2):201–236, 1997; with Fargier, Schiex & Verfaillie, *Semiring-based CSPs and Valued CSPs*, Constraints 4:199–240, 1999; Richardson & Domingos, *Markov Logic Networks*, Machine Learning 62, 2006; De Raedt, Kimmig & Toivonen, *ProbLog*, IJCAI 2007; Sato & Kameya, *PRISM*; Poole, *First-order probabilistic inference*, IJCAI 2003; code: `messages.jl`
 > tests: `tools/check_parked.py` (selected mathematical examples only)
@@ -64,9 +64,11 @@ correspondence runs surprisingly deep:
 | **unification failure** | `combine` **throwing** on contradictory `DiracBelief`s |
 | most general unifier — least commitment | the pooled belief |
 
-That fifth row is the pleasing one. `messages.jl` throws on two disagreeing Diracs with the
-message *"two hard clamps in contradiction is a wiring error"* — which is unification failure,
-described in different words and treated the same way.
+That fifth row is both illuminating and subtly different operationally. `messages.jl` throws
+on two disagreeing Diracs (*"Two Dirac beliefs disagreeing is a wiring error"*), which
+identifies the same contradiction as unification failure — except that Prolog catches
+unification failure and **backtracks** to alternative clauses, whereas `combine` aborts the
+inference call.
 
 Where it differs: unification is **exact and idempotent**; `combine` is graded and, for
 Gaussians, *sharpening* (precisions add, so combining a belief with itself is not that belief —
@@ -81,7 +83,7 @@ This is the technical statement that makes the comparison precise rather than su
 temperature: sum-product at $T=1$, min-sum at $T=0$. There is a **third**, and it is
 Prolog's:
 
-| semiring | combine / eliminate | is |
+| semiring | eliminate / combine | is |
 |---|---|---|
 | $(\vee, \wedge)$ | disjunction / conjunction | **constraint satisfaction — Prolog** |
 | $(\min, +)$ | minimise / add | energy minimisation — min-sum |
@@ -128,16 +130,17 @@ A factor graph has a **fixed, finite** set of variables and factors, built by ha
 inference starts. There is no quantifier, no recursion, no way to write "for every adjacent pair
 of poses, this relation holds" as a schema that instantiates itself against the data.
 
-> [!important] This is the same gap as three others the vault has recorded
-> - [[The Structural Gap to ModelingToolkit]] §4: subsystems are not first-class; MTK's
->   `@component` instantiates a resistor twenty times and Mycelium cannot.
+> [!important] Related structural gaps in the vault
+> - [[The Structural Gap to ModelingToolkit]] §4: subsystems are not first-class nested
+>   components. `Mycelium` now supports flat finite replication with tied parameters via
+>   `plate!` and explicit weight tying via `factor!(...; params = :key)`, which closes the
+>   earlier weight-tying gap ([[GANs as Two Factors]] §2), but nested composable components
+>   remain missing.
 > - [[Acausal Composition is a Hypergraph Category]] §6: the decorated-cospan formalisation of
 >   subgraph-as-factor, unimplemented — with `oapply` in Catlab as the existing answer
 >   ([[Related Julia Projects]] §9).
-> - [[GANs as Two Factors]] §2: two factor nodes cannot share one parameter set, so a schema
->   instantiated twice cannot tie its weights.
 >
-> All four are **"there is no language for generating graphs, only for writing them down"**,
+> Both point to **"there is no full language for nested or data-dependent graph generation"**,
 > and Prolog is the most ambitious version of what such a language could be.
 
 Two levels of ambition are worth separating. MTK-style components are *macro* instantiation —
@@ -150,9 +153,9 @@ first-order structure without grounding it out.
 
 **Enumeration.** Prolog returns *all* solutions by backtracking. Message passing returns one
 belief or one argmin — sum-product gives marginals, min-sum gives the best configuration,
-neither enumerates. So a relation with several branches is handled natively by Prolog and badly
-here: multi-modality is exactly the [[messages]] §1 gap, and [[Branches and the Discriminant]]
-is where the vault records that a branch point is where the machinery fails.
+neither enumerates. Even though `Mycelium` now supports `MixtureBelief` pooling ([[messages]] §1),
+message passing does not enumerate all branches by backtracking, and [[Branches and the Discriminant]]
+is where the vault records that a branch point is where continuous local machinery fails.
 
 **Negation.** Prolog has negation as failure under a closed-world assumption. This project has
 no negation at all, and it is awkward to add: $-E$ is not a valid energy, since energies are

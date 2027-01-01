@@ -6,7 +6,7 @@
 > residual, Sampson scalarisation, complete-data fitting and single-branch Gaussian
 > messages. Optional homotopy also returns branch mixtures. The full statistical game remains proposed.
 
-> Sources: original design and analysis; code: `lib/AlgebraicFactors.jl/src/polynomial.jl`, `polyfit.jl`, `veronese.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl` (residual, fitting, local messages, rank and objective checks; no branch game).
+> Sources: original design and analysis; code: `lib/AlgebraicFactors.jl/src/polynomial.jl`, `polyfit.jl`, `veronese.jl`, `homotopy.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl`, `lib/AlgebraicFactors.jl/test/game_exact.jl` (residual, fitting, local messages, degree-one exact game and homotopy branch mixtures).
 > tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Theory (CT-ML wiki): [Lax Functor](https://mathstruct.org/CategoryTheory-ML-Wiki/Lax-Functor) · [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
@@ -19,26 +19,30 @@ For an algebraic factor of degree $d$ on $N$ channels with $k$ generators:
 | slot | AutoBayes | algebraic realisation |
 |---|---|---|
 | parameter space $\Theta$ | any space | $\mathrm{Gr}(k,m)$, $m=\binom{N+d}{d}$ — [[The Parameter is a Grassmannian]] |
-| $\Theta' $ (update space) | tangent bundle (Rem. 30) | $T_\Theta\mathrm{Gr}$, via $\Pi_\Theta(G)= G-G\Theta^\top\Theta$ |
+| $\Theta' $ (update space) | tangent bundle (Rem. 30) | $T_\Theta\mathrm{Gr}$, via $\Pi_\Theta(G)= G-G\Theta^\top\Theta$ for $\Theta\Theta^\top=I_k$ |
 | forward kernel $c$ | $X \rightsquigarrow \llbracket c\rrbracket\times Y$ | root-solve in the chosen polarity |
 | latent space $\llbracket c\rrbracket$ | scratch | **the branch index** $\{1,\ldots,D\}$ — [[Branches and the Discriminant]] |
 | inversion $c'_\pi$ | $\mathcal{P}X \to \{Y\rightsquigarrow X\times\llbracket c\rrbracket\}$ | root-solve in the *opposite* polarity, weighted by prior and branch measure |
 | **vector** energy $\mathbf{l}^c$ | $\to K_c$ | $r_\Theta(x) = \Theta\,v_d(x) \in \mathbb{R}^k$ |
-| energy space $E_c$ | ours | $\mathbb{R}^k$ — **the residual noise space**, [[Algebraic versus Geometric Distance]] |
+| pointwise energy space | ours | $\mathbb{R}^k$ — **the signed residual noise space** (`pointwise_energyspace`; distinct from the cone-ordered `GradedEnergySpace` of `energyspace`), [[Algebraic versus Geometric Distance]] |
 | scalarisation $\sigma_c$ | ours | $\tfrac12 r^\top M r$; $M=I$ (algebraic) or $M=(J\Sigma J^\top)^{-1}$ (Sampson) |
 | **vector** entropy $\mathbf{H}^c$ | $\mathcal{P}X\times Y\to K_c$ | $-\sum_j w_j\log w_j$ over branches, times a direction $u\in K_c$ |
 | gradient coupling | Def. 29's laxness | `ExactCoupling` — the IFT gives the exact Jacobian |
 
-The table is a design sketch, not an implemented game contract. `PolynomialFactor`
+The table is a design sketch, not a fully implemented nonlinear branch-game contract. `PolynomialFactor`
 declares every single-target observed polarity and supplies a local pure
-`PolynomialModel` lens with frozen-metric Gaussian/GN messages. It has no branch
-beliefs, game entropy/free energy, IFT derivatives or `ExactCoupling` declaration.
-Non-default couplings, including `ExactCoupling`, are refused at construction by
-`connect!`, `Edge` and `ComposedFactor` (LP-011 option 2); per-edge gradient semantics remain
-planned with [[L-SPEC-002 Stop Gradient]].
+`PolynomialModel` lens with frozen-metric Gaussian/GN messages. For degree one with
+`branches = :single`, `PolynomialFactor` implements exact graded `free_energy`, `entropy`,
+`local_free_energy`, `factor_belief` and `belief_free_energy` (`test/game_exact.jl`), while
+nonlinear (`degree > 1`) or multi-branch game free energy/entropy throws (LP-009).
+Optional `HomotopyBranches()` returns branch mixtures and `branch_entropy_bounds` (`homotopy.jl`),
+not a full branch-game free energy. `connect!`, `Edge` and `ComposedFactor` accept all four
+built-in couplings (including `ExactCoupling`) and per-edge `detach` (`L-SPEC-002`), while
+`PolynomialFactor` itself does not implement an IFT backward pass through root solves or
+nonlinear `ExactCoupling` branch derivatives.
 Its `invert` is the final site pooled with the prior once. The tests check the
 linear oracle, circle, improper fibre and a three-channel graph, not this
-proposed branch game. Its packed pointwise convention is x=nothing, y=z,
+proposed nonlinear branch game. Its packed pointwise convention is x=nothing, y=z,
 wrt=:y, differentiating all coordinates; [[polynomial]] explains named channels.
 
 ## What a scalar energy retains

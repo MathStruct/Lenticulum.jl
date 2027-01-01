@@ -34,20 +34,20 @@ geometry work.
 Hilbert's Nullstellensatz **fails** over $\mathbb{R}$. The standard witness:
 
 $$
-J = \langle x^2 + y^2 \rangle \subset \mathbb{R}[x,y], \qquad V_\mathbb{R}(J) = \{(0,0)\}, \qquad I(V_\mathbb{R}(J)) = \langle x, y\rangle \neq \sqrt{J} = J
+J = \langle x^2 + y^2 \rangle \subset \mathbb{R}[x,y], \qquad V_{\mathbb{R}}(J) = \{(0,0)\}, \qquad I(V_{\mathbb{R}}(J)) = \langle x, y\rangle \neq \sqrt{J} = J
 $$
 
 A *curve* over $\mathbb{C}$ has a *single real point*. The correct statement is the **Real
 Nullstellensatz** (Dubois, Risler, Stengle):
 
 $$
-I(V_\mathbb{R}(J)) \;=\; \sqrt[\mathbb{R}]{J} \;:=\; \Bigl\{f : f^{2n} + \textstyle\sum_i \sigma_i^2 \in J \text{ for some } n, \ \sigma_i \in \mathbb{R}[x]\Bigr\}
+I(V_{\mathbb{R}}(J)) \;=\; \sqrt[\mathbb{R}]{J} \;:=\; \Bigl\{f : f^{2n} + \textstyle\sum_i \sigma_i^2 \in J \text{ for some } n, \ \sigma_i \in \mathbb{R}[x]\Bigr\}
 $$
 
 the **real radical**. Two consequences for us, both bad:
 
-- **Real dimension can collapse.** The learned $V_\mathbb{C}(r_\Theta)$ may be a nice
-  $(N-k)$-dimensional variety while $V_\mathbb{R}(r_\Theta)$ is a point, or empty. Nothing in
+- **Real dimension can collapse.** The learned $V_{\mathbb{C}}(r_\Theta)$ may be a nice
+  $(N-k)$-dimensional variety while $V_{\mathbb{R}}(r_\Theta)$ is a point, or empty. Nothing in
   the [[Fitting is a Nullspace Problem|fitting procedure]] prevents this: the fit only sees
   the data points, and is free to return an ideal whose real locus is barely bigger than
   the training set.
@@ -56,10 +56,12 @@ the **real radical**. Two consequences for us, both bad:
   Positivstellensatz certificate, and the complexity gap is large.
 
 > [!warning] This is a genuine, unsolved-in-practice gap
-> There is no known cheap regulariser that forces the learned ideal's *real* locus to be
-> well-behaved. Everything computable (the residual, the eigenproblem, the Jacobian rank)
-> is a statement about the complex variety. See
-> [[Open Problems in Algebraic Implicit Learning]] §1.
+> There is no known cheap regulariser that globally guarantees the learned ideal's *real* locus is
+> well-behaved across unseen queries. Finite-sample residuals constrain the locus at the training
+> points, and full Jacobian rank at a real root $x_0 \in V_{\mathbb{R}}(r_\Theta)$ guarantees
+> local real dimension $N-k$ near $x_0$ by the real implicit function theorem, but neither
+> globally certifies nonemptiness or rules out dimension collapse and spurious components on
+> unseen fibres. See [[Open Problems in Algebraic Implicit Learning]] §"Which real answers survive approximation?".
 
 ## Problem 2: a variety does not determine its equations
 
@@ -87,7 +89,7 @@ Stengle's Positivstellensatz gives certificates for semialgebraic infeasibility.
 
 | complex textbook | our situation |
 |---|---|
-| $I(V(J)) = \sqrt{J}$ | $I(V_\mathbb{R}(J)) = \sqrt[\mathbb{R}]{J}$, much harder |
+| $I(V(J)) = \sqrt{J}$ | $I(V_{\mathbb{R}}(J)) = \sqrt[\mathbb{R}]{J}$, much harder |
 | complex dimension | check the dimension of the real locus separately |
 | smooth generic hypersurface | check the fitted equations and each projection |
 | ideal and zero locus | row equivalence is only one source of redundancy |

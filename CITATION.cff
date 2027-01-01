@@ -4299,4 +4299,22 @@ references:
     volume: "23"
     start: "205"
     end: "235"
-    doi: "10.5427/jsing.2021.231"
+    doi: "10.5427/jsing.2021.23l"
+  - type: article
+    title: "Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution"
+    authors:
+      - family-names: "Cao"
+        given-names: "Yang"
+      - family-names: "Li"
+        given-names: "Shengtai"
+      - family-names: "Petzold"
+        given-names: "Linda"
+      - family-names: "Serban"
+        given-names: "Radu"
+    year: 2003
+    journal: "SIAM Journal on Scientific Computing"
+    volume: "24"
+    issue: "3"
+    start: "1076"
+    end: "1089"
+    doi: "10.1137/S1064827501380630"

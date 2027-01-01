@@ -83,7 +83,7 @@ Euler's round trip is $O(h)$; RK4 has fourth-order forward error and a fourth-or
 round-trip bound, with a sharper fifth-order round trip on the scalar linear oracle.
 `examples/flow_roundtrip.jl` and `test/roundtrip.jl` in `ImplicitLayers` measure and test these:
 Euler doubling ratios tend to 2; linear RK4 round-trip ratios to 32; RK4 forward-error ratios
-to 16. [[neuralode]] §4.3 gives the table and derivation. At $a=-5,N=50,T=1$, Euler's endpoint
+to 16. [[neuralode]] §4.3 gives the table and derivation. At $a=-5,N=50,T=1$, Euler's relative endpoint
 residual is 0.394994 and its inferred start is 20.9% off; these are not harmless roundoff.
 
 What contracts forwards expands backwards. The inverse of $z'=az$, $a<0$, amplifies absolute
@@ -105,9 +105,10 @@ $$
 $$
 
 which is a linear system built from the Jacobian. There is no version of this that skips the
-derivative. `lib/ImplicitLayers.jl` computes it by dense finite differences and labels that a
-test-scale tool — $O(n)$ forward passes where AD would be $O(1)$ — so the package does
-inference at any scale and sensitivity analysis only at small scale. See [[solve]] §4.1.
+derivative. In `lib/ImplicitLayers.jl`, dense finite differences remain only as the default
+`ad = nothing` path of `deq_sensitivity`; first-order solved-state IFT AD rules (ForwardDiff,
+Zygote, Enzyme, Mooncake), matrix-free `KrylovIFT`, DI-backed `deq_sensitivity(...; ad)`, and
+second-order `deq_hvp`/`solve_input_hvp` are implemented. See [[solve]] §4.1 and [[deq]].
 
 That is a real difference between the families and the vault had not previously noticed it:
 **one family's approximation buys it independence from AD; the other's exactness costs it.**
@@ -130,6 +131,7 @@ singular locus the discriminant ([[Branches and the Discriminant]]). Two of the 
 Discrete deterministic constraints can have exact Bethe accounting. For a binary equality factor with a uniform input the joint belief assigns mass $1/2$ to each diagonal entry. Its entropy is $\log 2$ and the conditional entropy is zero.
 
 A continuous point mass has no density with respect to Lebesgue measure. Returning zero for a point entropy is an implementation convention. Before interpreting the resulting objective as evidence, specify a base measure and include the normalisers for deterministic pushforwards or eliminate the deterministic variables. See [[Residual Measures and Branch Weights]].
+
 ## Sources
 
 - Bai, Kolter, Koltun, *Deep Equilibrium Models*, NeurIPS 2019 — the fixed-point layer and

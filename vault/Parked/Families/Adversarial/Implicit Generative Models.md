@@ -100,10 +100,9 @@ reweighted moments, and `test/conformance.jl` checks a particle prior with two r
 on one variable against weights proportional to $w_i r_1(x_i)r_2(x_i)$.
 
 Mycelium warns on severe ESS collapse; explicit `reweight` callers can inspect
-`effective_sample_size`. Applying the same ratio twice squares it, which is the product of
-repeated evidence. The older version of this note incorrectly inferred failure of
-associativity and commutativity from lack of idempotence. Two particle clouds still cannot
-be pooled without a density or potential supplied by one side.
+`effective_sample_size`. Multiplying potentials is associative and commutative; applying the
+same ratio twice squares it because pooling repeated evidence is not idempotent. Two particle
+clouds still cannot be pooled without a density or potential supplied by one side.
 
 ## 6. What it costs
 
@@ -121,7 +120,7 @@ the generator, which is where [[GANs as Two Factors]] §4's sign obstruction com
 - Mohamed & Lakshminarayanan, *Learning in Implicit Generative Models*,
   [arXiv:1610.03483](https://arxiv.org/pdf/1610.03483) — the definition, the four estimators,
   the likelihood-free-inference connection.
-- Goodfellow et al., *Generative AdversarialFactors Nets*, NeurIPS 2014 — the original, and the
+- Goodfellow et al., *Generative Adversarial Nets*, NeurIPS 2014 — the original, and the
   optimal-discriminator computation §3 rests on.
 - Nowozin, Cseke & Tomioka, *f-GAN*, NeurIPS 2016 — the divergence-minimisation column.
 - Sugiyama, Suzuki & Kanamori, *Density Ratio Estimation in Machine Learning*, 2012 — the

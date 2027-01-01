@@ -57,28 +57,31 @@ experimental modality (which are usually guessed).
 ## What a residual means
 
 **Strain**, and — more usefully — *incompatibility between the experiment and the force field*.
-A restraint that the physics cannot satisfy is either a bad measurement or a wrong potential,
-and per-factor attribution is what distinguishes "this one NOE is misassigned" from "this whole
-region is modelled wrongly".
+A restraint that a single structure cannot satisfy may reflect a bad measurement, a wrong
+potential, or genuine conformational heterogeneity (ensemble averaging across multiple states);
+per-factor attribution helps separate an isolated misassigned NOE from a systematically
+mismodelled region or multi-state ensemble.
 
 That is a real workflow question in structural biology and it is currently answered by
 inspection.
 
 ## What would be hard
 
-Bluntly, more here than in the other five.
+Several fundamental obstacles stand in the way:
 
 - **Message passing is the wrong algorithm for sampling.** MD's task is to sample a
   high-dimensional, strongly-coupled Boltzmann distribution, and that is MCMC and integrator
   territory. Belief propagation on a dense nonbonded interaction graph has nothing to recommend
   it. The fit is *refinement against sparse data*, not simulation — and conflating the two would
   be overreach.
-- **Nonbonded terms make the graph dense.** Bonded terms are sparse and local; Lennard-Jones and
-  electrostatics are all-pairs, cut off but still dense. Sparsity is what makes factor-graph
+- **Nonbonded terms make the graph dense.** Bonded terms are sparse and local; Lennard-Jones is
+  cut off while $1/r$ electrostatics is long-range (treated via Ewald/PME rather than a naive
+  cutoff) and couples the system densely. Sparsity is what makes factor-graph
   inference cheap, and this domain does not have it where it matters.
 - **Multimodality.** Conformational states are distinct modes, and Gaussian beliefs cannot
-  represent them. This is the [[messages]] §1 gap again, and in a domain where the multimodality
-  *is* the science.
+  represent them. `Mycelium` now supports `MixtureBelief` pooling ([[messages]] §1), but pooling
+  two particle clouds (`SampleBelief`s) remains unsupported and high-dimensional mixture/ESS
+  collapse is severe in a domain where multimodality *is* the science.
 - **Scale and timescale.** $10^5$–$10^6$ atoms, and the interesting transitions are rare
   events many orders of magnitude beyond the integration step.
 

@@ -4,10 +4,10 @@
 > closed-form global optimum: the bottom-$k$ eigenspace of the Veronese second-moment
 > matrix. Sampson fitting uses a different, non-convex objective and an iterative solver.
 
-> Sources: original analysis; Chojnacki, Brooks, van den Hengel & Gawley (2000), *On the fitting of surfaces to data with covariances*, §4.1–§4.2, Fig. 1; Absil, Mahony & Sepulchre (2008), *Optimization Algorithms on Matrix Manifolds*, Chapter 7, Algorithms 10–11; code: `lib/AlgebraicFactors.jl/src/polyfit.jl`, `veronese.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl`.
+> Sources: original analysis; Chojnacki, Brooks, van den Hengel & Gawley (2000), *On the fitting of surfaces to data with covariances*, §4.1–§4.2, Fig. 1; Absil, Mahony & Sepulchre (2008), *Optimization Algorithms on Matrix Manifolds*, Chapter 7, Algorithms 10–11; Livni et al. (2013), *Vanishing Component Analysis*; code: `lib/AlgebraicFactors.jl/src/polyfit.jl`, `veronese.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl`.
 > tests: `tools/check_parked.py` (selected mathematical examples only)
 >
-> Bibliography: [[Bibliography#^chojnacki2000fitting|Chojnacki et al. 2000]] · [[Bibliography#^absil2008optimization|Absil et al. 2008]]
+> Bibliography: [[Bibliography#^chojnacki2000fitting|Chojnacki et al. 2000]] · [[Bibliography#^absil2008optimization|Absil et al. 2008]] · [[Bibliography#^livni2013vca|Livni et al. 2013]]
 >
 > Theory (CT-ML wiki): [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Cospan](https://mathstruct.org/CategoryTheory-ML-Wiki/Cospan)
 
@@ -97,24 +97,27 @@ Heldt–Kreuzer–Pokutta–Poulisse's AVI algorithm, and the closely related
 subspace-arrangement case. The shape of the correct algorithm:
 
 ```
+initialise non-vanishing quotient basis O = {1} and vanishing generators G = ∅
 for degree δ = 1, 2, ..., d:
-    build the candidate set: monomials of degree δ, MINUS the span of
-        {x_j · f : f already found at degree δ-1}          ← quotient out the known ideal
-    orthogonalise the candidates against the already-found polynomials
-    evaluate on the data, take the SVD, keep singular vectors below tolerance τ
-    add the new polynomials to the basis
+    build the border candidate set B_δ from {x_j · t : t ∈ O_{δ-1}}
+    evaluate B_δ on the data and project out the span of O in evaluation space
+        (keeping the linear combination coefficients on O)
+    take the SVD of the projected candidates:
+        singular values ≤ τ give new vanishing generators (added to G)
+        singular values > τ give new non-vanishing basis elements (added to O_δ)
 ```
 
 Two things this buys you:
 
 - the output is a **border basis** rather than an arbitrary generating set, which is the
   numerically stable analogue of a Gröbner basis (Kehrein–Kreuzer, Mourrain) — see
-  [[Composition is Elimination]] §"Why not Gröbner" for why this distinction is essential;
+  [[Composition is Elimination]] §"Conditioning of elimination" for why this distinction is essential;
 - the spurious staircase is removed by construction.
 
 The price is a **tolerance parameter $\tau$**, and the output is discontinuous in it. There
-is no principled way to set $\tau$ from data; it is a numerical rank choice; this implementation reports the threshold and spectrum
-instead of hiding that choice.
+is no principled way to set $\tau$ from data; it is a numerical rank choice. The
+implementation here (`fit_nullspace`) performs fixed-degree SVD rather than AVI/border-basis
+quotienting, and reports its threshold and full spectrum instead of hiding that choice.
 
 ## Missing channels and hard completion
 
@@ -143,7 +146,7 @@ convergence claim is made.
 | step | cost |
 |---|---|
 | build $S = V^\top V$ | $O(M m^2)$, one pass, parallel |
-| bottom-$k$ eigenspace | $O(m^3)$ dense, or $O(m^2 k)$ per iteration with Lanczos on $S$ |
+| bottom-$k$ eigenspace | $O(m^3)$ dense, or $O(m^2 k)$ per iteration with block Lanczos / subspace iteration on $S$ (iterations depend on spectral gap) |
 | memory | $O(m^2)$ for $S$ |
 
 The table describes the scatter-matrix approach. The implemented direct SVD

@@ -56,6 +56,7 @@
 | F67 | **Learn local factors.** Use FiniteFields R68 rules in MyceliumLearning experiments. | proposed | F65 | medium | Daniel, 2026-12-29 | Compare known, recovered and tabular rules on identical masked inputs. Match observations and graph topology. Include four independent binary channels and a non-field Latin square as controls. Generate data from each rule family and measure held-out accuracy and inference cost. |
 | F68 | **Compositional language with binding.** Train on short commands with assignment, substitution and nested operators. | proposed | F66, F67 | low | Daniel, 2026-12-29 | Hold out longer programs, renamed variables and novel operator combinations. Compare field factors, categorical factors, learned evidence with field constraints and a small transformer on exact answers across seeds. Match supervision and report compute. |
 | F69 | **Transfer beyond field arithmetic.** Test variable binding or grammatical agreement on a grammar with no field-defined answers. | proposed | F68 | low | Daniel, 2026-12-29 | Proceed if F68 shows a reproducible accuracy or cost advantage over categorical inference. Keep splits and control budgets fixed across models. Report accuracy by dependency distance and whether the advantage survives removing arithmetic from the task. |
+
 ## Regular branches, sparse equations and calibration
 
 | id | feature | status | needs | priority | source | why |

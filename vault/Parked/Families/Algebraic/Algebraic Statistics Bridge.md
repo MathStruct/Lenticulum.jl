@@ -2,8 +2,10 @@
 
 > Finite conditional independence has polynomial equations. Structure learning also needs a candidate model class and a sampling model.
 
-> Sources: original to this vault (design and analysis; no single paper).
+> Sources: original to this vault; Drton, Sturmfels & Sullivant (2009), *Lectures on Algebraic Statistics*.
 > tests: `tools/check_parked.py` (selected mathematical examples only)
+>
+> Bibliography: [[Bibliography#^drton2009lectures|Drton et al. 2009]]
 >
 > Theory (CT-ML wiki): [Lax Functor](https://mathstruct.org/CategoryTheory-ML-Wiki/Lax-Functor) · [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Conditional Independence](https://mathstruct.org/CategoryTheory-ML-Wiki/Conditional-Independence) · [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Lens) · [Bayesian Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Lens)
 
@@ -22,8 +24,8 @@ $$
 $$
 
 Independence is the vanishing of a set of quadrics. Conditional independence
-$X \perp\!\!\!\perp Y \mid Z$ is the same statement slice-by-slice in $z$: the $2\times2$
-minors of each conditional slice.
+$X \perp\!\!\!\perp Y \mid Z$ is the same statement slice-by-slice in $z$: the $2\times 2$
+minors of each $z$-slice $(p_{ijz})_{i,j}$ of the joint table ($p_{ijz}p_{klz} - p_{ilz}p_{kjz} = 0$, which automatically hold when $p_{++z} = 0$).
 
 So the model "all distributions satisfying this CI statement" is a **determinantal variety**
 intersected with the probability simplex. This is the founding observation of
@@ -46,7 +48,7 @@ $$
 \phi \;:\; \Theta \longrightarrow \Delta, \qquad \phi(\theta)_{\text{obs}} = \sum_h p_\theta(\text{obs}, h)
 $$
 
-To find equations for the Zariski closure of the polynomial image, eliminate the parameters and hidden coordinates from the ideal of the parametrisation over an algebraically closed field. As a separate Gaussian example, for one latent factor and independent residuals, $\sigma_{ij}=\lambda_i\lambda_j$ off the diagonal after fixing the latent variance to one. For four distinct indices the tetrad $\sigma_{ij}\sigma_{kl}-\sigma_{il}\sigma_{kj}$ vanishes by substitution. This is a $2\times2$ minor.
+To find equations for the Zariski closure of the polynomial image, eliminate the parameters $\theta$ (with their simplex sum-to-one constraints) from the ideal of the parametrisation $\phi$ over an algebraically closed field (or eliminate unobserved joint probabilities $p_{\text{obs},h}$ when starting from the unmarginalised joint model). As a separate Gaussian example, for one latent factor and independent residuals, $\sigma_{ij}=\lambda_i\lambda_j$ off the diagonal after fixing the latent variance to one. For four distinct indices the tetrad $\sigma_{ij}\sigma_{kl}-\sigma_{il}\sigma_{kj}$ vanishes by substitution. This is a $2\times2$ minor.
 
 Projection acts on sets. Marginalisation pushes a measure through a projection and retains relative mass. Replacing the projected model by its Zariski closure can lose inequalities.
 

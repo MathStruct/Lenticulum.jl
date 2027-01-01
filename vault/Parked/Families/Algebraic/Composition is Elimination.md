@@ -45,7 +45,8 @@ worse: by **Tarski–Seidenberg** the image is **semialgebraic**, i.e. defined b
 *and inequalities*.
 
 Concretely, project the hyperbola $xy = 1$ to the $x$-axis: the image is
-$\{x \ne 0\}$, which is not closed. Its Zariski closure is all of $\mathbb{R}$. So
+$\{x \ne 0\}$, which is not closed. Over an algebraically closed field (and in this
+particular example also over $\mathbb{R}$), its Zariski closure is the whole line, so
 
 $$
 V(I_{12}) \;=\; \overline{R_2\circ R_1} \;\supsetneq\; R_2\circ R_1
@@ -58,11 +59,11 @@ therefore *lose information*: you gain spurious solutions.
 **Over $\mathbb R$ the elimination ideal is not the ideal of the projection of the real points.** Take
 $I=(x^2+y^2)$. Its real zero set is the origin, which projects to $\{0\}$, but $I\cap\mathbb R[x]=0$, so
 $V(I\cap\mathbb R[x])$ is the whole line. In general $V(I_{12})\supseteq\overline{R_2\circ R_1}$ is all
-that holds for real points.
+that holds for real points (equality in the diagram above is over an algebraically closed field).
 
 ## Closure after each step can break associativity
 
-Let $A$ relate a singleton to the whole line, $B$ be $xy=1$, and $C$ relate only $y=0$ to a singleton. Write $\star$ for relational composition followed by Zariski closure.
+Over an infinite field (such as $\mathbb{R}$ or $\mathbb{C}$), let $A$ relate a singleton to the whole line, $B$ be $xy=1$, and $C$ relate only $y=0$ to a singleton. Write $\star$ for relational composition followed by Zariski closure.
 
 **Proof.** $B\star A$ fills the puncture at zero, so $C\star(B\star A)$ relates the two singletons. But $C\star B$ is empty, hence $(C\star B)\star A$ is empty. Thus closure at each step does not even define an associative composition in general. An inclusion into an overapproximation alone supplies no categorical coherence theorem.
 
@@ -72,10 +73,15 @@ Keeping the existential witnesses gives ordinary relational composition. Over th
 
 Even accepting the closure, the composite is a *worse* object:
 
-- **Degree.** Eliminating can raise the degree. The composite of relations of degree
-  $d_1, d_2$ has degree up to $d_1 d_2$ (a Bézout-type bound), so a chain of $L$ factors of
-  degree $d$ has degree up to $d^L$. The chain of powers $y=x^d$ needs all of it; $y=x^2$ with $y=z^2$
-  gives $x^2=z^2$, of degree 2. A dense template of degree $d^L$ has $\binom{N + d^L}{d^L}$ coefficients
+- **Degree.** Eliminating can raise the degree. For composing explicit polynomial maps
+  (or eliminating a single scalar variable $y$ between two hypersurfaces), degrees multiply
+  up to $d_1 d_2$, so a chain of $L$ maps of degree $d$ has degree up to $d^L$. The chain
+  of powers $y=x^d$ needs all of it; $y=x^2$ with $y=z^2$ gives $x^2=z^2$, of degree 2.
+  For general implicit relations eliminating $q \ge 2$ variables, the degree can already
+  exceed $d_1 d_2$: eliminating $(y_1, y_2)$ from $I_1 = \langle x_1 - y_1^2 - y_2^2,\; x_2 - y_1 y_2\rangle$
+  (degree $d_1 = 2$) and $I_2 = \langle z - y_1\rangle$ (degree $d_2 = 1$) gives the irreducible
+  degree-$4$ equation $z^4 - x_1 z^2 + x_2^2 = 0$, and in general elimination can grow
+  doubly exponentially (Failure 3). A dense template of degree $d^L$ has $\binom{N + d^L}{d^L}$ coefficients
   ([[The Veronese Parametrisation]]), which is hopeless for a learner that does not know which
   monomials occur.
 - **Number of generators.** A Gröbner basis can have far more elements than the input, and
@@ -98,12 +104,11 @@ The leading monomial of $\varepsilon x^2+x$ changes at zero, and one root escape
 
 Keeping local factors avoids constructing an elimination ideal. Exact inference may still require carrying all branches and their dependencies. A locally chosen root need not extend to a global solution.
 
-For a chain of $L$ polynomial maps of degree at most $d$ between $q$-dimensional spaces, invert a generic endpoint assuming finite fibres. Composition multiplies degree bounds. Bézout gives the following upper bounds on isolated complex candidates.
-and count isolated complex roots with Bézout's bound:
+For a chain of $L$ polynomial maps of degree at most $d$ between $q$-dimensional spaces, invert a generic endpoint assuming finite fibres. Composition multiplies degree bounds, and Bézout gives the following upper bounds on isolated complex candidates:
 
 | strategy | bound |
 |---|---|
-| eliminate, then solve once | degree up to $d^L$, then up to $(d^L)^q$ roots — plus Gröbner |
+| compose/eliminate, then solve once | degree up to $d^L$ for explicit maps (by substitution), then up to $(d^L)^q$ roots; implicit relations also require Gröbner elimination and may exceed degree $d^L$ |
 | solve locally, follow **one** branch | $L$ systems with up to $d^q$ roots each |
 | solve locally, follow **all** branches | up to $d^{Lq}$ candidates after the last factor |
 

@@ -10,9 +10,6 @@
 
 ## Foundations
 
-- [[Regular Branches Under Approximation]] — root and derivative stability on a regular tube.
-- [[Residual Measures and Branch Weights]] — when equivalent constraints induce different laws.
-
 What a factor is, independent of any family: channels, polarity, energies, inversions.
 
 - [[Which Category Does a Learner Belong To]] — classify a learner by the arrows and composition laws its interface supports
@@ -25,6 +22,8 @@ What a factor is, independent of any family: channels, polarity, energies, inver
 - [[Objectives and Owners in Statistical Games]] — how control of parameter blocks changes the solution concept and solver
 - [[Universal Approximation by Switching Quadratics]] — what convex overlays preserve and why common-curvature switches suffice on compact sets
 - [[Morse-Bott Critical Manifolds]] — a local normal form and residual bounds when a whole manifold is stationary
+- [[Regular Branches Under Approximation]] — root and derivative stability on a regular tube
+- [[Residual Measures and Branch Weights]] — when equivalent constraints induce different laws
 - [[Scalar and Multivariate Energy]] — the design decision that is ours, not the paper's: two energies, and the chain rule adapted to the multivariate one
 - [[AutoBayes Examples as Factor Graphs]] — Appendix A, worked through
 - [[AutoBayes to Lenticulum]] — the full naming dictionary paper → Julia
@@ -159,7 +158,7 @@ These notes lie outside the three paths. See [[LP-129 Review of the parked notes
 - [[Algebraic Statistics Bridge]] — Conditional independence and the limits of fitting arbitrary equations.
 - [[Algebraic versus Geometric Distance]] — Derivation.
 - [[Backpropagation by the Implicit Function Theorem]] — Derivation.
-- [[Branches and the Discriminant]] — The most satisfying concrete grounding in this note set: for an algebraic factor, the abstract latent space $\llbracket c \rrbracket$ of [Definition 1](https://mathstruct.org/CategoryTheory-ML-Wiki/Op
+- [[Branches and the Discriminant]] — Solution branches, the discriminant locus, monodromy and branch weights.
 - [[Composition is Elimination]] — Closure can break associativity.
 - [[Differential Algebra and DAE Factors]] — Hidden constraints, adjoints and parameter identifiability.
 - [[Fitting is a Nullspace Problem]] — Derivation and implementation.
@@ -187,9 +186,8 @@ These notes lie outside the three paths. See [[LP-129 Review of the parked notes
 
 **Applications**
 
-- [[Electrical Impedance Tomography]] — a proposed forward, inverse and missing-data benchmark.
-
 - [[Climate and Dynamical Systems]] — Data assimilation is factor-graph inference with different vocabulary, an enormous state, and a sixty-year head start.
+- [[Electrical Impedance Tomography]] — A proposed forward, inverse and missing-data benchmark.
 - [[Energy Markets and Power Grids]] — The domain where the physics and the economics are both networks of constraints, and where the standard method is already a factor graph under another name.
 - [[Language Models]] — Products, mixtures and agreement diagnostics.
 - [[Metabolomics and Proteomics]] — Where the exact relation is stoichiometry, the system is famously underdetermined, and a posterior therefore says something a point estimate structurally cannot.

@@ -116,7 +116,6 @@ factor graph a variable node shared by two factors is precisely that assertion. 
 and "a variable in a factor graph" are the same operation.**
 
 **Elimination depends on what must survive.** Existential projection records feasibility. Marginalisation also retains mass. For a uniform distribution on $(0,0),(0,1),(1,0)$ both projected values are feasible but their probabilities are $2/3$ and $1/3$. Shrinking observation noise does not turn these probabilities into a set. With a deterministic latent constraint the integration measure can contribute a Jacobian ([[Residual Measures and Branch Weights]]).
-> marginalisation.
 
 ## 4. MTK's incidence graph *is* a factor graph
 
@@ -203,8 +202,11 @@ messages, residual and free energy, which the test suite asserts.
 
 What it buys, concretely:
 
-- **`supported_polarities` returns $n$, not 2.** That number *is* acausality: [[README]]'s
-  "no distinguished input/output" row, finally true of a factor in this repository.
+- **Every channel can be solved for.** `LinearConstraintFactor` supports solving for any of
+  its $n$ channels ($n$ all-other-observed directions, and $n \cdot 2^{n-1}$ total polarities
+  in `supported_polarities` once `Latent()` channels are included, capped at 6 channels for
+  enumeration). That is acausality: [[The Table Revisited]]'s "no distinguished input/output"
+  row, finally true of a factor in this repository.
 - **Connector equations become expressible.** Kirchhoff's law at a $d$-way node is one
   `LinearConstraintFactor` with $A_i = I$ and $c = 0$. The test suite reconciles three
   inconsistent flow measurements against one conservation law — a real industrial problem,
@@ -235,7 +237,7 @@ What was deliberately *not* done:
    error. This is the [[Factors are Parameterized Statistical Games]] reading of a simulator, and it is the version of
    this work that would actually be worth an MTK dependency. Blocked on nothing but scope.
 2. **Structural diagnostics.** Check matching only for blocks requesting a simultaneous equation solve. Test numerical rank separately.
-3. **Latent-channel marginalisation.** Compare a Schur complement with direct integration for proper Gaussians and report normalisers separately.
+3. **Latent-channel marginalisation.** Flat-prior latent projection is implemented in `constraint.jl` ([[constraint]] §4.1); comparing a Schur complement with direct integration for proper Gaussians and reporting normalisers separately remains open.
 4. **Derivatives.** No `D(x)`, hence no DAE and no index. See
    [[Differential Algebra and DAE Factors]] for what that costs and why index $\ge 2$ makes
    the *adjoint* wrong rather than merely slow.

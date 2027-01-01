@@ -78,10 +78,13 @@ Observed inputs can be Dirac or proper Gaussian. The tests compare all linear
 polarities with the actual linear constraint, a circle with a separately written
 fixed-final-metric scalar objective, and ab+c=0 in a Mycelium graph with a joint
 Laplace calculation. This is Gauss–Newton curvature, not the full Hessian away
-from zero residual. It neither enumerates roots nor implements the IFT backward
-pass or game entropy. Optional `HomotopyBranches()` now enumerates isolated
-roots of square targets and returns a mixture of regular real branch posteriors
-(§4, [[homotopy]]); no IFT backward pass or game quantities are added.
+from zero residual. It neither enumerates roots nor implements an IFT backward
+pass or nonlinear game entropy (exact graded game quantities are implemented only
+for degree one with `branches = :single`, `test/game_exact.jl`). Optional
+`HomotopyBranches()` enumerates isolated roots of square targets and returns
+extrinsic normalised branch likelihood mixtures from `factor_message`/`likelihood_message`
+and posterior mixtures from `invert` (§4, [[homotopy]], both via `polynomial_branches`);
+no IFT backward pass or branch-game free energy is added.
 
 ## How many solutions
 
@@ -134,16 +137,16 @@ would actually do in the inner loop, falling back to homotopy only when Newton f
 
 ### Alternatives when the system is not square
 
-- **Gauss–Newton / Levenberg–Marquardt** on $\sigma(r)$: uses $J^\top J$ and needs the
-  *vector* residual — see [[Scalar and Multivariate Energy]] §6. Local, fast, no
-  completeness guarantee.
+- **Gauss–Newton / Levenberg–Marquardt** on $\sigma(r) = \tfrac12 r^\top M r$: uses $J^\top M J$
+  (reducing to $J^\top J$ when $M = I$) and needs the *vector* residual — see
+  [[Scalar and Multivariate Energy]] §6. Local, fast, no completeness guarantee.
 - **Moment–SOS relaxation** gives lower bounds. State an Archimedean domain hypothesis for the usual convergence theorem and verify attainment and a matching upper bound before claiming global optimality. See [[Varieties Ideals and Real Nullstellensatz]]. The order-$\rho$ dense matrix has size $\binom{q+\rho}{\rho}$.
 
 ## Real versus complex
 
 1. A total-degree homotopy can start with $d^q$ complex paths. Sparse homotopies can use fewer. Inspect failures, diverging paths and nearly real roots.
 2. The real count can change. For $y^2=x$ it ranges from zero to two. See [[Branches and the Discriminant]].
-3. $V_\mathbb{R}$ may be empty even when $V_\mathbb{C}$ is large
+3. $V_{\mathbb{R}}$ may be empty even when $V_{\mathbb{C}}$ is large
    ([[Varieties Ideals and Real Nullstellensatz]] §"Problem 1"). Inference then has no answer
    as a hard root problem. A soft model may instead minimise $\|r\|$, or
    report failure: the implemented §4 inference throws and keeps path/root

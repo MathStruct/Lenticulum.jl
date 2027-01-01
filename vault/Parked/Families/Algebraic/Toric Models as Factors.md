@@ -112,15 +112,15 @@ function normalises), and $p_\eta$ when the factor stands alone as a game. All d
 
 ## Why it is the easy case
 
-Against [[Open Problems in Algebraic Implicit Learning]]:
+Against [[Open Problems in Algebraic Implicit Learning]] and the wider algebraic family:
 
-| problem there | for a toric factor |
+| problem in the algebraic family | for a toric factor |
 |---|---|
-| §1 the real locus may be tiny | the positive part is the image of a parametrisation: nonempty, of dimension $\operatorname{rank}\bar A - 1$ |
-| §2 the $\binom{N+d}{d}$ wall | the support is the columns of $A$, chosen by the model's structure |
-| §4 model selection jumps between manifolds | it is the choice of generators, i.e. classical log-linear model selection; still discrete |
-| §5 approximate vanishing ideals | not needed: the ideal is known |
-| §7 the discriminant | none: $\eta \mapsto p_\eta$ is smooth, and injective modulo the gauge |
+| real locus may collapse ([[Open Problems in Algebraic Implicit Learning]] §"Which real answers survive approximation?") | the positive part is the image of a parametrisation: nonempty, of dimension $\operatorname{rank}\bar A - 1$ |
+| the $\binom{N+d}{d}$ dense-basis wall ([[The Veronese Parametrisation]]) | the support is the columns of $A$, chosen by the model's structure |
+| model selection jumps between manifolds ([[Open Problems in Algebraic Implicit Learning]] §"What should be learned?") | it is the choice of generators, i.e. classical log-linear model selection; still discrete |
+| approximate vanishing ideals ([[Fitting is a Nullspace Problem]]) | not needed: the ideal is known |
+| branch changes and the discriminant ([[Branches and the Discriminant]], [[Open Problems in Algebraic Implicit Learning]] §"What happens at a branch change?") | none: $\eta \mapsto p_\eta$ is smooth, and injective modulo the gauge |
 
 What it does not escape: tables grow exponentially with arity, and Markov bases can be large.
 

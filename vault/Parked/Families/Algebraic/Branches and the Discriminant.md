@@ -17,7 +17,7 @@
 Fix a polarity. The projection
 
 $$
-\pi \;:\; V_\mathbb{R}(r_\Theta) \longrightarrow \mathbb{R}^p, \qquad (x_o, x_u) \mapsto x_o
+\pi \;:\; V_{\mathbb{R}}(r_\Theta) \longrightarrow \mathbb{R}^p, \qquad (x_o, x_u) \mapsto x_o
 $$
 
 can be read locally as a **covering map of degree D** when the fibres are finite,
@@ -101,8 +101,9 @@ infinity can change the count without belonging to this finite critical locus.
 The following effects require different assumptions; they do not all coincide:
 
 1. **The regular square test fails.** At target rank loss the inverse in
-   $\partial x_u/\partial x_o = -J_u^{-1}J_o$ is undefined. Near a simple fold the adjoint solve of
-   [[Backpropagation by the Implicit Function Theorem]] is ill-conditioned. For the circle, |dy/dx|=|x|/√(1−x²) grows like the inverse **square root** of
+   $\partial x_u/\partial x_o = -J_u^{-1}J_o$ is undefined. Near a simple fold $\|J_u^{-1}\|$
+   diverges in the adjoint solve of [[Backpropagation by the Implicit Function Theorem]] (and for
+   $q \ge 2$ the solve is typically ill-conditioned). For the circle, |dy/dx|=|x|/√(1−x²) grows like the inverse **square root** of
    the distance to x=±1, not inverse distance. Other degeneracies have other rates.
 2. **Real roots may disappear.** At a simple fold two real roots merge and leave the real locus.
    Smooth separate branch labellings fail at collision. A root set can nevertheless

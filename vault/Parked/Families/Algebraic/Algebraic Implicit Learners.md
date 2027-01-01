@@ -2,7 +2,7 @@
 
 > Entry point for the first of the three families in [[Implicit Learners]]: the approximator
 > is an **algebraic variety**, inference is **root finding**, and the backward pass is the
-> **implicit function theorem** (plus, for a narrower job than [[README]] suggests,
+> **implicit function theorem** (plus, for a narrower job than [[The Table Revisited]] discusses,
 > differential algebra).
 
 > Sources: original to this vault (design and analysis; no single paper).

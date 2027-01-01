@@ -62,8 +62,8 @@ $$
 T_\Theta \;=\; \{\Delta \in \mathbb{R}^{k\times m} \;:\; \Delta\Theta^\top = 0\}
 $$
 
-i.e. row-wise orthogonal to the current row space. Given a Euclidean gradient
-$G = \nabla_\Theta f$, the projection onto $T_\Theta$ is
+i.e. row-wise orthogonal to the current row space. Given the Euclidean gradient
+$G = \nabla_\Theta f$ of an $O(k)$-invariant objective $f$, the projection onto $T_\Theta$ is
 
 $$
 \boxed{\;\Pi_\Theta(G) \;=\; G - G\,\Theta^\top\Theta\;}
@@ -89,26 +89,34 @@ matters "for a parameter constrained to a manifold, where the update lives in th
 space, not in the manifold". Here that is not a hypothetical:
 
 $$
-P = \mathrm{Gr}(k,m), \qquad P' = T_\Theta\,\mathrm{Gr}(k,m)
+P = \mathrm{Gr}(k,m), \qquad P'_\Theta = T_\Theta\,\mathrm{Gr}(k,m)
 $$
 
 and [Definition 3.11](https://mathstruct.org/CategoryTheory-ML-Wiki/Gradient-Based-Learning-with-Parametric-Lenses)'s gradient-update lens
-$G^*(p, p') = p + p'$ is **type-incorrect**. The correct lens is
+$G^*(p, p') = p + p'$ is **type-incorrect**. On the quotient $\mathrm{Gr}(k,m)$ itself, the
+tangent fibre $P'_\Theta = T_\Theta\,\mathrm{Gr}(k,m)$ depends on the base point $\Theta$,
+making the update a **dependent** lens on the tangent bundle $T\mathrm{Gr}(k,m) \to \mathrm{Gr}(k,m)$:
+in horizontal-lift coordinates, $\Delta$ must transform $O(k)$-equivariantly
+($\Delta(Q\Theta) = Q\Delta(\Theta)$) so that $\mathrm{qf}(\Theta + \Pi_\Theta(\Delta))$ descends
+to a well-defined subspace in $\mathrm{Gr}(k,m)$. At the code level (`grassmann.jl`),
+`Retracted` implements a simple lens on Stiefel representatives $\Theta \in \mathrm{St}(k,m)$
+with fixed ambient $P' = \mathbb{R}^{k\times m}$,
 
 $$
-G(\Theta) = \Theta, \qquad G^*(\Theta, \Delta) = \mathrm{qf}\bigl(\Theta + \Pi_\Theta(\Delta)\bigr)
+G(\Theta) = \Theta, \qquad G^*(\Theta, \Delta) = \mathrm{qf}\bigl(\Theta + \Pi_\Theta(\Delta)\bigr),
 $$
 
-which is still a perfectly good lens $(P,P)\to(P,P')$ — the framework accommodates it
-without modification. **The categorical setup was right and the naive implementation was
-wrong**, which is a satisfying vindication of taking the $(P,P')$ distinction seriously.
+which descends to $\mathrm{Gr}(k,m)$ whenever the objective $f$ is $O(k)$-invariant (so its
+Euclidean gradient is $O(k)$-equivariant). **The categorical setup needed the $(P, P')$
+distinction — and on a manifold, base-point-dependent tangent fibres — while naive Euclidean
+addition was type-incorrect.**
 
 ## The metric choice is not a Fisher-metric identification
 
 [Definition 27](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#parameterized-statistical-games-and-their-gradients) uses the Fisher information metric of a statistical model.
 Here the canonical Grassmann metric on horizontal lifts is
 $\langle\Delta_1,\Delta_2\rangle=\operatorname{tr}(\Delta_1\Delta_2^\top)$,
-and $\Pi_\Theta(G)$ is the Riemannian gradient for **that metric**.
+and for an $O(k)$-invariant objective $f$, $\Pi_\Theta(G)$ is the Riemannian gradient for **that metric**.
 No statistical model or Fisher information calculation in this note identifies
 the two metrics. The earlier claim that the projection automatically computes
 the Fisher natural gradient was unsupported. The implementation makes only the
@@ -119,13 +127,13 @@ The dense projection costs $O(k^2m)$ when evaluated as $(G\Theta^\top)\Theta$.
 
 [[Backpropagation by the Implicit Function Theorem]] derives that each regular square root with loss depending on the solution alone
 contributes a **rank-at-most-one** cotangent $\bar\Theta_i = \lambda_i\, v_d(x_i)^\top$. So a
-minibatch of size $B$ gives $G$ of rank $\le B$, and
+minibatch of size $B$ gives $G$ of rank $\le \min(B, k)$, and
 
 $$
 \Pi_\Theta(G) = G - G\Theta^\top\Theta
 $$
 
-is also rank $\le B$. **The Riemannian update is a rank-$B$ perturbation of a $k$-plane.**
+is also rank $\le \min(B, k)$. **The Riemannian update is a perturbation of rank at most $\min(B, k)$ of a $k$-plane.**
 If $G=LV^\top$ is retained in factored form, its projection can be formed by
 projecting $V$ before multiplying by $L$, at cost $O(Bkm)$. This does not make
 the complete QR update cost $O(Bkm)$: the implemented dense retraction costs
@@ -139,6 +147,6 @@ Grassmannians of different dimensions, and there is no smooth path. The **numeri
 decision** of [[Fitting is a Nullspace Problem]] is therefore a discrete jump between
 manifolds, not a continuous shrinkage within a fixed Grassmannian. [[polyfit]] implements fixed-rank algebraic and Sampson fitting, the latter
 using the canonical metric and the derivative of its varying covariance. It has
-no variable-rank relaxation; see [[Open Problems in Algebraic Implicit Learning]] §4.
+no variable-rank relaxation; see [[Open Problems in Algebraic Implicit Learning]] §"What should be learned?".
 
 Related: [[Grassmann Mixing and Plücker Coordinates]], [[L-SPEC-004 Algebraic Factors Toric and Grassmannian]], [[Fitting is a Nullspace Problem]], [Parametric Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Parametric-Lens), [[Factors are Parameterized Statistical Games]], [[Backpropagation by the Implicit Function Theorem]]

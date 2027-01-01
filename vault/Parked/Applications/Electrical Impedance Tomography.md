@@ -8,7 +8,7 @@
 
 ## Fix the physical conventions first
 
-Let $m$ be log conductivity on a mesh, $z$ positive contact impedances and $I_j$ the applied electrode current pattern for experiment $j$. Require $\mathbf 1^\top I_j=0$. Fix the common voltage offset, for example by summing electrode voltages to zero. Use the same gauge in the data. A mask selects measured differences via $P_j$.
+The continuum forward model is the elliptic conductivity equation $-\nabla\cdot(\sigma\nabla u)=0$ with $\sigma=e^m$ and electrode boundary conditions (such as the Complete Electrode Model); the inverse problem is severely ill-posed. Let $m$ be log conductivity on a mesh, $z$ positive contact impedances and $I_j$ the applied electrode current pattern for experiment $j$. Require $\mathbf{1}^\top I_j=0$. Fix the common voltage offset, for example by summing electrode voltages to zero. A mask $P_j$ selects measured differences; voltage differences satisfy $P_j\mathbf{1}=0$ on potential coordinates and are therefore gauge-invariant, whereas observing raw electrode potentials directly requires matching the same gauge in the data.
 
 Represent the grounded finite element equations by $K(m,z)u_j=B I_j$ and the measurements by $d_j=P_j u_j+\epsilon_j$ with specified noise covariance. The states include electrode potentials. The graph shares $m,z$ across patterns. A separate prior on $m$ regularises the inverse problem. A prior cannot by itself show that the measurements identify a parameter.
 
@@ -19,11 +19,13 @@ Represent the grounded finite element equations by $K(m,z)u_j=B I_j$ and the mea
 - Hide whole electrodes or patterns. Infer missing voltage differences while marginalising conductivity uncertainty. Compare against a plug-in reconstruction.
 
 > [!proposition] A check on the inverse gradient
-> For fixed $z,I,P$, invertible differentiable $K$ and positive definite fixed noise covariance $R$, let $L=(Pu-d)^\top R^{-1}(Pu-d)/2$. Solve $K^\top\lambda=P^\top R^{-1}(Pu-d)$. Then $DL[h]=-\lambda^\top DK[h]u$.
->
+> For fixed $z,I,B,P,d$, invertible differentiable $K(m,z)$, state $u$ solving $K(m,z)u=BI$, and symmetric positive definite fixed noise covariance $R$, let $L=(Pu-d)^\top R^{-1}(Pu-d)/2$. Solve $K^\top\lambda=P^\top R^{-1}(Pu-d)$. Differentiating with respect to $m$ in direction $h$, $DL[h]=-\lambda^\top DK[h]u$.
+
 > [!proof]
-> Differentiate the state equation to get $KDu[h]=-DK[h]u$. Substitute into $DL[h]=\lambda^\top KDu[h]$. Sum over current patterns and differentiate the prior separately.
+> Differentiate the state equation $K(m,z)u=BI$ to get $KDu[h]=-DK[h]u$. Because $R$ is symmetric, $DL[h]=(P^\top R^{-1}(Pu-d))^\top Du[h]=\lambda^\top KDu[h]=-\lambda^\top DK[h]u$.
+
+For multiple current patterns, sum the pattern gradients and differentiate the prior separately.
 
 ## Experiment
 
-Start with a fixed mesh and deterministic inclusion phantoms. Verify charge balance, gauge invariance of differences and the adjoint against central differences over a step-size sweep. Hold out patterns before training. Repeat on a finer simulation mesh with perturbed contacts to expose model mismatch. Report forward residual, reconstruction error, coverage and width for held-out differences, time and memory. Track failed solves separately. Compare the smallest singular directions of the whitened measurement derivative with reconstruction errors. Which directions are informed primarily by the prior?
+Start with a fixed mesh and deterministic inclusion phantoms. Verify charge balance, gauge invariance of differences and the adjoint against central differences over a step-size sweep. Hold out patterns before training. Repeat on a finer simulation mesh with perturbed contacts to expose model mismatch. Report forward residual, reconstruction error, coverage and width for held-out differences, time and memory. Track failed solves separately. Under a non-isotropic prior with covariance $\Gamma_{\mathrm{pr}}$, compare the smallest singular directions of the prior-preconditioned whitened measurement Jacobian $R^{-1/2}J\Gamma_{\mathrm{pr}}^{1/2}$ (equivalently the generalised eigenpairs of $J^\top R^{-1}J v=\mu \Gamma_{\mathrm{pr}}^{-1} v$ with $\mu\ll 1$) with reconstruction errors. Which directions are informed primarily by the prior?

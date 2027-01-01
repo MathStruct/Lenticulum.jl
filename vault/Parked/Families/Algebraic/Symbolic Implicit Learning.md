@@ -26,7 +26,7 @@ fixed library of candidate terms. Symbolic implicit learning drops the fixed lib
 - **Readable relations.** The output is a law, $x^2 + y^2 - 1 = 0$, not a weight vector.
 - **Model selection** is native: a Pareto front of complexity against residual is a family of
   candidate relations, and the free energy is a principled way to choose among them
-  ([[Open Problems in Algebraic Implicit Learning]] §4 is the same jump-between-models problem).
+  ([[Open Problems in Algebraic Implicit Learning]] §"What should be learned?" is the same jump-between-models problem).
 - **Distillation.** A learned factor (a pair potential, an energy network) can be explained
   afterwards by a formula, as in Cranmer et al. 2020, and the formula then corrected by a
   learned residual. This is the route that avoids most of §3; see §5.
@@ -41,7 +41,7 @@ fixed library of candidate terms. Symbolic implicit learning drops the fixed lib
 - **Search cost.** Genetic search over expression trees is slow, and the implicit version has
   no target column to guide it.
 - **Real locus.** A formula can vanish on the data and on extra spurious components, the same
-  problem as [[Open Problems in Algebraic Implicit Learning]] §1.
+  problem as [[Open Problems in Algebraic Implicit Learning]] §"Which real answers survive approximation?".
 
 ## 4. What exists to build on
 
@@ -65,7 +65,7 @@ Use the first two losses below only for a smooth hypersurface in a tube with uni
 
 | teacher signal | loss for the formula $r$ | why $r \equiv 0$ fails |
 |---|---|---|
-| projections $p_i = \mathrm{proj}(z_i)$ of off-relation points (`implicit_infer` with $\rho = 0$) and normals $n_i = (z_i - p_i)/\lVert z_i - p_i\rVert$ | $r(p_i) \approx 0$, $\nabla r(p_i) \parallel n_i$, $\lVert\nabla r(p_i)\rVert = 1$ | the gradient must have unit length on the relation |
+| verified nearest-point projections $p_i = \mathrm{proj}(z_i)$ of off-relation points (e.g. from `implicit_infer` with $\rho = 0$ where nearest-point convergence holds) and normals $n_i = (z_i - p_i)/\lVert z_i - p_i\rVert$ | $r(p_i) \approx 0$, $\nabla r(p_i) \parallel n_i$, $\lVert\nabla r(p_i)\rVert = 1$ | the gradient must have unit length on the relation |
 | the signed distance $d_i = \pm\lVert z_i - p_i\rVert$ near the relation | $r(z_i) / \lVert\nabla r(z_i)\rVert \approx d_i$ | a first-order distance estimate, scale-free |
 | the field $g$ itself (any learner) | $\nabla E_{\mathrm{sym}}(z_i) \approx g(z_i)$, the relation being the minima of $E_{\mathrm{sym}}$ | $g \neq 0$ off the relation, so a constant $E$ does not fit |
 | the energy $U$ (energy networks, mixtures) | $E_{\mathrm{sym}}(z_i) \approx U(z_i) + c$ | as above, with values instead of gradients |
@@ -92,7 +92,7 @@ $$
 
 with $g_{\text{res}}$ a small diffusion model trained on the data **with the symbolic factor
 fixed**. Its denoising target is the part of the noise the formula does not explain,
-$\varepsilon - \sigma_t\nabla E_{\mathrm{sym}}(x_t)$; this is exact only at small noise levels
+$\varepsilon - \sigma_t \beta_{\mathrm{sym}}\nabla E_{\mathrm{sym}}(x_t)$; this is exact only at small noise levels
 (the composition obstruction T9 again), which are the levels the implicit learner reads. The
 residual must be penalised towards zero, or it absorbs everything and the formula becomes
 decoration; its size is then the honest measure of what the formula misses. Iterating (distil
@@ -109,7 +109,7 @@ implicit version.
 
 1. Teacher: the circle model of the training tutorial. Distil with the projection-and-normal
    loss in SymbolicRegression.jl (custom loss, its expression gradients), expect
-   $x^2 + y^2 - 1$.
+   $(x^2 + y^2 - 1)/2$ (with unit gradient norm on the circle, or $x^2 + y^2 - 1$ up to scale).
 2. A relation with a known part and an unknown part, e.g. the robot arm with a sagging second
    link: the formula should find rigid kinematics, the residual the sag.
 3. Check that the residual factor plus the formula answers queries better than either alone,

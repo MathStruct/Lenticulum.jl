@@ -66,14 +66,15 @@ $$
 Two evaluation sites, one parameter set. A factor node in `Mycelium` has fixed channels, so
 one node cannot attach to two different variables; you need two nodes that share $\varphi$.
 
-> [!note] Weight tying is already in the vault's vocabulary
+> [!note] Weight tying is already in the vault's vocabulary and in `Mycelium`
 > [[Lux as a Parametric Lens]]'s dictionary lists *reparametrisation $\alpha : Q \to P$* as
 > "`Optimisers.jl` rules, **weight tying**, LoRA". Two factor nodes sharing one parameter set
-> is exactly a $\mathbf{Para}$ reparametrisation, and it is the mechanism the GAN diagram
-> needs. `Mycelium` has no implementation of it — `ps` is a flat `NamedTuple` keyed by factor
-> name, so two nodes cannot name the same entry.
+> is exactly a $\mathbf{Para}$ reparametrisation, and `Mycelium` implements it via
+> `factor!(b, name, f; params = :shared_key)` (`tied_factors`, summing gradients across tied
+> nodes; `plate!` ties replica parameters by default).
 >
-> **That is the one genuinely missing piece of graph machinery**, and it is small.
+> **So the wiring — including weight tying — is supported; the genuinely missing piece is the
+> multi-owner minimax objective of §4.**
 
 You can collapse to literally two nodes by making the discriminator's input a *mixture*
 variable carrying both real and fake particles with a label. That is what the implementation
@@ -150,8 +151,8 @@ scalarisations also cover games that are not zero-sum. This is a design, not imp
 
 ### What simultaneous gradient play computes
 
-Each block descending its own scalarisation (simultaneous gradient play) has as fixed points
-exactly at zeros of the joint gradient for unconstrained updates with nonzero step. Local Nash also requires unilateral local minimality. Positive definite own Hessians at a stationary point suffice. For costs $(-x^2,y^2)$ at the origin the update stays put, yet the first player can strictly improve.
+Each block descending its own scalarisation (simultaneous gradient play) has fixed points at
+exactly the zeros of the joint gradient for unconstrained updates with nonzero step. Local Nash also requires unilateral local minimality. Positive definite own Hessians at a stationary point suffice. For costs $(-x^2,y^2)$ at the origin the update stays put, yet the first player can strictly improve.
 
 What fails is **convergence**. The bilinear game $u_1(x, y) = xy$, $u_2 = -xy$ (player 1 moves $x$,
 player 2 moves $y$) has its only equilibrium at $0$. Simultaneous steps of size $\eta$,

@@ -5,7 +5,7 @@
 >
 > A product of sequence models rewards joint support. Compare that target with mixtures, local decoding and masked denoising.
 
-> Sources: Hinton, *Training Products of Experts by Minimizing Contrastive Divergence*, Neural Computation 2002; Nie et al., *Large Language Diffusion Models* (LLaDA); Lou, Meng & Ermon, *Discrete Diffusion Modeling by Estimating the Ratios of the Data Distribution* (SEDD, ICML 2024); Sahoo et al., *Simple and Effective Masked Diffusion Language Models* (MDLM); Du et al., *Reduce, Reuse, Recycle: Compositional Generation using Energy-Based Diffusion Models and MCMC*, ICML 2023 — [arXiv:2302.11552](https://arxiv.org/pdf/2302.11552); Liu, Li, Du, Tenenbaum & Torralba, *Compositional Visual Generation with Composable Diffusion Models*, ECCV 2022; Li et al., *Contrastive Decoding*
+> Sources: Hinton, *Training Products of Experts by Minimizing Contrastive Divergence*, Neural Computation 2002; Nie et al., *Large Language Diffusion Models* (LLaDA); Lou, Meng & Ermon, *Discrete Diffusion Modeling by Estimating the Ratios of the Data Distribution* (SEDD, ICML 2024); Sahoo et al., *Simple and Effective Masked Diffusion Language Models* (MDLM); Du et al., *Reduce, Reuse, Recycle: Compositional Generation with Energy-Based Diffusion Models and MCMC*, ICML 2023 — [arXiv:2302.11552](https://arxiv.org/pdf/2302.11552); Liu, Li, Du, Torralba & Tenenbaum, *Compositional Visual Generation with Composable Diffusion Models*, ECCV 2022; Li et al., *Contrastive Decoding*
 > tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^hinton2002poe|Hinton 2002]] · [[Bibliography#^nie2025llada|Nie et al. 2025]] · [[Bibliography#^lou2024sedd|Lou et al. 2024]] · [[Bibliography#^sahoo2024mdlm|Sahoo et al. 2024]] · [[Bibliography#^du2023reduce|Du et al. 2023]] · [[Bibliography#^liu2022composable|Liu et al. 2022]] · [[Bibliography#^li2023contrastive|Li et al. 2023]]
@@ -45,7 +45,7 @@ do with agreement.
 
 ## 2. Where to combine predictions
 
-Autoregressive experts can pool next-token probabilities before sampling. The product of these locally normalised conditionals generally differs from a globally normalised product of sequence laws because the step normalisers depend on the prefix. Masked diffusion also allows repeated revisions of several positions. Specify the forward corruption kernel. Discrete diffusion includes transitions other than masking.
+Autoregressive experts can pool next-token probabilities before sampling. The product of these locally normalised conditionals generally differs from a globally normalised product of sequence laws because the step normalisers depend on the prefix. Absorbing masked diffusion repeatedly updates predictions over remaining masked positions, while revising already-unmasked tokens requires explicit remasking or a non-absorbing/corrector transition kernel. Specify the forward corruption kernel. Discrete diffusion includes transitions other than masking.
 
 ## 3. Categorical pooling
 
@@ -96,7 +96,7 @@ operation with different signs and weights:
 | logit averaging with nonnegative weights summing to one | normalised geometric pool |
 | product-of-experts ensembling | $\sum_i w_i E_i$ — energies add |
 | classifier-free guidance | $E(x\mid c) + w\,[E(x \mid c) - E(x)]$ — a weighted energy sum |
-| **contrastive decoding** | $\log p_{\text{expert}} - \log p_{\text{amateur}}$ — an energy **difference** |
+| **contrastive decoding** | $E_{\text{expert}} - E_{\text{amateur}}$ — an energy **difference** (equivalently maximising $\log p_{\text{expert}} - \log p_{\text{amateur}}$ up to normalisers and the plausibility filter) |
 | constrained decoding | combine with a hard factor |
 
 For $p_i=\operatorname{softmax}(z_i)$, exponentiating $\sum_i w_i z_i$ gives $\prod_i p_i^{w_i}$ times a token-independent constant. Averaging the probabilities themselves gives a mixture. The log ratio in contrastive decoding is related to [[ratio]], but a plausibility filter can further restrict the admissible tokens.
@@ -109,10 +109,10 @@ Adding the scores of several diffusion models does **not** sample from the produ
 distributions. If $q_t$ is the forward noising kernel, then
 
 $$
-q_t * (p_1 p_2) \;\neq\; (q_t * p_1)\,(q_t * p_2)
+q_t * (p_1 p_2) \;\not\propto\; (q_t * p_1)\,(q_t * p_2)
 $$
 
-Equality need not hold at positive noise. Use a Markov operator instead of convolution for general discrete kernels. MCMC with an invariant product target at each level can improve sampling of that chosen sequence of targets. It does not make the two forward laws identical.
+Proportionality need not hold at positive noise. Use a Markov operator instead of convolution for general discrete kernels. MCMC with an invariant product target at each level can improve sampling of that chosen sequence of targets. It does not make the two forward laws identical.
 
 ## 8. Agreement can fail in specific ways
 
@@ -133,10 +133,10 @@ For windows joined by separators compare the sequence law with exact enumeration
 - Nie et al., *Large Language Diffusion Models* (LLaDA); Lou, Meng & Ermon, *Discrete Diffusion
   Modeling by Estimating the Ratios of the Data Distribution* (SEDD, ICML 2024); Sahoo et al.,
   *Simple and Effective Masked Diffusion Language Models* (MDLM) — the diffusion LLM family.
-- Du et al., *Reduce, Reuse, Recycle: Compositional Generation using Energy-Based Diffusion
+- Du et al., *Reduce, Reuse, Recycle: Compositional Generation with Energy-Based Diffusion
   Models and MCMC*, ICML 2023 — [arXiv:2302.11552](https://arxiv.org/pdf/2302.11552). Why the
-  naive score sum is wrong and what fixes it.
-- Liu, Li, Du, Tenenbaum & Torralba, *Compositional Visual Generation with Composable Diffusion
+  naive score sum differs from the product target and how MCMC sampling helps at each noise level.
+- Liu, Li, Du, Torralba & Tenenbaum, *Compositional Visual Generation with Composable Diffusion
   Models*, ECCV 2022.
 - Li et al., *Contrastive Decoding* — the energy-difference row of §6.
 

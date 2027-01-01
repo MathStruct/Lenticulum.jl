@@ -5,8 +5,10 @@
 >
 > Implemented as `DEQFactor` in `lib/ImplicitLayers.jl/src/deq.jl`; see [[deq]].
 
-> Sources: original to this vault (design and analysis; no single paper).
-> tests: `lib/ImplicitLayers.jl/test/lp019.jl` (point solves)
+> Sources: Bai, Kolter & Koltun (2019), *Deep Equilibrium Models*, NeurIPS 2019; original analysis of the bidirectional factor; code: `lib/ImplicitLayers.jl/src/deq.jl`, `solve.jl`.
+> tests: `lib/ImplicitLayers.jl/test/runtests.jl` (linear oracle, Picard vs Broyden, polarity), `conformance.jl`, `solver_numerics.jl`, `parameter_ad.jl`
+>
+> Bibliography: [[Bibliography#^bai2019deq|Bai et al. 2019]]
 >
 > Theory (CT-ML wiki): [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Bayesian Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Lens) · [Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Lens)
 
@@ -81,7 +83,7 @@ converges to the same fixed point for every start iff $\rho(W)<1$, since errors 
 | $0.5$ | yes, unique | converges | converges, faster |
 | $1.6$ | **yes, unique** | **diverges** | converges |
 
-The middle column is the point. In the example with $\rho(W) = 1.6$ the fixed point $(I-W)^{-1}c$ exists and
+The middle column is the point. In the example with $\rho(W) = 1.6$ the fixed point $(I-W)^{-1}(Ux+b)$ exists and
 is unique — nothing is wrong with the *model*. What fails is the *naive solver*, and a
 quasi-Newton method has no trouble at all. Asserted in the test suite.
 
@@ -105,9 +107,13 @@ And unlike [[The Diffusion Family]], which escaped automatic differentiation ent
 RED-Diff's stop-gradient, **there is no version of this that skips the Jacobian.** The IFT is
 the Jacobian.
 
-`lib/ImplicitLayers.jl` computes both Jacobians by dense finite differences and says plainly
-that this is a test-scale tool: $O(n)$ forward passes where a VJP would be $O(1)$. It exists
-so the IFT can be checked against $(I-W)^{-1}U$, not so it can be used.
+In `lib/ImplicitLayers.jl`, `deq_sensitivity` computes dense Jacobians (by central finite
+differences when `ad = nothing`, or via DifferentiationInterface when an AD backend is passed)
+as a reference check against $(I-W)^{-1}U$. For training and larger states, `solve_state(...; ad)`
+and `solve_input(...; ad)` provide first-order IFT AD rules (ForwardDiff, ChainRules/Zygote,
+Enzyme, Mooncake) using either `DenseIFT()` or matrix-free `KrylovIFT()` (GMRES with optional
+Jacobi/Broyden preconditioners), plus `deq_hvp`/`solve_input_hvp` for second-order HVPs
+([[deq]], [[solve]] §4.1).
 
 ### The singular case contains the branch points
 

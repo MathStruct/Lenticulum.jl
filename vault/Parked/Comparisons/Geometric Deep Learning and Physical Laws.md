@@ -67,8 +67,9 @@ about whether trajectories of $\dot x = f(x)$ conserve anything, because there i
 for them to be stationary points of.
 
 Hamiltonian and Lagrangian neural networks (Greydanus et al.; Cranmer et al.) are exactly the
-fix: they impose the variational structure — $\dot x = J\nabla H(x)$ — and *then* symmetry
-of $H$ gives conservation by Noether. But "the dynamics are Hamiltonian" is a **relation**
+fix: they impose the variational structure — $\dot x = J\nabla H(x)$ for HNNs, or the
+Euler–Lagrange equations of $L(q,\dot q)$ for LNNs — and *then* a continuous symplectic (or
+variational) symmetry gives conservation by Noether. But "the dynamics are Hamiltonian" is a **relation**
 between $\dot x$ and $x$, not a symmetry. So HNNs are a case of adding a relation on top of
 geometry, which is the point.
 
@@ -115,7 +116,7 @@ Finite samples alone cannot certify a law on an entire continuous domain in an u
 A permutation-equivariant GNN over a power grid respects the graph's symmetry — relabel the
 buses and the predictions relabel with them. Nothing in that symmetry makes the predicted
 flows satisfy Kirchhoff's current law at each node. KCL is a relation among the *outputs at
-neighbouring nodes*, $\sum_i i_i = 0$, and an equivariant map is free to violate it at every
+neighbouring nodes*, $\sum_k i_k = 0$, and an equivariant map is free to violate it at every
 node simultaneously.
 
 [[Energy Markets and Power Grids]] and the `LinearConstraintFactor` example in this project
@@ -200,10 +201,11 @@ network's Jacobian is 2.6% asymmetric.
 - Noether needs a Lagrangian; an equivariant network is not one. Symmetry gives conservation
   only *through* a relation.
 - Direct-force models are the measured failure: equivariant, non-conservative, unstable over
-  long horizons. Energy conservation *"is hard to learn"* because it is not the kind of thing
-  learning does.
-- Relations win on long horizons, partial observation, attribution and model comparison —
-  not on single-shot accuracy.
+  long horizons. Finite samples alone cannot certify exact conservation on a continuous domain
+  without architectural enforcement or an explicit constraint.
+- Relations help on long horizons, partial observation and attribution — not on single-shot
+  accuracy; model comparison uses the same held-out prediction and physical-residual metrics
+  for both (§6).
 - When the physics breaks a symmetry, imposing it anyway does not just cost accuracy: the
   misfit turns into a law violation (§7½, measured).
 - And this project has no equivariance at all, so the right architecture is equivariant
