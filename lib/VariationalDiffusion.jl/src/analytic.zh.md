@@ -1,6 +1,6 @@
 #implementation
 
-> 闭式噪声预测器：Gaussian 混合的最优 $\\varepsilon^\\ast$，带其精确输入
+> 闭式噪声预测器：Gaussian 混合的最优 $\varepsilon^\ast$，带其精确输入
 > Jacobian 与参数 VJP。一个窄分量的环是**带精确得分**的圆关系，这使隐式推
 > 断及其反向传播可以用算术核对。
 

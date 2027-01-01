@@ -1,6 +1,6 @@
 #implementation
 
-> `NoisePredictor` 把 Lux 模型包成 $\\varepsilon_\\theta(x,t)$ 并从中导出包
+> `NoisePredictor` 把 Lux 模型包成 $\varepsilon_\theta(x,t)$ 并从中导出包
 > 其余部分需要的两个量：**得分**与**去噪器**。
 
 > 来源：代码：`predictor.jl`；噪声块：Bao et al., *One Transformer Fits All Distributions in Multi-Modal Diffusion at Scale*, ICML 2023（UniDiffuser）
@@ -45,7 +45,7 @@ $x_t = \alpha_t x_0 + \sigma_t\varepsilon$，
 
 $$\nabla_{x_t}\log p_{0t}(x_t\mid x_0) = -\frac{x_t-\alpha_t x_0}{\sigma_t^2} = -\frac{\varepsilon}{\sigma_t}$$
 
-所以完美的 $\\varepsilon_\\theta$ 就是完美的得分。去噪器是 Tweedie 公式，
+所以完美的 $\varepsilon_\theta$ 就是完美的得分。去噪器是 Tweedie 公式，
 且
 
 > [!important] Tweedie 是精确的，测试套件证明了它
@@ -76,12 +76,12 @@ $$\nabla_{x_t}\log p_{0t}(x_t\mid x_0) = -\frac{x_t-\alpha_t x_0}{\sigma_t^2} = 
 `ad` 字段——任意 ADTypes 对象——由包扩展提供，所以包仍没有自己的 AD 依
 赖。`epsilon` 自己调钩子 `_apply(ad, …)`，后端可以把它替换成编译的前向
 （`ad = AutoReactant()`）。见 [[backends]]。用去噪得分匹配训练
-$\\varepsilon_\\theta$ 是普通 Lux 训练（`examples/circle_mlp.jl`）。
+$\varepsilon_\theta$ 是普通 Lux 训练（`examples/circle_mlp.jl`）。
 
 ### 4.2 `score` 里的 1/σ_t 是真实的奇性
 
-`score` 除以 $\\sigma_t$，所以 $t=0$ 处不可用、即便有 `tmin` 下限小 $t$
-处也不准。本包没有东西调用 `score`——RED-Diff 的梯度恰好用 $\\varepsilon$
+`score` 除以 $\sigma_t$，所以 $t=0$ 处不可用、即便有 `tmin` 下限小 $t$
+处也不准。本包没有东西调用 `score`——RED-Diff 的梯度恰好用 $\varepsilon$
 空间表达以避开它——所以它为完整性而存在、也为在其上构建采样器的人。你在
 $t=0$ 附近调用它，责任在你。
 
@@ -90,9 +90,9 @@ $t=0$ 附近调用它，责任在你。
 [[Scalar and Multivariate Energy]] 主张因子应暴露其*向量*残差，因为隐函数
 定理需要 Jacobian。`denoising_loss` 立即塌缩为 `sum(abs2, ε̂ - ε)`。
 
-向量残差就在那里——$\\varepsilon_\\theta - \\varepsilon$——返回它就能让
-`SquaredNorm` 做标量化、并把扩散因子的能量空间变成 $\\mathbb{R}^n$ 而非
-$\\mathbb{R}$。没做是因为 RED-Diff 的梯度已有闭式、而 Jacobian 恰是该方法
+向量残差就在那里——$\varepsilon_\theta - \varepsilon$——返回它就能让
+`SquaredNorm` 做标量化、并把扩散因子的能量空间变成 $\mathbb{R}^n$ 而非
+$\mathbb{R}$。没做是因为 RED-Diff 的梯度已有闭式、而 Jacobian 恰是该方法
 拒绝计算的东西；向量形式会是诚实的簿记而下游没有东西消费它。**记录为与
 vault 宣称的设计的真实不一致，附理由。**
 
@@ -130,7 +130,7 @@ Krylov 向量留在 CPU。每个求值或求导网络的入口（`epsilon`、`en
 标分成可处于不同噪声水平的块，如同 UniDiffuser 对图像与文本所做（Bao et
 al. 2023）。时间于是是一个数（每块同水平）、每块一个时间的向量、或批的
 $(\#\text{blocks}\times B)$ 矩阵；`input` 永远收到矩阵、每块建一个时间嵌
-入。$\\alpha$ 与 $\\sigma$ 逐坐标作用：
+入。$\alpha$ 与 $\sigma$ 逐坐标作用：
 $x_t = \alpha_\tau \odot x_0 + \sigma_\tau \odot \varepsilon$、`score` 逐
 坐标除以 $\sigma$、`denoise` 逐坐标用 Tweedie 公式。
 
@@ -153,7 +153,7 @@ $x_t = \alpha_\tau \odot x_0 + \sigma_\tau \odot \varepsilon$、`score` 逐
   \operatorname{diag}(\alpha^2 s^2 + \sigma^2))$；其 Jacobian 是
   $\operatorname{diag}(\sigma)$ 乘对称矩阵，所以 JVP 与 VJP 现在是分开的公
   式。
-- **能量网络**有 $\\varepsilon = \sigma\odot\nabla_x E$ 与 Jacobian
+- **能量网络**有 $\varepsilon = \sigma\odot\nabla_x E$ 与 Jacobian
   $\operatorname{diag}(\sigma)\nabla^2E$：
   $J^\top w = \nabla^2E\,(\sigma\odot w)$ 与
   $Jv = \sigma\odot\nabla^2E\,v$，各一次 Hessian-向量乘积。混合导数与之前

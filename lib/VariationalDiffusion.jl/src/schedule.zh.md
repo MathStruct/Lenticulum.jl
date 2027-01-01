@@ -24,7 +24,7 @@ p_{0t}(x_t\mid x_0) = \mathcal{N}(x_t;\ \alpha_t x_0,\ \sigma_t^2 I),
 B(t)=\int_0^t\beta
 $$
 
-因为 $\\beta$ 仿射，$B(t) = \beta_{\min}t + \tfrac12(\beta_{\max}-\beta_{\min})t^2$
+因为 $\beta$ 仿射，$B(t) = \beta_{\min}t + \tfrac12(\beta_{\max}-\beta_{\min})t^2$
 有闭式。**这就是 VP-SDE 在这里方便的唯一原因**：一个需要对 $B$ 求数值积
 分的调度会把一个数值积分放进每条消息里。
 
