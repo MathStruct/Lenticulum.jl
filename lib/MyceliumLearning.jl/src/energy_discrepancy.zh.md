@@ -43,7 +43,7 @@ $$
 \mathbb E[L_{M,w}] - \mathrm{ED} \approx \mathbb E\Bigl[\frac{w}{M v} - \frac{\operatorname{Var}(e^{E(x)-E(x')}\mid x,y)}{2Mv^2}\Bigr] .
 $$
 
-第二部分，Jensen 不等式，使损失偏低。优化器可以利用它：$w=0$ 时，在某个数据点的全部 $M$ 个点上都高的能量会无界地压低损失，尽管 $\\mathrm{ED}$ 有界。测试 "the value, its closed form and its bias" 有高斯的闭式。
+第二部分，Jensen 不等式，使损失偏低。优化器可以利用它：$w=0$ 时，在某个数据点的全部 $M$ 个点上都高的能量会无界地压低损失，尽管 $\mathrm{ED}$ 有界。测试 "the value, its closed form and its bias" 有高斯的闭式。
 
 **$w=1$ 时每个 $M$——包括 $M=1$——的最小化子都是对的。**此时
 
@@ -56,15 +56,15 @@ F12 用了这个值，它也是默认。
 
 其他 $w$ 下最小化子错一个随 $M\to\infty$ 消失的量：$w>1$ 过平、$w<1$ 过陡。测试 "w = 1 has the right minimiser" 不加采样地对四状态律的全部构形求和：真能量处梯度对 $w=1$、$M=1,2,3$ 低于 $10^{-14}$，对 $w=4$ 指向更平的能量、$w=1/4$ 指向更陡的。
 
-**什么是精确的、什么不是。**精确：$w=1$ 时期望损失的最小化子；给定点下损失的导数。近似：值作为 $\\mathrm{ED}$ 的估计（偏倚 $O(1/M)$），以及从 $N$ 个数据点及其抽取点做的任何拟合（采样误差，比极大似然的大）。
+**什么是精确的、什么不是。**精确：$w=1$ 时期望损失的最小化子；给定点下损失的导数。近似：值作为 $\mathrm{ED}$ 的估计（偏倚 $O(1/M)$），以及从 $N$ 个数据点及其抽取点做的任何拟合（采样误差，比极大似然的大）。
 
 ## 3. 实现
 
 - `energy_discrepancy(e, E)` 接受能量：数据的 `N` 个与扰动点的 `M × N` 个。能一次评一个批的网络用此形式。
 - `energy_discrepancy(f, points, perturbed, ps, st)` 按**全部**通道在点上评一个因子，用它在图自由能中的那一项，逐点进行。没有值的通道被拒绝，因为因子会把它积分掉。
-- `perturbed_points(rng, points, kernels; M)` 抽取。`GaussianPerturbation(σ)` 或 `GaussianPerturbation(lo, hi)`，每数据点一个宽度；`LabelPerturbation(labels; probability)`，把标签换成均匀的。全部通道取 `probability = 1` 时，$y$ 对 $x$ 什么都不说明，$\\mathrm{ED}$ 到加性常数就是负对数似然本身。
+- `perturbed_points(rng, points, kernels; M)` 抽取。`GaussianPerturbation(σ)` 或 `GaussianPerturbation(lo, hi)`，每数据点一个宽度；`LabelPerturbation(labels; probability)`，把标签换成均匀的。全部通道取 `probability = 1` 时，$y$ 对 $x$ 什么都不说明，$\mathrm{ED}$ 到加性常数就是负对数似然本身。
 
-和的对数在减去 $\\max(\\max_j(E(x)-E(x'_j)),\log w)$ 之后取，该项在导数中保持常数（其导数相消）。只要差 $E(x)-E(x'_j)$ 是能量类型的数，结果既不溢出也不会变成 $\\log 0$。对类型而言过大的差被拒绝，远低于零的计为 $-\\infty$（$w=0$ 时若某数据点的每个差都如此则拒绝）。
+和的对数在减去 $\max(\max_j(E(x)-E(x'_j)),\log w)$ 之后取，该项在导数中保持常数（其导数相消）。只要差 $E(x)-E(x'_j)$ 是能量类型的数，结果既不溢出也不会变成 $\log 0$。对类型而言过大的差被拒绝，远低于零的计为 $-\infty$（$w=0$ 时若某数据点的每个差都如此则拒绝）。
 
 能量为 $+\infty$ 的扰动点是支集之外的点。它对和与和的导数都无贡献，无论其能量的导数如何。这在参数移动时点保持在外的地方精确。在参数即将放它进来的地方不精确：对 $t=0$ 处的 $E(x')=-\log t$，该项是 $t\,e^{E(x)}$，斜率非零，但 $E$ 的导数无穷而损失取 0。
 

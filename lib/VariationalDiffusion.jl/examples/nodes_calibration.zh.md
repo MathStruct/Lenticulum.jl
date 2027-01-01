@@ -6,17 +6,17 @@
 
 ## 问题
 
-`field_nodes` 对带噪输入 $\\alpha_t z + \\sigma_t\varepsilon$ 取噪声预测器的平均，即把
+`field_nodes` 对带噪输入 $\alpha_t z + \sigma_t\varepsilon$ 取噪声预测器的平均，即把
 势 $-\log p_t$ 对平移取平均；二阶上这添加一个与平滑本身同大小的
-Laplacian 项，所以在宽度远小于 $\\sigma_t/\alpha_t$ 的细环上，径向偏差
+Laplacian 项，所以在宽度远小于 $\sigma_t/\alpha_t$ 的细环上，径向偏差
 约是噪声无关节点的两倍（[[Implicit Diffusion Learners]] §5：比值为
 $(s^2+\sigma_t^2/\alpha_t^2)/(s^2+2\sigma_t^2/\alpha_t^2)$，在水平远小于宽度时趋于 1）。无噪节点每水平
-求值一次 $\\varepsilon_\theta(\alpha_t z, t)$。它们能更好地恢复基准的关系吗，代价是什么？
+求值一次 $\varepsilon_\theta(\alpha_t z, t)$。它们能更好地恢复基准的关系吗，代价是什么？
 
 ## 设置
 
 关系、模型（同种子）、查询与度量都来自 `calibration.jl`，经
-`calibration_setup.jl` 共享：单位圆、Gerono 双纽线、两圆（0.9 / 0.1）；$x$ 在网格上钳制，每查询 33 个起点，$\\tau = 0.1$。不重训练，每个模型配
+`calibration_setup.jl` 共享：单位圆、Gerono 双纽线、两圆（0.9 / 0.1）；$x$ 在网格上钳制，每查询 33 个起点，$\tau = 0.1$。不重训练，每个模型配
 
 - **无噪**：`noisefree_nodes(2; levels)`，8 个节点（每水平一个）；
 - **有噪**：`field_nodes(Xoshiro(1), 2; samples = 8, levels)`，128 个节点（每水平 8 对对偶
@@ -98,6 +98,6 @@ Hutchinson 估计，§5）以及 `ProxDM` 的自由能得分节点，后者在
 ## 未检查
 
 每关系一个训练种子、仅一个水平范围的有噪节点两次抽取（无噪节点
-没有抽取）、`field_nodes` 每水平 4 对的自身默认、一个 $\\tau$、每范围 8 个水平。未测：带无噪得分节点的
+没有抽取）、`field_nodes` 每水平 4 对的自身默认、一个 $\tau$、每范围 8 个水平。未测：带无噪得分节点的
 `ProxDM` 的自由能与梯度、场与求解器迭代数的条件数（未记录）、
 查询时间之外的编译、二维以外的关系。

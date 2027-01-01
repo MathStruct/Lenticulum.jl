@@ -26,7 +26,7 @@ $$(q \circ\!\!\!\bullet\; p)(ds,dy,dt,dz \mid x) = q(dt,dz\mid y)\,p(ds,dy\mid x
 | 函数 | 论文 | 注 |
 |---|---|---|
 | `forward(m, x, ps, st)` | 采样 $c$ | 返回 `OpenModelResult` |
-| `logdensity(m, x, a, y, ps, st)` | $\\log p_c(a,y\mid x)$ | 能量是 NLL 时需要 |
+| `logdensity(m, x, a, y, ps, st)` | $\log p_c(a,y\mid x)$ | 能量是 NLL 时需要 |
 | `pushforward(m, π, ps, st)` | $c_*\pi$ | **昂贵**——见下文 |
 | `latentspace` / `observedspace` / `unobservedspace` | $\llbracket c\rrbracket$ / $Y$ / $X$ | |
 | `ispure(m)` | $\llbracket c\rrbracket \cong 1$ | **不被组合保留** |
@@ -145,7 +145,7 @@ $D_j/w_j - \sum D/\sum w$，它是安全的，因为 $\sum w \ge \max w$ 不小�
 
 `SampleBelief` 的 `belief_mean` 与 `belief_cov` 定义在 LenticulumCore
 （`gaussian_belief.jl` 中，在通用函数之后）：加权的均值与加权协方差
-$\\sum_i w_i (x_i - \bar x)(x_i - \bar x)^\top$，权重先除以最大值再
+$\sum_i w_i (x_i - \bar x)(x_i - \bar x)^\top$，权重先除以最大值再
 除以其和（无权重时一致）。样本是矩阵的列或向量的元素。它们
 曾定义在 AdversarialFactors（`ratio.jl`），那是类型盗用：样本信念的
 矩只在加载 AdversarialFactors 时存在。AdversarialFactors 的

@@ -33,7 +33,7 @@ $\mathbb R^n$ 上的扩展高斯 $\mathcal{N}(\mu, \Sigma) + D$ 是 $\mu + \vare
 ## 实现
 
 - **归一化代表。**构造器把 $D$ 正交化（一次 SVD，丢弃相关列）并把 $\mu$ 与 $\Sigma$ 投影到 $D^\perp$，因为 $D$ 上的任何东西都不可观测。同一律的两个代表随后到 $D$ 的基为止一致；测试比较 $P_D$。内部构造器 `ExtendedGaussian(Val(:normalised), μ, Σ, D)` 存储已归一化而不检查的部分：Lenticulum 的 `HardConstraintFactor` 盘子方法（P6）由副本 1 的 $\Sigma$ 与 $D$ 加一个自己投影到 $D^\perp$ 的均值构建每个副本的消息（`hard_constraint.md` 的 "Plates"）。没有其他使用者。
-- **容差。**低于 $16\,n\,\\epsilon\,\lambda_{\max}$ 的特征值或奇异值算作零，即 `_split_moments` 从前的规则。于是方差低于最大值约 $10^{-14}$ 的方向是硬的：这是一个刻意的选择，那么小的协方差除名字外就是约束，把它当高斯正是 LP-024 的秩亏消息出错的原因。矛盾的约束是指其最小二乘残差超过 $\sqrt\epsilon$ 乘以均值的尺度的那些。
+- **容差。**低于 $16\,n\,\epsilon\,\lambda_{\max}$ 的特征值或奇异值算作零，即 `_split_moments` 从前的规则。于是方差低于最大值约 $10^{-14}$ 的方向是硬的：这是一个刻意的选择，那么小的协方差除名字外就是约束，把它当高斯正是 LP-024 的秩亏消息出错的原因。矛盾的约束是指其最小二乘残差超过 $\sqrt\epsilon$ 乘以均值的尺度的那些。
 - **转换。**`extended(::GaussianBelief)` 按 $\Lambda$ 的特征分解拆分（并拒绝 $\Lambda$ 有超出舍入的负特征值、或 $\eta$ 沿 $\operatorname{null}\Lambda$ 有分量：平坦方向上的 $\exp(\eta^\top x)$ 不是任何高斯的极限）。`GaussianBelief(::ExtendedGaussian)` 在没有硬方向时转换回去，$D \ne \{0\}$ 时声明结果反常。
 - **乘积与原像共用一个例程。**`_from_potential(C, c, η, Λ)` 构建 $[Cx = c]\cdot\exp(\eta^\top x - \tfrac12 x^\top\Lambda x)$ 的扩展高斯；乘积与 `preimage` 都归约到它。`_independent_join` 堆叠独立信念（均值、块对角协方差与平坦方向）。
 - **阻尼**（Mycelium 的 `damp`）是几何混合 $a^\alpha b^{1-\alpha}$，`GaussianBelief` 的典范阻尼遵循的规则：带权的 `_conjoin`，精度按比例缩放。两侧对同一方向的硬约束在那里不构成矛盾：`strict = false` 时其值为加权最小二乘拟合，即精度 $\alpha/\varepsilon$ 与 $(1-\alpha)/\varepsilon$ 的极限，所以硬值像其他值一样按阻尼权重移动。
@@ -71,7 +71,7 @@ $$
 - 值域为 $V_0$（特征值 $\lambda$）、零空间为 $N_0$ 的半正定 $S$：$V = V_0 + N_0 N_0^\top \Delta V_0 \lambda^{-1}$，$N = N_0 - V_0 \lambda^{-1} V_0^\top \Delta N_0$，且 $S^+ = V (V_0^\top S V_0)^{-1} V^\top$，其导数是常秩的那个，$-S^+\Delta S^+ + N_0N_0^\top\Delta S^{+2} + S^{+2}\Delta N_0N_0^\top$（`_psd_split`、`_split_pinv`）；
 - $M = U_r S V_r^\top$ 的列空间：$B = B_0 + (I - B_0B_0^\top)\Delta V_r S^{-1}$（`_orth`）；$B$ 列空间的补：$W = W_0 - (B^+)^\top\Delta^\top W_0$（`_complement`）；
 - 堆叠约束 $Cx = c$ 的最小二乘解与零空间，值处 $P = C^+$：$x_0 = Pc - P\Delta Pc + PP^\top\Delta^\top(I - U_rU_r^\top)c + N_0N_0^\top\Delta^\top P^\top Pc$，$N = N_0 - P\Delta N_0$（`_from_potential`）；
-- 支撑熵用 $\\log\det(V_0^\top\Sigma V_0)$，其一阶变化即非零特征值的变化。
+- 支撑熵用 $\log\det(V_0^\top\Sigma V_0)$，其一阶变化即非零特征值的变化。
 
 没有对任何特征向量或奇异向量求微分，所以重合的特征值不构成困难；这些是 P25（`LenticulumForwardDiffExt`）与 P26 的公式，为两个 AD 写了一次：分解作用于值（`_value_eigen`、`_value_svd`，为 ChainRules 标记为不可微分），$\Delta$ 经 `stop_gradient` 携带导数，它剥离对偶且 pullback 为零。浮点下 $\Delta$ 精确为零，每个结果都是分解的。
 

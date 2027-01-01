@@ -14,7 +14,7 @@ $$
 H \gets H + \frac{(s-Hy)s^\top H}{s^\top Hy}.
 $$
 
-实现在把分母对照 $\\sqrt{\\epsilon}$ 检验之前，先把 $s$ 与 $Hy$ 的原始范数除掉。归一化的检验避免了在小残差时丢弃有效割线的
+实现在把分母对照 $\sqrt{\epsilon}$ 检验之前，先把 $s$ 与 $Hy$ 的原始范数除掉。归一化的检验避免了在小残差时丢弃有效割线的
 绝对阈值。稠密 Broyden 保留后端矩阵。有限 Broyden 保留最近几对
 表示加性秩一项的向量，可由调用者保留。交换两份历史即施加所存逆的转置。
 
@@ -61,7 +61,7 @@ AD 矩阵）；ForwardDiff 与 Mooncake 仍可以。
 
 2026-12-27 用 `bench/ecosystem/roots.jl` 实测（NonlinearSolve 4.34，Julia 1.13.4，单线程，繁忙的 4 核云主机：时间只看比值）：平衡 $z=\tanh(Wz+b)$、$\lVert W\rVert=\gamma$、从 $z=0$ 出发，残差至多 $10^{-9}$，每行 20 个随机系统（$n=1000$ 时 3 个），在准备好的缓存上带就地残差重复求解。求值数与时间是对已解系统的中位数，所以计数不同的行不在同一批系统上。
 
-| $n$, $\\gamma$ | 我们：解出数, 求值数, 时间 | NonlinearSolve, 起始逆 $I$（`alpha = 1`） | NonlinearSolve, 默认 |
+| $n$, $\gamma$ | 我们：解出数, 求值数, 时间 | NonlinearSolve, 起始逆 $I$（`alpha = 1`） | NonlinearSolve, 默认 |
 |---|---|---|---|
 | Broyden, 10, 3 | 20, 24, 14 µs | 20, 23, 14 µs | 20, 29, 17 µs |
 | Broyden, 100, 0.9 | 20, 23, 0.25 ms | 20, 22, 0.45 ms | 20, 72, 0.84 ms |
@@ -77,5 +77,5 @@ AD 矩阵）；ForwardDiff 与 Mooncake 仍可以。
 - *加载时间*（手工测的，不是脚本）。`using NonlinearSolve` 用 2.6 s 并带来约五十个包；`using ImplicitSolvers` 0.03 到 0.08 s。求解器是整个库的硬依赖。
 - *周围需要的东西*：[[Shared Solver Layer]] 的相对界（D2）、交给伴随的 Broyden 对（`BroydenIFT`）、有限内存的零分配（NonlinearSolve 每次求解分配 4 到 10 kB）。
 
-**他们有而我们没有的**：带稀疏或自动 Jacobian 的 Newton 法、线搜索及其他拟 Newton 更新。在 $\\gamma=3$ 时 Newton 解出 20 个系统中的 19 或 20 个，有限内存在那里失败；$n=100$ 时它比 Broyden 慢九倍。Broyden 失败的 DEQ 是它的用例，届时做成可选扩展。
+**他们有而我们没有的**：带稀疏或自动 Jacobian 的 Newton 法、线搜索及其他拟 Newton 更新。在 $\gamma=3$ 时 Newton 解出 20 个系统中的 19 或 20 个，有限内存在那里失败；$n=100$ 时它比 Broyden 慢九倍。Broyden 失败的 DEQ 是它的用例，届时做成可选扩展。
 两者都接受 JLArrays、ForwardDiff 对偶与 Broyden 的 `BigFloat`；其 Newton 拒绝 JLArray。

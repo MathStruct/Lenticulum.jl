@@ -16,9 +16,9 @@ Gram–Schmidt 构建 Arnoldi 基，用 Givens 旋转解小型
 左近似逆 $M$ 把一轮起点的残差映射为
 $M(b-Ax)$。右近似逆 $N$ 把本轮修正映射回
 原始坐标。Arnoldi 算子是 $MAN$，省略的一侧按恒等作用。左预条件子的轮内估计在轮起点按
-$\\lVert M(b-Ax)\rVert/\\lVert b-Ax\rVert$ 缩放 D2 的界。
+$\lVert M(b-Ax)\rVert/\lVert b-Ax\rVert$ 缩放 D2 的界。
 更新之后，一次原始算子乘积重新计算 $b-Ax$。其范数
-进报告，并与以尺度 $\\lVert b\rVert$ 的 D2 界比较。于是
+进报告，并与以尺度 $\lVert b\rVert$ 的 D2 界比较。于是
 一个达到目标的估计可能触发再一次重启。原始无预条件路径使用与之前相同的乘积。
 
 Arnoldi 分解相对于正交化之前的算子乘积来度量，
@@ -91,17 +91,17 @@ $$
 $$
 
 此检查的 D2 尺度是
-$\\max(\\lVert\dot b_i\rVert, \\lVert\operatorname{partials}_i(Ax)\rVert, \\lVert Ax\rVert\,\\lVert\dot x_i\rVert/\\lVert x\rVert)$。
+$\max(\lVert\dot b_i\rVert, \lVert\operatorname{partials}_i(Ax)\rVert, \lVert Ax\rVert\,\lVert\dot x_i\rVert/\lVert x\rVert)$。
 既有的乘积 $Ax$ 提供第二、三个范数。第三个估计
-$\\lVert A\dot x_i\rVert$，即解处切量方程组右端项的
+$\lVert A\dot x_i\rVert$，即解处切量方程组右端项的
 大小：没有它，只在 $A$ 上的切量（普通 $b$）有
-$\\operatorname{partials}_i(Ax) = -\dot r_i$，尺度就是
+$\operatorname{partials}_i(Ax) = -\dot r_i$，尺度就是
 残差本身，而 `atol = 0` 时每次求解都跑修正
 （[[LP-084 Findings of the review of P38|LP-084]]）。通过的方向
 只需要检查的广播与归约。对每个失败的方向，
 修正缓存用同样的算法、容差与预条件子解
-$A\\delta_i=\dot r_i$。其作用从输出剥离当前的对偶
-标签。扩展把 $\\delta_i$ 加到 $x$ 相应的 partial 上。
+$A\delta_i=\dot r_i$。其作用从输出剥离当前的对偶
+标签。扩展把 $\delta_i$ 加到 $x$ 相应的 partial 上。
 提取与重构都用后端广播。MINRES 在对偶输入的零原始
 提前退出时求值一次乘积并计入
 `nfe`。复 Arnoldi 分解处，Givens 范数直接用
@@ -113,7 +113,7 @@ $A\\delta_i=\dot r_i$。其作用从输出剥离当前的对偶
 嵌套对偶保留其内层标签。扩展先检查内层
 值的切量，再检查包括混合系数在内的外层
 partial。内层修正可以通过
-$\\dot A_i$ 改变混合残差，所以它触发一次新的乘积。递归的修正
+$\dot A_i$ 改变混合残差，所以它触发一次新的乘积。递归的修正
 求解处理失败外层 partial 的内层标签，即便该 partial 的
 原始值为零。
 
@@ -133,7 +133,7 @@ Krylov.jl 的重启 GMRES。同一算法类型对 Hermitian
 `ldiv=true` 时，预条件子直接交给 Krylov.jl 做 `ldiv!`。MINRES
 与 CG 只接受 Hermitian 正定左预条件子。
 
-第一次 Krylov 尝试用等于尺度 $\\lVert b\rVert$ 下 D2 界的
+第一次 Krylov 尝试用等于尺度 $\lVert b\rVert$ 下 D2 界的
 `atol` 与 `rtol=0`，取原始实类型。包装器在每次
 尝试后求值 $b-Ax$，用其原始范数判定收敛。若残差
 未达 D2 且在下降，包装器以剩余迭代预算热启动

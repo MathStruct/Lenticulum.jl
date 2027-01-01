@@ -63,7 +63,7 @@ $$
 - `:gmres` 调用 ImplicitSolvers 的免矩阵 `fixed_point_adjoint`，配转置的消息 Jacobian 作用。它用重启长度 `min(N, 30)`（$N$ 为消息坐标数）与至多 `linear_maxiter` 步 Arnoldi。失败的求解把共享求解器的原因报告在 `ArgumentError` 中。
 - `:krylov` 是为既有调用者保留的 `:gmres` 别名。`test/graph_adjoint.jl` 检查两种拼写的梯度逐位相等。
 
-共享求解器收到 `Tolerance(atol=linear_tol/2, rtol=linear_tol/2)`。对 $s = \lVert\mathrm{rhs}\rVert$ 与 $\tau = \texttt{linear\_tol}$，共享界 $\\tau(1+s)/2$ 至多为 $\\tau\max(1,s)$。每个返回的解仍要经过图的原
+共享求解器收到 `Tolerance(atol=linear_tol/2, rtol=linear_tol/2)`。对 $s = \lVert\mathrm{rhs}\rVert$ 与 $\tau = \texttt{linear\_tol}$，共享界 $\tau(1+s)/2$ 至多为 $\tau\max(1,s)$。每个返回的解仍要经过图的原
 残差检查 `norm(A*λ - rhs) <= linear_tol * max(1,norm(rhs))`，用转置的 Jacobian 作用。该检查也管
 分解成功后有限稠密解的接受。过紧的有限差分线性
 容差可能因相消而失败。

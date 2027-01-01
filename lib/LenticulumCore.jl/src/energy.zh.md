@@ -15,7 +15,7 @@
 | $(E, K)$ 能量空间 | `ScalarEnergySpace`、`EuclideanEnergySpace`、`GradedEnergySpace` |
 | $E_{dc} = E_c \oplus E_d$ | `oplus` / `⊕`、`GradedEnergySpace` |
 | $E_G$ 的一个元素 | `GradedEnergy`（以因子为键的 `NamedTuple`） |
-| $\\sigma : E \to \mathbb{R}$ | `IdentityScalarisation`、`WeightedSum`、`SquaredNorm`、`GradedScalarisation` |
+| $\sigma : E \to \mathbb{R}$ | `IdentityScalarisation`、`WeightedSum`、`SquaredNorm`、`GradedScalarisation` |
 | 逐点度量的场 | `AbstractPointScalarisation`、`SampsonNorm`、`localise`、`sampson_damping` |
 | 线性与非线性（固定标量化） | `islinear` |
 | Jensen 间隙 | `jensen_gap` |
@@ -26,10 +26,10 @@
 
 ## 两条定理，写成代码
 
-**线性 $\\sigma$ 下严格。**`jensen_gap(σ, samples) == 0.0` 在 `islinear(σ)` 上短路，测试断言
+**线性 $\sigma$ 下严格。**`jensen_gap(σ, samples) == 0.0` 在 `islinear(σ)` 上短路，测试断言
 `scalarise(σ, mean(Fc)) ≈ mean(scalarise.(Ref(σ), Fc))`。
 
-**凸 $\\sigma$ 下松弛，且恰差一个方差。**对 `SquaredNorm()`，测试断言
+**凸 $\sigma$ 下松弛，且恰差一个方差。**对 `SquaredNorm()`，测试断言
 
 $$\texttt{jensen\_gap} \;=\; \tfrac12 \operatorname{tr}\operatorname{Cov}(\mathbf{F}^c)$$
 
@@ -37,7 +37,7 @@ $$\texttt{jensen\_gap} \;=\; \tfrac12 \operatorname{tr}\operatorname{Cov}(\mathb
 
 $$F^{dc}_{\text{scalar}} \;=\; \sigma\bigl(\mathbf{F}^{dc}\bigr) \;+\; \texttt{chain\_rule\_defect}$$
 
-且 $\\sigma(\mathbf{F}^{dc}) \le F^{dc}$。整个设计就靠这两条断言，所以它们用数值测试而非论证。
+且 $\sigma(\mathbf{F}^{dc}) \le F^{dc}$。整个设计就靠这两条断言，所以它们用数值测试而非论证。
 
 ## 精确恢复论文
 
@@ -78,7 +78,7 @@ A=J\Sigma J^\top+\lambda R,\qquad M=A^{-1},\qquad
 $$
 
 `Σ=nothing` 表示数据空间中的恒等；提供的实协方差按 `SquaredNorm` 的检查约定检查
-有限性、形状、对称与 PSD。非零阻尼还检查因子的 `R`。`λ` 必须有限且非负。数值 SPD 策略是 $\\lambda_{\min}(A)>n\operatorname{eps}(T)\lambda_{\max}(A)$，其中 $n$ 是残差维数、$T$ 是浮点元素类型。非有限、空、奇异或数值亏秩的协方差抛出 `ArgumentError`；没有伪逆或自动阻尼。验证过的协方差被求逆并以 `SquaredNorm(...; check=false)` 包装。稠密实 CPU 数组是受支持的
+有限性、形状、对称与 PSD。非零阻尼还检查因子的 `R`。`λ` 必须有限且非负。数值 SPD 策略是 $\lambda_{\min}(A)>n\operatorname{eps}(T)\lambda_{\max}(A)$，其中 $n$ 是残差维数、$T$ 是浮点元素类型。非有限、空、奇异或数值亏秩的协方差抛出 `ArgumentError`；没有伪逆或自动阻尼。验证过的协方差被求逆并以 `SquaredNorm(...; check=false)` 包装。稠密实 CPU 数组是受支持的
 Sampson 路径；Jacobian 与所给系数保持 Float32 时它也保留 Float32。
 
 默认的 `energy_jacobian` 用中心有限差分。因子可以精确重载它。`gauss_newton_metric(f, ...; σ=SampsonNorm())` 先局部化再构成 $J_{\mathrm{pull}}^\top M J_{\mathrm{pull}}$。这**把度量冻结在点处**：它忽略 $M$ 的导数，不是变度量能量的 Hessian。拉回的 `wrt` 与 `SampsonNorm.wrt` 无关，后者选择噪声空间。有限差分局部化不提供穿过度量的 AD。
@@ -89,27 +89,27 @@ Sampson 路径；Jacobian 与所给系数保持 Float32 时它也保留 Float32�
 
 ### 规范相容的阻尼
 
-对残差 $r_\Theta(z)=\Theta v(z)$，写 $D=D_zv$，则 $J=\Theta D$。在 $\\Theta\mapsto B\Theta$ 下，$r\mapsto Br$ 且 $J\mapsto BJ$。要在阻尼时保留不变性，因子用满足 $R\mapsto BRB^\top$ 的 PSD 矩阵重载 `sampson_damping`。特别地 $R=\Theta\Theta^\top$ 给出
+对残差 $r_\Theta(z)=\Theta v(z)$，写 $D=D_zv$，则 $J=\Theta D$。在 $\Theta\mapsto B\Theta$ 下，$r\mapsto Br$ 且 $J\mapsto BJ$。要在阻尼时保留不变性，因子用满足 $R\mapsto BRB^\top$ 的 PSD 矩阵重载 `sampson_damping`。特别地 $R=\Theta\Theta^\top$ 给出
 
 $$
 J\Sigma J^\top+\lambda\Theta\Theta^\top
-=\\Theta(D\Sigma D^\top+\lambda I_m)\Theta^\top.
+=\Theta(D\Sigma D^\top+\lambda I_m)\Theta^\top.
 $$
 
-这里 $m$ 是基函数个数。该恒等式对**任何**尺寸合适的 $\\Sigma$ 成立，不只 $\\Sigma=I$；那时其中间因子是 $DD^\top+\lambda I_m$。对满行秩的 $\Theta$、PSD 的 $\Sigma$ 与 $\lambda>0$，即便 $J$ 亏秩结果也是 SPD。由于 $A\mapsto BAB^\top$，$(Br)^\top(BAB^\top)^{-1}(Br)=r^\top A^{-1}r$。恒等阻尼一般不满足该变换律。精确的规范不变性不意味着对任意病态 $B$ 的数值接受：SPD 阈值依赖代表元。
+这里 $m$ 是基函数个数。该恒等式对**任何**尺寸合适的 $\Sigma$ 成立，不只 $\Sigma=I$；那时其中间因子是 $DD^\top+\lambda I_m$。对满行秩的 $\Theta$、PSD 的 $\Sigma$ 与 $\lambda>0$，即便 $J$ 亏秩结果也是 SPD。由于 $A\mapsto BAB^\top$，$(Br)^\top(BAB^\top)^{-1}(Br)=r^\top A^{-1}r$。恒等阻尼一般不满足该变换律。精确的规范不变性不意味着对任意病态 $B$ 的数值接受：SPD 阈值依赖代表元。
 
 ### 已检查的例子与限制
 
-core 的 `Point-dependent scalarisation localisation` 测试集用仅测试的圆 $r(y)=y_1^2+y_2^2-1$。半径 $\\rho>0$ 处其能量是 $(\\rho^2-1)^2/(8\\rho^2)$（相对容差 `2e-10`）。与几何能量 $(\\rho-1)^2/2$ 的比值趋于一：对 $\\rho-1$ 的两种符号、量级 `1e-2, 1e-3, 1e-4, 1e-5`，比值误差递减且低于 `1.1*abs(ρ-1)`，最终低于 `1.1e-5`。协方差 $s^2I$ 把能量缩放 $1/s^2$。中心处零阻尼抛出异常、正阻尼给有限值。测试还检查固定标量化的恒等局部化、旧的标量能量、输入状态的使用、验证、Float32 度量类型、求逆溢出的拒绝、大的有限协方差，以及冻结 Gauss–Newton 公式中互异的噪声/拉回坐标。
+core 的 `Point-dependent scalarisation localisation` 测试集用仅测试的圆 $r(y)=y_1^2+y_2^2-1$。半径 $\rho>0$ 处其能量是 $(\rho^2-1)^2/(8\rho^2)$（相对容差 `2e-10`）。与几何能量 $(\rho-1)^2/2$ 的比值趋于一：对 $\rho-1$ 的两种符号、量级 `1e-2, 1e-3, 1e-4, 1e-5`，比值误差递减且低于 `1.1*abs(ρ-1)`，最终低于 `1.1e-5`。协方差 $s^2I$ 把能量缩放 $1/s^2$。中心处零阻尼抛出异常、正阻尼给有限值。测试还检查固定标量化的恒等局部化、旧的标量能量、输入状态的使用、验证、Float32 度量类型、求逆溢出的拒绝、大的有限协方差，以及冻结 Gauss–Newton 公式中互异的噪声/拉回坐标。
 
 AlgebraicFactors 的 `Sampson gauge obligation (§2.3)` 测试集检查一个仅测试的六单项式、双方程残差。用 `Xoshiro(2307)`、20 个随机点与奇异值 `0.7, 1.8` 的 $B$，能量在 $B$ 与 QR 行正交化下一致到 `rtol=1e-10`，阻尼 `0, 0.3`。$B$ 测试覆盖恒等与非各向同性协方差。精确 Jacobian 与有限差分默认一致
-（`rtol=2e-10, atol=2e-9`）。恒等阻尼与普通代数距离在某些测试点上相差超过 `1e-3`。原点处的两个二次式有秩零的 $J$：零阻尼抛出异常，$\\Theta\Theta^\top$ 阻尼保持有限且规范不变。这是 §2.3 的义务，**不是** §3 的多项式因子、拟合、IRLS、推断方法或一般数值不变性保证。
+（`rtol=2e-10, atol=2e-9`）。恒等阻尼与普通代数距离在某些测试点上相差超过 `1e-3`。原点处的两个二次式有秩零的 $J$：零阻尼抛出异常，$\Theta\Theta^\top$ 阻尼保持有限且规范不变。这是 §2.3 的义务，**不是** §3 的多项式因子、拟合、IRLS、推断方法或一般数值不变性保证。
 
 ## 实现中的困难
 
-### 1. 及早累加只对线性 $\\sigma$ 有效
+### 1. 及早累加只对线性 $\sigma$ 有效
 
-这是 `islinear` 存在的原因。边走图边累加标量损失算的是 $\\mathbb{E}[\sigma(\mathbf{F})]$。多变量链式法则要的是 $\\sigma(\mathbb{E}[\mathbf{F}])$。线性 $\\sigma$ 下两者一致、及早累加免费；凸 $\\sigma$ 下不一致，必须先组装向量损失。
+这是 `islinear` 存在的原因。边走图边累加标量损失算的是 $\mathbb{E}[\sigma(\mathbf{F})]$。多变量链式法则要的是 $\sigma(\mathbb{E}[\mathbf{F}])$。线性 $\sigma$ 下两者一致、及早累加免费；凸 $\sigma$ 下不一致，必须先组装向量损失。
 
 事后无法在运行时检测——两个都是有限数、都貌似合理，且对凸标量化，及早标量化按 Jensen 不等式给出*更大*的值。所以要有 trait。
 
@@ -125,7 +125,7 @@ $\mathbf{H}^c$ 定型进 $K_c$，但熵天然是标量。习惯是对固定方�
 
 `SquaredNorm(M)` 检查对称（复度量的 Hermitian 对称）与半正定，含结构化与非跨步矩阵。`Diagonal` 度量只需实的非负对角条目；其他表示对半定度量用 Cholesky 加特征值回退。`check = false` 为已知度量有效的 AD/GPU 调用者跳过数值验证。
 
-自 LP-114（LC-M2）起检查覆盖每个元素类型，而非静默放过复数、有理数或对偶度量。PSD 容差相对元素类型的精度与矩阵尺度，$\\lambda_{\min}\ge -n\cdot\operatorname{eps}(T)\cdot\max_i|\lambda_i|$，$n$ 为矩阵尺寸：尺度 2 处舍入级秩一 Float32 Gram 矩阵（最小特征值 $\\approx-1.7\cdot10^{-7}$）被接受，而 $-I$ 在每个受支持类型中被拒绝。对偶条目按其原始值检查（`stop_gradient`，设备数组在宿主上、无标量索引），所以对偶的不定度量被拒绝，而 PSD 与奇异的保持不变。实数与复数以外的元素类型抛出 `ArgumentError`。`test/runtests.jl` 的验证测试覆盖不定与半定的对角、对称、Hermitian 与索引视图度量，`test/lp114.jl` 覆盖上述元素类型情形。
+自 LP-114（LC-M2）起检查覆盖每个元素类型，而非静默放过复数、有理数或对偶度量。PSD 容差相对元素类型的精度与矩阵尺度，$\lambda_{\min}\ge -n\cdot\operatorname{eps}(T)\cdot\max_i|\lambda_i|$，$n$ 为矩阵尺寸：尺度 2 处舍入级秩一 Float32 Gram 矩阵（最小特征值 $\approx-1.7\cdot10^{-7}$）被接受，而 $-I$ 在每个受支持类型中被拒绝。对偶条目按其原始值检查（`stop_gradient`，设备数组在宿主上、无标量索引），所以对偶的不定度量被拒绝，而 PSD 与奇异的保持不变。实数与复数以外的元素类型抛出 `ArgumentError`。`test/runtests.jl` 的验证测试覆盖不定与半定的对角、对称、Hermitian 与索引视图度量，`test/lp114.jl` 覆盖上述元素类型情形。
 
 ### 5. `GradedScalarisation` 上的 `scalarise` 要求名字匹配
 

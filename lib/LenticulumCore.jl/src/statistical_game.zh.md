@@ -27,12 +27,12 @@
 | 亏差 | — | `chain_rule_defect` = Jensen 间隙 |
 
 论文的能量 `+` 变成了直和。其余形状不变。
-应用 `GradedScalarisation` 在 $\\sigma$ 线性时精确恢复论文，
+应用 `GradedScalarisation` 在 $\sigma$ 线性时精确恢复论文，
 凸时相差 `chain_rule_defect`。见 [[Scalar and Multivariate Energy]]。
 
 ## 两个形容词，即定义 22 的全部内容
 
-`compose_entropy(Hc_samples, Hd)` 取 $(y,b)$ 处的 $\\mathbf{H}^c(\pi, y)$ 样本，
+`compose_entropy(Hc_samples, Hd)` 取 $(y,b)$ 处的 $\mathbf{H}^c(\pi, y)$ 样本，
 $(y,b)$ 抽自**下游**的求逆、先验是**推前**的。弄错任何一个
 形容词，你就得到一个貌似合理却不是自由能的数字。docstring
 这么说了；函数内部无法检查它，因为收到的是已抽好的
@@ -46,7 +46,7 @@ struct ComposedFactor{A,B,C} <: AbstractLenticulumContainerFactor{(:first, :seco
 ```
 
 于是 `initialparameters` 产生 `(; first = ..., second = ...)`——定义 28 的积
-$\\Phi \times \\Theta$，实现为 Lux 给 `Chain` 用的同一种 `NamedTuple`
+$\Phi \times \Theta$，实现为 Lux 给 `Chain` 用的同一种 `NamedTuple`
 结构。这不是值得隐藏的巧合；它是两个库都在做
 `Para` 的最清晰证据。
 

@@ -25,7 +25,7 @@ kernel 的后端可以把两者都替换掉。
 cuSOLVER 的分解与求解。`ext/LenticulumCoreGPUArraysCoreChainRulesExt.jl` 按
 `SmallCholesky` 的约定给它们规则：分解的
 余切是其下因子的余切，且
-$\\bar A = \operatorname{sym}(L^{-\top}\Phi(L^\top \bar L)L^{-1})$，$\\Phi$ 是
+$\bar A = \operatorname{sym}(L^{-\top}\Phi(L^\top \bar L)L^{-1})$，$\Phi$ 是
 对角取半的下三角，折叠到被读取的三角上。`\`、`inv`、`logdet` 与 `_triangular_inverse` 返回 $L$ 的
 余切；`Symmetric` 的 `_matrix` 与 `_device_diag` 有
 规则，因为通用规则逐元素索引；`_identity` 是常量。`_trace` 代替 `tr`，其伴随也

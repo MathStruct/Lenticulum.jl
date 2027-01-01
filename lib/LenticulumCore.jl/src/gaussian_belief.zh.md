@@ -52,8 +52,8 @@ core 依赖加上了标准库 `LinearAlgebra`。
 对数配分用带类型的常数与逐元素二次型，在值与导数中保留 Float32。协方差的
 反向规则返回结构化的 `diag` 余切：当同一信念同时贡献矩项与方差项时，
 稠密的精度余切与 Zygote 中的直接对角读取冲突。解析
-规则是 $\\bar\eta=\bar\mu/\lambda$、$\\bar\lambda=-\bar\eta\,\mu$ 与
-$\\bar\lambda=-\operatorname{diag}(\bar\Sigma)/\lambda^2$，逐元素。测试在
+规则是 $\bar\eta=\bar\mu/\lambda$、$\bar\lambda=-\bar\eta\,\mu$ 与
+$\bar\lambda=-\operatorname{diag}(\bar\Sigma)/\lambda^2$，逐元素。测试在
 `lib/ImplicitLayers.jl/test/device_arrays.jl` 中把高斯图期望导数与闭式
 解及 CPU 参考比较。奇异的对角信念仍作为似然，矩与密度
 请求拒绝它们。
@@ -88,17 +88,17 @@ LinearAlgebra/SparseArrays 之间的歧义：`isuninformative` 对整个设备�
 `Symmetric(M)` 只读一个三角，所以 `Gaussian(μ, [1 0.2; 10 1])` 被当作
 `[1 0.2; 0.2 1]` 接受，而同一矩阵作为精度通过了 `isproper`，尽管其对称
 部分的特征值是 −4.1 与 6.1。`Gaussian`、矩访问器背后的
-精度分解以及 `isproper` 现在先检查 $\\max|M - M^\top| \le \sqrt{\\varepsilon_{\text{Float32}}}\\,\\max|M|$：舍入级的不对称（如
+精度分解以及 `isproper` 现在先检查 $\max|M - M^\top| \le \sqrt{\varepsilon_{\text{Float32}}}\,\max|M|$：舍入级的不对称（如
 $A\Lambda A^\top$ 留下的）通过。`GaussianBelief(η, Λ)` 本身仍接受任何方阵 `Λ`，因为它可以是似然；不对称的只是不正常。测试在 `test/lp019.jl`。
 
-评审后（2026-10-30）：$\\sqrt{\\varepsilon_{\text{Float32}}}$ 的容差仍放行了
+评审后（2026-10-30）：$\sqrt{\varepsilon_{\text{Float32}}}$ 的容差仍放行了
 `[1 0.9999; 1.0002 1]`——上三角定、对称部分不定。容差
-现在是元素类型的 $\\sqrt\\varepsilon$，且定性检查与
+现在是元素类型的 $\sqrt\varepsilon$，且定性检查与
 分解都用对称部分 $M/2 + M^\top/2$（`_symmetric_part`；形式
 $(M + M^\top)/2$ 对接近 floatmax 的条目溢出）。
 
 第二次评审（2026-10-30）：容差对每个元素类型又回到
-$\\sqrt{\\varepsilon_{\text{Float32}}}$。在以对称部分判定的前提下它只拒绝严重
+$\sqrt{\varepsilon_{\text{Float32}}}$。在以对称部分判定的前提下它只拒绝严重
 的不对称，且依赖类型的容差曾在 ForwardDiff 对偶下变化并拒绝了 LP-002 的
 有限差分伴随扰动。对称部分是 $M + (M^\top - M)/2$，对对称的 $M$ 精确（次正规对角存活）且不溢出。
 
@@ -107,7 +107,7 @@ $\\sqrt{\\varepsilon_{\text{Float32}}}$。在以对称部分判定的前提下�
 `isproper` 过去只是对称部分的 `isposdef`。以 $A^\top W A$ 构造的秩
 $r < n$ 的精度经舍入后常常就是正定的。Mycelium 的混合
 乘积以 `isproper` 判定分量是分布还是似然，而两种
-加权相差 $\\tfrac12 \eta^\top \Lambda^{-1} \eta$，对秩亏的 $\Lambda$ 这是舍入噪声。切换
+加权相差 $\tfrac12 \eta^\top \Lambda^{-1} \eta$，对秩亏的 $\Lambda$ 这是舍入噪声。切换
 因子曾通过把分量零空间特征值压到零以下绕过这一点
 （`switching.md` §6）。
 
