@@ -10,6 +10,9 @@
 
 ## Foundations
 
+- [[Regular Branches Under Approximation]] — root and derivative stability on a regular tube.
+- [[Residual Measures and Branch Weights]] — when equivalent constraints induce different laws.
+
 What a factor is, independent of any family: channels, polarity, energies, inversions.
 
 - [[Which Category Does a Learner Belong To]] — classify a learner by the arrows and composition laws its interface supports
@@ -148,36 +151,34 @@ off the three paths, [[ImplicitLayers]], [[AdversarialFactors]], [[AlgebraicFact
 
 ## Parked
 
-Notes on families and applications that are not on the three paths. They were not revised in the
-refactor; the code of the three families (`ImplicitLayers`, `AdversarialFactors`, `AlgebraicFactors`)
-is in `lib/` again and passes its tests; it was reviewed by a model in December 2026 ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]]), these notes were not. See [[Refactor 2026-11]].
+These notes lie outside the three paths. See [[LP-129 Review of the parked notes]] for review coverage. The packages are in `lib/`.
 
 **Algebraic**
 
-- [[Algebraic Implicit Learners]] — Entry point for the first of the three families in [[Implicit Learners]]: the approximator is an algebraic variety, inference is root finding, and the backward pass is the implicit function theorem (p
-- [[Algebraic Statistics Bridge]] — The observation that makes this whole family more than a curiosity for Lenticulum: conditional independence is a polynomial constraint, so a Bayesian network *is* an algebraic variety, and marginalisa
+- [[Algebraic Implicit Learners]] — Polynomial representations, fitting and local inference.
+- [[Algebraic Statistics Bridge]] — Conditional independence and the limits of fitting arbitrary equations.
 - [[Algebraic versus Geometric Distance]] — Derivation.
 - [[Backpropagation by the Implicit Function Theorem]] — Derivation.
 - [[Branches and the Discriminant]] — The most satisfying concrete grounding in this note set: for an algebraic factor, the abstract latent space $\llbracket c \rrbracket$ of [Definition 1](https://mathstruct.org/CategoryTheory-ML-Wiki/Op
-- [[Composition is Elimination]] — Composing two algebraic factors into one is a Gröbner basis computation.
-- [[Differential Algebra and DAE Factors]] — Where differential algebra genuinely belongs — and it is not backpropagation.
+- [[Composition is Elimination]] — Closure can break associativity.
+- [[Differential Algebra and DAE Factors]] — Hidden constraints, adjoints and parameter identifiability.
 - [[Fitting is a Nullspace Problem]] — Derivation and implementation.
 - [[Grassmann Mixing and Plücker Coordinates]] — Zhang (2025) replaces self-attention by features of the 2-planes spanned by pairs of token states, written in Plücker coordinates.
 - [[Inference as Root Finding]] — The forward pass of an algebraic factor.
 - [[Open Problems in Algebraic Implicit Learning]] — The honest ledger.
 - [[Symbolic Implicit Learning]] — Learn a relation $r(z) = 0$ as a formula: not a polynomial with fixed monomials, not a network, but a short symbolic expression found by search.
-- [[The Algebraic Factor as a Statistical Game]] — Assembling everything into [AutoBayes Definition 20](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) and [Definition 27](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#
-- [[The Parameter is a Grassmannian]] — Derivation.
+- [[The Algebraic Factor as a Statistical Game]] — A proposed game with explicit branch measures.
+- [[The Parameter is a Grassmannian]] — **Derivation.** The parameter of an algebraic factor is not a matrix; it is a $k$-plane.
 - [[The Veronese Parametrisation]] — The single structural fact that makes the algebraic family tractable: the residual is linear in the parameter.
 - [[Toric Models as Factors]] — A toric model is a discrete exponential family whose sufficient statistics are integer vectors: $p(x) \propto \theta^{a_x}$, a monomial in the parameters.
-- [[Universal Approximation by Nash-Tognoli]] — the original table ([[The Table Revisited]]) claims the implicit analogue of Weierstraß is "compact smooth manifolds via Nash–Tognoli".
+- [[Universal Approximation by Nash-Tognoli]] — Embedded approximation, hypersurface degree bounds and query stability.
 - [[Varieties Ideals and Real Nullstellensatz]] — The minimum algebra needed, and the three places where working over $\mathbb{R}$ — which we must — breaks the textbook complex picture.
 
 **Equilibrium**
 
 - [[DEQ as a Relation]] — A deep equilibrium model is defined by a relation and shipped as a function.
 - [[NeuralODE as an Invertible Factor]] — A continuous ODE flow is invertible wherever its solution is unique in both directions.
-- [[The Equilibrium Family]] — Entry point for the second of the three [[Implicit Learners]] families, implemented in `lib/ImplicitLayers.jl`.
+- [[The Equilibrium Family]] — Fixed points, flows and uncertainty.
 
 **AdversarialFactors**
 
@@ -186,15 +187,17 @@ is in `lib/` again and passes its tests; it was reviewed by a model in December 
 
 **Applications**
 
+- [[Electrical Impedance Tomography]] — a proposed forward, inverse and missing-data benchmark.
+
 - [[Climate and Dynamical Systems]] — Data assimilation is factor-graph inference with different vocabulary, an enormous state, and a sixty-year head start.
 - [[Energy Markets and Power Grids]] — The domain where the physics and the economics are both networks of constraints, and where the standard method is already a factor graph under another name.
-- [[Language Models]] — a product of diffusion experts, not a mixture; why the framing clarifies and the machinery does not
+- [[Language Models]] — Products, mixtures and agreement diagnostics.
 - [[Metabolomics and Proteomics]] — Where the exact relation is stoichiometry, the system is famously underdetermined, and a posterior therefore says something a point estimate structurally cannot.
 - [[Molecular Dynamics]] — The domain where the energy-based reading is not an analogy — a force field already *is* a sum of local energy terms over a graph, which is [[Energy-Based Factor Graphs]] §1 written in chemistry.
 - [[Trading and Financial Markets]] — The domain where the residual is the product.
 
 **Comparisons**
 
-- [[Geometric Deep Learning and Physical Laws]] — equivariance constrains the map, a law constrains the configuration; $\dot x=-x$ is equivariant and conserves nothing. The measured case: direct-force equivariant potentials are unstable in MD (Bigi–Langer–Ceriotti, ICML 2025). And the converse — this project has no equivariance
+- [[Geometric Deep Learning and Physical Laws]] — Geometric deep learning builds the **symmetry** of a physical problem into a network.
 - [[ModelingToolkit as an Acausal Relation]] — the other bridge: MTK is the implicit column of the original table ([[The Table Revisited]]) minus the probability; Willems' behaviors; why MTK's incidence graph *is* a factor graph, and why MTK solves where Mycelium propagates
 - [[Prolog and Logic Programming]] — "the Prolog of machine learning", scored honestly. Modes are polarities exactly; Prolog is the *boolean* semiring of the same framework; and the shortfall is one thing — schemas versus ground instances

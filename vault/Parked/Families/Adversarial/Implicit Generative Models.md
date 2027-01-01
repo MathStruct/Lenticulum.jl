@@ -2,14 +2,13 @@
 
 > Entry point for the adversarial family, implemented in `lib/AdversarialFactors.jl`.
 >
-> The paper's thesis in one line: **without a likelihood you must learn by comparison**, and
-> every way of comparing two distributions you can only sample from reduces to estimating a
-> density ratio or difference.
+> A simulator supports comparison in sample space. Some comparisons estimate density ratios, while others compare expectations directly.
 >
 > Its relevance here is not GANs. It is that a density ratio is exactly what
 > [[messages]] now accepts for pooling with explicit particles (LP-016).
 
 > Sources: Mohamed & Lakshminarayanan, *Learning in Implicit Generative Models* ([arXiv:1610.03483](https://arxiv.org/pdf/1610.03483))
+> tests: `lib/AdversarialFactors.jl/test/runtests.jl` (factor implementation)
 >
 > Bibliography: [[Bibliography#^mohamed2016implicit|Mohamed & Lakshminarayanan 2016]]
 >
@@ -19,10 +18,11 @@
 
 An **implicit generative model** specifies a sampling procedure and no density:
 
-$$z \sim q(z), \qquad x = G_\theta(z)$$
+$$
+z \sim q(z), \qquad x = G_\theta(z)
+$$
 
-You can draw $x$. You cannot evaluate $p_\theta(x)$ — doing so would require the change-of-
-variables formula, which needs $G_\theta$ invertible with a tractable Jacobian determinant.
+You can draw $x$. A tractable density need not be available or even exist relative to ambient volume. An invertible differentiable generator with a tractable Jacobian is one sufficient route to evaluating it.
 (A normalising flow is exactly the case where you pay for that; see
 [[Three Senses of Implicit]] §2 for why that makes a flow *not* implicit in this sense.)
 
@@ -34,8 +34,7 @@ subject of [[Three Senses of Implicit]]. In short: an implicit *generative* mode
 
 No likelihood ⇒ no maximum likelihood. What is left is to compare the model $q_\theta$ with
 the truth $p^\ast$ using only samples from each, and drive the comparison to indifference. The
-paper organises the ways of doing that into four, all of which turn out to estimate the same
-object:
+paper groups the comparisons into four approaches.
 
 | approach | estimates | gives you |
 |---|---|---|
@@ -44,8 +43,7 @@ object:
 | **ratio matching** | $r$ directly, by least squares | LSQ ratio estimation |
 | **moment matching** | differences of feature expectations | MMD / GMMN |
 
-The unifying object is the **density ratio** $r(x) = p^\ast(x)/q_\theta(x)$, and the paper's
-point is that all four are ways of getting at it without either density.
+Moment matching need not estimate any density ratio. For instance two distributions on disjoint supports can have finite and comparable means.
 
 There is a second connection the paper draws that is worth keeping in view: this is the same
 problem as **likelihood-free inference** / ABC in statistics, where a simulator plays the role
@@ -63,8 +61,7 @@ D^\ast(x) = \frac{p^\ast(x)}{p^\ast(x)+q_\theta(x)}
 \operatorname{logit} D^\ast(x) = \log p^\ast(x) - \log q_\theta(x)
 $$
 
-**The logit of the optimal discriminator is the log density ratio.** Everything else in the
-GAN literature is a consequence of this line plus a choice of what to do with $r$.
+The identity holds where both densities are positive with respect to a common measure. With disjoint supports the optimal classifier saturates. Where both densities vanish its value is unconstrained. With class prior $\alpha$ for real samples, subtract $\log(\alpha/(1-\alpha))$ from the optimal logit to recover the log ratio.
 
 `AdversarialFactors.RatioFactor` is this identity as a factor: `logratio` and `discriminator` are the
 two readings of one number, and the test suite checks them against a closed-form Gaussian

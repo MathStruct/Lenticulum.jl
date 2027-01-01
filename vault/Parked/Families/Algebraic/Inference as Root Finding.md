@@ -5,6 +5,7 @@
 > counting its solutions.
 
 > Sources: original to this vault (design and analysis); code: `lib/AlgebraicFactors.jl/src/polynomial.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl` (single-branch Gaussian sites, rank cases, circle and graph oracles), `lib/AlgebraicFactors.jl/ext/AlgebraicFactorsHomotopyContinuationExt.jl`, `lib/AlgebraicFactors.jl/test/homotopy.jl` (isolated square-system roots and branch mixtures); Breiding & Timme, *HomotopyContinuation.jl: A Package for Homotopy Continuation in Julia* (2018); Breiding, Rose & Timme, *Certifying Zeros of Polynomial Systems Using Interval Arithmetic* (2023), Theorem 3.6 and Lemma 7.1.
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^breiding2018homotopycontinuation|Breiding & Timme 2018]] · [[Bibliography#^breiding2023certifying|Breiding et al. 2023]]
 >
@@ -32,17 +33,17 @@ different variables held fixed.
 | | | |
 |---|---|---|
 | $k = q$ | **square** | generically finitely many solutions |
-| $k < q$ | **underdetermined** | positive-dimensional solution set: genuinely multi-valued |
-| $k > q$ | **overdetermined** | generically *no* solution: must minimise $\|r\|$ instead |
+| $k < q$ | **underdetermined** | a regular real root of full row rank lies on a positive-dimensional solution set |
+| $k > q$ | **overdetermined** | generically *no* solution: one option is to minimise $\|r\|$ instead |
 
-More precisely, the polarity is well-posed at a solution $x^\star$ iff
+For a square system the classical regular-root criterion at a solution $x^\star$ is
 
 $$
 \boxed{\;\operatorname{rank} J_u(x^\star) \;=\; \operatorname{rank}\frac{\partial r_\Theta}{\partial x_u}(x^\star) \;=\; q \;=\; k\;}
 $$
 
-which is exactly the hypothesis of the implicit function theorem. So
-**Pointwise well-posedness is computable from Jᵤ, but it is not the interface's
+This suffices for a locally unique smooth branch. It is not necessary for uniqueness or even smooth dependence, as $(u-o)^3=0$ shows.
+**The rank check at a root is distinct from the interface’s
 `supports_polarity` declaration.** The latter declares an available algorithm
 before parameters, beliefs or a point are supplied. `PolynomialFactor` declares
 all single-target polarities and computes rank at message time: a deficient
@@ -90,7 +91,7 @@ $$
 \#\{\text{isolated solutions}\} \;\le\; d^q \qquad \textbf{(Bézout)}
 $$
 
-and more sharply, by **Bernstein–Khovanskii–Kushnirenko (BKK)**, the number of solutions in
+and more sharply, by **Bernstein–Khovanskii–Kushnirenko (BKK)**, the number of isolated solutions in
 the torus $(\mathbb{C}^*)^q$ is bounded by the **mixed volume** of the Newton polytopes —
 much smaller for sparse systems. Since the learned $\Theta$ is typically dense in the
 monomial basis, expect Bézout in practice unless sparsity is imposed.
@@ -136,44 +137,20 @@ would actually do in the inner loop, falling back to homotopy only when Newton f
 - **Gauss–Newton / Levenberg–Marquardt** on $\sigma(r)$: uses $J^\top J$ and needs the
   *vector* residual — see [[Scalar and Multivariate Energy]] §6. Local, fast, no
   completeness guarantee.
-- **Moment–SOS (Lasserre) relaxation**: minimise $\|r\|^2$ globally via a hierarchy of
-  SDPs, with a Positivstellensatz certificate of global optimality
-  ([[Varieties Ideals and Real Nullstellensatz]] §"Positivstellensatz"). Globally certified,
-  but the order-$\rho$ moment matrix has size $\binom{q+\rho}{\rho}$ and $\rho$ must often
-  exceed 2. Practical for $q \lesssim 10$.
+- **Moment–SOS relaxation** gives lower bounds. State an Archimedean domain hypothesis for the usual convergence theorem and verify attainment and a matching upper bound before claiming global optimality. See [[Varieties Ideals and Real Nullstellensatz]]. The order-$\rho$ dense matrix has size $\binom{q+\rho}{\rho}$.
 
 ## Real versus complex
 
-Homotopy continuation finds **complex** solutions; you want **real** ones. Three
-consequences:
-
-1. You pay for all $d^q$ complex paths and discard most of them. There is no known way to
-   track only the real solutions.
-2. The number of real solutions **changes** with $x_o$. Over some regions there are two,
-   over others none. This is the branch structure of
-   [[Branches and the Discriminant]] and it makes inference **discontinuous** in the
-   observed input.
+1. A total-degree homotopy can start with $d^q$ complex paths. Sparse homotopies can use fewer. Inspect failures, diverging paths and nearly real roots.
+2. The real count can change. For $y^2=x$ it ranges from zero to two. See [[Branches and the Discriminant]].
 3. $V_\mathbb{R}$ may be empty even when $V_\mathbb{C}$ is large
    ([[Varieties Ideals and Real Nullstellensatz]] §"Problem 1"). Inference then has no answer
    as a hard root problem. A soft model may instead minimise $\|r\|$, or
    report failure: the implemented §4 inference throws and keeps path/root
    diagnostics available through `polynomial_branches`.
 
-## Where this genuinely works
+## Example with a known answer
 
-Not hypothetical — these are the established successes, and they share the profile
-"$N$ moderate, $d$ small, structure known":
-
-| problem | $q$ | solution count |
-|---|---|---|
-| 6R serial manipulator inverse kinematics | 6 | exactly **16** (Lee–Liang; Raghavan–Roth; Primrose) |
-| 5-point relative pose (essential matrix) | 5 | exactly **10** (Demazure; Nistér) |
-| conic through 5 points | — | 1 |
-| chemical reaction network steady states | small | varies; well studied |
-
-The inverse-kinematics case is the archetype for the whole family: a **relation** between
-joint angles and end-effector pose; inference in one direction is easy (forward kinematics),
-in the other is a degree-16 root find; the multiple solutions are *physically real* (elbow
-up / elbow down), not numerical artefacts; and selecting among them needs a prior.
+Five planar points give five homogeneous linear conditions on six conic coefficients. When the evaluation matrix has rank five, rank–nullity gives one solution up to scale. Five collinear points allow every product of their common line with a second line. Thus even a linear coefficient solve needs a rank check. In nonlinear systems a generic complex count is also distinct from the number of admissible real roots.
 
 Related: [[Branches and the Discriminant]], [[Backpropagation by the Implicit Function Theorem]], [[Channels and Polarity]], [[The Algebraic Factor as a Statistical Game]]

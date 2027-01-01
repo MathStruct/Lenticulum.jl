@@ -3,15 +3,10 @@
 > **Could several diffusion LLMs pass messages until they agree — a Mixture of Experts as a
 > factor graph of expert models?**
 >
-> Yes, and the mechanism is real and has literature. But the name is wrong in an instructive
-> way: what is described is a **Product of Experts**, which is the better object. And the
-> factor-graph *machinery* buys much less than the factor-graph *framing* does — §4 is the
-> deflation, §5 is where it would earn its place.
->
-> This note sits apart from the other six in [[Motivating Examples]]: it shares their sixth
-> property (the residual means something) and not their first (a network of relations).
+> A product of sequence models rewards joint support. Compare that target with mixtures, local decoding and masked denoising.
 
 > Sources: Hinton, *Training Products of Experts by Minimizing Contrastive Divergence*, Neural Computation 2002; Nie et al., *Large Language Diffusion Models* (LLaDA); Lou, Meng & Ermon, *Discrete Diffusion Modeling by Estimating the Ratios of the Data Distribution* (SEDD, ICML 2024); Sahoo et al., *Simple and Effective Masked Diffusion Language Models* (MDLM); Du et al., *Reduce, Reuse, Recycle: Compositional Generation using Energy-Based Diffusion Models and MCMC*, ICML 2023 — [arXiv:2302.11552](https://arxiv.org/pdf/2302.11552); Liu, Li, Du, Tenenbaum & Torralba, *Compositional Visual Generation with Composable Diffusion Models*, ECCV 2022; Li et al., *Contrastive Decoding*
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^hinton2002poe|Hinton 2002]] · [[Bibliography#^nie2025llada|Nie et al. 2025]] · [[Bibliography#^lou2024sedd|Lou et al. 2024]] · [[Bibliography#^sahoo2024mdlm|Sahoo et al. 2024]] · [[Bibliography#^du2023reduce|Du et al. 2023]] · [[Bibliography#^liu2022composable|Liu et al. 2022]] · [[Bibliography#^li2023contrastive|Li et al. 2023]]
 >
@@ -37,56 +32,24 @@ The distinction is not pedantry — the two are different distributions with dif
 plausible. That is the product, and in energy terms it is the operation this whole project is
 built on:
 
-$$E(x) \;=\; \sum_i w_i E_i(x)$$
+$$
+E(x) \;=\; \sum_i w_i E_i(x)
+$$
 
-**A factor graph is always a product.** `Mycelium.combine` multiplies densities and adds
-energies ([[Energy-Based Factor Graphs]] §1); there is no mixture operation anywhere in the
-framework, and there could not easily be one — a mixture is not a Frobenius multiplication.
+The joint factorisation multiplies potentials. Summing out a selector $i$ with prior $w_i$ and conditional $p_i(x)$ gives a mixture within that same graph.
 
 Worth noting that "Mixture of Experts" in current LLM practice (Switch Transformer, Mixtral)
 means something else again: **sparse routing**, where a learned gate sends each token to top-$k$
 experts. That is a mixture with a router, chosen for compute efficiency, and it has nothing to
 do with agreement.
 
-## 2. Why *diffusion* LLMs specifically — the instinct is right
+## 2. Where to combine predictions
 
-An autoregressive LLM is a chain of committed samples: it emits token $t$, conditions on it,
-and moves on. There is no full-sequence state to refine and no natural way for two of them to
-negotiate — by the time they disagree, both have committed.
+Autoregressive experts can pool next-token probabilities before sampling. The product of these locally normalised conditionals generally differs from a globally normalised product of sequence laws because the step normalisers depend on the prefix. Masked diffusion also allows repeated revisions of several positions. Specify the forward corruption kernel. Discrete diffusion includes transitions other than masking.
 
-A diffusion LLM is different in exactly the way that matters. LLaDA, SEDD and MDLM generate by
-**iteratively denoising a masked sequence**, with bidirectional attention and no causal mask, so
-at every step there is:
+## 3. Categorical pooling
 
-- a **whole-sequence state** (partially masked), and
-- a **per-position distribution over tokens** conditioned on it.
-
-That intermediate object *is* a belief, and a denoising step *is* a message update. Which is why
-the question lands on diffusion LLMs rather than on GPT-style models — the machinery needs
-something to pass, and only the diffusion family has it mid-generation.
-
-## 3. The belief type this wants is the easiest one, and it now exists
-
-Text is discrete, so the belief over a position is a **categorical distribution over the
-vocabulary**. When this note was written the project had `DiracBelief`, `GaussianBelief`,
-`SampleBelief` and `TrivialBelief`, and no categorical; it now has one
-([[Categorical Belief]]), with exactly the pooling rule argued for below.
-
-That is worth adding, because it is the *cheap* one:
-
-> [!important] `combine` for categorical beliefs is elementwise multiplication
-> `messages.md` §1 records that pooling is blocked because it needs densities that no belief
-> type has. For a distribution on **finite support** the density is a *table*. Combining two is
-> elementwise multiply and renormalise — exact, cheap, associative, commutative, total.
->
-> So the LLM case wants the one belief type for which the project's oldest recorded blocker
-> simply does not arise.
-
-Two details make it fit better than it first looks. A vocabulary of $10^5$ times a sequence of
-$10^3$ is large but the operation is elementwise, which is GPU-shaped. And a *per-position*
-categorical is precisely the mean-field factorisation diffusion LLMs already make at each
-denoising step — the belief representation matches the model's own approximation rather than
-imposing a new one.
+For nonnegative categorical vectors on a common vocabulary, normalise $p_i q_i$ by $Z=\sum_i p_i q_i$. This requires $Z>0$. Two distinct one-hot clamps give zero, and `combine` rejects disjoint supports in `lib/Mycelium.jl/src/messages.jl`. Pooling per-position marginals also loses correlations between positions.
 
 ## 4. The deflation: for $k$ experts on one sequence, the graph is a star
 
@@ -101,9 +64,7 @@ Be honest about what the graph looks like. Two ways to draw it:
 On a star, message passing degenerates. The marginal is `combine` of the $k$ messages, which is
 **adding the $k$ energies** — the thing you would have written anyway.
 
-> The factor-graph machinery buys nothing here. Scheduling, the exclusion principle, polarity
-> resolution and the Bethe correction all have nothing to do on a star. What survives is the
-> *framing*: it is a product, energies add, and the residual means disagreement.
+For unary factors the product can be formed directly when the whole table is available. The entropy count still matters for evidence: $k$ factor entropies equal $kH(b)$ and the variable correction removes $(k-1)H(b)$, leaving $H(b)$. A whole-sequence table can be exponentially large.
 
 ## 5. Where the graph would earn its place
 
@@ -132,16 +93,13 @@ operation with different signs and weights:
 
 | technique | in energy terms |
 |---|---|
-| logit averaging / ensembling | a **mixture** — arithmetic mean of probabilities |
+| logit averaging with nonnegative weights summing to one | normalised geometric pool |
 | product-of-experts ensembling | $\sum_i w_i E_i$ — energies add |
 | classifier-free guidance | $E(x\mid c) + w\,[E(x \mid c) - E(x)]$ — a weighted energy sum |
 | **contrastive decoding** | $\log p_{\text{expert}} - \log p_{\text{amateur}}$ — an energy **difference** |
 | constrained decoding | combine with a hard factor |
 
-Contrastive decoding is the interesting row: a *difference* of log-probabilities is exactly what
-`AdversarialFactors.RatioFactor` computes ([[ratio]] §1), used with a negative weight. So a factor
-graph with one positive and one negative factor is contrastive decoding, and the graded energy
-of [[Scalar and Multivariate Energy]] is the natural bookkeeping for all five rows at once.
+For $p_i=\operatorname{softmax}(z_i)$, exponentiating $\sum_i w_i z_i$ gives $\prod_i p_i^{w_i}$ times a token-independent constant. Averaging the probabilities themselves gives a mixture. The log ratio in contrastive decoding is related to [[ratio]], but a plausibility filter can further restrict the admissible tokens.
 
 ## 7. The real technical obstruction: composing at $t > 0$
 
@@ -150,62 +108,23 @@ This is the part that would bite in practice, and it has a literature.
 Adding the scores of several diffusion models does **not** sample from the product of their data
 distributions. If $q_t$ is the forward noising kernel, then
 
-$$q_t * (p_1 p_2) \;\neq\; (q_t * p_1)\,(q_t * p_2)$$
+$$
+q_t * (p_1 p_2) \;\neq\; (q_t * p_1)\,(q_t * p_2)
+$$
 
-— convolution does not distribute over products. The composition is exact at $t = 0$ and
-**approximate all along the diffusion trajectory**, which is precisely where the models are
-evaluated.
-
-Du et al.'s *Reduce, Reuse, Recycle* is about this: the fix is MCMC (annealed Langevin or HMC)
-at each noise level to correct the naive score sum. Liu et al.'s composable diffusion models
-make the same composition work for images.
-
-This is a laxness of exactly the shape the vault already tracks — a composition that leaves the
-category and is corrected afterwards, like [[Composition is Elimination]]'s closure or
-[Composition of Bayesian Lenses](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Lens#the-chain-rule-bayesian-inversion-is-functorial) Remark 16's mean-field tensor. It would want the same
-treatment: report the defect rather than hide it.
+Equality need not hold at positive noise. Use a Markov operator instead of convolution for general discrete kernels. MCMC with an invariant product target at each level can improve sampling of that chosen sequence of targets. It does not make the two forward laws identical.
 
 ## 8. Agreement can fail in specific ways
 
-- **The product can be nearly empty.** If two experts disagree strongly, the product has low
-  mass everywhere and is hard to sample from. Products of experts are famously difficult to
-  sample — that difficulty is why contrastive divergence exists.
-- **Different training data means different supports**, and the product concentrates on the
-  intersection, which may be small or degenerate.
-- **The product of two language models is not a language model.** The intersection of what
-  every model finds probable is bland — agreement selects for generic text — and where the
-  models' errors are complementary the product can put mass on sequences neither would have
-  generated.
+Hard constraints can make a product empty. Softmax models with finite logits have full token support but can still put little mass on each other's favourites. For unweighted products even two identical uniform experts on $m$ symbols give $Z=1/m$. Thus $-\log Z$ mixes uncertainty and disagreement.
 
-So "run until they agree" is not automatically an improvement; it is a specific inductive bias
-with a specific failure mode, and the failure mode is blandness.
+## 9. A testable abstention signal
 
-## 9. The cheap, genuinely useful thing
+Compare normalised overlap $p^\top q/(\|p\|\|q\|)$, predictive entropy and held-out error at matched coverage. Agreement alone cannot certify correctness. Evaluate with shared mistakes and incompatible clamps.
 
-Independent of whether you *generate* from the product, the free energy of the graph is an
-**agreement score**:
+## 10. Scope
 
-> High free energy means the experts do not agree. Per-factor energies say *which* one dissents.
-
-That is a calibrated abstention signal — *don't answer, or escalate* — and per-expert
-attribution of disagreement, obtained without any new machinery. It is the same observation as
-[[Motivating Examples]] §6: the residual means something in the domain, and here it means
-"the models are not confident together".
-
-For a system that routes hard queries to a larger model, that is a directly usable quantity, and
-it does not require the composition of §7 to be exact.
-
-## 10. Verdict
-
-- **The method is real** — product of experts over diffusion models, with a known correction for
-  the $t>0$ problem.
-- **The framing is correct and clarifying**: it is a product not a mixture, energies add, and the
-  residual is disagreement.
-- **The machinery is overkill for a star** (§4), and this project would be a poor vehicle
-  compared with adding scores directly in an established ML stack — there is now a categorical
-  belief, but no GPU path for it ([[Parallelism and Compilation]]) and no tokeniser.
-- **Where it would genuinely pay**: heterogeneous spans, hard grammar and type constraints, and
-  tool outputs as clamped variables — that is, when the graph is actually a graph.
+For windows joined by separators compare the sequence law with exact enumeration. Further language-specific experiments belong in LenticulumLM.
 
 ## Sources
 

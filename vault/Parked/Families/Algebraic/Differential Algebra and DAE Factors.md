@@ -1,19 +1,18 @@
 #model #derivation
 
-> Where differential algebra genuinely belongs — and it is **not** backpropagation.
-> The original table ([[The Table Revisited]]) pairs "implicit function theorem / differential algebra" as the
-> backward pass. The IFT does the backward pass
-> ([[Backpropagation by the Implicit Function Theorem]]); differential algebra does a
-> different and arguably more valuable job.
+> Differential elimination can expose constraints and parameter ambiguities. A solver derivative also depends on which equations and initial conditions were used.
 
-> Sources: original to this vault (design and analysis; no single paper).
+> Sources: Cao, Li, Petzold and Serban, *Adjoint Sensitivity Analysis for Differential-Algebraic Equations*, §4. The identifiability example below is a direct calculation.
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 
 ## The differential setting
 
 A **differential ring** is $(R,\delta)$ with $\delta$ a derivation. The differential
 polynomial ring is
 
-$$k\{y_1,\ldots,y_n\} \;=\; k\bigl[\,y_j^{(i)} \;:\; 1\le j\le n,\ i \ge 0\,\bigr]$$
+$$
+k\{y_1,\ldots,y_n\} \;=\; k\bigl[\,y_j^{(i)} \;:\; 1\le j\le n,\ i \ge 0\,\bigr]
+$$
 
 — polynomials in the variables *and all their derivatives*. A **differential ideal** is
 closed under $\delta$.
@@ -31,7 +30,9 @@ regular differential chains; it is what Maple's `DifferentialAlgebra` and BLAD i
 
 A Lenticulum factor whose relation involves derivatives,
 
-$$r_\Theta\bigl(x, \dot x\bigr) = 0$$
+$$
+r_\Theta\bigl(x, \dot x\bigr) = 0
+$$
 
 is a **differential-algebraic equation**. This is not exotic: it is the natural home of
 
@@ -47,98 +48,21 @@ difficulties from both.
 
 ## The differentiation index
 
-The central invariant. The **index** $\nu$ is the number of times the system must be
-differentiated to extract an explicit ODE for all components.
+Use the differentiation index locally under regularity assumptions. For $\dot x=f(x,z)$, $0=g(x,z)$ with $g_z$ invertible, one differentiation yields $\dot z=-g_z^{-1}g_x f$. This is index one even though the original residual Jacobian in $(\dot x,\dot z)$ is singular. Higher-index systems can require additional hidden constraints and consistent initial values. Structural incidence analysis can guide reduction but cannot establish numerical rank at a particular state.
 
-- $\nu = 0$: an ODE.
-- $\nu = 1$: $\partial r/\partial\dot x$ is invertible after one differentiation. Standard
-  solvers (IDA/Sundials, DAE mode in DifferentialEquations.jl) handle these.
-- $\nu \ge 2$: there are **hidden constraints** — consequences of the equations that are not
-  visible without differentiating. Direct numerical integration is unstable: the constraint
-  drift grows, and consistent initial conditions cannot be found by inspection.
+## Adjoint equations
 
-**Differential elimination is exactly the computation of the hidden constraints.** Index
-reduction — the standard preprocessing that makes a high-index DAE solvable — *is* a
-differential-elimination step, whether performed by Pantelides' graph-theoretic algorithm or
-by Rosenfeld–Gröbner symbolically. So:
+Cao, Li, Petzold and Serban analyse index-one and Hessenberg index-two systems (§4 of [their paper](https://people.cs.vt.edu/~ycao/publication/adjdae.pdf)). Index preservation there does not justify a universal rule for arbitrary DAEs. One can reduce first and differentiate the reduced solve, differentiate a discretisation, or derive a continuous adjoint with compatible terminal constraints. Track derivatives of the initialisation and of all eliminated quantities. Two independent index reductions are not obligatory.
 
-> Differential algebra's first job is not differentiation; it is **making the inference
-> problem well posed in the first place.**
+## Identifiability and polarity
 
-## The adjoint of a DAE — where it does touch backprop
+A declared algorithm, existence for a specified query, local identifiability and global identifiability are four separate tests. For $\dot x=\theta^2$, $x(0)=0$ and observed $x(t)$ at positive time, recover $\theta^2=x(t)/t$. A solver may return two signs. Each nonzero root is locally isolated and the sign is globally unidentifiable without a restriction. A negative observation has no real solution.
 
-Backpropagating through a DAE solve is the **adjoint DAE** (Cao–Li–Petzold–Serban). The key
-fact for us:
-
-> The adjoint of an index-$\nu$ DAE is itself a DAE of index $\nu$ (and for index $\ge 2$,
-> the adjoint has its own hidden constraints).
-
-So for $\nu \ge 2$ you must run index reduction **twice** — once on the forward system and
-once on the adjoint — and the two reductions must be *consistent* or the computed gradient is
-wrong in a way that does not show up as a solver failure. That is the one place where
-differential algebra is genuinely part of the backward pass, and it vindicates the README's
-pairing, but narrowly and for a specific reason.
-
-For index-1 DAEs the adjoint is index-1 and everything reduces to the ordinary implicit
-function theorem applied at each step — nothing new.
-
-## The second job: structural identifiability = polarity legality
-
-This is the payoff, and it is a genuine reframing of something the vault already has.
-
-Given a model $\dot x = f(x,\theta)$, $y = h(x,\theta)$, the question
-
-> *can $\theta$ be recovered from perfect, noise-free observation of $y(\cdot)$?*
-
-is **structural identifiability**, and the classical method (Ljung–Glad) answers it by
-**differential elimination**: eliminate the unobserved states $x$ from the system to obtain
-the **input–output equations**, polynomial relations among $y$, its derivatives, and
-$\theta$ alone. The parameter is identifiable iff the coefficients of those input–output
-equations determine $\theta$.
-
-Now compare [[Channels and Polarity]]:
-
-> `supports_polarity(factor, p)` — whether the factor can answer this input/output split.
-
-**These are the same question.** Structural identifiability is `supports_polarity` for the
-differential case, and — unlike the general case, where the vault says the predicate must be
-*declared* by the factor author — it is **decidable**, by differential elimination.
-
-That is a satisfying result: in the algebraic and differential-algebraic families, polarity
-legality is not a matter of the author's judgement but a computation. In Julia the relevant
-tool is `StructuralIdentifiability.jl`, which does exactly this (differential elimination /
-power-series methods) for ODE models.
+For rational models with specified inputs, outputs, parameters and initial conditions, differential elimination can provide input–output invariants. State the genericity and model assumptions of the selected identifiability algorithm. A coefficient test may lose information from known initial values. [[Channels and Polarity]] describes the separate algorithm declaration.
 
 ## The costs, which are severe
 
-Everything in [[Composition is Elimination]] gets worse:
-
-- **Effective differential Nullstellensatz bounds are enormous** — multiply exponential in
-  the number of variables and the order of the system. The known bounds
-  (Golubitsky–Kondratieva–Ovchinnikov–Szanto; Ovchinnikov–Pogudin–Vo) are far from anything
-  practical, and it is not known whether they are tight.
-- **Rosenfeld–Gröbner is practical only for small systems** — a handful of states and
-  parameters. Modern identifiability tools sidestep the worst of it with randomised /
-  power-series methods rather than full symbolic elimination, which is a strong hint that the
-  symbolic route is not the one to build on.
-- **Numerical instability** carries over: differential Gröbner-type computations inherit the
-  leading-term discontinuity of the commutative case, so they cannot be applied to *learned*
-  coefficients. There is no differential analogue of border bases in common use.
-
-> [!warning] The practical verdict
-> Differential algebra is a **compile-time, exact-coefficient, small-system** tool. Use it to
-> answer structural questions about a factor's *design* (index, hidden constraints,
-> identifiability, legal polarities), once, in exact arithmetic, before any data is seen.
-> Do not put it in a training loop, and do not apply it to fitted floating-point
-> coefficients.
-
-> [!note] This note is the prerequisite for the temporal extension
-> [[Time as a Base]] designs a Lenticulum in which variables carry trajectories rather than
-> values. Everything above — index, hidden constraints, consistent initialisation — has to
-> happen *before* any belief is propagated over such a graph, and all of it is symbolic. That
-> is why [[Time as a Base]] §8 concludes with a division of labour rather than a merged
-> library.
-
+Use symbolic analysis where the equations are available and the reduction is tractable. Check consistent initialisation, constraints and sensitivities numerically on the actual solve. Compare reduced and unreduced trajectories with the same observations and perturbations. [[Time as a Base]] describes the temporal setting.
 Related: [[Composition is Elimination]], [[Channels and Polarity]], [[Implicit Learners]],
 [[Backpropagation by the Implicit Function Theorem]], [[Time as a Base]],
 [[The Structural Gap to ModelingToolkit]]

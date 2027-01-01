@@ -1,11 +1,9 @@
 #model #derivation
 
-> Composing two algebraic factors into one is a Gröbner basis computation. It is
-> **doubly exponential**, numerically unstable, and not even closed. This is the strongest
-> single argument for the factor-graph architecture — `Mycelium.jl` exists so that you never
-> have to do it.
+> Eliminating a witness can lose information or be expensive. Preserve a factorisation unless the proposed elimination is exact for the query or the approximation has been justified.
 
 > Sources: original to this vault (design and analysis; no single paper).
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Theory (CT-ML wiki): [Lax Functor](https://mathstruct.org/CategoryTheory-ML-Wiki/Lax-Functor) · [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Bayesian Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Lens) · [Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Lens)
 
@@ -14,12 +12,16 @@
 Given relations $R_1 \subseteq X\times Y$ and $R_2 \subseteq Y\times Z$ cut out by ideals
 $I_1 \subseteq k[x,y]$ and $I_2 \subseteq k[y,z]$, the composite relation is
 
-$$R_2 \circ R_1 \;=\; \bigl\{(x,z) \;:\; \exists\, y,\ (x,y)\in R_1 \ \wedge\ (y,z)\in R_2\bigr\}$$
+$$
+R_2 \circ R_1 \;=\; \bigl\{(x,z) \;:\; \exists\, y,\ (x,y)\in R_1 \ \wedge\ (y,z)\in R_2\bigr\}
+$$
 
 Algebraically: form $I_1 + I_2 \subseteq k[x,y,z]$ (the fibre product / pullback), then
 **project away $y$**. The algebraic counterpart is the **elimination ideal**
 
-$$\boxed{\;I_{12} \;=\; (I_1 + I_2)\;\cap\;k[x,z]\;}$$
+$$
+\boxed{\;I_{12} \;=\; (I_1 + I_2)\;\cap\;k[x,z]\;}
+$$
 
 computed by a Gröbner basis with respect to a block order in which $y > x,z$: the elements
 of the basis not involving $y$ generate $I_{12}$.
@@ -45,7 +47,9 @@ worse: by **Tarski–Seidenberg** the image is **semialgebraic**, i.e. defined b
 Concretely, project the hyperbola $xy = 1$ to the $x$-axis: the image is
 $\{x \ne 0\}$, which is not closed. Its Zariski closure is all of $\mathbb{R}$. So
 
-$$V(I_{12}) \;=\; \overline{R_2\circ R_1} \;\supsetneq\; R_2\circ R_1$$
+$$
+V(I_{12}) \;=\; \overline{R_2\circ R_1} \;\supsetneq\; R_2\circ R_1
+$$
 
 **Over an algebraically closed field elimination computes the closure, and the closure can be strictly
 bigger.** Composing two algebraic factors and re-expressing the result as one algebraic factor can
@@ -56,13 +60,13 @@ $I=(x^2+y^2)$. Its real zero set is the origin, which projects to $\{0\}$, but $
 $V(I\cap\mathbb R[x])$ is the whole line. In general $V(I_{12})\supseteq\overline{R_2\circ R_1}$ is all
 that holds for real points.
 
-> [!warning] This is a laxness, in the vault's sense
-> The category of affine varieties and polynomial relations is **not closed under
-> composition** — you must take Zariski closures, and the closure is a lax operation. This is
-> the same shape as [Remark 16](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Lens#parallel-composition-is-lax)'s lossy tensor and
-> [[Scalar and Multivariate Energy|§5]]'s lax scalarisation: a projection that leaves the
-> category, corrected by a closure. It is the third independent instance in this vault of
-> the same pattern, which is some evidence the pattern is real.
+## Closure after each step can break associativity
+
+Let $A$ relate a singleton to the whole line, $B$ be $xy=1$, and $C$ relate only $y=0$ to a singleton. Write $\star$ for relational composition followed by Zariski closure.
+
+**Proof.** $B\star A$ fills the puncture at zero, so $C\star(B\star A)$ relates the two singletons. But $C\star B$ is empty, hence $(C\star B)\star A$ is empty. Thus closure at each step does not even define an associative composition in general. An inclusion into an overapproximation alone supplies no categorical coherence theorem.
+
+Keeping the existential witnesses gives ordinary relational composition. Over the reals, semialgebraic relations are closed under it by Tarski–Seidenberg. Associativity follows by writing both bracketings as the same simultaneous existential formula.
 
 ## Failure 2: degree and generator blowup
 
@@ -82,56 +86,19 @@ Even accepting the closure, the composite is a *worse* object:
 - **Mayr–Meyer**: ideal membership in $k[x_1,\ldots,x_n]$ is **EXPSPACE-complete**, and
   Gröbner bases can require degrees $2^{2^{\Omega(n)}}$.
 - For **zero-dimensional** ideals (finitely many solutions) it is much better: single
-  exponential, and FGLM converts between orders in $O(nD^3)$ where $D$ is the solution count.
+  exponential, and FGLM converts between orders in $O(nD^3)$ where $D$ is the quotient dimension, counting multiplicities.
   But $D \le d^n$ already.
+These are worst-case costs. Linear constraints, small separators and special ideals can make local elimination attractive.
 
-So the *good* case is single-exponential and the general case is doubly exponential. Neither
-is a basis for a library operation.
+## Conditioning of elimination
 
-## Failure 4: Gröbner bases are numerically unstable
+The leading monomial of $\varepsilon x^2+x$ changes at zero, and one root escapes to infinity. A small coefficient error can therefore change the combinatorics of an elimination. Away from degree and pivot changes, a fixed calculation can be stable. Check perturbations of the fitted coefficients and report residuals in the original problem. A border basis also requires a well-conditioned choice of quotient basis.
 
-This is the one that rules them out even at small sizes. **Leading terms are discontinuous
-in the coefficients**: an arbitrarily small perturbation of an input coefficient can change
-which monomial is leading, which changes the entire combinatorial structure of the basis, and
-hence the output. There is no useful notion of "approximate Gröbner basis".
+## When to keep the factors
 
-Since a *learned* $\Theta$ is a floating-point object fitted to noisy data, its Gröbner basis
-is meaningless.
+Keeping local factors avoids constructing an elimination ideal. Exact inference may still require carrying all branches and their dependencies. A locally chosen root need not extend to a global solution.
 
-### Why not Gröbner: border bases
-
-The numerically stable replacement is the **border basis** (Kehrein–Kreuzer; Mourrain),
-which is defined relative to an order ideal of monomials rather than a term order and
-therefore varies continuously with the coefficients. This is why
-[[Fitting is a Nullspace Problem]] §"Doing it properly" produces a border basis: the AVI
-family of algorithms was designed for exactly this reason.
-
-Border bases fix *stability*; they do not fix *complexity* or the *closure* problem.
-
-> [!note] Failures 1 and 2 are also *expressivity* statements
-> Read the other way round, this section answers "can a flat graph do what a deep one does?".
-> Failure 1 says the flattened relation can be a **different** relation (the closure can be strictly
-> bigger); Failure 2 says that even accepting it, some flat models need degree $d^L$ where the
-> deep one needed $L$ factors of degree $d$. At $d = 1$ the bound gives $1$ and depth buys
-> nothing — which is exactly the linear-Gaussian fragment. See
-> [[Depth in Implicit Learning]].
-
-## The conclusion: do not compose, schedule
-
-Every failure above is a failure of the operation "turn two factors into one factor". None
-of them is a failure of "keep two factors and pass messages between them".
-
-This is precisely what the AutoBayes framework already prescribes. Its whole point
-([[Inversions and Bayesian Lenses]], [Composition of Statistical Games](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#composition-energies-add-entropies-chain-definition-22)) is that you attach local
-inversions to local factors and compose *those*, obtaining a globally correct structure
-without ever forming the global object. Read in the algebraic case, the statement becomes
-concrete and sharp:
-
-> **Composing the varieties requires elimination and is doubly exponential. Composing the
-> *inversions* requires only a sequence of root-finds, each exponential in the local
-> $q$ only.**
-
-Compare upper bounds. Take a chain of $L$ factors, each with $q$ unobserved channels and degree $d$,
+For a chain of $L$ polynomial maps of degree at most $d$ between $q$-dimensional spaces, invert a generic endpoint assuming finite fibres. Composition multiplies degree bounds. Bézout gives the following upper bounds on isolated complex candidates.
 and count isolated complex roots with Bézout's bound:
 
 | strategy | bound |
@@ -151,18 +118,9 @@ smaller number of answers.
 Elimination is still the right tool for **compile-time, small-scale, structural** questions
 that are asked once rather than in a loop:
 
-- **Is this polarity well-posed?** The dimension of the elimination ideal
-  $I \cap k[x_o]$ tells you whether the projection is dominant, hence, over an algebraically closed
-  field, whether a generic $x_o$ has a preimage. Over $\mathbb R$ this is not enough: $x_o=y^2$ is
-  dominant, and no negative $x_o$ has a real preimage. So it is a necessary test for
-  `supports_polarity` when $I$ is the ideal of the real relation, and not a decision.
-- **Is the relation actually a function in this polarity?** Compute whether the projection
-  is birational — i.e. whether $D = 1$ ([[Branches and the Discriminant]]).
-- **What is the discriminant?** A resultant computation, done once per factor, giving a
-  polynomial whose sign/vanishing you can then evaluate cheaply at run time.
-
-All three are *static analysis of a single factor*, not a per-message operation, and at that
-scale the complexity is survivable.
+- **Feasibility.** Dominance tests whether generic observations in an irreducible algebraic target have complex preimages over an algebraically closed field. Real observations need separate checks. For $x=y^2$ negative inputs have no real preimage. A solver may still support the query and report infeasibility.
+- **Uniqueness.** Birationality gives an inverse on suitable dense open subsets. It need not give a total function. The hyperbola above misses zero. Conversely $y^3=x$ is single-valued over the reals but generically three-valued over the complex numbers.
+- **Critical values.** Eliminate the target from the equations and rank conditions to obtain a closure of candidate values. Check real attainability, roots at infinity and any dependence on learned coefficients before reusing a discriminant.
 
 Related: [[Branches and the Discriminant]], [Composition of Statistical Games](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#composition-energies-add-entropies-chain-definition-22),
 [[Algebraic Statistics Bridge]], [[Open Problems in Algebraic Implicit Learning]],

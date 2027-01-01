@@ -10,6 +10,7 @@
 > fitting and membership checks are recorded in [[fit]]). [[L-SPEC-004 Algebraic Factors Toric and Grassmannian]] is the plan.
 
 > Sources: Sullivant, *Algebraic Statistics*, AMS GSM 194, 2018; Drton, Sturmfels & Sullivant, *Lectures on Algebraic Statistics*, 2009; Sturmfels, *Gröbner Bases and Convex Polytopes*, AMS ULECT 8, 1996; Diaconis & Sturmfels, *Algebraic Algorithms for Sampling from Conditional Distributions*, Ann. Statist. 26(1), 1998; Geiger, Meek & Sturmfels, *On the Toric Algebra of Graphical Models*, Ann. Statist. 34(3), 2006; Lauritzen, *Graphical Models*, 1996; Darroch & Ratcliff, *Generalized Iterative Scaling for Log-Linear Models*, Ann. Math. Statist. 43(5), 1972; Fienberg & Rinaldo, *Maximum Likelihood Estimation in Log-Linear Models*, Ann. Statist. 40(2), 2012; Craciun, Dickenstein, Shiu & Sturmfels, *Toric Dynamical Systems*, J. Symbolic Comput. 44(11), 2009; the factor-level statements are derivations original to this vault; code: `lib/AlgebraicFactors.jl/src/toric.jl`, `fit.jl`; enumeration, tree-BP, closed-form fitting and membership checks in `lib/AlgebraicFactors.jl/test/runtests.jl`.
+> tests: `lib/AlgebraicFactors.jl/test/runtests.jl` (finite models)
 >
 > Bibliography: [[Bibliography#^sullivant2018algebraic|Sullivant 2018]] · [[Bibliography#^drton2009lectures|Drton et al. 2009]] · [[Bibliography#^sturmfels1996grobner|Sturmfels 1996]] · [[Bibliography#^diaconis1998algebraic|Diaconis & Sturmfels 1998]] · [[Bibliography#^geiger2006toric|Geiger et al. 2006]] · [[Bibliography#^lauritzen1996graphical|Lauritzen 1996]] · [[Bibliography#^darroch1972generalized|Darroch & Ratcliff 1972]] · [[Bibliography#^fienberg2012maximum|Fienberg & Rinaldo 2012]] · [[Bibliography#^craciun2009toric|Craciun et al. 2009]]
 >
@@ -74,7 +75,7 @@ Two practical points:
   test (derivation: $\log p_\eta = A^\top\eta - \Lambda(\eta)\mathbf 1$; conversely
   $\log p = A^\top \eta'$ gives $p = p_{\eta'}$, since $p$ sums to one).
 
-## As a factor every slot is exact
+## Exact local sums and statistical fitting
 
 The factor's potential is $\psi_\eta(x) = e^{\langle \eta, a_x\rangle}$ in a graph (the graph's partition
 function normalises), and $p_\eta$ when the factor stands alone as a game. All derivations:

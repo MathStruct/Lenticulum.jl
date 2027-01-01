@@ -7,6 +7,7 @@
 > Implemented in `lib/ImplicitLayers.jl/src/neuralode.jl`; see [[neuralode]] and [[flow]].
 
 > Sources: Hairer, Lubich, Wanner, *Geometric Numerical Integration*, 2nd ed., II.3 (adjoint and symmetric methods); Chen, Rubanova, Bettencourt, Duvenaud, *Neural Ordinary Differential Equations*, NeurIPS 2018; Grathwohl, Chen, Bettencourt, Sutskever, Duvenaud, *FFJORD*, ICLR 2019; [DiffEqFlux.jl NeuralDELayers](https://docs.sciml.ai/DiffEqFlux/stable/layers/NeuralDELayers/)
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^hairer2006geometric|Hairer et al. 2006]] · [[Bibliography#^chen2018neuralode|Chen et al. 2018]] · [[Bibliography#^grathwohl2019ffjord|Grathwohl et al. 2019]]
 >
@@ -94,8 +95,7 @@ $\operatorname{tr}\partial_z f = \operatorname{tr}A$ is constant.
 ### 5.1 Change dimension
 
 $z(t)$ lives in one space for all $t$, so `NeuralODEFactor` takes **one** `dim` and both
-channels share it. A NeuralODE cannot be an encoder that compresses. (It is also why §4 works
-at all — a change of variables needs a bijection between spaces of equal dimension.)
+channels share it. A compression requires an extra operation such as projection, whose inverse is generally set-valued. For $\dot z=az$ over one step of length $h$, the flow has log absolute determinant $ah$, whereas Euler gives $\log|1+ah|$ where invertible. At $ah=-1$ Euler collapses the line even though the flow remains invertible.
 
 `DEQFactor`'s two channels are independent spaces; this one's are the same space at two times.
 

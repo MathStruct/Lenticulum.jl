@@ -5,6 +5,7 @@
 > **rank at most one**.
 
 > Sources: original derivation; code: `lib/AlgebraicFactors.jl/src/polynomial.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl` (exact message Jacobians and scalar least-squares mixed-Hessian check; IFT solve derivatives are not implemented).
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Theory (CT-ML wiki): [Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Lens)
 
@@ -106,7 +107,7 @@ $$
 
 ### 1. The parameter cotangent has rank at most one
 
-$\bar\Theta = \lambda\,v^\top$ is an outer product. **Every data point contributes a parameter cotangent of rank at most one**
+$\bar\Theta = \lambda\,v^\top$ is an outer product. **Each regular square solve with no direct parameter term contributes a parameter cotangent of rank at most one**
 (it can be zero), and their unprojected minibatch sum has rank at most B. The
 Grassmann projection/retraction is a separate operation.
 

@@ -6,6 +6,7 @@
 > most promising route is distillation from an already trained factor (§5).
 
 > Sources: Schmidt & Lipson, *Distilling free-form natural laws from experimental data*, Science 2009; Mangan, Brunton, Proctor & Kutz, *Inferring biological networks by sparse identification of nonlinear dynamics*, IEEE TMBMC 2016 (implicit SINDy); Kaheman, Kutz & Brunton, *SINDy-PI*, Proc. R. Soc. A 2020; Cranmer, *Interpretable Machine Learning for Science with PySR and SymbolicRegression.jl*, [arXiv:2305.01582](https://arxiv.org/abs/2305.01582), 2023; Cranmer et al., *Discovering Symbolic Models from Deep Learning with Inductive Biases*, NeurIPS 2020
+> tests: see the linked derivations and sources. Independent verification remains open under Q62.
 >
 > Bibliography: [[Bibliography#^schmidt2009distilling|Schmidt & Lipson 2009]] · [[Bibliography#^mangan2016inferring|Mangan et al. 2016]] · [[Bibliography#^kaheman2020sindypi|Kaheman et al. 2020]] · [[Bibliography#^cranmer2023pysr|Cranmer 2023]] · [[Bibliography#^cranmer2020symbolic|Cranmer et al. 2020]]
 >
@@ -56,11 +57,9 @@ nullspace fit.
 
 ## 5. Distillation: a learned factor as the teacher
 
-The trivial solution of §3 is a problem of learning **from samples alone**: samples say only
-where $r$ vanishes. A trained factor says much more. Its field $g(z)$ is defined everywhere,
-points towards the relation, and vanishes only on it; the solver projects any point onto the
-relation; an energy network (or a closed-form mixture) even has an energy $U$. So the plan is
-in three steps: **learn a factor, distil it into a formula, learn the residual.**
+An implicit teacher may offer solved points, a vector field or an energy. Check the teacher before assigning a geometric interpretation. For example $g(x,y)=(-y,x)$ vanishes at the origin yet is tangent to circles and has curl two. No scalar gradient matches it on a disk. Even a converged root solve need not give the nearest point.
+
+Use the first two losses below only for a smooth hypersurface in a tube with unique nearest projection and a chosen orientation for signed distance. For higher codimension fit normal spaces instead. For the gradient loss use the sign convention $g=\nabla U$ and check integrability.
 
 ### 5.1 Distillation losses that exclude $r \equiv 0$
 
@@ -71,11 +70,7 @@ in three steps: **learn a factor, distil it into a formula, learn the residual.*
 | the field $g$ itself (any learner) | $\nabla E_{\mathrm{sym}}(z_i) \approx g(z_i)$, the relation being the minima of $E_{\mathrm{sym}}$ | $g \neq 0$ off the relation, so a constant $E$ does not fit |
 | the energy $U$ (energy networks, mixtures) | $E_{\mathrm{sym}}(z_i) \approx U(z_i) + c$ | as above, with values instead of gradients |
 
-The first is implicit-surface fitting with normals, a classical way to normalise; here the
-normals come free from the teacher. The third and fourth fit a *density* rather than a
-relation: cleaner as losses, but the target is the teacher's **smoothed** log-density, which is
-not a short formula even for a circle (it has terms in $\log r$ and a smoothing width).
-Fitting the zero set and normals gives the short formula ($x^2 + y^2 - 1$, normalised).
+For distance fitting require a lower gradient bound so that the ratio is defined. For a smoothed energy teacher, fitting values or gradients targets that smoothed landscape. It need not recover the original relation. With known projections and normals the circle has the short formula $(x^2+y^2-1)/2$ with unit gradient norm on the circle.
 
 Two refinements:
 
@@ -91,7 +86,9 @@ Two refinements:
 Keep the formula and learn what it misses. The tool for this exists: a product of relations
 adds fields ([[Composing Diffusion Factors]], `ProductRelation`), so
 
-$$g_{\text{total}} = \beta_{\mathrm{sym}}\,\nabla E_{\mathrm{sym}} + g_{\text{res}},$$
+$$
+g_{\text{total}} = \beta_{\mathrm{sym}}\,\nabla E_{\mathrm{sym}} + g_{\text{res}},
+$$
 
 with $g_{\text{res}}$ a small diffusion model trained on the data **with the symbolic factor
 fixed**. Its denoising target is the part of the noise the formula does not explain,

@@ -7,6 +7,7 @@
 > polynomial residuals, their Sampson scalarisation and fitting are implemented too.
 
 > Sources: original to this vault (design and analysis); Edelman, Arias & Smith (1998), *The Geometry of Algorithms with Orthogonality Constraints*; Absil, Mahony & Sepulchre (2008), *Optimization Algorithms on Matrix Manifolds*; code: `lib/AlgebraicFactors.jl/src/grassmann.jl`, `lib/AlgebraicFactors.jl/src/polynomial.jl`, `polyfit.jl`, `lib/AlgebraicFactors.jl/test/runtests.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl` (real factor gauge invariance and full Sampson gradient checks).
+> tests: see the linked derivations and sources. Independent verification remains open under Q62.
 >
 > Bibliography: [[Bibliography#^edelman1998geometry|Edelman et al. 1998]] · [[Bibliography#^absil2008optimization|Absil et al. 2008]]
 >
@@ -16,7 +17,9 @@
 
 If $A \in GL_k(\mathbb{R})$ then $r_{A\Theta} = A\,r_\Theta$, so
 
-$$V(r_{A\Theta}) = V(r_\Theta) \qquad\text{and}\qquad \langle \text{rows of } A\Theta\rangle = \langle\text{rows of } \Theta\rangle$$
+$$
+V(r_{A\Theta}) = V(r_\Theta) \qquad\text{and}\qquad \langle \text{rows of } A\Theta\rangle = \langle\text{rows of } \Theta\rangle
+$$
 
 An invertible row change preserves the generated ideal and zero set. Conversely,
 different row spaces can still generate the same ideal or real locus (e.g.
@@ -25,7 +28,9 @@ The fixed-degree residual subspace depends on Θ only through its row space;
 Grassmann parametrisation removes this row gauge, not every equivalence between
 variety descriptions. The parameter is therefore genuinely a point of the **Grassmannian**
 
-$$P \;=\; \mathrm{Gr}(k, m), \qquad \dim P = k(m-k)$$
+$$
+P \;=\; \mathrm{Gr}(k, m), \qquad \dim P = k(m-k)
+$$
 
 not of $\mathbb{R}^{k\times m}$ (dimension $km$). The $k^2$ missing dimensions are pure gauge.
 
@@ -53,18 +58,24 @@ Represent a point by $\Theta \in \mathbb{R}^{k\times m}$ with $\Theta\Theta^\top
 Stiefel representative; the Grassmannian is the quotient by the $O(k)$ action). The
 **horizontal** (tangent-to-$\mathrm{Gr}$) space at $\Theta$ is
 
-$$T_\Theta \;=\; \{\Delta \in \mathbb{R}^{k\times m} \;:\; \Delta\Theta^\top = 0\}$$
+$$
+T_\Theta \;=\; \{\Delta \in \mathbb{R}^{k\times m} \;:\; \Delta\Theta^\top = 0\}
+$$
 
 i.e. row-wise orthogonal to the current row space. Given a Euclidean gradient
 $G = \nabla_\Theta f$, the projection onto $T_\Theta$ is
 
-$$\boxed{\;\Pi_\Theta(G) \;=\; G - G\,\Theta^\top\Theta\;}$$
+$$
+\boxed{\;\Pi_\Theta(G) \;=\; G - G\,\Theta^\top\Theta\;}
+$$
 
 *Check:* $\Pi_\Theta(G)\,\Theta^\top = G\Theta^\top - G\Theta^\top(\Theta\Theta^\top) = G\Theta^\top - G\Theta^\top = 0$. ✓
 
 The update is then a **retraction**, not an addition:
 
-$$\Theta^+ \;=\; \mathrm{qf}\bigl(\Theta - \eta\,\Pi_\Theta(G)\bigr)$$
+$$
+\Theta^+ \;=\; \mathrm{qf}\bigl(\Theta - \eta\,\Pi_\Theta(G)\bigr)
+$$
 
 where $\mathrm{qf}$ orthonormalises the rows (thin QR of the transpose, or a polar
 factor). Edelman–Arias–Smith is the standard reference for the geometry; the point here is
@@ -77,12 +88,16 @@ $f^* : P\times A\times B' \to P'\times A'$, and the vault's note on it says the 
 matters "for a parameter constrained to a manifold, where the update lives in the tangent
 space, not in the manifold". Here that is not a hypothetical:
 
-$$P = \mathrm{Gr}(k,m), \qquad P' = T_\Theta\,\mathrm{Gr}(k,m)$$
+$$
+P = \mathrm{Gr}(k,m), \qquad P' = T_\Theta\,\mathrm{Gr}(k,m)
+$$
 
 and [Definition 3.11](https://mathstruct.org/CategoryTheory-ML-Wiki/Gradient-Based-Learning-with-Parametric-Lenses)'s gradient-update lens
 $G^*(p, p') = p + p'$ is **type-incorrect**. The correct lens is
 
-$$G(\Theta) = \Theta, \qquad G^*(\Theta, \Delta) = \mathrm{qf}\bigl(\Theta + \Pi_\Theta(\Delta)\bigr)$$
+$$
+G(\Theta) = \Theta, \qquad G^*(\Theta, \Delta) = \mathrm{qf}\bigl(\Theta + \Pi_\Theta(\Delta)\bigr)
+$$
 
 which is still a perfectly good lens $(P,P)\to(P,P')$ — the framework accommodates it
 without modification. **The categorical setup was right and the naive implementation was
@@ -102,11 +117,13 @@ The dense projection costs $O(k^2m)$ when evaluated as $(G\Theta^\top)\Theta$.
 
 ## Interaction with the rank-one structure
 
-[[Backpropagation by the Implicit Function Theorem]] derives that each data point
-contributes a **rank-one** cotangent $\bar\Theta_i = \lambda_i\, v_d(x_i)^\top$. So a
+[[Backpropagation by the Implicit Function Theorem]] derives that each regular square root with loss depending on the solution alone
+contributes a **rank-at-most-one** cotangent $\bar\Theta_i = \lambda_i\, v_d(x_i)^\top$. So a
 minibatch of size $B$ gives $G$ of rank $\le B$, and
 
-$$\Pi_\Theta(G) = G - G\Theta^\top\Theta$$
+$$
+\Pi_\Theta(G) = G - G\Theta^\top\Theta
+$$
 
 is also rank $\le B$. **The Riemannian update is a rank-$B$ perturbation of a $k$-plane.**
 If $G=LV^\top$ is retained in factored form, its projection can be formed by

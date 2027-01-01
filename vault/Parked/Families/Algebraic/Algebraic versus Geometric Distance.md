@@ -6,6 +6,7 @@
 > *is*: the space the noise lives in.
 
 > Sources: original analysis; Chojnacki, Brooks, van den Hengel & Gawley (2000), *On the fitting of surfaces to data with covariances*, §4.1–§4.2, Fig. 1; Absil, Mahony & Sepulchre (2008), *Optimization Algorithms on Matrix Manifolds*, Chapter 7, Algorithms 10–11; code: `lib/LenticulumCore.jl/src/energy.jl` (`SampsonNorm`, `localise`, `sampson_damping`), `lib/LenticulumCore.jl/test/runtests.jl` (circle closed form), `lib/AlgebraicFactors.jl/src/polynomial.jl`, `polyfit.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl` (real factor gauge/basis tests and fitting).
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^chojnacki2000fitting|Chojnacki et al. 2000]] · [[Bibliography#^absil2008optimization|Absil et al. 2008]]
 >
@@ -25,7 +26,9 @@ critical points of $y \mapsto \|x-y\|^2$ on $V$ is the **Euclidean Distance Degr
 (Draisma–Horobeț–Ottaviani–Sturmfels–Thomas). For a generic hypersurface of degree $d$ in
 $\mathbb{C}^n$,
 
-$$\mathrm{EDD} \;=\; d\sum_{i=0}^{n-1}(d-1)^i$$
+$$
+\mathrm{EDD} \;=\; d\sum_{i=0}^{n-1}(d-1)^i
+$$
 
 *Sanity check:* a plane conic, $n=2$, $d=2$: $\ 2(1 + 1) = 4$ — the classical fact that the
 foot of the perpendicular to a generic conic solves a quartic. For fixed degree $d>2$,
@@ -42,7 +45,9 @@ displacement to that subspace, assuming $J$ has full row rank, solves
 $\min\|\delta\|^2$ subject to $J\delta = -r$, whose solution is
 $\delta = -J^\top(JJ^\top)^{-1}r$, giving
 
-$$\boxed{\;\mathrm{dist}(x,V)^2 \;\approx\; r(x)^\top \bigl(J(x)J(x)^\top\bigr)^{-1} r(x)\;}$$
+$$
+\boxed{\;\mathrm{dist}(x,V)^2 \;\approx\; r(x)^\top \bigl(J(x)J(x)^\top\bigr)^{-1} r(x)\;}
+$$
 
 the **Sampson distance** (Sampson 1982; Taubin 1991). For a single equation ($k=1$) it
 reduces to the familiar $r^2/\|\nabla r\|^2$.
@@ -81,12 +86,8 @@ it is not by itself a likelihood for the observed data. Two consequences:
 > $\sigma_M(e) = \tfrac12 e^\top M e$ is **the noise precision**. Choosing $\sigma$ is
 > choosing a noise model, not choosing a convenience.
 
-> [!note] Why the energy must stay multivariate
-> $M = (J\Sigma J^\top)^{-1}$ cannot be computed from the scalar energy $\|r\|^2$. It needs
-> $r$ **and** its Jacobian — i.e. the vector energy. A factor that scalarises early has
-> irrecoverably thrown away its own noise model. This is the concrete instance of
-> [[Scalar and Multivariate Energy]] §6's claim that "scalarising early destroys the
-> metric".
+> [!note] What early scalarisation costs
+> The value of $\|r\|^2$ alone does not supply $J\Sigma J^\top$. At a regular root the Hessian of a scalar energy can nevertheless recover tangent and sensitivity information ([[Residual Measures and Branch Weights]]). Keeping the residual exposes the individual constraints at first order.
 
 ## The cost: three properties lost
 

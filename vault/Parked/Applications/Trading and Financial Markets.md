@@ -4,11 +4,11 @@
 > diagnostic; here it is the trade signal.
 
 > Sources: original to this vault (design and analysis; no single paper).
+> tests: no domain benchmark run. Treat this application as a proposed experiment.
 
 ## The relations
 
-No-arbitrage conditions are exact relations among observable prices, with no input and no
-output:
+Use synchronous frictionless prices in one numeraire. The parity below assumes European options, a non-dividend-paying underlying and a deterministic rate. Index weights absorb any divisor, and the listing example assumes a one-to-one conversion ratio.
 
 | relation | form |
 |---|---|
@@ -43,14 +43,7 @@ trust constrain the components you fitted.
 
 ## What a residual means
 
-**A mispricing.** The graded energy of [[Scalar and Multivariate Energy]] gives per-relation
-attribution: not "something is off by 3 basis points" but *which* parity is violated and by how
-much, with the uncertainty of the estimate attached.
-
-And the uncertainty is the operationally important half. A deviation of two basis points means
-nothing if the posterior width is five; the same deviation is a trade if the width is a quarter.
-Point-estimate arbitrage screens cannot make that distinction and are famous for firing on
-noise.
+A discrepancy can reflect stale quotes, costs, uncertain inputs or misspecification. Compare against bid and ask feasibility and a fitted uncertainty model before interpreting an apparent parity violation. A small posterior variance alone establishes no executable opportunity.
 
 ## One model, several questions
 
@@ -63,10 +56,7 @@ Same relations, different clamps.
 
 ## What would be hard
 
-- **Returns are heavy-tailed.** The Gaussian fragment is where every exactness result in this
-  project lives, and financial innovations are decidedly not Gaussian. This is
-  [[messages]] §1's gap in its most commercially painful form: you want particle or
-  heavy-tailed beliefs and `combine` does not support them.
+- Heavy tails call for a suitable observation likelihood. Compare a robust likelihood against the Gaussian baseline using held-out coverage and simulated outliers.
 - **The relations hold only approximately.** Transaction costs, borrow costs, settlement and
   short constraints all widen parity into a band. That is expressible — a band is a soft
   constraint with a suitable noise model — but it means the "exact relation" framing is already

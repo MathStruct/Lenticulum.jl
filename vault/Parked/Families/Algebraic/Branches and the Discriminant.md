@@ -6,6 +6,7 @@
 > loss obstructs the root IFT; it need not make the full Sampson covariance singular.
 
 > Sources: original design and analysis; code: `lib/AlgebraicFactors.jl/src/polynomial.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl` (circle tangency and scalar conditioning checks), `lib/AlgebraicFactors.jl/ext/AlgebraicFactorsHomotopyContinuationExt.jl`, `lib/AlgebraicFactors.jl/test/homotopy.jl` (square isolated roots, mixtures and entropy bounds); Breiding & Timme, *HomotopyContinuation.jl: A Package for Homotopy Continuation in Julia* (2018); Breiding, Rose & Timme, *Certifying Zeros of Polynomial Systems Using Interval Arithmetic* (2023), Theorem 3.6 and Lemma 7.1.
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^breiding2018homotopycontinuation|Breiding & Timme 2018]] · [[Bibliography#^breiding2023certifying|Breiding et al. 2023]]
 >
@@ -63,8 +64,7 @@ $D$ is not constant. It changes across the **discriminant locus**
 $$
 \Delta \;=\; \bigl\{x_o \;:\; \exists\, x_u,\ r_\Theta(x_o,x_u) = 0 \ \text{and} \ \operatorname{rank} J_u(x_o,x_u) < q\bigr\}
 $$
-
-— the set of observed values over which two branches collide. For suitable finite square systems elimination/discriminant polynomials describe
+— candidate critical values of a square presentation. A deficient derivative need not change the root count, as $u^3=o$ shows. For suitable finite square systems elimination polynomials describe
 critical values (often a hypersurface); this is not a universal assertion that
 one resultant describes every real projection's bifurcations. Roots escaping to
 infinity can change the count without belonging to this finite critical locus.
@@ -100,17 +100,15 @@ infinity can change the count without belonging to this finite critical locus.
 
 The following effects require different assumptions; they do not all coincide:
 
-1. **The implicit function theorem fails.** $J_u$ is singular, so
-   $\partial x_u/\partial x_o = -J_u^{-1}J_o$ is undefined and the adjoint solve of
+1. **The regular square test fails.** At target rank loss the inverse in
+   $\partial x_u/\partial x_o = -J_u^{-1}J_o$ is undefined. Near a simple fold the adjoint solve of
    [[Backpropagation by the Implicit Function Theorem]] is ill-conditioned. For the circle, |dy/dx|=|x|/√(1−x²) grows like the inverse **square root** of
    the distance to x=±1, not inverse distance. Other degeneracies have other rates.
-2. **Inference is discontinuous.** Two real roots merge and become a complex-conjugate pair.
+2. **Real roots may disappear.** At a simple fold two real roots merge and leave the real locus.
    Smooth separate branch labellings fail at collision. A root set can nevertheless
    approach the merged root continuously from the side with real solutions;
    set-valued continuity needs a specified topology.
-3. **The entropy jumps.** With a uniform belief over branches,
-   $\mathbf{H}^c = \log D$, which is a step function of $x_o$. The
-   [statistical game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game)'s regulariser is genuinely discontinuous here.
+3. **Branch entropy can jump.** For $D>0$ equally weighted distinct roots the discrete entropy is $\log D$. It is undefined on an empty fibre. General weights can vary continuously, and entropy depends on whether coincident labels are merged.
 4. **The target site can flatten while the full Sampson metric stays finite.**
    Full J and target Jᵤ are different matrices. On the unit circle, with Σ_f=δI,
    JΣ_fJᵀ=4δ on the entire circle, including (±1,0). The y site precision is
@@ -168,18 +166,8 @@ unnormalised soft energy.
 
 ## Monodromy — the branches are not independently labelled
 
-Transporting $x_o$ around a loop in $\mathbb{R}^p \setminus \Delta$ can **permute** the
-branches. The resulting **monodromy group** $\subseteq S_D$ measures how globally
-inconsistent any branch labelling is: if the monodromy is transitive, there is *no*
-continuous global choice of branch, and the "elbow up" branch is only locally well defined.
+On a component where the projection is a finite covering, lifting loops based at a query permutes its fibre. A continuous global choice would give a label fixed by every such permutation. Thus transitive monodromy with $D>1$ precludes a global choice. [[Regular Branches Under Approximation]] gives a two-root example.
 
-Two consequences:
-
-- Any implementation that caches "which branch we took last time" is making a **local**
-  choice that cannot be made global. Message passing around a cycle in the factor graph can
-  return to a different branch than it started on — a genuine and under-appreciated failure
-  mode for [[Implicit Learners|equilibrium-style]] iteration.
-- Monodromy is also a *tool*: monodromy loops are the cheapest known way to find many
-  solutions of a polynomial system from one, and are how modern solvers bootstrap.
+A loop in observation space can arise even for a single factor. Conversely, a graph cycle need not trace such a loop. Cache the chart and continuation path or compare unordered answers. Following loops can discover additional roots but finding no new ones in a finite search does not certify completeness.
 
 Related: [[Inference as Root Finding]], [[Open Models and Latent Channels]], [[Factors are Parameterized Statistical Games]], [[The Algebraic Factor as a Statistical Game]]

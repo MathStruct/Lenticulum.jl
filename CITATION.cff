@@ -4280,3 +4280,23 @@ references:
     year: 2020
     collection-title: "International Conference on Learning Representations (ICLR)"
     url: "https://arxiv.org/abs/1911.08731"
+  - type: generic
+    title: "Optimal embedding dimension in the Nash–Tognoli theorem"
+    authors:
+      - family-names: "Banecki"
+        given-names: "Juliusz"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.22928"
+  - type: article
+    title: "What is the degree of a smooth hypersurface?"
+    authors:
+      - family-names: "Lerario"
+        given-names: "Antonio"
+      - family-names: "Stecconi"
+        given-names: "Michele"
+    year: 2021
+    journal: "Journal of Singularities"
+    volume: "23"
+    start: "205"
+    end: "235"
+    doi: "10.5427/jsing.2021.231"

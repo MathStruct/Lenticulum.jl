@@ -14,6 +14,8 @@ Start with finite tables. Then condition a continuous variable on shrinking ball
 
 ## What is known
 
+[[Residual Measures and Branch Weights]] distinguishes residual noise from intrinsic volume on regular charts. F62 in [[Backlog F Families]] tests whether calibration survives representation changes.
+
 A positive lower bound $m$ on query mass controls conditional total variation, by $\delta/m$ if $\delta<m$ (then the model gives the query mass too), and the constant is the best possible ([[Relation and Clock Experiments#^prop-conditional|proof and measurements]], F22). For finite tables $W_1$ is bounded uniformly, without a bound on $m$, if the diameter of the answers is at most a constant times the mass of the query. In contrast, moving all mass inside a rare event of probability p can change its conditional law by one at joint cost p.
 
 ## What would count as an answer
