@@ -72,3 +72,13 @@ run (feature I56).
 Modules = [Mycelium]
 Pages = ["provenance.jl"]
 ```
+
+## Inference under a budget
+
+Which methods answer a query, at what cost and with what bound on the error, and a choice among them under a budget. With
+`certified = true` the answer has a proved error bound, or it is an explicit refusal (feature I55).
+
+```@autodocs
+Modules = [Mycelium]
+Pages = ["budgeted.jl"]
+```
