@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GeometryMassSingular.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="GeometryMassSingular.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/GeometryMassSingular.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/GeometryMassSingular.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">GeometryMassSingular.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/GeometryMassSingular.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/8c5975cefe5c5305ed0e29f37e7ac0a3883b680f/lean/Lenticulum/GeometryMassSingular.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GeometryMassFibres</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Integrals.Basic</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># Geometry and mass, III: singular roots and crossings</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">Vault note: `Relation Learners/Geometry and Mass of a Relation`. Where the derivative of the residual is singular the volume correction of `tendsto_mass` divides by zero.</b></span>
+<span data-line id="l8"></span>
+<span data-line id="l9"><b class="s6A737D6A737D">* `tendsto_singular_root`, `share_to_singular`: a root with a singular derivative takes the whole mass in the limit. `cubic_share`, `circle_fold`: examples.</b></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `integral_homogeneous`, `isolated_point`: how the mass scales for a homogeneous residual; an isolated point can weigh as much as a curve.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `crossMass_atTop`, `crossMass_away_le`, `cross_share_tendsto`: for `x y = 0` in a square the law concentrates at the crossing.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `crossMass_corrected`: with the coarea factor in the energy the mass tends to the length of the two lines.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l14"></span>
+<span data-line id="l15"><b class="sD73A49F97583">open</b> MeasureTheory Filter Set Metric Module</span>
+<span data-line id="l16"><b class="sD73A49F97583">open scoped</b> Topology InnerProductSpace ENNReal</span>
+<span data-line id="l17"></span>
+<span data-line id="l18"><b class="sD73A49F97583">namespace</b> Lenticulum.GeometryMass</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s6A737D6A737D">/-! ### A root where the derivative is singular -/</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="s6A737D6A737D">/-- Where a singular map stays small there is room for any volume. -/</b></span>
+<span data-line id="l25"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_large_set</b> {A : V →L[ℝ] V} (hd : A.det = <b class="s005CC579B8FF">0</b>) (M : ℝ) : ∃ T : Set V, MeasurableSet T ∧ volume T &lt; ∞ ∧ (∀ t ∈ T, ‖A t‖ ≤ <b class="s005CC579B8FF">1</b>) ∧ M &lt; volume.real T := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l26">  obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (LinearMap.det_eq_zero_iff_ker_ne_bot.<b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">show</b> LinearMap.det (A : V →ₗ[ℝ] V) = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">from</b> hd))</span>
+<span data-line id="l27">  <b class="sD73A49F97583">have</b> hAv : A v = <b class="s005CC579B8FF">0</b> := LinearMap.mem_ker.<b class="s005CC579B8FF">1</b> hv</span>
+<span data-line id="l28">  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.<b class="s005CC579B8FF">1</b> ((A.continuous.norm.tendsto <b class="s005CC579B8FF">0</b>).eventually_lt_const (<b class="sD73A49F97583">show</b> ‖A <b class="s005CC579B8FF">0</b>‖ &lt; <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">by</b> simp))</span>
+<span data-line id="l29">  <b class="sD73A49F97583">have</b> hvn : <b class="s005CC579B8FF">0</b> &lt; ‖v‖ := norm_pos_iff.<b class="s005CC579B8FF">2</b> hv0</span>
+<span data-line id="l30">  set w : V := (<b class="s005CC579B8FF">2</b> * δ / ‖v‖) • v <b class="sD73A49F97583">with</b> hw</span>
+<span data-line id="l31">  <b class="sD73A49F97583">have</b> hwn : ‖w‖ = <b class="s005CC579B8FF">2</b> * δ := <b class="sD73A49F97583">by</b> rw [hw, norm_smul, Real.norm_eq_abs, abs_of_pos (<b class="sD73A49F97583">by</b> positivity)]; field_simp</span>
+<span data-line id="l32">  <b class="sD73A49F97583">have</b> hAw : A w = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [hw, map_smul, hAv, smul_zero]</span>
+<span data-line id="l33">  <b class="sD73A49F97583">have</b> hβ : <b class="s005CC579B8FF">0</b> &lt; volume.real (ball (<b class="s005CC579B8FF">0</b> : V) δ) := ENNReal.toReal_pos (measure_ball_pos _ _ hδ).ne&#039; measure_ball_lt_top.ne</span>
+<span data-line id="l34">  obtain ⟨N, hN⟩ := exists_nat_gt (M / volume.real (ball (<b class="s005CC579B8FF">0</b> : V) δ))</span>
+<span data-line id="l35">  <b class="sD73A49F97583">have</b> hdisj : ((Finset.range N : Finset ℕ) : Set ℕ).PairwiseDisjoint <b class="sD73A49F97583">fun</b> n : ℕ =&gt; ball ((n : ℝ) • w) δ := <b class="sD73A49F97583">fun</b> a _ b _ hab =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l36">    refine ball_disjoint_ball ?_</span>
+<span data-line id="l37">    rw [dist_eq_norm, ← sub_smul, norm_smul, hwn, Real.norm_eq_abs]</span>
+<span data-line id="l38">    <b class="sD73A49F97583">have</b> : (<b class="s005CC579B8FF">1</b> : ℝ) ≤ |(a : ℝ) - b| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l39">      <b class="sD73A49F97583">have</b> h1 : (a : ℤ) - b ≠ <b class="s005CC579B8FF">0</b> := sub_ne_zero.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> exact_mod_cast hab)</span>
+<span data-line id="l40">      exact_mod_cast Int.one_le_abs h1</span>
+<span data-line id="l41">    nlinarith</span>
+<span data-line id="l42">  refine ⟨⋃ n ∈ Finset.range N, ball ((n : ℝ) • w) δ, Finset.measurableSet_biUnion _ <b class="sD73A49F97583">fun</b> _ _ =&gt; measurableSet_ball, ?_, ?_, ?_⟩</span>
+<span data-line id="l43">  · exact (measure_biUnion_finset_le _ _).trans_lt (ENNReal.sum_lt_top.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> _ _ =&gt; measure_ball_lt_top)</span>
+<span data-line id="l44">  · intro t ht</span>
+<span data-line id="l45">    obtain ⟨n, -, hn⟩ := mem_iUnion₂.<b class="s005CC579B8FF">1</b> ht</span>
+<span data-line id="l46">    <b class="sD73A49F97583">have</b> h1 : t - (n : ℝ) • w ∈ ball (<b class="s005CC579B8FF">0</b> : V) δ := <b class="sD73A49F97583">by</b> rwa [mem_ball_zero_iff, ← dist_eq_norm]</span>
+<span data-line id="l47">    <b class="sD73A49F97583">have</b> h2 : ‖A (t - (n : ℝ) • w)‖ &lt; <b class="s005CC579B8FF">1</b> := hball h1</span>
+<span data-line id="l48">    rw [map_sub, map_smul, hAw, smul_zero, sub_zero] at h2</span>
+<span data-line id="l49">    exact h2.le</span>
+<span data-line id="l50">  · rw [measureReal_biUnion_finset hdisj (<b class="sD73A49F97583">fun</b> _ _ =&gt; measurableSet_ball) (<b class="sD73A49F97583">fun</b> _ _ =&gt; measure_ball_lt_top.ne)]</span>
+<span data-line id="l51">    <b class="sD73A49F97583">have</b> : ∀ n : ℕ, volume.real (ball ((n : ℝ) • w) δ) = volume.real (ball (<b class="s005CC579B8FF">0</b> : V) δ) := <b class="sD73A49F97583">fun</b> n =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l52">      rw [measureReal_def, Measure.addHaar_ball_center, ← measureReal_def]</span>
+<span data-line id="l53">    simp only [this, Finset.sum_const, Finset.card_range, nsmul_eq_mul]</span>
+<span data-line id="l54">    rwa [div_lt_iff₀ hβ] at hN</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="s6A737D6A737D">/-- **A singular root takes everything.** If the derivative at a root is singular and `f` is positive there, the scaled mass near the root is unbounded as the width goes</b></span>
+<span data-line id="l57"><b class="s6A737D6A737D">to zero. So a nonzero determinant is not only what the proof of `tendsto_root` needs. -/</b></span>
+<span data-line id="l58"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_singular_root</b> {r : V → V} {f : V → ℝ} {S : Set V} {c : V} {A : V →L[ℝ] V} {C : ℝ} (hS : MeasurableSet S) (hc : S ∈ 𝓝 c) (h0 : r c = <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l59">    (hA : HasFDerivAt r A c) (hd : A.det = <b class="s005CC579B8FF">0</b>) (hrm : AEStronglyMeasurable r (volume.restrict S)) (hi : IntegrableOn f S) (hf : ContinuousAt f c) (hfc : <b class="s005CC579B8FF">0</b> &lt; f c)</span>
+<span data-line id="l60">    (hf0 : ∀ x ∈ S, <b class="s005CC579B8FF">0</b> ≤ f x) (hC : ∀ x ∈ S, f x ≤ C) : Tendsto (mass r f S) (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) atTop := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l61">  refine tendsto_atTop.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> M =&gt; ?_</span>
+<span data-line id="l62">  set g : ℝ := Real.exp (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) <b class="sD73A49F97583">with</b> hg</span>
+<span data-line id="l63">  <b class="sD73A49F97583">have</b> hg0 : <b class="s005CC579B8FF">0</b> &lt; g := Real.exp_pos _</span>
+<span data-line id="l64">  obtain ⟨T, hTm, hTf, hT, hTM⟩ := exists_large_set hd (M / (g * f c))</span>
+<span data-line id="l65">  <b class="sD73A49F97583">have</b> hTint : IntegrableOn (<b class="sD73A49F97583">fun</b> t =&gt; gauss (A t) * f c) T := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l66">    refine Integrable.mono&#039; (integrableOn_const (C := f c) hTf.ne) ((continuous_gauss.comp A.continuous).mul_const _).aestronglyMeasurable</span>
+<span data-line id="l67">      (Eventually.of_forall <b class="sD73A49F97583">fun</b> t =&gt; ?_)</span>
+<span data-line id="l68">    rw [Real.norm_eq_abs, abs_of_pos (mul_pos (gauss_pos _) hfc)]</span>
+<span data-line id="l69">    exact mul_le_of_le_one_left hfc.le (gauss_le_one _)</span>
+<span data-line id="l70">  <b class="sD73A49F97583">have</b> h1 : M &lt; ∫ t <b class="sD73A49F97583">in</b> T, gauss (A t) * f c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l71">    <b class="sD73A49F97583">calc</b> M &lt; volume.real T * (g * f c) := <b class="sD73A49F97583">by</b> rwa [div_lt_iff₀ (<b class="sD73A49F97583">by</b> positivity)] at hTM</span>
+<span data-line id="l72">      _ = ∫ _ <b class="sD73A49F97583">in</b> T, g * f c := <b class="sD73A49F97583">by</b> rw [setIntegral_const, smul_eq_mul]</span>
+<span data-line id="l73">      _ ≤ _ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">        refine setIntegral_mono_on (integrableOn_const hTf.ne) hTint hTm <b class="sD73A49F97583">fun</b> t ht =&gt; mul_le_mul_of_nonneg_right ?_ hfc.le</span>
+<span data-line id="l75">        rw [hg, gauss]</span>
+<span data-line id="l76">        refine Real.exp_le_exp.<b class="s005CC579B8FF">2</b> ?_</span>
+<span data-line id="l77">        nlinarith [pow_le_pow_left₀ (norm_nonneg (A t)) (hT t ht) <b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l78">  <b class="sD73A49F97583">have</b> hC0 : <b class="s005CC579B8FF">0</b> ≤ C := (hf0 c (mem_of_mem_nhds hc)).trans (hC c (mem_of_mem_nhds hc))</span>
+<span data-line id="l79">  <b class="sD73A49F97583">have</b> h2 : Tendsto (<b class="sD73A49F97583">fun</b> σ : ℝ =&gt; ∫ t <b class="sD73A49F97583">in</b> T, S.indicator (<b class="sD73A49F97583">fun</b> x =&gt; gauss (σ⁻¹ • r x) * f x) (c + σ • t)) (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) (𝓝 (∫ t <b class="sD73A49F97583">in</b> T, gauss (A t) * f c)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l80">    refine tendsto_integral_filter_of_dominated_convergence (<b class="sD73A49F97583">fun</b> _ =&gt; C) ?_ ?_ (integrableOn_const hTf.ne) ?_</span>
+<span data-line id="l81">    · filter_upwards [self_mem_nhdsWithin] <b class="sD73A49F97583">with</b> σ hσ</span>
+<span data-line id="l82">      exact (measurable_shifted ((aestronglyMeasurable_indicator_iff hS).<b class="s005CC579B8FF">2</b> (measurable_scaled hrm hi.aestronglyMeasurable σ)) c hσ).restrict</span>
+<span data-line id="l83">    · refine Eventually.of_forall <b class="sD73A49F97583">fun</b> σ =&gt; Eventually.of_forall <b class="sD73A49F97583">fun</b> t =&gt; ?_</span>
+<span data-line id="l84">      by_cases h : c + σ • t ∈ S</span>
+<span data-line id="l85">      · rw [indicator_of_mem h, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (gauss_pos _).le (hf0 _ h))]</span>
+<span data-line id="l86">        exact (mul_le_of_le_one_left (hf0 _ h) (gauss_le_one _)).trans (hC _ h)</span>
+<span data-line id="l87">      · rw [indicator_of_notMem h, norm_zero]</span>
+<span data-line id="l88">        exact hC0</span>
+<span data-line id="l89">    · exact Eventually.of_forall <b class="sD73A49F97583">fun</b> t =&gt; indicator_tendsto h0 hA hc hf t</span>
+<span data-line id="l90">  filter_upwards [h2.eventually_const_lt h1, self_mem_nhdsWithin] <b class="sD73A49F97583">with</b> σ h3 hσ</span>
+<span data-line id="l91">  <b class="sD73A49F97583">have</b> hσ&#039; : (<b class="s005CC579B8FF">0</b> : ℝ) &lt; σ := hσ</span>
+<span data-line id="l92">  rw [mass_eq hS c hσ&#039;]</span>
+<span data-line id="l93">  refine h3.le.trans (setIntegral_le_integral ?_ (Eventually.of_forall <b class="sD73A49F97583">fun</b> t =&gt; ?_))</span>
+<span data-line id="l94">  · <b class="sD73A49F97583">have</b> h4 := (integrable_indicator_iff hS).<b class="s005CC579B8FF">2</b> (integrableOn_scaled hrm hi σ)</span>
+<span data-line id="l95">    exact (h4.comp_add_left c).comp_smul hσ&#039;.ne&#039;</span>
+<span data-line id="l96">  · exact indicator_nonneg (<b class="sD73A49F97583">fun</b> x hx =&gt; mul_nonneg (gauss_pos _).le (hf0 x hx)) _</span>
+<span data-line id="l97"></span>
+<span data-line id="l98"><b class="s6A737D6A737D">/-- So every part of the answers with regular roots only loses its share. -/</b></span>
+<span data-line id="l99"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">share_to_singular</b> {m m&#039; : ℝ → ℝ} {a : ℝ} (h : Tendsto m (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) atTop) (h&#039; : Tendsto m&#039; (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) (𝓝 a)) :</span>
+<span data-line id="l100">    Tendsto (<b class="sD73A49F97583">fun</b> σ =&gt; m&#039; σ / (m σ + m&#039; σ)) (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) (𝓝 <b class="s005CC579B8FF">0</b>) := h&#039;.div_atTop (h.atTop_add h&#039;)</span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="s6A737D6A737D">/-! ### Examples on the line -/</b></span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_line</b> {r : ℝ → ℝ} {a x : ℝ} (h : HasDerivAt r a x) : HasFDerivAt r (ContinuousLinearMap.toSpanSingleton ℝ a) x := h.hasFDerivAt</span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasDerivAt_cubic</b> (c : ℝ) : HasDerivAt (<b class="sD73A49F97583">fun</b> x : ℝ =&gt; x ^ <b class="s005CC579B8FF">3</b> - x) (<b class="s005CC579B8FF">3</b> * c ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>) c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l107">  <b class="sD73A49F97583">have</b> h := (hasDerivAt_pow <b class="s005CC579B8FF">3</b> c).sub (hasDerivAt_id c)</span>
+<span data-line id="l108">  norm_num at h</span>
+<span data-line id="l109">  exact h</span>
+<span data-line id="l110"></span>
+<span data-line id="l111"><b class="s6A737D6A737D">/-- The cubic `x³ - x` satisfies the assumptions of `tendsto_mass` on `[-2, 2]`. -/</b></span>
+<span data-line id="l112"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cubic_regular</b> : Regular (<b class="sD73A49F97583">fun</b> x : ℝ =&gt; x ^ <b class="s005CC579B8FF">3</b> - x) (<b class="sD73A49F97583">fun</b> c =&gt; ContinuousLinearMap.toSpanSingleton ℝ (<b class="s005CC579B8FF">3</b> * c ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>)) (Icc (-<b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">2</b>) {-<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>} <b class="sD73A49F97583">where</b></span>
+<span data-line id="l113">  compact := isCompact_Icc</span>
+<span data-line id="l114">  continuousOn := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l115">  zeros x _ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l116">    simp only [Finset.mem_insert, Finset.mem_singleton]</span>
+<span data-line id="l117">    constructor</span>
+<span data-line id="l118">    · intro h</span>
+<span data-line id="l119">      <b class="sD73A49F97583">have</b> : (x + <b class="s005CC579B8FF">1</b>) * (x * (x - <b class="s005CC579B8FF">1</b>)) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> linarith [<b class="sD73A49F97583">show</b> (x + <b class="s005CC579B8FF">1</b>) * (x * (x - <b class="s005CC579B8FF">1</b>)) = x ^ <b class="s005CC579B8FF">3</b> - x <b class="sD73A49F97583">by</b> ring]</span>
+<span data-line id="l120">      rcases mul_eq_zero.<b class="s005CC579B8FF">1</b> this <b class="sD73A49F97583">with</b> h1 | h1</span>
+<span data-line id="l121">      · exact Or.inl (<b class="sD73A49F97583">by</b> linarith)</span>
+<span data-line id="l122">      · rcases mul_eq_zero.<b class="s005CC579B8FF">1</b> h1 <b class="sD73A49F97583">with</b> h2 | h2</span>
+<span data-line id="l123">        · exact Or.inr (Or.inl h2)</span>
+<span data-line id="l124">        · exact Or.inr (Or.inr (<b class="sD73A49F97583">by</b> linarith))</span>
+<span data-line id="l125">    · rintro (rfl | rfl | rfl) &lt;;&gt; norm_num</span>
+<span data-line id="l126">  interior c hc := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l127">    simp only [Finset.mem_insert, Finset.mem_singleton] at hc</span>
+<span data-line id="l128">    rcases hc <b class="sD73A49F97583">with</b> rfl | rfl | rfl &lt;;&gt; exact Icc_mem_nhds (<b class="sD73A49F97583">by</b> norm_num) (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l129">  deriv c _ := hasFDerivAt_line (hasDerivAt_cubic c)</span>
+<span data-line id="l130">  det c hc := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">    rw [ContinuousLinearMap.det_toSpanSingleton]</span>
+<span data-line id="l132">    simp only [Finset.mem_insert, Finset.mem_singleton] at hc</span>
+<span data-line id="l133">    rcases hc <b class="sD73A49F97583">with</b> rfl | rfl | rfl &lt;;&gt; norm_num</span>
+<span data-line id="l134"></span>
+<span data-line id="l135"><b class="s6A737D6A737D">/-- **The middle root of the cubic gets half of the mass**, not a third: the slopes at `-1, 0, 1` are `2, -1, 2`. -/</b></span>
+<span data-line id="l136"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cubic_share</b> : Tendsto (<b class="sD73A49F97583">fun</b> σ =&gt; mass (<b class="sD73A49F97583">fun</b> x : ℝ =&gt; x ^ <b class="s005CC579B8FF">3</b> - x) (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (Icc (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) σ / mass (<b class="sD73A49F97583">fun</b> x : ℝ =&gt; x ^ <b class="s005CC579B8FF">3</b> - x) (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (Icc (-<b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">2</b>) σ)</span>
+<span data-line id="l137">    (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) (𝓝 (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l138">  <b class="sD73A49F97583">have</b> h&#039; : Regular (<b class="sD73A49F97583">fun</b> x : ℝ =&gt; x ^ <b class="s005CC579B8FF">3</b> - x) (<b class="sD73A49F97583">fun</b> c =&gt; ContinuousLinearMap.toSpanSingleton ℝ (<b class="s005CC579B8FF">3</b> * c ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>)) (Icc (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) {<b class="s005CC579B8FF">0</b>} :=</span>
+<span data-line id="l139">    { compact := isCompact_Icc</span>
+<span data-line id="l140">      continuousOn := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l141">      zeros := <b class="sD73A49F97583">fun</b> x hx =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l142">        rw [Finset.mem_singleton]</span>
+<span data-line id="l143">        constructor</span>
+<span data-line id="l144">        · intro h</span>
+<span data-line id="l145">          <b class="sD73A49F97583">have</b> : x * (x ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> linarith [<b class="sD73A49F97583">show</b> x * (x ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>) = x ^ <b class="s005CC579B8FF">3</b> - x <b class="sD73A49F97583">by</b> ring]</span>
+<span data-line id="l146">          rcases mul_eq_zero.<b class="s005CC579B8FF">1</b> this <b class="sD73A49F97583">with</b> h1 | h1</span>
+<span data-line id="l147">          · exact h1</span>
+<span data-line id="l148">          · nlinarith [hx.<b class="s005CC579B8FF">1</b>, hx.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l149">        · rintro rfl; norm_num</span>
+<span data-line id="l150">      interior := <b class="sD73A49F97583">fun</b> c hc =&gt; <b class="sD73A49F97583">by</b> rw [Finset.mem_singleton.<b class="s005CC579B8FF">1</b> hc]; exact Icc_mem_nhds (<b class="sD73A49F97583">by</b> norm_num) (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l151">      deriv := <b class="sD73A49F97583">fun</b> c _ =&gt; hasFDerivAt_line (hasDerivAt_cubic c)</span>
+<span data-line id="l152">      det := <b class="sD73A49F97583">fun</b> c hc =&gt; <b class="sD73A49F97583">by</b> rw [Finset.mem_singleton.<b class="s005CC579B8FF">1</b> hc, ContinuousLinearMap.det_toSpanSingleton]; norm_num }</span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> hs : ∑ c ∈ ({-<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>} : Finset ℝ), (<b class="s005CC579B8FF">1</b> : ℝ) / |(ContinuousLinearMap.toSpanSingleton ℝ (<b class="s005CC579B8FF">3</b> * c ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>)).det| = <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l154">    simp only [ContinuousLinearMap.det_toSpanSingleton]</span>
+<span data-line id="l155">    rw [Finset.sum_insert (<b class="sD73A49F97583">by</b> norm_num), Finset.sum_insert (<b class="sD73A49F97583">by</b> norm_num), Finset.sum_singleton]</span>
+<span data-line id="l156">    norm_num</span>
+<span data-line id="l157">  <b class="sD73A49F97583">have</b> h := tendsto_share cubic_regular h&#039; (f := <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) continuousOn_const continuousOn_const (<b class="sD73A49F97583">by</b> rw [hs]; norm_num)</span>
+<span data-line id="l158">  rw [hs, Finset.sum_singleton, ContinuousLinearMap.det_toSpanSingleton] at h</span>
+<span data-line id="l159">  simpa using h</span>
+<span data-line id="l160"></span>
+<span data-line id="l161"><b class="s6A737D6A737D">/-- **A fold of a regular relation.** The circle `x² + y² = 1` is regular everywhere, but on the clamp `x = 1` the residual in `y` is `y²`, and its root is singular:</b></span>
+<span data-line id="l162"><b class="s6A737D6A737D">the correction of this polarity fails at a point where that of the joint law does not. -/</b></span>
+<span data-line id="l163"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">circle_fold</b> : HasFDerivAt (<b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; p.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> + p.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>) ((<b class="s005CC579B8FF">2</b> : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ) (<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l164">    Tendsto (mass (<b class="sD73A49F97583">fun</b> y : ℝ =&gt; (<b class="s005CC579B8FF">1</b> : ℝ) ^ <b class="s005CC579B8FF">2</b> + y ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (Icc (-<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">1</b>)) (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) atTop := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l165">  constructor</span>
+<span data-line id="l166">  · <b class="sD73A49F97583">have</b> h := ((hasFDerivAt_fst (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := (<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>))).pow <b class="s005CC579B8FF">2</b>).add ((hasFDerivAt_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := (<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>))).pow <b class="s005CC579B8FF">2</b>) |&gt;.sub_const <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l167">    refine h.congr_fderiv ?_</span>
+<span data-line id="l168">    ext &lt;;&gt; simp</span>
+<span data-line id="l169">  · refine tendsto_singular_root (c := <b class="s005CC579B8FF">0</b>) (A := ContinuousLinearMap.toSpanSingleton ℝ <b class="s005CC579B8FF">0</b>) (C := <b class="s005CC579B8FF">1</b>) measurableSet_Icc (Icc_mem_nhds (<b class="sD73A49F97583">by</b> norm_num) (<b class="sD73A49F97583">by</b> norm_num)) (<b class="sD73A49F97583">by</b> norm_num)</span>
+<span data-line id="l170">      (hasFDerivAt_line ?_) (<b class="sD73A49F97583">by</b> rw [ContinuousLinearMap.det_toSpanSingleton]) (<b class="sD73A49F97583">by</b> fun_prop) (integrableOn_const (<b class="sD73A49F97583">by</b> simp)) continuousAt_const one_pos</span>
+<span data-line id="l171">      (<b class="sD73A49F97583">fun</b> _ _ =&gt; zero_le_one) (<b class="sD73A49F97583">fun</b> _ _ =&gt; le_rfl)</span>
+<span data-line id="l172">    simpa using (((hasDerivAt_pow <b class="s005CC579B8FF">2</b> (<b class="s005CC579B8FF">0</b> : ℝ)).const_add <b class="s005CC579B8FF">1</b>).sub_const <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="s6A737D6A737D">/-! ### Homogeneous residuals -/</b></span>
+<span data-line id="l175"></span>
+<span data-line id="l176"><b class="s6A737D6A737D">/-- **How the mass of a homogeneous residual scales** with the width `σ = t ^ d`: like `t` to the number `n` of unknowns. With `m` equations the scaled mass is</b></span>
+<span data-line id="l177"><b class="s6A737D6A737D">`σ ^ (n / d - m)` times a constant. -/</b></span>
+<span data-line id="l178"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_homogeneous</b> {W : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup W] [NormedSpace ℝ W] {r : V → W} {d : ℕ} (hr : ∀ t : ℝ, <b class="s005CC579B8FF">0</b> &lt; t → ∀ x, r (t • x) = t ^ d • r x) {t : ℝ}</span>
+<span data-line id="l179">    (ht : <b class="s005CC579B8FF">0</b> &lt; t) : ∫ x, gauss ((t ^ d)⁻¹ • r x) = t ^ finrank ℝ V * ∫ x, gauss (r x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l180">  <b class="sD73A49F97583">have</b> h := Measure.integral_comp_smul (volume : Measure V) (<b class="sD73A49F97583">fun</b> x =&gt; gauss ((t ^ d)⁻¹ • r x)) t</span>
+<span data-line id="l181">  simp only [hr t ht, inv_smul_smul₀ (pow_ne_zero d ht.ne&#039;)] at h</span>
+<span data-line id="l182">  rw [h, abs_of_pos (inv_pos.<b class="s005CC579B8FF">2</b> (pow_pos ht _)), smul_eq_mul, mul_inv_cancel_left₀ (pow_pos ht _).ne&#039;]</span>
+<span data-line id="l183"></span>
+<span data-line id="l184"><b class="s6A737D6A737D">/-- **An isolated point with the mass of a curve.** One equation `‖x‖² = 0` in the plane has one solution, a set of length zero. Its scaled mass is a positive constant at</b></span>
+<span data-line id="l185"><b class="s6A737D6A737D">every width, like that of a curve. -/</b></span>
+<span data-line id="l186"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isolated_point</b> (h2 : finrank ℝ V = <b class="s005CC579B8FF">2</b>) : {x : V | ‖x‖ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b>} = {<b class="s005CC579B8FF">0</b>} ∧</span>
+<span data-line id="l187">    ∃ a &gt; <b class="s005CC579B8FF">0</b>, ∀ σ &gt; <b class="s005CC579B8FF">0</b>, σ⁻¹ * ∫ x : V, gauss (σ⁻¹ • ‖x‖ ^ <b class="s005CC579B8FF">2</b>) = a := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l188">  refine ⟨<b class="sD73A49F97583">by</b> ext x; simp, ∫ x : V, gauss (‖x‖ ^ <b class="s005CC579B8FF">2</b>), ?_, <b class="sD73A49F97583">fun</b> σ hσ =&gt; ?_⟩</span>
+<span data-line id="l189">  · <b class="sD73A49F97583">have</b> hc : Continuous <b class="sD73A49F97583">fun</b> x : V =&gt; gauss (‖x‖ ^ <b class="s005CC579B8FF">2</b>) := continuous_gauss.comp (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l190">    <b class="sD73A49F97583">have</b> hi : Integrable <b class="sD73A49F97583">fun</b> x : V =&gt; gauss (‖x‖ ^ <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l191">      refine Integrable.mono&#039; ((integrable_exp_sq (V := V) one_pos).const_mul (Real.exp (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>))) hc.aestronglyMeasurable (Eventually.of_forall <b class="sD73A49F97583">fun</b> x =&gt; ?_)</span>
+<span data-line id="l192">      rw [Real.norm_eq_abs, abs_of_pos (gauss_pos _), gauss, ← Real.exp_add]</span>
+<span data-line id="l193">      refine Real.exp_le_exp.<b class="s005CC579B8FF">2</b> ?_</span>
+<span data-line id="l194">      rw [Real.norm_eq_abs, sq_abs]</span>
+<span data-line id="l195">      nlinarith [sq_nonneg (‖x‖ ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l196">    rw [gt_iff_lt, integral_pos_iff_support_of_nonneg (<b class="sD73A49F97583">fun</b> x =&gt; (gauss_pos _).le) hi]</span>
+<span data-line id="l197">    rw [<b class="sD73A49F97583">show</b> Function.support (<b class="sD73A49F97583">fun</b> x : V =&gt; gauss (‖x‖ ^ <b class="s005CC579B8FF">2</b>)) = univ <b class="sD73A49F97583">from</b> eq_univ_of_forall <b class="sD73A49F97583">fun</b> x =&gt; (gauss_pos _).ne&#039;]</span>
+<span data-line id="l198">    exact Measure.measure_univ_pos.<b class="s005CC579B8FF">2</b> (NeZero.ne _)</span>
+<span data-line id="l199">  · <b class="sD73A49F97583">have</b> h := integral_homogeneous (V := V) (W := ℝ) (r := <b class="sD73A49F97583">fun</b> x =&gt; ‖x‖ ^ <b class="s005CC579B8FF">2</b>) (d := <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">fun</b> t ht x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l200">      rw [norm_smul, Real.norm_eq_abs, abs_of_pos ht, mul_pow, smul_eq_mul]) (Real.sqrt_pos.<b class="s005CC579B8FF">2</b> hσ)</span>
+<span data-line id="l201">    rw [h2, Real.sq_sqrt hσ.le] at h</span>
+<span data-line id="l202">    rw [h, inv_mul_cancel_left₀ hσ.ne&#039;]</span>
+<span data-line id="l203"></span>
+<span data-line id="l204"><b class="s6A737D6A737D">/-! ### Two lines that cross: `x y = 0` -/</b></span>
+<span data-line id="l205"></span>
+<span data-line id="l206"><b class="sD73A49F97583">section</b> Cross</span>
+<span data-line id="l207"></span>
+<span data-line id="l208"><b class="s6A737D6A737D">/-- The square `[-1, 1]²`. -/</b></span>
+<span data-line id="l209"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">box</b> : Set (ℝ × ℝ) := Icc (-<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">1</b> ×ˢ Icc (-<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l210"></span>
+<span data-line id="l211"><b class="s6A737D6A737D">/-- The scaled mass of the residual `x y` with the density `f`. Its zero set is the union of the two axes, and it is regular except at the origin. -/</b></span>
+<span data-line id="l212"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">crossMass</b> (f : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ)) (σ : ℝ) : ℝ := σ⁻¹ * ∫ p <b class="sD73A49F97583">in</b> S, gauss (σ⁻¹ * (p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b>)) * f p</span>
+<span data-line id="l213"></span>
+<span data-line id="l214"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isCompact_box</b> : IsCompact box := isCompact_Icc.prod isCompact_Icc</span>
+<span data-line id="l215"></span>
+<span data-line id="l216"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrableOn_cross</b> {f : ℝ × ℝ → ℝ} (hf : Continuous f) {S : Set (ℝ × ℝ)} (hS : S ⊆ box) (σ : ℝ) :</span>
+<span data-line id="l217">    IntegrableOn (<b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; gauss (σ⁻¹ * (p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b>)) * f p) S :=</span>
+<span data-line id="l218">  (((continuous_gauss.comp (<b class="sD73A49F97583">by</b> fun_prop)).mul hf).continuousOn.integrableOn_compact isCompact_box).mono_set hS</span>
+<span data-line id="l219"></span>
+<span data-line id="l220"><b class="s6A737D6A737D">/-- **The mass near two crossing lines is unbounded**, at least like `log (1 / σ)`. The length of the lines in the square is `4`. -/</b></span>
+<span data-line id="l221"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">crossMass_ge</b> {σ : ℝ} (hσ : <b class="s005CC579B8FF">0</b> &lt; σ) (h1 : σ ≤ <b class="s005CC579B8FF">1</b>) : Real.exp (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) * Real.log σ⁻¹ ≤ crossMass (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) box σ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l222">  set T := regionBetween (<b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">0</b> : ℝ)) (<b class="sD73A49F97583">fun</b> x =&gt; σ / x) (Icc σ <b class="s005CC579B8FF">1</b>) <b class="sD73A49F97583">with</b> hT</span>
+<span data-line id="l223">  <b class="sD73A49F97583">have</b> hTbox : T ⊆ box := <b class="sD73A49F97583">fun</b> p hp =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l224">    <b class="sD73A49F97583">have</b> h2 : <b class="s005CC579B8FF">0</b> &lt; p.<b class="s005CC579B8FF">1</b> := hσ.trans_le hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l225">    <b class="sD73A49F97583">have</b> h3 : σ / p.<b class="s005CC579B8FF">1</b> ≤ <b class="s005CC579B8FF">1</b> := (div_le_one h2).<b class="s005CC579B8FF">2</b> hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l226">    exact ⟨⟨<b class="sD73A49F97583">by</b> linarith, hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>⟩, ⟨<b class="sD73A49F97583">by</b> linarith [hp.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>], hp.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.le.trans h3⟩⟩</span>
+<span data-line id="l227">  <b class="sD73A49F97583">have</b> hint : IntegrableOn (<b class="sD73A49F97583">fun</b> x : ℝ =&gt; σ / x) (Icc σ <b class="s005CC579B8FF">1</b>) :=</span>
+<span data-line id="l228">    ContinuousOn.integrableOn_compact isCompact_Icc (continuousOn_const.div continuousOn_id <b class="sD73A49F97583">fun</b> x (hx : x ∈ Icc σ <b class="s005CC579B8FF">1</b>) =&gt; (hσ.trans_le hx.<b class="s005CC579B8FF">1</b>).ne&#039;)</span>
+<span data-line id="l229">  <b class="sD73A49F97583">have</b> hTm : MeasurableSet T := measurableSet_regionBetween measurable_const (<b class="sD73A49F97583">by</b> fun_prop) measurableSet_Icc</span>
+<span data-line id="l230">  <b class="sD73A49F97583">have</b> hvol : volume.real T = σ * Real.log σ⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l231">    <b class="sD73A49F97583">have</b> h2 := volume_regionBetween_eq_integral (μ := (volume : Measure ℝ)) (f := <b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">0</b> : ℝ)) integrableOn_zero hint measurableSet_Icc</span>
+<span data-line id="l232">      (<b class="sD73A49F97583">fun</b> x hx =&gt; div_nonneg hσ.le (hσ.le.trans hx.<b class="s005CC579B8FF">1</b>))</span>
+<span data-line id="l233">    <b class="sD73A49F97583">have</b> h3 : ∫ x <b class="sD73A49F97583">in</b> Icc σ <b class="s005CC579B8FF">1</b>, ((<b class="sD73A49F97583">fun</b> x =&gt; σ / x) - <b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">0</b> : ℝ) : ℝ → ℝ) x = σ * Real.log σ⁻¹ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l234">      rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le h1]</span>
+<span data-line id="l235">      simp only [Pi.sub_apply, sub_zero, div_eq_mul_inv]</span>
+<span data-line id="l236">      rw [intervalIntegral.integral_const_mul, integral_inv_of_pos hσ one_pos, one_div]</span>
+<span data-line id="l237">    rw [h3] at h2</span>
+<span data-line id="l238">    rw [measureReal_def, Measure.volume_eq_prod, h2, ENNReal.toReal_ofReal]</span>
+<span data-line id="l239">    exact mul_nonneg hσ.le (Real.log_nonneg ((one_le_inv₀ hσ).<b class="s005CC579B8FF">2</b> h1))</span>
+<span data-line id="l240">  <b class="sD73A49F97583">have</b> h2 : ∫ _ <b class="sD73A49F97583">in</b> T, Real.exp (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>)) ≤ ∫ p <b class="sD73A49F97583">in</b> T, gauss (σ⁻¹ * (p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b>)) * <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l241">    refine setIntegral_mono_on (integrableOn_const ((measure_mono hTbox).trans_lt isCompact_box.measure_lt_top).ne)</span>
+<span data-line id="l242">      (integrableOn_cross continuous_const hTbox σ) hTm <b class="sD73A49F97583">fun</b> p hp =&gt; ?_</span>
+<span data-line id="l243">    <b class="sD73A49F97583">have</b> h3 : <b class="s005CC579B8FF">0</b> &lt; p.<b class="s005CC579B8FF">1</b> := hσ.trans_le hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l244">    <b class="sD73A49F97583">have</b> h4 : p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b> &lt; σ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l245">      <b class="sD73A49F97583">have</b> := hp.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l246">      rwa [lt_div_iff₀ h3, mul_comm] at this</span>
+<span data-line id="l247">    <b class="sD73A49F97583">have</b> h5 : <b class="s005CC579B8FF">0</b> &lt; p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b> := mul_pos h3 hp.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l248">    rw [mul_one, gauss]</span>
+<span data-line id="l249">    refine Real.exp_le_exp.<b class="s005CC579B8FF">2</b> ?_</span>
+<span data-line id="l250">    rw [Real.norm_eq_abs, abs_of_pos (mul_pos (inv_pos.<b class="s005CC579B8FF">2</b> hσ) h5)]</span>
+<span data-line id="l251">    <b class="sD73A49F97583">have</b> h6 : σ⁻¹ * (p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b>) ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> rw [inv_mul_le_iff₀ hσ]; linarith</span>
+<span data-line id="l252">    nlinarith [pow_le_pow_left₀ (mul_pos (inv_pos.<b class="s005CC579B8FF">2</b> hσ) h5).le h6 <b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l253">  <b class="sD73A49F97583">have</b> h3 := setIntegral_mono_set (integrableOn_cross (f := <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) continuous_const Subset.rfl σ)</span>
+<span data-line id="l254">    (Eventually.of_forall <b class="sD73A49F97583">fun</b> p =&gt; mul_nonneg (gauss_pos _).le zero_le_one) (Eventually.of_forall <b class="sD73A49F97583">fun</b> _ h =&gt; hTbox h)</span>
+<span data-line id="l255">  rw [setIntegral_const, hvol, smul_eq_mul] at h2</span>
+<span data-line id="l256">  rw [crossMass, le_inv_mul_iff₀ hσ]</span>
+<span data-line id="l257">  linarith</span>
+<span data-line id="l258"></span>
+<span data-line id="l259"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">crossMass_atTop</b> : Tendsto (crossMass (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) box) (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) atTop := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l260">  refine tendsto_atTop_mono&#039; _ ?_ ((Real.tendsto_log_atTop.comp tendsto_inv_nhdsGT_zero).const_mul_atTop (Real.exp_pos (-(<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>))))</span>
+<span data-line id="l261">  filter_upwards [Ioc_mem_nhdsGT one_pos] <b class="sD73A49F97583">with</b> σ hσ</span>
+<span data-line id="l262">  exact crossMass_ge hσ.<b class="s005CC579B8FF">1</b> hσ.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l263"></span>
+<span data-line id="l264"><b class="s6A737D6A737D">/-- The part of the square that is not close to the crossing. -/</b></span>
+<span data-line id="l265"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">away</b> (ε : ℝ) : Set (ℝ × ℝ) := box ∩ {p | ε ≤ |p.<b class="s005CC579B8FF">1</b>| ∨ ε ≤ |p.<b class="s005CC579B8FF">2</b>|}</span>
+<span data-line id="l266"></span>
+<span data-line id="l267"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_gauss_line</b> {b : ℝ} (hb : <b class="s005CC579B8FF">0</b> &lt; b) : ∫ y : ℝ, gauss (b * y) = total ℝ / b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l268">  <b class="sD73A49F97583">have</b> h := Measure.integral_comp_smul (volume : Measure ℝ) (gauss : ℝ → ℝ) b</span>
+<span data-line id="l269">  simp only [smul_eq_mul, finrank_self, pow_one, abs_of_pos (inv_pos.<b class="s005CC579B8FF">2</b> hb)] at h</span>
+<span data-line id="l270">  rw [h, total, inv_mul_eq_div]</span>
+<span data-line id="l271"></span>
+<span data-line id="l272"><b class="s6A737D6A737D">/-- **Away from the crossing the mass stays bounded.** -/</b></span>
+<span data-line id="l273"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">crossMass_away_le</b> {ε σ : ℝ} (hε : <b class="s005CC579B8FF">0</b> &lt; ε) (hσ : <b class="s005CC579B8FF">0</b> &lt; σ) : crossMass (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (away ε) σ ≤ <b class="s005CC579B8FF">4</b> * total ℝ / ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l274">  <b class="sD73A49F97583">have</b> hb : <b class="s005CC579B8FF">0</b> &lt; σ⁻¹ * ε := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l275">  set g : ℝ → ℝ := (Icc (-<b class="s005CC579B8FF">1</b> : ℝ) <b class="s005CC579B8FF">1</b>).indicator <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">with</b> hg</span>
+<span data-line id="l276">  <b class="sD73A49F97583">have</b> hg1 : Integrable g := (integrable_indicator_iff measurableSet_Icc).<b class="s005CC579B8FF">2</b> (integrableOn_const (<b class="sD73A49F97583">by</b> simp))</span>
+<span data-line id="l277">  <b class="sD73A49F97583">have</b> hg2 : ∫ x, g x = <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [hg, integral_indicator measurableSet_Icc, setIntegral_const]; norm_num [measureReal_def]</span>
+<span data-line id="l278">  <b class="sD73A49F97583">have</b> hG : Integrable <b class="sD73A49F97583">fun</b> y : ℝ =&gt; gauss (σ⁻¹ * ε * y) := integrable_gauss.comp_mul_left&#039; hb.ne&#039;</span>
+<span data-line id="l279">  <b class="sD73A49F97583">have</b> hm : MeasurableSet (away ε) := isCompact_box.measurableSet.inter</span>
+<span data-line id="l280">    ((measurableSet_le measurable_const (measurable_fst.norm)).union (measurableSet_le measurable_const (measurable_snd.norm)))</span>
+<span data-line id="l281">  <b class="sD73A49F97583">have</b> hI1 : Integrable <b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; g p.<b class="s005CC579B8FF">1</b> * gauss (σ⁻¹ * ε * p.<b class="s005CC579B8FF">2</b>) := hg1.mul_prod hG</span>
+<span data-line id="l282">  <b class="sD73A49F97583">have</b> hI2 : Integrable <b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; gauss (σ⁻¹ * ε * p.<b class="s005CC579B8FF">1</b>) * g p.<b class="s005CC579B8FF">2</b> := hG.mul_prod hg1</span>
+<span data-line id="l283">  <b class="sD73A49F97583">have</b> hg0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ g x := <b class="sD73A49F97583">fun</b> x =&gt; indicator_nonneg (<b class="sD73A49F97583">fun</b> _ _ =&gt; zero_le_one) x</span>
+<span data-line id="l284">  <b class="sD73A49F97583">have</b> key : ∀ a b : ℝ, ε ≤ |a| → gauss (σ⁻¹ * (a * b)) ≤ gauss (σ⁻¹ * ε * b) := <b class="sD73A49F97583">fun</b> a b h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l285">    refine gauss_anti ?_</span>
+<span data-line id="l286">    simp only [Real.norm_eq_abs, abs_mul, abs_of_pos (inv_pos.<b class="s005CC579B8FF">2</b> hσ), abs_of_pos hε, mul_assoc]</span>
+<span data-line id="l287">    gcongr</span>
+<span data-line id="l288">  <b class="sD73A49F97583">have</b> h1 : ∫ p <b class="sD73A49F97583">in</b> away ε, gauss (σ⁻¹ * (p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b>)) * <b class="s005CC579B8FF">1</b> ≤ ∫ p : ℝ × ℝ, (g p.<b class="s005CC579B8FF">1</b> * gauss (σ⁻¹ * ε * p.<b class="s005CC579B8FF">2</b>) + gauss (σ⁻¹ * ε * p.<b class="s005CC579B8FF">1</b>) * g p.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l289">    refine (setIntegral_mono_on (integrableOn_cross continuous_const inter_subset_left σ) (hI1.add hI2).integrableOn hm <b class="sD73A49F97583">fun</b> p hp =&gt; ?_).trans</span>
+<span data-line id="l290">      (setIntegral_le_integral (hI1.add hI2) (Eventually.of_forall <b class="sD73A49F97583">fun</b> p =&gt;</span>
+<span data-line id="l291">        add_nonneg (mul_nonneg (hg0 _) (gauss_pos _).le) (mul_nonneg (gauss_pos _).le (hg0 _))))</span>
+<span data-line id="l292">    <b class="sD73A49F97583">have</b> e1 : g p.<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">1</b> := indicator_of_mem hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> _</span>
+<span data-line id="l293">    <b class="sD73A49F97583">have</b> e2 : g p.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> := indicator_of_mem hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> _</span>
+<span data-line id="l294">    simp only [Pi.add_apply, e1, e2, one_mul, mul_one]</span>
+<span data-line id="l295">    rcases hp.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l296">    · linarith [key p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b> h, gauss_pos (σ⁻¹ * ε * p.<b class="s005CC579B8FF">1</b>)]</span>
+<span data-line id="l297">    · <b class="sD73A49F97583">have</b> := key p.<b class="s005CC579B8FF">2</b> p.<b class="s005CC579B8FF">1</b> h</span>
+<span data-line id="l298">      rw [mul_comm p.<b class="s005CC579B8FF">2</b>] at this</span>
+<span data-line id="l299">      linarith [gauss_pos (σ⁻¹ * ε * p.<b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l300">  <b class="sD73A49F97583">have</b> h2 : ∫ p : ℝ × ℝ, (g p.<b class="s005CC579B8FF">1</b> * gauss (σ⁻¹ * ε * p.<b class="s005CC579B8FF">2</b>) + gauss (σ⁻¹ * ε * p.<b class="s005CC579B8FF">1</b>) * g p.<b class="s005CC579B8FF">2</b>) = <b class="s005CC579B8FF">4</b> * (total ℝ / (σ⁻¹ * ε)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l301">    rw [integral_add hI1 hI2, Measure.volume_eq_prod, integral_prod_mul g <b class="sD73A49F97583">fun</b> y =&gt; gauss (σ⁻¹ * ε * y), integral_prod_mul (<b class="sD73A49F97583">fun</b> y =&gt; gauss (σ⁻¹ * ε * y)) g, hg2,</span>
+<span data-line id="l302">      integral_gauss_line hb]</span>
+<span data-line id="l303">    ring</span>
+<span data-line id="l304">  rw [crossMass, inv_mul_le_iff₀ hσ]</span>
+<span data-line id="l305">  refine (h1.trans_eq h2).trans_eq ?_</span>
+<span data-line id="l306">  field_simp</span>
+<span data-line id="l307"></span>
+<span data-line id="l308"><b class="s6A737D6A737D">/-- **The law concentrates at the crossing**: the share of everything at a distance from it goes to zero. The zero set is still both lines. -/</b></span>
+<span data-line id="l309"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cross_share_tendsto</b> {ε : ℝ} (hε : <b class="s005CC579B8FF">0</b> &lt; ε) : Tendsto (<b class="sD73A49F97583">fun</b> σ =&gt; crossMass (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) (away ε) σ / crossMass (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) box σ) (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) (𝓝 <b class="s005CC579B8FF">0</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l310">  <b class="sD73A49F97583">have</b> h1 : Tendsto (<b class="sD73A49F97583">fun</b> σ =&gt; <b class="s005CC579B8FF">4</b> * total ℝ / ε / crossMass (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">1</b>) box σ) (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) (𝓝 <b class="s005CC579B8FF">0</b>) := tendsto_const_nhds.div_atTop crossMass_atTop</span>
+<span data-line id="l311">  refine squeeze_zero&#039; ?_ ?_ h1</span>
+<span data-line id="l312">  · filter_upwards [crossMass_atTop.eventually_gt_atTop <b class="s005CC579B8FF">0</b>, self_mem_nhdsWithin] <b class="sD73A49F97583">with</b> σ h2 hσ</span>
+<span data-line id="l313">    exact div_nonneg (mul_nonneg (inv_nonneg.<b class="s005CC579B8FF">2</b> (le_of_lt hσ)) (integral_nonneg <b class="sD73A49F97583">fun</b> p =&gt; mul_nonneg (gauss_pos _).le zero_le_one)) h2.le</span>
+<span data-line id="l314">  · filter_upwards [crossMass_atTop.eventually_gt_atTop <b class="s005CC579B8FF">0</b>, self_mem_nhdsWithin] <b class="sD73A49F97583">with</b> σ h2 hσ</span>
+<span data-line id="l315">    exact div_le_div_of_nonneg_right (crossMass_away_le hε hσ) h2.le</span>
+<span data-line id="l316"></span>
+<span data-line id="l317"><b class="s6A737D6A737D">/-- The size of the gradient of `x y`, its coarea factor. -/</b></span>
+<span data-line id="l318"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">slope</b> (p : ℝ × ℝ) : ℝ := √(p.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> + p.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l319"></span>
+<span data-line id="l320"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">continuous_slope</b> : Continuous slope := <b class="sD73A49F97583">by</b> unfold slope; fun_prop</span>
+<span data-line id="l321"></span>
+<span data-line id="l322"><b class="s6A737D6A737D">/-- One of the two lines, with the points `S` closer to it than to the other one. -/</b></span>
+<span data-line id="l323"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">half_tendsto</b> {S : Set (ℝ × ℝ)} (hS : MeasurableSet S) (hle : ∀ p ∈ S, |p.<b class="s005CC579B8FF">2</b>| ≤ |p.<b class="s005CC579B8FF">1</b>|) (hnear : ∀ u : ℝ, u ≠ <b class="s005CC579B8FF">0</b> → Prod.mk u ⁻¹&#039; S ∈ 𝓝 (<b class="s005CC579B8FF">0</b> : ℝ)) :</span>
+<span data-line id="l324">    Tendsto (crossMass slope ((Icc (-<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">1</b> ×ˢ univ) ∩ S)) (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) (𝓝 (total ℝ * <b class="s005CC579B8FF">2</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l325">  <b class="sD73A49F97583">have</b> hne : ∀ᵐ u ∂(volume.restrict (Icc (-<b class="s005CC579B8FF">1</b> : ℝ) <b class="s005CC579B8FF">1</b>)), u ≠ <b class="s005CC579B8FF">0</b> := ae_restrict_of_ae (Measure.ae_ne volume <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l326">  <b class="sD73A49F97583">have</b> hslope : ∀ u v : ℝ, |v| ≤ |u| → slope (u, v) ≤ <b class="s005CC579B8FF">2</b> * |u| := <b class="sD73A49F97583">fun</b> u v h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l327">    refine Real.sqrt_le_iff.<b class="s005CC579B8FF">2</b> ⟨<b class="sD73A49F97583">by</b> positivity, ?_⟩</span>
+<span data-line id="l328">    nlinarith [sq_abs u, sq_abs v, abs_nonneg u, abs_nonneg v]</span>
+<span data-line id="l329">  <b class="sD73A49F97583">have</b> hS0 : ∀ u : ℝ, slope (u, <b class="s005CC579B8FF">0</b>) = |u| := <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b> simp [slope, Real.sqrt_sq_eq_abs]</span>
+<span data-line id="l330">  <b class="sD73A49F97583">have</b> hquot : ∀ᵐ u ∂(volume.restrict (Icc (-<b class="s005CC579B8FF">1</b> : ℝ) <b class="s005CC579B8FF">1</b>)), <b class="s005CC579B8FF">2</b> * |u| / |u| ^ finrank ℝ ℝ = <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l331">    filter_upwards [hne] <b class="sD73A49F97583">with</b> u hu</span>
+<span data-line id="l332">    rw [finrank_self, pow_one, mul_div_cancel_right₀ _ (abs_ne_zero.<b class="s005CC579B8FF">2</b> hu)]</span>
+<span data-line id="l333">  <b class="sD73A49F97583">have</b> h := tendsto_tube (ν := volume.restrict (Icc (-<b class="s005CC579B8FF">1</b> : ℝ) <b class="s005CC579B8FF">1</b>)) (r := <b class="sD73A49F97583">fun</b> u v =&gt; u * v) (f := <b class="sD73A49F97583">fun</b> u v =&gt; slope (u, v)) (S := S) (c := <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l334">    (A := <b class="sD73A49F97583">fun</b> u =&gt; ContinuousLinearMap.toSpanSingleton ℝ u) (κ := <b class="sD73A49F97583">fun</b> u =&gt; |u|) (C := <b class="sD73A49F97583">fun</b> u =&gt; <b class="s005CC579B8FF">2</b> * |u|) hS (<b class="sD73A49F97583">by</b> fun_prop) continuous_slope.measurable</span>
+<span data-line id="l335">    (hne.mono hnear) (Eventually.of_forall <b class="sD73A49F97583">fun</b> u =&gt; mul_zero u)</span>
+<span data-line id="l336">    (Eventually.of_forall <b class="sD73A49F97583">fun</b> u =&gt; hasFDerivAt_line (<b class="sD73A49F97583">by</b> simpa using (hasDerivAt_id (<b class="s005CC579B8FF">0</b> : ℝ)).const_mul u))</span>
+<span data-line id="l337">    (hne.mono <b class="sD73A49F97583">fun</b> u hu =&gt; <b class="sD73A49F97583">by</b> rwa [ContinuousLinearMap.det_toSpanSingleton]) (hne.mono <b class="sD73A49F97583">fun</b> u hu =&gt; abs_pos.<b class="s005CC579B8FF">2</b> hu)</span>
+<span data-line id="l338">    (Eventually.of_forall <b class="sD73A49F97583">fun</b> u v _ =&gt; <b class="sD73A49F97583">by</b> rw [sub_zero, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs])</span>
+<span data-line id="l339">    (Eventually.of_forall <b class="sD73A49F97583">fun</b> u =&gt; (continuous_slope.comp (<b class="sD73A49F97583">by</b> fun_prop : Continuous <b class="sD73A49F97583">fun</b> v : ℝ =&gt; (u, v))).continuousAt)</span>
+<span data-line id="l340">    (Eventually.of_forall <b class="sD73A49F97583">fun</b> u v huv =&gt; <b class="sD73A49F97583">by</b> rw [abs_of_nonneg (<b class="sD73A49F97583">show </b><b class="s005CC579B8FF">0</b> ≤ slope (u, v) <b class="sD73A49F97583">from</b> Real.sqrt_nonneg _)]; exact hslope u v (hle _ huv))</span>
+<span data-line id="l341">    ((integrable_const (<b class="s005CC579B8FF">2</b> : ℝ)).congr (hquot.mono <b class="sD73A49F97583">fun</b> u hu =&gt; hu.symm))</span>
+<span data-line id="l342">  <b class="sD73A49F97583">have</b> h2 : ∫ u <b class="sD73A49F97583">in</b> Icc (-<b class="s005CC579B8FF">1</b> : ℝ) <b class="s005CC579B8FF">1</b>, slope (u, <b class="s005CC579B8FF">0</b>) / |(ContinuousLinearMap.toSpanSingleton ℝ u).det| = <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l343">    rw [integral_congr_ae (g := <b class="sD73A49F97583">fun</b> _ =&gt; (<b class="s005CC579B8FF">1</b> : ℝ)) (hne.mono <b class="sD73A49F97583">fun</b> u hu =&gt; ?_), setIntegral_const]</span>
+<span data-line id="l344">    · norm_num [measureReal_def]</span>
+<span data-line id="l345">    · simp only [hS0, ContinuousLinearMap.det_toSpanSingleton]</span>
+<span data-line id="l346">      exact div_self (abs_ne_zero.<b class="s005CC579B8FF">2</b> hu)</span>
+<span data-line id="l347">  rw [h2] at h</span>
+<span data-line id="l348">  refine h.congr <b class="sD73A49F97583">fun</b> σ =&gt; ?_</span>
+<span data-line id="l349">  <b class="sD73A49F97583">have</b> hsub : (Icc (-<b class="s005CC579B8FF">1</b> : ℝ) <b class="s005CC579B8FF">1</b> ×ˢ univ) ∩ S ⊆ box := <b class="sD73A49F97583">fun</b> p hp =&gt; ⟨hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, abs_le.<b class="s005CC579B8FF">1</b> ((hle p hp.<b class="s005CC579B8FF">2</b>).trans (abs_le.<b class="s005CC579B8FF">2</b> hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>))⟩</span>
+<span data-line id="l350">  <b class="sD73A49F97583">have</b> hF := integrableOn_cross continuous_slope hsub σ</span>
+<span data-line id="l351">  rw [crossMass, ← setIntegral_indicator hS, Measure.volume_eq_prod, setIntegral_prod]</span>
+<span data-line id="l352">  · rw [← integral_const_mul]</span>
+<span data-line id="l353">    refine integral_congr_ae (Eventually.of_forall <b class="sD73A49F97583">fun</b> u =&gt; ?_)</span>
+<span data-line id="l354">    simp only [mass, finrank_self, pow_one, setIntegral_univ]</span>
+<span data-line id="l355">    rw [← integral_indicator (hS.preimage measurable_prodMk_left)]</span>
+<span data-line id="l356">    rfl</span>
+<span data-line id="l357">  · rw [← Measure.volume_eq_prod]</span>
+<span data-line id="l358">    rwa [IntegrableOn, integrable_indicator_iff hS, IntegrableOn, Measure.restrict_restrict hS, inter_comm]</span>
+<span data-line id="l359"></span>
+<span data-line id="l360"><b class="s6A737D6A737D">/-- **With the coarea factor in the energy the crossing is repaired**: the scaled mass in the square tends to the length `4` of the two lines, times the constant of</b></span>
+<span data-line id="l361"><b class="s6A737D6A737D">the Gaussian. -/</b></span>
+<span data-line id="l362"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">crossMass_corrected</b> : Tendsto (crossMass slope box) (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) (𝓝 (total ℝ * <b class="s005CC579B8FF">4</b>)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l363">  set S₁ : Set (ℝ × ℝ) := {p | |p.<b class="s005CC579B8FF">2</b>| ≤ |p.<b class="s005CC579B8FF">1</b>|} <b class="sD73A49F97583">with</b> hS₁</span>
+<span data-line id="l364">  set S₂ : Set (ℝ × ℝ) := {p | |p.<b class="s005CC579B8FF">2</b>| &lt; |p.<b class="s005CC579B8FF">1</b>|} <b class="sD73A49F97583">with</b> hS₂</span>
+<span data-line id="l365">  <b class="sD73A49F97583">have</b> hm₁ : MeasurableSet S₁ := measurableSet_le (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l366">  <b class="sD73A49F97583">have</b> hm₂ : MeasurableSet S₂ := measurableSet_lt (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">by</b> fun_prop)</span>
+<span data-line id="l367">  <b class="sD73A49F97583">have</b> hn₂ : ∀ u : ℝ, u ≠ <b class="s005CC579B8FF">0</b> → Prod.mk u ⁻¹&#039; S₂ ∈ 𝓝 (<b class="s005CC579B8FF">0</b> : ℝ) := <b class="sD73A49F97583">fun</b> u hu =&gt;</span>
+<span data-line id="l368">    (continuous_abs.tendsto (<b class="s005CC579B8FF">0</b> : ℝ)).eventually_lt_const (<b class="sD73A49F97583">by</b> rw [abs_zero]; exact abs_pos.<b class="s005CC579B8FF">2</b> hu)</span>
+<span data-line id="l369">  <b class="sD73A49F97583">have</b> h1 := half_tendsto hm₁ (<b class="sD73A49F97583">fun</b> p hp =&gt; hp) <b class="sD73A49F97583">fun</b> u hu =&gt; mem_of_superset (hn₂ u hu) <b class="sD73A49F97583">fun</b> v (hv : |v| &lt; |u|) =&gt; (hv.le : |v| ≤ |u|)</span>
+<span data-line id="l370">  <b class="sD73A49F97583">have</b> h2 := half_tendsto hm₂ (<b class="sD73A49F97583">fun</b> p hp =&gt; le_of_lt hp) hn₂</span>
+<span data-line id="l371">  <b class="sD73A49F97583">have</b> h3 := h1.add h2</span>
+<span data-line id="l372">  rw [<b class="sD73A49F97583">show</b> total ℝ * <b class="s005CC579B8FF">2</b> + total ℝ * <b class="s005CC579B8FF">2</b> = total ℝ * <b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">by</b> ring] at h3</span>
+<span data-line id="l373">  refine h3.congr <b class="sD73A49F97583">fun</b> σ =&gt; ?_</span>
+<span data-line id="l374">  <b class="sD73A49F97583">have</b> hF := integrableOn_cross continuous_slope Subset.rfl σ</span>
+<span data-line id="l375">  <b class="sD73A49F97583">have</b> e1 : (Icc (-<b class="s005CC579B8FF">1</b> : ℝ) <b class="s005CC579B8FF">1</b> ×ˢ univ) ∩ S₁ = box ∩ S₁ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l376">    ext p</span>
+<span data-line id="l377">    exact ⟨<b class="sD73A49F97583">fun</b> hp =&gt; ⟨⟨hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, abs_le.<b class="s005CC579B8FF">1</b> (le_trans hp.<b class="s005CC579B8FF">2</b> (abs_le.<b class="s005CC579B8FF">2</b> hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>))⟩, hp.<b class="s005CC579B8FF">2</b>⟩, <b class="sD73A49F97583">fun</b> hp =&gt; ⟨⟨hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>, mem_univ _⟩, hp.<b class="s005CC579B8FF">2</b>⟩⟩</span>
+<span data-line id="l378">  <b class="sD73A49F97583">have</b> e2 : (Prod.swap : ℝ × ℝ → ℝ × ℝ) ⁻¹&#039; ((Icc (-<b class="s005CC579B8FF">1</b> : ℝ) <b class="s005CC579B8FF">1</b> ×ˢ univ) ∩ S₂) = box \ S₁ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l379">    ext p</span>
+<span data-line id="l380">    constructor</span>
+<span data-line id="l381">    · intro hp</span>
+<span data-line id="l382">      <b class="sD73A49F97583">have</b> h4 : |p.<b class="s005CC579B8FF">1</b>| &lt; |p.<b class="s005CC579B8FF">2</b>| := hp.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l383">      exact ⟨⟨abs_le.<b class="s005CC579B8FF">1</b> (h4.le.trans (abs_le.<b class="s005CC579B8FF">2</b> hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>)), hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>⟩, not_le.<b class="s005CC579B8FF">2</b> h4⟩</span>
+<span data-line id="l384">    · intro hp</span>
+<span data-line id="l385">      exact ⟨⟨hp.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>, mem_univ _⟩, (not_le.<b class="s005CC579B8FF">1</b> hp.<b class="s005CC579B8FF">2</b> : |p.<b class="s005CC579B8FF">1</b>| &lt; |p.<b class="s005CC579B8FF">2</b>|)⟩</span>
+<span data-line id="l386">  <b class="sD73A49F97583">have</b> h5 : crossMass slope ((Icc (-<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">1</b> ×ˢ univ) ∩ S₂) σ = crossMass slope (box \ S₁) σ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l387">    <b class="sD73A49F97583">have</b> h6 := (Measure.measurePreserving_swap (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))).setIntegral_preimage_emb</span>
+<span data-line id="l388">      (MeasurableEquiv.prodComm (α := ℝ) (β := ℝ)).measurableEmbedding (<b class="sD73A49F97583">fun</b> p : ℝ × ℝ =&gt; gauss (σ⁻¹ * (p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b>)) * slope p) ((Icc (-<b class="s005CC579B8FF">1</b>) <b class="s005CC579B8FF">1</b> ×ˢ univ) ∩ S₂)</span>
+<span data-line id="l389">    rw [e2] at h6</span>
+<span data-line id="l390">    <b class="sD73A49F97583">have</b> h7 : ∀ p : ℝ × ℝ, gauss (σ⁻¹ * (p.swap.<b class="s005CC579B8FF">1</b> * p.swap.<b class="s005CC579B8FF">2</b>)) * slope p.swap = gauss (σ⁻¹ * (p.<b class="s005CC579B8FF">1</b> * p.<b class="s005CC579B8FF">2</b>)) * slope p := <b class="sD73A49F97583">fun</b> p =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l391">      simp only [Prod.fst_swap, Prod.snd_swap, slope]</span>
+<span data-line id="l392">      rw [mul_comm p.<b class="s005CC579B8FF">2</b>, add_comm (p.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>)]</span>
+<span data-line id="l393">    simp only [h7] at h6</span>
+<span data-line id="l394">    exact congrArg (σ⁻¹ * ·) h6.symm</span>
+<span data-line id="l395">  rw [h5, e1, crossMass, crossMass, crossMass, ← mul_add, integral_inter_add_sdiff hm₁ hF]</span>
+<span data-line id="l396"></span>
+<span data-line id="l397"><b class="sD73A49F97583">end</b> Cross</span>
+<span data-line id="l398"></span>
+<span data-line id="l399"><b class="sD73A49F97583">end</b> Lenticulum.GeometryMass</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

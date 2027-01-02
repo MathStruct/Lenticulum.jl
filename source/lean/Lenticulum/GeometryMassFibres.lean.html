@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GeometryMassFibres.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="GeometryMassFibres.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/GeometryMassFibres.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/GeometryMassFibres.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">GeometryMassFibres.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/GeometryMassFibres.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/8c5975cefe5c5305ed0e29f37e7ac0a3883b680f/lean/Lenticulum/GeometryMassFibres.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.GeometryMass</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.InnerProductSpace.ProdL2</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.LinearAlgebra.Matrix.SchurComplement</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Geometry and mass, II: relations of positive dimension</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">Vault note: `Relation Learners/Geometry and Mass of a Relation`. Fewer equations than unknowns.</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `tendsto_tube`: for a relation that is a graph `v = c u`, the mass near it tends to the integral of `f / |det (∂r / ∂v)|` over `u`.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `coarea_eq_chart`: the coarea factor is that determinant times the factor of the volume of the graph, so the same limit is the integral of `f / J` over the</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">  volume of the relation. The area formula for graphs, which this last step needs, is not proved here.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `linear_coarea`: the coarea formula for a linear residual, with the factor `√ det (A Aᵀ)`.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l15"></span>
+<span data-line id="l16"><b class="sD73A49F97583">open</b> MeasureTheory Filter Set Metric Module</span>
+<span data-line id="l17"><b class="sD73A49F97583">open scoped</b> Topology InnerProductSpace ENNReal</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">namespace</b> Lenticulum.GeometryMass</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">variable</b> {V : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="s6A737D6A737D">/-! ### A relation of positive dimension -/</b></span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_exp_scaled</b> {κ : ℝ} (hκ : <b class="s005CC579B8FF">0</b> &lt; κ) : ∫ t : V, Real.exp (-(κ ^ <b class="s005CC579B8FF">2</b> / <b class="s005CC579B8FF">2</b>) * ‖t‖ ^ <b class="s005CC579B8FF">2</b>) = total V / κ ^ finrank ℝ V := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l26">  <b class="sD73A49F97583">have</b> h := Measure.integral_comp_smul (volume : Measure V) (gauss : V → ℝ) κ</span>
+<span data-line id="l27">  rw [abs_of_pos (inv_pos.<b class="s005CC579B8FF">2</b> (pow_pos hκ _)), smul_eq_mul] at h</span>
+<span data-line id="l28">  rw [<b class="sD73A49F97583">show</b> total V = ∫ v : V, gauss v <b class="sD73A49F97583">from</b> rfl, div_eq_inv_mul (∫ v : V, gauss v), ← h]</span>
+<span data-line id="l29">  refine integral_congr_ae (Eventually.of_forall <b class="sD73A49F97583">fun</b> t =&gt; ?_)</span>
+<span data-line id="l30">  simp only [gauss, norm_smul, Real.norm_eq_abs, abs_of_pos hκ]</span>
+<span data-line id="l31">  congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l32">  ring</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mass_bound</b> {r : V → V} {f : V → ℝ} {S : Set V} {c : V} {κ C : ℝ} (hS : MeasurableSet S) (hκ : <b class="s005CC579B8FF">0</b> &lt; κ) (hr : ∀ x ∈ S, κ * ‖x - c‖ ≤ ‖r x‖)</span>
+<span data-line id="l35">    (hf : ∀ x ∈ S, |f x| ≤ C) (hC : <b class="s005CC579B8FF">0</b> ≤ C) {σ : ℝ} (hσ : <b class="s005CC579B8FF">0</b> &lt; σ) : ‖mass r f S σ‖ ≤ total V * (C / κ ^ finrank ℝ V) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l36">  rw [mass_eq hS c hσ]</span>
+<span data-line id="l37">  refine (norm_integral_le_of_norm_le ((integrable_exp_sq (<b class="sD73A49F97583">by</b> positivity)).mul_const C)</span>
+<span data-line id="l38">    (Eventually.of_forall <b class="sD73A49F97583">fun</b> t =&gt; indicator_bound hκ hr hf hC hσ t)).trans_eq ?_</span>
+<span data-line id="l39">  rw [integral_mul_const, integral_exp_scaled hκ]</span>
+<span data-line id="l40">  ring</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="s6A737D6A737D">/-- **The volume correction along a relation.** The state is `(u, v)`, the relation is the graph `v = c u`, and `A u` is the derivative of the residual in `v`.</b></span>
+<span data-line id="l43"><b class="s6A737D6A737D">As the width goes to zero, the mass that `f` puts near the relation tends to the integral of `f / |det (A u)|` over `u`. The residual may grow at a rate `κ u` that</b></span>
+<span data-line id="l44"><b class="s6A737D6A737D">is not bounded below, as long as `C / κ ^ n` is integrable. -/</b></span>
+<span data-line id="l45"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tendsto_tube</b> {U : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace U] {ν : Measure U} {r : U → V → V} {f : U → V → ℝ} {S : Set (U × V)} {c : U → V}</span>
+<span data-line id="l46">    {A : U → V →L[ℝ] V} {κ C : U → ℝ} (hS : MeasurableSet S) (hr : Measurable (Function.uncurry r)) (hf : Measurable (Function.uncurry f))</span>
+<span data-line id="l47">    (hc : ∀ᵐ u ∂ν, Prod.mk u ⁻¹&#039; S ∈ 𝓝 (c u)) (h0 : ∀ᵐ u ∂ν, r u (c u) = <b class="s005CC579B8FF">0</b>) (hA : ∀ᵐ u ∂ν, HasFDerivAt (r u) (A u) (c u)) (hd : ∀ᵐ u ∂ν, (A u).det ≠ <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l48">    (hκ : ∀ᵐ u ∂ν, <b class="s005CC579B8FF">0</b> &lt; κ u) (hg : ∀ᵐ u ∂ν, ∀ v, (u, v) ∈ S → κ u * ‖v - c u‖ ≤ ‖r u v‖) (hfc : ∀ᵐ u ∂ν, ContinuousAt (f u) (c u))</span>
+<span data-line id="l49">    (hC : ∀ᵐ u ∂ν, ∀ v, (u, v) ∈ S → |f u v| ≤ C u) (hi : Integrable (<b class="sD73A49F97583">fun</b> u =&gt; C u / κ u ^ finrank ℝ V) ν) :</span>
+<span data-line id="l50">    Tendsto (<b class="sD73A49F97583">fun</b> σ =&gt; ∫ u, mass (r u) (f u) (Prod.mk u ⁻¹&#039; S) σ ∂ν) (𝓝[&gt;] <b class="s005CC579B8FF">0</b>) (𝓝 (total V * ∫ u, f u (c u) / |(A u).det| ∂ν)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l51">  <b class="sD73A49F97583">have</b> hSu : ∀ u, MeasurableSet (Prod.mk u ⁻¹&#039; S) := <b class="sD73A49F97583">fun</b> u =&gt; hS.preimage measurable_prodMk_left</span>
+<span data-line id="l52">  rw [← integral_const_mul]</span>
+<span data-line id="l53">  refine tendsto_integral_filter_of_dominated_convergence (<b class="sD73A49F97583">fun</b> u =&gt; total V * (C u / κ u ^ finrank ℝ V)) ?_ ?_ (hi.const_mul _) ?_</span>
+<span data-line id="l54">  · refine Eventually.of_forall <b class="sD73A49F97583">fun</b> σ =&gt; ?_</span>
+<span data-line id="l55">    <b class="sD73A49F97583">have</b> h1 : Measurable <b class="sD73A49F97583">fun</b> p : U × V =&gt; S.indicator (<b class="sD73A49F97583">fun</b> p =&gt; gauss (σ⁻¹ • r p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) * f p.<b class="s005CC579B8FF">1</b> p.<b class="s005CC579B8FF">2</b>) p :=</span>
+<span data-line id="l56">      ((continuous_gauss.measurable.comp (hr.const_smul σ⁻¹)).mul hf).indicator hS</span>
+<span data-line id="l57">    <b class="sD73A49F97583">have</b> h2 := (h1.stronglyMeasurable.integral_prod_right&#039; (ν := (volume : Measure V))).const_mul (σ ^ finrank ℝ V)⁻¹</span>
+<span data-line id="l58">    refine h2.aestronglyMeasurable.congr (Eventually.of_forall <b class="sD73A49F97583">fun</b> u =&gt; ?_)</span>
+<span data-line id="l59">    simp only [mass]</span>
+<span data-line id="l60">    rw [← integral_indicator (hSu u)]</span>
+<span data-line id="l61">    rfl</span>
+<span data-line id="l62">  · filter_upwards [self_mem_nhdsWithin] <b class="sD73A49F97583">with</b> σ hσ</span>
+<span data-line id="l63">    filter_upwards [hκ, hg, hC, hc] <b class="sD73A49F97583">with</b> u h1 h2 h3 h4</span>
+<span data-line id="l64">    <b class="sD73A49F97583">have</b> h5 : (u, c u) ∈ S := mem_preimage.<b class="s005CC579B8FF">1</b> (mem_of_mem_nhds h4)</span>
+<span data-line id="l65">    exact mass_bound (hSu u) h1 h2 h3 ((abs_nonneg _).trans (h3 _ h5)) hσ</span>
+<span data-line id="l66">  · filter_upwards [hc, h0, hA, hd, hκ, hg, hfc, hC] <b class="sD73A49F97583">with</b> u h1 h2 h3 h4 h5 h6 h7 h8</span>
+<span data-line id="l67">    exact tendsto_root (hSu u) h1 h2 h3 h4 h5 h6 (hr.comp measurable_prodMk_left).aestronglyMeasurable (hf.comp measurable_prodMk_left).aestronglyMeasurable h7 h8</span>
+<span data-line id="l68"></span>
+<span data-line id="l69"><b class="s6A737D6A737D">/-- **From the coordinate `u` to the volume of the relation.** Let `[B C]` be the derivative of the residual in `(u, v)` and `D` that of the graph, so `B = -C D`.</b></span>
+<span data-line id="l70"><b class="s6A737D6A737D">Then the coarea factor `det ([B C] [B C]ᵀ)` is `det C ²` times the factor `det (1 + Dᵀ D)` of the volume of the graph. -/</b></span>
+<span data-line id="l71"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">coarea_eq_chart</b> {m k : <b class="sD73A49F97583">Type</b>*} [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k] (C : Matrix m m ℝ) (D : Matrix m k ℝ) :</span>
+<span data-line id="l72">    (Matrix.fromCols (-(C * D)) C * (Matrix.fromCols (-(C * D)) C).transpose).det = C.det ^ <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> + D.transpose * D).det := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l73">  <b class="sD73A49F97583">have</b> h1 : Matrix.fromCols (-(C * D)) C * (Matrix.fromCols (-(C * D)) C).transpose = C * (<b class="s005CC579B8FF">1</b> + D * D.transpose) * C.transpose := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l74">    rw [Matrix.transpose_fromCols, Matrix.fromCols_mul_fromRows, Matrix.transpose_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg, Matrix.transpose_mul]</span>
+<span data-line id="l75">    simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.mul_assoc]</span>
+<span data-line id="l76">    abel</span>
+<span data-line id="l77">  rw [h1, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, Matrix.det_one_add_mul_comm]</span>
+<span data-line id="l78">  ring</span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="s6A737D6A737D">/-! ### Linear residuals: the coarea formula -/</b></span>
+<span data-line id="l81"></span>
+<span data-line id="l82"><b class="sD73A49F97583">section</b> Linear</span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="sD73A49F97583">variable</b> {W : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W] [MeasurableSpace W] [BorelSpace W]</span>
+<span data-line id="l85"></span>
+<span data-line id="l86"><b class="s6A737D6A737D">/-- The coarea factor of a linear residual: `√ det (A Aᵀ)`. -/</b></span>
+<span data-line id="l87"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">coarea</b> (A : V →L[ℝ] W) : ℝ := √ (A.comp (ContinuousLinearMap.adjoint A)).det</span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="s6A737D6A737D">/-- **The coarea formula for a linear residual** with more unknowns than equations. The integral over the states is one over the levels `w` and along the level</b></span>
+<span data-line id="l90"><b class="s6A737D6A737D">sets `s w + ker A`, divided by the coarea factor. `s` is any linear right inverse. -/</b></span>
+<span data-line id="l91"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">linear_coarea</b> {A : V →L[ℝ] W} (hA : Function.Surjective A) {s : W →L[ℝ] V} (hs : ∀ w, A (s w) = w) {F : V → ℝ≥<b class="s005CC579B8FF">0</b>∞} (hF : Measurable F) :</span>
+<span data-line id="l92">    <b class="s005CC579B8FF">0</b> &lt; coarea A ∧ ∫⁻ x, F x = (ENNReal.ofReal (coarea A))⁻¹ * ∫⁻ w, ∫⁻ k : LinearMap.ker (A : V →ₗ[ℝ] W), F (s w + k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l93">  set K := LinearMap.ker (A : V →ₗ[ℝ] W) <b class="sD73A49F97583">with</b> hK</span>
+<span data-line id="l94">  <b class="sD73A49F97583">have</b> hmemK : ∀ x, x ∈ K ↔ A x = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> x =&gt; LinearMap.mem_ker</span>
+<span data-line id="l95">  <b class="sD73A49F97583">have</b> hdim : finrank ℝ W = finrank ℝ Kᗮ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l96">    <b class="sD73A49F97583">have</b> h1 := K.finrank_add_finrank_orthogonal</span>
+<span data-line id="l97">    <b class="sD73A49F97583">have</b> h2 := (A : V →ₗ[ℝ] W).finrank_range_add_finrank_ker</span>
+<span data-line id="l98">    rw [LinearMap.range_eq_top.<b class="s005CC579B8FF">2</b> hA, finrank_top, ← hK] at h2</span>
+<span data-line id="l99">    omega</span>
+<span data-line id="l100">  <b class="sD73A49F97583">let</b> φ : W ≃ₗᵢ[ℝ] Kᗮ := (stdOrthonormalBasis ℝ W).equiv (stdOrthonormalBasis ℝ Kᗮ) (finCongr hdim)</span>
+<span data-line id="l101">  <b class="sD73A49F97583">let</b> B : W →L[ℝ] W := A.comp (Kᗮ.subtypeL.comp (φ : W →L[ℝ] Kᗮ))</span>
+<span data-line id="l102">  <b class="sD73A49F97583">have</b> hBA : ∀ w, B w = A (φ w : V) := <b class="sD73A49F97583">fun</b> w =&gt; rfl</span>
+<span data-line id="l103">  -- `B Bᵀ = A Aᵀ`</span>
+<span data-line id="l104">  <b class="sD73A49F97583">have</b> hadj : ∀ w, ((φ (ContinuousLinearMap.adjoint B w) : Kᗮ) : V) = ContinuousLinearMap.adjoint A w := <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l105">    <b class="sD73A49F97583">have</b> hmem : ContinuousLinearMap.adjoint A w ∈ Kᗮ := (Submodule.mem_orthogonal _ _).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> k hk =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l106">      rw [ContinuousLinearMap.adjoint_inner_right, (hmemK k).<b class="s005CC579B8FF">1</b> hk, inner_zero_left]</span>
+<span data-line id="l107">    <b class="sD73A49F97583">have</b> h1 : ContinuousLinearMap.adjoint B w = φ.symm ⟨_, hmem⟩ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l108">      refine ext_inner_right ℝ <b class="sD73A49F97583">fun</b> v =&gt; ?_</span>
+<span data-line id="l109">      rw [ContinuousLinearMap.adjoint_inner_left, hBA, ← ContinuousLinearMap.adjoint_inner_left, ← φ.inner_map_map (φ.symm _), φ.apply_symm_apply]</span>
+<span data-line id="l110">      rfl</span>
+<span data-line id="l111">    rw [h1, φ.apply_symm_apply]</span>
+<span data-line id="l112">  <b class="sD73A49F97583">have</b> hBB : B.comp (ContinuousLinearMap.adjoint B) = A.comp (ContinuousLinearMap.adjoint A) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l113">    ext1 w</span>
+<span data-line id="l114">    simp only [ContinuousLinearMap.comp_apply]</span>
+<span data-line id="l115">    rw [hBA, hadj]</span>
+<span data-line id="l116">  <b class="sD73A49F97583">have</b> hBinj : Function.Injective B := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l117">    refine (injective_iff_map_eq_zero _).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> w hw =&gt; ?_</span>
+<span data-line id="l118">    <b class="sD73A49F97583">have</b> h1 : ((φ w : Kᗮ) : V) ∈ K := (hmemK _).<b class="s005CC579B8FF">2</b> hw</span>
+<span data-line id="l119">    <b class="sD73A49F97583">have</b> h2 := Submodule.inner_right_of_mem_orthogonal h1 (φ w).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l120">    <b class="sD73A49F97583">have</b> h3 : φ w = <b class="s005CC579B8FF">0</b> := Subtype.ext (inner_self_eq_zero.<b class="s005CC579B8FF">1</b> h2)</span>
+<span data-line id="l121">    simpa using h3</span>
+<span data-line id="l122">  <b class="sD73A49F97583">have</b> hBdet : B.det ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l123">    <b class="sD73A49F97583">have</b> := LinearMap.det_eq_zero_iff_ker_ne_bot.<b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">show</b> LinearMap.det (B : W →ₗ[ℝ] W) = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">from</b> h)</span>
+<span data-line id="l124">    exact this (LinearMap.ker_eq_bot.<b class="s005CC579B8FF">2</b> hBinj)</span>
+<span data-line id="l125">  <b class="sD73A49F97583">have</b> hco : coarea A = |B.det| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l126">    <b class="sD73A49F97583">have</b> h1 : (B.comp (ContinuousLinearMap.adjoint B)).det = B.det * (ContinuousLinearMap.adjoint B).det := LinearMap.det_comp _ _</span>
+<span data-line id="l127">    <b class="sD73A49F97583">have</b> h2 : (ContinuousLinearMap.adjoint B).det = B.det := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l128">      change LinearMap.det (LinearMap.adjoint (B : W →ₗ[ℝ] W)) = LinearMap.det (B : W →ₗ[ℝ] W)</span>
+<span data-line id="l129">      <b class="sD73A49F97583">let</b> b := stdOrthonormalBasis ℝ W</span>
+<span data-line id="l130">      rw [← LinearMap.det_toMatrix b.toBasis, ← LinearMap.det_toMatrix b.toBasis, LinearMap.toMatrix_adjoint, Matrix.det_conjTranspose, star_trivial]</span>
+<span data-line id="l131">    rw [coarea, ← hBB, h1, h2, Real.sqrt_mul_self_eq_abs]</span>
+<span data-line id="l132">  refine ⟨hco ▸ abs_pos.<b class="s005CC579B8FF">2</b> hBdet, ?_⟩</span>
+<span data-line id="l133">  -- the integral over the states, split along the kernel</span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> h1 : ∫⁻ x, F x = ∫⁻ p : Kᗮ, ∫⁻ k : K, F (k + p) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l135">    <b class="sD73A49F97583">have</b> hm := (WithLp.volume_preserving_ofLp K Kᗮ).comp K.orthogonalDecomposition.measurePreserving</span>
+<span data-line id="l136">    <b class="sD73A49F97583">have</b> hg : Measurable <b class="sD73A49F97583">fun</b> p : K × Kᗮ =&gt; F (p.<b class="s005CC579B8FF">1</b> + p.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l137">    <b class="sD73A49F97583">have</b> h := hm.lintegral_comp hg</span>
+<span data-line id="l138">    rw [Measure.volume_eq_prod, lintegral_prod_symm&#039; _ hg] at h</span>
+<span data-line id="l139">    rw [← h]</span>
+<span data-line id="l140">    refine lintegral_congr <b class="sD73A49F97583">fun</b> x =&gt; ?_</span>
+<span data-line id="l141">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l142">    simp</span>
+<span data-line id="l143">  <b class="sD73A49F97583">have</b> h2 : ∫⁻ p : Kᗮ, ∫⁻ k : K, F (k + p) = ∫⁻ w : W, ∫⁻ k : K, F (k + (φ w : V)) :=</span>
+<span data-line id="l144">    (φ.measurePreserving.lintegral_comp (f := <b class="sD73A49F97583">fun</b> p : Kᗮ =&gt; ∫⁻ k : K, F (k + p))</span>
+<span data-line id="l145">      (Measurable.lintegral_prod_right&#039; (f := <b class="sD73A49F97583">fun</b> p : Kᗮ × K =&gt; F (p.<b class="s005CC579B8FF">2</b> + p.<b class="s005CC579B8FF">1</b>)) (<b class="sD73A49F97583">by</b> fun_prop))).symm</span>
+<span data-line id="l146">  <b class="sD73A49F97583">have</b> h3 : ∀ w, ∫⁻ k : K, F (k + (φ w : V)) = ∫⁻ k : K, F (s (B w) + k) := <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l147">    <b class="sD73A49F97583">have</b> hd : s (B w) - φ w ∈ K := (hmemK _).<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> rw [map_sub, hs, hBA, sub_self])</span>
+<span data-line id="l148">    rw [← lintegral_add_right_eq_self (<b class="sD73A49F97583">fun</b> k : K =&gt; F (k + (φ w : V))) ⟨_, hd⟩]</span>
+<span data-line id="l149">    refine lintegral_congr <b class="sD73A49F97583">fun</b> k =&gt; ?_</span>
+<span data-line id="l150">    congr <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l151">    simp only [Submodule.coe_add]</span>
+<span data-line id="l152">    abel</span>
+<span data-line id="l153">  <b class="sD73A49F97583">have</b> hG : Measurable <b class="sD73A49F97583">fun</b> w : W =&gt; ∫⁻ k : K, F (s w + k) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l154">    refine Measurable.lintegral_prod_right&#039; (f := <b class="sD73A49F97583">fun</b> p : W × K =&gt; F (s p.<b class="s005CC579B8FF">1</b> + p.<b class="s005CC579B8FF">2</b>)) ?_</span>
+<span data-line id="l155">    fun_prop</span>
+<span data-line id="l156">  rw [h1, h2, lintegral_congr h3, hco, ← lintegral_map hG B.continuous.measurable]</span>
+<span data-line id="l157">  <b class="sD73A49F97583">have</b> h4 := Measure.map_linearMap_addHaar_eq_smul_addHaar (volume : Measure W) (f := (B : W →ₗ[ℝ] W)) hBdet</span>
+<span data-line id="l158">  rw [<b class="sD73A49F97583">show</b> (volume : Measure W).map B = (volume : Measure W).map (B : W →ₗ[ℝ] W) <b class="sD73A49F97583">from</b> rfl, h4, lintegral_smul_measure, smul_eq_mul, abs_inv,</span>
+<span data-line id="l159">    ENNReal.ofReal_inv_of_pos (abs_pos.<b class="s005CC579B8FF">2</b> hBdet)]</span>
+<span data-line id="l160"></span>
+<span data-line id="l161"><b class="sD73A49F97583">end</b> Linear</span>
+<span data-line id="l162"></span>
+<span data-line id="l163"><b class="sD73A49F97583">end</b> Lenticulum.GeometryMass</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

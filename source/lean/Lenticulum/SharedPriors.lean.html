@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SharedPriors.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="SharedPriors.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/SharedPriors.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/SharedPriors.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">SharedPriors.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/SharedPriors.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/8c5975cefe5c5305ed0e29f37e7ac0a3883b680f/lean/Lenticulum/SharedPriors.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.BeliefExchange</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Tactic</span>
+<span data-line id="l3"></span>
+<span data-line id="l4"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l5"><b class="s6A737D6A737D"># Gluing two joint laws along a shared variable</b></span>
+<span data-line id="l6"></span>
+<span data-line id="l7"><b class="s6A737D6A737D">`vault/Foundations/Gluing Models with a Shared Prior.md`. Finite types `X`, `Y`, `Z`; one model has the joint law `p x y`, the other `q y z`, and `Y` is shared. The prior of</b></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`y` is `colPrior p` in the first model and `rowPrior q` in the second (`BeliefExchange.lean`).</b></span>
+<span data-line id="l9"></span>
+<span data-line id="l10"><b class="s6A737D6A737D">* `glue p q x y z = p x y * q y z / colPrior p y`, which is 0 where the prior is 0 (Lean&#039;s `a / 0 = 0`). `eq_zero_of_margXY`: every other joint is 0 there too.</b></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* **Equal priors**: `glue_law`, `margXY_glue`, `margYZ_glue`, `condIndep_glue`, `glue_unique`, `existsUnique_glue`. `exists_joint_iff`: a joint exists only if the priors are equal.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* **Unequal priors**: `margYZ_glue_iff`, `glue_law_iff`: the formula still gives a law, now with the prior of `q`, exactly if that prior vanishes wherever the one of `p` does.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">  `glue_eq_fused`: a posterior enters divided by the prior of its own model. `likelihood_undetermined`: without absolute continuity the joint law does not determine the answer.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* **Several shared variables and cycles**: `overlap_example`, `chain_glue`, `cycle_example`, `cycle_formula`, `cycle_condIndep_iff`.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">open</b> Finset Function</span>
+<span data-line id="l18"></span>
+<span data-line id="l19"><b class="sD73A49F97583">namespace</b> Lenticulum.SharedPriors</span>
+<span data-line id="l20"></span>
+<span data-line id="l21"><b class="sD73A49F97583">open</b> BeliefExchange</span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">variable</b> {X Y Z W : <b class="sD73A49F97583">Type</b>*} [Fintype X] [Fintype Y] [Fintype Z] [Fintype W]</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="s6A737D6A737D">/-! ### Definitions -/</b></span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="s6A737D6A737D">/-- `p` is a probability law on the pairs. -/</b></span>
+<span data-line id="l28"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsLaw₂</b> (p : X → Y → ℝ) : <b class="sD73A49F97583">Prop</b> := (∀ x y, <b class="s005CC579B8FF">0</b> ≤ p x y) ∧ ∑ x, ∑ y, p x y = <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l29"></span>
+<span data-line id="l30"><b class="s6A737D6A737D">/-- `w` is a probability law on the triples. -/</b></span>
+<span data-line id="l31"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsLaw₃</b> (w : X → Y → Z → ℝ) : <b class="sD73A49F97583">Prop</b> := (∀ x y z, <b class="s005CC579B8FF">0</b> ≤ w x y z) ∧ ∑ x, ∑ y, ∑ z, w x y z = <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l32"></span>
+<span data-line id="l33"><b class="s6A737D6A737D">/-- The marginal on `(x, y)`. -/</b></span>
+<span data-line id="l34"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">margXY</b> (w : X → Y → Z → ℝ) (x : X) (y : Y) : ℝ := ∑ z, w x y z</span>
+<span data-line id="l35"></span>
+<span data-line id="l36"><b class="s6A737D6A737D">/-- The marginal on `(y, z)`. -/</b></span>
+<span data-line id="l37"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">margYZ</b> (w : X → Y → Z → ℝ) (y : Y) (z : Z) : ℝ := ∑ x, w x y z</span>
+<span data-line id="l38"></span>
+<span data-line id="l39"><b class="s6A737D6A737D">/-- The marginal on `(x, z)`. -/</b></span>
+<span data-line id="l40"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">margXZ</b> (w : X → Y → Z → ℝ) (x : X) (z : Z) : ℝ := ∑ y, w x y z</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="s6A737D6A737D">/-- The marginal on `y`. -/</b></span>
+<span data-line id="l43"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">margY</b> (w : X → Y → Z → ℝ) (y : Y) : ℝ := ∑ x, ∑ z, w x y z</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="s6A737D6A737D">/-- `x` and `z` are independent given `y`: `w (x, y, z) w (y) = w (x, y) w (y, z)`. Written without a division, it says nothing about a `y` of mass 0. -/</b></span>
+<span data-line id="l46"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">CondIndep</b> (w : X → Y → Z → ℝ) : <b class="sD73A49F97583">Prop</b> := ∀ x y z, w x y z * margY w y = margXY w x y * margYZ w y z</span>
+<span data-line id="l47"></span>
+<span data-line id="l48"><b class="s6A737D6A737D">/-- `b` is absolutely continuous with respect to `a`: it has no mass where `a` has none. -/</b></span>
+<span data-line id="l49"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">AbsCont</b> (b a : Y → ℝ) : <b class="sD73A49F97583">Prop</b> := ∀ y, a y = <b class="s005CC579B8FF">0</b> → b y = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="s6A737D6A737D">/-- **The gluing** of `p` and `q` along `y`, with the prior of `p` in the denominator. It is 0 where that prior is 0. -/</b></span>
+<span data-line id="l52"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">glue</b> (p : X → Y → ℝ) (q : Y → Z → ℝ) (x : X) (y : Y) (z : Z) : ℝ := p x y * q y z / colPrior p y</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="s6A737D6A737D">/-! ### Marginals -/</b></span>
+<span data-line id="l55"></span>
+<span data-line id="l56">omit [Fintype Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l57"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">colPrior_margXY</b> (w : X → Y → Z → ℝ) : colPrior (margXY w) = margY w := rfl</span>
+<span data-line id="l58"></span>
+<span data-line id="l59">omit [Fintype Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l60"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">rowPrior_margYZ</b> (w : X → Y → Z → ℝ) : rowPrior (margYZ w) = margY w := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l61">  funext y; simp only [rowPrior, margYZ, margY]; exact sum_comm</span>
+<span data-line id="l62"></span>
+<span data-line id="l63"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">sum_margYZ</b> (w : X → Y → Z → ℝ) : ∑ y, ∑ z, margYZ w y z = ∑ x, ∑ y, ∑ z, w x y z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l64">  rw [sum_comm (s := univ (α := X))]</span>
+<span data-line id="l65">  refine sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; ?_</span>
+<span data-line id="l66">  simp only [margYZ]; exact sum_comm</span>
+<span data-line id="l67"></span>
+<span data-line id="l68">omit [Fintype X] [Fintype Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l69"><b class="s6A737D6A737D">/-- **The value at mass 0 is not a choice**: where the prior is 0, every nonnegative joint with the marginal `p` is 0. -/</b></span>
+<span data-line id="l70"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eq_zero_of_margXY</b> [Fintype X] {w : X → Y → Z → ℝ} (hw : ∀ x y z, <b class="s005CC579B8FF">0</b> ≤ w x y z) {p : X → Y → ℝ} (h : margXY w = p) {y : Y} (hy : colPrior p y = <b class="s005CC579B8FF">0</b>) (x : X) (z : Z) :</span>
+<span data-line id="l71">    w x y z = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l72">  subst h</span>
+<span data-line id="l73">  <b class="sD73A49F97583">have</b> h1 : margXY w x y = <b class="s005CC579B8FF">0</b> := eq_zero_of_colPrior (<b class="sD73A49F97583">fun</b> x y =&gt; sum_nonneg <b class="sD73A49F97583">fun</b> z _ =&gt; hw x y z) hy x</span>
+<span data-line id="l74">  exact (sum_eq_zero_iff_of_nonneg <b class="sD73A49F97583">fun</b> z _ =&gt; hw x y z).<b class="s005CC579B8FF">1</b> h1 z (mem_univ z)</span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="s6A737D6A737D">/-! ### Equal priors -/</b></span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="sD73A49F97583">section</b> Glue</span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="sD73A49F97583">variable</b> {p : X → Y → ℝ} {q : Y → Z → ℝ}</span>
+<span data-line id="l81"></span>
+<span data-line id="l82">omit [Fintype Y] [Fintype Z] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l83"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">glue_nonneg</b> (hp : ∀ x y, <b class="s005CC579B8FF">0</b> ≤ p x y) (hq : ∀ y z, <b class="s005CC579B8FF">0</b> ≤ q y z) (x : X) (y : Y) (z : Z) : <b class="s005CC579B8FF">0</b> ≤ glue p q x y z :=</span>
+<span data-line id="l84">  div_nonneg (mul_nonneg (hp x y) (hq y z)) (sum_nonneg <b class="sD73A49F97583">fun</b> x _ =&gt; hp x y)</span>
+<span data-line id="l85"></span>
+<span data-line id="l86">omit [Fintype Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l87"><b class="s6A737D6A737D">/-- In general the first marginal is `p` with its prior exchanged for the one of `q`. -/</b></span>
+<span data-line id="l88"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">margXY_glue_eq</b> (x : X) (y : Y) : margXY (glue p q) x y = p x y / colPrior p y * rowPrior q y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l89">  simp only [margXY, glue, rowPrior, mul_sum]</span>
+<span data-line id="l90">  exact sum_congr rfl <b class="sD73A49F97583">fun</b> z _ =&gt; <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l91"></span>
+<span data-line id="l92">omit [Fintype Y] [Fintype Z] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l93"><b class="s6A737D6A737D">/-- In general the second marginal is `q`, without the states to which `p` gives no mass. -/</b></span>
+<span data-line id="l94"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">margYZ_glue_eq</b> (y : Y) (z : Z) : margYZ (glue p q) y z = <b class="sD73A49F97583">if</b> colPrior p y = <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">then </b><b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">else</b> q y z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l95">  <b class="sD73A49F97583">have</b> h : margYZ (glue p q) y z = colPrior p y * q y z / colPrior p y := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l96">    simp only [margYZ, glue]; rw [← sum_div, ← sum_mul]; rfl</span>
+<span data-line id="l97">  rw [h]</span>
+<span data-line id="l98">  split_ifs <b class="sD73A49F97583">with</b> h0</span>
+<span data-line id="l99">  · simp [h0]</span>
+<span data-line id="l100">  · field_simp</span>
+<span data-line id="l101"></span>
+<span data-line id="l102">omit [Fintype Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l103"><b class="s6A737D6A737D">/-- **The first marginal is `p`.** -/</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">margXY_glue</b> (hp : ∀ x y, <b class="s005CC579B8FF">0</b> ≤ p x y) (h : colPrior p = rowPrior q) : margXY (glue p q) = p := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l105">  funext x y</span>
+<span data-line id="l106">  rw [margXY_glue_eq, ← h]</span>
+<span data-line id="l107">  rcases eq_or_ne (colPrior p y) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> h0 | h0</span>
+<span data-line id="l108">  · simp [h0, eq_zero_of_colPrior hp h0 x]</span>
+<span data-line id="l109">  · field_simp</span>
+<span data-line id="l110"></span>
+<span data-line id="l111">omit [Fintype Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l112"><b class="s6A737D6A737D">/-- **The second marginal is `q` exactly if the prior of `q` is absolutely continuous with respect to the one of `p`.** -/</b></span>
+<span data-line id="l113"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">margYZ_glue_iff</b> (hq : ∀ y z, <b class="s005CC579B8FF">0</b> ≤ q y z) : margYZ (glue p q) = q ↔ AbsCont (rowPrior q) (colPrior p) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l114">  constructor</span>
+<span data-line id="l115">  · intro h y hy</span>
+<span data-line id="l116">    refine sum_eq_zero <b class="sD73A49F97583">fun</b> z _ =&gt; ?_</span>
+<span data-line id="l117">    rw [← h, margYZ_glue_eq, ite_eq_left hy]</span>
+<span data-line id="l118">  · intro h</span>
+<span data-line id="l119">    funext y z</span>
+<span data-line id="l120">    rw [margYZ_glue_eq]</span>
+<span data-line id="l121">    split_ifs <b class="sD73A49F97583">with</b> h0</span>
+<span data-line id="l122">    · exact (eq_zero_of_rowPrior hq (h y h0) z).symm</span>
+<span data-line id="l123">    · rfl</span>
+<span data-line id="l124"></span>
+<span data-line id="l125">omit [Fintype Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l126"><b class="s6A737D6A737D">/-- **The second marginal is `q`.** -/</b></span>
+<span data-line id="l127"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">margYZ_glue</b> (hq : ∀ y z, <b class="s005CC579B8FF">0</b> ≤ q y z) (h : colPrior p = rowPrior q) : margYZ (glue p q) = q :=</span>
+<span data-line id="l128">  (margYZ_glue_iff hq).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b> rw [← h, hy]</span>
+<span data-line id="l129"></span>
+<span data-line id="l130">omit [Fintype Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l131"><b class="s6A737D6A737D">/-- **`x` and `z` are independent given `y`**, whatever the priors. -/</b></span>
+<span data-line id="l132"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">condIndep_glue</b> : CondIndep (glue p q) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l133">  intro x y z</span>
+<span data-line id="l134">  <b class="sD73A49F97583">have</b> h : margY (glue p q) y = ∑ z, margYZ (glue p q) y z := (congrFun (rowPrior_margYZ (glue p q)) y).symm</span>
+<span data-line id="l135">  rw [h, margXY_glue_eq, margYZ_glue_eq]</span>
+<span data-line id="l136">  simp only [margYZ_glue_eq]</span>
+<span data-line id="l137">  split_ifs <b class="sD73A49F97583">with</b> h0</span>
+<span data-line id="l138">  · simp</span>
+<span data-line id="l139">  · rw [glue, rowPrior]; ring</span>
+<span data-line id="l140"></span>
+<span data-line id="l141"><b class="s6A737D6A737D">/-- **The gluing of two laws with the same prior is a law.** -/</b></span>
+<span data-line id="l142"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">glue_law</b> (hp : IsLaw₂ p) (hq : IsLaw₂ q) (h : colPrior p = rowPrior q) : IsLaw₃ (glue p q) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l143">  refine ⟨glue_nonneg hp.<b class="s005CC579B8FF">1</b> hq.<b class="s005CC579B8FF">1</b>, ?_⟩</span>
+<span data-line id="l144">  rw [← sum_margYZ, margYZ_glue hq.<b class="s005CC579B8FF">1</b> h, hq.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l145"></span>
+<span data-line id="l146">omit [Fintype Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l147"><b class="s6A737D6A737D">/-- **Uniqueness**: a nonnegative table with the marginals `p` and `q` under which `x` and `z` are independent given `y` is the gluing. -/</b></span>
+<span data-line id="l148"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">glue_unique</b> {w : X → Y → Z → ℝ} (hw : ∀ x y z, <b class="s005CC579B8FF">0</b> ≤ w x y z) (h1 : margXY w = p) (h2 : margYZ w = q) (hc : CondIndep w) : w = glue p q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l149">  funext x y z</span>
+<span data-line id="l150">  <b class="sD73A49F97583">have</b> hY : margY w y = colPrior p y := <b class="sD73A49F97583">by</b> rw [← h1, colPrior_margXY]</span>
+<span data-line id="l151">  rcases eq_or_ne (colPrior p y) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> h0 | h0</span>
+<span data-line id="l152">  · rw [eq_zero_of_margXY hw h1 h0, glue, h0, div_zero]</span>
+<span data-line id="l153">  · rw [glue, eq_div_iff h0, ← hY, hc, h1, h2]</span>
+<span data-line id="l154"></span>
+<span data-line id="l155"><b class="s6A737D6A737D">/-- **The rule**: two laws with the same prior have exactly one joint law under which `x` and `z` are independent given `y`. -/</b></span>
+<span data-line id="l156"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">existsUnique_glue</b> (hp : IsLaw₂ p) (hq : IsLaw₂ q) (h : colPrior p = rowPrior q) :</span>
+<span data-line id="l157">    ∃! w : X → Y → Z → ℝ, IsLaw₃ w ∧ margXY w = p ∧ margYZ w = q ∧ CondIndep w :=</span>
+<span data-line id="l158">  ⟨glue p q, ⟨glue_law hp hq h, margXY_glue hp.<b class="s005CC579B8FF">1</b> h, margYZ_glue hq.<b class="s005CC579B8FF">1</b> h, condIndep_glue⟩,</span>
+<span data-line id="l159">    <b class="sD73A49F97583">fun</b> _ hw =&gt; glue_unique hw.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> hw.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> hw.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b> hw.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l160"></span>
+<span data-line id="l161"><b class="s6A737D6A737D">/-- **Two laws have a joint law if and only if their priors agree.** -/</b></span>
+<span data-line id="l162"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_joint_iff</b> (hp : IsLaw₂ p) (hq : IsLaw₂ q) :</span>
+<span data-line id="l163">    (∃ w : X → Y → Z → ℝ, IsLaw₃ w ∧ margXY w = p ∧ margYZ w = q) ↔ colPrior p = rowPrior q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l164">  constructor</span>
+<span data-line id="l165">  · rintro ⟨w, -, rfl, rfl⟩</span>
+<span data-line id="l166">    rw [colPrior_margXY, rowPrior_margYZ]</span>
+<span data-line id="l167">  · intro h</span>
+<span data-line id="l168">    obtain ⟨w, hw, -⟩ := existsUnique_glue hp hq h</span>
+<span data-line id="l169">    exact ⟨w, hw.<b class="s005CC579B8FF">1</b>, hw.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, hw.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>⟩</span>
+<span data-line id="l170"></span>
+<span data-line id="l171"><b class="s6A737D6A737D">/-! ### Unequal priors -/</b></span>
+<span data-line id="l172"></span>
+<span data-line id="l173"><b class="s6A737D6A737D">/-- **Exchanging the prior**: for two laws, the formula gives a law exactly if the prior of `q` is absolutely continuous with respect to the one of `p`. It then has the marginal</b></span>
+<span data-line id="l174"><b class="s6A737D6A737D">`q` (`margYZ_glue_iff`). -/</b></span>
+<span data-line id="l175"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">glue_law_iff</b> (hp : IsLaw₂ p) (hq : IsLaw₂ q) : IsLaw₃ (glue p q) ↔ AbsCont (rowPrior q) (colPrior p) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">  constructor</span>
+<span data-line id="l177">  · intro h y hy</span>
+<span data-line id="l178">    <b class="sD73A49F97583">have</b> h1 : ∑ y, ∑ z, margYZ (glue p q) y z = ∑ y, ∑ z, q y z := <b class="sD73A49F97583">by</b> rw [sum_margYZ, h.<b class="s005CC579B8FF">2</b>, hq.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l179">    <b class="sD73A49F97583">have</b> h2 : ∀ y ∈ univ, ∑ z, margYZ (glue p q) y z ≤ ∑ z, q y z := <b class="sD73A49F97583">fun</b> y _ =&gt; sum_le_sum <b class="sD73A49F97583">fun</b> z _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l180">      rw [margYZ_glue_eq]; split_ifs</span>
+<span data-line id="l181">      · exact hq.<b class="s005CC579B8FF">1</b> y z</span>
+<span data-line id="l182">      · exact le_rfl</span>
+<span data-line id="l183">    <b class="sD73A49F97583">have</b> h3 := (sum_eq_sum_iff_of_le h2).<b class="s005CC579B8FF">1</b> h1 y (mem_univ y)</span>
+<span data-line id="l184">    simp only [margYZ_glue_eq, hy, ite_true, sum_const_zero] at h3</span>
+<span data-line id="l185">    exact h3.symm</span>
+<span data-line id="l186">  · intro h</span>
+<span data-line id="l187">    refine ⟨glue_nonneg hp.<b class="s005CC579B8FF">1</b> hq.<b class="s005CC579B8FF">1</b>, ?_⟩</span>
+<span data-line id="l188">    rw [← sum_margYZ, (margYZ_glue_iff hq.<b class="s005CC579B8FF">1</b>).<b class="s005CC579B8FF">2</b> h, hq.<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l189"></span>
+<span data-line id="l190">omit [Fintype Z] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l191"><b class="s6A737D6A737D">/-- **When a posterior supplies a likelihood**: the posterior `p (y | x)` enters the gluing divided by `colPrior p`, the prior it was formed under, and the posterior `q (y | z)` as it</b></span>
+<span data-line id="l192"><b class="s6A737D6A737D">is. The factor in front does not depend on `y`. -/</b></span>
+<span data-line id="l193"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">glue_eq_fused</b> (x : X) (y : Y) (z : Z) (hx : rowPrior p x ≠ <b class="s005CC579B8FF">0</b>) (hz : colPrior q z ≠ <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l194">    glue p q x y z = rowPrior p x * colPrior q z * (p x y / rowPrior p x / colPrior p y * (q y z / colPrior q z)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l195">  rw [glue]; field_simp</span>
+<span data-line id="l196"></span>
+<span data-line id="l197">omit [Fintype Y] [Fintype Z] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l198"><b class="s6A737D6A737D">/-- **Without the division the prior counts once too often.** -/</b></span>
+<span data-line id="l199"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mul_eq_prior_mul_glue</b> (hp : ∀ x y, <b class="s005CC579B8FF">0</b> ≤ p x y) (x : X) (y : Y) (z : Z) : p x y * q y z = colPrior p y * glue p q x y z := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l200">  rcases eq_or_ne (colPrior p y) <b class="s005CC579B8FF">0 </b><b class="sD73A49F97583">with</b> h0 | h0</span>
+<span data-line id="l201">  · simp [h0, eq_zero_of_colPrior hp h0 x]</span>
+<span data-line id="l202">  · rw [glue]; field_simp</span>
+<span data-line id="l203"></span>
+<span data-line id="l204"><b class="sD73A49F97583">end</b> Glue</span>
+<span data-line id="l205"></span>
+<span data-line id="l206"><b class="s6A737D6A737D">/-! ### Examples for two laws -/</b></span>
+<span data-line id="l207"></span>
+<span data-line id="l208"><b class="s6A737D6A737D">/-- The law of two equal fair bits. -/</b></span>
+<span data-line id="l209"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">same</b> : Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → ℝ := ![![<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">0</b>], ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>]]</span>
+<span data-line id="l210"></span>
+<span data-line id="l211"><b class="s6A737D6A737D">/-- The law of two opposite fair bits. -/</b></span>
+<span data-line id="l212"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">opposite</b> : Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → ℝ := ![![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>], ![<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">0</b>]]</span>
+<span data-line id="l213"></span>
+<span data-line id="l214"><b class="s6A737D6A737D">/-- The law of two equal bits that are 0 with probability 9/10. -/</b></span>
+<span data-line id="l215"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">biased</b> : Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → ℝ := ![![<b class="s005CC579B8FF">9</b> / <b class="s005CC579B8FF">10</b>, <b class="s005CC579B8FF">0</b>], ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">10</b>]]</span>
+<span data-line id="l216"></span>
+<span data-line id="l217"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">same_law</b> : IsLaw₂ same := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l218">  refine ⟨<b class="sD73A49F97583">fun</b> x y =&gt; ?_, ?_⟩</span>
+<span data-line id="l219">  · fin_cases x &lt;;&gt; fin_cases y &lt;;&gt; norm_num [same]</span>
+<span data-line id="l220">  · norm_num [same, Fin.sum_univ_two]</span>
+<span data-line id="l221"></span>
+<span data-line id="l222"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">opposite_law</b> : IsLaw₂ opposite := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l223">  refine ⟨<b class="sD73A49F97583">fun</b> x y =&gt; ?_, ?_⟩</span>
+<span data-line id="l224">  · fin_cases x &lt;;&gt; fin_cases y &lt;;&gt; norm_num [opposite]</span>
+<span data-line id="l225">  · norm_num [opposite, Fin.sum_univ_two]</span>
+<span data-line id="l226"></span>
+<span data-line id="l227"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">biased_law</b> : IsLaw₂ biased := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l228">  refine ⟨<b class="sD73A49F97583">fun</b> x y =&gt; ?_, ?_⟩</span>
+<span data-line id="l229">  · fin_cases x &lt;;&gt; fin_cases y &lt;;&gt; norm_num [biased]</span>
+<span data-line id="l230">  · norm_num [biased, Fin.sum_univ_two]</span>
+<span data-line id="l231"></span>
+<span data-line id="l232"><b class="s6A737D6A737D">/-- **Incompatible marginals**: a fair and a biased shared bit have no joint law. The priors are absolutely continuous in both directions, so the formula still gives a law: it</b></span>
+<span data-line id="l233"><b class="s6A737D6A737D">keeps `biased` and changes `same`. -/</b></span>
+<span data-line id="l234"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">incompatible_example</b> :</span>
+<span data-line id="l235">    (¬∃ w : Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → ℝ, IsLaw₃ w ∧ margXY w = same ∧ margYZ w = biased) ∧</span>
+<span data-line id="l236">      IsLaw₃ (glue same biased) ∧ margYZ (glue same biased) = biased ∧ margXY (glue same biased) = biased := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l237">  <b class="sD73A49F97583">have</b> hac : AbsCont (rowPrior biased) (colPrior same) := <b class="sD73A49F97583">fun</b> y hy =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l238">    fin_cases y &lt;;&gt; norm_num [colPrior, same, Fin.sum_univ_two] at hy</span>
+<span data-line id="l239">  refine ⟨?_, (glue_law_iff same_law biased_law).<b class="s005CC579B8FF">2</b> hac, (margYZ_glue_iff biased_law.<b class="s005CC579B8FF">1</b>).<b class="s005CC579B8FF">2</b> hac, ?_⟩</span>
+<span data-line id="l240">  · rw [exists_joint_iff same_law biased_law]</span>
+<span data-line id="l241">    intro h</span>
+<span data-line id="l242">    <b class="sD73A49F97583">have</b> := congrFun h <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l243">    norm_num [colPrior, rowPrior, same, biased, Fin.sum_univ_two] at this</span>
+<span data-line id="l244">  · funext x y</span>
+<span data-line id="l245">    rw [margXY_glue_eq]</span>
+<span data-line id="l246">    fin_cases x &lt;;&gt; fin_cases y &lt;;&gt; norm_num [colPrior, rowPrior, same, biased, Fin.sum_univ_two]</span>
+<span data-line id="l247"></span>
+<span data-line id="l248"><b class="s6A737D6A737D">/-- **Conditional independence is an assumption**: with a shared variable that has one value, `x = z` and `x ≠ z` have the same two marginals. -/</b></span>
+<span data-line id="l249"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">not_unique_example</b> : <b class="sD73A49F97583">let</b> w : Fin <b class="s005CC579B8FF">2</b> → Unit → Fin <b class="s005CC579B8FF">2</b> → ℝ := <b class="sD73A49F97583">fun</b> x _ z =&gt; same x z; <b class="sD73A49F97583">let</b> w&#039; : Fin <b class="s005CC579B8FF">2</b> → Unit → Fin <b class="s005CC579B8FF">2</b> → ℝ := <b class="sD73A49F97583">fun</b> x _ z =&gt; opposite x z</span>
+<span data-line id="l250">    IsLaw₃ w ∧ IsLaw₃ w&#039; ∧ margXY w = margXY w&#039; ∧ margYZ w = margYZ w&#039; ∧ w ≠ w&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l251">  refine ⟨⟨<b class="sD73A49F97583">fun</b> x _ z =&gt; same_law.<b class="s005CC579B8FF">1</b> x z, ?_⟩, ⟨<b class="sD73A49F97583">fun</b> x _ z =&gt; opposite_law.<b class="s005CC579B8FF">1</b> x z, ?_⟩, ?_, ?_, ?_⟩</span>
+<span data-line id="l252">  · simpa using same_law.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l253">  · simpa using opposite_law.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l254">  · funext x _; fin_cases x &lt;;&gt; norm_num [margXY, same, opposite, Fin.sum_univ_two]</span>
+<span data-line id="l255">  · funext _ z; fin_cases z &lt;;&gt; norm_num [margYZ, same, opposite, Fin.sum_univ_two]</span>
+<span data-line id="l256">  · intro h</span>
+<span data-line id="l257">    <b class="sD73A49F97583">have</b> := congrFun (congrFun (congrFun h <b class="s005CC579B8FF">0</b>) ()) <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l258">    norm_num [same, opposite] at this</span>
+<span data-line id="l259"></span>
+<span data-line id="l260"><b class="s6A737D6A737D">/-- **Without absolute continuity the likelihood is not determined.** Two channels `K` and `K&#039;` from `y` to `x` give the same joint law under a prior that never shows `y = 1`,</b></span>
+<span data-line id="l261"><b class="s6A737D6A737D">and different laws of `x` under a fair prior. -/</b></span>
+<span data-line id="l262"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">likelihood_undetermined</b> : <b class="sD73A49F97583">let</b> K : Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → ℝ := ![![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>], ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>]]; <b class="sD73A49F97583">let</b> K&#039; : Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → ℝ := ![![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>], ![<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>]]</span>
+<span data-line id="l263">    <b class="sD73A49F97583">let</b> a : Fin <b class="s005CC579B8FF">2</b> → ℝ := ![<b class="s005CC579B8FF">1</b>, <b class="s005CC579B8FF">0</b>]; <b class="sD73A49F97583">let</b> b : Fin <b class="s005CC579B8FF">2</b> → ℝ := ![<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l264">    (∀ y, ∑ x, K y x = <b class="s005CC579B8FF">1</b>) ∧ (∀ y, ∑ x, K&#039; y x = <b class="s005CC579B8FF">1</b>) ∧ (∀ x y, a y * K y x = a y * K&#039; y x) ∧ ∑ y, b y * K y <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">1</b> ∧ ∑ y, b y * K&#039; y <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l265">  refine ⟨<b class="sD73A49F97583">fun</b> y =&gt; ?_, <b class="sD73A49F97583">fun</b> y =&gt; ?_, <b class="sD73A49F97583">fun</b> x y =&gt; ?_, ?_, ?_⟩</span>
+<span data-line id="l266">  · fin_cases y &lt;;&gt; norm_num [Fin.sum_univ_two]</span>
+<span data-line id="l267">  · fin_cases y &lt;;&gt; norm_num [Fin.sum_univ_two]</span>
+<span data-line id="l268">  · fin_cases x &lt;;&gt; fin_cases y &lt;;&gt; norm_num</span>
+<span data-line id="l269">  · norm_num [Fin.sum_univ_two]</span>
+<span data-line id="l270">  · norm_num [Fin.sum_univ_two]</span>
+<span data-line id="l271"></span>
+<span data-line id="l272"><b class="s6A737D6A737D">/-! ### Several shared variables, chains and cycles -/</b></span>
+<span data-line id="l273"></span>
+<span data-line id="l274"><b class="s6A737D6A737D">/-- **Two shared bits need the same joint law, not the same marginals.** Both models know `(y₁, y₂)`: the first takes them equal, the second opposite. Each bit is fair in both, and</b></span>
+<span data-line id="l275"><b class="s6A737D6A737D">there is no joint law. -/</b></span>
+<span data-line id="l276"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">overlap_example</b> : <b class="sD73A49F97583">let</b> p : Unit → Fin <b class="s005CC579B8FF">2</b> × Fin <b class="s005CC579B8FF">2</b> → ℝ := <b class="sD73A49F97583">fun</b> _ y =&gt; same y.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">2</b>; <b class="sD73A49F97583">let</b> q : Fin <b class="s005CC579B8FF">2</b> × Fin <b class="s005CC579B8FF">2</b> → Unit → ℝ := <b class="sD73A49F97583">fun</b> y _ =&gt; opposite y.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l277">    IsLaw₂ p ∧ IsLaw₂ q ∧ (∀ a, ∑ b, colPrior p (a, b) = ∑ b, rowPrior q (a, b)) ∧ (∀ b, ∑ a, colPrior p (a, b) = ∑ a, rowPrior q (a, b)) ∧</span>
+<span data-line id="l278">      ¬∃ w : Unit → Fin <b class="s005CC579B8FF">2</b> × Fin <b class="s005CC579B8FF">2</b> → Unit → ℝ, IsLaw₃ w ∧ margXY w = p ∧ margYZ w = q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l279">  intro p q</span>
+<span data-line id="l280">  <b class="sD73A49F97583">have</b> hp : IsLaw₂ p := ⟨<b class="sD73A49F97583">fun</b> _ y =&gt; same_law.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> simpa [p, Fintype.sum_prod_type] using same_law.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l281">  <b class="sD73A49F97583">have</b> hq : IsLaw₂ q := ⟨<b class="sD73A49F97583">fun</b> y _ =&gt; opposite_law.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">1</b> y.<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">by</b> simpa [q, Fintype.sum_prod_type] using opposite_law.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l282">  refine ⟨hp, hq, <b class="sD73A49F97583">fun</b> a =&gt; ?_, <b class="sD73A49F97583">fun</b> b =&gt; ?_, ?_⟩</span>
+<span data-line id="l283">  · fin_cases a &lt;;&gt; norm_num [p, q, colPrior, rowPrior, same, opposite, Fin.sum_univ_two]</span>
+<span data-line id="l284">  · fin_cases b &lt;;&gt; norm_num [p, q, colPrior, rowPrior, same, opposite, Fin.sum_univ_two]</span>
+<span data-line id="l285">  · rw [exists_joint_iff hp hq]</span>
+<span data-line id="l286">    intro h</span>
+<span data-line id="l287">    <b class="sD73A49F97583">have</b> := congrFun h (<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l288">    norm_num [p, q, colPrior, rowPrior, same, opposite] at this</span>
+<span data-line id="l289"></span>
+<span data-line id="l290"><b class="s6A737D6A737D">/-- **A chain needs nothing more**: three laws along `x — y — z — v` whose neighbours agree on the shared variable have a joint law. The gluing of the first two is glued to the</b></span>
+<span data-line id="l291"><b class="s6A737D6A737D">third. -/</b></span>
+<span data-line id="l292"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">chain_glue</b> {p : X → Y → ℝ} {q : Y → Z → ℝ} {r : Z → W → ℝ} (hp : IsLaw₂ p) (hq : IsLaw₂ q) (hr : IsLaw₂ r) (h1 : colPrior p = rowPrior q)</span>
+<span data-line id="l293">    (h2 : colPrior q = rowPrior r) : ∃ w : X × Y → Z → W → ℝ, IsLaw₃ w ∧ (∀ x y, ∑ z, ∑ v, w (x, y) z v = p x y) ∧ (∀ y z, ∑ x, ∑ v, w (x, y) z v = q y z) ∧</span>
+<span data-line id="l294">      ∀ z v, ∑ x, ∑ y, w (x, y) z v = r z v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l295">  set g : X × Y → Z → ℝ := <b class="sD73A49F97583">fun</b> t z =&gt; glue p q t.<b class="s005CC579B8FF">1</b> t.<b class="s005CC579B8FF">2</b> z <b class="sD73A49F97583">with</b> hgdef</span>
+<span data-line id="l296">  <b class="sD73A49F97583">have</b> hq0 := hq.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l297">  <b class="sD73A49F97583">have</b> h3 := (glue_law hp hq h1)</span>
+<span data-line id="l298">  <b class="sD73A49F97583">have</b> hg : IsLaw₂ g := ⟨<b class="sD73A49F97583">fun</b> t z =&gt; h3.<b class="s005CC579B8FF">1</b> t.<b class="s005CC579B8FF">1</b> t.<b class="s005CC579B8FF">2</b> z, <b class="sD73A49F97583">by</b> rw [Fintype.sum_prod_type]; exact h3.<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l299">  <b class="sD73A49F97583">have</b> hc : colPrior g = rowPrior r := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l300">    rw [← h2]; funext z</span>
+<span data-line id="l301">    simp only [colPrior, hgdef, Fintype.sum_prod_type]</span>
+<span data-line id="l302">    rw [sum_comm]</span>
+<span data-line id="l303">    exact sum_congr rfl <b class="sD73A49F97583">fun</b> y _ =&gt; congrFun (congrFun (margYZ_glue hq0 h1) y) z</span>
+<span data-line id="l304">  obtain ⟨w, hw, hwg, hwr⟩ := (exists_joint_iff hg hr).<b class="s005CC579B8FF">2</b> hc</span>
+<span data-line id="l305">  <b class="sD73A49F97583">have</b> h4 : ∀ x y z, ∑ v, w (x, y) z v = glue p q x y z := <b class="sD73A49F97583">fun</b> x y z =&gt; congrFun (congrFun hwg (x, y)) z</span>
+<span data-line id="l306">  refine ⟨w, hw, <b class="sD73A49F97583">fun</b> x y =&gt; ?_, <b class="sD73A49F97583">fun</b> y z =&gt; ?_, <b class="sD73A49F97583">fun</b> z v =&gt; ?_⟩</span>
+<span data-line id="l307">  · simp only [h4]; exact congrFun (congrFun (margXY_glue hp.<b class="s005CC579B8FF">1</b> h1) x) y</span>
+<span data-line id="l308">  · simp only [h4]; exact congrFun (congrFun (margYZ_glue hq0 h1) y) z</span>
+<span data-line id="l309">  · rw [← Fintype.sum_prod_type&#039;]; exact congrFun (congrFun hwr z) v</span>
+<span data-line id="l310"></span>
+<span data-line id="l311"><b class="s6A737D6A737D">/-- **Three pairwise consistent laws on a cycle without a joint law**: `x = y`, `y = z` and `x ≠ z`, all three bits fair. -/</b></span>
+<span data-line id="l312"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cycle_example</b> : IsLaw₂ same ∧ IsLaw₂ opposite ∧ (∀ i, rowPrior same i = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> ∧ colPrior same i = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> ∧ rowPrior opposite i = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> ∧ colPrior opposite i = <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) ∧</span>
+<span data-line id="l313">    ¬∃ w : Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → ℝ, IsLaw₃ w ∧ margXY w = same ∧ margYZ w = same ∧ margXZ w = opposite := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l314">  refine ⟨same_law, opposite_law, <b class="sD73A49F97583">fun</b> i =&gt; ?_, ?_⟩</span>
+<span data-line id="l315">  · fin_cases i &lt;;&gt; norm_num [rowPrior, colPrior, same, opposite, Fin.sum_univ_two]</span>
+<span data-line id="l316">  · rintro ⟨w, hw, h1, h2, h3⟩</span>
+<span data-line id="l317">    <b class="sD73A49F97583">have</b> h0 := hw.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l318">    <b class="sD73A49F97583">have</b> e1 := congrFun (congrFun h1 <b class="s005CC579B8FF">0</b>) <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l319">    <b class="sD73A49F97583">have</b> e2 := congrFun (congrFun h2 <b class="s005CC579B8FF">0</b>) <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l320">    <b class="sD73A49F97583">have</b> e3 := congrFun (congrFun h3 <b class="s005CC579B8FF">0</b>) <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l321">    simp only [margXY, margYZ, margXZ, same, opposite, Fin.sum_univ_two] at e1 e2 e3</span>
+<span data-line id="l322">    norm_num at e1 e2 e3</span>
+<span data-line id="l323">    linarith [h0 <b class="s005CC579B8FF">0 1 0</b>, h0 <b class="s005CC579B8FF">0 1 1</b>, h0 <b class="s005CC579B8FF">0 0 1</b>, h0 <b class="s005CC579B8FF">1 0 1</b>]</span>
+<span data-line id="l324"></span>
+<span data-line id="l325"><b class="s6A737D6A737D">/-- **Dividing by every shared marginal does not repair a cycle.** For `x = y`, `y = z` and `x = z` a joint law exists, three equal fair bits, but the product of the three laws over</b></span>
+<span data-line id="l326"><b class="s6A737D6A737D">the product of the three priors has the total mass 2. -/</b></span>
+<span data-line id="l327"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cycle_formula</b> : (∃ w : Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → Fin <b class="s005CC579B8FF">2</b> → ℝ, IsLaw₃ w ∧ margXY w = same ∧ margYZ w = same ∧ margXZ w = same) ∧</span>
+<span data-line id="l328">    ∑ x, ∑ y, ∑ z, same x y * same y z * same x z / (rowPrior same x * colPrior same y * colPrior same z) = <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l329">  <b class="sD73A49F97583">have</b> hc : colPrior same = rowPrior same := <b class="sD73A49F97583">by</b> funext i; fin_cases i &lt;;&gt; norm_num [rowPrior, colPrior, same, Fin.sum_univ_two]</span>
+<span data-line id="l330">  <b class="sD73A49F97583">have</b> h0 := same_law.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l331">  refine ⟨⟨glue same same, glue_law same_law same_law hc, margXY_glue h0 hc, margYZ_glue h0 hc, ?_⟩, ?_⟩</span>
+<span data-line id="l332">  · funext x z; fin_cases x &lt;;&gt; fin_cases z &lt;;&gt; norm_num [margXZ, glue, colPrior, same, Fin.sum_univ_two]</span>
+<span data-line id="l333">  · norm_num [rowPrior, colPrior, same, Fin.sum_univ_two]</span>
+<span data-line id="l334"></span>
+<span data-line id="l335"><b class="s6A737D6A737D">/-- **What closes a cycle under conditional independence**: the third law has to be the one that the first two imply. -/</b></span>
+<span data-line id="l336"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cycle_condIndep_iff</b> {p : X → Y → ℝ} {q : Y → Z → ℝ} {r : X → Z → ℝ} (hp : IsLaw₂ p) (hq : IsLaw₂ q) (h : colPrior p = rowPrior q) :</span>
+<span data-line id="l337">    (∃ w : X → Y → Z → ℝ, IsLaw₃ w ∧ margXY w = p ∧ margYZ w = q ∧ margXZ w = r ∧ CondIndep w) ↔ r = margXZ (glue p q) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l338">  obtain ⟨w₀, hw₀, huniq⟩ := existsUnique_glue hp hq h</span>
+<span data-line id="l339">  constructor</span>
+<span data-line id="l340">  · rintro ⟨w, hw, h1, h2, rfl, hc⟩</span>
+<span data-line id="l341">    rw [glue_unique hw.<b class="s005CC579B8FF">1</b> h1 h2 hc]</span>
+<span data-line id="l342">  · rintro rfl</span>
+<span data-line id="l343">    exact ⟨glue p q, glue_law hp hq h, margXY_glue hp.<b class="s005CC579B8FF">1</b> h, margYZ_glue hq.<b class="s005CC579B8FF">1</b> h, rfl, condIndep_glue⟩</span>
+<span data-line id="l344"></span>
+<span data-line id="l345"><b class="sD73A49F97583">end</b> Lenticulum.SharedPriors</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

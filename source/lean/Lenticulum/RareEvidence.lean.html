@@ -1,0 +1,712 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RareEvidence.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="RareEvidence.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/RareEvidence.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/RareEvidence.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">RareEvidence.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/RareEvidence.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/8c5975cefe5c5305ed0e29f37e7ac0a3883b680f/lean/Lenticulum/RareEvidence.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.ConditionalVariation</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.SpecialFunctions.Pow.Real</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Probability.Kernel.Composition.IntegralCompProd</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Rare evidence: shrinking neighbourhoods of a query</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">Vault note: `vault/Research Questions/Rare Evidence and Shrinking Neighbourhoods.md`, for `RQ-018 Compatible Conditional Measures`. The truth is a joint law `μ ⊗ κ` of</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">evidence and answer, the model a finite measure `q`. The query is a point `x₀`; the model is asked for the answer given a neighbourhood of it.</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `smoothing_bias`: the neighbourhood is not a point. The error is at most the oscillation of `κ` in `W₁`; no model and no mass enters.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `model_error`: the joint law is only approximate. The error is at most `D δ / max (p A) (q A)`; no regularity enters. `total_error` adds the two.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `ball_error`, `mass_error`, `rate`, `uniform_rate`: with coverage `μ (ball r) ≥ c r ^ d` and a Hölder condition of order `β` at `x₀`, the error in terms of the mass,</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">  and `2 L (D δ / (c L)) ^ (β / (β + d))` at the best radius.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">* `lower_bound`, `rate_optimal`: the exponent is the best one for any method that sees only a joint law within `δ`.</b></span>
+<span data-line id="l16"><b class="s6A737D6A737D">* `any_answer_inside`, `no_bound_without_coverage`, `two_point_counterexample`: without coverage, wrong by the full distance at every radius, at a joint error as small as</b></span>
+<span data-line id="l17"><b class="s6A737D6A737D">  one likes. `no_bound_without_regularity`: an exact model and full coverage are not enough either. `version_unique`: continuity and mass in every ball fix the version.</b></span>
+<span data-line id="l18"><b class="s6A737D6A737D">* `soft_bias`, `soft_model_error`, `soft_error`: a joint error in `W₁` needs a soft neighbourhood, and costs one more power of the radius. `hard_ball_jumps`: a hard ball fails.</b></span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="s6A737D6A737D">`W₁` is used in its dual form throughout (`W1Le`). A transport plan gives it (`W1Le.of_coupling`); the converse, the duality theorem, is not in Mathlib and is not used.</b></span>
+<span data-line id="l21"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l22"></span>
+<span data-line id="l23"><b class="sD73A49F97583">open</b> MeasureTheory ProbabilityTheory Set Metric</span>
+<span data-line id="l24"></span>
+<span data-line id="l25"><b class="sD73A49F97583">namespace</b> Lenticulum.RareEvidence</span>
+<span data-line id="l26"></span>
+<span data-line id="l27"><b class="sD73A49F97583">variable</b> {X Y : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace X] [MeasurableSpace Y]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- The law of the answer, given that the evidence lies in `A`. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">answerGiven</b> (p : Measure (X × Y)) (A : Set X) : Measure Y := (p[|A ×ˢ univ]).map Prod.snd</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="s6A737D6A737D">/-- The mass of the evidence `A`. -/</b></span>
+<span data-line id="l33"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">evidenceMass</b> (p : Measure (X × Y)) (A : Set X) : ℝ := p.real (A ×ˢ univ)</span>
+<span data-line id="l34"></span>
+<span data-line id="l35"><b class="s6A737D6A737D">/-- The two laws differ by at most `δ` on every event: a bound on the total variation. -/</b></span>
+<span data-line id="l36"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">TVLe</b> {Ω : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace Ω] (p q : Measure Ω) (δ : ℝ) : <b class="sD73A49F97583">Prop</b> := ∀ B, MeasurableSet B → |p.real B - q.real B| ≤ δ</span>
+<span data-line id="l37"></span>
+<span data-line id="l38"><b class="s6A737D6A737D">/-- `W₁ ≤ c` in its dual form: the integrals of a bounded function with Lipschitz constant 1 differ by at most `c`. -/</b></span>
+<span data-line id="l39"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">W1Le</b> [PseudoMetricSpace Y] (μ ν : Measure Y) (c : ℝ) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l40">  ∀ f : Y → ℝ, LipschitzWith <b class="s005CC579B8FF">1</b> f → (∃ C, ∀ y, |f y| ≤ C) → |∫ y, f y ∂μ - ∫ y, f y ∂ν| ≤ c</span>
+<span data-line id="l41"></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">TVLe.symm</b> {Ω : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace Ω] {p q : Measure Ω} {δ : ℝ} (h : TVLe p q δ) : TVLe q p δ := <b class="sD73A49F97583">fun</b> B hB =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l43">  rw [abs_sub_comm]; exact h B hB</span>
+<span data-line id="l44"></span>
+<span data-line id="l45"><b class="sD73A49F97583">section</b> Dual</span>
+<span data-line id="l46"></span>
+<span data-line id="l47"><b class="sD73A49F97583">variable</b> [PseudoMetricSpace Y] {μ ν ρ : Measure Y} {a b c : ℝ}</span>
+<span data-line id="l48"></span>
+<span data-line id="l49"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">W1Le.symm</b> (h : W1Le μ ν c) : W1Le ν μ c := <b class="sD73A49F97583">fun</b> f hf hb =&gt; <b class="sD73A49F97583">by</b> rw [abs_sub_comm]; exact h f hf hb</span>
+<span data-line id="l50"></span>
+<span data-line id="l51"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">W1Le.trans</b> (h : W1Le μ ν a) (h&#039; : W1Le ν ρ b) : W1Le μ ρ (a + b) := <b class="sD73A49F97583">fun</b> f hf hb =&gt;</span>
+<span data-line id="l52">  (abs_sub_le _ _ _).trans (add_le_add (h f hf hb) (h&#039; f hf hb))</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">W1Le.mono</b> (h : W1Le μ ν a) (hab : a ≤ b) : W1Le μ ν b := <b class="sD73A49F97583">fun</b> f hf hb =&gt; (h f hf hb).trans hab</span>
+<span data-line id="l55"></span>
+<span data-line id="l56"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">W1Le.refl</b> (μ : Measure Y) : W1Le μ μ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> f _ _ =&gt; <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l57"></span>
+<span data-line id="l58"><b class="sD73A49F97583">variable</b> [OpensMeasurableSpace Y]</span>
+<span data-line id="l59"></span>
+<span data-line id="l60"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integrable_of_bounded</b> [IsFiniteMeasure μ] {f : Y → ℝ} (hf : LipschitzWith <b class="s005CC579B8FF">1</b> f) (hb : ∃ C, ∀ y, |f y| ≤ C) : Integrable f μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l61">  obtain ⟨C, hC⟩ := hb</span>
+<span data-line id="l62">  exact Integrable.of_bound hf.continuous.measurable.aestronglyMeasurable C (ae_of_all _ hC)</span>
+<span data-line id="l63"></span>
+<span data-line id="l64"><b class="s6A737D6A737D">/-- **A transport plan of cost `c` gives the bound** (the easy half of the Kantorovich–Rubinstein duality). -/</b></span>
+<span data-line id="l65"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">W1Le.of_coupling</b> (π : Measure (Y × Y)) [IsFiniteMeasure π] (h1 : π.map Prod.fst = μ) (h2 : π.map Prod.snd = ν)</span>
+<span data-line id="l66">    (hi : Integrable (<b class="sD73A49F97583">fun</b> z =&gt; dist z.<b class="s005CC579B8FF">1</b> z.<b class="s005CC579B8FF">2</b>) π) (hc : ∫ z, dist z.<b class="s005CC579B8FF">1</b> z.<b class="s005CC579B8FF">2</b> ∂π ≤ c) : W1Le μ ν c := <b class="sD73A49F97583">fun</b> f hf hb =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l67">  <b class="sD73A49F97583">have</b> hm := hf.continuous.measurable</span>
+<span data-line id="l68">  <b class="sD73A49F97583">have</b> hbd : ∀ g : Y × Y → Y, Measurable g → Integrable (<b class="sD73A49F97583">fun</b> z =&gt; f (g z)) π := <b class="sD73A49F97583">fun</b> g hg =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l69">    obtain ⟨C, hC⟩ := hb</span>
+<span data-line id="l70">    exact Integrable.of_bound (hm.comp hg).aestronglyMeasurable C (ae_of_all _ <b class="sD73A49F97583">fun</b> z =&gt; hC _)</span>
+<span data-line id="l71">  rw [← h1, ← h2, integral_map measurable_fst.aemeasurable hm.aestronglyMeasurable, integral_map measurable_snd.aemeasurable hm.aestronglyMeasurable,</span>
+<span data-line id="l72">    ← integral_sub (hbd _ measurable_fst) (hbd _ measurable_snd)]</span>
+<span data-line id="l73">  refine (abs_integral_le_integral_abs).trans ((integral_mono ((hbd _ measurable_fst).sub (hbd _ measurable_snd)).abs hi <b class="sD73A49F97583">fun</b> z =&gt; ?_).trans hc)</span>
+<span data-line id="l74">  simpa [Real.dist_eq] using hf.dist_le_mul z.<b class="s005CC579B8FF">1</b> z.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l75"></span>
+<span data-line id="l76"><b class="sD73A49F97583">end</b> Dual</span>
+<span data-line id="l77"></span>
+<span data-line id="l78"><b class="s6A737D6A737D">/-! ### Conditioning on a set of evidence -/</b></span>
+<span data-line id="l79"></span>
+<span data-line id="l80"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">evidenceMass_compProd</b> (μ : Measure X) [IsFiniteMeasure μ] (κ : Kernel X Y) [IsMarkovKernel κ] {A : Set X} (hA : MeasurableSet A) :</span>
+<span data-line id="l81">    evidenceMass (μ ⊗ₘ κ) A = μ.real A := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l82">  simp [evidenceMass, Measure.real, Measure.compProd_apply_prod hA MeasurableSet.univ]</span>
+<span data-line id="l83"></span>
+<span data-line id="l84"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isProbabilityMeasure_answerGiven</b> {p : Measure (X × Y)} [IsFiniteMeasure p] {A : Set X} (h : <b class="s005CC579B8FF">0</b> &lt; evidenceMass p A) :</span>
+<span data-line id="l85">    IsProbabilityMeasure (answerGiven p A) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l86">  <b class="sD73A49F97583">have</b> : p (A ×ˢ univ) ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> h0 =&gt; <b class="sD73A49F97583">by</b> simp [evidenceMass, Measure.real, h0] at h</span>
+<span data-line id="l87">  <b class="sD73A49F97583">have</b> := cond_isProbabilityMeasure (μ := p) this</span>
+<span data-line id="l88">  exact (Measure.isProbabilityMeasure_map_iff measurable_snd.aemeasurable).mpr this</span>
+<span data-line id="l89"></span>
+<span data-line id="l90"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">answerGiven_real</b> {p : Measure (X × Y)} {A : Set X} (hA : MeasurableSet A) {B : Set Y} (hB : MeasurableSet B) :</span>
+<span data-line id="l91">    (answerGiven p A).real B = p.real (A ×ˢ B) / evidenceMass p A := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l92">  rw [answerGiven, map_measureReal_apply measurable_snd hB, ConditionalVariation.cond_real_eq p (hA.prod .univ), evidenceMass]</span>
+<span data-line id="l93">  congr <b class="s005CC579B8FF">2</b>; ext z; simp</span>
+<span data-line id="l94"></span>
+<span data-line id="l95"><b class="s6A737D6A737D">/-- For the joint law `μ ⊗ κ` the answer given `A` has the mean of `x ↦ ∫ f dκ(x)` over `A`. -/</b></span>
+<span data-line id="l96"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_answerGiven</b> {μ : Measure X} [IsFiniteMeasure μ] {κ : Kernel X Y} [IsMarkovKernel κ] {A : Set X} (hA : MeasurableSet A)</span>
+<span data-line id="l97">    {f : Y → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ y, |f y| ≤ C) :</span>
+<span data-line id="l98">    ∫ y, f y ∂(answerGiven (μ ⊗ₘ κ) A) = ∫ x, ∫ y, f y ∂(κ x) ∂(μ[|A]) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l99">  <b class="sD73A49F97583">have</b> hi : Integrable (<b class="sD73A49F97583">fun</b> z : X × Y =&gt; f z.<b class="s005CC579B8FF">2</b>) (μ ⊗ₘ κ) := Integrable.of_bound (hf.comp measurable_snd).aestronglyMeasurable C (ae_of_all _ <b class="sD73A49F97583">fun</b> z =&gt; hC _)</span>
+<span data-line id="l100">  <b class="sD73A49F97583">have</b> h1 : (μ ⊗ₘ κ) (A ×ˢ univ) = μ A := <b class="sD73A49F97583">by</b> simp [Measure.compProd_apply_prod hA MeasurableSet.univ]</span>
+<span data-line id="l101">  rw [answerGiven, integral_map measurable_snd.aemeasurable hf.aestronglyMeasurable, ProbabilityTheory.cond, ProbabilityTheory.cond, integral_smul_measure,</span>
+<span data-line id="l102">    integral_smul_measure, h1, Measure.setIntegral_compProd hA MeasurableSet.univ hi.integrableOn]</span>
+<span data-line id="l103">  simp</span>
+<span data-line id="l104"></span>
+<span data-line id="l105"><b class="sD73A49F97583">section</b> Metric</span>
+<span data-line id="l106"></span>
+<span data-line id="l107"><b class="sD73A49F97583">variable</b> [PseudoMetricSpace Y] [OpensMeasurableSpace Y] {μ : Measure X} [IsFiniteMeasure μ] {κ : Kernel X Y} [IsMarkovKernel κ] {A : Set X}</span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="s6A737D6A737D">/-- **Smoothing bias.** If the conditional laws at the evidence in `A` are within `ω` of the target `ν`, so is the law given `A`. Neither the mass of `A` nor</b></span>
+<span data-line id="l110"><b class="s6A737D6A737D">a model enters. -/</b></span>
+<span data-line id="l111"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">smoothing_bias</b> (hA : MeasurableSet A) (hm : <b class="s005CC579B8FF">0</b> &lt; μ.real A) {ν : Measure Y} {ω : ℝ} (hω : ∀ x ∈ A, W1Le (κ x) ν ω) :</span>
+<span data-line id="l112">    W1Le (answerGiven (μ ⊗ₘ κ) A) ν ω := <b class="sD73A49F97583">fun</b> f hf hb =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l113">  obtain ⟨C, hC⟩ := hb</span>
+<span data-line id="l114">  <b class="sD73A49F97583">have</b> := cond_isProbabilityMeasure (μ := μ) (s := A) <b class="sD73A49F97583">fun</b> h0 =&gt; <b class="sD73A49F97583">by</b> simp [Measure.real, h0] at hm</span>
+<span data-line id="l115">  <b class="sD73A49F97583">have</b> hfm := hf.continuous.measurable</span>
+<span data-line id="l116">  <b class="sD73A49F97583">have</b> hF : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; ∫ y, f y ∂(κ x)) (μ[|A]) :=</span>
+<span data-line id="l117">    Integrable.of_bound (hfm.stronglyMeasurable.integral_kernel (κ := κ)).aestronglyMeasurable C (ae_of_all _ <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l118">      simpa using norm_integral_le_of_norm_le_const (μ := κ x) (f := f) (C := C) (ae_of_all _ hC))</span>
+<span data-line id="l119">  rw [integral_answerGiven hA hfm hC]</span>
+<span data-line id="l120">  <b class="sD73A49F97583">have</b> := norm_integral_le_of_norm_le_const (μ := μ[|A]) (f := <b class="sD73A49F97583">fun</b> x =&gt; ∫ y, f y ∂(κ x) - ∫ y, f y ∂ν) (C := ω)</span>
+<span data-line id="l121">    ((ae_cond_mem hA).mono <b class="sD73A49F97583">fun</b> x hx =&gt; hω x hx f hf ⟨C, hC⟩)</span>
+<span data-line id="l122">  rwa [integral_sub hF (integrable_const _), integral_const, probReal_univ, one_smul, mul_one] at this</span>
+<span data-line id="l123"></span>
+<span data-line id="l124">omit [IsFiniteMeasure μ] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l125"><b class="s6A737D6A737D">/-- **Model error.** Two joint laws within `δ`, whose answers to `A` lie in a set of diameter `D`: the laws given `A` are within `D δ / max (p A) (q A)`. No</b></span>
+<span data-line id="l126"><b class="s6A737D6A737D">regularity is used. -/</b></span>
+<span data-line id="l127"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">model_error</b> {p q : Measure (X × Y)} [IsFiniteMeasure p] [IsFiniteMeasure q] {δ D : ℝ} (h : TVLe p q δ) (hA : MeasurableSet A)</span>
+<span data-line id="l128">    (hp : <b class="s005CC579B8FF">0</b> &lt; evidenceMass p A) (hq : <b class="s005CC579B8FF">0</b> &lt; evidenceMass q A) {S : Set Y} (hS : MeasurableSet S) (hD : <b class="s005CC579B8FF">0</b> ≤ D) (hSD : ∀ y ∈ S, ∀ y&#039; ∈ S, dist y y&#039; ≤ D)</span>
+<span data-line id="l129">    (hpS : p (A ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b>) (hqS : q (A ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l130">    W1Le (answerGiven q A) (answerGiven p A) (D * (δ / max (evidenceMass p A) (evidenceMass q A))) := <b class="sD73A49F97583">fun</b> f hf ⟨C, hC⟩ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l131">  <b class="sD73A49F97583">have</b> := isProbabilityMeasure_answerGiven hp</span>
+<span data-line id="l132">  <b class="sD73A49F97583">have</b> := isProbabilityMeasure_answerGiven hq</span>
+<span data-line id="l133">  <b class="sD73A49F97583">have</b> hle : TVLe (answerGiven p A) (answerGiven q A) (δ / max (evidenceMass p A) (evidenceMass q A)) := <b class="sD73A49F97583">fun</b> B hB =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l134">    rw [answerGiven, answerGiven, map_measureReal_apply measurable_snd hB, map_measureReal_apply measurable_snd hB]</span>
+<span data-line id="l135">    exact ConditionalVariation.cond_real_sub_le_max h (hA.prod .univ) hp hq (measurable_snd hB)</span>
+<span data-line id="l136">  <b class="sD73A49F97583">have</b> hbdd : BddBelow (f &#039;&#039; S) := ⟨-C, <b class="sD73A49F97583">by</b> rintro _ ⟨y, _, rfl⟩; exact (abs_le.mp (hC y)).<b class="s005CC579B8FF">1</b>⟩</span>
+<span data-line id="l137">  <b class="sD73A49F97583">have</b> hrange : ∀ y ∈ S, f y ∈ Icc (sInf (f &#039;&#039; S)) (sInf (f &#039;&#039; S) + D) := <b class="sD73A49F97583">fun</b> y hy =&gt;</span>
+<span data-line id="l138">    ⟨csInf_le hbdd ⟨y, hy, rfl⟩, <b class="sD73A49F97583">by</b></span>
+<span data-line id="l139">      rw [← sub_le_iff_le_add]</span>
+<span data-line id="l140">      refine le_csInf ⟨_, y, hy, rfl⟩ ?_</span>
+<span data-line id="l141">      rintro _ ⟨y&#039;, hy&#039;, rfl⟩</span>
+<span data-line id="l142">      <b class="sD73A49F97583">have</b> h1 := hf.dist_le_mul y y&#039;</span>
+<span data-line id="l143">      rw [Real.dist_eq, NNReal.coe_one, one_mul] at h1</span>
+<span data-line id="l144">      linarith [le_abs_self (f y - f y&#039;), hSD y hy y&#039; hy&#039;]⟩</span>
+<span data-line id="l145">  <b class="sD73A49F97583">have</b> hae : ∀ r : Measure (X × Y), r (A ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b> → ∀ᵐ y ∂(answerGiven r A), f y ∈ Icc (sInf (f &#039;&#039; S)) (sInf (f &#039;&#039; S) + D) := <b class="sD73A49F97583">fun</b> r hr =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l146">    <b class="sD73A49F97583">have</b> h0 : answerGiven r A Sᶜ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l147">      rw [answerGiven, Measure.map_apply measurable_snd hS.compl, cond_apply (hA.prod .univ)]</span>
+<span data-line id="l148">      <b class="sD73A49F97583">have</b> : A ×ˢ univ ∩ Prod.snd ⁻¹&#039; Sᶜ = A ×ˢ Sᶜ := <b class="sD73A49F97583">by</b> ext z; simp</span>
+<span data-line id="l149">      rw [this, hr, mul_zero]</span>
+<span data-line id="l150">    exact (measure_eq_zero_iff_ae_notMem.mp h0).mono <b class="sD73A49F97583">fun</b> y hy =&gt; hrange y (<b class="sD73A49F97583">by</b> simpa using hy)</span>
+<span data-line id="l151">  rw [abs_sub_comm]</span>
+<span data-line id="l152">  exact ConditionalVariation.integral_sub_le hle hf.continuous.measurable hD (hae p hpS) (hae q hqS)</span>
+<span data-line id="l153"></span>
+<span data-line id="l154"><b class="s6A737D6A737D">/-- **The two errors add up**: the model&#039;s answer to a neighbourhood against the exact answer at the point. -/</b></span>
+<span data-line id="l155"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">total_error</b> (hA : MeasurableSet A) {ν : Measure Y} {ω : ℝ} (hω : ∀ x ∈ A, W1Le (κ x) ν ω) {q : Measure (X × Y)} [IsFiniteMeasure q] {δ D m : ℝ}</span>
+<span data-line id="l156">    (h : TVLe (μ ⊗ₘ κ) q δ) (hδ : δ &lt; m) (hm : m ≤ μ.real A) {S : Set Y} (hS : MeasurableSet S) (hD : <b class="s005CC579B8FF">0</b> ≤ D) (hSD : ∀ y ∈ S, ∀ y&#039; ∈ S, dist y y&#039; ≤ D)</span>
+<span data-line id="l157">    (hpS : (μ ⊗ₘ κ) (A ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b>) (hqS : q (A ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l158">    <b class="s005CC579B8FF">0</b> &lt; evidenceMass q A ∧ W1Le (answerGiven q A) ν (ω + D * (δ / m)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l159">  <b class="sD73A49F97583">have</b> h1 := h _ (hA.prod .univ)</span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> hδ0 : <b class="s005CC579B8FF">0</b> ≤ δ := (abs_nonneg _).trans h1</span>
+<span data-line id="l161">  <b class="sD73A49F97583">have</b> hp : m ≤ evidenceMass (μ ⊗ₘ κ) A := <b class="sD73A49F97583">by</b> rwa [evidenceMass_compProd μ κ hA]</span>
+<span data-line id="l162">  <b class="sD73A49F97583">have</b> hq : <b class="s005CC579B8FF">0</b> &lt; evidenceMass q A := <b class="sD73A49F97583">by</b> unfold evidenceMass at hp ⊢; linarith [(abs_le.mp h1).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l163">  refine ⟨hq, ?_⟩</span>
+<span data-line id="l164">  rw [add_comm]</span>
+<span data-line id="l165">  refine W1Le.trans (W1Le.mono (model_error h hA (<b class="sD73A49F97583">by</b> linarith) hq hS hD hSD hpS hqS) ?_) (smoothing_bias hA (<b class="sD73A49F97583">by</b> linarith) hω)</span>
+<span data-line id="l166">  exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left hδ0 (<b class="sD73A49F97583">by</b> linarith) (hp.trans (le_max_left _ _))) hD</span>
+<span data-line id="l167"></span>
+<span data-line id="l168"><b class="sD73A49F97583">end</b> Metric</span>
+<span data-line id="l169"></span>
+<span data-line id="l170"><b class="s6A737D6A737D">/-! ### Shrinking balls: coverage, regularity and the rate -/</b></span>
+<span data-line id="l171"></span>
+<span data-line id="l172"><b class="sD73A49F97583">section</b> Rate</span>
+<span data-line id="l173"></span>
+<span data-line id="l174"><b class="sD73A49F97583">variable</b> [PseudoMetricSpace X]</span>
+<span data-line id="l175"></span>
+<span data-line id="l176"><b class="s6A737D6A737D">/-- **Coverage** of `x₀`: the ball of radius `r ≤ R` has at least the mass `c r ^ d`. For a density bounded below near `x₀`, `d` is the dimension. -/</b></span>
+<span data-line id="l177"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">Covered</b> (μ : Measure X) (x₀ : X) (c d R : ℝ) : <b class="sD73A49F97583">Prop</b> := ∀ r, <b class="s005CC579B8FF">0</b> &lt; r → r ≤ R → c * r ^ d ≤ μ.real (closedBall x₀ r)</span>
+<span data-line id="l178"></span>
+<span data-line id="l179"><b class="s6A737D6A737D">/-- **Regularity** at `x₀`: within the radius `R` the conditional law moves by at most `L (dist x x₀) ^ β` in `W₁`. -/</b></span>
+<span data-line id="l180"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">RegularAt</b> [PseudoMetricSpace Y] (κ : Kernel X Y) (x₀ : X) (L β R : ℝ) : <b class="sD73A49F97583">Prop</b> := ∀ x ∈ closedBall x₀ R, W1Le (κ x) (κ x₀) (L * dist x x₀ ^ β)</span>
+<span data-line id="l181"></span>
+<span data-line id="l182"><b class="sD73A49F97583">variable</b> [OpensMeasurableSpace X] [PseudoMetricSpace Y] [OpensMeasurableSpace Y] {μ : Measure X} [IsFiniteMeasure μ] {κ : Kernel X Y} [IsMarkovKernel κ]</span>
+<span data-line id="l183">  {x₀ : X} {c d R L β : ℝ} {q : Measure (X × Y)} [IsFiniteMeasure q] {δ D r : ℝ} {S : Set Y}</span>
+<span data-line id="l184"></span>
+<span data-line id="l185"><b class="s6A737D6A737D">/-- **Bias plus model error on a ball**, with the mass of the ball. -/</b></span>
+<span data-line id="l186"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">ball_error</b> (hκ : RegularAt κ x₀ L β R) (hL : <b class="s005CC579B8FF">0</b> ≤ L) (hβ : <b class="s005CC579B8FF">0</b> ≤ β) (hrR : r ≤ R) (h : TVLe (μ ⊗ₘ κ) q δ)</span>
+<span data-line id="l187">    (hδ : δ &lt; μ.real (closedBall x₀ r)) (hS : MeasurableSet S) (hD : <b class="s005CC579B8FF">0</b> ≤ D) (hSD : ∀ y ∈ S, ∀ y&#039; ∈ S, dist y y&#039; ≤ D)</span>
+<span data-line id="l188">    (hpS : (μ ⊗ₘ κ) (closedBall x₀ r ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b>) (hqS : q (closedBall x₀ r ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l189">    <b class="s005CC579B8FF">0</b> &lt; evidenceMass q (closedBall x₀ r) ∧</span>
+<span data-line id="l190">      W1Le (answerGiven q (closedBall x₀ r)) (κ x₀) (L * r ^ β + D * (δ / μ.real (closedBall x₀ r))) :=</span>
+<span data-line id="l191">  total_error isClosed_closedBall.measurableSet (<b class="sD73A49F97583">fun</b> x hx =&gt; (hκ x (closedBall_subset_closedBall hrR hx)).mono</span>
+<span data-line id="l192">    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow dist_nonneg hx hβ) hL)) h hδ le_rfl hS hD hSD hpS hqS</span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="s6A737D6A737D">/-- **The rate in the mass `m` of the neighbourhood**: coverage bounds the radius, so the bias is at most `L (m / c) ^ (β / d)`. -/</b></span>
+<span data-line id="l195"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mass_error</b> (hκ : RegularAt κ x₀ L β R) (hμ : Covered μ x₀ c d R) (hL : <b class="s005CC579B8FF">0</b> ≤ L) (hβ : <b class="s005CC579B8FF">0</b> ≤ β) (hc : <b class="s005CC579B8FF">0</b> &lt; c) (hd : <b class="s005CC579B8FF">0</b> &lt; d) (hr : <b class="s005CC579B8FF">0</b> &lt; r) (hrR : r ≤ R)</span>
+<span data-line id="l196">    (h : TVLe (μ ⊗ₘ κ) q δ) {m : ℝ} (hm : m = μ.real (closedBall x₀ r)) (hδ : δ &lt; m) (hS : MeasurableSet S) (hD : <b class="s005CC579B8FF">0</b> ≤ D)</span>
+<span data-line id="l197">    (hSD : ∀ y ∈ S, ∀ y&#039; ∈ S, dist y y&#039; ≤ D) (hpS : (μ ⊗ₘ κ) (closedBall x₀ r ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b>) (hqS : q (closedBall x₀ r ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l198">    W1Le (answerGiven q (closedBall x₀ r)) (κ x₀) (L * (m / c) ^ (β / d) + D * (δ / m)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l199">  subst hm</span>
+<span data-line id="l200">  refine (ball_error hκ hL hβ hrR h hδ hS hD hSD hpS hqS).<b class="s005CC579B8FF">2</b>.mono (add_le_add_left (mul_le_mul_of_nonneg_left ?_ hL) _)</span>
+<span data-line id="l201">  <b class="sD73A49F97583">have</b> h1 : r ^ d ≤ μ.real (closedBall x₀ r) / c := <b class="sD73A49F97583">by</b> rw [le_div_iff₀ hc, mul_comm]; exact hμ r hr hrR</span>
+<span data-line id="l202">  <b class="sD73A49F97583">calc</b> r ^ β = (r ^ d) ^ (β / d) := <b class="sD73A49F97583">by</b> rw [← Real.rpow_mul hr.le, mul_div_cancel₀ _ hd.ne&#039;]</span>
+<span data-line id="l203">    _ ≤ _ := Real.rpow_le_rpow (<b class="sD73A49F97583">by</b> positivity) h1 (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l204"></span>
+<span data-line id="l205"><b class="s6A737D6A737D">/-- The radius at which the two bounds agree. -/</b></span>
+<span data-line id="l206"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">balanced_radius</b> (hL : <b class="s005CC579B8FF">0</b> &lt; L) (hc : <b class="s005CC579B8FF">0</b> &lt; c) (hD : <b class="s005CC579B8FF">0</b> &lt; D) (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) (hs : <b class="s005CC579B8FF">0</b> &lt; β + d) (hr : r = (D * δ / (c * L)) ^ (<b class="s005CC579B8FF">1</b> / (β + d))) :</span>
+<span data-line id="l207">    <b class="s005CC579B8FF">0</b> &lt; r ∧ r ^ β = (D * δ / (c * L)) ^ (β / (β + d)) ∧ D * (δ / (c * r ^ d)) = L * r ^ β := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l208">  <b class="sD73A49F97583">have</b> ht : <b class="s005CC579B8FF">0</b> &lt; D * δ / (c * L) := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l209">  <b class="sD73A49F97583">have</b> hr0 : <b class="s005CC579B8FF">0</b> &lt; r := hr ▸ Real.rpow_pos_of_pos ht _</span>
+<span data-line id="l210">  <b class="sD73A49F97583">have</b> h1 : r ^ (β + d) = D * δ / (c * L) := <b class="sD73A49F97583">by</b> rw [hr, ← Real.rpow_mul ht.le, one_div_mul_cancel hs.ne&#039;, Real.rpow_one]</span>
+<span data-line id="l211">  refine ⟨hr0, <b class="sD73A49F97583">by</b> rw [hr, ← Real.rpow_mul ht.le]; congr <b class="s005CC579B8FF">1</b>; ring, ?_⟩</span>
+<span data-line id="l212">  rw [Real.rpow_add hr0] at h1</span>
+<span data-line id="l213">  <b class="sD73A49F97583">have</b> hb := Real.rpow_pos_of_pos hr0 β</span>
+<span data-line id="l214">  <b class="sD73A49F97583">have</b> hdd := Real.rpow_pos_of_pos hr0 d</span>
+<span data-line id="l215">  field_simp at h1 ⊢</span>
+<span data-line id="l216">  linarith</span>
+<span data-line id="l217"></span>
+<span data-line id="l218"><b class="s6A737D6A737D">/-- **The rate at the best radius** is `δ ^ (β / (β + d))`. The condition `hsmall` keeps</b></span>
+<span data-line id="l219"><b class="s6A737D6A737D">the bound below `2 D`; no two laws on `S` are further apart than `D`. -/</b></span>
+<span data-line id="l220"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">rate</b> (hκ : RegularAt κ x₀ L β R) (hμ : Covered μ x₀ c d R) (hL : <b class="s005CC579B8FF">0</b> &lt; L) (hβ : <b class="s005CC579B8FF">0</b> ≤ β) (hc : <b class="s005CC579B8FF">0</b> &lt; c) (hs : <b class="s005CC579B8FF">0</b> &lt; β + d) (hD : <b class="s005CC579B8FF">0</b> &lt; D) (hδ : <b class="s005CC579B8FF">0</b> &lt; δ)</span>
+<span data-line id="l221">    (h : TVLe (μ ⊗ₘ κ) q δ) (hr : r = (D * δ / (c * L)) ^ (<b class="s005CC579B8FF">1</b> / (β + d))) (hrR : r ≤ R) (hsmall : L * (D * δ / (c * L)) ^ (β / (β + d)) &lt; D)</span>
+<span data-line id="l222">    (hS : MeasurableSet S) (hSD : ∀ y ∈ S, ∀ y&#039; ∈ S, dist y y&#039; ≤ D)</span>
+<span data-line id="l223">    (hpS : (μ ⊗ₘ κ) (closedBall x₀ r ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b>) (hqS : q (closedBall x₀ r ×ˢ Sᶜ) = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l224">    <b class="s005CC579B8FF">0</b> &lt; evidenceMass q (closedBall x₀ r) ∧ W1Le (answerGiven q (closedBall x₀ r)) (κ x₀) (<b class="s005CC579B8FF">2</b> * L * (D * δ / (c * L)) ^ (β / (β + d))) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l225">  obtain ⟨hr0, h1, h2⟩ := balanced_radius hL hc hD hδ hs hr</span>
+<span data-line id="l226">  <b class="sD73A49F97583">have</b> hcr : <b class="s005CC579B8FF">0</b> &lt; c * r ^ d := mul_pos hc (Real.rpow_pos_of_pos hr0 d)</span>
+<span data-line id="l227">  <b class="sD73A49F97583">have</b> hδc : δ &lt; c * r ^ d := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l228">    rw [← h1, ← h2] at hsmall</span>
+<span data-line id="l229">    <b class="sD73A49F97583">have</b> : δ / (c * r ^ d) &lt; <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b> by_contra hge; push Not at hge; nlinarith</span>
+<span data-line id="l230">    rwa [div_lt_one hcr] at this</span>
+<span data-line id="l231">  <b class="sD73A49F97583">have</b> hcov := hμ r hr0 hrR</span>
+<span data-line id="l232">  obtain ⟨h3, h4⟩ := ball_error hκ hL.le hβ hrR h (hδc.trans_le hcov) hS hD.le hSD hpS hqS</span>
+<span data-line id="l233">  refine ⟨h3, h4.mono ?_⟩</span>
+<span data-line id="l234">  <b class="sD73A49F97583">have</b> h5 : D * (δ / μ.real (closedBall x₀ r)) ≤ D * (δ / (c * r ^ d)) := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left hδ.le hcr hcov) hD.le</span>
+<span data-line id="l235">  rw [h2] at h5</span>
+<span data-line id="l236">  rw [← h1]; linarith</span>
+<span data-line id="l237"></span>
+<span data-line id="l238"><b class="s6A737D6A737D">/-- **One bound for all queries of a domain `K`**, if coverage and regularity hold there with the same constants. The radius is the same everywhere. -/</b></span>
+<span data-line id="l239"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">uniform_rate</b> {K : Set X} (hκ : ∀ x₀ ∈ K, RegularAt κ x₀ L β R) (hμ : ∀ x₀ ∈ K, Covered μ x₀ c d R) (hL : <b class="s005CC579B8FF">0</b> &lt; L) (hβ : <b class="s005CC579B8FF">0</b> ≤ β) (hc : <b class="s005CC579B8FF">0</b> &lt; c)</span>
+<span data-line id="l240">    (hs : <b class="s005CC579B8FF">0</b> &lt; β + d) (hD : <b class="s005CC579B8FF">0</b> &lt; D) (hYD : ∀ y y&#039; : Y, dist y y&#039; ≤ D) (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) (h : TVLe (μ ⊗ₘ κ) q δ)</span>
+<span data-line id="l241">    (hr : r = (D * δ / (c * L)) ^ (<b class="s005CC579B8FF">1</b> / (β + d))) (hrR : r ≤ R) (hsmall : L * (D * δ / (c * L)) ^ (β / (β + d)) &lt; D) :</span>
+<span data-line id="l242">    ∀ x₀ ∈ K, W1Le (answerGiven q (closedBall x₀ r)) (κ x₀) (<b class="s005CC579B8FF">2</b> * L * (D * δ / (c * L)) ^ (β / (β + d))) := <b class="sD73A49F97583">fun</b> x₀ hx =&gt;</span>
+<span data-line id="l243">  (rate (hκ x₀ hx) (hμ x₀ hx) hL hβ hc hs hD hδ h hr hrR hsmall MeasurableSet.univ (<b class="sD73A49F97583">fun</b> y _ y&#039; _ =&gt; hYD y y&#039;) (<b class="sD73A49F97583">by</b> simp) (<b class="sD73A49F97583">by</b> simp)).<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l244"></span>
+<span data-line id="l245"><b class="sD73A49F97583">end</b> Rate</span>
+<span data-line id="l246"></span>
+<span data-line id="l247"><b class="s6A737D6A737D">/-! ### Without coverage -/</b></span>
+<span data-line id="l248"></span>
+<span data-line id="l249"><b class="sD73A49F97583">section</b> Counterexamples</span>
+<span data-line id="l250"></span>
+<span data-line id="l251"><b class="s6A737D6A737D">/-- Kernels that agree off `A`, and differ on it by at most `ε` on every event, give joint laws within `ε μ(A)`. -/</b></span>
+<span data-line id="l252"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tvLe_compProd</b> {μ : Measure X} [IsFiniteMeasure μ] {κ η : Kernel X Y} [IsMarkovKernel κ] [IsMarkovKernel η] {A : Set X}</span>
+<span data-line id="l253">    {ε : ℝ} (h : ∀ x ∈ A, TVLe (κ x) (η x) ε) (h&#039; : ∀ x ∉ A, κ x = η x) : TVLe (μ ⊗ₘ κ) (μ ⊗ₘ η) (ε * μ.real A) := <b class="sD73A49F97583">fun</b> B hB =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l254">  <b class="sD73A49F97583">have</b> key : ∀ ξ : Kernel X Y, IsMarkovKernel ξ → (μ ⊗ₘ ξ).real B = ∫ x, (ξ x).real (Prod.mk x ⁻¹&#039; B) ∂μ ∧</span>
+<span data-line id="l255">      Integrable (<b class="sD73A49F97583">fun</b> x =&gt; (ξ x).real (Prod.mk x ⁻¹&#039; B)) μ := <b class="sD73A49F97583">fun</b> ξ _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l256">    <b class="sD73A49F97583">have</b> hm := Kernel.measurable_kernel_prodMk_left (κ := ξ) hB</span>
+<span data-line id="l257">    refine ⟨?_, Integrable.of_bound hm.ennreal_toReal.aestronglyMeasurable <b class="s005CC579B8FF">1</b> (ae_of_all _ <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> simp [abs_of_nonneg, measureReal_le_one])⟩</span>
+<span data-line id="l258">    rw [Measure.real, Measure.compProd_apply hB, ← integral_toReal hm.aemeasurable (ae_of_all _ <b class="sD73A49F97583">fun</b> x =&gt; measure_lt_top _ _)]; rfl</span>
+<span data-line id="l259">  obtain ⟨h1, i1⟩ := key κ inferInstance</span>
+<span data-line id="l260">  obtain ⟨h2, i2⟩ := key η inferInstance</span>
+<span data-line id="l261">  rw [h1, h2, ← integral_sub i1 i2, ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := A) <b class="sD73A49F97583">fun</b> x hx =&gt; <b class="sD73A49F97583">by</b> rw [h&#039; x hx, sub_self]]</span>
+<span data-line id="l262">  exact norm_setIntegral_le_of_norm_le_const (f := <b class="sD73A49F97583">fun</b> x =&gt; (κ x).real (Prod.mk x ⁻¹&#039; B) - (η x).real (Prod.mk x ⁻¹&#039; B)) (measure_lt_top μ A)</span>
+<span data-line id="l263">    <b class="sD73A49F97583">fun</b> x hx =&gt; h x hx _ (measurable_prodMk_left hB)</span>
+<span data-line id="l264"></span>
+<span data-line id="l265"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tvLe_one</b> (μ ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] : TVLe μ ν <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> B _ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l266">  rw [abs_le]</span>
+<span data-line id="l267">  constructor &lt;;&gt; linarith [measureReal_nonneg (μ := μ) (s := B), measureReal_nonneg (μ := ν) (s := B), measureReal_le_one (μ := μ) (s := B),</span>
+<span data-line id="l268">    measureReal_le_one (μ := ν) (s := B)]</span>
+<span data-line id="l269"></span>
+<span data-line id="l270"><b class="sD73A49F97583">variable</b> [PseudoMetricSpace Y] [OpensMeasurableSpace Y]</span>
+<span data-line id="l271"></span>
+<span data-line id="l272"><b class="s6A737D6A737D">/-- **A joint error as large as the mass of `A` allows any answer in `A`.** Some model with the right law of the evidence, within `μ(A)` of the truth, gives the</b></span>
+<span data-line id="l273"><b class="s6A737D6A737D">prescribed answer `ν` on `A` and on every part of `A` that has mass. -/</b></span>
+<span data-line id="l274"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">any_answer_inside</b> (μ : Measure X) [IsProbabilityMeasure μ] (κ : Kernel X Y) [IsMarkovKernel κ] {A : Set X} (hA : MeasurableSet A)</span>
+<span data-line id="l275">    (ν : Measure Y) [IsProbabilityMeasure ν] :</span>
+<span data-line id="l276">    ∃ η : Kernel X Y, IsMarkovKernel η ∧ TVLe (μ ⊗ₘ κ) (μ ⊗ₘ η) (μ.real A) ∧ (∀ x ∈ A, η x = ν) ∧</span>
+<span data-line id="l277">      ∀ A&#039; ⊆ A, MeasurableSet A&#039; → <b class="s005CC579B8FF">0</b> &lt; μ.real A&#039; → W1Le (answerGiven (μ ⊗ₘ η) A&#039;) ν <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l278">  classical</span>
+<span data-line id="l279">  <b class="sD73A49F97583">have</b> hη : ∀ x ∈ A, Kernel.piecewise hA (Kernel.const X ν) κ x = ν := <b class="sD73A49F97583">fun</b> x hx =&gt; <b class="sD73A49F97583">by</b> simp [Kernel.piecewise_apply, hx]</span>
+<span data-line id="l280">  refine ⟨Kernel.piecewise hA (Kernel.const X ν) κ, inferInstance, ?_, hη, <b class="sD73A49F97583">fun</b> A&#039; hA&#039; hm hpos =&gt; smoothing_bias hm hpos <b class="sD73A49F97583">fun</b> x hx =&gt; ?_⟩</span>
+<span data-line id="l281">  · <b class="sD73A49F97583">have</b> := tvLe_compProd (μ := μ) (κ := κ) (η := Kernel.piecewise hA (Kernel.const X ν) κ) (A := A) (ε := <b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">fun</b> x _ =&gt; tvLe_one _ _)</span>
+<span data-line id="l282">      <b class="sD73A49F97583">fun</b> x hx =&gt; <b class="sD73A49F97583">by</b> simp [Kernel.piecewise_apply, hx]</span>
+<span data-line id="l283">    rwa [one_mul] at this</span>
+<span data-line id="l284">  · rw [hη x (hA&#039; hx)]; exact W1Le.refl ν</span>
+<span data-line id="l285"></span>
+<span data-line id="l286"><b class="s6A737D6A737D">/-- Two sure answers at the distance `D` have `W₁ = D`. -/</b></span>
+<span data-line id="l287"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">dist_le_of_w1Le_dirac</b> {a b : Y} {c : ℝ} (h : W1Le (Measure.dirac a) (Measure.dirac b) c) : dist a b ≤ c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l288">  <b class="sD73A49F97583">have</b> hf : LipschitzWith <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">fun</b> y =&gt; min (dist y b) (dist a b) := (LipschitzWith.dist_left b).min_const _</span>
+<span data-line id="l289">  <b class="sD73A49F97583">have</b> h1 := h _ hf ⟨dist a b, <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [abs_of_nonneg (le_min dist_nonneg dist_nonneg)]; exact min_le_right _ _⟩</span>
+<span data-line id="l290">  rw [integral_dirac&#039; _ _ hf.continuous.stronglyMeasurable, integral_dirac&#039; _ _ hf.continuous.stronglyMeasurable] at h1</span>
+<span data-line id="l291">  simpa using h1</span>
+<span data-line id="l292"></span>
+<span data-line id="l293"><b class="s6A737D6A737D">/-- **No bound without coverage.** The truth answers `a` everywhere, so there is no smoothing bias at all. If a neighbourhood `A` of the query has mass at most</b></span>
+<span data-line id="l294"><b class="s6A737D6A737D">`δ`, a model within `δ` of the truth is wrong by the full distance `dist b a` on `A` and on every smaller neighbourhood with mass. -/</b></span>
+<span data-line id="l295"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">no_bound_without_coverage</b> (μ : Measure X) [IsProbabilityMeasure μ] {A : Set X} (hA : MeasurableSet A) {δ : ℝ} (hδ : μ.real A ≤ δ) (a b : Y) :</span>
+<span data-line id="l296">    ∃ q : Measure (X × Y), IsProbabilityMeasure q ∧ TVLe (μ ⊗ₘ Kernel.const X (Measure.dirac a)) q δ ∧</span>
+<span data-line id="l297">      ∀ A&#039; ⊆ A, MeasurableSet A&#039; → <b class="s005CC579B8FF">0</b> &lt; μ.real A&#039; → evidenceMass q A&#039; = μ.real A&#039; ∧ ∀ c, W1Le (answerGiven q A&#039;) (Measure.dirac a) c → dist b a ≤ c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l298">  obtain ⟨η, _, h1, -, h2⟩ := any_answer_inside μ (Kernel.const X (Measure.dirac a)) hA (Measure.dirac b)</span>
+<span data-line id="l299">  refine ⟨μ ⊗ₘ η, inferInstance, <b class="sD73A49F97583">fun</b> B hB =&gt; (h1 B hB).trans hδ, <b class="sD73A49F97583">fun</b> A&#039; hA&#039; hm hpos =&gt; ⟨evidenceMass_compProd μ η hm, <b class="sD73A49F97583">fun</b> c hc =&gt; ?_⟩⟩</span>
+<span data-line id="l300">  simpa using dist_le_of_w1Le_dirac ((h2 A&#039; hA&#039; hm hpos).symm.trans hc)</span>
+<span data-line id="l301"></span>
+<span data-line id="l302"><b class="s6A737D6A737D">/-- **The finite instance**: evidence at `0` with mass `δ`, at `1` with mass `1 - δ`, and the answers `0` and `1`. For every `δ`, however small, a model within `δ` is</b></span>
+<span data-line id="l303"><b class="s6A737D6A737D">wrong by 1 in every ball of radius `r &lt; 1` around `0`, although the conditional law is constant. So no bound in terms of the joint error, the regularity and the</b></span>
+<span data-line id="l304"><b class="s6A737D6A737D">diameter of the answers tends to zero with the joint error. -/</b></span>
+<span data-line id="l305"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">two_point_counterexample</b> {δ : ℝ} (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) (hδ1 : δ ≤ <b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l306">    ∃ (μ : Measure ℝ) (q : Measure (ℝ × ℝ)), IsProbabilityMeasure μ ∧ IsProbabilityMeasure q ∧ μ {<b class="s005CC579B8FF">0</b>} = ENNReal.ofReal δ ∧ μ {<b class="s005CC579B8FF">1</b>} = ENNReal.ofReal (<b class="s005CC579B8FF">1</b> - δ) ∧</span>
+<span data-line id="l307">      TVLe (μ ⊗ₘ Kernel.const ℝ (Measure.dirac <b class="s005CC579B8FF">0</b>)) q δ ∧</span>
+<span data-line id="l308">      ∀ r, <b class="s005CC579B8FF">0</b> &lt; r → r &lt; <b class="s005CC579B8FF">1</b> → evidenceMass q (closedBall <b class="s005CC579B8FF">0</b> r) = δ ∧ ∀ c, W1Le (answerGiven q (closedBall <b class="s005CC579B8FF">0</b> r)) (Measure.dirac <b class="s005CC579B8FF">0</b>) c → <b class="s005CC579B8FF">1</b> ≤ c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l309">  <b class="sD73A49F97583">let</b> μ : Measure ℝ := ENNReal.ofReal δ • Measure.dirac <b class="s005CC579B8FF">0</b> + ENNReal.ofReal (<b class="s005CC579B8FF">1</b> - δ) • Measure.dirac <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l310">  <b class="sD73A49F97583">have</b> hμ : IsProbabilityMeasure μ := ⟨<b class="sD73A49F97583">by</b> simp [μ, ← ENNReal.ofReal_add hδ.le (sub_nonneg.mpr hδ1)]⟩</span>
+<span data-line id="l311">  <b class="sD73A49F97583">have</b> hball : ∀ r : ℝ, <b class="s005CC579B8FF">0</b> &lt; r → r &lt; <b class="s005CC579B8FF">1</b> → μ.real (closedBall <b class="s005CC579B8FF">0</b> r) = δ := <b class="sD73A49F97583">fun</b> r h0 h1 =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l312">    simp [μ, Measure.real, h0.le, not_le.mpr h1, hδ.le, isClosed_closedBall.measurableSet]</span>
+<span data-line id="l313">  obtain ⟨q, hq, h1, h2⟩ := no_bound_without_coverage μ (A := ball (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) isOpen_ball.measurableSet (δ := δ)</span>
+<span data-line id="l314">    (<b class="sD73A49F97583">by</b> simp [μ, Measure.real, hδ.le, isOpen_ball.measurableSet]) (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b></span>
+<span data-line id="l315">  refine ⟨μ, q, hμ, hq, <b class="sD73A49F97583">by</b> simp [μ], <b class="sD73A49F97583">by</b> simp [μ], h1, <b class="sD73A49F97583">fun</b> r h0 hr =&gt; ?_⟩</span>
+<span data-line id="l316">  obtain ⟨h3, h4⟩ := h2 (closedBall <b class="s005CC579B8FF">0</b> r) (closedBall_subset_ball hr) isClosed_closedBall.measurableSet (<b class="sD73A49F97583">by</b> rw [hball r h0 hr]; exact hδ)</span>
+<span data-line id="l317">  exact ⟨h3.trans (hball r h0 hr), <b class="sD73A49F97583">fun</b> c hc =&gt; <b class="sD73A49F97583">by</b> simpa using h4 c hc⟩</span>
+<span data-line id="l318"></span>
+<span data-line id="l319"><b class="s6A737D6A737D">/-- **No bound without regularity.** The evidence `x₀` has mass zero. The conditional law is `b` at `x₀` and `a` elsewhere. The model is exact, every neighbourhood may</b></span>
+<span data-line id="l320"><b class="s6A737D6A737D">have as much mass as one likes, and the answer given any `A` with mass stays at the distance `dist a b` from the law at `x₀`. -/</b></span>
+<span data-line id="l321"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">no_bound_without_regularity</b> (μ : Measure X) [IsProbabilityMeasure μ] {x₀ : X} (hx : MeasurableSet {x₀}) (h0 : μ {x₀} = <b class="s005CC579B8FF">0</b>) (a b : Y) :</span>
+<span data-line id="l322">    ∃ κ : Kernel X Y, IsMarkovKernel κ ∧ κ x₀ = Measure.dirac b ∧ μ ⊗ₘ κ = μ ⊗ₘ Kernel.const X (Measure.dirac a) ∧</span>
+<span data-line id="l323">      ∀ A, MeasurableSet A → <b class="s005CC579B8FF">0</b> &lt; μ.real A → ∀ c, W1Le (answerGiven (μ ⊗ₘ κ) A) (κ x₀) c → dist a b ≤ c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l324">  classical</span>
+<span data-line id="l325">  <b class="sD73A49F97583">have</b> hκ : Kernel.piecewise hx (Kernel.const X (Measure.dirac b)) (Kernel.const X (Measure.dirac a)) x₀ = Measure.dirac b := <b class="sD73A49F97583">by</b> simp [Kernel.piecewise_apply]</span>
+<span data-line id="l326">  <b class="sD73A49F97583">have</b> he : μ ⊗ₘ Kernel.piecewise hx (Kernel.const X (Measure.dirac b)) (Kernel.const X (Measure.dirac a)) = μ ⊗ₘ Kernel.const X (Measure.dirac a) :=</span>
+<span data-line id="l327">    Measure.compProd_congr &lt;| (measure_eq_zero_iff_ae_notMem.mp h0).mono <b class="sD73A49F97583">fun</b> x hx&#039; =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l328">      <b class="sD73A49F97583">have</b> : x ≠ x₀ := hx&#039;</span>
+<span data-line id="l329">      simp [Kernel.piecewise_apply, this]</span>
+<span data-line id="l330">  refine ⟨_, inferInstance, hκ, he, <b class="sD73A49F97583">fun</b> A hA hpos c hc =&gt; dist_le_of_w1Le_dirac ?_⟩</span>
+<span data-line id="l331">  rw [he, hκ] at hc</span>
+<span data-line id="l332">  <b class="sD73A49F97583">have</b> h1 := smoothing_bias (κ := Kernel.const X (Measure.dirac a)) hA hpos (ν := Measure.dirac a) <b class="sD73A49F97583">fun</b> x _ =&gt; <b class="sD73A49F97583">by</b> simpa using W1Le.refl _</span>
+<span data-line id="l333">  rw [← zero_add c]</span>
+<span data-line id="l334">  exact h1.symm.trans hc</span>
+<span data-line id="l335"></span>
+<span data-line id="l336"><b class="s6A737D6A737D">/-- **Regularity picks the version.** The joint law determines the conditional laws only up to sets of evidence without mass. If every ball around `x₀` has mass, two</b></span>
+<span data-line id="l337"><b class="s6A737D6A737D">versions that are both continuous in `W₁` at `x₀` give the same integrals of bounded Lipschitz functions there. -/</b></span>
+<span data-line id="l338"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">version_unique</b> [PseudoMetricSpace X] [OpensMeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ] {κ η : Kernel X Y} [IsMarkovKernel κ]</span>
+<span data-line id="l339">    [IsMarkovKernel η] (he : μ ⊗ₘ κ = μ ⊗ₘ η) {x₀ : X} (hμ : ∀ r, <b class="s005CC579B8FF">0</b> &lt; r → <b class="s005CC579B8FF">0</b> &lt; μ.real (closedBall x₀ r))</span>
+<span data-line id="l340">    (hκ : ∀ ε &gt; <b class="s005CC579B8FF">0</b>, ∃ r &gt; <b class="s005CC579B8FF">0</b>, ∀ x ∈ closedBall x₀ r, W1Le (κ x) (κ x₀) ε) (hη : ∀ ε &gt; <b class="s005CC579B8FF">0</b>, ∃ r &gt; <b class="s005CC579B8FF">0</b>, ∀ x ∈ closedBall x₀ r, W1Le (η x) (η x₀) ε) :</span>
+<span data-line id="l341">    W1Le (κ x₀) (η x₀) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> f hf hb =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l342">  refine le_of_forall_pos_le_add <b class="sD73A49F97583">fun</b> ε hε =&gt; ?_</span>
+<span data-line id="l343">  obtain ⟨r, hr, h1⟩ := hκ (ε / <b class="s005CC579B8FF">2</b>) (half_pos hε)</span>
+<span data-line id="l344">  obtain ⟨s, hs, h2⟩ := hη (ε / <b class="s005CC579B8FF">2</b>) (half_pos hε)</span>
+<span data-line id="l345">  <b class="sD73A49F97583">have</b> hm : MeasurableSet (closedBall x₀ (min r s)) := isClosed_closedBall.measurableSet</span>
+<span data-line id="l346">  <b class="sD73A49F97583">have</b> hpos := hμ _ (lt_min hr hs)</span>
+<span data-line id="l347">  <b class="sD73A49F97583">have</b> h3 := smoothing_bias hm hpos <b class="sD73A49F97583">fun</b> x hx =&gt; h1 x (closedBall_subset_closedBall (min_le_left _ _) hx)</span>
+<span data-line id="l348">  <b class="sD73A49F97583">have</b> h4 := smoothing_bias hm hpos <b class="sD73A49F97583">fun</b> x hx =&gt; h2 x (closedBall_subset_closedBall (min_le_right _ _) hx)</span>
+<span data-line id="l349">  rw [he] at h3</span>
+<span data-line id="l350">  <b class="sD73A49F97583">have</b> := h3.symm.trans h4 f hf hb</span>
+<span data-line id="l351">  linarith</span>
+<span data-line id="l352"></span>
+<span data-line id="l353"><b class="sD73A49F97583">end</b> Counterexamples</span>
+<span data-line id="l354"></span>
+<span data-line id="l355"><b class="s6A737D6A737D">/-! ### No method does better in the exponent -/</b></span>
+<span data-line id="l356"></span>
+<span data-line id="l357"><b class="sD73A49F97583">section</b> LowerBound</span>
+<span data-line id="l358"></span>
+<span data-line id="l359"><b class="s6A737D6A737D">/-- The law that answers `b` with the probability `t` and `a` otherwise. -/</b></span>
+<span data-line id="l360"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">mix</b> (a b : Y) (t : ℝ) : Measure Y := ENNReal.ofReal (<b class="s005CC579B8FF">1</b> - t) • Measure.dirac a + ENNReal.ofReal t • Measure.dirac b</span>
+<span data-line id="l361"></span>
+<span data-line id="l362"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">isProbabilityMeasure_mix</b> (a b : Y) {t : ℝ} (h0 : <b class="s005CC579B8FF">0</b> ≤ t) (h1 : t ≤ <b class="s005CC579B8FF">1</b>) : IsProbabilityMeasure (mix a b t) :=</span>
+<span data-line id="l363">  ⟨<b class="sD73A49F97583">by</b> simp [mix, ← ENNReal.ofReal_add (sub_nonneg.mpr h1) h0]⟩</span>
+<span data-line id="l364"></span>
+<span data-line id="l365"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mix_real_sub</b> (a b : Y) {s t : ℝ} (hs : s ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) (ht : t ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) : TVLe (mix a b s) (mix a b t) |s - t| := <b class="sD73A49F97583">fun</b> B hB =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l366">  <b class="sD73A49F97583">have</b> key : ∀ u ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>, (mix a b u).real B = (<b class="s005CC579B8FF">1</b> - u) * B.indicator <b class="s005CC579B8FF">1</b> a + u * B.indicator <b class="s005CC579B8FF">1</b> b := <b class="sD73A49F97583">fun</b> u hu =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l367">    <b class="sD73A49F97583">have</b> hf : ∀ y : Y, B.indicator (<b class="s005CC579B8FF">1</b> : Y → ENNReal) y ≠ ⊤ := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> by_cases h : y ∈ B &lt;;&gt; simp [h]</span>
+<span data-line id="l368">    <b class="sD73A49F97583">have</b> hr : ∀ y : Y, (B.indicator (<b class="s005CC579B8FF">1</b> : Y → ENNReal) y).toReal = B.indicator (<b class="s005CC579B8FF">1</b> : Y → ℝ) y := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> by_cases h : y ∈ B &lt;;&gt; simp [h]</span>
+<span data-line id="l369">    simp only [mix, Measure.real, add_apply, smul_apply, Measure.dirac_apply&#039; _ hB, smul_eq_mul]</span>
+<span data-line id="l370">    rw [ENNReal.toReal_add (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (hf a)) (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (hf b)), ENNReal.toReal_mul,</span>
+<span data-line id="l371">      ENNReal.toReal_mul, ENNReal.toReal_ofReal (sub_nonneg.mpr hu.<b class="s005CC579B8FF">2</b>), ENNReal.toReal_ofReal hu.<b class="s005CC579B8FF">1</b>, hr, hr]</span>
+<span data-line id="l372">  rw [key s hs, key t ht]</span>
+<span data-line id="l373">  by_cases ha : a ∈ B &lt;;&gt; by_cases hb : b ∈ B &lt;;&gt; simp [ha, hb, abs_sub_comm]</span>
+<span data-line id="l374"></span>
+<span data-line id="l375"><b class="sD73A49F97583">variable</b> [PseudoMetricSpace Y] [OpensMeasurableSpace Y]</span>
+<span data-line id="l376"></span>
+<span data-line id="l377"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">integral_mix</b> (a b : Y) {t : ℝ} (ht : t ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) {f : Y → ℝ} (hf : LipschitzWith <b class="s005CC579B8FF">1</b> f) : ∫ y, f y ∂(mix a b t) = (<b class="s005CC579B8FF">1</b> - t) * f a + t * f b := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l378">  <b class="sD73A49F97583">have</b> hs := hf.continuous.stronglyMeasurable</span>
+<span data-line id="l379">  <b class="sD73A49F97583">have</b> hi : ∀ y : Y, Integrable f (Measure.dirac y) := <b class="sD73A49F97583">fun</b> y =&gt; integrable_dirac&#039; hs (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l380">  rw [mix, integral_add_measure ((hi a).smul_measure ENNReal.ofReal_ne_top) ((hi b).smul_measure ENNReal.ofReal_ne_top), integral_smul_measure,</span>
+<span data-line id="l381">    integral_smul_measure, integral_dirac&#039; _ _ hs, integral_dirac&#039; _ _ hs, ENNReal.toReal_ofReal (sub_nonneg.mpr ht.<b class="s005CC579B8FF">2</b>), ENNReal.toReal_ofReal ht.<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l382">  simp</span>
+<span data-line id="l383"></span>
+<span data-line id="l384"><b class="s6A737D6A737D">/-- For laws on two points `W₁` is the distance times the difference of the weights. -/</b></span>
+<span data-line id="l385"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">w1Le_mix_iff</b> (a b : Y) {s t : ℝ} (hs : s ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) (ht : t ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) {c : ℝ} :</span>
+<span data-line id="l386">    W1Le (mix a b s) (mix a b t) c ↔ |s - t| * dist a b ≤ c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l387">  constructor</span>
+<span data-line id="l388">  · intro h</span>
+<span data-line id="l389">    <b class="sD73A49F97583">have</b> hf : LipschitzWith <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">fun</b> y =&gt; min (dist y b) (dist a b) := (LipschitzWith.dist_left b).min_const _</span>
+<span data-line id="l390">    <b class="sD73A49F97583">have</b> h1 := h _ hf ⟨dist a b, <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [abs_of_nonneg (le_min dist_nonneg dist_nonneg)]; exact min_le_right _ _⟩</span>
+<span data-line id="l391">    rw [integral_mix a b hs hf, integral_mix a b ht hf] at h1</span>
+<span data-line id="l392">    <b class="sD73A49F97583">have</b> : (<b class="s005CC579B8FF">1</b> - s) * min (dist a b) (dist a b) + s * min (dist b b) (dist a b) - ((<b class="s005CC579B8FF">1</b> - t) * min (dist a b) (dist a b) + t * min (dist b b) (dist a b)) =</span>
+<span data-line id="l393">        -((s - t) * dist a b) := <b class="sD73A49F97583">by</b> simp; ring</span>
+<span data-line id="l394">    rwa [this, abs_neg, abs_mul, abs_of_nonneg dist_nonneg] at h1</span>
+<span data-line id="l395">  · intro h f hf _</span>
+<span data-line id="l396">    rw [integral_mix a b hs hf, integral_mix a b ht hf]</span>
+<span data-line id="l397">    <b class="sD73A49F97583">have</b> h1 := hf.dist_le_mul a b</span>
+<span data-line id="l398">    rw [Real.dist_eq, NNReal.coe_one, one_mul] at h1</span>
+<span data-line id="l399">    <b class="sD73A49F97583">calc</b> |(<b class="s005CC579B8FF">1</b> - s) * f a + s * f b - ((<b class="s005CC579B8FF">1</b> - t) * f a + t * f b)| = |s - t| * |f a - f b| := <b class="sD73A49F97583">by</b> rw [← abs_mul, ← abs_neg]; congr <b class="s005CC579B8FF">1</b>; ring</span>
+<span data-line id="l400">      _ ≤ |s - t| * dist a b := mul_le_mul_of_nonneg_left h1 (abs_nonneg _)</span>
+<span data-line id="l401">      _ ≤ c := h</span>
+<span data-line id="l402"></span>
+<span data-line id="l403"><b class="s6A737D6A737D">/-- **Two regular worlds that a joint error `δ` cannot tell apart.** Both have the evidence `μ`, one answers `a` everywhere, the other shifts at `x₀` the weight</b></span>
+<span data-line id="l404"><b class="s6A737D6A737D">`L r ^ β / D` to `b`, less further away. If the ball of radius `r` has mass at most `C r ^ d`, their joint laws are within `L C r ^ (β + d) / D`, but whatever answer</b></span>
+<span data-line id="l405"><b class="s6A737D6A737D">`ν` is given at `x₀`, it is off by at least `L r ^ β / 2` in one of them. -/</b></span>
+<span data-line id="l406"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">lower_bound</b> [PseudoMetricSpace X] [OpensMeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ] (x₀ : X) {L β C d r : ℝ} (hL : <b class="s005CC579B8FF">0</b> ≤ L) (hβ : <b class="s005CC579B8FF">0</b> &lt; β)</span>
+<span data-line id="l407">    (hr : <b class="s005CC579B8FF">0</b> &lt; r) {a b : Y} (hD : <b class="s005CC579B8FF">0</b> &lt; dist a b) (hsmall : L * r ^ β ≤ dist a b) (hC : μ.real (closedBall x₀ r) ≤ C * r ^ d) :</span>
+<span data-line id="l408">    ∃ κ : Kernel X Y, IsMarkovKernel κ ∧ (∀ x, W1Le (κ x) (κ x₀) (L * dist x x₀ ^ β)) ∧ (∀ x, ∃ t ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>, κ x = mix a b t) ∧</span>
+<span data-line id="l409">      TVLe (μ ⊗ₘ Kernel.const X (Measure.dirac a)) (μ ⊗ₘ κ) (L * C * r ^ (β + d) / dist a b) ∧</span>
+<span data-line id="l410">      ∀ (ν : Measure Y) (e : ℝ), W1Le ν (Measure.dirac a) e → W1Le ν (κ x₀) e → L * r ^ β / <b class="s005CC579B8FF">2</b> ≤ e := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l411">  <b class="sD73A49F97583">let</b> h : X → ℝ := <b class="sD73A49F97583">fun</b> x =&gt; L * max <b class="s005CC579B8FF">0</b> (r ^ β - dist x x₀ ^ β) / dist a b</span>
+<span data-line id="l412">  <b class="sD73A49F97583">have</b> hrβ := Real.rpow_nonneg hr.le β</span>
+<span data-line id="l413">  <b class="sD73A49F97583">have</b> hmax : ∀ x, max <b class="s005CC579B8FF">0</b> (r ^ β - dist x x₀ ^ β) ≤ r ^ β := <b class="sD73A49F97583">fun</b> x =&gt; max_le hrβ (<b class="sD73A49F97583">by</b> linarith [Real.rpow_nonneg (dist_nonneg (x := x) (y := x₀)) β])</span>
+<span data-line id="l414">  <b class="sD73A49F97583">have</b> hh : ∀ x, h x ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> x =&gt; ⟨<b class="sD73A49F97583">by</b> positivity, <b class="sD73A49F97583">by</b></span>
+<span data-line id="l415">    rw [div_le_one hD]; exact (mul_le_mul_of_nonneg_left (hmax x) hL).trans hsmall⟩</span>
+<span data-line id="l416">  <b class="sD73A49F97583">have</b> hhm : Measurable h := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l417">    <b class="sD73A49F97583">have</b> : Continuous <b class="sD73A49F97583">fun</b> x : X =&gt; dist x x₀ ^ β := (continuous_id.dist continuous_const).rpow_const <b class="sD73A49F97583">fun</b> _ =&gt; Or.inr hβ.le</span>
+<span data-line id="l418">    exact (((continuous_const.max (continuous_const.sub this)).const_mul L).div_const _).measurable</span>
+<span data-line id="l419">  <b class="sD73A49F97583">let</b> κ : Kernel X Y := ⟨<b class="sD73A49F97583">fun</b> x =&gt; mix a b (h x), <b class="sD73A49F97583">by</b></span>
+<span data-line id="l420">    refine Measure.measurable_of_measurable_coe _ <b class="sD73A49F97583">fun</b> B hB =&gt; ?_</span>
+<span data-line id="l421">    simp only [mix, add_apply, smul_apply, smul_eq_mul]</span>
+<span data-line id="l422">    exact ((ENNReal.measurable_ofReal.comp (measurable_const.sub hhm)).mul_const _).add ((ENNReal.measurable_ofReal.comp hhm).mul_const _)⟩</span>
+<span data-line id="l423">  <b class="sD73A49F97583">have</b> hκ : ∀ x, κ x = mix a b (h x) := <b class="sD73A49F97583">fun</b> _ =&gt; rfl</span>
+<span data-line id="l424">  <b class="sD73A49F97583">have</b> hM : IsMarkovKernel κ := ⟨<b class="sD73A49F97583">fun</b> x =&gt; isProbabilityMeasure_mix a b (hh x).<b class="s005CC579B8FF">1</b> (hh x).<b class="s005CC579B8FF">2</b>⟩</span>
+<span data-line id="l425">  <b class="sD73A49F97583">have</b> h0 : Measure.dirac a = mix a b <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp [mix]</span>
+<span data-line id="l426">  <b class="sD73A49F97583">have</b> hx₀ : h x₀ = L * r ^ β / dist a b := <b class="sD73A49F97583">by</b> simp [h, Real.zero_rpow hβ.ne&#039;, hrβ]</span>
+<span data-line id="l427">  <b class="sD73A49F97583">have</b> h00 : (<b class="s005CC579B8FF">0</b> : ℝ) ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b> := ⟨le_rfl, zero_le_one⟩</span>
+<span data-line id="l428">  refine ⟨κ, hM, <b class="sD73A49F97583">fun</b> x =&gt; ?_, <b class="sD73A49F97583">fun</b> x =&gt; ⟨h x, hh x, hκ x⟩, ?_, <b class="sD73A49F97583">fun</b> ν e h1 h2 =&gt; ?_⟩</span>
+<span data-line id="l429">  · rw [hκ, hκ, w1Le_mix_iff a b (hh x) (hh x₀), hx₀]</span>
+<span data-line id="l430">    <b class="sD73A49F97583">have</b> hdx := Real.rpow_nonneg (dist_nonneg (x := x) (y := x₀)) β</span>
+<span data-line id="l431">    <b class="sD73A49F97583">have</b> h3 : |max <b class="s005CC579B8FF">0</b> (r ^ β - dist x x₀ ^ β) - r ^ β| ≤ dist x x₀ ^ β := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l432">      rcases le_total <b class="s005CC579B8FF">0</b> (r ^ β - dist x x₀ ^ β) <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l433">      · rw [max_eq_right h, abs_le]; constructor &lt;;&gt; linarith</span>
+<span data-line id="l434">      · rw [max_eq_left h, abs_le]; constructor &lt;;&gt; linarith</span>
+<span data-line id="l435">    <b class="sD73A49F97583">calc</b> |h x - L * r ^ β / dist a b| * dist a b = L * |max <b class="s005CC579B8FF">0</b> (r ^ β - dist x x₀ ^ β) - r ^ β| := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l436">          rw [← abs_of_pos hD, ← abs_mul, ← abs_of_nonneg hL, ← abs_mul, abs_of_nonneg hL, abs_of_pos hD]; congr <b class="s005CC579B8FF">1</b>; simp only [h]; field_simp</span>
+<span data-line id="l437">      _ ≤ _ := mul_le_mul_of_nonneg_left h3 hL</span>
+<span data-line id="l438">  · <b class="sD73A49F97583">have</b> := tvLe_compProd (μ := μ) (κ := Kernel.const X (Measure.dirac a)) (η := κ) (A := closedBall x₀ r)</span>
+<span data-line id="l439">      (ε := L * r ^ β / dist a b) (<b class="sD73A49F97583">fun</b> x _ B hB =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l440">        rw [Kernel.const_apply, h0, hκ]</span>
+<span data-line id="l441">        refine (mix_real_sub a b h00 (hh x) B hB).trans ?_</span>
+<span data-line id="l442">        rw [zero_sub, abs_neg, abs_of_nonneg (hh x).<b class="s005CC579B8FF">1</b>]</span>
+<span data-line id="l443">        exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hmax x) hL) hD.le) <b class="sD73A49F97583">fun</b> x hx =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l444">        rw [mem_closedBall, not_le] at hx</span>
+<span data-line id="l445">        <b class="sD73A49F97583">have</b> : h x = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l446">          <b class="sD73A49F97583">have</b> : max <b class="s005CC579B8FF">0</b> (r ^ β - dist x x₀ ^ β) = <b class="s005CC579B8FF">0</b> := max_eq_left (<b class="sD73A49F97583">by</b> linarith [Real.rpow_le_rpow hr.le hx.le hβ.le])</span>
+<span data-line id="l447">          simp only [h, this, mul_zero, zero_div]</span>
+<span data-line id="l448">        rw [Kernel.const_apply, h0, hκ, this]</span>
+<span data-line id="l449">    refine <b class="sD73A49F97583">fun</b> B hB =&gt; (this B hB).trans ?_</span>
+<span data-line id="l450">    <b class="sD73A49F97583">calc</b> L * r ^ β / dist a b * μ.real (closedBall x₀ r) ≤ L * r ^ β / dist a b * (C * r ^ d) := mul_le_mul_of_nonneg_left hC (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l451">      _ = _ := <b class="sD73A49F97583">by</b> rw [Real.rpow_add hr]; ring</span>
+<span data-line id="l452">  · <b class="sD73A49F97583">have</b> h3 := h1.symm.trans h2</span>
+<span data-line id="l453">    rw [h0, hκ, w1Le_mix_iff a b h00 (hh x₀), hx₀, zero_sub, abs_neg, abs_of_nonneg (<b class="sD73A49F97583">by</b> positivity), div_mul_cancel₀ _ hD.ne&#039;] at h3</span>
+<span data-line id="l454">    linarith</span>
+<span data-line id="l455"></span>
+<span data-line id="l456"><b class="s6A737D6A737D">/-- **The exponent `β / (β + d)` is the best one.** For every `δ` small enough, two worlds of the same regularity have joint laws within `δ`, and any answer</b></span>
+<span data-line id="l457"><b class="s6A737D6A737D">at `x₀` is off by at least `½ L (D δ / (C L)) ^ (β / (β + d))` in one of them. `rate` has the factor 2 instead of ½, and the lower mass constant `c`. -/</b></span>
+<span data-line id="l458"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">rate_optimal</b> [PseudoMetricSpace X] [OpensMeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ] (x₀ : X) {L β C d R δ r : ℝ} (hL : <b class="s005CC579B8FF">0</b> &lt; L)</span>
+<span data-line id="l459">    (hβ : <b class="s005CC579B8FF">0</b> &lt; β) (hd : <b class="s005CC579B8FF">0</b> ≤ d) (hC0 : <b class="s005CC579B8FF">0</b> &lt; C) (hδ : <b class="s005CC579B8FF">0</b> &lt; δ) {a b : Y} (hD : <b class="s005CC579B8FF">0</b> &lt; dist a b) (hC : ∀ r, <b class="s005CC579B8FF">0</b> &lt; r → r ≤ R → μ.real (closedBall x₀ r) ≤ C * r ^ d)</span>
+<span data-line id="l460">    (hr : r = (dist a b * δ / (C * L)) ^ (<b class="s005CC579B8FF">1</b> / (β + d))) (hrR : r ≤ R) (hsmall : L * (dist a b * δ / (C * L)) ^ (β / (β + d)) ≤ dist a b) :</span>
+<span data-line id="l461">    ∃ κ : Kernel X Y, IsMarkovKernel κ ∧ (∀ x, W1Le (κ x) (κ x₀) (L * dist x x₀ ^ β)) ∧ (∀ x, ∃ t ∈ Icc (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>, κ x = mix a b t) ∧</span>
+<span data-line id="l462">      TVLe (μ ⊗ₘ Kernel.const X (Measure.dirac a)) (μ ⊗ₘ κ) δ ∧</span>
+<span data-line id="l463">      ∀ (ν : Measure Y) (e : ℝ), W1Le ν (Measure.dirac a) e → W1Le ν (κ x₀) e → L * (dist a b * δ / (C * L)) ^ (β / (β + d)) / <b class="s005CC579B8FF">2</b> ≤ e := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l464">  <b class="sD73A49F97583">have</b> hs : <b class="s005CC579B8FF">0</b> &lt; β + d := <b class="sD73A49F97583">by</b> linarith</span>
+<span data-line id="l465">  obtain ⟨hr0, h1, -⟩ := balanced_radius hL hC0 hD hδ hs hr</span>
+<span data-line id="l466">  <b class="sD73A49F97583">have</b> h2 : r ^ (β + d) = dist a b * δ / (C * L) := <b class="sD73A49F97583">by</b> rw [hr, ← Real.rpow_mul (<b class="sD73A49F97583">by</b> positivity), one_div_mul_cancel hs.ne&#039;, Real.rpow_one]</span>
+<span data-line id="l467">  <b class="sD73A49F97583">have</b> h3 : L * C * r ^ (β + d) / dist a b = δ := <b class="sD73A49F97583">by</b> rw [h2]; field_simp</span>
+<span data-line id="l468">  rw [← h1] at hsmall ⊢</span>
+<span data-line id="l469">  <b class="sD73A49F97583">have</b> := lower_bound μ x₀ hL.le hβ hr0 hD hsmall (hC r hr0 hrR)</span>
+<span data-line id="l470">  rwa [h3] at this</span>
+<span data-line id="l471"></span>
+<span data-line id="l472"><b class="sD73A49F97583">end</b> LowerBound</span>
+<span data-line id="l473"></span>
+<span data-line id="l474"><b class="s6A737D6A737D">/-! ### A joint error in `W₁`: soft neighbourhoods -/</b></span>
+<span data-line id="l475"></span>
+<span data-line id="l476"><b class="sD73A49F97583">section</b> Soft</span>
+<span data-line id="l477"></span>
+<span data-line id="l478"><b class="s6A737D6A737D">/-- The mean of `f` over the answers, with the weight `w x` for the evidence `x`. -/</b></span>
+<span data-line id="l479"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">softMean</b> (p : Measure (X × Y)) (w : X → ℝ) (f : Y → ℝ) : ℝ := (∫ z, w z.<b class="s005CC579B8FF">1</b> * f z.<b class="s005CC579B8FF">2</b> ∂p) / ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂p</span>
+<span data-line id="l480"></span>
+<span data-line id="l481"><b class="s6A737D6A737D">/-- With the indicator of `A` as weight this is conditioning on `A`. -/</b></span>
+<span data-line id="l482"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">softMean_indicator</b> (p : Measure (X × Y)) {A : Set X} (hA : MeasurableSet A) {f : Y → ℝ} (hf : Measurable f) :</span>
+<span data-line id="l483">    softMean p (A.indicator <b class="s005CC579B8FF">1</b>) f = ∫ y, f y ∂(answerGiven p A) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l484">  <b class="sD73A49F97583">have</b> hm : MeasurableSet (A ×ˢ (univ : Set Y)) := hA.prod .univ</span>
+<span data-line id="l485">  <b class="sD73A49F97583">have</b> h1 : (<b class="sD73A49F97583">fun</b> z : X × Y =&gt; A.indicator (<b class="s005CC579B8FF">1</b> : X → ℝ) z.<b class="s005CC579B8FF">1</b> * f z.<b class="s005CC579B8FF">2</b>) = (A ×ˢ univ).indicator <b class="sD73A49F97583">fun</b> z =&gt; f z.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l486">    ext z; by_cases h : z.<b class="s005CC579B8FF">1</b> ∈ A &lt;;&gt; simp [h]</span>
+<span data-line id="l487">  <b class="sD73A49F97583">have</b> h2 : (<b class="sD73A49F97583">fun</b> z : X × Y =&gt; A.indicator (<b class="s005CC579B8FF">1</b> : X → ℝ) z.<b class="s005CC579B8FF">1</b>) = (A ×ˢ univ).indicator <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l488">    ext z; by_cases h : z.<b class="s005CC579B8FF">1</b> ∈ A &lt;;&gt; simp [h]</span>
+<span data-line id="l489">  rw [softMean, h1, h2, integral_indicator hm, integral_indicator_one hm, answerGiven, integral_map measurable_snd.aemeasurable hf.aestronglyMeasurable,</span>
+<span data-line id="l490">    ProbabilityTheory.cond, integral_smul_measure, ENNReal.toReal_inv, div_eq_inv_mul, smul_eq_mul]</span>
+<span data-line id="l491">  rfl</span>
+<span data-line id="l492"></span>
+<span data-line id="l493"><b class="sD73A49F97583">variable</b> [PseudoMetricSpace Y] [OpensMeasurableSpace Y]</span>
+<span data-line id="l494"></span>
+<span data-line id="l495"><b class="s6A737D6A737D">/-- **Smoothing bias of a soft neighbourhood**: as `smoothing_bias`, over the evidence of positive weight. -/</b></span>
+<span data-line id="l496"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">soft_bias</b> {μ : Measure X} [IsFiniteMeasure μ] {κ : Kernel X Y} [IsMarkovKernel κ] {w : X → ℝ} (hw : Measurable w) (hw0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ w x)</span>
+<span data-line id="l497">    (hw1 : ∀ x, w x ≤ <b class="s005CC579B8FF">1</b>) (hm : <b class="s005CC579B8FF">0</b> &lt; ∫ x, w x ∂μ) {ν : Measure Y} {ω : ℝ} (hω : ∀ x, <b class="s005CC579B8FF">0</b> &lt; w x → W1Le (κ x) ν ω) {f : Y → ℝ} (hf : LipschitzWith <b class="s005CC579B8FF">1</b> f)</span>
+<span data-line id="l498">    (hb : ∃ C, ∀ y, |f y| ≤ C) : |softMean (μ ⊗ₘ κ) w f - ∫ y, f y ∂ν| ≤ ω := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l499">  obtain ⟨C, hC⟩ := hb</span>
+<span data-line id="l500">  <b class="sD73A49F97583">have</b> hfm := hf.continuous.measurable</span>
+<span data-line id="l501">  <b class="sD73A49F97583">have</b> hiw : Integrable w μ := Integrable.of_bound hw.aestronglyMeasurable <b class="s005CC579B8FF">1</b> (ae_of_all _ <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> simpa [abs_of_nonneg (hw0 x)] using hw1 x)</span>
+<span data-line id="l502">  <b class="sD73A49F97583">have</b> hC0 : ∀ x, |∫ y, f y ∂(κ x)| ≤ C := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l503">    simpa using norm_integral_le_of_norm_le_const (μ := κ x) (f := f) (C := C) (ae_of_all _ hC)</span>
+<span data-line id="l504">  <b class="sD73A49F97583">have</b> hiF : Integrable (<b class="sD73A49F97583">fun</b> x =&gt; w x * ∫ y, f y ∂(κ x)) μ :=</span>
+<span data-line id="l505">    hiw.mul_bdd (c := C) (hfm.stronglyMeasurable.integral_kernel (κ := κ)).aestronglyMeasurable (ae_of_all _ hC0)</span>
+<span data-line id="l506">  <b class="sD73A49F97583">have</b> hi1 : Integrable (<b class="sD73A49F97583">fun</b> z : X × Y =&gt; w z.<b class="s005CC579B8FF">1</b>) (μ ⊗ₘ κ) :=</span>
+<span data-line id="l507">    Integrable.of_bound (hw.comp measurable_fst).aestronglyMeasurable <b class="s005CC579B8FF">1</b> (ae_of_all _ <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> simpa [abs_of_nonneg (hw0 z.<b class="s005CC579B8FF">1</b>)] using hw1 z.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l508">  <b class="sD73A49F97583">have</b> hi2 : Integrable (<b class="sD73A49F97583">fun</b> z : X × Y =&gt; w z.<b class="s005CC579B8FF">1</b> * f z.<b class="s005CC579B8FF">2</b>) (μ ⊗ₘ κ) := hi1.mul_bdd (c := C) (hfm.comp measurable_snd).aestronglyMeasurable (ae_of_all _ <b class="sD73A49F97583">fun</b> z =&gt; hC _)</span>
+<span data-line id="l509">  <b class="sD73A49F97583">have</b> h1 : ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂(μ ⊗ₘ κ) = ∫ x, w x ∂μ := <b class="sD73A49F97583">by</b> rw [Measure.integral_compProd hi1]; simp</span>
+<span data-line id="l510">  <b class="sD73A49F97583">have</b> h2 : ∫ z, w z.<b class="s005CC579B8FF">1</b> * f z.<b class="s005CC579B8FF">2</b> ∂(μ ⊗ₘ κ) = ∫ x, w x * ∫ y, f y ∂(κ x) ∂μ := <b class="sD73A49F97583">by</b> rw [Measure.integral_compProd hi2]; simp [integral_const_mul]</span>
+<span data-line id="l511">  <b class="sD73A49F97583">have</b> h3 : ∫ x, w x * ∫ y, f y ∂(κ x) ∂μ - (∫ y, f y ∂ν) * ∫ x, w x ∂μ = ∫ x, w x * (∫ y, f y ∂(κ x) - ∫ y, f y ∂ν) ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l512">    rw [← integral_const_mul, ← integral_sub hiF (hiw.const_mul _)]; congr <b class="s005CC579B8FF">1</b>; ext x; ring</span>
+<span data-line id="l513">  <b class="sD73A49F97583">have</b> h4 : |∫ x, w x * (∫ y, f y ∂(κ x) - ∫ y, f y ∂ν) ∂μ| ≤ ∫ x, w x * ω ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l514">    refine norm_integral_le_of_norm_le (f := <b class="sD73A49F97583">fun</b> x =&gt; w x * (∫ y, f y ∂(κ x) - ∫ y, f y ∂ν)) (hiw.mul_const ω) (ae_of_all _ <b class="sD73A49F97583">fun</b> x =&gt; ?_)</span>
+<span data-line id="l515">    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw0 x)]</span>
+<span data-line id="l516">    rcases (hw0 x).eq_or_lt <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l517">    · simp [← h]</span>
+<span data-line id="l518">    · exact mul_le_mul_of_nonneg_left (hω x h f hf ⟨C, hC⟩) h.le</span>
+<span data-line id="l519">  rw [integral_mul_const, mul_comm] at h4</span>
+<span data-line id="l520">  rw [softMean, h1, h2, div_sub&#039; hm.ne&#039;, abs_div, abs_of_pos hm, div_le_iff₀ hm, mul_comm (∫ x, w x ∂μ), h3]</span>
+<span data-line id="l521">  exact h4</span>
+<span data-line id="l522"></span>
+<span data-line id="l523"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">W1Le.of_lipschitz</b> {Z : <b class="sD73A49F97583">Type</b>*} [MeasurableSpace Z] [PseudoMetricSpace Z] {p q : Measure Z} {ε K : ℝ} (h : W1Le p q ε) (hK : <b class="s005CC579B8FF">0</b> &lt; K) {g : Z → ℝ}</span>
+<span data-line id="l524">    (hg : ∀ z z&#039;, |g z - g z&#039;| ≤ K * dist z z&#039;) (hb : ∃ C, ∀ z, |g z| ≤ C) : |∫ z, g z ∂p - ∫ z, g z ∂q| ≤ K * ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l525">  obtain ⟨C, hC⟩ := hb</span>
+<span data-line id="l526">  <b class="sD73A49F97583">have</b> h1 := h (<b class="sD73A49F97583">fun</b> z =&gt; K⁻¹ * g z) (LipschitzWith.of_dist_le_mul <b class="sD73A49F97583">fun</b> z z&#039; =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l527">    rw [Real.dist_eq, ← mul_sub, abs_mul, abs_of_pos (inv_pos.mpr hK), NNReal.coe_one, one_mul, inv_mul_le_iff₀ hK]; exact hg z z&#039;)</span>
+<span data-line id="l528">    ⟨K⁻¹ * C, <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> rw [abs_mul, abs_of_pos (inv_pos.mpr hK)]; exact mul_le_mul_of_nonneg_left (hC z) (inv_pos.mpr hK).le⟩</span>
+<span data-line id="l529">  rwa [integral_const_mul, integral_const_mul, ← mul_sub, abs_mul, abs_of_pos (inv_pos.mpr hK), inv_mul_le_iff₀ hK] at h1</span>
+<span data-line id="l530"></span>
+<span data-line id="l531"><b class="sD73A49F97583">variable</b> [PseudoMetricSpace X] [OpensMeasurableSpace X]</span>
+<span data-line id="l532"></span>
+<span data-line id="l533"><b class="s6A737D6A737D">/-- **Model error for a joint error in `W₁`**, with the larger of the two distances as the distance of pairs. The weight has the Lipschitz constant `1 / r`, and</b></span>
+<span data-line id="l534"><b class="s6A737D6A737D">the answers have diameter `D`. The factor `1 + D / r` is the price for a joint error that only bounds how far mass was moved. -/</b></span>
+<span data-line id="l535"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">soft_model_error</b> {p q : Measure (X × Y)} [IsFiniteMeasure p] [IsFiniteMeasure q] {ε r D : ℝ} (h : W1Le p q ε) (hr : <b class="s005CC579B8FF">0</b> &lt; r) (hD : <b class="s005CC579B8FF">0</b> ≤ D)</span>
+<span data-line id="l536">    (hYD : ∀ y y&#039; : Y, dist y y&#039; ≤ D) {w : X → ℝ} (hw0 : ∀ x, <b class="s005CC579B8FF">0</b> ≤ w x) (hw1 : ∀ x, w x ≤ <b class="s005CC579B8FF">1</b>) (hwr : ∀ x x&#039;, |w x - w x&#039;| ≤ dist x x&#039; / r)</span>
+<span data-line id="l537">    (hp : <b class="s005CC579B8FF">0</b> &lt; ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂p) (hq : <b class="s005CC579B8FF">0</b> &lt; ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂q) {f : Y → ℝ} (hf : LipschitzWith <b class="s005CC579B8FF">1</b> f) :</span>
+<span data-line id="l538">    |softMean p w f - softMean q w f| ≤ ε * (<b class="s005CC579B8FF">1</b> + D / r) / ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂p := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l539">  rcases isEmpty_or_nonempty Y <b class="sD73A49F97583">with</b> hY | ⟨⟨y₀⟩⟩</span>
+<span data-line id="l540">  · simp [Measure.eq_zero_of_isEmpty p] at hp</span>
+<span data-line id="l541">  <b class="sD73A49F97583">have</b> hfd : ∀ y y&#039;, |f y - f y&#039;| ≤ dist y y&#039; := <b class="sD73A49F97583">fun</b> y y&#039; =&gt; <b class="sD73A49F97583">by</b> simpa [Real.dist_eq] using hf.dist_le_mul y y&#039;</span>
+<span data-line id="l542">  -- the middle of the values of <b class="s6F42C1B392F0">`f`</b></span>
+<span data-line id="l543">  obtain ⟨m, hm⟩ : ∃ m, ∀ y, |f y - m| ≤ D / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l544">    <b class="sD73A49F97583">have</b> hb1 : BddBelow (range f) := ⟨f y₀ - D, <b class="sD73A49F97583">by</b> rintro _ ⟨y, rfl⟩; linarith [(abs_le.mp ((hfd y y₀).trans (hYD _ _))).<b class="s005CC579B8FF">1</b>]⟩</span>
+<span data-line id="l545">    refine ⟨sInf (range f) + D / <b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">fun</b> y =&gt; ?_⟩</span>
+<span data-line id="l546">    <b class="sD73A49F97583">have</b> h1 : sInf (range f) ≤ f y := csInf_le hb1 ⟨y, rfl⟩</span>
+<span data-line id="l547">    <b class="sD73A49F97583">have</b> h2 : f y - D ≤ sInf (range f) := le_csInf ⟨_, y₀, rfl⟩ (<b class="sD73A49F97583">by</b> rintro _ ⟨y&#039;, rfl⟩; linarith [(abs_le.mp ((hfd y y&#039;).trans (hYD _ _))).<b class="s005CC579B8FF">2</b>])</span>
+<span data-line id="l548">    rw [abs_le]; constructor &lt;;&gt; linarith</span>
+<span data-line id="l549">  <b class="sD73A49F97583">have</b> hwm : Measurable w := (LipschitzWith.of_dist_le_mul (K := (<b class="s005CC579B8FF">1</b> / r).toNNReal) <b class="sD73A49F97583">fun</b> x x&#039; =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l550">    rw [Real.dist_eq]; exact (hwr x x&#039;).trans (le_of_eq (<b class="sD73A49F97583">by</b> rw [Real.coe_toNNReal _ (<b class="sD73A49F97583">by</b> positivity), one_div, div_eq_inv_mul]))).continuous.measurable</span>
+<span data-line id="l551">  <b class="sD73A49F97583">have</b> hfm := hf.continuous.measurable</span>
+<span data-line id="l552">  <b class="sD73A49F97583">have</b> hd1 : ∀ z z&#039; : X × Y, dist z.<b class="s005CC579B8FF">1</b> z&#039;.<b class="s005CC579B8FF">1</b> ≤ dist z z&#039; := <b class="sD73A49F97583">fun</b> z z&#039; =&gt; le_max_left _ _</span>
+<span data-line id="l553">  <b class="sD73A49F97583">have</b> hd2 : ∀ z z&#039; : X × Y, dist z.<b class="s005CC579B8FF">2</b> z&#039;.<b class="s005CC579B8FF">2</b> ≤ dist z z&#039; := <b class="sD73A49F97583">fun</b> z z&#039; =&gt; le_max_right _ _</span>
+<span data-line id="l554">  <b class="sD73A49F97583">have</b> hw : ∀ x, |w x| ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b> rw [abs_of_nonneg (hw0 x)]; exact hw1 x</span>
+<span data-line id="l555">  <b class="sD73A49F97583">have</b> hiw : ∀ s : Measure (X × Y), IsFiniteMeasure s → Integrable (<b class="sD73A49F97583">fun</b> z =&gt; w z.<b class="s005CC579B8FF">1</b>) s := <b class="sD73A49F97583">fun</b> s _ =&gt;</span>
+<span data-line id="l556">    Integrable.of_bound (hwm.comp measurable_fst).aestronglyMeasurable <b class="s005CC579B8FF">1</b> (ae_of_all _ <b class="sD73A49F97583">fun</b> z =&gt; hw _)</span>
+<span data-line id="l557">  <b class="sD73A49F97583">have</b> hig : ∀ s : Measure (X × Y), IsFiniteMeasure s → Integrable (<b class="sD73A49F97583">fun</b> z =&gt; w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - m)) s := <b class="sD73A49F97583">fun</b> s hs =&gt;</span>
+<span data-line id="l558">    (hiw s hs).mul_bdd (c := D / <b class="s005CC579B8FF">2</b>) ((hfm.comp measurable_snd).sub_const m).aestronglyMeasurable (ae_of_all _ <b class="sD73A49F97583">fun</b> z =&gt; hm _)</span>
+<span data-line id="l559">  <b class="sD73A49F97583">have</b> hsoft : ∀ s : Measure (X × Y), IsFiniteMeasure s → <b class="s005CC579B8FF">0</b> &lt; ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂s → softMean s w f = (∫ z, w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - m) ∂s) / (∫ z, w z.<b class="s005CC579B8FF">1</b> ∂s) + m :=</span>
+<span data-line id="l560">    <b class="sD73A49F97583">fun</b> s hs h0 =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l561">      <b class="sD73A49F97583">have</b> : ∫ z, w z.<b class="s005CC579B8FF">1</b> * f z.<b class="s005CC579B8FF">2</b> ∂s = ∫ z, w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - m) ∂s + m * ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂s := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l562">        rw [← integral_const_mul, ← integral_add (hig s hs) ((hiw s hs).const_mul m)]; congr <b class="s005CC579B8FF">1</b>; ext z; ring</span>
+<span data-line id="l563">      rw [softMean, this]; field_simp</span>
+<span data-line id="l564">  <b class="sD73A49F97583">have</b> hN : |∫ z, w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - m) ∂p - ∫ z, w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - m) ∂q| ≤ (<b class="s005CC579B8FF">1</b> + D / <b class="s005CC579B8FF">2</b> / r) * ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l565">    refine h.of_lipschitz (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">fun</b> z z&#039; =&gt; ?_) ⟨<b class="s005CC579B8FF">1</b> * (D / <b class="s005CC579B8FF">2</b>), <b class="sD73A49F97583">fun</b> z =&gt; ?_⟩</span>
+<span data-line id="l566">    · <b class="sD73A49F97583">have</b> e : w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - m) - w z&#039;.<b class="s005CC579B8FF">1</b> * (f z&#039;.<b class="s005CC579B8FF">2</b> - m) = w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - f z&#039;.<b class="s005CC579B8FF">2</b>) + (w z.<b class="s005CC579B8FF">1</b> - w z&#039;.<b class="s005CC579B8FF">1</b>) * (f z&#039;.<b class="s005CC579B8FF">2</b> - m) := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l567">      <b class="sD73A49F97583">have</b> e1 : |w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - f z&#039;.<b class="s005CC579B8FF">2</b>)| ≤ <b class="s005CC579B8FF">1</b> * dist z z&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l568">        rw [abs_mul]; exact mul_le_mul (hw _) ((hfd _ _).trans (hd2 z z&#039;)) (abs_nonneg _) zero_le_one</span>
+<span data-line id="l569">      <b class="sD73A49F97583">have</b> e2 : |(w z.<b class="s005CC579B8FF">1</b> - w z&#039;.<b class="s005CC579B8FF">1</b>) * (f z&#039;.<b class="s005CC579B8FF">2</b> - m)| ≤ dist z z&#039; / r * (D / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l570">        rw [abs_mul]</span>
+<span data-line id="l571">        exact mul_le_mul ((hwr _ _).trans (div_le_div_of_nonneg_right (hd1 z z&#039;) hr.le)) (hm _) (abs_nonneg _) (<b class="sD73A49F97583">by</b> positivity)</span>
+<span data-line id="l572">      rw [e]</span>
+<span data-line id="l573">      refine (abs_add_le _ _).trans ((add_le_add e1 e2).trans (le_of_eq ?_))</span>
+<span data-line id="l574">      ring</span>
+<span data-line id="l575">    · rw [abs_mul]; exact mul_le_mul (hw _) (hm _) (abs_nonneg _) zero_le_one</span>
+<span data-line id="l576">  <b class="sD73A49F97583">have</b> hM : |∫ z, w z.<b class="s005CC579B8FF">1</b> ∂p - ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂q| ≤ <b class="s005CC579B8FF">1</b> / r * ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l577">    refine h.of_lipschitz (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">fun</b> z z&#039; =&gt; ?_) ⟨<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> z =&gt; hw _⟩</span>
+<span data-line id="l578">    refine (hwr _ _).trans ((div_le_div_of_nonneg_right (hd1 z z&#039;) hr.le).trans (le_of_eq ?_))</span>
+<span data-line id="l579">    ring</span>
+<span data-line id="l580">  <b class="sD73A49F97583">have</b> hq&#039; : |(∫ z, w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - m) ∂q) / ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂q| ≤ D / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l581">    rw [abs_div, abs_of_pos hq, div_le_iff₀ hq, ← integral_const_mul]</span>
+<span data-line id="l582">    refine norm_integral_le_of_norm_le (f := <b class="sD73A49F97583">fun</b> z : X × Y =&gt; w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - m)) ((hiw q inferInstance).const_mul _) (ae_of_all _ <b class="sD73A49F97583">fun</b> z =&gt; ?_)</span>
+<span data-line id="l583">    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw0 _), mul_comm]</span>
+<span data-line id="l584">    exact mul_le_mul_of_nonneg_right (hm _) (hw0 _)</span>
+<span data-line id="l585">  rw [hsoft p inferInstance hp, hsoft q inferInstance hq, add_sub_add_right_eq_sub, le_div_iff₀ hp]</span>
+<span data-line id="l586">  set Np := ∫ z, w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - m) ∂p</span>
+<span data-line id="l587">  set Nq := ∫ z, w z.<b class="s005CC579B8FF">1</b> * (f z.<b class="s005CC579B8FF">2</b> - m) ∂q</span>
+<span data-line id="l588">  set Mp := ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂p</span>
+<span data-line id="l589">  set Mq := ∫ z, w z.<b class="s005CC579B8FF">1</b> ∂q</span>
+<span data-line id="l590">  <b class="sD73A49F97583">have</b> e : (Np / Mp - Nq / Mq) * Mp = (Np - Nq) + Nq / Mq * (Mq - Mp) := <b class="sD73A49F97583">by</b> field_simp; ring</span>
+<span data-line id="l591">  <b class="sD73A49F97583">calc</b> |Np / Mp - Nq / Mq| * Mp = |(Np / Mp - Nq / Mq) * Mp| := <b class="sD73A49F97583">by</b> rw [abs_mul, abs_of_pos hp]</span>
+<span data-line id="l592">    _ ≤ |Np - Nq| + |Nq / Mq| * |Mq - Mp| := <b class="sD73A49F97583">by</b> rw [e, ← abs_mul]; exact abs_add_le _ _</span>
+<span data-line id="l593">    _ ≤ (<b class="s005CC579B8FF">1</b> + D / <b class="s005CC579B8FF">2</b> / r) * ε + D / <b class="s005CC579B8FF">2</b> * (<b class="s005CC579B8FF">1</b> / r * ε) := add_le_add hN (mul_le_mul hq&#039; (<b class="sD73A49F97583">by</b> rw [abs_sub_comm]; exact hM) (abs_nonneg _) (<b class="sD73A49F97583">by</b> positivity))</span>
+<span data-line id="l594">    _ = ε * (<b class="s005CC579B8FF">1</b> + D / r) := <b class="sD73A49F97583">by</b> ring</span>
+<span data-line id="l595"></span>
+<span data-line id="l596"><b class="s6A737D6A737D">/-- The weight that falls linearly from 1 at `x₀` to 0 at the distance `r`. -/</b></span>
+<span data-line id="l597"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">tent</b> (x₀ : X) (r : ℝ) (x : X) : ℝ := max <b class="s005CC579B8FF">0</b> (<b class="s005CC579B8FF">1</b> - dist x x₀ / r)</span>
+<span data-line id="l598"></span>
+<span data-line id="l599">omit [MeasurableSpace X] [OpensMeasurableSpace X] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l600"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tent_facts</b> (x₀ : X) {r : ℝ} (hr : <b class="s005CC579B8FF">0</b> &lt; r) : (∀ x, <b class="s005CC579B8FF">0</b> ≤ tent x₀ r x) ∧ (∀ x, tent x₀ r x ≤ <b class="s005CC579B8FF">1</b>) ∧ (∀ x x&#039;, |tent x₀ r x - tent x₀ r x&#039;| ≤ dist x x&#039; / r) ∧</span>
+<span data-line id="l601">    (∀ x, <b class="s005CC579B8FF">0</b> &lt; tent x₀ r x → dist x x₀ &lt; r) ∧ ∀ x ∈ closedBall x₀ (r / <b class="s005CC579B8FF">2</b>), <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> ≤ tent x₀ r x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l602">  refine ⟨<b class="sD73A49F97583">fun</b> x =&gt; le_max_left _ _, <b class="sD73A49F97583">fun</b> x =&gt; max_le zero_le_one (sub_le_self _ (<b class="sD73A49F97583">by</b> positivity)), <b class="sD73A49F97583">fun</b> x x&#039; =&gt; ?_, <b class="sD73A49F97583">fun</b> x hx =&gt; ?_, <b class="sD73A49F97583">fun</b> x hx =&gt; ?_⟩</span>
+<span data-line id="l603">  · refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le (<b class="sD73A49F97583">by</b> simp; positivity) ?_)</span>
+<span data-line id="l604">    rw [sub_sub_sub_cancel_left, ← sub_div, abs_div, abs_of_pos hr, dist_comm x x&#039;]</span>
+<span data-line id="l605">    exact div_le_div_of_nonneg_right (abs_dist_sub_le _ _ _) hr.le</span>
+<span data-line id="l606">  · rcases lt_max_iff.mp hx <b class="sD73A49F97583">with</b> h | h</span>
+<span data-line id="l607">    · exact absurd h (lt_irrefl _)</span>
+<span data-line id="l608">    · rwa [sub_pos, div_lt_one hr] at h</span>
+<span data-line id="l609">  · refine le_max_of_le_right ?_</span>
+<span data-line id="l610">    <b class="sD73A49F97583">have</b> : dist x x₀ / r ≤ <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> rw [div_le_iff₀ hr]; linarith [mem_closedBall.mp hx]</span>
+<span data-line id="l611">    linarith</span>
+<span data-line id="l612"></span>
+<span data-line id="l613">omit [PseudoMetricSpace Y] [OpensMeasurableSpace Y] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l614"><b class="s6A737D6A737D">/-- The tent has at least half the mass of the ball of half the radius. -/</b></span>
+<span data-line id="l615"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tent_mass</b> (μ : Measure X) [IsFiniteMeasure μ] (x₀ : X) {r : ℝ} (hr : <b class="s005CC579B8FF">0</b> &lt; r) : μ.real (closedBall x₀ (r / <b class="s005CC579B8FF">2</b>)) / <b class="s005CC579B8FF">2</b> ≤ ∫ x, tent x₀ r x ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l616">  obtain ⟨h0, h1, h2, -, h4⟩ := tent_facts x₀ hr</span>
+<span data-line id="l617">  <b class="sD73A49F97583">have</b> hm : MeasurableSet (closedBall x₀ (r / <b class="s005CC579B8FF">2</b>)) := isClosed_closedBall.measurableSet</span>
+<span data-line id="l618">  <b class="sD73A49F97583">have</b> hc : Continuous (tent x₀ r) := <b class="sD73A49F97583">by</b> unfold tent; fun_prop</span>
+<span data-line id="l619">  <b class="sD73A49F97583">have</b> hi : Integrable (tent x₀ r) μ := Integrable.of_bound hc.measurable.aestronglyMeasurable <b class="s005CC579B8FF">1</b> (ae_of_all _ <b class="sD73A49F97583">fun</b> x =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l620">    rw [Real.norm_eq_abs, abs_of_nonneg (h0 x)]; exact h1 x)</span>
+<span data-line id="l621">  <b class="sD73A49F97583">calc</b> μ.real (closedBall x₀ (r / <b class="s005CC579B8FF">2</b>)) / <b class="s005CC579B8FF">2</b> = ∫ x <b class="sD73A49F97583">in</b> closedBall x₀ (r / <b class="s005CC579B8FF">2</b>), (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> : ℝ) ∂μ := <b class="sD73A49F97583">by</b> simp; ring</span>
+<span data-line id="l622">    _ ≤ ∫ x <b class="sD73A49F97583">in</b> closedBall x₀ (r / <b class="s005CC579B8FF">2</b>), tent x₀ r x ∂μ := setIntegral_mono_on (integrableOn_const (measure_ne_top _ _)) hi.integrableOn hm h4</span>
+<span data-line id="l623">    _ ≤ _ := setIntegral_le_integral hi (ae_of_all _ h0)</span>
+<span data-line id="l624"></span>
+<span data-line id="l625"><b class="s6A737D6A737D">/-- **Bias plus model error of a soft neighbourhood**, for a joint error `ε` in `W₁`. With `r ≤ D` the second term is at most a constant times</b></span>
+<span data-line id="l626"><b class="s6A737D6A737D">`D ε / r ^ (d + 1)`: one power of `r` worse than for the total variation. -/</b></span>
+<span data-line id="l627"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">soft_error</b> {μ : Measure X} [IsFiniteMeasure μ] {κ : Kernel X Y} [IsMarkovKernel κ] {x₀ : X} {c d R L β : ℝ} (hκ : RegularAt κ x₀ L β R)</span>
+<span data-line id="l628">    (hμ : Covered μ x₀ c d R) (hL : <b class="s005CC579B8FF">0</b> ≤ L) (hβ : <b class="s005CC579B8FF">0</b> ≤ β) (hc : <b class="s005CC579B8FF">0</b> &lt; c) {q : Measure (X × Y)} [IsFiniteMeasure q] {ε r D : ℝ} (h : W1Le (μ ⊗ₘ κ) q ε)</span>
+<span data-line id="l629">    (hr : <b class="s005CC579B8FF">0</b> &lt; r) (hrR : r ≤ R) (hD : <b class="s005CC579B8FF">0</b> ≤ D) (hYD : ∀ y y&#039; : Y, dist y y&#039; ≤ D) (hε : ε / r &lt; c * (r / <b class="s005CC579B8FF">2</b>) ^ d / <b class="s005CC579B8FF">2</b>) {f : Y → ℝ} (hf : LipschitzWith <b class="s005CC579B8FF">1</b> f)</span>
+<span data-line id="l630">    (hb : ∃ C, ∀ y, |f y| ≤ C) :</span>
+<span data-line id="l631">    |softMean q (tent x₀ r) f - ∫ y, f y ∂(κ x₀)| ≤ L * r ^ β + ε * (<b class="s005CC579B8FF">1</b> + D / r) / (c * (r / <b class="s005CC579B8FF">2</b>) ^ d / <b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l632">  obtain ⟨h0, h1, h2, h3, -⟩ := tent_facts x₀ hr</span>
+<span data-line id="l633">  <b class="sD73A49F97583">have</b> hwm : Measurable (tent x₀ r) := (<b class="sD73A49F97583">by</b> unfold tent; fun_prop : Continuous (tent x₀ r)).measurable</span>
+<span data-line id="l634">  <b class="sD73A49F97583">have</b> hcov : c * (r / <b class="s005CC579B8FF">2</b>) ^ d / <b class="s005CC579B8FF">2</b> ≤ ∫ x, tent x₀ r x ∂μ :=</span>
+<span data-line id="l635">    (div_le_div_of_nonneg_right (hμ (r / <b class="s005CC579B8FF">2</b>) (half_pos hr) (<b class="sD73A49F97583">by</b> linarith)) zero_le_two).trans (tent_mass μ x₀ hr)</span>
+<span data-line id="l636">  <b class="sD73A49F97583">have</b> hpos : <b class="s005CC579B8FF">0</b> &lt; c * (r / <b class="s005CC579B8FF">2</b>) ^ d / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l637">  <b class="sD73A49F97583">have</b> hw : ∀ z : X × Y, |tent x₀ r z.<b class="s005CC579B8FF">1</b>| ≤ <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> z =&gt; <b class="sD73A49F97583">by</b> rw [abs_of_nonneg (h0 _)]; exact h1 _</span>
+<span data-line id="l638">  <b class="sD73A49F97583">have</b> hpm : ∫ z, tent x₀ r z.<b class="s005CC579B8FF">1</b> ∂(μ ⊗ₘ κ) = ∫ x, tent x₀ r x ∂μ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l639">    rw [Measure.integral_compProd (f := <b class="sD73A49F97583">fun</b> z : X × Y =&gt; tent x₀ r z.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l640">      (Integrable.of_bound (hwm.comp measurable_fst).aestronglyMeasurable <b class="s005CC579B8FF">1</b> (ae_of_all _ hw))]; simp</span>
+<span data-line id="l641">  <b class="sD73A49F97583">have</b> hdiff : |∫ z, tent x₀ r z.<b class="s005CC579B8FF">1</b> ∂(μ ⊗ₘ κ) - ∫ z, tent x₀ r z.<b class="s005CC579B8FF">1</b> ∂q| ≤ <b class="s005CC579B8FF">1</b> / r * ε :=</span>
+<span data-line id="l642">    h.of_lipschitz (<b class="sD73A49F97583">by</b> positivity) (<b class="sD73A49F97583">fun</b> z z&#039; =&gt; (h2 _ _).trans (<b class="sD73A49F97583">by</b></span>
+<span data-line id="l643">      rw [one_div, ← div_eq_inv_mul]; exact div_le_div_of_nonneg_right (le_max_left _ _) hr.le)) ⟨<b class="s005CC579B8FF">1</b>, hw⟩</span>
+<span data-line id="l644">  <b class="sD73A49F97583">have</b> hp : <b class="s005CC579B8FF">0</b> &lt; ∫ z, tent x₀ r z.<b class="s005CC579B8FF">1</b> ∂(μ ⊗ₘ κ) := <b class="sD73A49F97583">by</b> rw [hpm]; linarith</span>
+<span data-line id="l645">  <b class="sD73A49F97583">have</b> hq : <b class="s005CC579B8FF">0</b> &lt; ∫ z, tent x₀ r z.<b class="s005CC579B8FF">1</b> ∂q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l646">    rw [hpm, one_div, ← div_eq_inv_mul] at hdiff</span>
+<span data-line id="l647">    linarith [(abs_le.mp hdiff).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l648">  <b class="sD73A49F97583">have</b> hε0 : <b class="s005CC579B8FF">0</b> ≤ ε := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l649">    <b class="sD73A49F97583">have</b> := (abs_nonneg _).trans (h (<b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">0</b>) (LipschitzWith.const&#039; <b class="s005CC579B8FF">0</b>) ⟨<b class="s005CC579B8FF">0</b>, <b class="sD73A49F97583">by</b> simp⟩)</span>
+<span data-line id="l650">    exact this</span>
+<span data-line id="l651">  <b class="sD73A49F97583">have</b> e1 := soft_model_error h hr hD hYD h0 h1 h2 hp hq hf</span>
+<span data-line id="l652">  <b class="sD73A49F97583">have</b> e2 := soft_bias (μ := μ) (κ := κ) hwm h0 h1 (<b class="sD73A49F97583">by</b> rw [← hpm]; exact hp) (ν := κ x₀) (ω := L * r ^ β) (<b class="sD73A49F97583">fun</b> x hx =&gt;</span>
+<span data-line id="l653">    (hκ x (mem_closedBall.mpr ((h3 x hx).le.trans hrR))).mono (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow dist_nonneg (h3 x hx).le hβ) hL)) hf hb</span>
+<span data-line id="l654">  <b class="sD73A49F97583">have</b> e3 : ε * (<b class="s005CC579B8FF">1</b> + D / r) / ∫ z, tent x₀ r z.<b class="s005CC579B8FF">1</b> ∂(μ ⊗ₘ κ) ≤ ε * (<b class="s005CC579B8FF">1</b> + D / r) / (c * (r / <b class="s005CC579B8FF">2</b>) ^ d / <b class="s005CC579B8FF">2</b>) :=</span>
+<span data-line id="l655">    div_le_div_of_nonneg_left (<b class="sD73A49F97583">by</b> positivity) hpos (<b class="sD73A49F97583">by</b> rw [hpm]; exact hcov)</span>
+<span data-line id="l656">  rw [abs_sub_comm] at e1</span>
+<span data-line id="l657">  linarith [abs_sub_le (softMean q (tent x₀ r) f) (softMean (μ ⊗ₘ κ) (tent x₀ r) f) (∫ y, f y ∂(κ x₀))]</span>
+<span data-line id="l658"></span>
+<span data-line id="l659"><b class="s6A737D6A737D">/-- **A hard ball does not work here.** Mass ½ sits on the edge of the ball. The model moves it out by `ε`, a joint error of `ε / 2` in `W₁`, and the answer</b></span>
+<span data-line id="l660"><b class="s6A737D6A737D">given the ball jumps from the even mixture to a sure one: an error of ½ for every `ε &gt; 0`. -/</b></span>
+<span data-line id="l661"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hard_ball_jumps</b> {ε : ℝ} (hε : <b class="s005CC579B8FF">0</b> &lt; ε) :</span>
+<span data-line id="l662">    ∃ p q : Measure (ℝ × ℝ), IsProbabilityMeasure p ∧ IsProbabilityMeasure q ∧ W1Le p q (ε / <b class="s005CC579B8FF">2</b>) ∧</span>
+<span data-line id="l663">      ∀ c, W1Le (answerGiven q (closedBall <b class="s005CC579B8FF">0 1</b>)) (answerGiven p (closedBall <b class="s005CC579B8FF">0 1</b>)) c → <b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b> ≤ c := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l664">  <b class="sD73A49F97583">let</b> P : ℝ → Measure (ℝ × ℝ) := <b class="sD73A49F97583">fun</b> s =&gt; ENNReal.ofReal (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) • Measure.dirac (<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>) + ENNReal.ofReal (<b class="s005CC579B8FF">1</b> / <b class="s005CC579B8FF">2</b>) • Measure.dirac (<b class="s005CC579B8FF">1</b> + s, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l665">  <b class="sD73A49F97583">have</b> hP : ∀ s, IsProbabilityMeasure (P s) := <b class="sD73A49F97583">fun</b> s =&gt;</span>
+<span data-line id="l666">    ⟨<b class="sD73A49F97583">by</b> simp only [P, add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]; rw [← ENNReal.ofReal_add] &lt;;&gt; norm_num⟩</span>
+<span data-line id="l667">  <b class="sD73A49F97583">have</b> hI : ∀ (s : ℝ) (g : ℝ × ℝ → ℝ), ∫ z, g z ∂(P s) = g (<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>) / <b class="s005CC579B8FF">2</b> + g (<b class="s005CC579B8FF">1</b> + s, <b class="s005CC579B8FF">1</b>) / <b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">fun</b> s g =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l668">    <b class="sD73A49F97583">have</b> hi : ∀ z, Integrable g (Measure.dirac z) := <b class="sD73A49F97583">fun</b> z =&gt; integrable_dirac (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l669">    simp only [P]</span>
+<span data-line id="l670">    rw [integral_add_measure ((hi _).smul_measure ENNReal.ofReal_ne_top) ((hi _).smul_measure ENNReal.ofReal_ne_top), integral_smul_measure,</span>
+<span data-line id="l671">      integral_smul_measure, integral_dirac, integral_dirac, ENNReal.toReal_ofReal (<b class="sD73A49F97583">by</b> norm_num), smul_eq_mul, smul_eq_mul]</span>
+<span data-line id="l672">    ring</span>
+<span data-line id="l673">  refine ⟨P <b class="s005CC579B8FF">0</b>, P ε, hP <b class="s005CC579B8FF">0</b>, hP ε, <b class="sD73A49F97583">fun</b> g hg _ =&gt; ?_, <b class="sD73A49F97583">fun</b> c hc =&gt; ?_⟩</span>
+<span data-line id="l674">  · rw [hI, hI, add_sub_add_left_eq_sub, ← sub_div, abs_div, abs_two]</span>
+<span data-line id="l675">    refine div_le_div_of_nonneg_right ?_ zero_le_two</span>
+<span data-line id="l676">    <b class="sD73A49F97583">have</b> h1 := hg.dist_le_mul (<b class="s005CC579B8FF">1</b> + <b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>) (<b class="s005CC579B8FF">1</b> + ε, <b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l677">    rwa [Real.dist_eq, NNReal.coe_one, one_mul, Prod.dist_eq, dist_self, dist_add_left, Real.dist_eq, zero_sub, abs_neg, abs_of_pos hε, max_eq_left hε.le] at h1</span>
+<span data-line id="l678">  · <b class="sD73A49F97583">have</b> hf : LipschitzWith <b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">fun</b> y : ℝ =&gt; min (dist y <b class="s005CC579B8FF">0</b>) <b class="s005CC579B8FF">1</b> := (LipschitzWith.dist_left <b class="s005CC579B8FF">0</b>).min_const _</span>
+<span data-line id="l679">    <b class="sD73A49F97583">have</b> h1 := hc _ hf ⟨<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [abs_of_nonneg (le_min dist_nonneg zero_le_one)]; exact min_le_right _ _⟩</span>
+<span data-line id="l680">    <b class="sD73A49F97583">have</b> hm : MeasurableSet (closedBall (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b>) := isClosed_closedBall.measurableSet</span>
+<span data-line id="l681">    rw [← softMean_indicator _ hm hf.continuous.measurable, ← softMean_indicator _ hm hf.continuous.measurable, softMean, softMean, hI, hI, hI, hI] at h1</span>
+<span data-line id="l682">    <b class="sD73A49F97583">have</b> hout : (<b class="s005CC579B8FF">1</b> + ε) ∉ closedBall (<b class="s005CC579B8FF">0</b> : ℝ) <b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l683">      rw [mem_closedBall, Real.dist_eq, sub_zero, abs_of_pos (<b class="sD73A49F97583">by</b> linarith)]; linarith</span>
+<span data-line id="l684">    rw [indicator_of_notMem hout] at h1</span>
+<span data-line id="l685">    norm_num at h1</span>
+<span data-line id="l686">    linarith</span>
+<span data-line id="l687"></span>
+<span data-line id="l688"><b class="sD73A49F97583">end</b> Soft</span>
+<span data-line id="l689"></span>
+<span data-line id="l690"><b class="sD73A49F97583">end</b> Lenticulum.RareEvidence</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
