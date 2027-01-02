@@ -244,9 +244,43 @@ function batch_closure_probe(ad)
     loss=t -> sum(first(solve_state(f,x,LC._unflatten(t,off,ps),st;ad)))
     DI.gradient(loss,ad,θ)
 end
+# What an outer closure that Enzyme has to classify itself may do: refuse, or be right. Which of the
+# two depends on the Enzyme version (0.13.242 refuses these, 0.13.244 and 0.13.247 differentiate the
+# first two), and a wrong value fails on every version.
+function refused_or_right(gradient, want)
+    got = try
+        gradient()
+    catch err
+        err isa Enzyme.Compiler.EnzymeMutabilityException || rethrow()
+        return true
+    end
+    return isapprox(got, want; rtol=1e-10)
+end
 @testset "LP-002 outer Enzyme closure boundary" begin
-    @test_throws Enzyme.Compiler.EnzymeMutabilityException batch_closure_probe(AutoEnzyme())
+    ad = AutoEnzyme()
+    @test refused_or_right(() -> batch_closure_probe(ad), [1.2/(1-0.2)^2])
     @test batch_closure_probe(AutoEnzyme(;function_annotation=Enzyme.Const)) ≈ [1.2/(1-0.2)^2] atol=1e-10
+
+    # Random linear cells z = Wz + Ux + b, with the gradient of v'z by hand: λ = (I-W)'\v,
+    # then ∂W = λz', ∂U = λx', ∂b = λ.
+    for seed in 1:4
+        rng = Xoshiro(seed)
+        n = rand(rng, 2:4)
+        A = randn(rng, n, n)
+        ps = (W=0.5A/opnorm(A), U=randn(rng, n, n)+2I, b=randn(rng, n))
+        x, v, st = randn(rng, n), randn(rng, n), (;)
+        z = (I-ps.W) \ (ps.U*x+ps.b)
+        λ = (I-ps.W)' \ v
+        want = LC._flatten((W=λ*z', U=λ*x', b=λ))
+        θ, off = LC._flatten(ps), LC.offset_tree(ps)
+        f = DEQFactor(LinearCell(ps.W, ps.U, ps.b), (x=n, z=n); solver=BroydenSolver(tol=1e-13))
+        loss = t -> dot(v, first(solve_state(f, x, LC._unflatten(t, off, ps), st; ad)))
+        @test refused_or_right(() -> DI.gradient(loss, ad, θ), want)
+        # the closure writes active data into captured storage before the solve
+        cache = zero(θ)
+        cached = t -> (cache .= t; dot(v, first(solve_state(f, x, LC._unflatten(cache, off, ps), st; ad))))
+        @test refused_or_right(() -> DI.gradient(cached, ad, θ), want)
+    end
 end
 
 struct NestedFixedDynamics <: LuxCore.AbstractLuxLayer end

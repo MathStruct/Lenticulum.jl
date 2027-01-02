@@ -22,7 +22,7 @@ For a connected DC network with positive (inductive) line susceptances (or any n
 
 ## The standard method is already this
 
-Under additive Gaussian measurement errors, weighted least squares is a maximum likelihood state estimate. Add a Gaussian prior for a regularised MAP estimate. Nonlinear AC observation equations generally give a non-Gaussian posterior.
+Under additive Gaussian measurement errors, least squares weighted by the inverse covariance of the errors is a maximum likelihood state estimate. Add a Gaussian prior for a regularised MAP estimate. Nonlinear AC observation equations generally give a non-Gaussian posterior.
 
 Which means the framework does not have to argue its way in — it has to justify what it adds:
 a posterior instead of a point, learned components alongside the physics, and one model
