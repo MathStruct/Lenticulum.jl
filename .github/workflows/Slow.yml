@@ -117,7 +117,28 @@ jobs:
         env:
           LENTICULUM_SLOW_TESTS: 'only'
         run: julia --project=lib/${{ matrix.package }}.jl -e 'using Pkg; Pkg.instantiate(update_registry = false); Pkg.test()'
-  # Every job above has passed: the same code is not tested again (.github/actions/tested)
+  # The sweep of the implicit gradients of VariationalDiffusion (Q68), which has no other slow tests: the file alone.
+  # Weekly, on demand and on the pushes above, not on pull requests.
+  implicit-sweep:
+    if: github.event_name != 'pull_request'
+    name: VariationalDiffusion · implicit gradient sweep · Julia 1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        id: julia
+        with:
+          version: '1'
+      - uses: ./.github/actions/julia-depot
+        with:
+          julia-version: ${{ steps.julia.outputs.julia-version }}
+      - name: Run the sweep
+        env:
+          LENTICULUM_SLOW_TESTS: 'only'
+        run: |
+          julia --project=lib/VariationalDiffusion.jl -e 'using Pkg; Pkg.instantiate(update_registry = false)'
+          julia --project=lib/VariationalDiffusion.jl/test lib/VariationalDiffusion.jl/test/q68_implicit_gradients.jl
+  # The jobs above that a pull request runs have passed: the same code is not tested again (.github/actions/tested)
   record:
     needs: [slow, ad-matrix]
     runs-on: ubuntu-latest

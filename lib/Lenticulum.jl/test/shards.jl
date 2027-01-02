@@ -38,6 +38,7 @@ const SHARD_UNITS = [
     (["precompile_workload.jl"], 30, 0),
     (["overlay.jl"], 25, 0),
     (["structure_edits.jl"], 4, 0),
+    (["incremental_inference.jl"], 35, 0),                                  # measured in a cloud session
     (["mean_field_free_energy.jl"], 60, 0),
     (["plates.jl"], 275, 0),
     (["input_data.jl"], 300, 0),                                            # measured in a cloud session

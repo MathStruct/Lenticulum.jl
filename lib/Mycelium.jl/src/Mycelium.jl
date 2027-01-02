@@ -73,6 +73,7 @@ include("cluster.jl")
 include("cluster_batch.jl")
 include("overlay.jl")
 include("edits.jl")
+include("incremental.jl")
 include("chain.jl")
 include("kalman.jl")
 include("trajectory.jl")
@@ -86,6 +87,7 @@ export ep_message, ep_project, ep_divide, ep_block, mixture_message, reduce_mess
 export OverlayFactor
 export cluster, as_cluster, ClusterFactor, ClusterForm, TableFactor, FrozenClusterBeliefs, cluster_form, cluster_switch, cluster_parameters, cluster_marginal, overlap_groups, FrozenClusterBelief
 export remove_factor!, remove_variable!, disconnect!, replace_factor!, transfer, first_replicas
+export IncrementalInference, IncrementalReport, edit!
 export variable!, factor!, connect!, build, validate, validate_parameters
 export EdgeDirection, Bidirectional, Emitting, Absorbing, emits, absorbs
 export nvariables, nfactors, nedges, variable, factornode

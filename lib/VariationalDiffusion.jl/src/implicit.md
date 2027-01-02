@@ -517,6 +517,42 @@ all flag/opt-in combinations, randomized indefinite `Float64`/`Float32` dense an
 orbits with `generators`, Zygote `rrule`, ForwardDiff Duals, and all-clamped queries; Krylov fold
 diagnosis recorded as `@test_broken`).
 
+## To which condition number a gradient is valid (Q68, 2026-12-31)
+
+Measured by `test/q68_implicit_gradients.jl` (slow tier) on random relations with four free coordinates and a prescribed
+condition number $\kappa$ of $J_{FF}$, six instances for each $\kappa$, one noise level, against a 256-bit root and a
+derivative written by hand. "Curved" is a linear field plus three $\tanh$ units, "linear" the same without them. An
+entry is the largest $\kappa$ of the sweep up to which every instance is within the target: relative error $10^{-6}$ in Float64,
+$10^{-2}$ in Float32. Not reviewed by a person.
+
+| | Float64, curved | Float64, linear | Float32, curved | Float32, linear |
+|---|---|---|---|---|
+| **adjoint alone**, at the exact root rounded | | | | |
+| AD backend, `DenseSolve` | $10^7$ (end) | $10^9$ | $10^3$ (end) | $10^4$, then refused |
+| AD backend, `KrylovSolve` (GMRES, MINRES) | $10^7$ (end) | $10^9$ | $10^3$ (end) | $10^5$, with a warning |
+| no backend (differences), either solver | $10^4$ | $10^3$ | $10^3$ (end) | $10^3$ |
+| **after `implicit_infer`**, AD backend | | | | |
+| default `tol` | $10$ | $10^9$ | $30$ | $10^4$ |
+| `tol = 1e-14` (Float32: $5\varepsilon$) | $10^4$ | $10^9$ | $100$ | $10^4$ |
+
+"End" is the end of the sweep: beyond it, rounding the inputs of a curved relation moves the root by more than the distance to a fold.
+The sweep's steps are factors of 10 (curved Float64, linear Float32), 100 (linear Float64) and $\sqrt{10}$ (curved Float32).
+
+- **The backends agree.** ForwardDiff, Zygote and Enzyme on a noise predictor, Zygote and ForwardDiff over Zygote on an energy
+  have the same error, about $\kappa\varepsilon$. So have the solvers. Only one backend for each kind of field was swept through `implicit_infer`.
+  Mooncake and Reactant were not measured.
+- **The root is the weak part, not the adjoint.** The error after a solve is about $\kappa^2$ times the accepted residual if the
+  relation is curved: the root is off by $\kappa\,\delta$, and the smallest curvature, $1/\kappa$, changes by as much. With the default tolerance a
+  gradient at $\kappa = 10^4$ can be wrong in the second digit while the solution is `converged` and `stable`. For gradients of
+  an ill-conditioned relation pass a small `tol`.
+- **What is diagnosed**: unstable roots (every backend and solver), a missing root farther from the fold than the tolerance
+  (not converged), an exactly singular $J_{FF}$ and $\operatorname{cond}_1 J_{FF}\,\varepsilon \ge 10^{-2}$ (dense), and a Krylov solve that stops
+  short (a warning). With its default `rtol = 1e-8`, `KrylovSolve` warns on nearly every Float32 query, also where the gradient is good.
+- **What is not** (`@test_broken`): within the tolerance of a fold, `implicit_infer` returns a stable, converged answer whose gradient is wrong by more
+  than 10 %, or that is near no root at all ($z^2 = c$ at $c = 10^{-10}$, $0$ and $-10^{-10}$). And without an AD
+  backend the singularity test compares with $\varepsilon$ and not with the error of the differences: at $\kappa = 10^{11}$ no digit is right and nothing is said.
+- **A change of branch.** Where a branch ends and the answer jumps to another, the gradient is that of the branch returned. It says nothing about the jump.
+
 ## Boxed variables in the query drivers (Q25, 2026-11-29)
 
 A closure that captures a variable assigned more than once gets it in a `Core.Box`: every read is
