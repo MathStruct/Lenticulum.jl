@@ -652,8 +652,8 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable
             regular = true
             stable = stable && _stable(primal)
             stable || allow_unstable || throw(_unstable_root_error(regular))
-            # the solve in the coordinates that the test looked at, with powers of two for the scales, so that the scaling does not round
-            c = copyto!(similar(b, eltype(s), length(s)), exp2.(round.(log2.(s))))
+            # the solve in the coordinates that the test looked at, with powers of two for the scales, so that the scaling does not round (down, or their products can overflow)
+            c = copyto!(similar(b, eltype(s), length(s)), exp2.(floor.(log2.(s))))
             return _dense_adjoint_solve(ls, _scaled(Jff, c)', b ./ c) ./ c
         end
     end

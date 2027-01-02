@@ -66,7 +66,7 @@ but has two structural blind spots identified in [[LP-127 Production readiness a
    `Float32`. For $J_{FF}=P+\operatorname{diag}\rho^2$ with the relation's Jacobian $P$ it is
    $$\kappa=\bigl\lVert\bigl(J_{ij}/\sqrt{d_i d_j}\bigr)^{-1}\bigr\rVert_1,\qquad d_i=\rho_i^2+\lVert P\rVert_1 ,$$
    and the answer is refused for $\kappa\,\epsilon\ge 10^{-2}$. If $\rho_i$ has a coarser
-   type than $P$, $\rho_i^2$ counts with the larger $\epsilon$ of that type. The adjoint is solved in the same coordinates, with the scales rounded to powers of two. This assumes that $\rho^2$ is exact to its own
+   type than $P$, $\rho_i^2$ counts with the larger $\epsilon$ of that type. The adjoint is solved in the same coordinates, with the scales rounded down to powers of two. This assumes that $\rho^2$ is exact to its own
    relative precision and $P$ to that of its norm. At a fold $P$ and $\rho^2$ cancel along a direction, and
    $\kappa$ is large whatever the precisions of the other coordinates, also with a single free
    coordinate, where $\operatorname{cond}_1=1$ saw only an exact zero. `test/q69_fold_scaling.jl` tests both on random
