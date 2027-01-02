@@ -31,7 +31,7 @@ function chain_flooding(d)
     2 * d.m.T > SWEEPS && throw(Skip("information needs at least $(2 * d.m.T) sweeps, the limit is $SWEEPS"))
     chain_answer(d; schedule = flooding_schedule, maxsweeps = SWEEPS, tol = TOLERANCE[])
 end
-columns_sd(C) = [sqrt(max(C[i, i, k], 0.0)) for i in axes(C, 1), k in axes(C, 3)]
+columns_sd(C) = [sqrt(max(C[i, i, k], 0)) for i in axes(C, 1), k in axes(C, 3)]
 function chain_kalman(d; method)
     (; m, seen) = d
     E = eltype(m.A)

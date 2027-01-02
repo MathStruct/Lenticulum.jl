@@ -128,6 +128,11 @@ All on 2026-12-31, after smoke runs and timing single calls, before the first fu
 - Before the same run: the smoke run took 145 s, above its two minutes, mostly compiling. Its processes now run with `-O1` (104 s). The full run
   is as before, but in four processes instead of three, so no core stays free.
 
+- After the second full run, whose rows are kept (`results/full-second.tsv`, the rows of the families above; 23 minutes in four processes): the
+  harness had returned the standard deviations of `kalman_smoother` and `smooth_chain` in Float64 (`columns_sd`), so the note "not Float32" was
+  false there. Fixed, and `f32_chain` run again alone: no status, claim or verdict changed. The processes were rearranged once more for the time.
+  The rows of the first part were compared with `results/full.tsv`: all 3899 have the same status, claim and verdict.
+
 ## Changes after the first runs
 
 All of 2026-12-31, after two smoke runs and four aborted full runs, before the run whose rows are kept. No threshold was changed, and no case was removed.

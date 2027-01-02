@@ -2,7 +2,7 @@
 # treewidth, rare events against conflicting evidence, singular noise, contradictions, edits, and the fixtures of
 # `bench/adversarial/`. The protocol is `bench/compositional/PROTOCOL.md`; every run is a row, also one that fails.
 #
-#   julia --project=bench bench/compositional.jl                    full size, writes bench/compositional/results/full.tsv
+#   julia --project=bench bench/compositional.jl                    full size, writes bench/compositional/results/full.tsv (about 20 min)
 #   LENTICULUM_SMOKE=true julia --project=bench bench/compositional.jl        small, writes to $OUT or a temporary folder
 #   … bench/compositional.jl chain width                            only these families
 #   … --out=DIR                                                     write there
