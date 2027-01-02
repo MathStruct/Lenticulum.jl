@@ -127,6 +127,7 @@ import Lenticulum.RangeBounds
 import Lenticulum.RangeDamping
 import Lenticulum.RangeEdge
 import Lenticulum.RangeNumbers
+import Lenticulum.RareEvidence
 import Lenticulum.RateNumbers
 import Lenticulum.RegularGraphs
 import Lenticulum.RegularTargets
