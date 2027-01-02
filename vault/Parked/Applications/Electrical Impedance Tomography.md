@@ -1,6 +1,6 @@
 #application #derivation
 
-> A proposed ModularEIT benchmark for three queries on the same physical graph. T5 in [[Backlog T Tooling]] owns the experiment.
+> A proposed ModularEIT benchmark for three queries on the same physical graph. T5 in [[Backlog T Tooling]] owns the experiment. [[PDE Inference Requirements]] surveys the existing infrastructure and scopes T5 to a fixed-mesh external-solver adapter; adaptive and native PDE graphs are deferred.
 
 > Sources: original design for [ModularEIT.jl](https://github.com/DanielBoigk/ModularEIT.jl). Compare [[Energy Markets and Power Grids]] and [[Regular Branches Under Approximation]].
 > tests: proposed in T5. No reconstruction or calibration result is claimed.
