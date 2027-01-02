@@ -34,7 +34,10 @@ end
 function _same_parts(@nospecialize(x), @nospecialize(y))
     T = typeof(x)
     (isstructtype(T) && !ismutabletype(T) && fieldcount(T) > 0) || return false
-    return all(i -> isdefined(x, i) && isdefined(y, i) && _same(getfield(x, i), getfield(y, i)), 1:fieldcount(T))
+    for i in 1:fieldcount(T)
+        isdefined(x, i) && isdefined(y, i) && _same(getfield(x, i), getfield(y, i)) || return false
+    end
+    return true
 end
 
 """
@@ -144,7 +147,7 @@ function _refuse_incremental(g::FactorGraph, fids, ps::_KeyedTree, st::_KeyedTre
             "the target's side (it needs `exact_messages` under BeliefPropagation or MixtureReduction)")
         repeatable_messages(f.factor) || refuse("factor :$(f.name) ($(nameof(typeof(f.factor)))) does not declare `repeatable_messages`")
         haskey(ps.entries, f.params) || !_needs_parameters(f.factor) || refuse("no parameters for :$(f.params)")
-        f.factor isa InputFactor || _empty_graph_state(_subtree(st, f.params)) || refuse("factor :$(f.name) has state")
+        f.factor isa InputFactor || _empty_graph_state(_subtree(st, f.params))::Bool || refuse("factor :$(f.name) has state")
     end
     return nothing
 end

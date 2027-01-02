@@ -405,7 +405,7 @@ end
     factor!(b, :f, GaussianFactor(1 => 1; noise = [0.5;;], channels = (:a, :b))); connect!(b, :f, :a, :u); connect!(b, :f, :b, :x)
     factor!(b, :q, GaussianPrior(:x, [0.5], [1.0;;])); connect!(b, :q, :x, :x)
     g = build(b)
-    ps = (sw = (A = (u = [1.0;;],), b = [[0.0], [2.0]], logw = log.([0.7, 0.3])), f = (A = [1.0;;], b = [0.0]))
+    ps = (sw = (A = (u = [1.0;;],), b = [0.0 2.0], logw = log.([0.7, 0.3])), f = (A = [1.0;;], b = [0.0]))
     inc = IncrementalInference(g, ps, NamedTuple())
     @test !propagate!(inc).exact
     r = edit!(b -> replace_factor!(b, :q, GaussianPrior(:x, [1.5], [1.0;;])), inc)
