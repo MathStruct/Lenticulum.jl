@@ -251,7 +251,7 @@ A binary `n × n` grid with states σ = ∓1 (state 1 is −1): weight exp(Σ h_
 """
 function ising(rng, n, J, mixed)
     sign_() = mixed && rand(rng) < 0.5 ? -1 : 1
-    return (; n, h = 0.5 .* randn(rng, n, n), right = [J * sign_() for i in 1:n, j in 1:n-1], down = [J * sign_() for i in 1:n-1, j in 1:n])
+    return (; n, J, h = 0.5 .* randn(rng, n, n), right = [J * sign_() for i in 1:n, j in 1:n-1], down = [J * sign_() for i in 1:n-1, j in 1:n])
 end
 spin(state, i) = (state >> (i - 1)) & 1 == 0 ? -1 : 1
 "Forward–backward over whole columns, 2^n states each: P(state 1) of every variable (column by column) and log Z."
@@ -315,7 +315,7 @@ end
 "One cluster per column: its tables and the links to the next column. Neighbouring clusters share a whole column, variable by variable."
 function discrete_columns(d)
     g, ps, _ = d.graph; n = d.m.n
-    n == 6 && d.seed > 1 && throw(Skip("only one seed: most of a minute a run"))
+    n == 6 && (d.seed > 1 || d.m.J > 0.2) && throw(Skip("only seed 1 at J = 0.2: minutes a run"))
     column(j) = [[Symbol(:u, i, :_, j) for i in 1:n]; [Symbol(:d, i, :_, j) for i in 1:n-1]; j < n ? [Symbol(:r, i, :_, j) for i in 1:n] : Symbol[]]
     groups = [Symbol(:column, j) => column(j) for j in 1:n]
     gc = cluster(g, groups); pc = cluster_parameters(gc, ps)
