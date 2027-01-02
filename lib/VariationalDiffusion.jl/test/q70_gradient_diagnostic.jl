@@ -5,7 +5,6 @@
 # Slow tier (LENTICULUM_SLOW_TESTS=true or only): the sweep of the condition number on instances of its own (seeds 101 on), the comparison with three
 # other diagnostics, and the acceptance criterion written in `implicit.md` before it was run.
 @isdefined(q68_run) || include("q68_implicit_gradients.jl")
-using Printf
 
 # The root, and one gradient without the check, with its error; `nothing` where another check refuses, or the solve does.
 function q70_unchecked(inst, ad, ::Type{T}, ls = DenseSolve(); solve = true, kw...) where {T}
@@ -23,9 +22,9 @@ function q70_unchecked(inst, ad, ::Type{T}, ls = DenseSolve(); solve = true, kw.
             beside_ρ = q68_errors(merge(g, (; ρ = T[inst.exact.ρ; zeros(T, Q68_N - Q68_NF)])), inst))         # the error of the other cotangents
 end
 function q70_verdict(pull)
-    logger = Test.TestLogger(min_level = Logging.Warn)
+    logger = Test.TestLogger(min_level = Base.CoreLogging.Warn)
     try
-        with_logger(pull, logger)
+        Base.CoreLogging.with_logger(pull, logger)
     catch e
         e isa ArgumentError && occursin("not close enough to a root", e.msg) ? (return :refused) : rethrow()
     end
@@ -74,7 +73,7 @@ VariationalDiffusion._params_cotangent(::Q70Circle, z, λ, ps, st) = ps
             verdict = q70_verdict(run.pull)
             @test verdict === (d.package < 1e-2 ? :ok : :warned)
             # the check changes nothing of what is returned
-            checked = with_logger(run.pull, NullLogger())
+            checked = Base.CoreLogging.with_logger(run.pull, Base.CoreLogging.NullLogger())
             @test checked.z₀ == run.g.z₀ && checked.ρ == run.g.ρ && checked.ps == run.g.ps
             for (_, ls) in q68_solvers(kind, Float64)[2:end]
                 @test q70_verdict(q70_unchecked(inst, ad, Float64, ls).pull) === verdict
@@ -164,11 +163,13 @@ Q68_SLOW && @testset "Q70 sweep" begin
             missed = join((count(r -> !(r[n] >= 1e-2), wrong) for n in names), "/")
             false_ = join((count(r -> !(r[n] < 1e-2), good) for n in names), "/")
             flagged = [r for r in rows if r.verdict !== :ok]
-            push!(lines, @sprintf("%-7s %-6s %-4s %-6s %-7s | %3d runs, %3d wrong, %3d good | missed %-11s | false alarms %-11s (well %d of %d) | refused %d, smallest error %.0e | flagged: worst %.0e, refined %.0e",
-                T, kind, ad === nothing ? "none" : "AD", bend == 1 ? "curved" : "linear", mode, length(rows), length(wrong), length(good), missed, false_,
-                count(r -> r.verdict !== :ok, well), length(well),
-                count(r -> r.verdict === :refused, rows), minimum(r.error for r in rows if r.verdict === :refused; init = Inf),
-                maximum(r.error for r in flagged; init = 0.0), maximum(r.refined for r in flagged; init = 0.0)))
+            sig(x) = round(x; sigdigits = 1)
+            refused = [r.error for r in rows if r.verdict === :refused]
+            push!(lines, join((rpad("$T $kind $(ad === nothing ? "none" : "AD") $(bend == 1 ? "curved" : "linear") $mode", 36),
+                "$(length(rows)) runs, $(length(wrong)) wrong, $(length(good)) good", "missed $missed",
+                "false alarms $false_ (flagged $(count(r -> r.verdict !== :ok, well)) of $(length(well)) well conditioned)",
+                "refused $(length(refused)), smallest error $(sig(minimum(refused; init = Inf)))",
+                "flagged: worst $(sig(maximum(r.error for r in flagged; init = 0.0))), refined $(sig(maximum(r.refined for r in flagged; init = 0.0)))"), " | "))
         end
     end
     @info "Q70 sweep, for second_adjoint/defect/quotient/contraction at a threshold of 1e-2\n" * join(lines, "\n")
