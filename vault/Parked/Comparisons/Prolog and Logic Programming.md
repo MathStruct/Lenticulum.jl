@@ -2,12 +2,12 @@
 
 > **"The Prolog of machine learning"** — how apt is that, and where does it fall short?
 >
-> Apter than it sounds in three places, one of them exact. And the shortfall is a single
-> specific thing: **Prolog programs are schemas; factor graphs are ground instances.**
+> Modes describe which arguments are supplied. A logical program can also specify recursion, substitutions and alternative answers beyond the scope of a single grounded factor graph.
 >
-> The slogan is also, in its most literal reading, already taken — see §7.
+> The slogan is also, in its most literal reading, already taken — see §8.
 
 > Sources: Somogyi, Henderson & Conway, *The execution algorithm of Mercury*; Dechter, *Bucket Elimination: A Unifying Framework for Reasoning*, Artificial Intelligence 113, 1999 (and Constraints 2(1), 1997); Bistarelli, Montanari & Rossi, *Semiring-Based Constraint Satisfaction and Optimization*, JACM 44(2):201–236, 1997; with Fargier, Schiex & Verfaillie, *Semiring-based CSPs and Valued CSPs*, Constraints 4:199–240, 1999; Richardson & Domingos, *Markov Logic Networks*, Machine Learning 62, 2006; De Raedt, Kimmig & Toivonen, *ProbLog*, IJCAI 2007; Sato & Kameya, *PRISM*; Poole, *First-order probabilistic inference*, IJCAI 2003; code: `messages.jl`
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^somogyi1996mercury|Somogyi et al. 1996]] · [[Bibliography#^dechter1999bucket|Dechter 1999]] · [[Bibliography#^bistarelli1997semiring|Bistarelli et al. 1997]] · [[Bibliography#^fargier1999valued|Bistarelli et al. 1999]] · [[Bibliography#^richardson2006mln|Richardson & Domingos 2006]] · [[Bibliography#^deraedt2007problog|De Raedt et al. 2007]] · [[Bibliography#^sato1997prism|Sato & Kameya 1997]] · [[Bibliography#^poole2003first|Poole 2003]]
 >
@@ -18,25 +18,24 @@
 | Prolog has | here |
 |---|---|
 | relations, not functions | ✓ the whole design |
-| **modes** — which arguments are in/out, per call | ✓ **`Polarity`**, and this is exact |
+| modes | a useful analogue of `Polarity` |
 | unification as the merge operation | ≈ `combine`, closely |
-| a declarative/procedural split | ✓ and it fails in the same way |
+| a declarative/procedural split | compare search with scheduling |
 | execution in the **boolean** semiring | ✓ same framework, different semiring |
 | **quantification, recursion, schemas** | ✗ — the real gap |
 | enumeration of all solutions by backtracking | ✗ |
 | negation as failure | ✗ |
 
-## 2. Modes are polarities, exactly
+## 2. Modes and polarities
 
-This is the sharpest correspondence and it is not an analogy.
+Both interfaces specify which arguments are available to a call.
 
 A Prolog predicate has no fixed direction: `append(X, Y, Z)` can be called as
 `append([1,2], [3], Z)` to concatenate, or as `append(X, Y, [1,2,3])` to enumerate every way of
 splitting a list. Which arguments are bound at the call site is the **mode**, and asking whether
 a predicate can be run in a given mode is **mode analysis**.
 
-That is `supports_polarity(f, p)`, with the same meaning and the same role. The vault's
-[[Channels and Polarity]] could be rewritten in Prolog's vocabulary almost without loss.
+`supports_polarity` declares the availability of a factor algorithm. It does not establish termination, completeness or the number of answers.
 
 > [!important] Mercury is the precedent for what `supports_polarity` should become
 > [[The Type Discipline of a Factor Graph]] §3.4 records that polarity legality is currently
@@ -49,9 +48,7 @@ That is `supports_polarity(f, p)`, with the same meaning and the same role. The 
 > question is "what would a well-typed version of this look like", the answer has existed since
 > the 1990s and it is worth reading rather than re-deriving.
 
-Determinism is the second half and it maps too: Mercury's `det` vs `nondet` is
-`isunidirectional` vs a relation that branches — and [[Branches and the Discriminant]] is where
-the vault studies the branch locus.
+Direction and determinism are independent. $y=x+1$ works uniquely in either direction. A solver supporting only $x\mapsto\{y:y^2=x\}$ can return two answers. A Mercury mode also tracks instantiation information richer than an observed flag.
 
 ## 3. Unification is close to `combine`
 
@@ -67,16 +64,18 @@ correspondence runs surprisingly deep:
 | **unification failure** | `combine` **throwing** on contradictory `DiracBelief`s |
 | most general unifier — least commitment | the pooled belief |
 
-That fifth row is the pleasing one. `messages.jl` throws on two disagreeing Diracs with the
-message *"two hard clamps in contradiction is a wiring error"* — which is unification failure,
-described in different words and treated the same way.
+That fifth row is both illuminating and subtly different operationally. `messages.jl` throws
+on two disagreeing Diracs (*"Two Dirac beliefs disagreeing is a wiring error"*), which
+identifies the same contradiction as unification failure — except that Prolog catches
+unification failure and **backtracks** to alternative clauses, whereas `combine` aborts the
+inference call.
 
 Where it differs: unification is **exact and idempotent**; `combine` is graded and, for
 Gaussians, *sharpening* (precisions add, so combining a belief with itself is not that belief —
 see [[Acausal Composition is a Hypergraph Category]] §7's note that the special Frobenius axiom
 fails). Prolog's idempotence is a consequence of its boolean semiring, which is §4.
 
-## 4. Prolog is the boolean semiring of the same framework
+## 4. Boolean elimination for finite constraints
 
 This is the technical statement that makes the comparison precise rather than suggestive.
 
@@ -84,7 +83,7 @@ This is the technical statement that makes the comparison precise rather than su
 temperature: sum-product at $T=1$, min-sum at $T=0$. There is a **third**, and it is
 Prolog's:
 
-| semiring | combine / eliminate | is |
+| semiring | eliminate / combine | is |
 |---|---|---|
 | $(\vee, \wedge)$ | disjunction / conjunction | **constraint satisfaction — Prolog** |
 | $(\min, +)$ | minimise / add | energy minimisation — min-sum |
@@ -96,21 +95,11 @@ inference. Bistarelli, Montanari and Rossi's **semiring-based constraint solving
 same point from the constraint side — hard CSP, weighted CSP, fuzzy and probabilistic
 constraints are one framework with different semirings.
 
-> So logic programming and this project are not neighbouring ideas. They are **the same
-> algorithm at different semirings**, and the vault's own temperature story
-> ([[Energy-Based Factor Graphs]] §3) already contains the machinery to say so — it simply
-> stopped at two.
+Finite grounded constraint satisfaction and sum-product inference share an elimination pattern. Boolean conjunction is idempotent while multiplication of general likelihoods is not. Full Prolog execution also handles substitutions, control and recursion.
 
-That also explains §3's asymmetry. Unification is idempotent because $\wedge$ is idempotent;
-`combine` is not because $+$ is not. Nothing is wrong with either — it is the semiring
-showing through.
+## 5. Declarative versus procedural
 
-## 5. Declarative versus procedural — and both break the same way
-
-Prolog's oldest lesson is that a clause has two readings: a **declarative** one (a logical
-implication, order-independent) and a **procedural** one (what SLD resolution will actually do,
-order-dependent). Left-recursive clauses are declaratively fine and procedurally
-non-terminating, and half of learning Prolog is learning where the two come apart.
+Distinguish the relation specified from the procedure used to query it.
 
 [[Depth in Implicit Learning]] §5 draws exactly this distinction here without naming the
 precedent:
@@ -120,9 +109,7 @@ precedent:
 | a hypothesis class — which relations hold | **declarative** | no |
 | an elimination order — how to compute | **procedural** | yes |
 
-And the failure modes rhyme. Prolog's left recursion loops forever; a loopy factor graph fails
-to converge, or converges to exact means with wrong variances ([[Loopy Message Passing]]). In
-both cases the *declarative* content is fine and the *procedural* strategy is what broke.
+A recursive search may loop. Loopy BP may diverge or converge to inaccurate beliefs. Exact means under convergence require additional Gaussian hypotheses. These are different failure mechanisms.
 
 ## 6. The real shortfall: schemas versus ground instances
 
@@ -143,16 +130,17 @@ A factor graph has a **fixed, finite** set of variables and factors, built by ha
 inference starts. There is no quantifier, no recursion, no way to write "for every adjacent pair
 of poses, this relation holds" as a schema that instantiates itself against the data.
 
-> [!important] This is the same gap as three others the vault has recorded
-> - [[The Structural Gap to ModelingToolkit]] §4: subsystems are not first-class; MTK's
->   `@component` instantiates a resistor twenty times and Mycelium cannot.
+> [!important] Related structural gaps in the vault
+> - [[The Structural Gap to ModelingToolkit]] §4: subsystems are not first-class nested
+>   components. `Mycelium` now supports flat finite replication with tied parameters via
+>   `plate!` and explicit weight tying via `factor!(...; params = :key)`, which closes the
+>   earlier weight-tying gap ([[GANs as Two Factors]] §2), but nested composable components
+>   remain missing.
 > - [[Acausal Composition is a Hypergraph Category]] §6: the decorated-cospan formalisation of
 >   subgraph-as-factor, unimplemented — with `oapply` in Catlab as the existing answer
 >   ([[Related Julia Projects]] §9).
-> - [[GANs as Two Factors]] §2: two factor nodes cannot share one parameter set, so a schema
->   instantiated twice cannot tie its weights.
 >
-> All four are **"there is no language for generating graphs, only for writing them down"**,
+> Both point to **"there is no full language for nested or data-dependent graph generation"**,
 > and Prolog is the most ambitious version of what such a language could be.
 
 Two levels of ambition are worth separating. MTK-style components are *macro* instantiation —
@@ -165,9 +153,9 @@ first-order structure without grounding it out.
 
 **Enumeration.** Prolog returns *all* solutions by backtracking. Message passing returns one
 belief or one argmin — sum-product gives marginals, min-sum gives the best configuration,
-neither enumerates. So a relation with several branches is handled natively by Prolog and badly
-here: multi-modality is exactly the [[messages]] §1 gap, and [[Branches and the Discriminant]]
-is where the vault records that a branch point is where the machinery fails.
+neither enumerates. Even though `Mycelium` now supports `MixtureBelief` pooling ([[messages]] §1),
+message passing does not enumerate all branches by backtracking, and [[Branches and the Discriminant]]
+is where the vault records that a branch point is where continuous local machinery fails.
 
 **Negation.** Prolog has negation as failure under a closed-world assumption. This project has
 no negation at all, and it is awkward to add: $-E$ is not a valid energy, since energies are
