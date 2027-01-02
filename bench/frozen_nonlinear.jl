@@ -17,6 +17,7 @@
 # THE CRITERIA were written before the runs: "Exchanging Beliefs Between Frozen Models" §8.
 #
 #   julia -t 4 --project=bench bench/frozen_nonlinear.jl
+# The gains of the single worlds go to `$OUT/runs.csv` if OUT is set; those of the note are in `bench/data/frozen_nonlinear/`.
 # LENTICULUM_SMOKE=true: smaller. SEEDS=101:102: other worlds; the sizes below were chosen on worlds 1, 101 and 102.
 using LinearAlgebra: BLAS, I, Symmetric, inv, logdet
 using LenticulumCore: CategoricalBelief
@@ -509,7 +510,38 @@ end
 const PROPERTIES = (:message_meaning, :coordinates, :reference_measure, :priors_agree, :prior_counted_once, :prior_support, :stable_conditionals, :evidence_distinct,
                     :conditional_independence, :acyclic_interfaces)
 
-"Gradients against differences, the grid of the truth against a finer one, and the parameters before and after."
+"What `check_composition` has to find in `declared`, in the same order: the properties that are violated, and the status of one more."
+const FOUND = [((), :stable_conditionals => :unknown), ((:prior_counted_once,), :priors_agree => :inapplicable), ((:priors_agree,), :prior_counted_once => :unknown),
+               ((), :prior_counted_once => :unknown), ((:prior_counted_once,), :priors_agree => :inapplicable), ((), :stable_conditionals => :inapplicable),
+               ((:coordinates,), :prior_counted_once => :unknown)]
+function check_found(reports)
+    @assert length(reports) == length(FOUND)
+    for ((name, q), (violated, (property, status))) in zip(reports, FOUND)
+        @assert Tuple(p for p in PROPERTIES if property_status(q, p) === :violated) == violated name
+        @assert property_status(q, property) === status name
+        @assert property_status(q, :conditional_independence) === :unknown name
+    end
+end
+"How much the best possible gains of a world change on a finer grid, on some of its fresh pairs."
+function grid_error((w, X, Y, _))
+    x, y = X[:, 1:min(end, 1000)], Y[:, 1:min(end, 1000)]
+    gain(t) = [mean(e .- a) / log(2) for (e, a) in zip(t.exact, t.alone)]
+    return maximum(abs, gain(truth(w, x, y)) .- gain(truth(w, x, y; n = SMOKE ? 61 : 81, reach = 5.0)))
+end
+"The gains of the single worlds, one line for each question."
+function write_rows(io, found, jobs, Ns)
+    println(io, "population,world,pairs,answer,question,gain_bits")
+    for (f, (seed, shift)) in zip(found, jobs), N in Ns
+        haskey(f, N) || continue
+        for name in sort!(collect(keys(f[N]))), q in 1:4
+            name in ("components", "steps of retraining") && q > 1 && continue
+            v = f[N][name][q]
+            isnan(v) || @printf(io, "%s,%d,%d,\"%s\",%d,%.5f\n", shift, seed, N, name, q, v)
+        end
+    end
+end
+
+"Gradients against differences, and the grid of the truth against a finer one."
 function checks()
     rng = Xoshiro(1)
     f = Net(rng, VIEW + 2, 5, 5; scale = 1.0)
@@ -570,6 +602,9 @@ function main()
     Ns = SMOKE ? (100, 1000) : (30, 100, 300, 1000, 2000)
     jobs = [(s, k) for k in (:wide, :none, :narrow) for s in SEEDS]
     tests = Dict(zip(SEEDS, fetch.([Threads.@spawn test_set(s) for s in SEEDS])))
+    change = maximum(fetch.([Threads.@spawn grid_error(t) for t in values(tests)]))
+    @printf("   a best possible gain changes by at most %.1e bits on a finer grid, over the worlds below\n", change)
+    @assert change < (SMOKE ? 1e-2 : 1e-3)
     found = Vector{Any}(undef, length(jobs))
     queue = Channel{Int}(length(jobs)); foreach(j -> put!(queue, j), eachindex(jobs)); close(queue)
     @sync for _ in 1:Threads.nthreads(), j in (queue,)
@@ -593,6 +628,11 @@ function main()
         println("     … the recipient alone: ", wins(r, "frozen, bridge", "recipient alone"), "; the sender alone: ", wins(r, "frozen, bridge", "sender alone"))
     end
     println("   single worlds, frozen, bridge, 1000 pairs: ", join([join([@sprintf("%.2f", g) for g in q["frozen, bridge"]], " ") for q in of(:wide, 1000)], " | "))
+    println("   worlds in which joint retraining is worse / better than the same models and bridge before it:")
+    for N in Ns
+        r = of(:wide, N)
+        println("     $N pairs: ", wins(r, "frozen, no encoder", "retrained jointly"), " / ", wins(r, "retrained jointly", "frozen, no encoder"))
+    end
     println("   steps of retraining that were chosen, by the number of pairs: ", join(["$N: " * join([Int(q["steps of retraining"][1]) for q in of(:wide, N)], " ") for N in Ns], "; "))
     println("2. by the population that A was trained on, 1000 pairs")
     for shift in keys(SHIFTS)
@@ -625,6 +665,11 @@ function main()
             n = [p => count(q -> property_status(q, p) === status, reports) for p in PROPERTIES]
             println("     ", rpad(status, 9), join([c == length(reports) ? "$p" : "$p ($c)" for (p, c) in n if c > 0], ", "))
         end
+    end
+    foreach(f -> check_found(f[:declared][1]), found)
+    if haskey(ENV, "OUT")
+        mkpath(ENV["OUT"])
+        open(io -> write_rows(io, found, jobs, Ns), joinpath(ENV["OUT"], "runs.csv"), "w")
     end
     off = maximum(f[:declared][2] for f in found)
     @assert off < 1e-10

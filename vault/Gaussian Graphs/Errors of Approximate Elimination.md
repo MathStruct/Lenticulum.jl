@@ -118,6 +118,8 @@ $\tfrac25$, and divide it by $\pi\pi^\top$. Three such factors, times $\pi\pi^\t
   need not be the best.
 - **$\delta$ from Runnalls' cost.** If two components of total weight $W$ are merged at the cost $c$ ([[Mixture Belief#^prop-merge|Mixture Belief]]), the relative entropy of the normalised pair is at most $c/W$. By Pinsker's inequality, which Mathlib does not have, $\delta\le\sqrt{Wc/2}$. So
   `reduce_mixture` could report a bound from numbers that it already computes.
+- **A cheap $B_t$ for linear-Gaussian chains** (F63). Let $x_i=a_sx_{i-1}+b_s+\mathcal N(0,q_s)$ with independent switches of weights $p_s$, and $y_i=x_i+\mathcal N(0,r)$ for some of the $i>t$. Fix the later switches and the state after step $t$. Each observation, given the earlier ones, is Gaussian with a variance of at least
+  $q_{s_i}+r$, so its density is at most $(2\pi(q_{s_i}+r))^{-1/2}$. Averaging over the switches gives $B_t\le\prod_{i>t}\sum_sp_s(2\pi(q_s+r))^{-1/2}$, the product over the observed $i$. The cost is linear in the length. It does not look at the values of the observations, so after surprising ones it is far above the evidence.
 - **The plan computes the marginal.** `Approx` compares two runs of one elimination. That the run without merging gives the marginal is the distributive law; `loop_and_merge_error_le` takes it as a hypothesis.
 
 ## 6. Measured
@@ -178,7 +180,7 @@ Bounds above 1 say nothing; they are not clipped.
 Not proved and not measured:
 
 - For I55: a graph can report $\tanh(\tfrac14\sum_{f\in C}D_f)$ after any run at the cost of a few sweeps, and refuse if a requested accuracy is not reached. It would refuse often: the bound is far above the error in most rows.
-- For F63: $\delta_t$ and $\hat Z$ are cheap to track. What is missing is a cheap upper bound of $B_t$ for long chains.
+- For F63 a cheap $B_t$ was found (§5), and choosing reductions by it was measured: it loses more answers than Runnalls' cost ([[Universal Approximation by Switching Quadratics]] §9). Missing is a cheap $B_t$ that uses the observations.
 - A sharper bound for loops should multiply the couplings along each loop. With one binary loop the correction of order 1 is exact, so nothing is lost there; for several loops this is open here.
 - Merges inside a loopy iteration, zeros in cut factors, larger graphs, and trees with Gaussian mixtures on several branches (a hand argument by one merge at a time should cover them) are not treated.
 
