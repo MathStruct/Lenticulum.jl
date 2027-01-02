@@ -216,8 +216,10 @@ activity; the built-in ODE stage fold requires an explicit runtime-activity mode
 extensions also raise an error before the solve; load DI, the backend and ForwardDiff.
 Pass the backend to `solve_state` as well as the outer derivative.
 
-For Enzyme outer functions that capture arrays, use DI constant contexts (as the tests
-do), or explicitly set `AutoEnzyme(function_annotation=Enzyme.Const)`. Without an annotation,
+For Enzyme outer functions that capture arrays which they only read, use DI constant contexts (as
+the tests do), or explicitly set `AutoEnzyme(function_annotation=Enzyme.Const)`. **`Const` on a
+closure that writes into a captured array gives a gradient of zero, with no error** (see the
+boundary section below). Without an annotation,
 Enzyme may raise `EnzymeMutabilityException`; which closures it refuses depends on its version
 (see *Outer Enzyme closure boundary* below). It is outside the solve rule. With the linear-cell
 fixture from `test/runtests.jl`:
@@ -450,9 +452,29 @@ ForwardDiff, the linear cells also with the gradient by hand):
 
 No call returned a wrong value on any of the three versions, and
 `function_annotation=Enzyme.Duplicated` was right in every case. A refusal is therefore still
-possible, and `AutoEnzyme(function_annotation=Enzyme.Const)` or DI constant contexts remain the
-way to write an outer closure that works on all versions (only for captured data that carries
-no derivative). `test/lp002_batch_a.jl` accepts a refusal or the right value;
+possible. For captured arrays that are only read, `AutoEnzyme(function_annotation=Enzyme.Const)`
+or DI constant contexts work on all three versions.
+
+**`Const` is a promise that nothing captured carries a derivative, and Enzyme does not check it.**
+A closure that writes the differentiated value into a captured buffer, annotated `Const`, returns
+**zero without an error**, through `solve_state` too (parameters and observed input; default,
+Reverse, Forward and both runtime-activity modes; all three versions; measured 2027-01-02):
+
+```julia
+function silently_zero(θ)
+    cache = zero(θ)                  # captured by the closure, written on each call
+    loss = t -> (cache .= t; sum(abs2, cache))
+    DifferentiationInterface.gradient(loss,
+        AutoEnzyme(function_annotation=Enzyme.Const), θ)   # 0, not 2θ
+end
+```
+
+The same closure over the factor of the probe above (`solve_state` inside, factor and data local)
+behaves alike. A captured buffer that the closure writes needs
+`function_annotation=Enzyme.Duplicated` (right in every case tried) or a `DI.Cache` context
+(right on 0.13.244 and 0.13.247, refused on 0.13.242). Passed as `DI.Constant` it was refused.
+
+`test/lp002_batch_a.jl` accepts a refusal or the right value;
 `examples/lp002_enzyme_limits.jl` prints which of the two the installed version gives.
 
 

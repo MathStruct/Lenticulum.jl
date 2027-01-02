@@ -1,7 +1,8 @@
 name: Weekly
 # Once a week and on demand (Actions → Weekly → Run workflow): the packages off the three paths (ImplicitLayers,
 # AdversarialFactors, AlgebraicFactors) against the week's versions of their dependencies, since CI.yml, which
-# tests them on pushes and pull requests, runs only when something changes; the core packages on the oldest
+# tests them on pushes and pull requests, runs only when something changes, and ImplicitLayers with its device
+# tests (JLArrays), which no other job runs; the core packages on the oldest
 # supported Julia (job `oldest`); and their line coverage (job `coverage`).
 # On a push as well: VariationalDiffusion on Reactant, when its extension or the type audit changes.
 on:
@@ -69,6 +70,9 @@ jobs:
         with:
           julia-version: ${{ steps.julia.outputs.julia-version }}
       - name: Test ${{ matrix.package }}
+        env:
+          # ImplicitLayers' device file (JLArrays, Q72): about 18 min more, so here and not on every pull request
+          LENTICULUM_DEVICE_TESTS: ${{ matrix.package == 'lib/ImplicitLayers.jl' }}
         run: julia --project=${{ matrix.package }} -e 'using Pkg; Pkg.instantiate(update_registry = false); Pkg.test()'
       # C1 (Q2): every erased field is listed with its reason in tools/type_audit_exceptions.toml
       - name: Type audit of ${{ matrix.package }}

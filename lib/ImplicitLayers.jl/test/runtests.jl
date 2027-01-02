@@ -452,8 +452,8 @@ include("lp019.jl")
 include("lp022.jl")
 include("energy_discrepancy.jl")   # L13
 
-# Device (JLArrays) coverage is slow; it runs locally with LENTICULUM_DEVICE_TESTS=true,
-# not on every CI push.
+# Device (JLArrays) coverage is slow (about 18 min): it runs weekly in CI (Weekly.yml) and locally
+# with LENTICULUM_DEVICE_TESTS=true, not on every push.
 if get(ENV, "LENTICULUM_DEVICE_TESTS", "false") == "true"
     include("device_arrays.jl")
 else
