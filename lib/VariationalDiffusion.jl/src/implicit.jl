@@ -626,6 +626,11 @@ end
 # first, whatever the flag and the request, since the implicit function theorem does not apply
 # there; only a regular J_FF is then refused for being unstable, unless the branch derivative is
 # asked for. The defaults keep direct internal callers as they were.
+# The largest power of two that is not above x, and by default not above the root of the largest number either, so that a product of two is finite; 1 for 0, Inf and NaN.
+# By `exponent`: `log2` can round up to the next integer.
+function _power_below(x::T, most = exponent(floatmax(T)) ÷ 2) where {T<:AbstractFloat}
+    iszero(x) || !isfinite(x) ? one(T) : ldexp(one(T), min(exponent(x), most))
+end
 function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable::Bool = true, allow_unstable::Bool = false)
     free = .!isinf.(ρ)
     P, D = prior_jacobian(m, z, ps, st; coords = free), ρ[free] .^ 2
@@ -652,9 +657,11 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable
             regular = true
             stable = stable && _stable(primal)
             stable || allow_unstable || throw(_unstable_root_error(regular))
-            # the solve in the coordinates that the test looked at, with powers of two for the scales, so that the scaling does not round (down, or their products can overflow)
-            c = copyto!(similar(b, eltype(s), length(s)), exp2.(floor.(log2.(s))))
-            return _dense_adjoint_solve(ls, _scaled(Jff, c)', b ./ c) ./ c
+            # the solve in the coordinates that the test looked at, for a right-hand side whose largest entry there is about 1. The scales are powers of two, so scaling does not round
+            c = copyto!(similar(b, eltype(s), length(s)), _power_below.(s))
+            q = maximum(abs, LenticulumCore.stop_gradient(b) ./ c)
+            β = _power_below(min(q, floatmax(q)), typemax(Int))
+            return _dense_adjoint_solve(ls, _scaled(Jff, c)', (b ./ β) ./ c) ./ c .* β
         end
     end
     stable || allow_unstable || throw(_unstable_root_error(regular))

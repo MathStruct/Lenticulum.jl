@@ -63,6 +63,13 @@ q69_solve(P, ρ, b) = VariationalDiffusion._adjoint_solve(DenseSolve(), Q69Stub(
     @test q69_solve(Float32[1f-30 1f-30; 0 1f-30], Float32[1f18, 0], Float32[1f36, 0]) ≈ [1, -1]
     # no overflow near the largest Float32
     @test q69_solve(fill(1f0, 1, 1), [1.5f19], [1.5f19^2]) ≈ [1]
+    # the same at the edge of the range, where log2 of a scale rounds up to the next integer, and for a right-hand side near the largest number (reviews of Q69)
+    for T in (Float32, Float64)
+        ρ = prevfloat(sqrt(floatmax(T)))
+        @test q69_solve(fill(one(T), 1, 1), [ρ], [ρ^2]) ≈ [1]
+        @test q69_solve(fill(T(0.875), 1, 1), T[0], [T(0.75) * floatmax(T)]) ≈ [T(0.75) * floatmax(T) / T(0.875)]
+        @test q69_solve(T[0.875 0; 0 2], T[0, 0], T[0, 0]) == [0, 0]
+    end
     # the measure itself is not rounded: cond₁ = 70000 without evidence is accepted as before
     @test VariationalDiffusion._scaled_condition(Float32[2.1 0; 0 3f-5], VariationalDiffusion._term_scales(Float32, Float32[2.1 0; 0 3f-5], zeros(Float32, 2))) ≈ 70000 rtol = 1e-3
     # Known limit, not of this test but of LU: on Wilkinson's growth matrix the accepted solve is wrong, with and without a stiff coordinate
