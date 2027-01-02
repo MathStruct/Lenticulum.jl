@@ -4,7 +4,7 @@
 CurrentModule = Mycelium
 ```
 
-盘子（plates，一个模板在观测上的复制，参数被绑定）与一次性持有盘子全部副本消息的消息块。其余 API 在
+本页介绍盘子（plates：同一模板在各观测上复制，参数相绑定）和消息块；消息块会同时容纳盘子全部副本的消息。其余 API 见
 [Mycelium API](@ref mycelium-api)页。
 
 ## 盘子

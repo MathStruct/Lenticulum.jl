@@ -1,6 +1,6 @@
 # [入门](@id getting-started)
 
-Lenticulum 学习的是**关系而非函数**：联合空间上的一个模型，按你需要的任意方向查询。本页安装它、运行第一次查询，并指出适合你背景的教程。
+Lenticulum 学习的是**关系而非函数**：联合空间上的一个模型，按你需要的任意方向查询。本页说明如何安装，并运行第一次查询，还会指出适合你背景的教程。
 
 ## 安装
 
@@ -13,7 +13,7 @@ Pkg.add("Lenticulum")             # 因子与推断
 Pkg.add("VariationalDiffusion")   # 关系学习器
 ```
 
-已注册的版本是一个快照，会落后于开发分支。要最新的代码，请使用克隆：
+已注册的版本是一个快照，会落后于开发分支。要获取最新代码，请直接使用克隆的仓库：
 
 ```julia
 Pkg.develop(path = "/path/to/Lenticulum.jl/lib/Lenticulum.jl")
@@ -22,7 +22,7 @@ Pkg.develop(path = "/path/to/Lenticulum.jl/lib/VariationalDiffusion.jl")   # 以
 
 ## 第一次查询
 
-单位圆上点的扩散模型，用闭式构造，因此无需任何训练；给定 ``x = 0.6`` 求解 ``y``。该关系有两个答案，而 `implicit_roots` 会把它们都返回：
+单位圆上点的扩散模型有闭式构造，因此无需训练；给定 ``x = 0.6`` 求解 ``y``。该关系有两个答案，而 `implicit_roots` 会把它们都返回：
 
 ```@example first
 using VariationalDiffusion, LuxCore, Random
