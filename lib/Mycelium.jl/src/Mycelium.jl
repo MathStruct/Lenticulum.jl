@@ -80,6 +80,7 @@ include("kalman.jl")
 include("trajectory.jl")
 include("grouped.jl")
 include("provenance.jl")
+include("budgeted.jl")
 
 # --- Graph -----------------------------------------------------------------
 export FactorGraph, GraphBuilder, VariableNode, FactorNode, Edge
@@ -119,6 +120,7 @@ export factor_message, factor_messages, mean_field_message, mean_field_energy, a
 export ConvergenceReport
 export PropertyCheck, property_checks, property_check, property_status, all_verified, has_violations, properties_with_status
 export Provenance, declared_provenance, check_composition, CompositionReport   # declared before wiring (I56)
+export InferenceBudget, InferenceMethod, InferenceAnswer, InferenceRefusal, inference_methods, budgeted_infer, isrefused   # I55
 # The problem/cache form of inference (Q11c, C8). `init`, `solve` and `solve!` are CommonSolve's
 # verbs and are not re-exported: user code defines its own `solve` (`examples/regime_lines.jl`), and
 # a re-export would refuse that definition. Callers write `using CommonSolve: init, solve!` (or

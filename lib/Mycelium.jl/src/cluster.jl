@@ -1101,7 +1101,10 @@ function cluster_marginal(s::AbstractMessageStore, gc::FactorGraph, name::Symbol
     v in c.variables || throw(ArgumentError("cluster_marginal: :$v is not a variable of cluster :$name"))
     jt = _cluster_joint(c, messages_into(s, gc, fid), _subtree(ps, factornode(gc, fid).params), nothing)
     chol = Dict{Any,Any}()
-    b = _joint_belief(jt, chol)
+    return _joint_marginal(c, jt, chol, _joint_belief(jt, chol), v)
+end
+# The marginal of `v` under the joint's belief `b`, whose factorisations are in `chol`.
+function _joint_marginal(c::ClusterFactor, jt::_ClusterJoint, chol, b::FrozenClusterBelief, v::Symbol)
     if v in c.discrete
         j = findfirst(==(v), c.discrete)
         p = zeros(eltype(b.q), c.dims[v])
