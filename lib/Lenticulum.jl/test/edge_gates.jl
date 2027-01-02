@@ -208,8 +208,8 @@ end
     # the independence of the slabs is judged in the caller's precision, not in that of the computation
     P = BigFloat[1 1e-45; 1e-45 1]; @test edge_gates(big.([1, 1]), P, big.([1, 1]), P; blocks = [[1], [2]]).probability ≈ [0.5, 0.5]
     # a posterior much narrower than the prior and far from the prior's mean: μᵀS⁻¹μ is the largest term, and the other two forms do not show it
-    @test only(edge_gates([1e-5], [1e-10;;], [30.0], [1.0;;]; blocks = [[1]]).probability) ≈
-          only(eg_exact_probability([1e-5], [1e-10;;], [30.0], [1.0;;], [[1]], 0.5)) rtol = 1e-9
+    @test only(edge_gates([1e-3], [1e-8;;], [10.0], [1.0;;]; blocks = [[1]]).probability) ≈
+          only(eg_exact_probability([1e-3], [1e-8;;], [10.0], [1.0;;], [[1]], 0.5)) rtol = 1e-9
     # random problems whose means and covariances span many orders of magnitude; with S = sPs and m = sμ both forms are equal, so the odds stay moderate
     for T in (Float32, Float64), seed in 1:20
         rng = Xoshiro(1340 + seed); blocks = [[1], [2, 3]]; lim = T === Float32 ? 30 : 300

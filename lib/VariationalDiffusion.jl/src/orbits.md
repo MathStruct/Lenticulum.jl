@@ -101,7 +101,7 @@ Gaussians along it (F48). Every consumer of a mixture can then read it, a `Diffu
   overlap, neither count is right, and the call throws an `ArgumentError`. The same test holds for a rod with a weak direction, whose orbit is almost half a sphere, and for a body that is almost a rod. Images farther away than three quarters of $\lVert z\rVert$ are not tested.
 - **Only the asked coordinates (F58).** The Gaussians are made in the smallest subspace that contains the asked coordinates and that the generators keep. The orbit there can be smaller: that of one point of a body is a sphere, and that of a point at the centre is itself.
   With a width of a tenth of the size, the test body needs 27436 Gaussians for all six coordinates and 226 for one of its two points. The rotations that keep the answer in the subspace still turn its covariance. The covariance is averaged over them, so mean and covariance of the
-  mixture stay exact, but such an average of Gaussians is replaced by one Gaussian.
+  mixture stay exact, but such an average of Gaussians is replaced by one Gaussian. The average goes over one generator after the other until nothing changes. The generators are made orthonormal first, since for nearly parallel ones this does not converge (LP-134, 3); if it still has not after 200 rounds, the call throws.
 - **In a factor.** `ImplicitProx(…; message = :mixture, generators)` takes the symmetries of the relation, on the full state in the
   order of the blocks. Each query uses those that its evidence does not break. After a sensor is deleted, the graph
   returns the circle again and no longer refuses.
@@ -110,7 +110,7 @@ Gaussians along it (F48). Every consumer of a mixture can then read it, a `Diffu
   long arcs, and Laplace's approximation at their centre is wrong. A factor tests this: the angle of an answer under the
   generator has the deviation $\sqrt{v^\top\Sigma v}/\lVert v\rVert^2$ with $v=Az$, times the fastest frequency of $A$. If it exceeds
   0.15 for some answer, or there is no stable answer, the query is solved without the evidence on the coordinates that the generator moves.
-  The Gaussians along the orbit are then multiplied by that evidence, which is exact for each of them. Sharp evidence keeps its exact roots.
+  The Gaussians along the orbit are then multiplied by that evidence, which is exact for each of them; the precisions are added, so that precise evidence does not cancel the variance (LP-134, 1). Sharp evidence keeps its exact roots.
 - **Strong evidence near the centre (LP-124).** There the radius $\lVert v\rVert$ is small and the angle wide, but the answer is no arc. Let $q=\tfrac12 d^\top\Sigma^{-1}d$ say how far the
   evidence moves the Gaussians off the orbit in their widths, and $s=\lVert d\rVert/\lVert z\rVert$ in the size of the orbit, both averaged over the weights and on the coordinates that the rotation moves; $\lVert z\rVert$ is the size of the orbit to which the Gaussian belongs. For $q\le0.5$ or $s\le0.1$ the Gaussians along the orbit are used.
   Beyond that the answer keeps its single Gaussian if the field two deviations away along $v$ is the linear one up to a fifth. If it is not, the orbit is used up to $s=0.2$, and the factor throws an `ArgumentError` above. The limits come from circles $k(\lVert z\rVert^2-1)^2$ with $k$ from 1 to 2000 against quadrature: the largest error of a variance was 12 % for $q\le0.5$ or $s\le0.1$,
@@ -136,6 +136,7 @@ inserted and deleted. Float32 agrees with Float64.
   `implicit_roots` and `implicit_mixture` throw (backlog F59).
 - **Translations.** A body in space also moves, but generators are rotations only. A free position must be fixed by evidence, or left out of the state.
 - **Sharp bodies on all coordinates.** The number of Gaussians grows with (size over width)$^{3/2}$, and there is no limit or warning.
+- **BigFloat.** Singular values and eigenvectors of a `BigFloat` need GenericLinearAlgebra.jl. Without it `generators` are refused (LP-134, 5).
 - **Matrix-free.** An orbit in a mixture needs `DenseSolve()` (F59).
 - `:point` and `:gaussian` messages, `implicit_factor_pullback`, ProxDM, the batched solvers and `query_report` do not know the generators.
 
