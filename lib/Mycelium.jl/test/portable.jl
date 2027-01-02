@@ -267,7 +267,7 @@ replaced(path, pair::Pair) = content(s -> (occursin(pair.first, s) || error("the
         store = MessageStore(g)
         @test refused(saving(; a = store, b = store), "come back as two")
         @test refused(saving(; graph = 1), "cannot be called graph")
-        @test refused(saving(g, (; nothing_ = [1.0])), "parameters") || refused(saving(g, (; nothing_ = [1.0])), "ps")
+        @test refused(saving(g, (; nothing_ = [1.0])), "ps must have the entries")
         @test refused(saving(1), "needs a FactorGraph")
         # not of this graph
         other = random_graph(Xoshiro(21); n = 9, loops = 9)

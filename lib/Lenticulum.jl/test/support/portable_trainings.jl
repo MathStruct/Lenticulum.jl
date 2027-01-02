@@ -12,9 +12,8 @@ const AD = AutoForwardDiff()
 # --- Graphs ------------------------------------------------------------------------
 
 # a random linear-Gaussian graph: a tree with `loops` edges more, with evidence on every variable, tied nodes and frozen blocks
-function gaussian_graph(rng, T, n; loops = 0, chain = false, learn = true)
+function gaussian_graph(rng, T, n; loops = 0, chain = false, learn = true, dims = chain ? fill(2, n) : rand(rng, 1:2, n))
     b = GraphBuilder()
-    dims = chain ? fill(2, n) : rand(rng, 1:2, n)
     x(i) = Symbol(:x, i)
     foreach(i -> variable!(b, x(i), dims[i]), 1:n)
     factor!(b, :prior, GaussianPrior(:x, randn(rng, T, dims[1]), Matrix{T}(I, dims[1], dims[1]); learn_noise = learn && :diagonal)); connect!(b, :prior, :x, x(1))
@@ -47,6 +46,35 @@ function points_graph(n; weight = 1, d = 3)
     return build(b)
 end
 
+# Two factors of a user's own, with the methods that put them into files: a source with a learned mean, and a loss without a function in it.
+struct Source <: AbstractLenticulumFactor
+    variance::Float64
+end
+LenticulumCore.channels(::Source) = (LenticulumCore.Channel(:x, 2),)
+LenticulumCore.supported_polarities(::Source) = (LenticulumCore.Polarity(x = LenticulumCore.Unobserved()),)
+LenticulumCore.supports_polarity(f::Source, p::LenticulumCore.Polarity) = p in LenticulumCore.supported_polarities(f)
+LenticulumCore.islearnable(::Source) = true
+LuxCore.initialparameters(rng::AbstractRNG, ::Source) = (; h = randn(rng, 2))
+Mycelium.local_free_energy(::Source, beliefs, ps, st) = (0.0, st)
+Mycelium.factor_message(f::Source, target::Symbol, pol, inputs, prior, ps, st) = (LenticulumCore.GaussianBelief(ps.h ./ f.variance, [1/f.variance 0.0; 0.0 1/f.variance]), st)
+LenticulumCore.portable_description(f::Source) = (; f.variance)
+LenticulumCore.portable_construct(::Type{Source}, d::NamedTuple) = Source(d.variance)
+LenticulumCore.portable_shapes(::Source) = (; ps = (; h = (2,)), st = (;))
+struct Square <: AbstractLenticulumFactor
+    target::Vector{Float64}
+end
+LenticulumCore.channels(::Square) = (LenticulumCore.Channel(:x, 2),)
+LenticulumCore.supported_polarities(::Square) = ()
+LenticulumCore.supports_polarity(::Square, p::LenticulumCore.Polarity) = false
+LenticulumCore.islearnable(::Square) = false
+Mycelium.uses_cavity(::Square) = true
+Mycelium.local_free_energy(f::Square, beliefs, ps, st) = (sum(abs2, (beliefs.x isa LenticulumCore.DiracBelief ? beliefs.x.value : belief_mean(beliefs.x)) .- f.target) / 2, st)
+LenticulumCore.portable_description(f::Square) = (; f.target)
+LenticulumCore.portable_construct(::Type{Square}, d::NamedTuple) = Square(d.target)
+LenticulumCore.portable_shapes(::Square) = (; ps = (;), st = (;))
+LenticulumCore.register_portable!("Test.Source", Source)
+LenticulumCore.register_portable!("Test.Square", Square)
+
 # --- Trainings: everything a model file can hold ---------------------------------------
 
 # with every message there, so that one sweep a step is enough
@@ -70,9 +98,11 @@ function trainings()
         g = gaussian_graph(rng, T, 5; loops = 2)
         order = SequentialSchedule(shuffle(rng, all_tasks(g)))
         add("loops, one sweep, GradientDescent, $T", state(rng, g, order; T, rule = GradientDescent(T(0.01)), settings = (; sweeps = 1)), :messages)
-        add("loops, AndersonSchedule, Nesterov, $T", state(rng, g, AndersonSchedule(order; m = 2); T, rule = Nesterov(T(0.01), T(0.9)), settings = (; sweeps = 2)), :messages, :optimiser_state, :memory)
+        add("loops, Nesterov, $T", state(rng, g, order; T, rule = Nesterov(T(0.01), T(0.9)), settings = (; sweeps = 2)), :messages, :optimiser_state)
     end
     rng = Xoshiro(4)
+    g = gaussian_graph(rng, Float64, 5; loops = 3, dims = fill(2, 5))
+    add("loops, AndersonSchedule", state(rng, g, AndersonSchedule(flooding_schedule(g); m = 2); settings = (; sweeps = 2)), :messages, :memory)
     g = gaussian_graph(rng, Float64, 6; loops = 1)
     sweeps = (; sweeps = 1)
     add("residual", state(rng, g, ResidualSchedule(9); settings = sweeps), :messages)
@@ -87,10 +117,9 @@ function trainings()
     add("shuffled batches", state(rng, g, plate_schedule(g); rule = Momentum(0.005, 0.9), how = :batches, X = randn(rng, 3, 8), batchsize = 3, rng = Xoshiro(5)), :optimiser_state, :rng)
     # a gradient from samples
     b = GraphBuilder()
-    variable!(b, :x, 1); variable!(b, :y, 1)
-    factor!(b, :prior, GaussianPrior(:x, 0.0, 1.0)); connect!(b, :prior, :x, :x)
-    factor!(b, :f, GaussianFactor(1 => 1; noise = 0.5)); connect!(b, :f, :x, :x); connect!(b, :f, :y, :y; direction = Emitting(), coupling = ExactCoupling())
-    factor!(b, :obs, GaussianPrior(:x, 1.0, 0.5)); connect!(b, :obs, :x, :y; direction = Absorbing(), coupling = ScoreFunctionCoupling(baseline = 0.3))
+    variable!(b, :x, 2)
+    factor!(b, :source, Source(0.5)); connect!(b, :source, :x, :x; direction = Emitting(), coupling = ExactCoupling())
+    factor!(b, :loss, Square([1.0, -1.0])); connect!(b, :loss, :x, :x; direction = Absorbing(), coupling = ScoreFunctionCoupling(baseline = 0.3))
     g = build(b)
     add("sampled gradient", state(rng, g, forward_backward_schedule(g); how = :sampled, settings = (; nsamples = 5), rng = Xoshiro(6)), :rng)
     # stochastic EM
@@ -145,6 +174,15 @@ bits(x) = x
 function outcome(m, steps)
     m, Fs = go_on(m, steps)
     return (; ps = bits(m.ps), st = bits(m.st), optimiser_state = bits(m.optimiser_state), Fs = bits(Tuple(Fs)), rng = haskey(m, :rng) ? (m.rng.s0, m.rng.s1, m.rng.s2, m.rng.s3) : nothing)
+end
+
+# The file `fixtures/training2.safetensors`, a training in format 2 with what its next steps gave. Write it once per format, not to make a test pass:
+# it stands for the files that people have.
+function write_fixture(path)
+    m, _ = go_on(only(m for (name, (m, _)) in trainings() if name == "loops, AndersonSchedule"), 3)
+    save(path, m)
+    new, Fs = go_on(load_model(path), 3)
+    save(path, merge(m, (; expected = (; Fs, ps = map(copy, LenticulumCore._flatten(new.ps))))))
 end
 
 end # module

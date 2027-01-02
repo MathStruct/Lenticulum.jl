@@ -14,6 +14,10 @@ without(m, part) = part === :messages ? merge(m, (; messages = MessageStore(m.gr
     part === :memory ? (delete!(m.schedule.memory, m.messages); m) :
     part === :rng ? merge(m, (; rng = Xoshiro(99))) : part === :running ? merge(m, (; running = RunningStatistics())) : merge(m, NamedTuple{(part,)}((nothing,)))
 
+struct Unregistered <: Mycelium.AbstractUpdateRule      # a rule of a user's own
+    η::Float64
+end
+
 @testset "Trainings in portable files (Q66)" begin
     dir = mktempdir()
     before, after = 3, 3                                                    # steps; an epoch of the batches, too
@@ -28,9 +32,50 @@ without(m, part) = part === :messages ? merge(m, (; messages = MessageStore(m.gr
         @test isequal(here, whole)
         @test !isequal(whole.ps, bits(load_model(path).ps))                # it moves
         for (part, x) in zip(needs, lacking)                                # and each part is needed: the comparison can fail
-            @test !isequal(x, whole) || part
+            isequal(x, whole) && @info "the same without" part
+            @test !isequal(x, whole)
         end
         push!(paths, path); push!(expected, whole)
+    end
+    @testset "refused, with the reason" begin
+        function saving(f; parts...)
+            b = GraphBuilder(); variable!(b, :x, 1); factor!(b, :f, f); connect!(b, :f, :in, :x)
+            g = build(b)
+            return () -> save_model(joinpath(dir, "no"), g, LuxCore.initialparameters(Xoshiro(1), g), LuxCore.initialstates(Xoshiro(1), g); parts...)
+        end
+        f = GaussianFactor(1 => 1; channels = (:in, :out))
+        for (save_, part) in ((saving(StraightThroughFactor(round, identity)), "its forward function and its surrogate"),
+                              (saving(NonlinearFactor(x -> x .^ 2, 1 => 1; channels = (:in, :out))), "holds the function f"),
+                              (saving(f; rule = Unregistered(0.1)), "parts/rule is a"), (saving(f; rule = Unregistered(0.1)), "no registered type tag"),
+                              (saving(f; optimiser_state = (; f = x -> x)), "parts/optimiser_state/f is a function"),
+                              (saving(f; data = zip([1], [2])), "no registered type tag"))
+            @test_throws PortableError save_()
+            @test_throws part save_()
+        end
+        @test !isfile(joinpath(dir, "no"))
+        saving(f; rule = GradientDescent(0.1))()
+        @test load_model(joinpath(dir, "no")).rule === GradientDescent(0.1)
+    end
+    # Files of earlier versions of this package. The first was written by the code of O2 (format 1), from the lines in the test
+    @testset "a node of format 1" begin
+        n = load_node(joinpath(@__DIR__, "fixtures", "node_format1.safetensors"))
+        rng = Xoshiro(66)
+        a = GaussianFactor(2 => 1; noise = [0.5;;], learn_noise = true)
+        p = LuxCore.initialparameters(rng, a)
+        f = TensorFactor((u = a, v = a, w = GaussianPrior(:x, Float32[1, 2], Diagonal(Float32[1, 4])), l = LikelihoodFactor(OrdinalProbitLikelihood([-1.0, 0.5]), 2; A = [1.0 -0.5])))
+        ps = (u = p, v = merge(p, (; b = [0.25])), w = (;), l = (;))
+        @test LC._same_plain(n.factor, f) && isequal(bits(n.ps), bits(ps)) && n.ps.u.A === n.ps.v.A
+        beliefs = (x = Gaussian([0.3, -1.0], [1.0 0.2; 0.2 2.0]), y = Gaussian([0.7], [0.5;;]))
+        for k in (:u, :v), t in (:x, :y)                                    # the same predictions
+            message(f, ps) = first(Mycelium.factor_message(f.parts[k], t, nothing, Base.structdiff(beliefs, NamedTuple{(t,)}), beliefs[t], ps[k], (;)))
+            @test LC._same_plain(message(n.factor, n.ps), message(f, ps))
+        end
+    end
+    @testset "a training of format 2" begin
+        m = load_model(joinpath(@__DIR__, "fixtures", "training2.safetensors"))
+        new, Fs = go_on(m, 3)
+        @test Fs ≈ m.expected.Fs rtol = 1e-9                                # another processor may round otherwise
+        @test LC._flatten(new.ps) ≈ m.expected.ps rtol = 1e-9
     end
     @testset "in another process" begin
         script = joinpath(@__DIR__, "support", "portable_trainings.jl")

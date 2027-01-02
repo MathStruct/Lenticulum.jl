@@ -292,8 +292,8 @@ function portable_construct(::Type{MessageStore}, d::NamedTuple)
 end
 
 # An accelerated schedule with its memory for the store that is saved with it: the next sweep mixes the last ones.
-struct _AndersonState
-    schedule::AndersonSchedule
+struct _AndersonState{S<:AndersonSchedule}
+    schedule::S
     memory::_AndersonMemory{Float64}
 end
 portable_description(s::_AndersonState) =
