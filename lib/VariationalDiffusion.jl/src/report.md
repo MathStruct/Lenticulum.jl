@@ -22,7 +22,7 @@ and retains the legacy `r.flags` vector:
 | `:stable` | `:unstable` | `sol.stable` and `λ_min(sym J_FF) > 0` (dense, or `KrylovSolve` with `nfree <= lanczos`, or solver across-orbit check with `generators`) | `!sol.stable`, or computed `λ_min <= 0` | nonfinite `λ_min`, `KrylovSolve` with `nfree > lanczos`, or caller `solution` with `generators` | — |
 | `:unique` | `:other_roots` | `require_unique` and all clamped, or single root found with ≥ 2 distinct converged starts (no `generators`) | `require_unique` and multiple distinct stable roots/orbits found | `require_unique` with < 2 distinct converged starts, `generators` with ≤ 1 orbit, or unmatched/unconverged answer | `!require_unique` (default) |
 | `:lowest_energy` | `:not_lowest` | energy present, free coords, converged stable answer, finite energies, ≥ 2 distinct converged starts, no lower root | another found root has lower query energy by > √ε relative | nonfinite energy, non-root answer, no roots or < 2 distinct converged starts | no energy, or no free coords |
-| `:conditioning` | `:ill_conditioned` | dense `cond₁(J_FF) * eps(T) < 1e-2` (no `generators`) | dense `cond₁(J_FF) * eps(T) >= 1e-2` or nonfinite | `KrylovSolve` (no `cond₁` estimate) or `generators` given | no free coords |
+| `:conditioning` | `:ill_conditioned` | dense scaled condition number (§3) `* eps(T) < 1e-2` (no `generators`) | the same `>= 1e-2` or nonfinite | `KrylovSolve` (no `cond₁` estimate) or `generators` given | no free coords |
 | `:round_trip` | `:round_trip` | finite distance `<= round_trip_tol` | nonfinite distance, or `> round_trip_tol` | solve not converged/stable, or finite distance with `round_trip_tol === nothing` | no hard clamps |
 | `:ridge` | `:off_ridge` | dense finite distance `<= ridge_tol` (no `generators`) | nonfinite distance, or `> ridge_tol` | solve not converged/stable, `KrylovSolve`, `generators` given, or finite distance with `ridge_tol === nothing` | no free coords |
 | `:coverage` | `:atypical` | `reference` given, `!cov.flagged`, finite `p`, and `n_scores / (1 + ncal) < alpha` | `reference` given and `cov.flagged` | `reference === nothing`, nonfinite `p`, or calibration set too small to reject at `alpha` | — |
@@ -61,7 +61,20 @@ but has two structural blind spots identified in [[LP-127 Production readiness a
    uniqueness or global optimality.
 2. **The singularity test is the pullback's.** `:conditioning` uses `_near_singular`, shared with
    `implicit_pullback`, so `:conditioning => :verified` means the dense pullback does not refuse
-   the answer on conditioning.
+   the answer on conditioning. The number is not $\operatorname{cond}_1 J_{FF}$, which a spread of
+   the precisions alone makes large (Q69): one Gaussian with $\rho^2=(10^6, 0.49)$ was refused in
+   `Float32`. For $J_{FF}=P+\operatorname{diag}\rho^2$ with the relation's Jacobian $P$ it is
+   $$\kappa=\bigl\lVert\bigl(J_{ij}/\sqrt{d_i d_j}\bigr)^{-1}\bigr\rVert_1,\qquad d_i=\rho_i^2+\lVert P\rVert_1 ,$$
+   and the answer is refused for $\kappa\,\epsilon\ge 10^{-2}$. If $\rho_i$ has a coarser
+   type than $P$, $\rho_i^2$ counts with the larger $\epsilon$ of that type. The adjoint is solved in the same coordinates, with the scales rounded down to powers of two. This assumes that $\rho^2$ is exact to its own
+   relative precision and $P$ to that of its norm. At a fold $P$ and $\rho^2$ cancel along a direction, and
+   $\kappa$ is large whatever the precisions of the other coordinates, also with a single free
+   coordinate, where $\operatorname{cond}_1=1$ saw only an exact zero. `test/q69_fold_scaling.jl` tests both on random
+   Jacobians. Limits: cancellation inside $P$ itself is seen only relative to $\lVert P\rVert_1$, so not for
+   a single coordinate without evidence. $\kappa\,\epsilon$ is an estimate and no bound of the relative error: errors
+   in many entries add up, and the LU factorisation can lose more in rare cases (Wilkinson's growth matrix, an accepted limit on `master` too). The test says nothing about underflow: an adjoint entry below the smallest number of
+   the type becomes zero (in `Float32` with $\rho^2=10^{36}$ and a cotangent of $10^{-10}$). With `generators` that move the answer the size of the lift counts in every coordinate, so there a large
+   spread is still refused.
 3. **Unset tolerances stay `:unknown`, invalid tolerances throw.** `unique_tol`, `round_trip_tol`
    and `ridge_tol` (when given) must be finite and nonnegative, and `alpha` must lie in `(0, 1)`.
    Without caller-supplied `round_trip_tol` or `ridge_tol`, a finite distance stays `:unknown`
@@ -106,6 +119,6 @@ check builder behind `_query_checks` so `query_report` stays within its existing
   `starts`, `ForwardDiff.Dual` tolerances, `rank == 0` custom starts, symmetry `generators`,
   `NaN` energy, all-clamped and pure-soft queries, non-energy predictors, contradictory caller
   solutions, and explicit migration contrasts against `trusted`.
-- Not tested: `:ill_conditioned` on a real fold (only the shared `_near_singular` rule is tested
-  on numbers), a non-conservative trained network, the $\sqrt\epsilon$ margin of `:lowest_energy`
+- Not tested: `:ill_conditioned` on a real fold (the shared rule is tested on Jacobians and
+  numbers), a non-conservative trained network, the $\sqrt\epsilon$ margin of `:lowest_energy`
   with a Float32 network.

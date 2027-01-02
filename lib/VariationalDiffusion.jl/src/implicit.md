@@ -470,7 +470,7 @@ Related: [[analytic]], [[reddiff]], [[factor]], [[energy_network]], [[krylov]], 
 ## Singular Jacobians in the pullback; non-conservative Laplace (2026-11-04, LP-023)
 
 - The dense `implicit_pullback` solve refuses a free-block Jacobian that is singular to working
-  precision ($\mathrm{cond}_1 \cdot \varepsilon \ge 10^{-2}$, on a primal host copy with AD duals stripped). At a fold or branch
+  precision ($\kappa \cdot \varepsilon \ge 10^{-2}$, on a primal host copy with AD duals stripped; $\kappa$ was $\mathrm{cond}_1$ and is since Q69 the scaled condition number of [[report]] §3). At a fold or branch
   point the implicit function theorem does not apply, and the solve returned Inf/NaN. Tikhonov
   damping, which one review proposed, would return a gradient of a different problem silently.
   The solve uses `ImplicitSolvers.adjoint_solve` after the conditioning check. The Krylov path
@@ -497,9 +497,9 @@ when $J_{FF}$ is invertible.
    checked on a floating-point primal host copy (`float(LenticulumCore.stop_gradient(Matrix(Jff)))`)
    **before** stability, so nonfinite entries get a nonfinite diagnosis and a fold or branch point
    always keeps its `"singular or nearly so … a fold or branch point"` diagnosis regardless of
-   `sol.stable` or `allow_unstable`. Known limits: for a 1×1 free block the condition number is
-   scale-invariant (1 for any nonzero float), so only an exact zero or overflowed reciprocal is
-   caught, not cancellation near zero; `KrylovSolve` forms no $J_{FF}$ and has no dense singularity
+   `sol.stable` or `allow_unstable`. Since Q69 the condition number is scaled by the terms of $J_{FF}$
+   ([[report]] §3), so cancellation near zero is caught in a 1×1 free block too. Known limits: cancellation inside
+   the relation's own Jacobian is not seen there; `KrylovSolve` forms no $J_{FF}$ and has no dense singularity
    check.
 4. **Unstable root**: refused by default (`allow_unstable = false`) when `!sol.stable` or, with
    `DenseSolve`, when `!_stable(primal)` (a saddle or maximum for a gradient field, or a
