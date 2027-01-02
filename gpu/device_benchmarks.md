@@ -239,9 +239,9 @@ A chain with its own precisions is factorised 13 times per sweep, one matrix at 
 - **Data on a device:** use `InputFactor`. A `DataFactor` block could gather its points once.
 
 **Left out:** chains with 10⁵ replicas (about 20 GB of memory and not done after 9 minutes; the reason was not looked for), more than one Julia thread on the CPU, gradients and free energies of plates on the device, `graph_batch`. The CPU's messages are the reference: over all blocks and all 148 cases the
-device's differ from them by at most 6.5e-7 (Float32) and 1.1e-15 (Float64), relative to the largest entry of each array.
+device's differ from them by at most 6.5e-7 (Float32) and 1.1e-15 (Float64), relative to the largest entry of each array. `gpu/plates.jl` prints this difference and has no tolerance that fails, and does not compare the `improper` flags.
 
-**Found on the way.** `plate!` took quadratic time in the replicas: `reduce(vcat, …; init)` copies the whole array each time. 40 000 replicas of `fa` took 4.6 s and take 0.41 s now.
+**Found on the way.** `plate!` took quadratic time in the replicas: `reduce(vcat, …; init)` copies the whole array each time. 40 000 replicas of `fa` took 4.6 s and take 0.41 s now (measured by hand: the script has no such case and no output of it is stored).
 
 ## Not measured
 

@@ -344,7 +344,7 @@ When this note was written no CUDA benchmark had been run: measuring kernel thro
 type-unstable scalar code would say nothing useful, since the obstruction is at the
 representation level (§4). Q8 has since measured the device paths one message at a time
 (`gpu/device_benchmarks.md`, §4 above). It confirmed this: the per-message overhead dominates.
-Plate blocks were timed on a GPU on 2026-12-31 (I32, `gpu/device_benchmarks.md`, "Plates"): with a shared precision the kernels per message do not depend on the number of replicas, and the GPU wins from about 10⁴ replicas on; with a precision per replica the time grows in proportion, and the CPU is 9 to 670 times as fast.
+Plate blocks were timed on a GPU on 2026-12-31 (I32, `gpu/device_benchmarks.md`, "Plates"): with a shared precision the kernels per message do not depend on the number of replicas, and the GPU overtakes one CPU thread only at many replicas: between 10⁴ and 10⁵ for $d\le8$, near 10⁴ for $d=32$ and for factor analysis with $d=64$, between 10³ and 10⁴ for chains with $d=64$; with a precision per replica the time grows in proportion, and the CPU is 9 to 670 times as fast.
 
 ## Sources
 
