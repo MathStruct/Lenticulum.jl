@@ -12,7 +12,7 @@ The family notes keep their own ledgers of open points; the ones that are self-c
 questions are lifted here and linked back:
 [[Open Problems in Implicit Diffusion Learning]], [[Open Problems in Algebraic Implicit Learning]].
 
-For small inputs with expected answers see [[Small Adversarial Cases for Relational Models]]. What the first experiments on composition found is in [[Composition Experiments]], and on errors of relations and of combined diffusion experts in [[Relation and Clock Experiments]]. Joint training against training on queries is compared in [[Training over Queries]].
+For small inputs with expected answers see [[Small Adversarial Cases for Relational Models]]. What the first experiments on composition found is in [[Composition Experiments]], and on errors of relations and of combined diffusion experts in [[Relation and Clock Experiments]]. Joint training against training on queries is compared in [[Training over Queries]]. What a joint fit says about a query at a point of continuous evidence is in [[Rare Evidence and Shrinking Neighbourhoods]].
 
 A question gets an answer by a proof, a counterexample, or a measurement, recorded in its note
 with its source; then its status changes and it stays listed.
@@ -49,3 +49,4 @@ with its source; then its status changes and it stays listed.
 | [[RQ-028 Learning Sparse Switching Graphs]] | Can local branch creation improve held-out conditional laws while keeping exact discrete inference within a prescribed budget? | model selection and generative inference | open |
 | [[RQ-029 Confluence Under Switching]] | When does a relation assembled from individually confluent solving rules keep a unique answer once the rule becomes state-dependent, and what replaces the least-action principle where it fails? | rewriting systems, combinatorics, composition | open |
 | [[RQ-030 Implicit in All Three Senses]] | Can one factor be implicit in senses (1), (2) and (3) at once, and does any pair of them force a relaxation? | implicit models, equilibrium models | open |
+| [[RQ-031 Equivariance of Approximate Queries]] | When do approximate messages and adaptive stopping preserve equivariance across query directions and changes of stabilizer? | geometric inference | open |

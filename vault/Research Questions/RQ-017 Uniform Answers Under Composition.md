@@ -14,7 +14,12 @@ Compact coordinate products, outer sublevel approximations and a fixed finite se
 
 ## What is known
 
+[[Regular Branches Under Approximation]] gives a local derivative bound and an exclusion test for extra roots. F70–F72 in [[Backlog F Families]] ask how these checks behave under sparse wiring and continuation.
+
 Compactness gives convergence of intersections from outside. Open projections give continuous fibres. Tangency already costs a square root for a parabola meeting a line. For two graphs of functions with one common point, contact of order $k$ costs the exponent $1/k$, and at even contact an error of any size can remove the answer ([[Relation and Clock Experiments#^prop-contact|proof and measurements]], F21).
+
+For any number of factors with as many equations as unknowns, the error is linear in the local ones near a transversal answer, with constants computed from the sparse Jacobian at the returned state and curvature bounds of the factors. At contact of order
+$k\ge2$ no linear bound holds for the coordinate along the contact ([[Observable Error Under Composition]]). This is for one query; it is not uniform.
 
 ## What would count as an answer
 

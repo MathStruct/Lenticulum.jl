@@ -59,6 +59,7 @@ include("polarity_resolution.jl")
 include("blocks.jl")
 include("messages.jl")
 include("schedules.jl")
+include("rounding.jl")
 include("passing.jl")
 include("plates.jl")
 include("anderson.jl")
@@ -73,10 +74,12 @@ include("cluster.jl")
 include("cluster_batch.jl")
 include("overlay.jl")
 include("edits.jl")
+include("incremental.jl")
 include("chain.jl")
 include("kalman.jl")
 include("trajectory.jl")
 include("grouped.jl")
+include("provenance.jl")
 
 # --- Graph -----------------------------------------------------------------
 export FactorGraph, GraphBuilder, VariableNode, FactorNode, Edge
@@ -85,6 +88,7 @@ export ep_message, ep_project, ep_divide, ep_block, mixture_message, reduce_mess
 export OverlayFactor
 export cluster, as_cluster, ClusterFactor, ClusterForm, TableFactor, FrozenClusterBeliefs, cluster_form, cluster_switch, cluster_parameters, cluster_marginal, overlap_groups, FrozenClusterBelief
 export remove_factor!, remove_variable!, disconnect!, replace_factor!, transfer, first_replicas
+export IncrementalInference, IncrementalReport, edit!
 export variable!, factor!, connect!, build, validate, validate_parameters
 export EdgeDirection, Bidirectional, Emitting, Absorbing, emits, absorbs
 export nvariables, nfactors, nedges, variable, factornode
@@ -114,6 +118,7 @@ export flooding_schedule, tree_schedule, GroupedSchedule, grouped_schedule, line
 export factor_message, factor_messages, mean_field_message, mean_field_energy, available_channels, step!, sweep!, propagate!, infer!
 export ConvergenceReport
 export PropertyCheck, property_checks, property_check, property_status, all_verified, has_violations, properties_with_status
+export Provenance, declared_provenance, check_composition, CompositionReport   # declared before wiring (I56)
 # The problem/cache form of inference (Q11c, C8). `init`, `solve` and `solve!` are CommonSolve's
 # verbs and are not re-exported: user code defines its own `solve` (`examples/regime_lines.jl`), and
 # a re-export would refuse that definition. Callers write `using CommonSolve: init, solve!` (or

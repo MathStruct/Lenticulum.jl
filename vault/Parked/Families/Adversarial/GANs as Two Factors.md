@@ -7,9 +7,10 @@
 > scalarisation per player of a vector payoff *and* an owner for each: the parameters that
 > descend it. One player with several scalarisations is multi-objective optimisation, not a game.
 >
-> Implemented in `lib/AdversarialFactors.jl`; see [[AdversarialFactors]].
+> The package implements the wiring. See [[Objectives and Owners in Statistical Games]] for the objective semantics.
 
 > Sources: original to this vault (design and analysis). Open games and the parallel composite of decisions: Ghani, Hedges, Winschel & Zahn, *Compositional game theory*, LICS 2018. Local Nash equilibria of continuous games: Ratliff, Burden & Sastry, Allerton 2013. Gradient dynamics in games and symplectic gradient adjustment: Balduzzi et al., *The Mechanics of n-Player Differentiable Games*, ICML 2018. code: `lib/LenticulumCore.jl/src/energy.jl` (graded energies and scalarisations), `lib/AdversarialFactors.jl/src/ratio.jl`
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^ghani2018compositional|Ghani et al. 2018]] · [[Bibliography#^ratliff2013nash|Ratliff et al. 2013]] · [[Bibliography#^balduzzi2018mechanics|Balduzzi et al. 2018]]
 >
@@ -65,14 +66,15 @@ $$
 Two evaluation sites, one parameter set. A factor node in `Mycelium` has fixed channels, so
 one node cannot attach to two different variables; you need two nodes that share $\varphi$.
 
-> [!note] Weight tying is already in the vault's vocabulary
+> [!note] Weight tying is already in the vault's vocabulary and in `Mycelium`
 > [[Lux as a Parametric Lens]]'s dictionary lists *reparametrisation $\alpha : Q \to P$* as
 > "`Optimisers.jl` rules, **weight tying**, LoRA". Two factor nodes sharing one parameter set
-> is exactly a $\mathbf{Para}$ reparametrisation, and it is the mechanism the GAN diagram
-> needs. `Mycelium` has no implementation of it — `ps` is a flat `NamedTuple` keyed by factor
-> name, so two nodes cannot name the same entry.
+> is exactly a $\mathbf{Para}$ reparametrisation, and `Mycelium` implements it via
+> `factor!(b, name, f; params = :shared_key)` (`tied_factors`, summing gradients across tied
+> nodes; `plate!` ties replica parameters by default).
 >
-> **That is the one genuinely missing piece of graph machinery**, and it is small.
+> **So the wiring — including weight tying — is supported; the genuinely missing piece is the
+> multi-owner minimax objective of §4.**
 
 You can collapse to literally two nodes by making the discriminator's input a *mixture*
 variable carrying both real and fake particles with a label. That is what the implementation
@@ -97,11 +99,15 @@ Here is what the graph cannot hold.
 
 The Bethe free energy ([[Bethe Free Energy]]) is a **single scalar**:
 
-$$F \;=\; \sum_c F_c \;+\; \sum_v (d_v-1)H_v$$
+$$
+F \;=\; \sum_c F_c \;+\; \sum_v (d_v-1)H_v
+$$
 
 and every learnable factor descends $\partial F/\partial\theta_c$. A GAN is a **minimax**:
 
-$$\min_\theta \max_\varphi V(\theta,\varphi)$$
+$$
+\min_\theta \max_\varphi V(\theta,\varphi)
+$$
 
 $\theta$ descends, $\varphi$ **ascends**, on the same quantity. There is no assignment of
 per-factor free energies whose common descent reproduces that, because descent has one
@@ -145,10 +151,8 @@ scalarisations also cover games that are not zero-sum. This is a design, not imp
 
 ### What simultaneous gradient play computes
 
-Each block descending its own scalarisation (simultaneous gradient play) has as fixed points
-exactly the points where every player is stationary in its own parameters. They are not the
-minimisers of any one function, but they are characterised: by the per-player first-order
-conditions, and as local Nash equilibria by the second-order ones.
+Each block descending its own scalarisation (simultaneous gradient play) has fixed points at
+exactly the zeros of the joint gradient for unconstrained updates with nonzero step. Local Nash also requires unilateral local minimality. Positive definite own Hessians at a stationary point suffice. For costs $(-x^2,y^2)$ at the origin the update stays put, yet the first player can strictly improve.
 
 What fails is **convergence**. The bilinear game $u_1(x, y) = xy$, $u_2 = -xy$ (player 1 moves $x$,
 player 2 moves $y$) has its only equilibrium at $0$. Simultaneous steps of size $\eta$,
@@ -169,33 +173,16 @@ to be read from the game: each node's own scalarisation, stationarity per player
 stability of the joint Jacobian. That is a different promise from the one the rest of the vault
 makes ([Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)).
 
-> [!note] The obstruction generalises — and so does the escape
-> [[The Two-Part Diagram]] places this finding in a taxonomy: GANs are the $f = -g$ row of a
-> bilevel problem, and the sign obstruction is specific to *competitive* architectures. The
-> $f = g$ row — EM, VAE, active inference, LQG control — is **not** obstructed, because
-> coordinate descent on one objective is exactly what a single-signed free energy expresses.
->
-> So the right summary is not "the framework cannot do two-part architectures". It is "the
-> framework does the cooperative ones; the arguing ones need owned scalarisations, which it does
-> not have yet".
+For shared objectives a common descent may exist. For the smooth zero-sum payoff $V$, the field $(V_x,-V_y)$ can be a Euclidean gradient only if $V_{xy}=-V_{xy}$ by equality of mixed partials. This excludes the bilinear game. It does not exclude separable payoffs.
 
 ## 5. What the missing structure actually is
 
-A GAN is a two-player zero-sum game. The categorical treatment of games that composes like a
+The classical minimax GAN is zero-sum. Alternative generator losses need not be. A categorical treatment using a
 lens exists: **open games**, Ghani, Hedges, Winschel & Zahn
 ([arXiv:1603.04641](https://arxiv.org/abs/1603.04641)), with the Bayesian generalisation in
 Bolt, Hedges & Zahn ([arXiv:1910.03656](https://arxiv.org/abs/1910.03656)).
 
-An open game is a morphism in a symmetric monoidal category with a forward *play* map and a
-backward pass carrying **coutility** and a **best-response** condition, drawn with string
-diagrams, composing sequentially and in parallel — and faithful in the sense of preserving
-Nash equilibria and off-equilibrium best responses.
-
-An $n$-player game there is not one player with $n$ payoffs. It is the parallel composite of
-$n$ one-player decisions, each reading its own component of the coutility, and the best-response
-relation of a parallel composite is the product of the components' relations. That is the
-open-game form of the ownership of §4: a decision is a scalarisation together with the strategy
-that answers to it.
+In an open game, play gives the forward outcome and coplay returns coutility. A separate best-response relation compares strategy profiles in a context. Composition supplies contexts to component decisions. In particular the other player's action matters when evaluating a unilateral deviation.
 
 That completes a three-way pattern the vault is halfway through documenting:
 
@@ -203,32 +190,13 @@ That completes a three-way pattern the vault is halfway through documenting:
 |---|---|---|
 | parametric lens (Cruttwell et al.) | a **gradient** | [Parametric Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Parametric-Lens) |
 | statistical game (AutoBayes) | a **posterior** | [[Factors are Parameterized Statistical Games]] |
-| **open game** (Ghani et al.) | a **best response** | — |
+| **open game** (Ghani et al.) | **coutility** | [[Objectives and Owners in Statistical Games]] |
 
-All three are lens-shaped, all three have a forward and a backward pass, and they differ only
-in what flows backwards. Lenticulum implements the second. A GAN needs the third.
+## 6. What to test
 
-> [!warning] A terminological collision worth flagging
-> AutoBayes calls its central object a **statistical game** (Definition 20), and Lenticulum's
-> factors are parameterized statistical games (Definition 27). That is *not* a game in the
-> GAN or game-theoretic sense — there is one player and one loss. It is "game" as in
-> "a lens with an objective attached".
->
-> So "Lenticulum factors are games, and a GAN is a game, therefore…" is a pun, not an
-> argument. The two notions meet only in the open-game framework, where a statistical game
-> would be the one-player degenerate case.
+The best-response relation adds information beyond the backward signal. On $[-1,1]^2$ with costs $(-x^2,y^2)$ the maximum unilateral improvement at the origin is one despite zero gradient. For the bilinear game, writing $J(x,y)=(y,-x)$ gives $J^2=-I$. Extragradient multiplies the state by $(1-\eta^2)I-\eta J$, so its squared norm factor is $1-\eta^2+\eta^4<1$ for $0<\eta<1$. This proves convergence in that example only.
 
-## 6. What would follow from doing it properly
-
-Not a to-do list — a note of what the open-game reading would buy, if anyone took it up:
-
-- **Equilibria instead of minima.** The graph's solution concept becomes Nash rather than
-  stationary, which is what a GAN actually converges to when it converges.
-- **AdversarialFactors factors compose.** Open games compose sequentially and monoidally, so a graph
-  containing several adversarial pairs would have a meaning rather than a training script.
-- **The discriminator's inexactness gets a home.** [[ratio]] §5 records that a `RatioFactor`'s
-  *energy* is estimated and nothing accounts for it. In a game, "the other player has not best
-  responded yet" is a first-class off-equilibrium condition rather than an unmodelled error.
+Compare a stationarity residual, unilateral gain and dynamical stability separately. See [[RQ-016 Choosing Solvers for Owned Objectives]] and [[Backlog G Decisions, Control and Games]] G6 and G9.
 
 Related: [[Implicit Generative Models]], [[Three Senses of Implicit]], [[AdversarialFactors]],
 [[The Two-Part Diagram]], [[The Inferencer and the Optimizer]],

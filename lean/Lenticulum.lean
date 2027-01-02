@@ -41,6 +41,7 @@ import Lenticulum.DampingVector
 import Lenticulum.DenoiserFixedPoint
 import Lenticulum.DiffusionGame
 import Lenticulum.Eigenvectors
+import Lenticulum.EliminationError
 import Lenticulum.ExponentialIntegral
 import Lenticulum.FeedbackSchedules
 import Lenticulum.FisherGaussian
@@ -67,6 +68,9 @@ import Lenticulum.GaussianMoments
 import Lenticulum.GaussianPropagation
 import Lenticulum.GaussianSites
 import Lenticulum.GaussianStationary
+import Lenticulum.GeometryMass
+import Lenticulum.GeometryMassFibres
+import Lenticulum.GeometryMassSingular
 import Lenticulum.GraphExistence
 import Lenticulum.GraphMeans
 import Lenticulum.GraphTrees
@@ -103,6 +107,7 @@ import Lenticulum.NoMargin
 import Lenticulum.NodeAverage
 import Lenticulum.NodeTilt
 import Lenticulum.ObservableDerivatives
+import Lenticulum.ObservableGain
 import Lenticulum.OrbitCollapse
 import Lenticulum.OverlayTropical
 import Lenticulum.Persistence
@@ -123,6 +128,7 @@ import Lenticulum.RangeBounds
 import Lenticulum.RangeDamping
 import Lenticulum.RangeEdge
 import Lenticulum.RangeNumbers
+import Lenticulum.RareEvidence
 import Lenticulum.RateNumbers
 import Lenticulum.RegularGraphs
 import Lenticulum.RegularTargets
@@ -134,6 +140,7 @@ import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
 import Lenticulum.SeveralLoops
 import Lenticulum.SharedCurvature
+import Lenticulum.SharedPriors
 import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol
