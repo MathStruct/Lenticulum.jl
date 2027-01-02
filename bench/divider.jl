@@ -4,7 +4,7 @@
 # Smoke: LENTICULUM_SMOKE=true (bench/smoke.jl) runs it with at most 40 fixed-point reference sweeps.
 
 @isdefined(SMOKE) || const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
-using Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Printf
+using Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Printf, Random
 using MyceliumLearning
 using LenticulumCore: GaussianBelief
 
@@ -67,3 +67,38 @@ function fixed_store(g, ps, st, sched; cap = (SMOKE ? 40 : 400_000))
     return s
 end
 fixed_point(g, ps, st, sched; kw...) = getstate(fixed_store(g, ps, st, sched; kw...))
+
+# An n × n grid of scalar variables with priors N(m_k, pv) and a link x_a − x_b ~ N(0, q) on every grid edge
+# (`bp_grid.jl`, `compositional.jl`); the exact means solve J μ = h with J = I/pv + L/q.
+function grid_graph(n, pv; q = 1.0, seed = 1)
+    rng = Xoshiro(seed)
+    m = randn(rng, n * n)
+    name(i, j) = Symbol(:x, i, :_, j)
+    idx(i, j) = (j - 1) * n + i
+    b = GraphBuilder(); psd = Dict{Symbol,Any}(); L = zeros(n * n, n * n)
+    for j in 1:n, i in 1:n
+        variable!(b, name(i, j), 1)
+        u = Symbol(:u, i, :_, j)
+        factor!(b, u, GaussianPrior(:x, [m[idx(i, j)]], fill(pv, 1, 1)))
+        connect!(b, u, :x, name(i, j); direction = Bidirectional())
+        psd[u] = NamedTuple()
+    end
+    for j in 1:n, i in 1:n, (di, dj) in ((1, 0), (0, 1))
+        (i + di <= n && j + dj <= n) || continue
+        f = Symbol(:s, i, :_, j, :_, di)
+        factor!(b, f, LinearConstraintFactor((a = 1, b = 1), 1; noise = fill(q, 1, 1)))
+        connect!(b, f, :a, name(i, j); direction = Bidirectional())
+        connect!(b, f, :b, name(i + di, j + dj); direction = Bidirectional())
+        psd[f] = (A = (a = Ones1, b = -Ones1), c = [0.0])
+        a, c = idx(i, j), idx(i + di, j + dj)
+        L[a, a] += 1; L[c, c] += 1; L[a, c] -= 1; L[c, a] -= 1
+    end
+    g = validate(build(b))
+    ps = NamedTuple(psd); st = NamedTuple(k => NamedTuple() for k in keys(ps))
+    J = I / pv + L / q
+    μ = J \ (m ./ pv)
+    exact = Dict(name(i, j) => μ[idx(i, j)] for j in 1:n, i in 1:n)
+    D = Diagonal(1 ./ sqrt.(diag(J)))
+    ρR = maximum(abs, eigvals(Symmetric(Matrix(I - D * J * D))))   # of the normalised couplings
+    return g, ps, st, exact, ρR
+end

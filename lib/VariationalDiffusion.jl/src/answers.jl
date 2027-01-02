@@ -68,6 +68,54 @@ end
 _near_any(roots, z, unique_tol) = any(r -> norm(r.z .- z) ≤ unique_tol * (1 + norm(z)), roots)
 _root_energies(m, roots, z₀, ρ, ps, st) = [_query_energy(m, r.z, z₀, ρ, ps, st) for r in roots]
 
+# Same multistart search as `_implicit_roots`, also returning `(n_attempted, n_distinct_starts,
+# n_converged_distinct)` so `query_report` (Q63) can tell an effective distinct search from
+# duplicate starts (`spread = 0`, `starts = [z, z]`) or non-converging starts.
+function _implicit_roots_stats(m, z₀, ρ, ps, st; nstarts::Integer = 16, spread = 1.0,
+                               starts = nothing, rng::AbstractRNG = Random.Xoshiro(0),
+                               unique_tol = 1e-3, generators = (),
+                               linsolve::AbstractLinearSolve = DenseSolve(), kwargs...)
+    free = .!isinf.(ρ)
+    inits = if starts === nothing
+        perturbed() = (z = float.(copy(z₀)); z[free] .+= spread .* randn(rng, count(free)); z)
+        [float.(copy(z₀)), (perturbed() for _ in 1:nstarts)...]
+    else
+        collect(starts)
+    end
+    found, st, n_distinct, n_conv_distinct = _distinct_roots_stats(
+        m, z₀, ρ, ps, st, inits, free, unique_tol, generators, linsolve; kwargs...)
+    roots = [r for r in found]
+    if _has_energy(m) && length(roots) > 1
+        energies = _root_energies(m, roots, z₀, ρ, ps, st)
+        roots = roots[sortperm(energies)]
+    end
+    return (roots, st, length(inits), n_distinct, n_conv_distinct)
+end
+
+function _distinct_roots_stats(m, z₀, ρ, ps, st, inits, free, unique_tol, generators, linsolve; kwargs...)
+    roots = ImplicitSolution[]
+    seen_inits = Vector{Vector{Float64}}()
+    n_distinct = 0
+    n_conv_distinct = 0
+    init_tol = sqrt(eps(Float64))
+    for z_init in inits
+        u = Float64[Float64(LenticulumCore.stop_gradient(z_init[j])) for j in eachindex(free) if free[j]]
+        is_new_start = !any(s -> norm(s .- u) ≤ init_tol * (1 + norm(u)), seen_inits)
+        if is_new_start
+            push!(seen_inits, u)
+            n_distinct += 1
+        end
+        sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init, generators, linsolve, kwargs...)
+        sol.converged && !isempty(generators) && _check_flat(linsolve, m, sol, z₀, ρ, ps, st, generators, ())
+        (sol.converged && sol.stable) || continue
+        is_new_start && (n_conv_distinct += 1)
+        _near_any(roots, sol.z, unique_tol) && continue
+        isempty(generators) || (_on_known_orbit(roots, sol.z, free, generators, unique_tol, _orbit_tol(m, sol.z, ps)) && continue)
+        push!(roots, sol)
+    end
+    return (roots, st, n_distinct, n_conv_distinct)
+end
+
 """
     round_trip(m, sol::ImplicitSolution, z₀, ρ, ps, st; kwargs...) -> (NamedTuple, st)
 

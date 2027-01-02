@@ -39,9 +39,8 @@ LuxCore.initialstates(::AbstractRNG, ::FunctionEnergy) = NamedTuple()
             v = try
                 variance(posterior(10, w, m))
             catch e
-                e isa ArgumentError && occursin(r"nor a single Gaussian|no stable answer found", e.msg) || rethrow()
-                # in Float32 the solver cannot reduce the residual of precise evidence to its tolerance
-                occursin("no stable answer found", e.msg) && @test T === Float32 && w >= 300
+                # before Q58 also "no stable answer found", in Float32 from w = 300: the rounding of precise evidence is above the tolerance
+                e isa ArgumentError && occursin("nor a single Gaussian", e.msg) || rethrow()
                 refused += 1
                 continue
             end

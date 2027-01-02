@@ -418,7 +418,7 @@ observed input around a loop can **permute** them (the monodromy group). Consequ
 This is a correctness issue, not a convergence issue: the iteration can converge perfectly to a
 consistent assignment that is on the wrong sheet. It affects exactly the graphs Lenticulum
 exists to allow — loopy ones with multi-valued factors — and it has no known remedy. Recorded
-in [[Open Problems in Algebraic Implicit Learning]] §7b, and it lands here.
+in [[Open Problems in Algebraic Implicit Learning]] (§"What happens at a branch change?"), and it lands here.
 
 ## Practical guidance
 
@@ -437,4 +437,6 @@ in [[Open Problems in Algebraic Implicit Learning]] §7b, and it lands here.
 And: **check `istree(g)` before believing any number the graph produces.** It is one integer
 subtraction and it decides whether you have an answer or an approximation.
 
-Related: [[Schedules]], [[Bethe Free Energy]], [[Branches and the Discriminant]], [[passing]]
+How wrong a converged run on finite discrete variables can be, and a bound computed from its messages: [[Errors of Approximate Elimination]].
+
+Related: [[Schedules]], [[Bethe Free Energy]], [[Errors of Approximate Elimination]], [[Branches and the Discriminant]], [[passing]]

@@ -29,6 +29,38 @@ The second review read these corrections. Both examples of 1 are right now. Its 
 **Why the draws are too narrow beside a strong separator** (the reviewer's diagnosis; its derivation was not checked here). The rate of the weights is a positive quadratic form in the separator's prediction, and the total weight has an infinite second moment. At finite $n$ the chains in the tails are missing, and the effective sample size does not show it. The error shrinks slowly with $n$: the reviewer found 0.82 of the variance
 with 1000 chains and 0.91 with 50000. About 4 % come from `tmin` $=10^{-3}$. One prediction was checked: sharper evidence should help, and the variance is 0.82, 0.94, 0.97 and 0.98 of the exact one for $\rho=20$, 30, 40 and 60 (24 runs of 1000 chains, standard error 0.01). Not corrected: backlog F61.
 
+### The refusal of strong separators (F61, #284)
+
+Codex wrote it, Claude read it on 2026-12-30 at `0bd861328`, with probe scripts.
+
+| finding | right? | what was done |
+|---|---|---|
+| With a single draw, the default, the check refuses a valid chain $p(x,z)\,p(z,y)/p(z)$ in 93 of 400 seeds, with two draws in 26, with 32 in none: one set of random signs leaves the off-diagonal terms in the curvature | yes | At least 30 columns of signs: none of 400; the strong separator is still refused in 200 of 200. Test in `f60_likelihood.jl` |
+| The cutoff sees only the share of the evidence that is cancelled. Wide separators are refused although their draws are right, and accepted draws can be up to 10 % too narrow | yes | Stated with the measurements in [[twisted]]. The cutoff is unchanged |
+| The error does not say what helps | yes | It names a smaller weight or sharper evidence |
+
+The second review (Codex, 2026-12-30, at `0fc6099884`) was followed on `claude/f61-small-samples`, which replaces #284:
+
+| finding | right? | what was done |
+|---|---|---|
+| The columns of signs of the correction above are counted as independent states, so the refusal depends on the seed: a valid product with the likelihood $\exp(-2z^4)$ is refused at seeds 5, 25 and 34 for $n=1$ | yes, 5 of 100 seeds | The error counts the chains the draws are copies of. Below 30 draws or an effective number of 20 states a warning says that nothing was decided. Tests over 100 seeds at $n=1$, 2, 30 and 60, with valid products, a strong separator and a product without a law |
+| At $\rho=0.5$ a product without a law returns a finite draw for $n=1$ | yes, 100 of 100 seeds | The warning. It is no refusal: `@test_broken` and [[twisted]], "Limits" |
+
+Codex and Gemini Neon High read the first form of that correction on 2026-12-31 and both found the first three:
+
+| finding | right? | what was done |
+|---|---|---|
+| The standard error over different states is too small for unequal shares: 22 times in the variance if 81 of 100 draws come from one chain | yes | The unbiased formula, as Gemini proposed it, tested against the true variance; the threshold asks for the effective number of states |
+| The curvature of a likelihood is measured on a subset chosen evenly over the states, which can miss the one with most of the draws | yes | The subset is chosen among the draws, as before. Test with one chain that gave 90 % |
+| If all draws come from one chain, a product without a law is no longer refused | yes | The older checks use all draws again, as on `master`. Test |
+| The warning claims too much at 30 draws and more; the test helper reads one message only; the sign of a weight was asked before its conversion | yes | Corrected |
+
+The second look of both found the calculation right and asked for small corrections, all made: 20 chains with equal shares counted as 19.999999999999993, a sentence in [[sampler]] still said "at any sample count",
+the 10 % was worded as a bound, and tests were missing.
+
+The measurement behind the shares of undecided seeds in [[twisted]]: `verdicts` of `f60_likelihood.jl` with 400 seeds at $n=1$, 2, 30, 40 and 60, for its five cases, the strong separator with its evidence as a likelihood function, and
+the chain with $z$ clamped (2026-12-31, after the change to effective states). The largest shares belong to the separator at $\rho=40$: 242 of 400 at $n=30$, 67 at $n=40$.
+
 ## Energy discrepancy (L13, #265)
 
 The argument for $w=1$, the kernels, the conditioning on unperturbed channels and the derivative at excluded states were found right.

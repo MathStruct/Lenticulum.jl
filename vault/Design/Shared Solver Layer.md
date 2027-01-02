@@ -160,7 +160,7 @@ Each one is a branch, reviewed by a model that did not write it.
    by the prox adjoints without an AD backend) kept its `1e-6` step. Newly refused: a negative or
    NaN `tol`, a negative `maxiters`, a nonfinite dense adjoint system (LP-079).
 4. **W4, MyceliumLearning's graph adjoint onto D6.** *Done 2026-11-23* (Codex).
-   The dense reference solve and the new matrix-free `:gmres` use ImplicitSolvers.
+   The dense reference solve and the new `:gmres` (matrix-free with Zygote only, since Q59) use ImplicitSolvers.
    The graph retains its original residual check for all three solvers, including
    the Krylov.jl extension. Across the 18 graph-adjoint cases in `scratch/w4/compare.jl`,
    all 52 dense and 27 Krylov gradients are bitwise equal to their baselines.
@@ -345,6 +345,10 @@ its estimate above the bound (LP-082's case), which the wrapper's true-residual 
 0.10.12 refuses ForwardDiff dual element types, so the backend is not differentiable by ForwardDiff until
 P42; and a workspace built per call allocates 781 kB per solve at $n = 2000$ against 948 kB in-house
 (`bench/krylov_allocations.md`), so the allocation-free use waits for Q11's `init`/`solve!`.
+
+Measured with I54 (2026-12-31, `bench/sparse_solves.md`, CPU, caches reused): both allocate the same. `KrylovJL` takes 0.95 of the
+in-house time for MINRES and 0.75 for GMRES where both converge; with a singular preconditioner block (a plate without priors) only the
+in-house GMRES converges. By the criteria fixed beforehand the in-house solvers stay the default. That is a recommendation; the decision is open.
 
 ## The other packages (Q17)
 

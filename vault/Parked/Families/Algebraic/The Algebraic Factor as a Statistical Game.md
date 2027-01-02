@@ -4,9 +4,10 @@
 > [Definition 27](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#parameterized-statistical-games-and-their-gradients). Every abstract slot gets a concrete,
 > proposed mathematical inhabitant. The implemented subset is the polynomial
 > residual, Sampson scalarisation, complete-data fitting and single-branch Gaussian
-> messages. Branch-index inference and the full statistical game remain planned.
+> messages. Optional homotopy also returns branch mixtures. The full statistical game remains proposed.
 
-> Sources: original design and analysis; code: `lib/AlgebraicFactors.jl/src/polynomial.jl`, `polyfit.jl`, `veronese.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl` (residual, fitting, local messages, rank and objective checks; no branch game).
+> Sources: original design and analysis; code: `lib/AlgebraicFactors.jl/src/polynomial.jl`, `polyfit.jl`, `veronese.jl`, `homotopy.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl`, `lib/AlgebraicFactors.jl/test/game_exact.jl` (residual, fitting, local messages, degree-one exact game and homotopy branch mixtures).
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Theory (CT-ML wiki): [Lax Functor](https://mathstruct.org/CategoryTheory-ML-Wiki/Lax-Functor) · [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -18,42 +19,35 @@ For an algebraic factor of degree $d$ on $N$ channels with $k$ generators:
 | slot | AutoBayes | algebraic realisation |
 |---|---|---|
 | parameter space $\Theta$ | any space | $\mathrm{Gr}(k,m)$, $m=\binom{N+d}{d}$ — [[The Parameter is a Grassmannian]] |
-| $\Theta' $ (update space) | tangent bundle (Rem. 30) | $T_\Theta\mathrm{Gr}$, via $\Pi_\Theta(G)= G-G\Theta^\top\Theta$ |
+| $\Theta' $ (update space) | tangent bundle (Rem. 30) | $T_\Theta\mathrm{Gr}$, via $\Pi_\Theta(G)= G-G\Theta^\top\Theta$ for $\Theta\Theta^\top=I_k$ |
 | forward kernel $c$ | $X \rightsquigarrow \llbracket c\rrbracket\times Y$ | root-solve in the chosen polarity |
 | latent space $\llbracket c\rrbracket$ | scratch | **the branch index** $\{1,\ldots,D\}$ — [[Branches and the Discriminant]] |
-| inversion $c'_\pi$ | $\mathcal{P}X \to \{Y\rightsquigarrow X\times\llbracket c\rrbracket\}$ | root-solve in the *opposite* polarity, weighted by $\pi$ |
+| inversion $c'_\pi$ | $\mathcal{P}X \to \{Y\rightsquigarrow X\times\llbracket c\rrbracket\}$ | root-solve in the *opposite* polarity, weighted by prior and branch measure |
 | **vector** energy $\mathbf{l}^c$ | $\to K_c$ | $r_\Theta(x) = \Theta\,v_d(x) \in \mathbb{R}^k$ |
-| energy space $E_c$ | ours | $\mathbb{R}^k$ — **the residual noise space**, [[Algebraic versus Geometric Distance]] |
+| pointwise energy space | ours | $\mathbb{R}^k$ — **the signed residual noise space** (`pointwise_energyspace`; distinct from the cone-ordered `GradedEnergySpace` of `energyspace`), [[Algebraic versus Geometric Distance]] |
 | scalarisation $\sigma_c$ | ours | $\tfrac12 r^\top M r$; $M=I$ (algebraic) or $M=(J\Sigma J^\top)^{-1}$ (Sampson) |
 | **vector** entropy $\mathbf{H}^c$ | $\mathcal{P}X\times Y\to K_c$ | $-\sum_j w_j\log w_j$ over branches, times a direction $u\in K_c$ |
 | gradient coupling | Def. 29's laxness | `ExactCoupling` — the IFT gives the exact Jacobian |
 
-The table is a design sketch, not an implemented game contract. `PolynomialFactor`
+The table is a design sketch, not a fully implemented nonlinear branch-game contract. `PolynomialFactor`
 declares every single-target observed polarity and supplies a local pure
-`PolynomialModel` lens with frozen-metric Gaussian/GN messages. It has no branch
-beliefs, game entropy/free energy, IFT derivatives or `ExactCoupling` declaration.
-Non-default couplings, including `ExactCoupling`, are refused at construction by
-`connect!`, `Edge` and `ComposedFactor` (LP-011 option 2); per-edge gradient semantics remain
-planned with [[L-SPEC-002 Stop Gradient]].
+`PolynomialModel` lens with frozen-metric Gaussian/GN messages. For degree one with
+`branches = :single`, `PolynomialFactor` implements exact graded `free_energy`, `entropy`,
+`local_free_energy`, `factor_belief` and `belief_free_energy` (`test/game_exact.jl`), while
+nonlinear (`degree > 1`) or multi-branch game free energy/entropy throws (LP-009).
+Optional `HomotopyBranches()` returns branch mixtures and `branch_entropy_bounds` (`homotopy.jl`),
+not a full branch-game free energy. `connect!`, `Edge` and `ComposedFactor` accept all four
+built-in couplings (including `ExactCoupling`) and per-edge `detach` (`L-SPEC-002`), while
+`PolynomialFactor` itself does not implement an IFT backward pass through root solves or
+nonlinear `ExactCoupling` branch derivatives.
 Its `invert` is the final site pooled with the prior once. The tests check the
 linear oracle, circle, improper fibre and a three-channel graph, not this
-proposed branch game. Its packed pointwise convention is x=nothing, y=z,
+proposed nonlinear branch game. Its packed pointwise convention is x=nothing, y=z,
 wrt=:y, differentiating all coordinates; [[polynomial]] explains named channels.
 
-## The vector energy is forced, not chosen
+## What a scalar energy retains
 
-$\mathbf{l}^c = r_\Theta$ is $\mathbb{R}^k$-valued by construction. There is no scalar
-residual replacing all components without losing their Jacobian: k denotes the
-chosen number of equations, not necessarily the codimension. A variety need not
-be a complete intersection. So the algebraic family is the
-existence proof for [[Scalar and Multivariate Energy]]: it is a family in which the paper's
-$[0,\infty]$-valued $l^c$ **cannot be used without first throwing away the model**, because
-
-- the [[Inference as Root Finding|IFT condition for a square system]] is rank Jᵤ=q=k,
-  a statement about the vector residual's Jacobian, unstatable for a scalar;
-- the [[Backpropagation by the Implicit Function Theorem|adjoint]] solves $J_u^\top\lambda = -\bar x_u$,
-  requiring the $k\times q$ Jacobian;
-- the correct scalarisation $M = (J\Sigma J^\top)^{-1}$ is derived *from* the Jacobian.
+[[Residual Measures and Branch Weights]] proves that a positive quadratic scalarisation preserves the zero set and recovers the tangent space through its Hessian at a regular root. Retaining $r$ exposes constraint identities, first derivatives and noise coordinates directly. This is useful even if the public objective is scalar.
 
 ## The energy/entropy split is genuinely two things here
 
@@ -73,7 +67,7 @@ imply nonzero energy. No branch free-energy claim is tested or implemented here.
 
 ## Composition: local only
 
-By [[Composition is Elimination]] the factors must **not** be fused. The composite game is
+By [[Composition is Elimination]] unrestricted fusion can lose constraints. The composite game is
 formed by the [Definition 22](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#composition-energies-add-entropies-chain-definition-22) laws applied to the local
 data:
 
@@ -89,16 +83,15 @@ vector, graded by factor. That is exactly the $E_G = \bigoplus_f E_f$ of
 the joint system down — which is a good sign the grading is the right abstraction rather than
 an imposition.
 
-The expectation in the entropy law is over branches, so it is a **finite sum**, not a Monte
-Carlo estimate. In this family the chain rule is exact.
+A finite branch law admits exact summation when the locations and masses are known. Any continuous latent coordinates require their own integration rule.
 
 ## Proposed alternating learning
 
 From [[Fitting is a Nullspace Problem]] §"missing channels":
 
-- **E-step** $=$ the inversion $c'_\pi$: root-find the unobserved channels; obtain the branch
+- **Branch update** $=$ the inversion $c'_\pi$: root-find the unobserved channels; obtain the branch
   belief $\{(x_u^{(j)}, w_j)\}$.
-- **M-step** $=$ descent on $F$: with branches fixed, the energy is quadratic in $\Theta$, so
+- **Spectral refit** for the algebraic surrogate: with branches fixed, the energy is quadratic in $\Theta$, so
   the update is the bottom-$k$ eigenspace of $S = \sum_{i,j} w_{ij}\, v_i^{(j)}(v_i^{(j)})^\top$ —
   a *globally optimal algebraic-distance* parameter step.
 
@@ -118,22 +111,6 @@ pushforward prior and the sampling distribution. Here:
 - so the terms Definition 29 drops are **computable**, and the coupling can be `ExactCoupling`
   rather than `DiagonalCoupling`.
 
-The exception is at the discriminant, where the branch *count* changes — a discrete jump that
-no derivative captures. So the honest statement is: **exact away from $\Delta$,
-discontinuous on it.** The `GradientCoupling` annotation should be
-`ExactCoupling` with singular-value/rank checks as well as conditioning,
-if that proposed branch solve and its derivatives are implemented. A scalar
-condition number alone misses tangency ([[Branches and the Discriminant]]).
-
-## What this factor cannot do
-
-To be explicit, since the table above is otherwise flattering:
-
-- $N \lesssim 20$, $d \lesssim 4$ (parameter count and sample complexity);
-- $q \lesssim 10$ unobserved channels per message (Bézout);
-- coefficients must be fitted, not composed ([[Composition is Elimination]]);
-- no guarantee the learned real locus is nonempty or of the intended dimension
-  ([[Varieties Ideals and Real Nullstellensatz]]);
-- gradients meaningless near the discriminant.
+This requires regular branches, smooth positive masses and differentiable normalisation. Include derivatives of the weights as well as root locations. At a critical value inspect the actual limit, since rank loss alone settles neither continuity nor differentiability. The dominant costs depend on basis size, target dimension, branch count and graph separators.
 
 Related: [[Factors are Parameterized Statistical Games]], [[Scalar and Multivariate Energy]], [[Branches and the Discriminant]], [[Open Problems in Algebraic Implicit Learning]]
