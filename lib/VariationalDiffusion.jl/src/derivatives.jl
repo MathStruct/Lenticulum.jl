@@ -166,7 +166,10 @@ function _lowest(policy, heights, losses, pull::P, slopes_of::S, m, z₀, ρ, ps
     k = argmin(heights)
     g = pull(k, true)
     slopes = slopes_of(k, g)
-    margin = minimum(_tie_distance(heights[j] - heights[k], slopes[j], slopes[k], z₀, ρ, ps) for j in eachindex(heights) if j != k)
+    margin = Inf
+    for j in eachindex(heights)
+        j == k || (margin = min(margin, _tie_distance(heights[j] - heights[k], slopes[j], slopes[k], z₀, ρ, ps)))
+    end
     _judge_margin(margin, 10 * default_tolerance(m, z₀, ps), policy)
     return (; value = first(losses[k]), g..., selected = k, margin)
 end
@@ -378,6 +381,6 @@ end
 # parameter trees of a product are tuples
 _axpy(a, x::Tuple, y::Tuple) = map((xi, yi) -> _axpy(a, xi, yi), x, y)
 _zero(x::Tuple) = map(_zero, x)
-_sum_abs2(x::Union{NamedTuple,Tuple}) = sum(_sum_abs2, values(x); init = 0.0)
+_sum_abs2(x::Union{NamedTuple,Tuple}) = foldl(+, map(_sum_abs2, Tuple(values(x))); init = 0.0)     # not `sum`, whose recursion does not infer
 _sum_abs2(x::AbstractArray) = Float64(sum(abs2, x; init = zero(eltype(x))))
 _sum_abs2(x::Number) = Float64(abs2(x))
