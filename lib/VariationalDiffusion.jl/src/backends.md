@@ -2,7 +2,7 @@
 
 > How a learned network's derivatives are computed: through **whatever AD backend the user
 > picks**, on whatever device, while the package itself keeps no AD dependency. One field on
-> `NoisePredictor`, five hooks, two package extensions. And the models this is meant for:
+> `NoisePredictor`, six hooks, two package extensions. And the models this is meant for:
 > **small** diffusion models on a low-dimensional joint space, not image U-Nets.
 
 > Sources: code: `predictor.jl` (`ad`, `_apply`), `analytic.jl` (`epsilon_jacobian`, `epsilon_vjp_params`), `ext/VariationalDiffusionDifferentiationInterfaceExt.jl`, `ext/VariationalDiffusionReactantExt.jl`, `examples/circle_mlp.jl`; the ADTypes.jl, DifferentiationInterface.jl and Reactant.jl documentation; Moses & Churavy, *Instead of Rewriting Foreign Code for Machine Learning, Automatically Synthesize Fast Gradients*, NeurIPS 2020 (Enzyme)

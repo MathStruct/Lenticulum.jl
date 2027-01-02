@@ -116,7 +116,7 @@ inversion $c^\dagger_\pi(y)$ as the **posterior** (including $\pi$). `GaussianFa
   partly flat message does not convert it to moments; see "Improper inputs" below.
 - **Clamped channels (`DiracBelief`) in `residual_statistics`.** A `DiracBelief` has infinite
   precision and cannot be converted to canonical parameters `(η, Λ)`. `residual_statistics`
-  Therefore branches explicitly on the four combinations of `(xd, yd)` so clamped channels are
+  therefore branches explicitly on the four combinations of `(xd, yd)` so clamped channels are
   substituted into the affine offset rather than added to the joint precision matrix.
 
 ## 7. Game-level entropy and the source lens

@@ -64,8 +64,9 @@ those itself (`GaussianFactor` refuses channels named `:A` or `:b` there; `:nois
 ## Difficulties
 
 - A clamped weight whose edge is `Bidirectional()` still receives a message back in the
-  tree's outward pass, and with an uncertain input that message is bilinear and throws. Wire
-  a clamped block like data, `Absorbing()`.
+  tree's outward pass, and with an uncertain input that message is bilinear and throws. Connect
+  the factor to the clamped variable with `Absorbing()`, as one connects a factor that reads data;
+  the edge of the `DataFactor` that clamps the variable is `Emitting()`.
 - Leaf predictions add a factor whose output has no incoming message; the factor belief
   still integrates to one, so the tree's Bethe free energy stays $-\log p(y)$ (tested).
 

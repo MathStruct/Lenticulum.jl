@@ -47,7 +47,7 @@ See [[Lux as a Parametric Lens]] and [[AutoBayes to Lenticulum]].
 - **`LinearAlgebra`** (standard library) — for `GaussianBelief`'s Cholesky factorisations,
   added when the type moved here ([[gaussian_belief]]).
 - **`DispatchDoctor`** — type-stability checking, as LuxCore does. Currently imported but
-  not applied; `@stable` should be turned on for `assemble` once concrete factors exist,
+  not applied; `@stable` should be turned on for `assemble`,
   since an assembled lens escaping into a type-unstable region would destroy the point of
   putting polarity in the type domain.
 
@@ -61,8 +61,8 @@ able to emit them; their algebra (pooling, densities, products) is in `Mycelium`
 Abstract types, the channel/polarity algebra, the energy algebra, and the composition
 combinators are implemented and tested. `forward`, `invert`, `pushforward`, `logdensity`,
 `assemble`, `energy`, `entropy`, `free_energy` are **interface stubs** (`function f end`) —
-they exist to be extended, and there is no concrete factor yet. That is deliberate: the next
-step should be one worked end-to-end example, not more abstraction.
+they exist to be extended. The concrete factors live in the packages that depend on this one
+(`GaussianFactor` and the others of `Lenticulum`, [[implicit_factor]] of `VariationalDiffusion`).
 
 `test/runtests.jl` covers the parts that have content: the polarity partition, the direct-sum
 energy algebra, and — the claim worth checking numerically — that

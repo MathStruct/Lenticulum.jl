@@ -82,7 +82,8 @@ alone and charges the prior once per node in the free energy (L2, 2026-12-25; it
 - the free energy of the clustered graph equals that of the unclustered one to $10^{-10}$;
 - the gradient of the objective above vanishes at the M-step, and 20 random points near it are higher;
 - EM does not raise the free energy, and the gradient for $A$, $b$ and both covariances ends below $10^{-4}$;
-- with `per_replica`, seven observations give $(T + V^{-1})/(N + \nu - d - 1)$, the MAP value for one prior ([[noise]]).
+- with `per_replica`, seven observations give $(T + V^{-1})/(N + \nu - d - 1)$, the MAP value for one prior ([[noise]]), with
+  $T = \sum_{i=1}^N (x_i - \mu)(x_i - \mu)^\top$ the scatter of the $N = 7$ observations about the prior's mean.
 
 ## 4. What it does not do
 
@@ -139,8 +140,8 @@ type before clipping, for both diagonal and full noise updates.
 ## Hyperparameters by the evidence (L8)
 
 When the weights $w$ are a variable of the graph, a `GaussianPrior` on them with a learned covariance is the regulariser with
-its strength $\lambda$ free. The weights are integrated out by the belief, so the free energy is $-\log p(y\mid\lambda)$ and `fit_em` descends the
-evidence, not the penalised fit: the log normaliser of the prior keeps $\lambda$ away from zero ([[The Regulariser and the Loss]] §2).
+its strength $\lambda$ free. The weights are integrated out by the belief, so the free energy is $-\log p(y\mid\lambda)$ and `fit_em` ascends the
+evidence (it lowers the free energy), not the penalised fit: the log normaliser of the prior keeps $\lambda$ away from zero ([[The Regulariser and the Loss]] §2).
 
 - `learn_noise = :isotropic`: one $\lambda$ for all $d$ weights, $\lambda'=d/\mathbb E\lVert w-\mu\rVert^2$;
 - `learn_noise = :diagonal`: one per weight, which sends the precision of an irrelevant weight up;

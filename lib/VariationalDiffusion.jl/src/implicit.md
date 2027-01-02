@@ -59,7 +59,7 @@
 
 ## 5. All answers, and how sure (`answers.jl`)
 
-Two functions build on `implicit_infer` without changing it.
+The functions of this section build on `implicit_infer` without changing it.
 
 **`implicit_roots`** solves from `z₀` and from perturbed starts (normal on the free coordinates,
 the clamped ones fixed), keeps converged and stable answers, and removes duplicates. For an
@@ -301,7 +301,8 @@ Found on MNIST ([[MNIST in Both Directions]] §6; Open Problems I13):
 - **Probabilities from a single root.** When a classification query has one stable root, the
   Laplace mixture gives the class probabilities 0 and 1. `categorical_answer(mix, classes;
   temperature = τ, cov_scale = κ)` instead reads each root's Gaussian as evidence about the code:
-  $p(k) = \sum_j w_j\,\mathcal N(c_k;\ \mu_j, \kappa\Sigma_j + \tau^2 I)/\sum_l \mathcal N(c_l;\ \mu_j, \kappa\Sigma_j + \tau^2 I)$. A root
+  $p(k) = \sum_j w_j\,\dfrac{\mathcal N(c_k;\ \mu_j, \kappa\Sigma_j + \tau^2 I)}{\sum_l \mathcal N(c_l;\ \mu_j, \kappa\Sigma_j + \tau^2 I)}$
+  (each root's masses are normalised over the codes before they are weighted). A root
   between two codes splits its mass between them. `calibrate_temperature(answers, classes,
   truth)` fits τ and κ by maximum likelihood on held-out answers (alternating golden sections
   over $\log\tau$ and $\log\kappa$). Tests: for answers drawn as $\mathcal N(c_k, 0.7^2 I)$ it recovers

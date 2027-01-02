@@ -253,7 +253,7 @@ beliefs widens the product, by promotion. Test: Lenticulum `test/p30_element_typ
   directions at first order has no derivative (the value jumps); ForwardDiff refuses it, Zygote
   returns the constant-rank derivative without a sign (below). A rank that changes only at second
   order is not detected. Nested duals (second derivatives) are refused.
-- **Device arrays.** Host `Matrix` only.
+- **Device arrays.** The algebra takes them ("Device arrays" below); its small spectral decompositions run on the host.
 
 ## Difficulties
 
