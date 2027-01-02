@@ -277,7 +277,7 @@ the learned-noise priors were not rederived.</li>
 <ol>
 <li><strong>A belief type for linear relations</strong> (path A, C): the Gaussian-plus-flat decomposition of
 <a href="/Lenticulum.jl/lib/Lenticulum.jl/constraint" class="internal" data-slug="lib/Lenticulum.jl/constraint">constraint</a> §4.1 as a belief with exact <a href="/Lenticulum.jl/code/Mycelium/combine" class="internal" data-slug="code/Mycelium/combine"><code>combine</code></a> and pushforward. It replaces
-<a href="/Lenticulum.jl/code/Lenticulum/_split_moments" class="internal" data-slug="code/Lenticulum/_split_moments"><code>_split_moments</code></a>, <a href="/Lenticulum.jl/code/Lenticulum/_flat_message" class="internal" data-slug="code/Lenticulum/_flat_message"><code>_flat_message</code></a> and the <code>improper</code> flag by one representation, and makes
+<a href="/Lenticulum.jl/code/_split_moments" class="internal" data-slug="code/_split_moments"><code>_split_moments</code></a>, <a href="/Lenticulum.jl/code/Lenticulum/_flat_message" class="internal" data-slug="code/Lenticulum/_flat_message"><code>_flat_message</code></a> and the <code>improper</code> flag by one representation, and makes
 hard linear constraints exact.</li>
 <li><strong>The parameter and state store by integer slot</strong> (path A): removes the quadratic cost; the
 partial fix (skip <a href="/Lenticulum.jl/code/Mycelium/_setsubtree" class="internal" data-slug="code/Mycelium/_setsubtree"><code>_setsubtree</code></a> when a factor’s state is unchanged) is a few lines.</li>
