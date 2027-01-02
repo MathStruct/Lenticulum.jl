@@ -76,9 +76,19 @@ portable_shapes(f) = (; ps = nothing, st = nothing)
 """
     portable_migrate(::Type{T}, ::Val{v}, d, ps, st) -> (d, ps, st)
 
-Bring the description, parameters and state of a `T` stored with version `v` to version `v + 1`. For an object inside another one `ps` and `st` are `nothing`.
+Bring the description, parameters and state of a `T` stored with version `v` to version `v + 1`. An object inside another one gets its own part of the parameters and state if
+the outer type names it in [`portable_members`](@ref), and `nothing` for both otherwise. The outer object is migrated first; objects inside `d` are not built at that time, and can be
+moved but not read.
 """
 portable_migrate(::Type{T}, ::Val{v}, d, ps, st) where {T,v} = _refuse("there is no migration of $T from version $v to $(v + 1)")
+
+"""
+    portable_members(::Type{T}, d::NamedTuple)
+
+Which objects in the description `d` of a `T` have a part of its parameters and state: pairs of a path in `d` and a path in the trees, both tuples of names, such as
+`((:parts, :u) => (:u,),)`. Needed for their migration. None by default.
+"""
+portable_members(::Type, d) = ()
 
 """
     portable_refusal(x) -> String or nothing
@@ -248,10 +258,10 @@ const _TensorElement = Union{Float64,Int64,UInt64,Float32,Int32,UInt32,Float16,I
 _tensor_name(T::Type) = only(name for (S, name) in _TENSOR_TYPES if S === T)
 
 struct _PortableWriter
-    names::Set{String}
-    arrays::Vector{Pair{String,Array}}
+    arrays::Dict{String,Array}
+    shared::IdDict{Any,String}      # the arrays of `ps` and `st` and their names: one that occurs twice is written once
 end
-_PortableWriter() = _PortableWriter(Set{String}(), Pair{String,Array}[])
+_PortableWriter() = _PortableWriter(Dict{String,Array}(), IdDict{Any,String}())
 
 _tagged(pairs::Pair...) = _JObject(collect(Pair{String,Any}, pairs))
 
@@ -278,12 +288,16 @@ function _encode(w, @nospecialize(x::NamedTuple), at)
 end
 function _encode(w, x::Array{T}, at) where {T<:_TensorElement}
     isconcretetype(T) || _refuse(at, " is an array of the abstract element type ", T)
-    name, i = at, 1
-    while name in w.names                      # ("a/b",) and ("a", "b") have the same path
-        name = "$at#$(i += 1)"
+    tree = !startswith(at, "factor")           # `ps` and `st`
+    name = tree ? get(w.shared, x, nothing) : nothing
+    if name === nothing
+        name, i = at, 1
+        while haskey(w.arrays, name)           # ("a/b",) and ("a", "b") have the same path
+            name = "$at#$(i += 1)"
+        end
+        w.arrays[name] = x
+        tree && (w.shared[x] = name)
     end
-    push!(w.names, name)
-    push!(w.arrays, name => x)
     return _tagged("array" => name, "eltype" => _tensor_name(T), "size" => collect(Any, size(x)))
 end
 _encode(w, x::Diagonal, at) = _tagged("diagonal" => _encode(w, x.diag, at))
@@ -300,10 +314,7 @@ function _encode(w, @nospecialize(x), at)
         end
         _refuse(at, " is a ", typeof(x), ", which has no registered type tag (`register_portable!`)")
     end
-    d = portable_description(x)
-    data = _encode(w, d, at)
-    _portable_rebuild(e, d, at)                # what cannot be read back is noticed here, not when the original is gone
-    return _tagged("object" => e.tag, "version" => e.version, "data" => data)
+    return _tagged("object" => e.tag, "version" => e.version, "data" => _encode(w, portable_description(x), at))
 end
 
 # the object of a description, checked against it
@@ -343,20 +354,33 @@ struct _Tensor
     size::Vector{Int}       # as Julia counts it, the reverse of the file's shape
     offset::Int             # from the start of the file
 end
-struct _PortableReader{I<:IO}
-    io::I
+struct _PortableReader
+    source::Union{IO,Dict{String,Array}}      # the file, or when saving the arrays themselves
     tensors::Dict{String,_Tensor}
-    used::Set{String}
+    mapped::Bool
+    trees::Dict{String,Array}                 # the arrays of `ps` and `st` read so far
+    constants::Set{String}                    # those of the factor
+    shared::IdDict{Any,Nothing}               # the arrays that `ps` and `st` mention more than once
+end
+_PortableReader(source, tensors, mapped) = _PortableReader(source, tensors, mapped, Dict{String,Array}(), Set{String}(), IdDict{Any,Nothing}())
+
+# the description of an object, read but not built: its parameters may have to be migrated first
+struct _Stored
+    type::_PortableType
+    version::Int
+    data::NamedTuple
+    at::String
 end
 
 _symbol(s, at) = s isa String && !occursin('\0', s) ? Symbol(s) : _refuse(at, " is not a name")
 
-function _decode(r::_PortableReader, x, at::String; mapped::Bool = false)
+# Plain data; with `tree` that of `ps` or `st`. Objects come as `_Stored`.
+function _decode(r::_PortableReader, x, at::String; tree::Bool = false)
     x isa Union{Nothing,Bool,Int,String} && return x
     x isa _JObject && !isempty(x) || _refuse(at, ": expected plain data")
     kind, v = first(x)
     fields = Tuple(first.(x))
-    inner(y, name) = _decode(r, y, "$at/$name"; mapped)
+    inner(y, name) = _decode(r, y, "$at/$name"; tree)
     if fields == ("symbol",)
         return _symbol(v, at)
     elseif fields == ("float64",) || fields == ("float32",) || fields == ("float16",)
@@ -373,22 +397,21 @@ function _decode(r::_PortableReader, x, at::String; mapped::Bool = false)
         v isa _JObject || _refuse(at, " is not a named tuple")
         return NamedTuple{Tuple(Symbol[_symbol(k, at) for (k, _) in v])}(Tuple(Any[inner(y, k) for (k, y) in v]))
     elseif fields == ("array", "eltype", "size")
-        return _decode_array(r, v, x[2].second, x[3].second, at, mapped)
+        return _decode_array(r, v, x[2].second, x[3].second, at, tree)
     elseif fields == ("diagonal",)
-        d = _decode(r, v, at; mapped)
+        d = _decode(r, v, at; tree)
         return d isa Vector ? Diagonal(d) : _refuse(at, " is not a diagonal")
     elseif fields == ("symmetric", "uplo")
-        M, uplo = _decode(r, v, at; mapped), x[2].second
+        M, uplo = _decode(r, v, at; tree), x[2].second
         M isa Matrix && size(M, 1) == size(M, 2) && uplo in ("U", "L") || _refuse(at, " is not a symmetric matrix")
         return Symmetric(M, Symbol(uplo))
     elseif fields == ("object", "version", "data")
-        return first(_decode_object(r, x, nothing, nothing, at))
+        return _decode_object(r, x, at)
     end
     _refuse(at, ": unknown kind of data ", repr(kind))
 end
 
-# an object, and the trees `ps` and `st` that its migrations may change
-function _decode_object(r, x, ps, st, at)
+function _decode_object(r, x, at)
     x isa _JObject && Tuple(first.(x)) == ("object", "version", "data") || _refuse(at, " is not the description of a registered type")
     tag, version, data = last.(x)
     tag isa String || _refuse(at, ": the type tag is not a string")
@@ -397,27 +420,103 @@ function _decode_object(r, x, ps, st, at)
     version isa Int && version >= 1 || _refuse(at, ": the version of ", tag, " is not a positive integer")
     version <= e.version || _refuse(at, ": ", tag, " was stored with version ", version, ", but this package reads versions up to ", e.version)
     d = _decode(r, data, at)
-    for v in version:(e.version - 1)
-        d, ps, st = _migrate(e, v, d, ps, st, at)
-    end
-    return _portable_rebuild(e, d, at), ps, st
+    d isa NamedTuple || _refuse(at, ": the arguments of ", tag, " are not a named tuple")
+    return _Stored(e, version, d, at)
 end
+
+# --- Building the objects: migration from the outside in, construction from the inside out ---
+
+function _build(r, s::_Stored, ps, st)
+    e, d = s.type, s.data
+    for v in s.version:(e.version - 1)
+        before = ps, st
+        d, ps, st = _migrate(e, v, d, ps, st, s.at)
+        kept = _leaves!(IdDict{Any,Nothing}(), (ps, st))
+        for x in keys(_leaves!(IdDict{Any,Nothing}(), before))
+            haskey(r.shared, x) && !haskey(kept, x) &&
+                _refuse(s.at, ": parameters that are shared cannot be migrated (", e.tag, ", version ", v, "); they would come back as copies")
+        end
+    end
+    members = portable_members(e.type, d)
+    ps0, st0 = ps, st
+    for (_, place) in members                  # a tree that was left out as `(;)` gets its parts, so that one member's migration does not hide the others
+        ps, st = _with_subtree(ps, place, _subtree(ps0, place)), _with_subtree(st, place, _subtree(st0, place))
+    end
+    trees = Ref{Any}((ps, st))
+    d = _build_inside(r, d, (), members, trees)
+    return _portable_rebuild(e, d, s.at), trees[]...
+end
+# plain data with its objects built; the members' parts of the trees are replaced by what their migrations return
+function _build_inside(r, @nospecialize(x), path::Tuple, members, trees)
+    if x isa _Stored
+        i = findfirst(m -> first(m) == path, members)
+        i === nothing && return first(_build(r, x, nothing, nothing))
+        place = last(members[i])
+        ps, st = map(t -> _subtree(t, place), trees[])
+        y, ps, st = _build(r, x, ps, st)
+        trees[] = map((t, new) -> _with_subtree(t, place, new), trees[], (ps, st))
+        return y
+    elseif x isa NamedTuple
+        return NamedTuple{keys(x)}(Tuple(Any[_build_inside(r, x[k], (path..., k), members, trees) for k in keys(x)]))
+    elseif x isa Tuple
+        return Tuple(Any[_build_inside(r, x[i], (path..., i), members, trees) for i in 1:length(x)])
+    end
+    return x
+end
+# the part of a tree at a path, `nothing` where there is none; an empty tree has only empty parts
+function _subtree(@nospecialize(t), place)
+    for k in place
+        t isa NamedTuple || return nothing
+        isempty(t) && return (;)
+        t = get(t, k, nothing)
+    end
+    return t
+end
+function _with_subtree(@nospecialize(t), place, @nospecialize(new))
+    new === nothing && return t
+    isempty(place) && return new
+    t isa NamedTuple || return t
+    k = first(place)
+    return merge(t, NamedTuple{(k,)}((_with_subtree(get(t, k, (;)), Base.tail(place), new),)))
+end
+function _leaves!(out, @nospecialize(x))
+    x isa Array && (out[x] = nothing)
+    x isa Diagonal && _leaves!(out, x.diag)
+    x isa Symmetric && _leaves!(out, parent(x))
+    if x isa Union{Tuple,NamedTuple}
+        for y in values(x)
+            _leaves!(out, y)
+        end
+    end
+    return out
+end
+
 function _migrate(e, v, d, ps, st, at)
     try
-        return portable_migrate(e.type, Val(v), d, ps, st)
+        d, ps, st = portable_migrate(e.type, Val(v), d, ps, st)
+        d isa NamedTuple || throw(ArgumentError("the new description is not a named tuple"))
+        return d, ps, st
     catch err
         err isa Union{InterruptException,OutOfMemoryError,PortableError} && rethrow()
         _refuse(at, ": the migration of ", e.tag, " from version ", v, " failed: ", first(split(sprint(showerror, err), '\n')))
     end
 end
 
-function _decode_array(r, name, T, dims, at, mapped)
+function _decode_array(r, name, T, dims, at, tree)
     t = name isa String ? get(r.tensors, name, nothing) : nothing
     t === nothing && _refuse(at, ": the file has no array ", repr(name))
     dims isa Vector{Any} && dims == t.size && T == _tensor_name(t.type) ||
         _refuse(at, ": the description gives the array ", repr(name), " the element type ", T, " and the size ", dims, ", the file has ", _tensor_name(t.type), " and ", t.size)
-    push!(r.used, name)
-    return _read_tensor(r.io, t.type, Tuple(t.size), t.offset, at, mapped)
+    read_one() = r.source isa Dict ? r.source[name] : _read_tensor(r.source, t.type, Tuple(t.size), t.offset, at, tree && r.mapped)
+    # one tensor is read once, however often it is named. In the trees a second mention is the same array;
+    # the factor's constructor may copy its arguments, so that there a second mention is refused.
+    if tree
+        haskey(r.trees, name) || return r.trees[name] = read_one()
+        r.shared[r.trees[name]] = nothing
+        return r.trees[name]
+    end
+    name in r.constants || haskey(r.trees, name) ? _refuse(at, ": the array ", repr(name), " is used twice; only ps and st may share arrays") : push!(r.constants, name)
+    return read_one()
 end
 
 function _read_tensor(io, ::Type{T}, dims::Dims{N}, offset, at, mapped) where {T,N}
@@ -439,19 +538,20 @@ const _PORTABLE_FORMAT = 1
 
 _check_host() = ENDIAN_BOM == 0x04030201 || _refuse("portable files need a little-endian machine")
 
-function _write_portable(path::AbstractString, kind::String, content::_JObject, w::_PortableWriter)
-    _check_host()
-    text = _json(content)
-    _parse_json(text, "the description")        # too deep, or a string that is not UTF-8
-    order = sort(w.arrays; by = p -> -sizeof(eltype(p.second)), alg = MergeSort)       # stable; every array aligned for its type
-    header = _tagged("__metadata__" => _tagged("lenticulum_format" => string(_PORTABLE_FORMAT), "kind" => kind, "content" => text))
+# The header of a file (padded), and its arrays in order.
+function _portable_header(kind::String, content::_JObject, arrays)
+    order = sort!(collect(Pair{String,Array}, arrays); by = p -> (-sizeof(eltype(p.second)), p.first))       # every array aligned for its type
+    header = _tagged("__metadata__" => _tagged("lenticulum_format" => string(_PORTABLE_FORMAT), "kind" => kind, "content" => _json(content)))
     stop = 0
     for (name, x) in order
         start, stop = stop, stop + sizeof(x)
         push!(header, name => _tagged("dtype" => _tensor_name(eltype(x)), "shape" => collect(Any, reverse(size(x))), "data_offsets" => Any[start, stop]))
     end
     head = _json(header)
-    head *= " "^mod(-(8 + ncodeunits(head)), 64)
+    return head * " "^mod(-(8 + ncodeunits(head)), 64), order, stop
+end
+
+function _write_portable(path::AbstractString, head::String, order)
     # a new file, renamed at the end: an interrupted write leaves the old one, and a mapped old one stays valid
     part = tempname(dirname(abspath(path)); cleanup = false)
     try
@@ -469,14 +569,18 @@ end
 
 _field(x::_JObject, name, at) = (i = findfirst(p -> p.first == name, x); i === nothing ? _refuse(at, " has no entry ", repr(name)) : x[i].second)
 
-# The checked header of a file: its content (JSON) and its tensors.
 function _open_portable(io::IO, kind::String)
     _check_host()
     total = filesize(io)
     total >= 8 || _refuse("the file has ", total, " bytes, too few for a portable file")
     n = ltoh(read(io, UInt64))
     n <= total - 8 || _refuse("the file is truncated, or not a portable file: its header should have ", n, " bytes, and ", total - 8, " follow")
-    header = _parse_json(String(read(io, Int(n))), "the header")
+    return _check_header(String(read(io, Int(n))), kind, total)
+end
+
+# The checked header of a file of `total` bytes: its content (JSON) and its tensors.
+function _check_header(text::String, kind::String, total::Int)
+    header = _parse_json(text, "the header")
     header isa _JObject || _refuse("the header is not a JSON object")
     meta = _field(header, "__metadata__", "the header")
     meta isa _JObject || _refuse("the header's __metadata__ is not a JSON object")
@@ -484,9 +588,9 @@ function _open_portable(io::IO, kind::String)
     format == string(_PORTABLE_FORMAT) || _refuse("unknown format version ", repr(format), "; this package reads version ", _PORTABLE_FORMAT)
     stored = _field(meta, "kind", "the metadata")
     stored == kind || _refuse("the file holds a ", repr(stored), ", not a ", repr(kind))
-    text = _field(meta, "content", "the metadata")
-    text isa String || _refuse("the description is not a string")
-    data = 8 + Int(n)
+    content = _field(meta, "content", "the metadata")
+    content isa String || _refuse("the description is not a string")
+    data = 8 + ncodeunits(text)
     spans = Tuple{Int,Int}[]
     tensors = Dict{String,_Tensor}()
     for (name, x) in header
@@ -501,7 +605,7 @@ function _open_portable(io::IO, kind::String)
         at = stop
     end
     at == total - data || _refuse("the file has ", total - data - at, " bytes that belong to no array")
-    return _parse_json(text, "the description"), tensors
+    return _parse_json(content, "the description"), tensors
 end
 
 function _tensor(x, data::Int, available::Int, at)
@@ -529,27 +633,48 @@ end
 
 _no_arrays(@nospecialize(shape)) = shape isa NamedTuple && all(_no_arrays, values(shape))
 
-function _check_shapes(@nospecialize(x), @nospecialize(shape), at)
-    shape === nothing && return nothing
+# `x`, checked against the sizes. Where a tree without any array is left out (the state of a composite of stateless
+# factors written as `(;)`), it is filled in, since the members look for their part by name.
+function _fit(@nospecialize(x), @nospecialize(shape), at)
+    shape === nothing && return x
     if shape isa NamedTuple
         x isa NamedTuple || _refuse(at, " must be a named tuple; got a ", typeof(x))
-        isempty(x) && _no_arrays(shape) && return nothing        # the state of a composite of stateless factors may be written `(;)`
+        isempty(x) && _no_arrays(shape) && return shape
         issetequal(keys(x), keys(shape)) || _refuse(at, " must have the entries ", keys(shape), "; got ", keys(x))
-        for k in keys(shape)
-            _check_shapes(x[k], shape[k], "$at/$k")
-        end
-    else
-        x isa AbstractArray{<:Real} || _refuse(at, " must be an array of real numbers; got a ", typeof(x))
-        size(x) == shape || _refuse(at, " must have the size ", shape, "; got ", size(x))
+        return NamedTuple{keys(x)}(Tuple(Any[_fit(x[k], shape[k], "$at/$k") for k in keys(x)]))
     end
-    return nothing
+    x isa AbstractArray{<:Real} || _refuse(at, " must be an array of real numbers; got a ", typeof(x))
+    size(x) == shape || _refuse(at, " must have the size ", shape, "; got ", size(x))
+    return x
 end
-function _check_node(f, ps, st)
+function _fit_node(f, ps, st)
     f isa AbstractLenticulumFactor || _refuse("a node needs a factor; got a ", typeof(f))
     ps isa NamedTuple && st isa NamedTuple || _refuse("ps and st must be named tuples; got ", typeof(ps), " and ", typeof(st))
     shapes = portable_shapes(f)
-    _check_shapes(ps, shapes.ps, "ps")
-    _check_shapes(st, shapes.st, "st")
+    return (; factor = f, ps = _fit(ps, shapes.ps, "ps"), st = _fit(st, shapes.st, "st"))
+end
+
+# The node of a checked header; `source` has the arrays.
+function _read_node(source, content, tensors, mapped::Bool)
+    content isa _JObject && Tuple(first.(content)) == ("factor", "ps", "st") || _refuse("the description is not that of a node")
+    r = _PortableReader(source, tensors, mapped)
+    ps = _decode(r, content[2].second, "ps"; tree = true)
+    st = _decode(r, content[3].second, "st"; tree = true)
+    stored = _decode_object(r, content[1].second, "factor")
+    for name in keys(tensors)
+        haskey(r.trees, name) || name in r.constants || _refuse("the description does not use the array ", repr(name), " of the file")
+    end
+    ps, st = map(t -> _build_inside(r, t, (), (), nothing), (ps, st))      # objects in the trees have no parameters of their own
+    return _fit_node(_build(r, stored, ps, st)...)
+end
+
+# Two arrays over the same memory that are not the same array (a `reshape`) would come back independent.
+function _check_memory(w::_PortableWriter)
+    at = sort!([(UInt(pointer(x)), sizeof(x), name) for (x, name) in w.shared if sizeof(x) > 0])
+    for i in 2:length(at)
+        at[i - 1][1] + at[i - 1][2] <= at[i][1] ||
+            _refuse(at[i - 1][3], " and ", at[i][3], " use the same memory without being the same array; the sharing would be lost. Copy one, or use one array for both")
+    end
     return nothing
 end
 
@@ -561,13 +686,19 @@ the safetensors format and holds no code. An existing file is replaced once the 
 
 Throws a [`PortableError`](@ref) for a factor whose type is not registered ([`register_portable!`](@ref)) or that holds a function, for arrays on a device, and for parameters whose names or
 sizes do not fit the factor. A function that only draws initial parameters is left out; the loaded factor then has parameters, but `initialparameters` throws, unless it was the
-constructor's default. See `portable.md`.
+constructor's default. An array that occurs more than once in `ps` and `st` is written once and comes back as one array. See `portable.md`.
 """
 function save_node(path::AbstractString, factor, ps = (;), st = (;))
     w = _PortableWriter()
     content = _tagged("factor" => _encode(w, factor, "factor"), "ps" => _encode(w, ps, "ps"), "st" => _encode(w, st, "st"))
-    _check_node(factor, ps, st)
-    return _write_portable(path, "node", content, w)
+    _fit_node(factor, ps, st)
+    _check_memory(w)
+    _check_host()
+    head, order, bytes = _portable_header("node", content, w.arrays)
+    # the reader itself on what will be written, with the arrays in memory: what it would refuse is noticed
+    # here, not when the original is gone
+    _read_node(w.arrays, _check_header(head, "node", 8 + ncodeunits(head) + bytes)..., false)
+    return _write_portable(path, head, order)
 end
 
 """
@@ -582,14 +713,7 @@ Nothing in the file is run. An unknown type tag or version, arguments that the f
 function load_node(path::AbstractString; mmap::Bool = false)
     return open(path, "r") do io
         content, tensors = _open_portable(io, "node")
-        content isa _JObject && Tuple(first.(content)) == ("factor", "ps", "st") || _refuse("the description is not that of a node")
-        r = _PortableReader(io, tensors, Set{String}())
-        ps = _decode(r, content[2].second, "ps"; mapped = mmap)
-        st = _decode(r, content[3].second, "st"; mapped = mmap)
-        factor, ps, st = _decode_object(r, content[1].second, ps, st, "factor")
-        length(r.used) == length(tensors) || _refuse("the description does not use the array ", repr(first(setdiff(keys(tensors), r.used))), " of the file")
-        _check_node(factor, ps, st)
-        return (; factor, ps, st)
+        return _read_node(io, content, tensors, mmap)
     end
 end
 
@@ -607,6 +731,7 @@ function portable_construct(::Type{ComposedFactor}, d::NamedTuple)
     d.first isa AbstractLenticulumFactor && d.second isa AbstractLenticulumFactor || throw(ArgumentError("the members of a ComposedFactor must be factors"))
     return ComposedFactor(d.first, d.second, d.coupling)
 end
+portable_members(::Type{ComposedFactor}, d) = ((:first,) => (:first,), (:second,) => (:second,))
 function portable_shapes(f::ComposedFactor)
     a, b = portable_shapes(f.first), portable_shapes(f.second)
     return (; ps = (first = a.ps, second = b.ps), st = (first = a.st, second = b.st))
@@ -617,6 +742,7 @@ function portable_construct(::Type{TensorFactor}, d::NamedTuple)
     all(p -> p isa AbstractLenticulumFactor, values(d.parts)) || throw(ArgumentError("the parts of a TensorFactor must be factors"))
     return TensorFactor(d.parts)
 end
+portable_members(::Type{TensorFactor}, d) = (p = get(d, :parts, nothing); p isa NamedTuple ? map(k -> (:parts, k) => (k,), keys(p)) : ())
 portable_shapes(f::TensorFactor) = (; ps = map(p -> portable_shapes(p).ps, f.parts), st = map(p -> portable_shapes(p).st, f.parts))
 
 function __init__()

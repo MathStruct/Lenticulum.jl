@@ -189,6 +189,72 @@ answers(f, beliefs, ps, st) = (; messages = map(t -> answer(() -> message(f, t, 
         @test_throws "noise must be" load_node(edited(r, LuxCore.initialparameters(Xoshiro(1), r), "\"m\":1", "\"m\":9"))
     end
 
+    # Findings of the review of pull request 302: what a small file may ask for. `save_node`'s own writer makes the files, without its checks.
+    @testset "a small file does not make a large factor" begin
+        function write_unchecked(e, d, ps = (;))
+            w = LC._PortableWriter()
+            data = LC._encode(w, d, "factor")
+            content = LC._tagged("factor" => LC._tagged("object" => e.tag, "version" => e.version, "data" => data), "ps" => LC._encode(w, ps, "ps"), "st" => LC._encode(w, (;), "st"))
+            head, order, _ = LC._portable_header("node", content, w.arrays)
+            LC._write_portable(path, head, order)
+        end
+        outcome() = try load_node(path); :read catch e; e isa PortableError ? :refused : rethrow() end
+        big = 3000                                                          # a big × big matrix has 72 MB
+        huge(x::Int) = big
+        huge(x::Union{Tuple,NamedTuple}) = map(huge, x)
+        huge(x) = x
+        # one integer of the description at a time, and all at once
+        changes(x::Int) = Any[big]
+        changes(x) = Any[]
+        changes(x::NamedTuple) = Any[merge(x, NamedTuple{(k,)}((y,))) for k in keys(x) for y in changes(x[k])]
+        changes(x::Tuple) = Any[Base.setindex(x, y, i) for i in 1:length(x) for y in changes(x[i])]
+        # and in place of its arrays something small that a constructor might expand
+        small(x::AbstractArray, y) = y
+        small(x::Union{Tuple,NamedTuple}, y) = map(z -> small(z, y), x)
+        small(x, y) = x
+        entry(x) = LC._portable_type_of(x)
+        function parts(x)                                                   # the registered types inside, too
+            entry(x) === nothing || return Any[x; parts(description(x))]
+            x isa Union{Tuple,NamedTuple} ? reduce(vcat, map(parts, values(x)); init = Any[]) : Any[]
+        end
+        # a part is tried inside a factor: only its constructor matters, the node is refused in the end
+        things = [(name, x) for (name, (f, _)) in instances(Xoshiro(1), Float64) for x in parts(f)]
+        @test Set(entry(x).type for (_, x) in things) == Set(Lenticulum._PORTABLE)
+        worst = (0, "")
+        for (name, x) in things
+            d = description(x)
+            for d in Any[d; huge(d); changes(d)], y in (identity, 1.0, nothing, Diagonal(ones(big)))
+                write_unchecked(entry(x), y === identity ? d : small(d, y))
+                outcome()
+                bytes = @allocated result = outcome()
+                worst = max(worst, (bytes, "$name, $(entry(x).tag), $(y isa Diagonal ? "Diagonal" : y): $result"))
+            end
+        end
+        worst[1] < 20_000_000 || @info "a small file allocates" worst
+        @test worst[1] < 20_000_000
+        # the files of the review
+        f = GaussianFactor(1 => 1)
+        write_unchecked(entry(f), merge(description(f), (; nout = 4000, noise = 1.0)))
+        @test filesize(path) < 2000
+        @test_throws "must be stored as a matrix" load_node(path)
+        s = ScaleShiftFactor(:x, :z, 1)
+        write_unchecked(entry(s), merge(description(s), (; groups = [2^40])))
+        @test_throws "the groups must be 1:G" load_node(path)
+        write_unchecked(entry(s), merge(description(s), (; dim = 2^40)))
+        @test_throws "groups has length 1" load_node(path)
+    end
+
+    @testset "parameters shared by the members of a product" begin
+        f = GaussianFactor(2 => 2)
+        p = LuxCore.initialparameters(Xoshiro(1), f)
+        save_node(path, TensorFactor((u = f, v = f)), (u = p, v = p))
+        n = load_node(path)
+        @test n.ps.u.A === n.ps.v.A && n.ps.u.A == p.A
+        @test n.st === (u = (;), v = (;))
+        πs, ys = (u = gauss(Xoshiro(2), Float64, 2), v = gauss(Xoshiro(3), Float64, 2)), (u = ones(2), v = ones(2))
+        @test identical(first(free_energy(n.factor, πs, ys, n.ps, n.st)), first(free_energy(TensorFactor((u = f, v = f)), πs, ys, (u = p, v = p), (u = (;), v = (;)))))
+    end
+
     # a node is used in a graph like the one that was saved: exact marginals, from mapped parameters
     @testset "in a graph" begin
         rng = Xoshiro(3)

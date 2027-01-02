@@ -30,9 +30,27 @@ end
 LC.portable_description(f::Rounding) = (; f.x)
 LC.portable_construct(::Type{Rounding}, d::NamedTuple) = Rounding(round(d.x))
 
+# holds another factor, whose parameters are in `ps.inside.it`; version 1 had them in `ps.it`
+struct Outer{F} <: AbstractLenticulumFactor
+    member::F
+end
+LC.portable_description(f::Outer) = (; f.member)
+LC.portable_construct(::Type{Outer}, d::NamedTuple) = Outer(d.member)
+LC.portable_shapes(f::Outer) = (s = LC.portable_shapes(f.member); (; ps = (; inside = (; it = s.ps)), st = (; inside = (; it = s.st))))
+LC.portable_members(::Type{Outer}, d) = ((:member,) => (:inside, :it),)
+LC.portable_migrate(::Type{Outer}, ::Val{1}, d, ps, st) = ((; member = d.factor), ps === nothing ? nothing : (; inside = ps), st === nothing ? nothing : (; inside = st))
+
+# uses its state by the members' names
+struct Stateful <: AbstractLenticulumFactor end
+LC.portable_description(::Stateful) = (;)
+LC.portable_construct(::Type{Stateful}, d::NamedTuple) = Stateful()
+LC.portable_shapes(::Stateful) = (; ps = (;), st = (; count = (1,)))
+
 register_portable!("Test.Holder", Holder)
 register_portable!("Test.Versioned", Versioned; version = 2)
 register_portable!("Test.Rounding", Rounding)
+register_portable!("Test.Outer", Outer; version = 2)
+register_portable!("Test.Stateful", Stateful)
 
 same(a, b) = LC._same_plain(a, b)
 bits(x::Array{Bool}) = x
@@ -225,6 +243,82 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
         end
     end
 
+    # Findings of the review of pull request 302
+    @testset "one array in several places" begin
+        A, b = [1.0 2.0; 3.0 4.0], [5.0, 6.0]
+        ps = (; first = (; A, b), second = (; A, b = copy(b)), D = Diagonal(b))
+        save_node(path, Holder(1), ps, (; A))
+        for mmap in (false, true)
+            n = load_node(path; mmap)
+            @test n.ps.first.A == A && n.ps.first.A === n.ps.second.A === n.st.A && n.ps.D.diag === n.ps.first.b
+            @test n.ps.second.b == b && n.ps.second.b !== n.ps.first.b
+        end
+        n = load_node(path)
+        n.ps.first.A[1] = 7.0
+        @test n.ps.second.A[1] == 7.0
+        # shared memory that is not one array cannot be kept
+        for ps in ((; A, v = vec(A)), (; A, v = reshape(A, 4, 1)))
+            @test refused(() -> save_node(path, Holder(1), ps), "use the same memory")
+        end
+        # a tensor named many times costs its size once in the trees, and is refused in the description
+        x = rand(100_000)
+        save_node(path, Holder(1), (; x))
+        x1 = """{"array":"ps/x","eltype":"F64","size":[100000]}"""
+        many = LC._parse_json("""{"tuple":[""" * join(fill(x1, 1000), ",") * "]}", "")
+        big = rewrite(content(c -> put(c, "ps", Pair{String,Any}["named" => Pair{String,Any}["x" => many]])), path)
+        load_node(big)
+        @test @allocated(load_node(big)) < 20_000_000                   # 800 MB for the copies
+        @test allequal(objectid, load_node(big).ps.x)
+        twice = rewrite(content(c -> put(c, "factor", put(at(c, "factor"), "data", Pair{String,Any}["named" => Pair{String,Any}["data" => many]]))), path)
+        @test refused(() -> load_node(twice), "used twice")
+        save_node(path, Holder((x, x)))                                 # the factor's constants: two copies
+        @test load_node(path).factor.data == (x, x)
+    end
+
+    @testset "a state that was left out" begin
+        v, c = Versioned(1), ComposedFactor(Versioned(1), Versioned(1))
+        p = (A = [1.0;;], b = [1.0])
+        save_node(path, ComposedFactor(c, TensorFactor((u = v, w = v))), (first = (first = p, second = p), second = (u = p, w = p)))
+        @test load_node(path).st === (first = (first = (;), second = (;)), second = (u = (;), w = (;)))
+        # not where the state has arrays
+        @test refused(() -> save_node(path, TensorFactor((u = v, w = Stateful())), (u = p, w = (;))), "st must have the entries")
+        @test refused(() -> save_node(path, TensorFactor((u = v, w = Stateful())), (u = p, w = (;)), (u = (;),)), "st must have the entries")
+    end
+
+    @testset "the migration of a member" begin
+        W = [1.0 2.0 5.0; 3.0 4.0 6.0]
+        new = (; A = W[:, 1:2], b = W[:, 3])
+        v1 = """{"object":"Test.Versioned","version":1,"data":{"named":{"width":2}}}"""
+        file(f, ps, st = (;)) = (save_node(path, Holder(1), ps, st); rewrite(content(c -> put(c, "factor", LC._parse_json(f, ""))), path))
+        composed = """{"object":"LenticulumCore.ComposedFactor","version":1,"data":{"named":{"first":$v1,"second":$v1,"coupling":{"object":"LenticulumCore.DiagonalCoupling","version":1,"data":{"named":{}}}}}}"""
+        n = load_node(file(composed, (first = (; W), second = (; W = 2W))))
+        @test n.factor === ComposedFactor(Versioned(2), Versioned(2)) && n.ps == (first = new, second = (; A = 2new.A, b = 2new.b))
+        tensor = """{"object":"LenticulumCore.TensorFactor","version":1,"data":{"named":{"parts":{"named":{"u":$v1,"c":$composed}}}}}"""
+        n = load_node(file(tensor, (u = (; W), c = (first = (; W = 2W), second = (; W = 3W)))))
+        @test n.ps.u == new && n.ps.c.second.b == 3new.b
+        # the outer one first, which moves the parameters to where its members are looked for
+        outer = """{"object":"Test.Outer","version":1,"data":{"named":{"factor":$v1}}}"""
+        n = load_node(file(outer, (; it = (; W)), (; it = (;))))
+        @test n.factor === Outer(Versioned(2)) && n.ps == (; inside = (; it = new))
+        # shared parameters would come back as copies
+        @test refused(() -> load_node(file(composed, (first = (; W), second = (; W)))), "shared cannot be migrated")
+        # members without their parameters, and no members at all
+        @test refused(() -> load_node(file(composed, (; first = (; W)))), "ps must have the entries")
+        @test refused(() -> load_node(file("""{"object":"LenticulumCore.TensorFactor","version":1,"data":{"named":{}}}""", (;))), "refuses its stored arguments")
+    end
+
+    # whatever is written can be read: the reader is asked before the file is made
+    @testset "the writer refuses what the reader refuses" begin
+        for (f, ps) in ((Holder(1 // 0), (;)), (Holder(-1 // 0), (;)), (Holder(1), (; A = zeros(ntuple(_ -> 1, 33)))), (Holder(1), (; A = zeros(0, 2^30, 2^30))),
+                        (Holder(zeros(ntuple(_ -> 1, 40))), (;)))
+            rm(path; force = true)
+            @test_throws PortableError save_node(path, f, ps)
+            @test !isfile(path)
+        end
+        save_node(path, Holder(1 // 2), (; A = zeros(ntuple(_ -> 1, 32))))
+        @test size(load_node(path).ps.A) == ntuple(_ -> 1, 32)
+    end
+
     # Damaged at random: a PortableError or a node, and nothing else.
     @testset "damaged files" begin
         rng = Xoshiro(2)
@@ -247,7 +341,7 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
         for coupling in (DiagonalCoupling(), PathwiseCoupling(), ExactCoupling(), ScoreFunctionCoupling(), ScoreFunctionCoupling(0.5f0)), st in ((;), (first = (;), second = (;)))
             save_node(path, ComposedFactor(a, b; coupling), ps, st)
             n = load_node(path)
-            @test n.factor === ComposedFactor(a, b; coupling) && bitwise(n.ps, ps) && n.st === st
+            @test n.factor === ComposedFactor(a, b; coupling) && bitwise(n.ps, ps) && n.st === (first = (;), second = (;))
         end
         save_node(path, TensorFactor((u = a, v = b)), (u = ps.first, v = ps.second))
         n = load_node(path)

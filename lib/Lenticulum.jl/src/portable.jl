@@ -42,7 +42,8 @@ _inits_from(F, d, fields...) = map(n -> _init_from(F, eltype(d.noise), n, d[n]),
 # --- The noise -------------------------------------------------------------------
 
 portable_description(p::WishartPrecisionPrior) = (; df = p.df, scale = p.scale)
-portable_construct(::Type{WishartPrecisionPrior}, d::NamedTuple) = WishartPrecisionPrior(d.df, d.scale)
+portable_construct(::Type{WishartPrecisionPrior}, d::NamedTuple) =
+    WishartPrecisionPrior(d.df, _stored_matrix(d.scale, size(d.scale, 1), size(d.scale, 1), "the Wishart scale"))
 portable_description(p::LogNormalVariancePrior) = (; logmean = p.logmean, logstd = p.logstd)
 portable_construct(::Type{LogNormalVariancePrior}, d::NamedTuple) = LogNormalVariancePrior(d.logmean, d.logstd)
 
@@ -55,11 +56,21 @@ _noise_shapes(::Nothing, d) = (;)
 _noise_shapes(c::NoiseLearning, d) = (; noise = c.diagonal ? (; log_precision = (c.isotropic ? 1 : d,)) :
                                                 (; log_diagonal = (d,), lower = (d * (d - 1) ÷ 2,)))
 
+# A covariance and a coefficient are stored as full matrices. Checked before the constructor sees them: it also takes
+# a number or a diagonal and would build n × n from it, so that a small file could ask for any amount of memory.
+function _stored_matrix(x, m, n, what)
+    x isa Matrix || throw(ArgumentError("$what must be stored as a matrix; got a $(typeof(x))"))
+    size(x) == (m, n) || throw(DimensionMismatch("$what must be $m × $n; got $(size(x))"))
+    return x
+end
+_stored_noise(d, m) = _stored_matrix(d.noise, m, m, "the noise covariance")
+
 # --- The linear-Gaussian factors ----------------------------------------------------
 
 portable_description(f::GaussianFactor) =
     (; f.nin, f.nout, f.in_channel, f.out_channel, noise = f.Q, learning = _learning_description(f.noise_learning), _init_marks(f, :init_weight, :init_bias)...)
 function portable_construct(::Type{GaussianFactor}, d::NamedTuple)
+    _stored_noise(d, d.nout)
     init_weight, init_bias = _inits_from(GaussianFactor, d, :init_weight, :init_bias)
     return GaussianFactor(d.nin => d.nout; d.noise, channels = (d.in_channel, d.out_channel), init_weight, init_bias, _learning_keywords(d.learning)...)
 end
@@ -67,17 +78,25 @@ portable_shapes(f::GaussianFactor) =
     (; ps = merge((; A = (f.nout, f.nin), b = (f.nout,)), _noise_shapes(f.noise_learning, f.nout)), st = (;))
 
 portable_description(f::GaussianPrior) = (; f.channel, mean = f.μ, cov = f.Σ, learning = _learning_description(f.noise_learning))
-portable_construct(::Type{GaussianPrior}, d::NamedTuple) = GaussianPrior(d.channel, d.mean, d.cov; _learning_keywords(d.learning)...)
+function portable_construct(::Type{GaussianPrior}, d::NamedTuple)
+    # a fixed covariance is kept as it is, also a diagonal one; a learned one is made dense
+    d.learning === nothing || _stored_matrix(d.cov, length(d.mean), length(d.mean), "a learned covariance")
+    return GaussianPrior(d.channel, d.mean, d.cov; _learning_keywords(d.learning)...)
+end
 portable_shapes(f::GaussianPrior) = (; ps = _noise_shapes(f.noise_learning, length(f.μ)), st = (;))
 
 # --- The relations --------------------------------------------------------------------
 
 _coefficient_shapes(f, names, more...) = NamedTuple{names}(map(n -> (f.m, f.dims[n], more...), names))
-_output_keywords(d) = d.output === nothing && d.output_coeff === nothing ? (;) : (; d.output, d.output_coeff)
+function _output_keywords(d)
+    d.output === nothing && d.output_coeff === nothing && return (;)
+    return (; d.output, output_coeff = _stored_matrix(d.output_coeff, d.m, d.m, "output_coeff"))
+end
 
 portable_description(f::LinearConstraintFactor) =
     (; f.dims, f.m, noise = f.Q, f.output, f.output_coeff, _init_marks(f, :init_coeff, :init_constant)...)
 function portable_construct(::Type{LinearConstraintFactor}, d::NamedTuple)
+    _stored_noise(d, d.m)
     init_coeff, init_constant = _inits_from(LinearConstraintFactor, d, :init_coeff, :init_constant)
     return LinearConstraintFactor(d.dims, d.m; d.noise, init_coeff, init_constant, _output_keywords(d)...)
 end
@@ -86,6 +105,7 @@ portable_shapes(f::LinearConstraintFactor) = (; ps = (; A = _coefficient_shapes(
 portable_description(f::HardConstraintFactor) =
     (; f.dims, f.m, noise = f.Q, _init_marks(f, :init_coeff, :init_constant)...)
 function portable_construct(::Type{HardConstraintFactor}, d::NamedTuple)
+    _stored_noise(d, d.m)
     init_coeff, init_constant = _inits_from(HardConstraintFactor, d, :init_coeff, :init_constant)
     return HardConstraintFactor(d.dims, d.m; d.noise, init_coeff, init_constant)
 end
@@ -94,6 +114,7 @@ portable_shapes(f::HardConstraintFactor) = (; ps = (; A = _coefficient_shapes(f,
 portable_description(f::SwitchingConstraintFactor) =
     (; f.dims, f.K, f.m, f.switch, noise = f.Q, f.output, f.output_coeff, _init_marks(f, :init_coeff, :init_offsets)...)
 function portable_construct(::Type{SwitchingConstraintFactor}, d::NamedTuple)
+    _stored_noise(d, d.m)
     init_coeff, init_offsets = _inits_from(SwitchingConstraintFactor, d, :init_coeff, :init_offsets)
     return SwitchingConstraintFactor(d.dims, d.K, d.m; d.switch, d.noise, init_coeff, init_offsets, _output_keywords(d)...)
 end
@@ -104,7 +125,7 @@ portable_description(f::RegimeFactor) =
     (; f.dims, f.K, f.m, f.switch, noise = f.Q, f.learn_noise, f.output, f.output_coeff, _init_marks(f, :init_coeff, :init_offsets)...)
 function portable_construct(::Type{RegimeFactor}, d::NamedTuple)
     # before the constructor allocates an m × m × K array
-    size(d.noise) == (d.m, d.m, d.K) || throw(DimensionMismatch("noise must be $(d.m) × $(d.m) × $(d.K); got $(size(d.noise))"))
+    d.noise isa Array{<:Real,3} && size(d.noise) == (d.m, d.m, d.K) || throw(DimensionMismatch("noise must be $(d.m) × $(d.m) × $(d.K)"))
     init_coeff, init_offsets = _inits_from(RegimeFactor, d, :init_coeff, :init_offsets)
     return RegimeFactor(d.dims, d.K, d.m; d.switch, d.noise, d.learn_noise, init_coeff, init_offsets, _output_keywords(d)...)
 end
@@ -124,8 +145,8 @@ portable_construct(::Type{SplitFactor}, d::NamedTuple) = SplitFactor(d.whole, d.
 portable_shapes(::SplitFactor) = (; ps = (;), st = (;))
 
 function portable_description(f::ScaleShiftFactor)
-    f.hard.Q isa Matrix{Float64} || throw(LenticulumCore.PortableError(
-        "a ScaleShiftFactor whose zero noise is a $(typeof(f.hard.Q)), not the constructor's Matrix{Float64}, cannot be stored"))
+    f.hard.Q isa Diagonal{Float64,Vector{Float64}} || throw(LenticulumCore.PortableError(
+        "a ScaleShiftFactor whose zero noise is a $(typeof(f.hard.Q)), not the constructor's diagonal one, cannot be stored"))
     return (; f.x, f.z, f.dim, f.groups)
 end
 portable_construct(::Type{ScaleShiftFactor}, d::NamedTuple) = ScaleShiftFactor(d.x, d.z, d.dim; d.groups)
@@ -163,6 +184,9 @@ portable_construct(::Type{ExpectationPropagation}, d::NamedTuple) = ExpectationP
 
 portable_description(f::LikelihoodFactor) = (; f.lik, f.nin, f.A, f.b, f.in_channel, f.out_channel, f.method, f.x0)
 function portable_construct(::Type{LikelihoodFactor}, d::NamedTuple)
+    # without A the constructor would build npredictors × npredictors from a number in the file
+    _stored_matrix(d.A, npredictors(d.lik), d.nin, "A")
+    d.b isa Vector || throw(ArgumentError("b must be stored as a vector"))
     # the keyword constructor checks, but makes a Boolean A (the default identity) a Float64 one
     g = LikelihoodFactor(d.lik, d.nin; d.A, d.b, channels = (d.in_channel, d.out_channel), d.method, d.x0)
     return LikelihoodFactor(g.lik, g.nin, d.A, d.b, g.in_channel, g.out_channel, g.method, g.x0)

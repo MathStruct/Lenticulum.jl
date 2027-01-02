@@ -60,6 +60,8 @@ __init__() = LenticulumCore.register_portable!("MyPackage.MyFactor", MyFactor; v
 ```
 
 - `portable_construct` goes through the type's checked constructor, so a file cannot make a factor that the constructor would refuse.
+- **It checks the stored form before it calls that constructor**, where the constructor would expand something small: a covariance given as a number with a dimension from the file becomes an n × n matrix. What a description holds is the full array, so anything else is refused.
+- A type that holds other registered objects with parameters says where these are: `portable_members(::Type{MyPair}, d) = ((:first,) => (:first,), …)`, path in the description to path in `ps` and `st`. Their migrations need it.
 - After construction the new object is described again and compared with the description it came from, **when saving as well as when loading**. A constructor that rounds, symmetrises or drops something is therefore noticed when the node is saved, not after the original is gone.
 - The registration is in `__init__`, because an entry made while a package is precompiled into the table of another package is not kept.
 
@@ -74,14 +76,27 @@ Two numbers, for two kinds of change.
 
 - `lenticulum_format` changes when the container or the codec does. A reader refuses a number above its own.
 - Each registered type has its own `version`, raised when its description or its parameters change. A file with version `v` below the current one is passed through
-  `portable_migrate(T, Val(v), d, ps, st) -> (d, ps, st)`, one step at a time, before the constructor sees it. A version above the current one, or a step without a method, is refused. For an object inside another one `ps` and `st` are `nothing`: its parameters are in the tree of the node, and the node's migration moves them.
+  `portable_migrate(T, Val(v), d, ps, st) -> (d, ps, st)`, one step at a time, before the constructor sees it. A version above the current one, or a step without a method, is refused.
+  For an object inside another one the outer object is migrated first and then the inner one, with its own part of the trees if `portable_members` names it; otherwise `ps` and `st` are `nothing`. A migration that replaces an array which is shared (next section) is refused.
 
 A release that raises a version keeps a file of the old one in its tests.
+
+## One array in several places
+
+- **`ps` and `st`.** An array that occurs more than once (the same object, as with tied parameters) is written once, and after loading it is again one array. Its second mention costs nothing.
+- Two arrays over the same memory that are not the same object (`A` and `vec(A)`) are refused when saving, since they would come back independent.
+- **The factor's constants** (a covariance, an index set) are always copies of their own, also where the original shared them with `ps` or with each other; its constructor may copy them anyway. A file that names one tensor twice there is refused.
+- For Q66: sharing is a matter of names in the file, so a graph whose nodes use one parameter key, or one array, needs nothing new in the container.
+
+**A state that was left out.** The state of a composite of factors without state may be given as `(;)`. `load_node` returns it with the names of the members, which the factor looks up. The same holds for any tree whose shape has no array.
+
+**The writer asks the reader.** `save_node` runs the reader on the finished header and the arrays in memory before it makes the file, so what could not be read back (``1/0`` as a fraction, more than 32 dimensions) is refused when saving.
 
 ## Loading data that is not trusted
 
 Everything is checked before it is used, and a failure is a `PortableError` that names the place in the file: unknown tag, kind or version, a missing or additional argument, an argument of the wrong type, a tensor whose bytes do not match its shape and element type, a
-tensor that differs from what the description says of it, one that nothing refers to, gaps, overlaps, a file that is too short or too long, a `Bool` that is neither 0 nor 1, parameters of the wrong names or sizes. Arrays are allocated only after their size was compared with the size of the file.
+tensor that differs from what the description says of it, one that nothing refers to, gaps, overlaps, a file that is too short or too long, a `Bool` that is neither 0 nor 1, parameters of the wrong names or sizes. Arrays are allocated only after their size was compared with the size of the file, a tensor is read once however often it is named, and constructors do not see a number where an array belongs.
+The test "a small file does not make a large factor" changes each integer of each registered type of Lenticulum to 3000, with the arrays kept, replaced by a number, by `nothing` or by a diagonal, and bounds what loading allocates by 20 MB (one 3000 × 3000 matrix has 72 MB). It covers the types of the two packages, not a registration made elsewhere.
 
 What this does not promise: the numbers can be anything of the right shape (also `NaN`), and there is no signature, so a file that was altered with care loads. A large file makes large arrays, and its names stay in Julia's symbol table.
 

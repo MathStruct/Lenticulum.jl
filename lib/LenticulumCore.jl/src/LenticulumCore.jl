@@ -103,6 +103,6 @@ export PropertyCheck, property_checks, property_check, property_status, all_veri
 
 # Portable nodes: a factor, its parameters and its state in one file
 export save_node, load_node, PortableError, register_portable!
-export portable_description, portable_construct, portable_shapes, portable_migrate, portable_refusal
+export portable_description, portable_construct, portable_shapes, portable_migrate, portable_members, portable_refusal
 
 end # module
