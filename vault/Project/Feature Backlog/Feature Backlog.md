@@ -25,13 +25,13 @@ moves to the done note with its id, and a new row takes the next free number of 
 
 | Track | Start here | Follow through |
 |---|---|---|
-| Correctness | Q71 `Float32` splitting, Q70 silent gradient errors (#314), Q68 human review | F60 sampled messages after the affected regimes are safe |
-| CPU release | Q64 supported combinations (proposed, waits for Daniel), O2 portable nodes (#302) | Q65 installed-package tests, Q66 restart and migration (#323) |
+| Correctness | Q71 `Float32` splitting (#334), Q68 human review | F60 sampled messages after the affected regimes are safe |
+| CPU release | Q64 supported combinations (proposed, waits for Daniel) | Q65 installed-package tests |
 | Execution | I1 and I2 (LO-31), I33 batched factorisations (Lenticulum Arch). | I53 plans, I35 grouped kernels and Q6 adjoints. The rest of I10. |
-| Compositional learning | L36 derivatives (#318), I55 method selection (LO-38), the rest of T4. | F64 frozen models (#322), F76 conditional mass, F77–F80 symmetry of answers |
-| External validation | T6 streaming estimation (#319), then T5 physical inverse problems | Q67 hardware checks before claiming device support. L38 tests acceleration against fixed solvers. |
+| Compositional learning | I55 method selection (#327), the rest of T4. | F76 conditional mass, F77–F80 symmetry of answers |
+| External validation | T5 physical inverse problems | Q67 hardware checks before claiming device support. L38 tests acceleration against fixed solvers. |
 
-Keep O2 for persistence. Defer the out-of-core engine, Q16 Sophia compilation, new games, broad structure search, sandpiles and the F9 baseline. Prioritize proofs tied to an inference claim and benchmark existing learners before adding more variants.
+Defer the out-of-core engine, Q16 Sophia compilation, new games, broad structure search, sandpiles and the F9 baseline. Prioritize proofs tied to an inference claim and benchmark existing learners before adding more variants.
 
 ## Sections
 
@@ -91,7 +91,6 @@ The *needs* columns are authoritative. For the production work the open prerequi
 ```mermaid
 graph TD
   Q64 --> Q65
-  O2 --> Q66
   I2 --> I53
   I2 --> I37
   I2 --> I35
@@ -110,8 +109,8 @@ graph LR
   I15[I15 belief-space<br/>interface] --> I12[I12 Langevin on F]
   I15 --> I13[I13 mirror descent on F]
   T1[T1 optimiser<br/>benchmark] --> I13
-  O2[O2 nodes as<br/>description + arrays] --> O3[O3 store interface]
-  O2 --> O1[O1 lazy nodes]
+  O3[O3 store interface]
+  O1[O1 lazy nodes]
   O3 --> O1
   O1 --> O5[O5 parameters on demand]
   I5[I5 integer-slot<br/>store, done] --> O5

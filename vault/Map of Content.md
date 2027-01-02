@@ -146,7 +146,7 @@ Design notes that cut across the paths.
 - [[Specifications]] — `L-SPEC-nnn`: contracts precise enough to test against, starting with [[L-SPEC-001 The Factor Interface]]
 - [[Feature Backlog]] — every feature still to implement, with its source, its motivation and a proposed priority
 - [[Small Adversarial Cases for Relational Models]] — analytic checks for RQ-001 through RQ-009, T1 through T13 and editable models
-- [[Training over Queries]] — joint training against training on sampled queries at equal compute, scored on rare evidence
+- [[Training over Queries]] — joint training against training on sampled queries with equal numbers of gradients, scored on rare evidence
 - [[Observable Error Under Composition]] — the gain of an observable when every factor is slightly wrong, a sparse estimator, and why the coordinate along a contact has none
 - [[Rare Evidence and Shrinking Neighbourhoods]] — conditioning a joint fit on a small ball: smoothing bias, model error, the best rate, and counterexamples
 - [[Research Questions]] — open mathematical questions (`RQ-nnn`)

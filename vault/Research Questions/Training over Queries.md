@@ -34,11 +34,11 @@ The rare mass is $m=1/2$ (a control), $1/8$, $1/64$ and $1/512$. The data are 40
 | rare | the same, with the evidence drawn uniformly from the values seen in the data, so with weight 1/frequency | 2 |
 | worst | as masks, with weights on the masks that grow with their excess loss (group DRO, step 0.01) | 2 |
 
-- **Equal compute.** Every step has 256 gradients of a log marginal, so the joint arm sees 256 examples a step and the others 128. The program counts them and stops if two arms differ. There are 4000 steps.
+- **Equal compute.** Every step has 256 gradients of a log marginal, full and masked ones counted alike, so the joint arm sees 256 examples a step and the others 128. This is not equal time. The program counts them and stops if two arms differ. There are 4000 steps.
 - **Rare branches are reweighted through the evidence**, not through the answer: a weight that depends on the answer would change the conditional law that is learned.
 - **The worst polarity is the worst mask**, measured by the loss above the conditional entropy in the data. The plain loss would only find the mask with the most uncertain answer.
 
-**Settings.** The rate 0.03, multiplied by 0.3 after each quarter, is that of `bench/symmetry_learner.jl`. A pilot on other seeds looked at the joint arm only: its joint error, and its rare direction for $m=1/2$. It covered the rates 0.01, 0.03 and 0.1 with 4000 and 16,000 steps, and gave no reason to change them. A smoke run with two seeds and 500 steps, all arms, was seen before this plan was written; there the arm *rare* had the lowest error in the rare direction of *copy*, and the joint fit was not yet good.
+**Settings.** The rate 0.03 is multiplied by 0.3 after each quarter. The schedule is that of `bench/symmetry_learner.jl`, whose rate is 0.003. A pilot on other seeds looked at the joint arm only: its joint error, and its rare direction for $m=1/2$. It covered the rates 0.01, 0.03 and 0.1 with 4000 and 16,000 steps, and gave no reason to change them. A smoke run with two seeds and 500 steps, all arms, was seen before this plan was written; there the arm *rare* had the lowest error in the rare direction of *copy*, and the joint fit was not yet good.
 
 **Measures.** For every value of the evidence: the TV; the calibration error of the most probable answer, |confidence − chance of being right|, exact; the branch recall, the share of the answers with $p\ge0.05$ that get at least half of their probability; false acceptance, whether an impossible answer gets 0.05 or more (*copy* only). They are reported for the rare direction and by the frequency of the evidence, for trained and held-out masks. Joint TV and the average TV over all queries measure the average fit.
 
@@ -81,7 +81,7 @@ After the first full run, 2026-12-31:
 | balanced | 0.500 | 0.132 | 0.064 [0.026, 0.102] | 2/20 | 0.90 | 0.05 | 0.053 |
 | restored | 0.048 | 0.035 | 0.064 [0.026, 0.102] | 2/20 | 0.90 | 0.05 | 0.053 |
 
-- **Hidden: yes.** The joint fit is off by 0.021 in TV, close to the 0.014 of the counts, and in 14 of 20 seeds it gives the common source's answer to a question about the rare one.
+- **Hidden: yes.** The joint fit is off by 0.021 in TV, close to the 0.014 of the counts, and in 14 of 20 seeds its distance from the right answer to a question about the rare source is 0.25 or more in TV (which answer it gives instead was not measured).
 - **Masks and worst: undecided**, with means far from repair (11 and 12 failed seeds). **Rare: repaired, at a price.** On the held-out masks alone the verdicts are the same (0.431 for joint, 0.368, 0.399 and 0.064).
 - **The price comes from two seeds.** In 18 seeds of *rare* the common source is nearly as good as in the joint fit (TV at most 0.014, against 0.010); in the other two both sources are wrong, by 0.17 and 0.33. *Restored* has two such seeds as well.
 - **The failure is one of the search.** Four classes represent the world, and the joint loss started at the exact parameters stays there. A likely reason is that the rare source's gradient, of size $m$, does not pull a class out of the common pattern in the time given; this was not looked at directly. With four times the steps 10 of 20 seeds still fail, for *masks* and *worst* too.
@@ -117,7 +117,7 @@ TV in the rare direction, random masks held out, failed seeds of 20 in brackets:
 - **Too few classes cannot be repaired.** With three, *rare* helps the rare source in *copy* by giving up the common one in part of the seeds: at $m=1/64$ the rare direction falls from 0.596 to 0.358, and the common source rises from 0.006 to 0.221.
 - **With the whole direction held out** *rare* still repairs *copy* at four classes and $m=1/64$ (0.140, 4 failed seeds, against 0.423): the masks that observe $A$ and $Z$ and ask for $S$ contain the same relation, and are mostly among the trained ones. In *weights* it does not: at $m=1/64$ it is undecided (0.241 against 0.269), and *harm* in two cells (three classes at 1/64, eight at 1/512). A direction that nobody asks for is not safe under query training.
 - **At $m=1/512$ in *weights* the data are the limit.** Eight samples do not fix a weight; the table of counts fails in 14 seeds too.
-- **Sensitivity.** With the rates 0.01 and 0.1 the main cell stays *hidden: yes* and *rare* repaired at a price. With four times the steps *hidden* is undecided: the mean is 0.305, but the interval starts at 0.176. There *worst* is called *harm* for a difference of about 0.001, which only shows that both arms end in nearly the same place.
+- **Sensitivity.** With the rates 0.01 and 0.1 the main cell stays *hidden: yes* and *rare* repaired at a price. With four times the steps *hidden* is undecided: the mean is 0.305, but the interval starts at 0.176. There *worst* is called *harm* for a difference of about 0.001, which only shows that both arms end in nearly the same place. The numbers of these three sensitivity runs (10 of 20, 0.305, 0.176) were printed by that run and are in no stored table; the script writes them to `sensitivity.tsv` since 2027-01-02, and the run was not repeated.
 
 ### Answer
 

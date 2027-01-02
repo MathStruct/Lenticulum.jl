@@ -500,8 +500,8 @@ Printed by `bench/sparse_solves.jl summary` from the raw rows beside this file; 
 | Schur +1 | 3 | 1 of 20 | 3.2 | 1.6 | 5.37 | 258 | 0e+00 |
 | MINRES | 0 | 2 of 20 | 22.8 | 7.5 | 1.04 | 107 | 0e+00 |
 | KrylovJL MINRES | 0 | 2 of 20 | 19.4 | 7.4 | 1.04 | 167 | 0e+00 |
-| KrylovJL MINRES + BJ | 0 | 1 of 20 | 90.9 | 10.6 | 1.29 | 644 | 0e+00 |
-| KrylovJL CG + BJ | 0 | 1 of 20 | 80.7 | 9.5 | 1.28 | 589 | 0e+00 |
+| KrylovJL MINRES + BJ | 0 | 2 of 20 | 31.0 | 9.4 | 1.31 | 730 | 0e+00 |
+| KrylovJL CG + BJ | 0 | 2 of 20 | 25.7 | 8.4 | 1.29 | 672 | 0e+00 |
 | GMRES + BJ | 0 | 3 of 20 | 98.6 | 18.8 | 1.22 | 921 | 0e+00 |
 | KrylovJL GMRES + BJ | 0 | 3 of 20 | 76.6 | 13.7 | 1.32 | 946 | 0e+00 |
 - silently wrong: block QR +1 on weak anchor n=128 weight=1.0e-8, seed 1: error x 3e-02, gradient 6e-08

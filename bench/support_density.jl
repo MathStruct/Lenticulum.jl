@@ -418,7 +418,7 @@ function checks()
     g = zero(n)
     geometry_loss!(g, n, k, X, Y, h)
     loss(m) = (((ρ, ∇) = evaluate(double(m), Float64.(Y))); sum((ρ' .* ∇ .- (Y .- X)) .^ 2 ./ (9 .* h .^ 2)) + ANCHOR / (9h_MIN^2) * sum(abs2, first(evaluate(double(m), Float64.(X)))))
-    for (p, d) in zip(fields(n), fields(g)), i in (1, length(p))
+    for (p, d) in zip(fields(n), fields(g)), i in eachindex(p)
         x, e = p[i], 1.0f-2
         p[i] = x + e; up = loss(n); hi = p[i]
         p[i] = x - e; down = loss(n); lo = p[i]

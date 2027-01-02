@@ -81,7 +81,7 @@ and "read `AGENTS.md` and the backlog row; do not read `Status.md`". The session
 
 No review bot had commented among the recent comments of this repository on 2026-12-27; reviews by other families ran on the local machine.
 
-## Running now (2027-01-02, 10:00 UTC)
+## Running now (2027-01-02, 16:30 UTC)
 
 Daniel, 2027-01-02: "please do not stop after every running task is finished. Please continue implementing new tasks until weekly quota is gone!" This replaces the order of 2026-12-31 to stop.
 Also: Mistral's `vibe` has much allowance until its reset about 2027-01-04; Lenticulum Arch uses it as much as it can (L-023). Its findings are worth having when Arch has checked each.
@@ -89,35 +89,33 @@ Also: Mistral's `vibe` has much allowance until its reset about 2027-01-04; Lent
 **Do not call `confirm_repository_trust` in the orchestrator session if it is to run unattended.** It allows direct messages to sessions on Daniel's computer, but from then on no scheduled task or reminder can wake the session
 (measured: `ACCESS_DENIED`; it cannot be undone), and it switches Auto mode off. Without it the mailbox is the way to the local machine: "Lenticulum Arch" there waits with `watch.sh`.
 
-Merged: [[Backlog Done 2027-01]]. Open:
+Merged: [[Backlog Done 2027-01]]. The pull request that brings this note holds ten others (#302, #308, #313, #314, #318, #323, #326, #329 to #332, #335), so that the checks run once. Open beside it:
 
 | pull request | class | what is missing |
 |---|---|---|
-| #321, the Enzyme test (LO-37); then #302, O2 (LO-19) | B, A | #302: a full disk must not replace a good file (`L-025-323.md`, 1) |
-| #314, Q70, with #313, Q69, inside (LO-28) | A | one line (`L-022-314-third.md`), then green checks. Do not merge #313 by itself |
-| #318, L36, contains #314 (LO-32) | A | the corrections of `L-023-318.md`, a short second look |
-| #320, a skipped update in `ResidualSchedule` (LO-26) | A | `:fixed_point` unknown while an update is skipped (Daniel, 2027-01-02; the thorough part is I60), then a review (L-025) |
-| #323, Q66, contains #302 (LO-34) | A | the corrections of `L-025-323.md`, a failing test |
-| #319, T6 (LO-36) | B | the corrections of `L-023-319.md` |
-| #325, T4, second part (LO-27) | B | green checks |
-| #322, F64 (LO-35) | B | green checks |
-| #308, the Chinese pages (vibe) | C | the last pages and the sample by Lenticulum Arch |
+| #320, a skipped update is not convergence (LO-26, LP-132) | A | a look at the corrections of `L-027-320.md` |
+| #327, I55, budgeted inference (LO-38) | A | a second review: the first found false certificates (`L-027-327.md`) |
+| #328, I2, execution plans measured and not adopted (LO-31) | A | a look at the corrections of `L-027-328.md` |
+| #333, the findings of L-001 (LO-40, LP-134) | A | a review |
+| #334, Q71 and the log evidence in `Float32` (LO-15) | A | a review |
 
-Sessions have the tag `lenticulum-lo`; archive each when its pull request is merged. At work beside those of the table: LO-31 (I2 with I1), LO-15 (Q71 and `Float32` trees), LO-37 (Q72), LO-38 (I55), LO-39 (corrections of the experiments read by vibe), LO-18 (corrections to #304).
+Sessions have the tag `lenticulum-lo`; archive each when its pull request is merged. At work beside those of the table: LO-32 (answers compared in the free coordinates only, `L-026-318.md`, 1).
 
 The done lines are in the texts of the pull requests; move them to the month's done note after the merge, and take the rows out of the order and the graph in the index.
 A 5-hour limit stops all sessions at once: afterwards send each stopped one a message to go on.
 
 About nine cloud sessions can run at once. A session created beyond that, or a message to a further one, is kept: when another has ended, send one short message to start; do not create it again.
 
-Next: the findings `L-001.md` and `L-023-297.md`, I53 (after LO-31), T5, L38, F76, F77 and F80, Q73, Q65 (after Daniel's decisions on Q64).
+Next: the rank cutoff in `Float32` (`L-028-330.md`, B), the English defects of `L-028-308.md`, I53 (after #328), L38, T5, F76, F77 and F80, Q73, Q65 (after Daniel's decisions on Q64).
+
+**When many pull requests wait for checks at once**, one branch of the orchestrator takes those that are ready: one run of 20 jobs instead of ten, and the conflicts are resolved once. GitHub marks them as merged with it. Pull requests without a review stay out.
 
 What worked before: open the pull request as soon as the changed packages pass; a second short review of the corrections; one merge into `master` at a time. The batch of 2026-12-27 is in [[Backlog Done 2026-12]].
 A cloud session can push to the registry, but not a tag or a GitHub release (403): Daniel publishes those.
 
 ## Queue for the local machine
 
-On `mail/cloud`: L-023 (the standing order for `vibe`), L-025 (reviews of #320, #323, #322, #318). Lenticulum Arch itself works on I33 with I58 (`claude/i33-batched-factorisations`).
+On `mail/cloud`: L-023 (the standing order for `vibe`) and the newest file. Lenticulum Arch itself works on I33 with I58 (`claude/i33-batched-factorisations`).
 `dev` and `dev-danielb` follow `master` after a batch of merges; not done since 2026-12-28.
 
 ## Waiting for Daniel

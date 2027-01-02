@@ -45,12 +45,12 @@ function summary_tables(dir)
     admissible = filter(m -> isempty(silent(m)), methods)
     ids = _unique(r -> (r.family, r.param, r.seed), filter(r -> full(r) && r.seed == 1, rows))
     at = Dict((r.family, r.param, r.seed, r.method) => r for r in rows)
-    best = Dict(p => minimum(at[(p..., m)].reused_ms for m in admissible if haskey(at, (p..., m)) && !wrong(at[(p..., m)]); init = Inf) for p in ids)
+    best = Dict(p => minimum(at[(p..., m)].reused_ms for m in admissible if haskey(at, (p..., m)) && at[(p..., m)].claims && !wrong(at[(p..., m)]); init = Inf) for p in ids)
     println("| method | silently wrong | full-rank rows failed | worst ratio | mean ratio | fresh/reused time | fresh/reused bytes | largest reuse difference |")
     println("|---|---:|---:|---:|---:|---:|---:|---:|")
     for m in methods
         r = [(at[(p..., m)], best[p]) for p in ids if haskey(at, (p..., m))]
-        good = filter(((q, _),) -> !wrong(q), r)
+        good = filter(((q, _),) -> q.claims && !wrong(q), r)
         ratio = [q.reused_ms / b for (q, b) in good]
         isempty(ratio) && (println("| $m | $(length(silent(m))) | $(length(r)) of $(length(r)) | – | – | – | – | – |"); continue)
         @printf("| %s | %d | %d of %d | %.1f | %.1f | %.2f | %.3g | %.0e |\n", m, length(silent(m)), length(r) - length(good), length(r),

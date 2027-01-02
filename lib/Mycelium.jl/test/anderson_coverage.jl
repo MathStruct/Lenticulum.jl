@@ -69,7 +69,7 @@ end
         an, plain = AndersonSchedule(spanning_tree_schedule(g); m = 3), spanning_tree_schedule(g)
         s, ref = MessageStore(g), MessageStore(g)
         # a few Float64 sweeps first: the memory then holds Float64 images when the duals arrive
-        for _ in 1:3
+        for _ in 1:5
             sweep!(s, g, an, (;), (;))
         end
         @test sweep_many!(ref, g, plain) < 1e-12
@@ -78,6 +78,12 @@ end
         dual(v, d) = ForwardDiff.Dual{Tag}(v, d)
         gd = anderson_loop_graph(dual.(η, δ), dual.(λ, ρ), pairs, q)
         refd = MessageStore(gd)
+        # the change of type keeps the memory: the first dual sweep adds to it
+        held, restarts = length(an.memory[s].X), anderson_restarts(an, s)
+        @test held >= 2
+        sweep!(s, gd, an, (;), (;))
+        @test length(an.memory[s].X) == min(held + 1, an.m + 1)
+        @test anderson_restarts(an, s) == restarts
         @test sweep_many!(s, gd, an) < 1e-12
         @test sweep_many!(refd, gd, plain) < 1e-12
         @test an.memory[s] isa Mycelium._AndersonMemory{<:ForwardDiff.Dual}
@@ -87,7 +93,7 @@ end
             mean_ = only(m.η) / only(m.Λ)
             @test ForwardDiff.value(mean_) ≈ μ[i] atol = 1e-9
             @test only(ForwardDiff.partials(mean_)) ≈ dμ[i] atol = 1e-9
-            # variances are not exact on a loop: compare with the unaccelerated fixed point
+            # precisions are not exact on a loop: compare with the unaccelerated fixed point
             for other in (marginal(ref, g, v), marginal(refd, gd, v))
                 @test ForwardDiff.value(only(m.Λ)) ≈ ForwardDiff.value(only(other.Λ)) atol = 1e-9
             end

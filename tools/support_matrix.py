@@ -115,7 +115,7 @@ def check(text):
     factors = types(r"^(?:mutable )?struct (\w+)[^\n]*<:\s*(?:LenticulumCore\.)?AbstractLenticulum\w*Factor") | \
         types(r"^(?:mutable )?struct (\w+)[^\n]*<:\s*\n\s*(?:LenticulumCore\.)?AbstractLenticulum\w*Factor")
     schedules = types(r"^(?:mutable )?struct (\w+)[^\n]*<: AbstractSchedule")
-    for name in sorted(factors | schedules):
+    for name in sorted(n for n in factors | schedules if not n.startswith("_")):        # `_Name` is internal
         if f"`{name}`" not in text:
             problems.append(f"{name} is not in the note")
     keys = dict(re.findall(r"^- \[(\w+)\] `([^`]+)`", text, re.M))
