@@ -3,7 +3,7 @@
 > The same feasible points can support different predictions. Choose the measure before assigning probabilities to roots.
 
 > Sources: original calculations on regular charts. Compare [[Branches and the Discriminant]], [[Algebraic versus Geometric Distance]] and [[RQ-018 Compatible Conditional Measures]].
-> tests: `tools/check_parked.py` (two unequal masses and scalar sensitivity).
+> tests: `tools/check_parked.py` (two unequal masses and scalar sensitivity), `tools/conditional_mass.py` (the noise sweep).
 > Theory (CT-ML wiki): [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion)
 
 ## From a scalar energy back to a derivative
@@ -69,6 +69,31 @@ Two cases break the assumption that $Dr$ has full rank, and the formulas above a
 - **Duplicated constraint**, two equations for one unknown: $\det(Dr\,Dr^\top)=0$ everywhere, so $h=\sqrt{\det(Dr\,Dr^\top)}$ gives the zero measure and no law. With $h=1$ the two equations are one equation $\|r\|=0$: $(q,q)$ is $q$ at the width
   $\sigma/\sqrt2$, and $(q,2^yq)$ is $q\sqrt{1+4^y}$, whose share is near $2/3$. The mass $\sigma^{-2}Z$ grows like $1/\sigma$.
 
+## The noise sweep: what was measured
+
+`python3 tools/conditional_mass.py` (2027-01-02, Python 3.13; under a second), and `--smoke`. Both pass their checks. **Measured**, not proved. Mass and share as in the section above; composite Simpson on each half, the mesh doubled until
+the change of the share is $10^{-3}$ of the reported difference (or below $10^{-12}$), and never coarser at a smaller $\sigma$.
+
+| $\sigma$ | $2^yq$, $h=1$: share $-\,0.8$ | $0.01905\,\sigma^2$ | mesh change | $2^yq$, $h=\lvert r'\rvert$: share $-\,0.5$ | closed form $A/(A+B)-\tfrac12$ |
+|---|---|---|---|---|---|
+| $0.2$ | $8.538\cdot10^{-4}$ | $7.619\cdot10^{-4}$ | $8\cdot10^{-11}$ | $-2.2243\cdot10^{-5}$ | $-2.2243\cdot10^{-5}$ |
+| $0.1$ | $1.968\cdot10^{-4}$ | $1.905\cdot10^{-4}$ | below rounding | $-8.0\cdot10^{-15}$ | $-8.0\cdot10^{-15}$ |
+| $0.05$ | $4.800\cdot10^{-5}$ | $4.762\cdot10^{-5}$ | below rounding | rounding ($<10^{-15}$) | $-9\cdot10^{-52}$ |
+| $0.0125$ | $2.978\cdot10^{-6}$ | $2.976\cdot10^{-6}$ | below rounding | rounding ($<10^{-15}$) | below underflow |
+| $0.003125$ | $1.860\cdot10^{-7}$ | $1.860\cdot10^{-7}$ | below rounding | rounding ($<10^{-15}$) | below underflow |
+
+- The limits of the table above are met: $0.5$ and $0.8$ without the factor $|r'|$, $0.5$ for both with it. The two residuals have the same roots and, at a fixed $\sigma$, give the negative root the mass $0.5$ and about $0.8$.
+- For $q$ itself both densities are even, so its share is $0.5$ at every $\sigma$ (exactly, as printed). These two rows test the quadrature's symmetry and nothing about the factor.
+- The interval is part of the statement. $2^yq\to0$ as $y\to-\infty$, so on a much longer interval the uncorrected $2^yq$ collects mass away from both roots; only $[-2,2]$ was run.
+
+**Crossing** $r=xy$: there are no root weights to converge to. $\sigma^{-1}Z$ is $14.73, 26.27, 37.81, 49.36, 60.90, 72.45$ at $\sigma=10^{-1},\dots,10^{-6}$ (a step of $2\sqrt{2\pi}\log10=11.54$ a decade), and the share outside
+$[-\tfrac12,\tfrac12]^2$ falls from $0.47$ at $\sigma=0.1$ to $0.073$ at $10^{-8}$; times $\log(1/\sigma)$ it is $1.09,\dots,1.34$, still below the expected $\log4=1.39$. The sweep uses the one-dimensional form, which a quadrature in
+the plane reproduces to $10^{-10}$ at $\sigma=0.2, 0.1, 0.05$. With the factor $|\nabla r|$ the mass does have a limit, the length of the two lines ([[Geometry and Mass of a Relation]] §6, in Lean); that was not run here.
+
+**Duplicated constraint**: $\det(Dr\,Dr^\top)=0$, so the formula with the factor gives no law at any $\sigma$. With $h=1$ the shares depend on how the copies are written: at $\sigma=0.003125$ they are $0.500000$ for $(q,q)$,
+$0.800000$ for $(2^yq,2^yq)$ and $0.666666$ for $(q,2^yq)$, three answers for one zero set. $\sigma\cdot\sigma^{-2}Z$ settles ($1.772457$ for $(q,q)$, $\sqrt\pi=1.772454$), so the mass in the normalisation of two equations grows like $1/\sigma$.
+Taking the product of the nonzero singular values instead of $\det(Dr\,Dr^\top)$ would be another definition; it is not studied here.
+
 ## A branch objective
 
 For finitely many (at least one) regular roots with positive unnormalised masses $a_j$ and probability vector $w$, use
@@ -80,4 +105,4 @@ This follows by expanding the logarithm with $0\log0=0$. Jensen's inequality giv
 
 ## Open question
 
-Can a graph preserve a declared measure under elimination, duplication of constraints and changes of residual basis when strata of different dimensions meet? Start with F76 in [[Backlog F Families]]. Compare actual conditional masses with a specified small-noise process. At a singularity the regular formula is no longer a definition.
+Can a graph preserve a declared measure under elimination, duplication of constraints and changes of residual basis when strata of different dimensions meet? The noise sweep above answers it for isolated roots on a line only. Compare actual conditional masses with a specified small-noise process. At a singularity the regular formula is no longer a definition.
