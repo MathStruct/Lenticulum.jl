@@ -185,7 +185,7 @@ exact(c) = run(c, (M, _) -> (M, 0.0)).M
 interpolated(β, R, scale) = x -> (u = clamp((x + R) * scale, 0.0, length(β) - 1.001); i = unsafe_trunc(Int, u); @inbounds β[i+1] + (u - i) * (β[i+2] - β[i+1]))
 "The exact likelihood of the data after each site as a function of the state there, on a grid, by enumeration of the later switches."
 function lookahead(c::Chain)
-    T = length(c.links); R = 4 + 3 * sum(l -> maximum(abs, l.b), c.links); xs = range(-R, R; length = 4001)
+    T = length(c.links); R = 5 + foldl((R, l) -> maximum(abs, l.a) * R + maximum(abs, l.b), c.links; init = 1.0); xs = range(-R, R; length = 4001)
     last_ = findlast(d -> isfinite(d[2]), c.data)
     return map(1:T-1) do t
         (last_ === nothing || last_ <= t) && return Returns(1.0)
@@ -318,7 +318,9 @@ function selftest()
         for name in RULES
             name == "ahead+" && β === nothing && continue
             out = budgeted(c, name, 100, B, β)             # a budget that is never reached changes nothing
-            abs(mass(out.M) / mass(M) - 1) < 1e-9 && sum(out.δs) <= 1e-9 || name in ("prune", "merge", "change", "nearest") == false || error("$name is not exact without a budget")
+            # (`ahead+` may still join what the later evidence rules out, so the last law is compared, not the messages)
+            lo, hi = extrema(k -> k.m, M); xs = range(lo - 2, hi + 2; length = 4000)
+            step(xs) * sum(abs, density(out.M, xs) - density(M, xs)) < (name == "ahead+" ? 1e-6 : 1e-9) && abs(mass(out.M) / mass(M) - 1) < 1e-6 || error("$name is not exact without a budget")
         end
         if β !== nothing                                     # the likelihoods give the evidence at every site, and the cheap B lies above them
             run(c, (N, i) -> (abs(sum(k -> weighted(k, β[i]), N) / mass(M) - 1) < 1e-3 || error("wrong likelihood"); maximum(β[i], -30:0.01:30) <= B[i] * (1 + 1e-9) || error("B is too small"); (N, 0.0)))
