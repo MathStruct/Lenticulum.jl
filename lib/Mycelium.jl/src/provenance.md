@@ -37,13 +37,16 @@ Values are compared on the host and without derivatives.
 1. **Without a target the wanted prior is not always defined.** If the carried priors agree, it is the common one. If they differ, no joint law has both models as marginals (`:priors_agree` is `:violated`), and `:prior_counted_once` is `:unknown`.
 2. **An unknown message can or cannot repair a violation.** Two copies of a prior that is not constant are a violation whatever a third, undeclared message holds, as long as there is no target: a third prior that differs leaves no joint law. With a target the third could hold $1/a$, so the check says `:unknown`.
 3. **A prior in unknown coordinates.** Equal arrays prove nothing then, so `:verified` becomes `:unknown`. A violation stays: if the coordinates agree the priors are wrong, and if they do not the product is.
-4. **A likelihood has no reference measure, but the prior it was divided by has one.** So `:reference_measure` leaves likelihoods out, and `:prior_support` and `:stable_conditionals` require the measure of every prior they read.
+4. **One factor can close a cycle with itself.** Two of its channels on one variable send it two messages, which are multiplied. The first version looked at connected parts with two factors or more and called this case `:inapplicable`. Now every part is checked for a cycle, and an observation that both messages declare is `:violated`.
+5. **The Gaussian bound can overflow**, and an infinite bound accepts any difference. If it is not finite the priors count as not comparable.
+6. **A likelihood has no reference measure, but the prior it was divided by has one.** So `:reference_measure` leaves likelihoods out, and `:prior_support` and `:stable_conditionals` require the measure of every prior they read.
 
 ## Tests
 
 The oracle draws a joint law, computes each message from it as declared, runs `infer!` on the graph of these messages, and compares the marginal with the conditional of the joint. Over 600 random tables and 400 random Gaussian models,
 with posteriors and likelihoods mixed, repeated observations, permuted or rotated coordinates and a second reference measure, the check reports a violation exactly when the two differ, if everything is declared and a target is given. With one
-random field left out it is never verified, and never reports a violation where the answer is right. Separate tests cover differing and missing priors, supports, dependence given $y$ (never `:verified`, though the other properties are), and graphs
+random field left out it is not verified, and never reports a violation where the answer is right. One case is exempt: a single message without declared evidence does pass, since there is nothing it could repeat.
+These graphs are stars. A further 400 random graphs of one to three pair tables, with cycles and with factors that reach one variable through two channels, compare the marginals of a flooding schedule with enumeration: where they differ the report is never verified. Separate tests cover differing and missing priors, supports, dependence given $y$ (never `:verified`, though the other properties are), and graphs
 of joint tables with and without the division by the shared prior.
 
 ## What it does not do

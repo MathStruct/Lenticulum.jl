@@ -168,8 +168,10 @@ function _proportional_gaussians(priors::Vector{Tuple{Vector{Float64},Matrix{Flo
     target === nothing || add!(-1, target)
     all(isfinite, η) && all(isfinite, Λ) || return nothing
     d .= sqrt.(d)
-    return all(abs(η[i]) <= tol * (ηscale[i] + d[i]) for i in 1:n) &&
-           all(abs(Λ[i, j]) <= tol * d[i] * d[j] for i in 1:n, j in 1:n)
+    # a bound that overflowed would accept any difference (review of #307)
+    ηbound, Λbound = tol .* (ηscale .+ d), (tol .* d) .* d'
+    all(isfinite, ηbound) && all(isfinite, Λbound) || return nothing
+    return all(abs(η[i]) <= ηbound[i] for i in 1:n) && all(abs(Λ[i, j]) <= Λbound[i, j] for i in 1:n, j in 1:n)
 end
 
 # Whether two declared priors are the same function up to scale; `nothing` if that cannot be decided.
@@ -357,24 +359,43 @@ _reference(ds::Vector{_Declared}) = isempty(ds) ? (:inapplicable, "likelihoods h
 # =========================================================================== #
 
 # A factor's evidence over all its channels: `ids` declared on some, `complete` if declared on all.
+# `meets`: two of its channels send to one variable, where their messages are multiplied; `twice` are
+# the observations that both of them hold.
 struct _FactorEvidence
     name::Symbol
     ids::Vector{Any}
     complete::Bool
     arity::Int
+    meets::Bool
+    twice::Vector{Any}
 end
-function _FactorEvidence(name::Symbol, declared::Vector{_Declared})
+function _FactorEvidence(name::Symbol, declared::Vector{_Declared}, senders::Vector{Pair{Int,_Declared}} = Pair{Int,_Declared}[])
     ids = Any[]
     foreach(d -> d.provenance.evidence === nothing || append!(ids, d.provenance.evidence), declared)
-    return _FactorEvidence(name, unique(ids), all(d -> d.provenance.evidence !== nothing, declared), length(declared))
+    return _FactorEvidence(name, unique(ids), all(d -> d.provenance.evidence !== nothing, declared), length(declared),
+        !allunique(first.(senders)), _met_twice(senders))
+end
+function _met_twice(senders::Vector{Pair{Int,_Declared}})
+    seen, twice = Set{Any}(), Any[]
+    for (variable, d) in senders
+        d.provenance.evidence === nothing && continue
+        for id in d.provenance.evidence          # unique within one declaration
+            (variable, id) in seen ? push!(twice, id) : push!(seen, (variable, id))
+        end
+    end
+    return unique!(twice)
 end
 
 function _check_evidence!(r::CompositionReport, subject::Symbol, fs::Vector{_FactorEvidence})
     seen = Dict{Any,Symbol}()
-    status, reason = length(fs) < 2 ? (:inapplicable, "no two factors are connected") : (:verified, "no observation is declared twice")
+    status, reason = length(fs) < 2 && !any(f -> f.meets, fs) ? (:inapplicable, "no two factors are connected") : (:verified, "no observation is declared twice")
     for f in fs, id in f.ids
         other = get!(seen, id, f.name)
         other === f.name || ((status, reason) = (:violated, "the observation $(repr(id)) is in :$other and in :$(f.name)"); break)
+    end
+    for f in fs
+        isempty(f.twice) || ((status, reason) = (:violated,
+            "the observation $(repr(first(f.twice))) is in two messages of :$(f.name) to one variable"); break)
     end
     open_ones = [f.name for f in fs if !f.complete]
     status === :verified && !isempty(open_ones) &&
@@ -382,6 +403,10 @@ function _check_evidence!(r::CompositionReport, subject::Symbol, fs::Vector{_Fac
     _record!(r, subject, :evidence_distinct, status, reason; assumptions = "one observation has one name in all declarations")
 
     holders = count(f -> f.arity > 1 || !f.complete || !isempty(f.ids), fs)
+    i = findfirst(f -> f.meets, fs)
+    i !== nothing && holders < 2 ?
+        _record!(r, subject, :conditional_independence, :unknown,
+            "two messages of :$(fs[i].name) meet in one variable; declarations cannot show that they are independent given it") :
     holders < 2 ?
         _record!(r, subject, :conditional_independence, :inapplicable, "at most one factor brings evidence or further variables") :
         _record!(r, subject, :conditional_independence, :unknown,
@@ -436,10 +461,11 @@ For each variable that receives two messages or more, or has a target:
 - `:prior_support`: every model's prior has mass where that of the result has.
 - `:stable_conditionals`: `:unknown` if a model was formed under another prior than that of the result, else `:inapplicable`.
 
-For each connected part of the graph with two factors or more:
+For each connected part of the graph with two factors or more, or with a cycle:
 
-- `:evidence_distinct`: no two factors declare the same observation.
-- `:conditional_independence`: never `:verified`; `:unknown` once two factors bring evidence or further variables.
+- `:evidence_distinct`: no two factors declare the same observation, nor two messages of one factor to one variable.
+- `:conditional_independence`: never `:verified`; `:unknown` once two factors bring evidence or further variables, or
+  two messages of one factor meet in a variable.
 - `:acyclic_interfaces`: the part is a tree. On a cycle `:unknown`, since agreement of neighbours is not enough.
 
 What is not declared is `:unknown`. `:violated` says that a condition fails and that the product is not the joint
@@ -478,12 +504,15 @@ function check_composition(g::Union{FactorGraph,GraphBuilder}; declarations = (;
 
     at_variable = [_Declared[] for _ in g.variables]
     of_factor = [_Declared[] for _ in g.factors]
+    senders = [Pair{Int,_Declared}[] for _ in g.factors]      # the same, by the variable they are sent to
     for e in g.edges
         f = g.factors[e.factor]
         own = get(get(declarations, f.name, (;)), e.channel, nothing)
         d = _declared(f.name, own === nothing ? declared_provenance(f.factor, e.channel) : own)
         push!(of_factor[e.factor], d)
-        emits(e.direction) && push!(at_variable[e.variable], d)   # an absorbing edge sends the variable nothing
+        emits(e.direction) || continue   # an absorbing edge sends the variable nothing
+        push!(at_variable[e.variable], d)
+        push!(senders[e.factor], e.variable => d)
     end
 
     r = CompositionReport()
@@ -502,15 +531,18 @@ function check_composition(g::Union{FactorGraph,GraphBuilder}; declarations = (;
     foreach(i -> nvars[labels[i]] += 1, 1:nv)
     for l in sort!(collect(keys(members)))
         fs = members[l]
-        length(fs) >= 2 || continue
-        _check_evidence!(r, :graph, [_FactorEvidence(g.factors[i].name, of_factor[i]) for i in fs])
         tree = sum(i -> length(of_factor[i]), fs) == length(fs) + nvars[l] - 1
+        length(fs) >= 2 || !tree || continue      # one factor can close a cycle with itself
+        _check_evidence!(r, :graph, [_FactorEvidence(g.factors[i].name, of_factor[i], senders[i]) for i in fs])
         tree ? _record!(r, :graph, :acyclic_interfaces, :verified, "the factors $(_first_names(g, fs)) form a tree") :
             _record!(r, :graph, :acyclic_interfaces, :unknown,
                 "the factors $(_first_names(g, fs)) close a cycle, where agreement of neighbours does not give a joint law")
     end
-    # no two factors are connected: nothing is composed
-    any(==(:graph), r.subjects) || _check_evidence!(r, :graph, _FactorEvidence[])
+    # no two factors are connected and none meets itself: nothing is composed
+    if !any(==(:graph), r.subjects)
+        _check_evidence!(r, :graph, _FactorEvidence[])
+        _record!(r, :graph, :acyclic_interfaces, :inapplicable, "no two factors are connected, and there is no cycle")
+    end
     return r
 end
 _first_names(g, fs) = join((repr(g.factors[i].name) for i in first(fs, 4)), ", ") * (length(fs) > 4 ? ", …" : "")

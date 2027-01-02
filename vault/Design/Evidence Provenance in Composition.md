@@ -57,12 +57,12 @@ For each variable with at least two messages, or with a target:
 
 Counting is a statement about functions, not about how many messages carry a prior: a prior that is constant on its support can be counted twice without harm, and that is `verified`.
 
-For each connected part of the graph:
+For each connected part of the graph with two factors or a cycle (one factor can close a cycle with itself):
 
 | property | `violated` | `verified` |
 |---|---|---|
-| `evidence_distinct` | two factors declare the same observation | all declared and disjoint |
-| `conditional_independence` | never | never: `unknown` as soon as two factors bring evidence or further variables |
+| `evidence_distinct` | two factors declare the same observation, or two messages of one factor to one variable do | all declared and disjoint |
+| `conditional_independence` | never | never: `unknown` as soon as two factors bring evidence or further variables, or one factor sends a variable two messages |
 | `acyclic_interfaces` | never | the part is a tree. On a cycle `unknown`: agreement of neighbours is not enough |
 
 Two rules keep a gap from passing. A field that is not declared makes its property `unknown`, unless the other declarations already show a violation. And priors are only compared as arrays, so if the coordinates or the measure are

@@ -125,6 +125,37 @@ function gaussian_case(rng)
     wrong = norm(y.Λ - Λ) + norm(y.η - Λ * μ) > 1e-7 * (norm(Λ) + norm(Λ * μ))
     return b, declared, target, wrong
 end
+
+# One to three pair tables on random pairs of up to five variables, each the likelihood of its own
+# observation and the prior of every variable uniform. Both channels of a table may be on one variable.
+function loopy_case(rng)
+    nv, nf = rand(rng, 2:5), rand(rng, 1:3)
+    ends = [(rand(rng, 1:nv), rand(rng, 1:nv)) for _ in 1:nf]
+    tables = [0.05 .+ rand(rng, 2, 2) for _ in 1:nf]
+    used = sort!(unique(collect(Iterators.flatten(ends))))
+    b = GraphBuilder()
+    foreach(v -> variable!(b, Symbol(:v, v), 2), used)
+    decl = Pair{Symbol,Any}[]
+    for (i, (s, t)) in enumerate(ends)
+        f = Symbol(:f, i)
+        factor!(b, f, TableFactor((s = 2, t = 2), log.(tables[i])))
+        connect!(b, f, :s, Symbol(:v, s)); connect!(b, f, :t, Symbol(:v, t))
+        P = Provenance(:likelihood; coordinates = :c, reference = :counting, prior = CategoricalBelief([0.5, 0.5]), evidence = (i,))
+        push!(decl, f => (s = P, t = P))
+    end
+    g = build(b)
+    joint = zeros(ntuple(_ -> 2, nv))
+    for k in CartesianIndices(joint)
+        joint[k] = prod(tables[i][k[s], k[t]] for (i, (s, t)) in enumerate(ends))
+    end
+    _, _, _, store = infer!(g, flooding_schedule(g), (;), (;); maxsweeps = 500, tol = 1e-12)
+    wrong = any(enumerate(used)) do (i, v)
+        exact = [sum(selectdim(joint, v, k)) for k in 1:2]
+        maximum(abs, probabilities(marginal(store, g, i)) .- exact ./ sum(exact)) > 1e-9
+    end
+    targets = NamedTuple(Symbol(:v, v) => (Provenance(:posterior; prior = CategoricalBelief([0.5, 0.5]))) for v in used)
+    return g, check_composition(g; declarations = NamedTuple(decl), targets), wrong, any(e -> e[1] == e[2], ends)
+end
 end # module I56
 
 @testset "I56: evidence provenance" begin
@@ -190,6 +221,45 @@ end # module I56
             @test N ÷ 5 < nwrong < 4N ÷ 5     # both answers occur often
             @test ngaps > N ÷ 3
         end
+    end
+
+    @testset "random graphs with cycles against enumeration" begin
+        rng = Xoshiro(307)
+        nwrong, nself, nright = 0, 0, 0
+        for _ in 1:400
+            g, r, wrong, self = I56.loopy_case(rng)
+            nwrong += wrong; nself += self; nright += !wrong
+            passes = all_verified(r, (I56.DECLARED..., :acyclic_interfaces); allow_inapplicable = true)
+            @test !(passes && wrong)
+            @test !(all_verified(r) && wrong)
+            # every connected part a tree: |V| + |F| - |E| is the number of parts
+            forest = nvariables(g) + nfactors(g) - nedges(g) == length(unique(Mycelium._component_labels(nvariables(g), nfactors(g), g.edges)))
+            @test passes == forest
+            # only a factor that meets itself repeats an observation here, and then the answer is wrong
+            @test has_violations(r) == self
+            @test !self || wrong
+        end
+        @test nwrong > 80 && nself > 80 && nright > 80
+    end
+
+    @testset "one factor on one variable twice (review of #307)" begin
+        b = GraphBuilder(); variable!(b, :y, 2)
+        factor!(b, :f, TableFactor((s = 2, t = 2), log.([0.9 0.5; 0.5 0.1])))
+        connect!(b, :f, :s, :y); connect!(b, :f, :t, :y)
+        P(id) = Provenance(:posterior; coordinates = :c, reference = :counting, prior = CategoricalBelief([0.5, 0.5]), evidence = id)
+        report(s, t) = check_composition(b; declarations = (f = (s = P(s), t = P(t)),))
+        r = report((:x,), (:x,))
+        @test !all_verified(r)
+        @test properties_with_status(r, :violated) == [:evidence_distinct]
+        @test property_status(r, :acyclic_interfaces) === property_status(r, :conditional_independence) === :unknown
+        r = report((:x,), (:z,))                # different observations: still a cycle
+        @test !has_violations(r) && !all_verified(r)
+        @test property_status(r, :evidence_distinct) === :verified && property_status(r, :acyclic_interfaces) === :unknown
+        @test property_status(report((:x,), nothing), :evidence_distinct) === :unknown
+        # the same observation sent to two variables by one factor is one factor of the joint
+        b = GraphBuilder(); variable!(b, :y, 2); variable!(b, :z, 2)
+        factor!(b, :f, TableFactor((s = 2, t = 2), zeros(2, 2))); connect!(b, :f, :s, :y); connect!(b, :f, :t, :z)
+        @test !has_violations(report((:x,), (:x,)))
     end
 
     a, u = CategoricalBelief([0.9, 0.1]), CategoricalBelief([0.5, 0.5])
@@ -350,6 +420,15 @@ end # module I56
         nan = GaussianBelief([NaN], [1.0;;])
         r = check_composition([:a => post(nan, 1), :b => post(Gaussian(0.0, 1.0), 2)])
         @test !has_violations(r) && property_status(r, :priors_agree) === :unknown
+        # a bound that overflows accepts nothing (review of #307)
+        for (p, q) in ((GaussianBelief([0.0], [1e308;;]), GaussianBelief([0.0], [9e307;;])),
+                       (GaussianBelief([1e308], [1.0;;]), GaussianBelief([9e307], [1.0;;])))
+            r = check_composition([:a => post(p, 1)]; target = Provenance(; prior = q))
+            @test property_status(r, :prior_counted_once) === :unknown && !all_verified(r)
+            @test property_status(check_composition([:a => post(p, 1), :b => post(q, 2)]), :priors_agree) === :unknown
+        end
+        r = check_composition([:a => post(GaussianBelief([0.0], [1e3;;]), 1)]; target = Provenance(; prior = GaussianBelief([0.0], [9e2;;])))
+        @test property_status(r, :prior_counted_once) === :violated
         f32 = GaussianBelief(Float32[1], Float32[2;;])
         @test property_status(check_composition([:a => post(f32, 1), :b => post(GaussianBelief([1.0], [2.0;;]), 2)]), :priors_agree) === :verified
     end
@@ -401,8 +480,8 @@ end # module I56
         b2 = GraphBuilder()
         for (v, f) in ((:y1, :f1), (:y2, :f2)); variable!(b2, v); factor!(b2, f, I56.message(a)); connect!(b2, f, :y, v); end
         r = check_composition(b2; declarations = (f1 = (y = saw(:scan),), f2 = (y = saw(:scan),)))
-        @test Set(properties_with_status(r, :inapplicable)) == Set((:evidence_distinct, :conditional_independence))
-        @test length(property_checks(r)) == 2 && !all_verified(r)
+        @test Set(properties_with_status(r, :inapplicable)) == Set((:evidence_distinct, :conditional_independence, :acyclic_interfaces))
+        @test length(property_checks(r)) == 3 && !all_verified(r)
 
         # Three bits with x = y, y = z, x ≠ z: every two laws agree, and there is no joint law.
         b3 = GraphBuilder()
