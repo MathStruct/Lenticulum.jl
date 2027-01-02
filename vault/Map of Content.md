@@ -40,12 +40,14 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[Beliefs]] — what travels on an edge: [[Trivial Belief]], [[Dirac Belief]], [[Gaussian Belief]], [[Sample Belief]], [[Categorical Belief]], [[Mixture Belief]], and how they pool (`combine`)
 - [[Belief Algebra]] — every other operation (addition, mixture, logic, projection, tempering) as a factor whose messages are the operation; what exists, what is missing, what to build first
 - [[Exchanging Beliefs Between Frozen Models]] — learning an interface from paired evidence (F18)
+- [[Gluing Models with a Shared Prior]] — when two models with a shared variable have a joint law, when a posterior supplies a likelihood, and why cycles need more (V125)
 - [[Messages are Inversions]] — a factor → variable message is $c'_\pi$; both exclusion principles
 - [[Polarity Resolution]] — target + available messages → a `Polarity`; the two legality checks
 - [[Schedules]] — the schedule zoo; tree exactness; pruning by edge direction
 - [[The Linear Gaussian Chain]] — the worked example: GTSAM's `OdometryExample`, exact marginals against the joint information matrix, and what this library is *not*
 - [[Bethe Free Energy]] — Theorem 23 generalised to graphs; energies add, entropies get a counting correction
 - [[Loopy Message Passing]] — what breaks off a tree, and the monodromy problem
+- [[Errors of Approximate Elimination]] — separate bounds for cutting loops and for merging messages, and converged beliefs that are wrong
 - [[Implicit Differentiation Modulo Latent Symmetries]] — solve in normal directions and test when the observable gradient is unique
 - [[Observable Derivatives at Constant Rank]] — which derivatives of an observable survive a hidden state that is not unique, and how they fail where the rank changes (V129)
 - [[Latent Variables and Identifiable Answers]] — when singular hidden states still give unique answers and gradients
@@ -141,6 +143,8 @@ Design notes that cut across the paths.
 - [[Feature Backlog]] — every feature still to implement, with its source, its motivation and a proposed priority
 - [[Small Adversarial Cases for Relational Models]] — analytic checks for RQ-001 through RQ-009, T1 through T13 and editable models
 - [[Training over Queries]] — joint training against training on sampled queries at equal compute, scored on rare evidence
+- [[Observable Error Under Composition]] — the gain of an observable when every factor is slightly wrong, a sparse estimator, and why the coordinate along a contact has none
+- [[Rare Evidence and Shrinking Neighbourhoods]] — conditioning a joint fit on a small ball: smoothing bias, model error, the best rate, and counterexamples
 - [[Research Questions]] — open mathematical questions (`RQ-nnn`)
 
 ## Implementation notes

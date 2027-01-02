@@ -141,7 +141,7 @@ also a simpler way: draw without evidence and weight the draws by the likelihood
 
 DPS, ΠGDM, DiffPIR, DDRM, DAPS and MCG were compared with it on known posteriors ([[posterior_samplers]]). None is as good, so the library has only this one.
 
-**Products** (F56). A `ProductRelation` works too, with or without evidence and without an energy; the weights also correct the summed scores ([[product]] §5). It refuses a start that is not noise, a relation narrower than the noise at `tmin`, weights that leave no normalisable law, and too few steps. For a single relation the first two are not checked; the error is the same there, as in plain sampling.
+**Products** (F56). A `ProductRelation` works too, with or without evidence and without an energy; the weights also correct the summed scores ([[product]] §5). It refuses a start that is not noise, a relation narrower than the noise at `tmin`, weights that leave no normalisable law, and too few steps. From 30 draws on it also checks for strong separators, and below that it warns ([[twisted]]), using the curvature of both soft evidence and a likelihood given as a function. For a single relation the first two are not checked; the error is the same there, as in plain sampling.
 
 **A likelihood as a function** (F60, `likelihood = f`; `test/f60_likelihood.jl`). `f(Z, v)` returns the log-likelihoods of the clean states in the columns of $Z$, and their gradients if it has them. It is one more factor of $\tilde g$: $\exp f(\hat x_0(x_t), v)$ with $v=\sigma_t^2$ ($\gamma\sigma_t^2$ for a product) before the last level, and
 $g(Z)=\exp f(Z,0)$ of the draws at the last. With $r$ the unguided step and $\tilde r$ the guided one, the weights of a chain multiply to
