@@ -28,6 +28,7 @@ function q70_verdict(pull)
     catch e
         e isa ArgumentError && occursin("not close enough to a root", e.msg) ? (return :refused) : rethrow()
     end
+    any(l -> occursin("could not be decided", l.message), logger.logs) && return :undecided
     return any(l -> occursin("one Newton step", l.message), logger.logs) ? :warned : :ok
 end
 
@@ -48,7 +49,7 @@ function q70_diagnostics(run, inst, ::Type{T}) where {T}
     z⁺[F] .-= d
     J⁺ = jacobian(z⁺)
     λ⁺, q = J⁺' \ b, b .- J⁺' * λ
-    package = VariationalDiffusion._adjoint_change(m, sol.z, inst.q.z₀, ρ, b, λ, ps, NamedTuple(), nothing, r -> J \ r, q -> J' \ q)
+    package = VariationalDiffusion._adjoint_change(m, sol.z, inst.q.z₀, ρ, b, λ, ps, NamedTuple(), nothing, (r, _) -> J \ r, (q, _) -> J' \ q)
     refined = VariationalDiffusion._implicit_cotangents(m, z⁺, inst.q.z₀, ρ, inst.z̄, -λ⁺, .!isinf.(ρ), ps, NamedTuple())
     return (; package, second_adjoint = norm(λ⁺ - λ) / norm(λ), defect = norm(J' \ q) / norm(λ), quotient = abs(dot(q, d) / dot(b, d)),
             contraction = 2 * norm(J \ residual(z⁺)) / norm(d), refined = q68_errors(refined, inst))
@@ -60,6 +61,25 @@ VariationalDiffusion.prior_field(::Q70Circle, z, ps, st) = ([z[1:2] .* (z[1]^2 +
 VariationalDiffusion.prior_jacobian(::Q70Circle, z, ps, st; coords = :) =
     ForwardDiff.jacobian(y -> first(VariationalDiffusion.prior_field(Q70Circle(), y, ps, st)), z)[coords, coords]
 VariationalDiffusion._params_cotangent(::Q70Circle, z, λ, ps, st) = ps
+
+# the fold z₁² = z₃ beside a stiff coordinate, seen in coordinates y = Qz of the free block
+struct Q70Fold{M} <: VariationalDiffusion.AbstractImplicitRelation
+    Q::M
+end
+function VariationalDiffusion.prior_field(m::Q70Fold, y, ps, st)
+    z = m.Q' * y[1:2]
+    return ([m.Q * [z[1]^2 - y[3], z[2]]; zero(y[3])], st)
+end
+VariationalDiffusion.prior_jacobian(m::Q70Fold, y, ps, st; coords = :) =
+    ForwardDiff.jacobian(y -> first(VariationalDiffusion.prior_field(m, y, ps, st)), y)[coords, coords]
+VariationalDiffusion._params_cotangent(::Q70Fold, z, λ, ps, st) = ps
+# g(z) = h z
+struct Q70Line{T} <: VariationalDiffusion.AbstractImplicitRelation
+    h::T
+end
+VariationalDiffusion.prior_field(m::Q70Line, z, ps, st) = (m.h .* z, st)
+VariationalDiffusion.prior_jacobian(m::Q70Line, z, ps, st; coords = :) = fill(m.h, 1, 1)[coords, coords]
+VariationalDiffusion._params_cotangent(::Q70Line, z, λ, ps, st) = ps
 
 @testset verbose = true "Q70: the root behind an implicit gradient" begin
     @testset "the estimate is the error, and the verdict follows it ($kind)" for kind in (:field, :energy)
@@ -107,6 +127,40 @@ VariationalDiffusion._params_cotangent(::Q70Circle, z, λ, ps, st) = ps
         @test_broken q70_verdict(() -> pull([1e-9, 1.0, 0.0])) !== :ok
     end
 
+    # Review of #314 (`replies/L-022-314.md` on `mail/local`): a tolerance of 1e-4 on the residual of the check's solve was met without the soft coordinate
+    @testset "a fold beside a larger residual in a stiff coordinate, turned by $angle" for angle in (0.0, 0.3, 1.2)
+        Q = [cos(angle) -sin(angle); sin(angle) cos(angle)]
+        m, z₀, ρ = Q70Fold(Q), zeros(3), [0.0, 0.0, Inf]
+        for soft in (1e-5, 1e-6, 1e-7, 1e-8), stiff in (5e-10, 1e-12, 0.0), seed in ([1.0, 0.0], [1.0, 1.0])
+            sol, _ = implicit_infer(m, z₀, ρ, (;), (;); z_init = [Q * [soft, stiff]; 0.0], tol = 1e-9)
+            @test sol.converged && sol.stable && sol.iters == 0
+            pull(; kw...) = implicit_pullback(m, sol, z₀, ρ, [Q * seed; 0.0], (;), (;); kw...)
+            @test q70_verdict(pull) === :refused
+            @test q70_verdict(() -> pull(linsolve = KrylovSolve())) === :refused
+            @test q70_verdict(() -> pull(linsolve = KrylovSolve(rtol = 1e-3))) !== :ok
+            # with one step the check is sometimes finished and mostly not; neither is silent
+            @test q70_verdict(() -> pull(linsolve = KrylovSolve(maxiters = 1))) in (:undecided, :refused)
+        end
+        # the case of the review, which came back as 50000 without a warning
+        sol, _ = implicit_infer(m, z₀, ρ, (;), (;); z_init = [Q * [1e-5, 5e-10]; 0.0], tol = 1e-9)
+        @test q70_verdict(() -> implicit_pullback(m, sol, z₀, ρ, [Q * [1.0, 0.0]; 0.0], (;), (;); linsolve = KrylovSolve(maxiters = 1))) === :undecided
+    end
+
+    @testset "a Newton step of zero changes nothing ($(nameof(typeof(ls))))" for ls in (DenseSolve(), KrylovSolve(rtol = 1e-6))
+        # the gradient is exact for this h, and only rounding is left of the defect. The dense solver refuses it earlier, for its cancellation (Q69)
+        h = -1.0f0 + 3 * eps(Float32)
+        sol = ImplicitSolution(zeros(Float32, 1), 0.0f0, 0, true, true)
+        pull(; kw...) = implicit_pullback(Q70Line(h), sol, zeros(Float32, 1), ones(Float32, 1), [7.0f0], (;), (;); linsolve = ls, kw...)
+        if ls isa DenseSolve
+            @test_throws "singular or nearly so" pull()
+        else
+            @test q70_verdict(pull) === :ok
+        end
+        J, λ = fill(h + 1, 1, 1), [7 / (h + 1)]
+        e = VariationalDiffusion._adjoint_change(Q70Line(h), sol.z, sol.z, ones(Float32, 1), [7.0f0], λ, (;), (;), nothing, (r, _) -> J \ r, (q, _) -> J' \ q)
+        @test e === 0.0f0
+    end
+
     @testset "known limit: a cotangent of ρ that nearly cancels" begin
         # ρ̄ = 2ρ(z - z₀)λ also carries the error of z itself, relative to z - z₀. The estimate is of λ alone: λ is right to 3e-3 here, and ρ̄ is off by 9 %.
         # Counting it would flag every query whose targets agree with its answer, where ρ̄ is rightly near zero.
@@ -131,7 +185,7 @@ end
 # --- the sweep (slow tier) ---------------------------------------------------------------------------------------------
 # "wrong" is a relative error above 2e-2 and "good" one below 5e-3; between them either verdict passes. `limit` is the condition number up to which the
 # table of Q68 calls the relation well conditioned, after `implicit_infer`. The mode `:loose` (curved relations only) was added after the first run, in
-# which few gradients were wrong: a tolerance a thousand times the default one makes many.
+# which few gradients were wrong: a tolerance a thousand times the default one (839 times in Float32) makes many.
 const Q70_WRONG, Q70_GOOD = 2e-2, 5e-3
 q70_limit(::Type{Float64}, bend, mode) = bend == 0 ? 1e9 : mode === :default ? 1e1 : 1e4
 q70_limit(::Type{Float32}, bend, mode) = bend == 0 ? 1e4 : mode === :default ? 30 : 1e2

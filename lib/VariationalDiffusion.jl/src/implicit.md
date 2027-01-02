@@ -470,7 +470,7 @@ Related: [[analytic]], [[reddiff]], [[factor]], [[energy_network]], [[krylov]], 
 ## Singular Jacobians in the pullback; non-conservative Laplace (2026-11-04, LP-023)
 
 - The dense `implicit_pullback` solve refuses a free-block Jacobian that is singular to working
-  precision ($\mathrm{cond}_1 \cdot \varepsilon \ge 10^{-2}$, on a primal host copy with AD duals stripped). At a fold or branch
+  precision ($\kappa \cdot \varepsilon \ge 10^{-2}$, on a primal host copy with AD duals stripped; $\kappa$ was $\mathrm{cond}_1$ and is since Q69 the scaled condition number of [[report]] §3). At a fold or branch
   point the implicit function theorem does not apply, and the solve returned Inf/NaN. Tikhonov
   damping, which one review proposed, would return a gradient of a different problem silently.
   The solve uses `ImplicitSolvers.adjoint_solve` after the conditioning check. The Krylov path
@@ -497,9 +497,9 @@ when $J_{FF}$ is invertible.
    checked on a floating-point primal host copy (`float(LenticulumCore.stop_gradient(Matrix(Jff)))`)
    **before** stability, so nonfinite entries get a nonfinite diagnosis and a fold or branch point
    always keeps its `"singular or nearly so … a fold or branch point"` diagnosis regardless of
-   `sol.stable` or `allow_unstable`. Known limits: for a 1×1 free block the condition number is
-   scale-invariant (1 for any nonzero float), so only an exact zero or overflowed reciprocal is
-   caught, not cancellation near zero; `KrylovSolve` forms no $J_{FF}$ and has no dense singularity
+   `sol.stable` or `allow_unstable`. Since Q69 the condition number is scaled by the terms of $J_{FF}$
+   ([[report]] §3), so cancellation near zero is caught in a 1×1 free block too. Known limits: cancellation inside
+   the relation's own Jacobian is not seen there; `KrylovSolve` forms no $J_{FF}$ and has no dense singularity
    check.
 4. **Unstable root**: refused by default (`allow_unstable = false`) when `!sol.stable` or, with
    `DenseSolve`, when `!_stable(primal)` (a saddle or maximum for a gradient field, or a
@@ -581,7 +581,7 @@ estimate of at least $10^{-2}$. Counts in the order second adjoint / defect / qu
 | | runs | wrong | missed | good | false alarms |
 |---|---|---|---|---|---|
 | AD backend, default and tight `tol` | 1104 | 8 | 0/0/0/0 | 1069 | 0/0/0/952 |
-| AD backend, a thousand times the default `tol`, curved | 288 | 63 | 7/7/10/8 | 153 | 0/0/11/21 |
+| AD backend, `tol` 1000 times the default in Float64 and 839 times in Float32, curved | 288 | 63 | 7/7/10/8 | 153 | 0/0/11/21 |
 | AD backend, exact root rounded | 552 | 0 | | 552 | 2/2/4/552 |
 | no backend, linear | 240 | 64 | 2/2/2/0 | 157 | 3/3/3/143 |
 | no backend, curved, every `tol` | 336 | 4 | 0/0/0/2 | 310 | 0/0/8/201 |
@@ -594,11 +594,16 @@ estimate of at least $10^{-2}$. Counts in the order second adjoint / defect / qu
 - **Why not refine the root instead.** The gradient at $z^+$ with the second adjoint has about the square of the error ($7\cdot10^{-2}$ becomes $2\cdot10^{-3}$) where the
   tolerance is the cause. At the rounding floor it stays wrong ($6\cdot10^{-2}$ in Float32), and with differences it is no better, so a refined gradient would need the
   check again. It would also hide that the answer itself is off. A smaller `tol` repairs both, so the pullback warns and changes no number.
-- **Cost** (one thread, an energy network of two hidden layers of 64, one node, `tol` default): the pullback takes 1.3, 1.13 and 1.03 times as long with `DenseSolve` at 4, 16 and 64
-  coordinates, and 2.2 to 2.3 times with `KrylovSolve`, whose two extra solves go to `rtol` $10^{-4}$. At $10^{-2}$ GMRES stopped before it reached a single soft direction, and the
-  estimate was $10^4$ times too small. `check_root = false` skips it.
-- **Precise evidence** (Q58): $\rho$ from 10 to 3000, in Float32 and Float64, 8 instances each, gave no flag (a run by hand, not a test). In Float32 from $\rho = 300$ on two of the four coordinates
-  the singularity test refuses these regular roots before the check is reached (Q69).
+- **Cost** (one thread, an energy network of two hidden layers of 64, one node, `tol` default, two runs): the pullback takes 1.2 to 1.3 times as long with `DenseSolve` at 4 and 16
+  coordinates, with no difference beyond the noise at 64, and 2.2 to 3.0 times with `KrylovSolve`. `check_root = false` skips it.
+- **The matrix-free solves** go to `rtol` $10^{-4}$. At $10^{-2}$ GMRES stopped before it reached a single soft direction, and the estimate was $10^4$ times too small. No
+  fixed tolerance is enough: beside a residual of $5\cdot10^{-10}$ in a stiff coordinate, the $10^{-14}$ that belongs to a fold is not seen at $10^{-4}$ either (review of #314). So the solve for
+  $d$ goes on with what is left, $s = r - Jd$, until $\lvert\lambda\cdot s\rvert \le \lvert\lambda\cdot r\rvert/10$: $\lambda\cdot s$ is the error of $b\cdot d$, the part of the step that the seed sees. The solve for the
+  change goes to $10^{-4}\min(\lVert q\rVert, \lVert b\rVert)$. A solve that stops short gives a warning that the check could not decide.
+  On 504 of the sweep's instances at the default tolerance and up to $\kappa = 10^9$ (Float32: $10^4$), `KrylovSolve()` and `DenseSolve()` gave the same verdict on 502 and could not decide on 2, both linear in
+  Float32 (a run by hand).
+- **A Newton step of zero** counts as no change. What is left of $q$ is then the rounding of $\lambda$, which is the singularity test's part.
+- **Precise evidence** (Q58): $\rho$ from 10 to 3000 on all or on two of the four coordinates, in Float32 and Float64, 8 instances each, gave no flag, with the scaled singularity test of Q69 (a run by hand, not a test).
 
 **What it can miss.**
 
@@ -608,8 +613,9 @@ estimate of at least $10^{-2}$. Counts in the order second adjoint / defect / qu
 - **What $z$ and $z^+$ share**: the truncation error of the differences, a residual that rounds to zero off the root, and a feature of the field narrower than the step
   between them. Without a backend 2 of 64 wrong gradients passed, both at $\kappa \ge 10^{11}$.
 - **Rounding in the solve for $\lambda$** on a linear relation, about $\kappa\varepsilon$: that is the singularity test's part with `DenseSolve`, and the solver's own
-  warning with `KrylovSolve`.
+  warning with `KrylovSolve`, which has no test for a cancellation between $\rho^2$ and the field.
 - **A zero adjoint** (a zero seed) is not checked.
+- **Matrix-free, a soft direction that the seed does not see** but whose part of $d$ changes $J$ where the seed does: the stopping rule looks along the seed only.
 
 ## Boxed variables in the query drivers (Q25, 2026-11-29)
 
