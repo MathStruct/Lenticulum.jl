@@ -60,8 +60,7 @@ grad = energy_gradient(f, x, a, y, ps, st; ad)
 grad_free = free_energy_gradient(f, prior, observation, ps, st; ad)
 ```
 
-`J` 的每一列对应一个展平后的参数（按深度优先的字段、列主序数组）。
-标量梯度的数值树结构与 `ps` 相同。省略 `ad` 则保持中心差分。DI 是弱依赖，由用户加载后端。
+`J` 的每一列对应一个展平后的参数（按深度优先的字段、列主序数组）。标量梯度的数值树结构与 `ps` 相同。省略 `ad` 则保持中心差分。DI 是弱依赖，由用户加载后端。
 `parameter_gradient(loss, ps; ad)` 支持自定义的标量目标。状态/数据保持固定；不提供随机期望的估计量。ForwardDiff、
 Zygote 与 Enzyme 都对照闭式解测试过；其他后端取决于它们对所选模型的支持。不覆盖穿过有限差分 Sampson 局部化的 AD。
 
@@ -76,8 +75,7 @@ Zygote 与 Enzyme 都对照闭式解测试过；其他后端取决于它们对�
 - `SampleBelief` 没有 `belief_logdensity`，因此两个 `SampleBelief` 无法汇聚。绕过它的路径见
   `AdversarialFactors`。
 - `GaussianBelief` 也在这里（典范形式，`gaussian_belief.jl`）；它的消息规则在
-  `Mycelium`。到目前为止只有 `VariationalDiffusion` 的隐式求解器会发出它
-  （`ImplicitProx(…; message = :gaussian)`）；平衡类因子仍然返回点。
+  `Mycelium`。到目前为止只有 `VariationalDiffusion` 的隐式求解器会发出它（`ImplicitProx(…; message = :gaussian)`）；平衡类因子仍然返回点。
 
 ## API
 
@@ -140,8 +138,7 @@ Pages = ["LenticulumCore.jl"]
 ```
 
 Lenticulum 对一对 GaussianFactor 扩展了 `ComposedFactor`，做法是积分掉共享的通道。它暴露端点通道与精确的塌缩高斯消息、熵以及博弈/图自由能。其他组合会以精确推前的理由抛出异常。
-`TensorFactor` 组合独立的线性高斯博弈：`π` 与 `y` 必须是以 `parts` 中的键为键的 NamedTuple；它们的条目描述每个分量的完整通道博弈。
-结果保留分支的分级，并标量化为求和。相关的联合信念与不支持的分量会抛出异常。张量图的接线/求逆仍然缺失。
+`TensorFactor` 组合独立的线性高斯博弈：`π` 与 `y` 必须是以 `parts` 中的键为键的 NamedTuple；它们的条目描述每个分量的完整通道博弈。结果保留分支的分级，并标量化为求和。相关的联合信念与不支持的分量会抛出异常。张量图的接线/求逆仍然缺失。
 
 辅助函数 `compose_energy`、`compose_entropy` 与 `compose_free_energy` 保留其取值层面的路径能量语义，区别于塌缩高斯的边际博弈。
 `FreeEnergyUpperBound` 与 `FreeEnergyBoundEstimate` 是变分界与估计的各自独立的包装；两者都不进入精确的 `free_energy` 或 `scalarise`。扩散部分提供了显式归一化的有限链实例（[Factors](@ref vd-factors)）。
@@ -151,8 +148,7 @@ Lenticulum 对一对 GaussianFactor 扩展了 `ComposedFactor`，做法是积分
 
 可选的 GPUArraysCore 扩展支持 JLArrays 的 Float32/Float64 参数数组叶子，在 Zygote 与方向性 ForwardDiff 下穿过既有的
 `parameter_gradient`、`energy_gradient` 与 `free_energy_gradient` API。直接的
-ForwardDiff 向量 API 保留其上游的标量种子限制。设备上的有限差分与 Enzyme/Mooncake 参数 AD 不受支持，会抛出异常。
-功能性的设备展平保留空子树与全空的设备数组，而不选择宿主上的拼接。CPU 上的算术不变。
+ForwardDiff 向量 API 保留其上游的标量种子限制。设备上的有限差分与 Enzyme/Mooncake 参数 AD 不受支持，会抛出异常。功能性的设备展平保留空子树与全空的设备数组，而不选择宿主上的拼接。CPU 上的算术不变。
 
 `GaussianBelief(η, Diagonal(λ))` 与 `Gaussian(μ, Diagonal(σ²))` 支持对角设备上的矩/密度/熵与对数配分运算，无需分解。稠密的设备协方差/精度会被显式拒绝。测试见
 `lib/ImplicitLayers.jl/test/device_arrays.jl` 中的 JLArrays 测试；不声称支持硬件 GPU。
@@ -163,7 +159,6 @@ ForwardDiff 向量 API 保留其上游的标量种子限制。设备上的有限
 这个待办项指的是对总的变度量能量
 $\frac12r^\top A^{-1}r$ 求微分（包括协方差的导数），而不是修改冻结度量的 `gauss_newton_metric`。令 $w=A^{-1}r$，其微分为
 $w^\top dr-\frac12w^\top(dA)w$。除非因子覆盖，局部化仍使用默认的可变中心差分
-Jacobian；给外层的参数导数传入 `ad` 并不会替换那个内层算法。
-穿过有限差分局部化的通用 AD 仍不受支持。探针
+Jacobian；给外层的参数导数传入 `ad` 并不会替换那个内层算法。穿过有限差分局部化的通用 AD 仍不受支持。探针
 `lib/ImplicitLayers.jl/examples/lp002_metric_divergence_limits.jl` 使用
 $r=a y^2-b$ 及其解析的标量能量/梯度，把参考消去误差与后端失败区分开。LP-002 记录了测得的结果。批次 C 不改变任何 Sampson 度量、秩阈值或 Gauss–Newton 默认值。

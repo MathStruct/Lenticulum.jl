@@ -1,8 +1,6 @@
 # [MyceliumLearning](@id myceliumlearning)
 
-在 `Mycelium` 图上的学习：改变参数的那些东西。推断（图、消息、
-调度、自由能）在 [Mycelium](@ref mycelium-api) 中，后者不依赖这个
-包。
+在 `Mycelium` 图上的学习：改变参数的那些东西。推断（图、消息、调度、自由能）在 [Mycelium](@ref mycelium-api) 中，后者不依赖这个包。
 
 | 什么 | 函数 |
 |---|---|

@@ -31,18 +31,14 @@ x, report = solve!(cache)
 `norm(b - A*x)` 并报告该残差。
 `MINRES(; maxiters = 200)` 对 Hermitian 方程组（包括实对称不定方程组）使用短递推。它同样检查真实残差。
 
-加载 `Krylov` 后可用 [`KrylovJL`](@ref) 配 `:gmres`、`:minres` 或 `:cg`。
-该后端接受以近似逆动作或矩阵形式给出的预条件子。
-当 `ldiv=true` 时，它接受通过 `ldiv!` 施加预条件子的对象。
-MINRES 与 CG 取 Hermitian 正定左预条件子。
-报告对三种方法都使用真实的原始残差。Krylov.jl 0.10
+加载 `Krylov` 后可用 [`KrylovJL`](@ref) 配 `:gmres`、`:minres` 或 `:cg`。该后端接受以近似逆动作或矩阵形式给出的预条件子。当 `ldiv=true` 时，它接受通过 `ldiv!` 施加预条件子的对象。
+MINRES 与 CG 取 Hermitian 正定左预条件子。报告对三种方法都使用真实的原始残差。Krylov.jl 0.10
 要求浮点型的 Krylov 工作区。该扩展为后端求解剥离 ForwardDiff 对偶数，并单独计算其切量修正。
 
 [`solve_columns`](@ref) 用
 [`NewtonDescent`](@ref) 或 [`TrustRegion`](@ref) 求解相互独立的方程组根。调用者提供每一列的残差与尺度，以及 Newton 方程组或信赖域的效益函数、模型与稳定性检验。它为每一列返回一个 `SolverReport` 与一个稳定性标志。
 
-ForwardDiff 可以对求解器走过的步做微分。在作为初始猜测给出的原始根处，零步求解返回初始猜测的切量。
-用伴随辅助函数，配合调用者的 Jacobian 乘积与参数导数，计算隐式方程的敏感度。
+ForwardDiff 可以对求解器走过的步做微分。在作为初始猜测给出的原始根处，零步求解返回初始猜测的切量。用伴随辅助函数，配合调用者的 Jacobian 乘积与参数导数，计算隐式方程的敏感度。
 
 ## API
 

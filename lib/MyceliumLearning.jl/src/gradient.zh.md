@@ -16,8 +16,7 @@ $$
 `Mycelium.belief_free_energy`）。绑定的节点相加。被冻结的坐标得零。没有
 `factor_belief` 的因子在固定传入消息处求微分，当那些消息是点时一致，否则不是自由能梯度（一条警告如是说）。
 
-什么时候这是 $-\log p$ 的梯度：在消息精确的树上
-（[[Bethe Free Energy]] 的 "What exact requires"）。`gaussian_oracle.jl` 在随机树上把它对稠密证据的中心差分检查。
+什么时候这是 $-\log p$ 的梯度：在消息精确的树上（[[Bethe Free Energy]] 的 "What exact requires"）。`gaussian_oracle.jl` 在随机树上把它对稠密证据的中心差分检查。
 
 ## 哪个驱动器运行的一条规则
 
@@ -25,11 +24,9 @@ $$
 `parameter_step` 一并判定：耦合驱动器（`gradient_couplings.jl`、`graph_adjoint.jl`）在
 `adjoint = :implicit` 时运行，或当某条边有非对角耦合**且**给了 `schedule` 时（或耦合是得分估计器，或存在直通因子）。没有
 schedule 时，精确与路径耦合不改变不动点处的梯度，返回包络梯度。2026-11-10 之前
-`parameter_step` 用较旧的测试做这个决定，在 `free_energy_gradient` 能回答的地方抛出异常
-（[[LP-024 Findings of the review of 2026-11-09]]）。
+`parameter_step` 用较旧的测试做这个决定，在 `free_energy_gradient` 能回答的地方抛出异常（[[LP-024 Findings of the review of 2026-11-09]]）。
 
-隐式驱动器经 `:dense` 接受稠密 LU、经 `:gmres` 接受免矩阵的 GMRES。`:krylov` 拼写是 `:gmres` 的别名，服务既有调用者。
-两个公开驱动器转发该选择。见 [[graph_adjoint]] 与
+隐式驱动器经 `:dense` 接受稠密 LU、经 `:gmres` 接受免矩阵的 GMRES。`:krylov` 拼写是 `:gmres` 的别名，服务既有调用者。两个公开驱动器转发该选择。见 [[graph_adjoint]] 与
 `lib/MyceliumLearning.jl/test/graph_adjoint.jl`。
 
 ## 没有可训练内容的键（L33）
@@ -37,8 +34,7 @@ schedule 时，精确与路径耦合不改变不动点处的梯度，返回包�
 `_envelope_gradient` 在读因子信念或微分其能量之前，对没有活动坐标的参数键返回零。冻结的宿主正是为此设计的情形：一个新因子的导数数目不随冻结因子数增长。其余工作仍在：下文的自由能检查求值每个因子，且每个冻结键的零都要构建。
 
 - 保留：可学习因子拒绝的后端（`_check_factor_ad`）在因子被冻结时也拒绝，自由能必须有限。
-- 对这样的键免除：没有 `factor_belief` 的因子的 LP-020 警告，及其
-  信念或导数本会抛出的任何错误。两者都与按定义为零的梯度无关。
+- 对这样的键免除：没有 `factor_belief` 的因子的 LP-020 警告，及其信念或导数本会抛出的任何错误。两者都与按定义为零的梯度无关。
 - 部分冻结的键照旧整体求微分再掩码。
 
 测试：`test/frozen_gradient.jl` 把全冻结与部分冻结的随机链与开放图逐位比较，覆盖有限差分、ForwardDiff 与 Zygote，并计数对偶数上的求值。时间：`bench/appended_factor.jl work`，[[Composition Experiments]] §11。

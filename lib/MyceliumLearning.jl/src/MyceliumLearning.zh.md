@@ -19,9 +19,7 @@
 
 ## 边界
 
-Mycelium 不依赖这个包。这个包把它用到的 Mycelium 名称——包括
-内部名称——放在 `MyceliumLearning.jl` 顶部的一个显式列表里导入；该列表由
-源码生成，需要新名称时手工扩充。
+Mycelium 不依赖这个包。这个包把它用到的 Mycelium 名称——包括内部名称——放在 `MyceliumLearning.jl` 顶部的一个显式列表里导入；该列表由源码生成，需要新名称时手工扩充。
 
 因为推断需要、或因子类型在那里扩展而留在 Mycelium 的东西：
 
@@ -29,12 +27,10 @@ Mycelium 不依赖这个包。这个包把它用到的 Mycelium 名称——包�
   （一个因子在给定信念下的信念与自由能）；
 - `learns_unnormalised`（因子类型的一个 trait）；
 - 检查 `_check_energy_edges` 与 `_check_tied_state`；
-- 更新规则 `GradientDescent`、`Momentum`、`Nesterov` 与 `OptimiserFactor`（一个
-  发出参数值的因子）；
+- 更新规则 `GradientDescent`、`Momentum`、`Nesterov` 与 `OptimiserFactor`（一个发出参数值的因子）；
 - 被冻结坐标的扁平向量辅助器（`_gather_active`、`_mask_gradient`）。
 
-一个因子类型通过在 Mycelium 里实现两个信念钩子（为
-梯度）与 `MyceliumLearning.m_step`（为 EM）来选择加入学习。
+一个因子类型通过在 Mycelium 里实现两个信念钩子（为梯度）与 `MyceliumLearning.m_step`（为 EM）来选择加入学习。
 
 ## 它做不到什么
 

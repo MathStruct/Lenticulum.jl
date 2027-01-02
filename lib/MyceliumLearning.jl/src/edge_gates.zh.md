@@ -8,8 +8,7 @@
 
 ## 推导
 
-候选权重 $\theta$ 是图的一个变量。边 $e$ 拥有坐标 $B_e$，$\theta_{B_e} = g_e w_e$，其中门 $g_e\in\{0,1\}$ 的先验概率为 $\pi_e$，板 $w_e$ 是高斯，各边独立。
-设 $O$ 为关闭的门的坐标、$p$ 为全开门的模型。关闭 $O$ 即在 $\theta_O = 0$ 上条件化：似然只依赖 $\theta$，其他边的板不依赖 $\theta_O$。所以
+候选权重 $\theta$ 是图的一个变量。边 $e$ 拥有坐标 $B_e$，$\theta_{B_e} = g_e w_e$，其中门 $g_e\in\{0,1\}$ 的先验概率为 $\pi_e$，板 $w_e$ 是高斯，各边独立。设 $O$ 为关闭的门的坐标、$p$ 为全开门的模型。关闭 $O$ 即把 $p$ 在 $\theta_O = 0$ 上条件化：似然只依赖 $\theta$，其他边的板不依赖 $\theta_O$。所以
 
 $$
 \frac{p(D\mid O\ \text{关闭})}{p(D)} = \frac{p(D\mid\theta_O=0)}{p(D)} = \frac{p(\theta_O=0\mid D)}{p(\theta_O=0)},
@@ -31,7 +30,7 @@ $$
 
 $$
 \pi = \frac1E\sum_e p_e, \qquad s = \frac{\sum_e \mathbb E\big[g_e\,(\theta_e-\mu_e)^\top P_e^{-1}(\theta_e-\mu_e)\mid D\big]}{\sum_e p_e\dim\theta_e}.
-$$`
+$$
 
 没有一步运行推断。设 $D$ 为先验精度的变化（边外为零），全开门的后验变为 $S' = S(I+DS)^{-1}$ 与 $m'-\mu = (I+SD)^{-1}(m-\mu)$，证据变化
 $-\tfrac12\big(\log\det(I+SD) + \sum_e \dim\theta_e\log s + (m-\mu)^\top D(I+SD)^{-1}(m-\mu)\big)$。图保留自己的板；把先验的协方差乘以 `scale` 可把结果放回去。
@@ -90,6 +89,6 @@ EM 对该网格（同脚本，每行 40 个数据集，独立输入，从 $\pi =
 - 噪声保持给定。
 - 舍入使 EM 的某步升高目标时，`fit_edge_gates` 停在前一步。上升至多 `tol` 乘 $\max(1,|F|)$（`tol` 至多计为 `Float64` 的 $\sqrt\epsilon$）时 `converged` 为 `true`，更大则 `false`。矩围绕其均值取，所以远离零的权重保留其方差（LP-124, 11 与 12）。
 - 门的赔率由差 $m-\mu$ 与 $P-S$ 计算，所以什么也不说的数据让先验概率保持原样，无论 $\mu$ 多大（LP-124, 64）。这些项也可能相消，所以当 $\mu^\top P^{-1}\mu+m^\top S^{-1}m$ 的大小超过 $5\cdot10^6$ 时用 `BigFloat` 计算集合，位数按这些项所需，更慢（70、91）；`Float32` 输入按 `Float64` 计算。赔率不可能好过输入：仅 $S$ 与 $P$ 的舍入就移动对数赔率约 $\epsilon\,\mu^\top P^{-1}\mu$，在 `Float64` 中 $\mu=10^8\sqrt P$ 处、`Float32` 中 $3\cdot10^3\sqrt P$ 处即为 1。`fit_edge_gates` 重缩放板，舍入方式相同。
-- 各板必须独立：块之间的每个先验相关至多 $\sqrt\epsilon$。
+- 各板必须独立：块之间的每个先验相关至多 $\sqrt{\epsilon}$。
 - `fit_edge_gates` 枚举集合，所以至多 `maxexact` 条边，且一个概率与一个尺度服务全部。
 - `gated_marginals` 要求权重是图的变量，不在聚类内部。

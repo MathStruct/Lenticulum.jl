@@ -28,36 +28,26 @@
 
 ## `LenticulumCore` 已经有的东西
 
-core 无需改动，这是迄今最强的证据，说明它的
-抽象选对了：
+core 无需改动，这是迄今最强的证据，说明它的抽象选对了：
 
-- `ProximalInversion(prox)` 存在于 `lens.jl`，其 docstring 早已点名*这个
-  包*与 *RED-Diff*。它写在有任何实现之前。
-- 带逐通道精度的 `Polarity` 恰是 $P = \rho_{in}P_{in} +
-  \rho_{out}P_{out} + \rho_{latent}P_{latent}$，包括 `default_precision(Observed()) = Inf`。
+- `ProximalInversion(prox)` 存在于 `lens.jl`，其 docstring 早已点名*这个包*与 *RED-Diff*。它写在有任何实现之前。
+- 带逐通道精度的 `Polarity` 恰是 $P = \rho_{in}P_{in} + \rho_{out}P_{out} + \rho_{latent}P_{latent}$，包括 `default_precision(Observed()) = Inf`。
 - `GradedEnergySpace` 无需新类型即可表达 `(clamp, score)` 拆分。
 - `DiracBelief` 正是 RED-Diff 变分族实际产生的东西。
 
-它*没有*的一样东西，如今从两个方向得到确认：`energy(factor, x, a, y, ps, st)` 签名假定因果的 $X/Y$ 拆分。`constraint.md` §3 从
-非因果一侧撞上它；`factor.md` §4 在这里又撞上。两个独立的因子族
-意味着这是接口 bug 而非小毛病。
+它*没有*的一样东西，如今从两个方向得到确认：`energy(factor, x, a, y, ps, st)` 签名假定因果的 $X/Y$ 拆分。`constraint.md` §3 从非因果一侧撞上它；`factor.md` §4 在这里又撞上。两个独立的因子族意味着这是接口 bug 而非小毛病。
 
 ## 两个值得先说的性质
 
 **可选的自动微分。**RED-Diff 用前向传播与钳制梯度
-$P^2(z-z_0)$。模型实现 `LuxCore.AbstractLuxLayer`。隐式与近端推断
-用 `ImplicitSolvers` 做 Picard 迭代与线性求解（[[Shared Solver Layer]]）。对
-学得网络的导数，用户用
-`NoisePredictor(…; ad = AutoZygote())` 或任何其他 ADTypes 对象选择后端，由包扩展
-提供（[[backends]]）。训练去噪器本身是普通的 Lux 训练。
+$P^2(z-z_0)$。模型实现 `LuxCore.AbstractLuxLayer`。隐式与近端推断用 `ImplicitSolvers` 做 Picard 迭代与线性求解（[[Shared Solver Layer]]）。对学得网络的导数，用户用
+`NoisePredictor(…; ad = AutoZygote())` 或任何其他 ADTypes 对象选择后端，由包扩展提供（[[backends]]）。训练去噪器本身是普通的 Lux 训练。
 
-**求逆返回 `DiracBelief`。**那是论文自己的变分族
-（$\sigma\to0$），不是捷径，也是把该因子放进图后诸多别扭的根源——见 [[factor]] §5。
+**求逆返回 `DiracBelief`。**那是论文自己的变分族（$\sigma\to0$），不是捷径，也是把该因子放进图后诸多别扭的根源——见 [[factor]] §5。
 
 ## 它如何被测试
 
-恰好存在一个闭式的扩散模型，测试套件就建立在它上面：对高斯
-数据 $x_0\sim\mathcal{N}(0,\Sigma)$，
+恰好存在一个闭式的扩散模型，测试套件就建立在它上面：对高斯数据 $x_0\sim\mathcal{N}(0,\Sigma)$，
 
 $$
 p_t = \mathcal{N}(0,\ \alpha_t^2\Sigma+\sigma_t^2 I),
@@ -69,13 +59,10 @@ $$
 
 - Tweedie 的 `denoise` 到浮点精度重现精确的线性高斯后验均值；
 - RED-Diff 的正则化塌缩为线性收缩 $\kappa x$，$\kappa$ 有闭式；
-- 配校准的 $\lambda$，RED-Diff 的不动点**就是**精确的高斯后验
-  均值，差在随种子平均消去的 Monte-Carlo 噪声内；
+- 配校准的 $\lambda$，RED-Diff 的不动点**就是**精确的高斯后验均值，差在随种子平均消去的 Monte-Carlo 噪声内；
 - 而任何单个 $\lambda$ 都无法对相关先验做到同样——见 [[reddiff]] §4.2。
 
-这与父包中 `GaussianFactor` 的做法相同：构造出一切都可算的
-那一个情形，让框架对照算术而非对照
-它自己。
+这与父包中 `GaussianFactor` 的做法相同：构造出一切都可算的那一个情形，让框架对照算术而非对照它自己。
 
 相关：[[Implicit Learners]]、[[The Diffusion Family]]、[[ImplicitREDDiff]]、
 [[Factors are Parameterized Statistical Games]]、[[Channels and Polarity]]
@@ -83,9 +70,7 @@ $$
 ## 带标签的变分界（2026-10-27，LP-009）
 
 该模块在 [[factor]] 之后加载 [[bound]]。它扩展 LenticulumCore 分离的
-`free_energy_upper_bound` 与 `estimate_free_energy_upper_bound` API。新的归一化
-有限 VP 链似然包含终端律与高斯解码器；图的
+`free_energy_upper_bound` 与 `estimate_free_energy_upper_bound` API。新的归一化有限 VP 链似然包含终端律与高斯解码器；图的
 `(clamp,score)` 表达仍是去噪替代量，不是后验熵或 ELBO。
 
-加载 Reactant 后，`clear_reactant_cache!()` 释放包对已编译程序
-及其预测器的缓存引用。
+加载 Reactant 后，`clear_reactant_cache!()` 释放包对已编译程序及其预测器的缓存引用。

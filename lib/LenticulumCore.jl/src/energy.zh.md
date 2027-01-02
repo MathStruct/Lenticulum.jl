@@ -77,9 +77,8 @@ A=J\Sigma J^\top+\lambda R,\qquad M=A^{-1},\qquad
 \sigma_p(r)=\tfrac12 r^\top M r.
 $$
 
-`Σ=nothing` 表示数据空间中的恒等；提供的实协方差按 `SquaredNorm` 的检查约定检查
-有限性、形状、对称与 PSD。非零阻尼还检查因子的 `R`。`λ` 必须有限且非负。数值 SPD 策略是 $\lambda_{\min}(A)>n\operatorname{eps}(T)\lambda_{\max}(A)$，其中 $n$ 是残差维数、$T$ 是浮点元素类型。非有限、空、奇异或数值亏秩的协方差抛出 `ArgumentError`；没有伪逆或自动阻尼。验证过的协方差被求逆并以 `SquaredNorm(...; check=false)` 包装。稠密实 CPU 数组是受支持的
-Sampson 路径；Jacobian 与所给系数保持 Float32 时它也保留 Float32。
+`Σ=nothing` 表示数据空间中的恒等；提供的实协方差按 `SquaredNorm` 的检查约定检查有限性、形状、对称与 PSD。非零阻尼还检查因子的 `R`。`λ` 必须有限且非负。数值 SPD 策略是 $\lambda_{\min}(A)>n\operatorname{eps}(T)\lambda_{\max}(A)$，其中 $n$ 是残差维数、$T$ 是浮点元素类型。非有限、空、奇异或数值亏秩的协方差抛出 `ArgumentError`；没有伪逆或自动阻尼。验证过的协方差被求逆并以 `SquaredNorm(...; check=false)` 包装。稠密实 CPU 数组是受支持的
+Sampson 路径；Jacobian 与所给系数为 Float32 时也保持该类型。
 
 默认的 `energy_jacobian` 用中心有限差分。因子可以精确重载它。`gauss_newton_metric(f, ...; σ=SampsonNorm())` 先局部化再构成 $J_{\mathrm{pull}}^\top M J_{\mathrm{pull}}$。这**把度量冻结在点处**：它忽略 $M$ 的导数，不是变度量能量的 Hessian。拉回的 `wrt` 与 `SampsonNorm.wrt` 无关，后者选择噪声空间。有限差分局部化不提供穿过度量的 AD。
 
@@ -102,8 +101,7 @@ $$
 
 core 的 `Point-dependent scalarisation localisation` 测试集用仅测试的圆 $r(y)=y_1^2+y_2^2-1$。半径 $\rho>0$ 处其能量是 $(\rho^2-1)^2/(8\rho^2)$（相对容差 `2e-10`）。与几何能量 $(\rho-1)^2/2$ 的比值趋于一：对 $\rho-1$ 的两种符号、量级 `1e-2, 1e-3, 1e-4, 1e-5`，比值误差递减且低于 `1.1*abs(ρ-1)`，最终低于 `1.1e-5`。协方差 $s^2I$ 把能量缩放 $1/s^2$。中心处零阻尼抛出异常、正阻尼给有限值。测试还检查固定标量化的恒等局部化、旧的标量能量、输入状态的使用、验证、Float32 度量类型、求逆溢出的拒绝、大的有限协方差，以及冻结 Gauss–Newton 公式中互异的噪声/拉回坐标。
 
-AlgebraicFactors 的 `Sampson gauge obligation (§2.3)` 测试集检查一个仅测试的六单项式、双方程残差。用 `Xoshiro(2307)`、20 个随机点与奇异值 `0.7, 1.8` 的 $B$，能量在 $B$ 与 QR 行正交化下一致到 `rtol=1e-10`，阻尼 `0, 0.3`。$B$ 测试覆盖恒等与非各向同性协方差。精确 Jacobian 与有限差分默认一致
-（`rtol=2e-10, atol=2e-9`）。恒等阻尼与普通代数距离在某些测试点上相差超过 `1e-3`。原点处的两个二次式有秩零的 $J$：零阻尼抛出异常，$\Theta\Theta^\top$ 阻尼保持有限且规范不变。这是 §2.3 的义务，**不是** §3 的多项式因子、拟合、IRLS、推断方法或一般数值不变性保证。
+AlgebraicFactors 的 `Sampson gauge obligation (§2.3)` 测试集检查一个仅测试的六单项式、双方程残差。用 `Xoshiro(2307)`、20 个随机点与奇异值 `0.7, 1.8` 的 $B$，能量在 $B$ 与 QR 行正交化下一致到 `rtol=1e-10`，阻尼 `0, 0.3`。$B$ 测试覆盖恒等与非各向同性协方差。精确 Jacobian 与有限差分默认一致（`rtol=2e-10, atol=2e-9`）。恒等阻尼与普通代数距离在某些测试点上相差超过 `1e-3`。原点处的两个二次式有秩零的 $J$：零阻尼抛出异常，$\Theta\Theta^\top$ 阻尼保持有限且规范不变。这是 §2.3 的义务，**不是** §3 的多项式因子、拟合、IRLS、推断方法或一般数值不变性保证。
 
 ## 实现中的困难
 
@@ -137,7 +135,7 @@ $\mathbf{H}^c$ 定型进 $K_c$，但熵天然是标量。习惯是对固定方�
 
 `energy_gradient` 微分 `scalar_energy`；`free_energy_gradient` 微分 `scalar_free_energy`。它们返回与 `ps` 相同的数值树结构，含空子树、标量叶子与数组形状。`parameter_gradient(loss, ps; ad)` 为用户标量损失提供同一机制。传入状态固定；导数求值不提交状态。使用随机性的族必须自己提供合适的可微期望/估计器；这些 API 不发明。默认的中心差分 `_jacobian` 把标量输入当标量扰动，所以标量回调不会收到零维数组（LP-114 LC-L4）；标量 `wrt` 给出期望的 $1\times n$ Jacobian。
 
-加载 `DifferentiationiationInterface` 与后端包，然后传一个 ADTypes 对象，例如 `ad=AutoForwardDiff()` 或 `ad=AutoZygote()`。DI 是弱依赖；没有其扩展而传后端会给出加载提示。后端兼容性仍取决于模型的操作。`_check_factor_ad(ad, f, st)` 是在追踪因子 Jacobian 与能量/自由能梯度之前调用的可选兼容钩子。其默认委托 `_check_factor_ad(ad, f)`，保留既有的双参数重载与调用者。ImplicitLayers 用带状态的钩子拒绝带非空 Lux 状态的 SciML AD——原始求值与参考差分仍可用——并用后端钩子为 Enzyme Euler/RK4 要求运行时活动；见 [[neuralode]] 及其参数 AD 测试。core 的 `test/parameter_ad.jl` 检查两个后端、Enzyme 与有限差分对照线性残差 Jacobian 与二次梯度。其 Enzyme Jacobian 用 `AutoEnzyme(; mode = Enzyme.Reverse)`：DI 默认的 `AutoEnzyme()` Jacobian 跑前向模式，在 Enzyme 0.13.216 下对常量 `A`、`x` 的 `u .- A*x` 约 5% 的调用返回 NaN 条目。缺陷在上游（[Enzyme.jl#3884](https://github.com/EnzymeAD/Enzyme.jl/issues/3884)）；`examples/lp002_enzyme_endpoint_limit.jl` 不用 Lenticulum 即可复现。顶层 `test/runtests.jl` 还把 GaussianFactor 的参数 Jacobian、精度加权梯度与 Gauss–Newton 度量对闭式解检查。
+加载 `DifferentiationInterface` 与后端包，然后传一个 ADTypes 对象，例如 `ad=AutoForwardDiff()` 或 `ad=AutoZygote()`。DI 是弱依赖；没有其扩展而传后端会给出加载提示。后端兼容性仍取决于模型的操作。`_check_factor_ad(ad, f, st)` 是在追踪因子 Jacobian 与能量/自由能梯度之前调用的可选兼容钩子。其默认委托 `_check_factor_ad(ad, f)`，保留既有的双参数重载与调用者。ImplicitLayers 用带状态的钩子拒绝带非空 Lux 状态的 SciML AD——原始求值与参考差分仍可用——并用后端钩子为 Enzyme Euler/RK4 要求运行时活动；见 [[neuralode]] 及其参数 AD 测试。core 的 `test/parameter_ad.jl` 检查两个后端、Enzyme 与有限差分对照线性残差 Jacobian 与二次梯度。其 Enzyme Jacobian 用 `AutoEnzyme(; mode = Enzyme.Reverse)`：DI 默认的 `AutoEnzyme()` Jacobian 跑前向模式，在 Enzyme 0.13.216 下对常量 `A`、`x` 的 `u .- A*x` 约 5% 的调用返回 NaN 条目。缺陷在上游（[Enzyme.jl#3884](https://github.com/EnzymeAD/Enzyme.jl/issues/3884)）；`examples/lp002_enzyme_endpoint_limit.jl` 不用 Lenticulum 即可复现。顶层 `test/runtests.jl` 还把 GaussianFactor 的参数 Jacobian、精度加权梯度与 Gauss–Newton 度量对闭式解检查。
 
 分级标量化用显式的空情形而非被测栈上不受支持的 Zygote `sum(::Tuple; init)` 规则；常量目标即便后端对非活动导数返回 `nothing` 也重建零树。两种情形都有解析梯度测试。
 
@@ -172,7 +170,7 @@ $$
 
 ## 图驱动器的单一对偶类型（I1，2026-11-22）
 
-`_graph_gradient`、`_graph_jacobian` 与 `_graph_parameter_gradient` 是把后端经 `_graph_ad(ad, u, contexts)` 传入的 `_gradient`、`_jacobian` 与 `_parameter_gradient`，除 `ext/LenticulumCoreForwardDiffDIExt.jl` 外该函数是恒等：对没有调用者标签、坐标为 Float32 或 Float64 的 `AutoForwardDiff()`，取标签 `Tag{_GraphTag, eltype(u)}` 与 12 的块（更短时取长度；调用者给的块保留）。DifferentiationInterface 的默认标签持有被微分的闭包的类型，其 contexts 持有全图的树，所以每个结构都产生新的对偶类型并重新编译每个因子的代码（31 因子链上每结构 11 s，`Mycelium/src/passing.md` 的 "Compilation per structure"）。固定标签创建一次，ForwardDiff 按创建排序嵌套标签，所以只有当没有对偶从被微分的函数或 contexts 可达时才用它（`_has_dual`，一个在类型声明处读类型的遍历，跳过锁、任务、IO、模块与类型）；否则用默认标签。自 LP-076 起函数也被遍历：捕获了调用者对偶的闭包曾使 ForwardDiff 拒绝调用。只有 MyceliumLearning 的图驱动器调用这些；逐因子梯度保持默认，其闭包小。测试：`test/i1.jl`；图层面的 `lib/Lenticulum.jl/test/structure_compile.jl`。
+`_graph_gradient`、`_graph_jacobian` 与 `_graph_parameter_gradient` 是把后端经 `_graph_ad(ad, u, contexts)` 传入的 `_gradient`、`_jacobian` 与 `_parameter_gradient`，除 `ext/LenticulumCoreForwardDiffDIExt.jl` 外该函数是恒等：对没有调用者标签、坐标为 `Float32` 或 `Float64` 的 `AutoForwardDiff()`，取标签 `Tag{_GraphTag, eltype(u)}` 与 12 的块（更短时取长度；调用者给的块保留）。DifferentiationInterface 的默认标签持有被微分的闭包的类型，其 contexts 持有全图的树，所以每个结构都产生新的对偶类型并重新编译每个因子的代码（31 因子链上每结构 11 s，`Mycelium/src/passing.md` 的 "Compilation per structure"）。固定标签创建一次，ForwardDiff 按创建排序嵌套标签，所以只有当没有对偶从被微分的函数或 contexts 可达时才用它（`_has_dual`，一个在类型声明处读类型的遍历，跳过锁、任务、IO、模块与类型）；否则用默认标签。自 LP-076 起函数也被遍历：捕获了调用者对偶的闭包曾使 ForwardDiff 拒绝调用。只有 MyceliumLearning 的图驱动器调用这些；逐因子梯度保持默认，其闭包小。测试：`test/i1.jl`；图层面的 `lib/Lenticulum.jl/test/structure_compile.jl`。
 
 **调用者 ForwardDiff 之下不依赖坐标的损失（LP-076，发现 2）。**ForwardDiff 的 `extract_gradient!` 遍历所给值的 partial。当损失带着调用者的对偶而不带本次调用的（它不依赖坐标）时，那是调用者的对偶，只有它有 partial 那么多的坐标被写入；缓冲区其余部分保持未初始化。对 `AutoForwardDiff`，`_gradient` 包装损失（`_LiftToInner`，在 `ext/LenticulumCoreForwardDiffDIExt.jl`），使这样的值被加上本次调用的零：其内层 partial 为零、梯度为零，本该如何。带本次调用标签的值或普通数原样返回。设备坐标有自己的方法（`LenticulumCoreGPUArraysCoreDIExt`），本改动不动它、也未在调用者 ForwardDiff 下测试。测试：`test/i1.jl` 的 "LP-076 finding 2"。
 

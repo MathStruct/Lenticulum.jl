@@ -51,8 +51,7 @@ f     = DiffusionFactor((obs = 4, hidden = 4), pred; prox)
 细节：[Factors](@ref vd-factors)。
 
 
-`DiffusionFactor` 把一个向量空间切成命名的通道块。`Polarity` 决定
-哪些块被钳制、钳制多强，这正是选择矩阵的表述
+`DiffusionFactor` 把一个向量空间切成命名的通道块。`Polarity` 决定哪些块被钳制、钳制多强，这正是选择矩阵的表述
 ``P = \rho_{in}P_{in} + \rho_{out}P_{out} + \rho_{latent}P_{latent}``——换言之，图像修补（inpainting）。`Observed()` 默认 ``\rho = \infty``，一个由投影施加的硬钳制。
 
 求逆运行 `REDDiff` 并返回一个 `DiracBelief`，因为 RED-Diff 的变分族是点质量。这是论文的选择，不是这里的简化。
@@ -62,20 +61,15 @@ f     = DiffusionFactor((obs = 4, hidden = 4), pred; prox)
 论文把 `λ` 当作调出来的超参数（他们用 `0.25`）。对高斯数据分布它是*可推导的*——恰好存在一个值使隐含先验正确，
 `calibrate_lambda(schedule, v₀)` 返回它。
 
-值得知道调 `λ` 实际上做什么：它设定**学得先验有多强**。
-单个标量只能校准相关先验的一个特征方向，所以它
-对高方差方向过度正则化，对低方差方向正则化不足。
+值得知道调 `λ` 实际上做什么：它设定**学得先验有多强**。单个标量只能校准相关先验的一个特征方向，所以它对高方差方向过度正则化，对低方差方向正则化不足。
 
 ## 已知缺口
 
 - `ProxDM` 因子只发送点消息；近端推断还没有 Laplace 高斯。
-- RED-Diff 的求逆返回一个点，不确定性不传播；隐式
-  求解器的 `message = :gaussian` 确实发送 Laplace 高斯。
+- RED-Diff 的求逆返回一个点，不确定性不传播；隐式求解器的 `message = :gaussian` 确实发送 Laplace 高斯。
 - `implicit_sample` 只接受硬钳制；软证据需要似然引导。
-- 乘积的分隔符是用户提供的关系（在共享边际上训练）；它
-  不是从因子推导出来的。
-- 当自由坐标多于 Lanczos 步数与探测数时，`KrylovSolve` 的稳定性
-  检验与对数行列式都是估计。
+- 乘积的分隔符是用户提供的关系（在共享边际上训练）；它不是从因子推导出来的。
+- 当自由坐标多于 Lanczos 步数与探测数时，`KrylovSolve` 的稳定性检验与对数行列式都是估计。
 
 ## 索引
 

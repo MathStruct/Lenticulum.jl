@@ -30,8 +30,7 @@ rat = RatioFactor(my_critic, 2)                        # log p(x) - log q(x)
 
 ## 重加权
 
-比值在这里有用的原因与生成图像关系不大：重要性
-重加权需要的是*比值*而非密度，而分类器给你的正是比值。
+比值在这里有用的原因与生成图像关系不大：重要性重加权需要的是*比值*而非密度，而分类器给你的正是比值。
 
 ```julia
 pb, st = reweight(rat, particle_belief, ps, st)   # w_i ∝ w_i · r(x_i)
@@ -59,25 +58,17 @@ Modules = [AdversarialFactors]
 
 ## 点博弈与一致性
 
-对 Dirac 隐变量观测 `y`，Generator 的博弈自由能/熵为零。
-对固定的 Dirac 抽取 `π` 且 `nsamples=1`，NoiseSource 有同样的一对值，而无需再次采样。
-对 Dirac 先验，Ratio 的博弈能量为 `-logratio`、熵为零。其非 Dirac 博弈
-先验仍不受支持：没有提供精确的重加权密度/熵律。
-粒子云没有 Lebesgue 密度（LP-006）。
+对 Dirac 隐变量观测 `y`，Generator 的博弈自由能/熵为零。对固定的 Dirac 抽取 `π` 且 `nsamples=1`，NoiseSource 有同样的一对值，而无需再次采样。对 Dirac 先验，Ratio 的博弈能量为 `-logratio`、熵为零。其非 Dirac 博弈先验仍不受支持：没有提供精确的重加权密度/熵律。粒子云没有 Lebesgue 密度（LP-006）。
 
 `AffineGenerator(A,b)` 提供一个精确的高斯前向博弈，配方可逆方阵与恒等输入适配器：`y` 是隐变量高斯，`π` 缺席/平凡。
 `pushforward_entropy` 计算 `H(source)+log|det A|`；`entropy` 返回该值，
-`free_energy` 返回其相反数。输出的条件化、奇异/矩形映射与反常源都会抛出异常。内建的标准正态 NoiseSource 在 `π=TrivialBelief()` 且无观测时有精确的无条件熵，
-无需抽取粒子。自定义采样器不提供任何密度契约。
+`free_energy` 返回其相反数。输出的条件化、奇异/矩形映射与反常源都会抛出异常。内建的标准正态 NoiseSource 在 `π=TrivialBelief()` 且无观测时有精确的无条件熵，无需抽取粒子。自定义采样器不提供任何密度契约。
 
 对调用者认证的非线性双射，`InvertibleGenerator(net,logabsdet)` 与
 `estimate_pushforward_entropy(...;rng,nsamples)` 暴露一个带采样标准误的 `EntropyEstimate`。这个估计与精确的博弈熵是分开的。有限支集/Dirac 律不会从有限的
 Jacobian 期望获得 Lebesgue 熵。
 
-Ratio 对 `logratio(x)` 发出一个 `LogPotentialBelief`，而不读取腔或目标
-输入。`invert` 与显式的 `reweight` 返回后验。Mycelium 用重要性加权把该势与粒子
-汇聚。图能量贡献在重加权的腔下平均 `-logratio`；它不包含连续的粒子熵，一般也不等于
+Ratio 对 `logratio(x)` 发出一个 `LogPotentialBelief`，而不读取腔或目标输入。`invert` 与显式的 `reweight` 返回后验。Mycelium 用重要性加权把该势与粒子汇聚。图能量贡献在重加权的腔下平均 `-logratio`；它不包含连续的粒子熵，一般也不等于
 `KL(q || p)`。
 
-`test/conformance.jl` 检查点博弈、双粒子高斯比的闭式
-解、目标排斥，以及一个变量上带两个 RatioFactor 的粒子先验。两种插入顺序给出的权重都正比于先验乘以每个比值各一次（LP-016）。
+`test/conformance.jl` 检查点博弈、双粒子高斯比的闭式解、目标排斥，以及一个变量上带两个 RatioFactor 的粒子先验。两种插入顺序给出的权重都正比于先验乘以每个比值各一次（LP-016）。

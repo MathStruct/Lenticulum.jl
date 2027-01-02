@@ -1,7 +1,6 @@
 #implementation #derivation
 
-> 为一个并非其数据之归一化密度的学得能量准备的损失（[[LP-022 Constraint factors are normalised in their residual, not their channels|LP-022]]）：非归一化的环面因子、状态被观测的 DEQ、你自己的能量。它把每个数据点的能量与少数扰动
-> 点的能量比较。不采样模型，不在数据中求导。它学到精确到常数的能量。
+> 为一个并非其数据之归一化密度的学得能量准备的损失（[[LP-022 Constraint factors are normalised in their residual, not their channels|LP-022]]）：非归一化的环面因子、状态被观测的 DEQ、你自己的能量。它把每个数据点的能量与少数扰动点的能量比较。不采样模型，不在数据中求导。它学到精确到常数的能量。
 
 > 来源：Schröder, Ou, Lim, Li, Vollmer & Duncan, *Energy Discrepancies: A Score-Independent Loss for Energy-Based Models*, NeurIPS 2023（[arXiv:2307.06431](https://arxiv.org/abs/2307.06431)），§3（定理 2：短扰动是得分匹配，长扰动是极大似然）、§4（带 $w$ 的估计器，定理 3）、附录 B.1（偏差）、附录 D.3（二值数据）。§1 与 §2 的推导在此写出；$w=1$ 对每个 $M$ 都有正确的最小化子是在此推导的、未见于该论文。代码：`energy_discrepancy.jl`；测试：`lib/MyceliumLearning.jl/test/energy_discrepancy.jl`、`lib/AlgebraicFactors.jl/test/energy_discrepancy.jl`、`lib/ImplicitLayers.jl/test/energy_discrepancy.jl`；此前的测量：`lib/VariationalDiffusion.jl/examples/clean_energy.md`（F12）
 >

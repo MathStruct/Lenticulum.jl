@@ -1,8 +1,6 @@
 #implementation
 
-> 由聚类信念得到的闭式 M 步：`em_step` 从精确信念收集每个聚类因子的矩
-> 统计并向因子要其最大化为（`m_step`）；`fit_em` 交替推断与 M 步，可选 SQUAREM 加速。每个被学习的因子都在
-> 聚类节点中时这就是 EM，且它逐步复现手写的 EM。
+> 由聚类信念得到的闭式 M 步：`em_step` 从精确信念收集每个聚类因子的矩统计并向因子要其最大化为（`m_step`）；`fit_em` 交替推断与 M 步，可选 SQUAREM 加速。每个被学习的因子都在聚类节点中时这就是 EM，且它逐步复现手写的 EM。
 
 > 来源：Varadhan & Roland, *Simple and Globally Convergent Methods for Accelerating the Convergence of Any EM Algorithm*, Scand. J. Statist. 35(2), 2008（SQUAREM，方案 S3）；Delyon, Lavielle & Moulines, *Convergence of a Stochastic Approximation Version of the EM Algorithm*, Ann. Statist. 27(1), 1999（随机 EM）；Cappé & Moulines, *On-Line Expectation–Maximization Algorithm for Latent Data Models*, J. R. Stat. Soc. B 71(3), 2009（其递推）。代码：`em.jl`；Lenticulum 的 `src/m_steps.jl`（约束因子的 `m_step`）；测试：Lenticulum 的 `test/em.jl`、`test/plate_weights.jl`
 >
@@ -16,8 +14,7 @@ $$
 n_k = \sum_a q_a [k(a) = k], \qquad m_k = \sum_a q_a\, \mathbb E[x \mid a]\, [k(a) = k], \qquad S_k = \sum_a q_a\, \mathbb E[x x^\top \mid a]\, [k(a) = k].
 $$
 
-`MomentStats` 持有它们。`_moment_stats` 从 `FrozenClusterBelief` 读它们：逐
-指派的均值、该指派精度类的协方差（点没有）、以及权重 $q_a$。`em_step` 对一个参数键的绑定节点与盘子副本求和，然后调用 `m_step(factor, stats, ps, frozen)`——该因子对 $\mathbb E_b[-\log f]$ 的最小化子——带该键的冻结路径（剥去因子键后的聚类节点路径）。没有方法的因子保持其参数。聚类之外的节点在其 `factor_belief` 是 `FrozenClusterBelief` 时参与（Lenticulum 的 `RegimeFactor`，一个单因子聚类）。
+`MomentStats` 持有它们。`_moment_stats` 从 `FrozenClusterBelief` 读它们：逐指派的均值、该指派精度类的协方差（点没有）、以及权重 $q_a$。`em_step` 对一个参数键的绑定节点与盘子副本求和，然后调用 `m_step(factor, stats, ps, frozen)`——该因子对 $\mathbb E_b[-\log f]$ 的最小化子——带该键的冻结路径（剥去因子键后的聚类节点路径）。没有方法的因子保持其参数。聚类之外的节点在其 `factor_belief` 是 `FrozenClusterBelief` 时参与（Lenticulum 的 `RegimeFactor`，一个单因子聚类）。
 
 带精确信念（每个学习因子都在聚类节点中、推断收敛）时一次 `em_step` 就是一步 EM：自由能是数据的 $-\log p$，且它不增。
 
@@ -85,11 +82,10 @@ $$
 
 ## 元素类型
 
-P32 让 `MomentStats{T}` 用 `T` 存质量、均值与二阶矩。`MomentStats(channels, dims, K)` 保留 Float64 默认；显式的 `MomentStats{T}(channels, dims, K)` 构造器选择存储。收集器选取信念均值与权重的浮点提升，含空矩缓冲与协方差。不收窄任何数据或参数。`_add!(a, b)` 在 `a` 能表示提升后的类型时改动并返回 `a`；否则返回提升后的副本。调用者必须保留返回值，`_push_stats!` 现在就是这样。既有的 `::MomentStats` M 步方法接受全部参数化。
+P32 让 `MomentStats{T}` 用 `T` 存质量、均值与二阶矩。`MomentStats(channels, dims, K)` 保留 Float64 默认；显式的 `MomentStats{T}(channels, dims, K)` 构造器选择存储。收集器选取信念均值与权重的浮点提升，含空矩缓冲与协方差。不收窄任何数据或参数。`_add!(a, b)` 在输入类型能表示提升后的值时就地改动并返回 `a`；否则返回提升后的副本。调用者必须保留返回值，`_push_stats!` 现在就是这样。既有的 `::MomentStats` M 步方法接受全部参数化。
 
 自由能历史从首个能量的类型出发，必要时按提升加宽。SQUAREM 的界用 `one(nv)` 而非 Float64 常数。
-`test/element_type.jl` 对可精确表示的 Float64 参考核对收集到的 Float32 统计与混合汇总；Lenticulum 的 `test/p31_element_type.jl` 对加权回归 oracle 核对真实的 Float32 EM 更新与历史。
-共享的堆叠聚类信念保持 Float64；Float32 走逐副本收集。这些改动不扩展 EM 受支持的微分或设备路径。
+`test/element_type.jl` 对可精确表示的 Float64 参考核对收集到的 Float32 统计与混合汇总；Lenticulum 的 `test/p31_element_type.jl` 对加权回归 oracle 核对真实的 Float32 EM 更新与历史。共享的堆叠聚类信念保持 Float64；Float32 走逐副本收集。这些改动不扩展 EM 受支持的微分或设备路径。
 
 此处从前记录的一个限制——可学习聚类同时持有空参数的固定因子时 SQUAREM 的扁平向量加宽到 Float64——随扁平向量消失（Q37）；
 `test/element_type.jl` 的 P33 测试集检查 Float32 参数与历史。

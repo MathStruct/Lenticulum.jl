@@ -68,11 +68,8 @@ $$
 > 且对任何固定的噪声节点集，同一恒等式逐节点成立，至多差一个常向量 $-\sum_k w_k\lambda_{t_k}\varepsilon_k$（一个线性函数的梯度）。
 
 *证明。* 对高斯扰动核的 Tweedie 公式给出
-$\varepsilon^\ast(x, t) = \mathbb E[\varepsilon \mid x_t = x] = -\sigma_t\nabla_x\log p_t(x)$。
-固定 $\varepsilon$ 时，链式法则给出
-$\nabla_z \log p_t(\alpha_t z + \sigma_t\varepsilon) = \alpha_t \nabla\log p_t(\alpha_t z + \sigma_t\varepsilon)$。
-于是 $\lambda_t\varepsilon^\ast(\alpha_t z + \sigma_t\varepsilon, t) = -\lambda_t\tfrac{\sigma_t}{\alpha_t}\nabla_z\log p_t(\alpha_t z+\sigma_t\varepsilon)$。
-对节点取平均或在 $(t, \varepsilon)$ 上积分与 $\nabla_z$ 交换，而 $-\lambda_t\varepsilon$ 项不依赖 $z$。$\square$
+$\varepsilon^\ast(x, t) = \mathbb E[\varepsilon \mid x_t = x] = -\sigma_t\nabla_x\log p_t(x)$。固定 $\varepsilon$ 时，链式法则给出
+$\nabla_z \log p_t(\alpha_t z + \sigma_t\varepsilon) = \alpha_t \nabla\log p_t(\alpha_t z + \sigma_t\varepsilon)$。于是 $\lambda_t\varepsilon^\ast(\alpha_t z + \sigma_t\varepsilon, t) = -\lambda_t\tfrac{\sigma_t}{\alpha_t}\nabla_z\log p_t(\alpha_t z+\sigma_t\varepsilon)$。对节点取平均或在 $(t, \varepsilon)$ 上积分与 $\nabla_z$ 交换，而 $-\lambda_t\varepsilon$ 项不依赖 $z$。$\square$
 
 推论：
 
