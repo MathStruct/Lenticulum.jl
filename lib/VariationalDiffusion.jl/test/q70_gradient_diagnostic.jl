@@ -49,7 +49,7 @@ function q70_diagnostics(run, inst, ::Type{T}) where {T}
     z⁺[F] .-= d
     J⁺ = jacobian(z⁺)
     λ⁺, q = J⁺' \ b, b .- J⁺' * λ
-    package = VariationalDiffusion._adjoint_change(m, sol.z, inst.q.z₀, ρ, b, λ, ps, NamedTuple(), nothing, (r, _) -> J \ r, (q, _) -> J' \ q)
+    package = VariationalDiffusion._adjoint_change(m, sol.z, inst.q.z₀, ρ, b, λ, ps, NamedTuple(), nothing, r -> J \ r, q -> J' \ q)
     refined = VariationalDiffusion._implicit_cotangents(m, z⁺, inst.q.z₀, ρ, inst.z̄, -λ⁺, .!isinf.(ρ), ps, NamedTuple())
     return (; package, second_adjoint = norm(λ⁺ - λ) / norm(λ), defect = norm(J' \ q) / norm(λ), quotient = abs(dot(q, d) / dot(b, d)),
             contraction = 2 * norm(J \ residual(z⁺)) / norm(d), refined = q68_errors(refined, inst))
@@ -62,13 +62,18 @@ VariationalDiffusion.prior_jacobian(::Q70Circle, z, ps, st; coords = :) =
     ForwardDiff.jacobian(y -> first(VariationalDiffusion.prior_field(Q70Circle(), y, ps, st)), z)[coords, coords]
 VariationalDiffusion._params_cotangent(::Q70Circle, z, λ, ps, st) = ps
 
-# the fold z₁² = z₃ beside a stiff coordinate, seen in coordinates y = Qz of the free block
+# the fold z₁² = z₃ beside a stiff coordinate z₂ + bend z₂²/2 = 0, seen in coordinates y = Qz of the free block. Its block is symmetric, which
+# `symmetric` declares, so that `KrylovSolve` takes MINRES
 struct Q70Fold{M} <: VariationalDiffusion.AbstractImplicitRelation
     Q::M
+    bend::Float64
+    symmetric::Bool
 end
+Q70Fold(Q; bend = 0.0, symmetric = false) = Q70Fold(Q, bend, symmetric)
+VariationalDiffusion._symmetric_block(m::Q70Fold) = m.symmetric
 function VariationalDiffusion.prior_field(m::Q70Fold, y, ps, st)
     z = m.Q' * y[1:2]
-    return ([m.Q * [z[1]^2 - y[3], z[2]]; zero(y[3])], st)
+    return ([m.Q * [z[1]^2 - y[3], z[2] + m.bend * z[2]^2 / 2]; zero(y[3])], st)
 end
 VariationalDiffusion.prior_jacobian(m::Q70Fold, y, ps, st; coords = :) =
     ForwardDiff.jacobian(y -> first(VariationalDiffusion.prior_field(m, y, ps, st)), y)[coords, coords]
@@ -127,16 +132,22 @@ VariationalDiffusion._params_cotangent(::Q70Line, z, λ, ps, st) = ps
         @test_broken q70_verdict(() -> pull([1e-9, 1.0, 0.0])) !== :ok
     end
 
-    # Review of #314 (`replies/L-022-314.md` on `mail/local`): a tolerance of 1e-4 on the residual of the check's solve was met without the soft coordinate
+    # Review of #314 (`replies/L-022-314.md` and `L-022-314-second.md` on `mail/local`): a tolerance of 1e-4 on the residual of the check's solve was met without the
+    # soft coordinate, and a rule that looked along the seed stopped where the soft coordinate had 9 % of `seed ⋅ d`, for `soft` of 1e-10
     @testset "a fold beside a larger residual in a stiff coordinate, turned by $angle" for angle in (0.0, 0.3, 1.2)
         Q = [cos(angle) -sin(angle); sin(angle) cos(angle)]
         m, z₀, ρ = Q70Fold(Q), zeros(3), [0.0, 0.0, Inf]
-        for soft in (1e-5, 1e-6, 1e-7, 1e-8), stiff in (5e-10, 1e-12, 0.0), seed in ([1.0, 0.0], [1.0, 1.0])
+        for soft in (1e-5, 1e-6, 1e-7, 1e-8, 1e-10, 1e-11), stiff in (5e-10, 1e-12, 0.0), seed in ([1.0, 0.0], [1.0, 1.0], [1e-5, 1.0])
             sol, _ = implicit_infer(m, z₀, ρ, (;), (;); z_init = [Q * [soft, stiff]; 0.0], tol = 1e-9)
             @test sol.converged && sol.stable && sol.iters == 0
             pull(; kw...) = implicit_pullback(m, sol, z₀, ρ, [Q * seed; 0.0], (;), (;); kw...)
-            @test q70_verdict(pull) === :refused
-            @test q70_verdict(() -> pull(linsolve = KrylovSolve())) === :refused
+            # λ is (seed₁/2soft, seed₂), and the Newton step takes half of `soft`, which changes λ₁ by half
+            λ₁ = seed[1] / 2soft
+            expected = λ₁ / 2 < 0.25 * hypot(λ₁, seed[2]) ? :warned : :refused
+            @test q70_verdict(pull) === expected
+            @test q70_verdict(() -> pull(linsolve = KrylovSolve())) === expected
+            symmetric(ls) = implicit_pullback(Q70Fold(Q; symmetric = true), sol, z₀, ρ, [Q * seed; 0.0], (;), (;); linsolve = ls)
+            @test q70_verdict(() -> symmetric(KrylovSolve(method = :minres))) === expected
             @test q70_verdict(() -> pull(linsolve = KrylovSolve(rtol = 1e-3))) !== :ok
             # with one step the check is sometimes finished and mostly not; neither is silent
             @test q70_verdict(() -> pull(linsolve = KrylovSolve(maxiters = 1))) in (:undecided, :refused)
@@ -144,6 +155,21 @@ VariationalDiffusion._params_cotangent(::Q70Line, z, λ, ps, st) = ps
         # the case of the review, which came back as 50000 without a warning
         sol, _ = implicit_infer(m, z₀, ρ, (;), (;); z_init = [Q * [1e-5, 5e-10]; 0.0], tol = 1e-9)
         @test q70_verdict(() -> implicit_pullback(m, sol, z₀, ρ, [Q * [1.0, 0.0]; 0.0], (;), (;); linsolve = KrylovSolve(maxiters = 1))) === :undecided
+        # the second solve: the change of J is largest in the stiff coordinate, and that of λ in the soft one
+        curved = Q70Fold(Q; bend = 4e6)
+        sol, _ = implicit_infer(curved, z₀, ρ, (;), (;); z_init = [Q * [1e-8, 5e-10]; 0.0], tol = 1e-9)
+        for ls in (DenseSolve(), KrylovSolve())
+            @test sol.iters == 0 && q70_verdict(() -> implicit_pullback(curved, sol, z₀, ρ, [Q * [2e-7, 1.0]; 0.0], (;), (;); linsolve = ls)) === :refused
+        end
+    end
+
+    @testset "known limit: a fold below the rounding of the residual" begin
+        # second review of #314: what is left of the residual, 1e-26, is rounding beside 5e-10. In turned coordinates the residual itself does not hold it
+        m, z₀, ρ = Q70Fold([1.0 0.0; 0.0 1.0]), zeros(3), [0.0, 0.0, Inf]
+        sol, _ = implicit_infer(m, z₀, ρ, (;), (;); z_init = [1e-13, 5e-10, 0.0], tol = 1e-9)
+        pull(ls) = implicit_pullback(m, sol, z₀, ρ, [1.0, 0.0, 0.0], (;), (;); linsolve = ls)
+        @test q70_verdict(() -> pull(DenseSolve())) === :refused
+        @test_broken q70_verdict(() -> pull(KrylovSolve())) !== :ok
     end
 
     @testset "a Newton step of zero changes nothing ($(nameof(typeof(ls))))" for ls in (DenseSolve(), KrylovSolve(rtol = 1e-6))
@@ -157,7 +183,7 @@ VariationalDiffusion._params_cotangent(::Q70Line, z, λ, ps, st) = ps
             @test q70_verdict(pull) === :ok
         end
         J, λ = fill(h + 1, 1, 1), [7 / (h + 1)]
-        e = VariationalDiffusion._adjoint_change(Q70Line(h), sol.z, sol.z, ones(Float32, 1), [7.0f0], λ, (;), (;), nothing, (r, _) -> J \ r, (q, _) -> J' \ q)
+        e = VariationalDiffusion._adjoint_change(Q70Line(h), sol.z, sol.z, ones(Float32, 1), [7.0f0], λ, (;), (;), nothing, r -> J \ r, q -> J' \ q)
         @test e === 0.0f0
     end
 
