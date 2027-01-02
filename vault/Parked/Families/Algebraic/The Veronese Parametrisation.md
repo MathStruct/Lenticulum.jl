@@ -4,6 +4,7 @@
 > linear in the parameter.**
 
 > Sources: original to this vault (design and analysis); code: `lib/AlgebraicFactors.jl/src/veronese.jl`, `polynomial.jl`, `polyfit.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl`.
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Theory (CT-ML wiki): [Reverse Derivative Category](https://mathstruct.org/CategoryTheory-ML-Wiki/Reverse-Derivative-Category)
 
@@ -22,23 +23,20 @@ A vector of $k$ polynomials of degree $\le d$ is then exactly a matrix
 $\Theta \in \mathbb{R}^{k \times m}$, and the residual of
 [[Implicit Learners|the implicit learner]] is
 
-$$\boxed{\;r_\Theta(x) \;=\; \Theta\, v_d(x)\;}$$
+$$
+\boxed{\;r_\Theta(x) \;=\; \Theta\, v_d(x)\;}
+$$
 
 with the relation
-$R_\Theta = V_\mathbb{R}(r_\Theta) = \{x : \Theta\, v_d(x) = 0\}$.
+$R_\Theta = V_{\mathbb{R}}(r_\Theta) = \{x : \Theta\, v_d(x) = 0\}$.
 
 ## Why this is the right coordinatisation
 
 **The model factors as a fixed nonlinear embedding followed by a linear map.**
 
-$$\mathbb{R}^N \xrightarrow{\ v_d\ (\text{fixed, exact, sparse})\ } \mathbb{R}^m \xrightarrow{\ \Theta\ (\text{learned, linear})\ } \mathbb{R}^k$$
-
-Implemented in [[veronese]] and [[polynomial]]: graded degree, descending lexicographic
-indices, affine or degree-exact tables, monomial or tensor-product Chebyshev
-values and exact polynomial Jacobians. Chebyshev expects caller-scaled data in
-[-1,1] without enforcing the domain. `basis_change` gives the exact affine-table
-conversion; degree-exact Chebyshev products need not be homogeneous, so a square
-conversion to homogeneous monomials generally does not exist.
+$$
+\mathbb{R}^N \xrightarrow{\ v_d\ (\text{fixed})\ } \mathbb{R}^m \xrightarrow{\ \Theta\ (\text{learned, linear})\ } \mathbb{R}^k
+$$
 
 Implemented in [[veronese]] and [[polynomial]]: graded degree, descending lexicographic
 indices, affine or degree-exact tables, monomial or tensor-product Chebyshev
@@ -52,8 +50,8 @@ Everything learnable is in the linear part. Consequences, each derived in its ow
 | consequence | note |
 |---|---|
 | complete-data algebraic-distance fitting has a **global** SVD optimum; Sampson fitting is non-convex | [[Fitting is a Nullspace Problem]] |
-| the parameter cotangent is **rank one** per data point | [[Backpropagation by the Implicit Function Theorem]] |
-| $\Theta$ is identified only up to $GL_k$, so $P = Gr(k,m)$ | [[The Parameter is a Grassmannian]] |
+| the parameter cotangent is **rank at most one (regular square solve)** per data point | [[Backpropagation by the Implicit Function Theorem]] |
+| full-row-rank $\Theta$ defines a fixed-degree residual subspace up to $GL_k$ row gauge, so $P = \mathrm{Gr}(k,m)$ | [[The Parameter is a Grassmannian]] |
 | all Jacobians are $\Theta \cdot Dv_d(x)$ — **no autodiff needed** | below |
 
 This is a genuinely unusual profile. A neural network is nonconvex in its parameters and
@@ -65,7 +63,9 @@ inputs.** The difficulty has been moved from learning to inference.
 $Dv_d(x) \in \mathbb{R}^{m \times N}$ has entries $\partial x^\alpha/\partial x_j = \alpha_j\, x^{\alpha - e_j}$ —
 a sparse matrix of monomials, computable exactly in integer arithmetic on the exponents. So
 
-$$J_r(x) \;=\; \frac{\partial r_\Theta}{\partial x} \;=\; \Theta\; Dv_d(x) \;\in\; \mathbb{R}^{k \times N}$$
+$$
+J_r(x) \;=\; \frac{\partial r_\Theta}{\partial x} \;=\; \Theta\; Dv_d(x) \;\in\; \mathbb{R}^{k \times N}
+$$
 
 and, splitting $x = (x_{obs}, x_{unobs})$ by a [[Channels and Polarity|polarity]],
 
@@ -79,9 +79,11 @@ expressions obtained by exponent arithmetic or Chebyshev recurrences. Rational i
 can be evaluated exactly; floating-point evaluation still rounds. Higher derivatives
 are not implemented, and no measured claim about their cost is made.
 
-## The number that kills it
+## Dense feature counts
 
-$$m = \binom{N+d}{d}$$
+$$
+m = \binom{N+d}{d}
+$$
 
 | $N$ | $d$ | $m$ |
 |---:|---:|---:|
@@ -93,21 +95,9 @@ $$m = \binom{N+d}{d}$$
 | 784 (MNIST) | 2 | 308 505 |
 | 784 | 3 | 8.09 × 10⁷ |
 
-$m$ is simultaneously:
+For $k$ dense equations the coefficient count is $km$. With $M<m$ observations the evaluation matrix has nullity at least $m-M$ even for noise. Thus apparent relations can be interpolation artefacts. This does not give a statistical sample complexity. A known $k$-dimensional kernel can already be determined at rank $m-k$. With noise the gap, sampling law, conditioning and support restrictions matter.
 
-- the **parameter count** (times $k$);
-- the **sample complexity** — with $M < m$ data points the matrix
-  $V \in \mathbb{R}^{M\times m}$ of [[Fitting is a Nullspace Problem]] has a nontrivial null
-  space *for purely dimensional reasons*, so you can fit a variety through the data while
-  learning nothing. You need $M \gg m$;
-- the size of the eigenproblem, $O(m^3)$ dense (or $O(m^2 k)$ iteratively);
-- the number of columns Gröbner/border-basis algorithms manipulate.
-
-**One combinatorial count, four costs.** This is why the family is filed under "low dimensions"
-and why no amount of implementation cleverness rescues it — see
-[[Open Problems in Algebraic Implicit Learning]] §2 for the escape routes that have been
-tried (sparse/structured supports, kernelisation, random projection) and why none of them
-fully works.
+A dense eigensolve for the Gram matrix has cubic cost in $m$. Iterative cost depends on the number of matrix products and the spectral gap. Elimination may introduce higher degrees. For fixed $d$ the count grows polynomially in $N$. See [[Regular Branches Under Approximation]] for the sparse comparison.
 
 ## Choosing $d$ is not free either
 
