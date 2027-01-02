@@ -346,6 +346,10 @@ its estimate above the bound (LP-082's case), which the wrapper's true-residual 
 P42; and a workspace built per call allocates 781 kB per solve at $n = 2000$ against 948 kB in-house
 (`bench/krylov_allocations.md`), so the allocation-free use waits for Q11's `init`/`solve!`.
 
+Measured with I54 (2026-12-31, `bench/sparse_solves.md`, CPU, caches reused): both allocate the same. `KrylovJL` takes 0.95 of the
+in-house time for MINRES and 0.75 for GMRES where both converge; with a singular preconditioner block (a plate without priors) only the
+in-house GMRES converges. By the criteria fixed beforehand the in-house solvers stay the default. That is a recommendation; the decision is open.
+
 ## The other packages (Q17)
 
 The comparisons with NonlinearSolve.jl, FiniteDiff.jl, FiniteDifferences.jl and KrylovKit.jl, and of conjugate gradients with Krylov.jl, are in the source notes, each under "Why not …": [[roots]], [[descent]], [[fd]], [[krylov]]. Ours stays in each case. The scripts are in `bench/ecosystem/`.
