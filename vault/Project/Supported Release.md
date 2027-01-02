@@ -2,7 +2,8 @@
 
 > **A proposal (Q64), 2026-12-31. Daniel decides; nothing here is in force.** What a first release could promise,
 > per factor, schedule, precision, derivative, platform and Julia version, what backs each promise, and what happens
-> outside it. The public symbols are in [[Supported Release Symbols]]. Not reviewed.
+> outside it. The public symbols are in [[Supported Release Symbols]]. Brought up to date 2027-01-02. A model (vibe, on
+> #297) reviewed it; the corrections of that review are not reviewed.
 
 > Sources: the test files listed under *Evidence*, `.github/workflows/`, [[LP-127 Production readiness and compositional learning]].
 > Code: `tools/support_matrix.py`, `tools/public_api.jl`.
@@ -32,7 +33,7 @@ The device column is JLArrays, which runs on the CPU. No CI job has a GPU; see *
 |---|---|---|---|---|
 | `GaussianFactor`, `GaussianPrior` | supported [oracle] | supported [f32] | experimental [dev] | |
 | `DataFactor` | supported [oracle] | supported [f32] | experimental [devg] | |
-| `InputFactor` | supported [input] | untested | experimental [devg] | |
+| `InputFactor` | experimental [input] | untested | experimental [devg] | |
 | `LinearConstraintFactor` | supported [hard] [spanning] | supported [f32] | experimental [dev] | |
 | `HardConstraintFactor` | supported [hard] [hardF] | supported [f32] | experimental [dev] | |
 | `SumFactor` | supported [glue] | experimental [elt] | experimental [dev] | |
@@ -103,32 +104,38 @@ schedule that each say "supported" need not have been run together.
 | `implicit_gradient`: a branch, an unrolled descent, an expectation over answers or an observable, by name | experimental [l36]; refuses ties of the selection, broken symmetries and folds | |
 | reverse mode through `infer!` with plate, hybrid or grouped schedules | refused [lp114ml] | |
 
-By backend, one fixture per row against finite differences. "passes" is experimental evidence, not support.
-"fails" is a recorded `@test_broken`: in the recorded runs the backend threw, but `@test_broken` would also
-accept a wrong value.
+By backend, one fixture per row against finite differences, operation by operation. "passes" is experimental evidence,
+not support. "fails" is a recorded `@test_broken`: in the recorded runs the backend threw; if it returns instead, a
+wrong value fails the test and a right one is reported as an unexpected pass. "not run" is a row that the matrix skips,
+because there is nothing to differentiate or because Enzyme did not finish compiling it. An operation that a cell does
+not name has no row. Many rows run in the slow tier only.
+
+The rows of a whole graph are not in the table. Recorded failures there: `free_energy` (Enzyme) and `infer!` (Zygote,
+Enzyme, Mooncake) in `Mycelium`; the free energy after `infer!` of a Kalman chain (Enzyme, Mooncake) and the regime
+statistics (Zygote, Enzyme, Mooncake) in `Lenticulum`.
 
 <!-- generated: derivatives -->
 | factor | ForwardDiff | Zygote | Enzyme | Mooncake | file |
 |---|---|---|---|---|---|
-| `GaussianFactor` | passes | passes | fails: message, free energy | passes | `lib/Lenticulum.jl/test/ad_matrix.jl` |
-| `GaussianPrior` | passes | passes | fails: free energy | passes | `lib/Lenticulum.jl/test/ad_matrix.jl` |
-| `HardConstraintFactor` | passes | passes | fails: message, free energy | fails: message, free energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
-| `LikelihoodFactor` | passes | fails: message | fails: message, free energy | fails: message | `lib/Lenticulum.jl/test/ad_matrix.jl` |
-| `LinearConstraintFactor` | passes | passes | fails: energy, message, free energy | fails: message | `lib/Lenticulum.jl/test/ad_matrix.jl` |
-| `NonlinearFactor` | passes | fails: message, free energy | fails: message, free energy | fails: message, free energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
-| `RegimeFactor` | passes | fails: message | fails: message, free energy | passes | `lib/Lenticulum.jl/test/ad_matrix.jl` |
-| `ScaleShiftFactor` | passes | passes | message not run | fails: message, free energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
-| `SplitFactor` | passes | fails: message, free energy | fails: message, free energy | fails: message, free energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
-| `SwitchingConstraintFactor` | passes | passes | fails: energy, message, free energy | passes | `lib/Lenticulum.jl/test/ad_matrix.jl` |
-| `ClusterFactor` | passes | fails: message | fails: message, free energy | passes | `lib/Mycelium.jl/test/ad_matrix.jl` |
-| `DataFactor` | passes | passes | passes | passes | `lib/Mycelium.jl/test/ad_matrix.jl` |
-| `ExposedFactor` | passes | passes | passes, but changes captured data | passes | `lib/Mycelium.jl/test/ad_matrix.jl` |
-| `LossFactor` | passes | passes | passes | passes | `lib/Mycelium.jl/test/ad_matrix.jl` |
-| `OptimiserFactor` | passes | passes | passes | passes | `lib/Mycelium.jl/test/ad_matrix.jl` |
-| `OverlayFactor` | passes | fails: message, free energy | fails: message, free energy | passes | `lib/Mycelium.jl/test/ad_matrix.jl` |
-| `PriorFactor` | passes | passes | passes | passes | `lib/Mycelium.jl/test/ad_matrix.jl` |
-| `RelayFactor` | passes | fails: free energy | passes | passes | `lib/Mycelium.jl/test/ad_matrix.jl` |
-| `TableFactor` | passes | passes | passes | passes | `lib/Mycelium.jl/test/ad_matrix.jl` |
+| `GaussianFactor` | passes: energy, message, free energy | passes: energy, message, free energy | fails: message, free energy; passes: energy | passes: energy, message, free energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
+| `GaussianPrior` | passes: energy, message, free energy | passes: energy, message, free energy | fails: free energy; passes: energy, message | passes: energy, message, free energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
+| `HardConstraintFactor` | not run: energy; passes: message, free energy | not run: energy; passes: message, free energy | fails: message, free energy; not run: energy | fails: message, free energy; not run: energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
+| `LikelihoodFactor` | passes: energy, message, free energy | fails: message; passes: energy, free energy | fails: message, free energy; passes: energy | fails: message; passes: energy, free energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
+| `LinearConstraintFactor` | passes: energy, message, free energy | passes: energy, message, free energy | fails: energy, message, free energy | fails: message; passes: energy, free energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
+| `NonlinearFactor` | passes: energy, message, free energy | fails: message, free energy; passes: energy | fails: message, free energy; passes: energy | fails: message, free energy; passes: energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
+| `RegimeFactor` | not run: energy; passes: message, free energy | fails: message; not run: energy; passes: free energy | fails: message, free energy; not run: energy | not run: energy; passes: message, free energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
+| `ScaleShiftFactor` | not run: energy; passes: message, free energy | not run: energy; passes: message, free energy | fails: free energy; not run: energy, message | fails: message, free energy; not run: energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
+| `SplitFactor` | not run: energy; passes: message, free energy | fails: message, free energy; not run: energy | fails: message, free energy; not run: energy | fails: message, free energy; not run: energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
+| `SwitchingConstraintFactor` | passes: energy, message, free energy | passes: energy, message, free energy | fails: energy, message, free energy | passes: energy, message, free energy | `lib/Lenticulum.jl/test/ad_matrix.jl` |
+| `ClusterFactor` | passes: message, free energy | fails: message; passes: free energy | fails: message, free energy | passes: message, free energy | `lib/Mycelium.jl/test/ad_matrix.jl` |
+| `DataFactor` | not run: free energy; passes: message | not run: free energy; passes: message | not run: free energy; passes: message | not run: free energy; passes: message | `lib/Mycelium.jl/test/ad_matrix.jl` |
+| `ExposedFactor` | passes: message, free energy | passes: message, free energy | passes but changes captured data: message, free energy | passes: message, free energy | `lib/Mycelium.jl/test/ad_matrix.jl` |
+| `LossFactor` | not run: message; passes: free energy | not run: message; passes: free energy | not run: message; passes: free energy | not run: message; passes: free energy | `lib/Mycelium.jl/test/ad_matrix.jl` |
+| `OptimiserFactor` | not run: free energy; passes: message | not run: free energy; passes: message | not run: free energy; passes: message | not run: free energy; passes: message | `lib/Mycelium.jl/test/ad_matrix.jl` |
+| `OverlayFactor` | passes: message, free energy | fails: message, free energy | fails: message, free energy | passes: message, free energy | `lib/Mycelium.jl/test/ad_matrix.jl` |
+| `PriorFactor` | passes: message, free energy | passes: message, free energy | passes: message, free energy | passes: message, free energy | `lib/Mycelium.jl/test/ad_matrix.jl` |
+| `RelayFactor` | passes: message, free energy | fails: free energy; passes: message | passes: message, free energy | passes: message, free energy | `lib/Mycelium.jl/test/ad_matrix.jl` |
+| `TableFactor` | not run: free energy; passes: message | not run: free energy; passes: message | not run: free energy; passes: message | not run: free energy; passes: message | `lib/Mycelium.jl/test/ad_matrix.jl` |
 <!-- end generated -->
 
 ## Platforms
@@ -167,10 +174,16 @@ The slow tier of `Lenticulum` runs on `1` only, and so do [f32] and [f32b].
 | case | where |
 |---|---|
 | draws too narrow where a strong separator outweighs the relations: since F61 (2027-01-02) refused, or with fewer than 30 draws a warning that nothing was decided | limits `@test_broken` [f60] |
-| weak evidence on an orbit whose generator is not given | the test asserts the wrong answer without a warning [f50] |
+| weak evidence on an orbit whose generator is not given | the test asserts the wrong answer; that no warning comes is only in its name, no log is checked [f50] |
 | a weakly coupled pair of circles: the variance is off (Float64) | `@test_broken` [lp124] |
-| Float32 extended Gaussian with variances $10^6$ apart: a direction is taken for hard, the free energy is wrong | `@test_broken` [split]; no backlog row found |
+| Float32 extended Gaussian with variances $10^6$ apart: a direction is taken for hard, the free energy is wrong | Q71; `@test_broken` [split]. Since LP-130 the sweep warns and is not called exact; `scalar_free_energy` says nothing |
 | mixtures collapsed to moments, and loopy variances: approximate. Only the report says so (`exact_marginals`) | [exact] [report] |
+| nearly noiseless trees: a report that says exact rests on an estimate of the rounding. Of random trees with exact relations 19 of 3,079 are wrong and called exact | LP-130; `@test_broken` [lp130] |
+| `tree_schedule` in Float32: the log evidence off by 0.62 beside a report of exact marginals, which is no claim about the evidence | measured, no test: [[Compositional Benchmark]] |
+| `smooth_chain` in Float32: wrong in 124 of 180 runs, 84 of them without a warning | measured, no test: [[Compositional Benchmark]] |
+| loopy belief propagation on binary grids: converged, and probabilities off by up to 1 | measured: [[Compositional Benchmark]] |
+| `implicit_pullback` near a fold, on a curved relation solved to the default tolerance, or without an AD backend when badly conditioned: a wrong gradient | Q70 (open); `@test_broken` [q68] |
+| the implicit graph adjoint at a fold or an unstable fixed point: a number; with `:gmres` and a flat loss a zero gradient where there is no derivative | `@test_broken` [q68g] |
 | `energy_level`: a mode that neither points nor reference reach | L14; `@test_broken` [elevel] |
 | energy discrepancy: no slope in the weight of modes that lie apart | L13; `@test_broken` [ediscr] |
 | ForwardDiff through a zero-step warm start of a root solver gives tangent 0 | `@test_broken` [roots] |
@@ -225,7 +238,7 @@ Now: `Lenticulum` is `20261229.0.0-proto`, `ImplicitSolvers` `0.2.0`, the others
 version tells Pkg that every release breaks every other one.
 
 1. Semantic versioning per package, as Julia reads it: before 1.0 a change of the minor number is breaking, a change of
-   the patch number is not. `Lenticulum` goes back to `0.y.z` if the registry permits it (not checked: a number below a
+   the patch number is not (from 0.1 on: for `0.0.x` every patch number is breaking, `0.0.3` does not admit 0.0.4). `Lenticulum` goes back to `0.y.z` if the registry permits it (not checked: a number below a
    registered one may need a new registry entry). Dates stay as names of git tags.
 2. The promise covers supported cells only. Names outside them may change in a minor release.
 3. A supported name is removed only after one minor release in which it works and calls `Base.depwarn`.
@@ -258,6 +271,7 @@ version tells Pkg that every release breaks every other one.
 - [hplates] `lib/Lenticulum.jl/test/hard_plates.jl`
 - [glue] `lib/Lenticulum.jl/test/glue.jl`
 - [split] `lib/Lenticulum.jl/test/split.jl`
+- [lp130] `lib/Lenticulum.jl/test/lp130.jl`
 - [scale] `lib/Lenticulum.jl/test/scale_shift.jl`
 - [ng] `lib/Lenticulum.jl/test/normal_gamma.jl`
 - [table] `lib/Mycelium.jl/test/cluster.jl`
@@ -310,6 +324,8 @@ version tells Pkg that every release breaks every other one.
 - [adjoint] `lib/MyceliumLearning.jl/test/graph_adjoint.jl`
 - [l35] `lib/VariationalDiffusion.jl/test/l35_unstable_pullback.jl`
 - [l36] `lib/VariationalDiffusion.jl/test/l36_derivative_policies.jl`
+- [q68] `lib/VariationalDiffusion.jl/test/q68_implicit_gradients.jl`
+- [q68g] `lib/MyceliumLearning.jl/test/q68_implicit_gradients.jl`
 - [sing] `lib/VariationalDiffusion.jl/test/review_singular.jl`
 - [lp114ml] `lib/MyceliumLearning.jl/test/lp114.jl`
 - [ci] `.github/workflows/CI.yml`
