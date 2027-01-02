@@ -421,15 +421,16 @@ end
 
 function latency_table(title, samples, windows)
     println("\n### ", title, ": latency per step in ms, over the stream (all repetitions)\n")
-    println("| steps | method | samples | median | p95 | p99 | max | MB allocated (median) | GC share | samples with compilation | messages (median; warm: sweeps) |")
-    println("|---|---|---|---|---|---|---|---|---|---|---|")
+    println("| steps | method | samples | median | p95 | p99 | max | MB allocated (median) | GC share | samples with compilation | compilation share | messages (median; warm: sweeps) |")
+    println("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for w in windows, m in ORDER
         s = filter(x -> x.method === m && x.t in w, samples)
         isempty(s) && continue
         sec = [x.seconds for x in s]
-        @printf("| %d–%d | %s | %d | %.2f | %.2f | %.2f | %.2f | %.1f | %.0f%% | %d | %.0f |\n", first(w), last(w), NAMES[m], length(s),
+        @printf("| %d–%d | %s | %d | %.2f | %.2f | %.2f | %.2f | %.1f | %.0f%% | %d | %.0f%% | %.0f |\n", first(w), last(w), NAMES[m], length(s),
                 q(sec, 0.5), q(sec, 0.95), q(sec, 0.99), 1e3 * maximum(sec), median([x.bytes for x in s]) / 1e6,
-                100 * sum(x -> x.gcseconds, s) / sum(sec), count(x -> x.compileseconds > 0, s), median([x.messages for x in s]))
+                100 * sum(x -> x.gcseconds, s) / sum(sec), count(x -> x.compileseconds > 0, s),
+                100 * sum(x -> x.compileseconds, s) / sum(sec), median([x.messages for x in s]))
     end
 end
 
@@ -535,7 +536,8 @@ function main()
     regime = stream(Ns, switches; seed = 2, full = true)
     @printf("stream: %d steps, %d readings, events: %s\n", N, sum(s -> length(s.readings), gauss),
             join(("$e $(count(s -> s.event === e, gauss))" for e in (:plain, :dropout, :return, :late)), ", "))
-    @printf("switching stream: %d steps, regimes latent at steps %s\n", Ns, join(switches, ", "))
+    @printf("switching stream: %d steps, regimes latent at steps %s; steps with a reading (x) and without (.):\n%s\n", Ns,
+            join(switches, ", "), join(isempty(s.readings) ? '.' : 'x' for s in regime))
     flush(stdout)
 
     # compile every method first: on a short stream, and for the regimes on the measured one, whose mixtures have more types
@@ -570,10 +572,12 @@ function main()
     memory_table("No regimes", memory)
     for (kind, name) in ((:expand, "Regimes, exact mixtures"), (:collapse, "Regimes, BP"))
         latency_table(name, sw[kind][1], swindows)
+        event_table(name, sw[kind][1], burn+1:Ns)
         criterion_table(name, sw[kind][1], last(swindows), reps)
         memory_table(name, sw[kind][4])
     end
-    restore_diagnostic(gauss, N)
+    # the last step that reads its own position, so that the appended step says something about the past
+    restore_diagnostic(gauss, findlast(s -> any(r -> r.kind === :pos && r.step == s.t, s.readings), gauss))
     partial_sensor_limit(Ns, switches)
     @printf("\ntotal %.0f s\n", time() - t0)
 end
