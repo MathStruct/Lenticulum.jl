@@ -46,7 +46,7 @@ $$(q \circ\!\!\!\bullet\; p)(ds,dy,dt,dz \mid x) = q(dt,dz\mid y)\,p(ds,dy\mid x
 
 ### 3. `ispure` 默认 `false`，组合不得天真地覆盖它
 
-纯性（$\llbracket c \rrbracket \cong 1$）是实实在在的优化：纯模型不需要隐变量簿记。但它也会被**组合破坏**——组合两个纯模型后，所得模型的隐空间是中间空间。将来的任何 `ispure(::ComposedModel)` 都必须无条件返回 `false`，而不是 `all(ispure, parts)`。按直觉写法会出错，所以这里特别指出。
+纯性（$\llbracket c \rrbracket \cong 1$）是实实在在的优化：纯模型不需要隐变量簿记。但它也会被**组合破坏**——组合两个纯模型后，所得模型的隐空间是中间空间。将来的任何 `ispure(::ComposedModel)` 都必须无条件返回 `false`，而不是 `all(ispure, parts)`。按直觉那样写会出错，所以这里特别指出。
 
 ### 4. 信念的表示才是真正的开放问题
 
@@ -58,7 +58,7 @@ $$(q \circ\!\!\!\bullet\; p)(ds,dy,dt,dz \mid x) = q(dt,dz\mid y)\,p(ds,dy\mid x
 
 ### 5. 非归一化测度上的 `logdensity`
 
-[[Open Models and Latent Channels]] 指出，带环模型需要非归一化测度，因此 `logdensity` 可以是对数*势*而非对数密度，二者相差一个未知常数。对能量计算没有影响（常数不影响梯度），但不适用于跨模型比较密度的情形。目前没有标记。任何模型比较功能都需要先加入 `isnormalised(m)` 特征。
+[[Open Models and Latent Channels]] 指出，带环模型需要非归一化测度，因此 `logdensity` 可以是对数*势*而非对数密度，二者相差一个未知常数。对能量计算而言这是可以接受的（常数不影响梯度），但不适用于跨模型比较密度的情形。目前没有标记。任何模型比较功能都需要先加入 `isnormalised(m)` 特征。
 
 相关：[[Open Models and Latent Channels]]、[Composition of Open Models](https://mathstruct.org/CategoryTheory-ML-Wiki/Open-Model#composition-without-integration-definition-4)、[[lens]]、[[Inversions and Bayesian Lenses]]
 
@@ -70,7 +70,7 @@ $$(q \circ\!\!\!\bullet\; p)(ds,dy,dt,dz \mid x) = q(dt,dz\mid y)\,p(ds,dy\mid x
 
 ## LP-011 正权重的反向导数（2026-10-27）
 
-可选的 ChainRules 扩展为严格正权重提供精确的归一化对数权重 pullback `dy ./ weights - sum(dy)/sum(weights)`。这避免了构造分类得分消息时已测试的 Zygote/Julia 广播失败。会改变支撑的零权重导数会抛出异常。原始值上的零权重信念仍然合法。证据：Mycelium `test/gradient_couplings.jl` 中的分类得分估计器测试。
+可选的 ChainRules 扩展为严格正权重提供精确的归一化对数权重 pullback `dy ./ weights - sum(dy)/sum(weights)`。这避免了构造分类得分消息时已测试的 Zygote/Julia 广播失败。零权重下会改变支撑的导数会抛出异常。原始值上的零权重信念仍然合法。证据：Mycelium `test/gradient_couplings.jl` 中的分类得分估计器测试。
 
 ## LP-018 归一化 pullback（2026-10-29）
 

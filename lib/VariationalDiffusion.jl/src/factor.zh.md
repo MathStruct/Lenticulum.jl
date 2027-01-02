@@ -71,9 +71,9 @@
 `local_free_energy` 会重新运行 prox，并在解处计算 `(clamp, score)`。
 
 - 使用 RED-Diff 时结果是**随机的**，因此跨迭代比较 `Mycelium` 中的结果会看到噪声。固定节点求解器计算的是确定性求积。
-- `score` 加项在 Bethe 和中扮演 $-H(b_c)$ 的角色，但它*不是* $b_c$ 的熵：$b_c$ 是 Dirac，其微分熵为 $-\infty$。这种替换沿用了 vault 对得分匹配项的第一种读法，即把它读作熵（因为它依赖学得的分布，而非数据点）；该读法已在 [[The Implicit Diffusion Factor as a Statistical Game]] §2 中修正（它实际是先验博弈的能量）。无论哪种读法，它都**不是** Bethe 公式中的 $H$。
+- `score` 加项在 Bethe 和中扮演 $-H(b_c)$ 的角色，但它*不是* $b_c$ 的熵：$b_c$ 是 Dirac，其微分熵为 $-\infty$。这种替换沿用了笔记库对得分匹配项的第一种读法，即把它读作熵（因为它依赖学得的分布，而非数据点）；该读法已在 [[The Implicit Diffusion Factor as a Statistical Game]] §2 中修正（它实际是先验博弈的能量）。无论哪种读法，它都**不是** Bethe 公式中的 $H$。
 
-因此，[[Bethe Free Energy]] 的计数修正不能像适用于 `GaussianFactor` 那样适用于本因子；把两者混在同一张图中，得到的总量不具有 $-\log p(y)$ 的含义。
+因此，[[Bethe Free Energy]] 的计数修正不能像适用于 `GaussianFactor` 那样适用于本因子；把两者混在同一张图中，得到的总量不是任何对象的 $-\log p(y)$。
 
 ### 5.4 在 `local_free_energy` 里跑 prox 贵且重做工作
 
@@ -81,13 +81,13 @@
 
 ### 5.5 缺失点用零参考
 
-没有传入点或先验点的通道会向 $x_0$ 提供零值。精度非零时，这会把通道锚到零，包括默认的未观测/隐变量精度为一时的情形。精度为零时参考值会被忽略。若不想要零锚，请提供点或把精度设为零。
+既没有传入点，也没有先验点的通道会向 $x_0$ 提供零值。精度非零时，这会把通道锚到零，包括默认的未观测/隐变量精度为一时的情形。精度为零时参考值会被忽略。若不想要零锚，请提供点或把精度设为零。
 
 相关：[[schedule]]、[[predictor]]、[[reddiff]]、[[The Diffusion Factor]]、[[Channels and Polarity]]、[[Implicit Learners]]、[[Bethe Free Energy]]
 
 ## LP-008/009 范围（2026-10-26）
 
-不添加任何 Definition 20 博弈方法。选项 1 无法从当前的 `(clamp, score)` 图目标给出可靠的熵：`score` 是去噪代理，不是被推断信念的熵。图方法还会从缺失通道重构极性，并以平凡先验运行，从而丢失显式请求博弈的精度和先验拆分。固定求积能使值可复现，但不能修复任何一个语义缺口。REDDiff 还会在每次调用时重新采样目标。
+不添加任何 Definition 20 博弈方法。选项 1 无法从当前的 `(clamp, score)` 图目标给出可靠的熵：`score` 是去噪代理，不是被推断信念的熵。图方法还会从缺失通道重构极性，并以平凡先验运行，从而丢失显式请求博弈的精度和先验拆分。固定求积能使值可复现，但不能修复任何一个语义缺口。REDDiff 还会在每次调用时重新采样目标函数。
 
 `test/conformance.jl` 包含带显式 `game_gap` 的共享默认透镜检查器，覆盖全部五个接受的二元指派和一元点极性。对于各向同性单位 Gaussian，时间 `t` 处的一个零噪声节点给出精确线性场 `g(z) = c z`，其中 `c = λ σ(t)^2`。其势为 `c ||z||²/2`，因此该站点的精度为 `c I`。乘以 `N(0,I)` 锚后得到联合后验 `N(0, I/(1+c))`。二元联合测试夹具检查两个坐标和完整协方差，原来的单目标测试夹具还检查非零锚均值。单独的断言按初等公式检查钳制和得分坐标。
 
@@ -103,7 +103,7 @@
 
 ## 无运行偏移的块区间（Q25，2026-11-29）
 
-`blockranges` 和 `_prior_ranges` 曾在会累加运行偏移的闭包中构造区间，导致该偏移被装箱；JET 在 `blockranges`、`precision_vector` 和 `assemble_state` 上分别计得 5、6、10 个报告。现在区间来自块尺寸的 `cumsum`（`cumsum(())` 为 `()`，所以没有通道和目标时仍能工作），三个调用都是 `@test_opt`。结果与旧区间逐位一致（会话的脚本和 Mistral 的探针，[[implicit]] "Boxed variables in the query drivers"）。
+`blockranges` 和 `_prior_ranges` 曾在会累加运行偏移的闭包中构造区间，导致该偏移被装箱；JET 在 `blockranges`、`precision_vector` 和 `assemble_state` 上分别计得 5、6、10 个报告。现在区间来自块尺寸的 `cumsum`（`cumsum(())` 为 `()`，所以在没有通道也没有目标时仍能工作），三个调用都是 `@test_opt`。结果与旧区间逐位一致（会话的脚本和 Mistral 的探针，[[implicit]] "Boxed variables in the query drivers"）。
 
 ## LP-113 评审修复
 

@@ -1,6 +1,6 @@
 #implementation
 
-> 结构验证和消息极性解析，包括拒绝不受支持的冻结因子。
+> 结构验证和消息极性解析，包括冻结因子的合法性处理。
 
 > 来源：代码：`polarity_resolution.jl`
 >
@@ -51,7 +51,7 @@ Mycelium 图良构当且仅当每个调度的消息都通过这两项检查。
 
 推广后的形式是向复合变量发送一个覆盖通道*集合*的联合消息。尚未实现，而且不是疏漏：修复它意味着要决定在哪里为联合信念表示付出代价，这正是
 [Composition of Bayesian Lenses](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Lens#the-chain-rule-bayesian-inversion-is-functorial)
-所说的应在图层级暴露、而不是隐藏的决定。
+所说的应在图层级暴露，而不是隐藏的决定。
 
 ### 3. `NamedTuple{decl}(vals)` 类型不稳定
 
@@ -68,7 +68,7 @@ Zygote 和 ForwardDiff。
 
 **按图计划（2026-11-12，I18 的其余部分）。**有了缓存之后，`_step!` 仍需为缓存未保存的信息逐条消息付出开销：`available_channels` 从 `Vector` 构建 `Tuple`，缓存键是名称元组，`check_legal` 会运行（对极性类型分发、循环边并调用
 `supports_polarity`），`_inputs` 按名称查找每条输入的边，而且
-`FactorNode` 的每个字段都通过动态 `getproperty` 读取。这些工作所依赖的只有图、边以及哪些输入提供信息。`_step!` 现在在 `g.emit_plans` 中、由同一把锁保护，按（边、因子边中有信息输入的位掩码）保存 `_EmitPlan`：因子、规则、检查过的极性、类型中的输入名，以及输入边。每条消息计算掩码（不分配内存）、查找计划，然后 `_emit` 在除信念外的所有信息都为编译器已知的情况下调用规则。`nothing` 计划对应 `TrivialBelief()` 情形；非法键不保存，每次调用都会抛出异常；超过 64 条边的因子会为每条消息重新制定计划。平均场节点保留旧路径。这并不是上述类型级修复：
+`FactorNode` 的每个字段都通过动态 `getproperty` 读取。这些工作所依赖的只有图、边以及哪些输入提供信息。`_step!` 现在在 `g.emit_plans` 中，并由同一把锁保护，按（边、因子边中有信息输入的位掩码）保存 `_EmitPlan`：因子、规则、检查过的极性、类型中的输入名，以及输入边。每条消息计算掩码（不分配内存），查找计划，然后 `_emit` 在除信念外的所有信息都为编译器已知的情况下调用规则。`nothing` 计划对应 `TrivialBelief()` 情形；非法键不保存，每次调用都会抛出异常；超过 64 条边的因子会为每条消息重新制定计划。平均场节点保留旧路径。这并不是上述类型级修复：
 store 中的信念仍是类型擦除的，因此每条消息仍需一次进入 `factor_message` 的动态分发，`channels` 仍是运行时属性。
 
 用 `bench/sweep_profile.jl` 测量（T = 800、2 401 个因子、5 次中的最优值、同一台机器）：每次扫描 9.94 ms，而不是 12.02 ms；分配 13.2 MB，而不是 14.6 MB；`_step!`

@@ -29,7 +29,7 @@ $$
 | $10^{-3}$ | 2306 steps to $\Delta F < 10^{-9}$, contraction 0.990 per step, 18.3 s | 86 cycles, 2.3 s, the same $F$ (70.534082) |
 | 0.05 | 57 steps, contraction 0.650, 0.5 s | 7 cycles |
 
-`accelerate = true` 会在可学习子树上运行 SQUAREM 的 S3 循环（θ₁ = M(θ₀)、θ₂ = M(θ₁)、θ′ = θ₀ − 2αr + α²v，α = −‖r‖/‖v‖ ≤ −1，再从 θ′ 执行一步稳定步骤）；如果循环使 $F$ 增大，则回退到 θ₂。`test/em.jl` 检查：在普通 EM 需要超过 1000 步的情形中，它能在 200 个循环内到达普通 EM 的不动点。
+`accelerate = true` 会在可学习子树上运行 SQUAREM 的 S3 循环（θ₁ = M(θ₀)、θ₂ = M(θ₁)、θ′ = θ₀ − 2αr + α²v，α = −‖r‖/‖v‖ ≤ −1，再从 θ′ 执行一步稳定步骤）；如果循环使 $F$ 增大，则回退到 θ₂。`test/em.jl` 检查：在普通 EM 需要超过 1000 步的情形中，它能在少于 200 个循环内到达普通 EM 的不动点。
 
 ## 小批量上的随机 EM（L20）
 
@@ -39,17 +39,17 @@ $$
 \bar s_t = \bar s_{t-1} + \gamma_t(\hat s_t - \bar s_{t-1}),\qquad \gamma_t = t^{-\kappa},\quad \tfrac12<\kappa\le1,
 $$
 
-并针对 $\bar s_t$ 求最大化：这是在线 EM 的递推（Cappé & Moulines 2009；其中观测来自独立的数据流），也是 Delyon, Lavielle & Moulines（1999）中的随机逼近，其随机部分来自对隐变量的模拟。该范围内的 $\kappa$ 使 $\sum\gamma_t=\infty$ 和 $\sum\gamma_t^2<\infty$ 成立，这是对步长的通常条件；这里不检查任一定理的其他条件。单步可能使自由能增大，因此没有停止规则，`fit_em` 也不使用这个带运行统计的步骤：调用者需遍历各批次，在当前参数下运行推断，然后执行一步。
+并针对 $\bar s_t$ 求最大化：这是在线 EM 的递推（Cappé & Moulines 2009；其中观测相互独立，并来自一个数据流），也是 Delyon, Lavielle & Moulines（1999）中的随机逼近，其随机部分来自对隐变量的模拟。该范围内的 $\kappa$ 使 $\sum\gamma_t=\infty$ 和 $\sum\gamma_t^2<\infty$ 成立，这是对步长的通常条件；这里不检查任一定理的其他条件。单步可能使自由能增大，因此没有停止规则，`fit_em` 也不使用这个带运行统计的步骤：调用者需遍历各批次，在当前参数下运行推断，然后执行一步。
 
-在 `test/plate_weights.jl` 中实测：因子分析具有一个隐变量和五个通道，共 60 个点；每批 20 个点，来自 8 种随机划分，$\kappa = 0.7$。到完整数据 EM 不动点的相对距离在 96 步后从 0.88 降至 0.071，在 1440 步后降至 0.014，下降速度约与 $\gamma_t$ 相同；仅对单批执行 `em_step` 时，该距离保持在 0.10 到 0.26 之间。在该不动点处，同一划分下各批的统计量取平均后，所得统计量的最大化参数正是该不动点。
+在 `test/plate_weights.jl` 中实测：因子分析具有一个隐变量和五个通道，共 60 个点；每批 20 个点，来自 8 种随机划分，$\kappa = 0.7$。到完整数据 EM 不动点的相对距离在 96 步后从 0.88 降至 0.071，在 1440 步后降至 0.014，下降速率约与 $\gamma_t$ 的衰减速率相同；仅对单批执行 `em_step` 时，该距离保持在 0.10 到 0.26 之间。在该不动点处，同一划分下各批的统计量取平均后，所得统计量的最大化参数正是该不动点。
 
 ## 3. 在结构搜索上实测
 
 `examples/structure_edits.jl` 配置 `STRUCTURE_FIT=em`（`structure_edits.md`）时，使用带 SQUAREM 的 `fit_em` 代替 300 步 Momentum。从扰动起点拟合生成结构（三个开关、200 个点），在编译后的临时运行中测得：EM 为 1.0 s，而梯度方法为 7.7 s，两者均达到 $F = 504.6574$。每次调用中，E 步（两次扫掠加 $F$）为 0.017 s，`em_step` 为 0.03 s，ForwardDiff 梯度为 0.01 s。`em_step` 分别构建每个副本的信念，而梯度使用盘子的批处理信念。
 
-整个搜索最初改善有限：同日、相同路径和得分下，EM 为 177 s，梯度方法为 192–200 s。拟合当时不是瓶颈：每个新结构的首次拟合要花 11–22 s 编译（每个 `L` 都是新的参数类型，消息循环会针对它特化），过参数化的 `L = 4` 候选需要 130–170 个 SQUAREM 循环才能达到 $\Delta F < 10^{-6}$（30–50 s；其 $F$ 为 504.879，低于梯度拟合）。逐次拟合计时来自带插桩的临时副本。消息循环不再针对参数树特化（`passing.md` 的 "Compilation per structure"），且示例现在让 EM 在 $\Delta F < 10^{-4}$ 时停止（BIC 的容差为 $10^{-3}$）：搜索使用 EM 时耗时 **58.0 s**，使用梯度步时为 163.8 s，路径和得分相同。
+整个搜索最初改善有限：同日、相同路径和得分下，EM 为 177 s，梯度方法为 192–200 s。拟合当时不是瓶颈：每个新结构的首次拟合要花 11–22 s 编译（每个 `L` 都是新的参数类型，消息循环会针对它特化），过参数化的 `L = 4` 候选需要 130–170 个 SQUAREM 循环才能达到 $\Delta F < 10^{-6}$（30–50 s；其 $F$ 为 504.879，低于梯度拟合所得的值）。逐次拟合计时来自带插桩的临时副本。消息循环不再针对参数树特化（`passing.md` 的 "Compilation per structure"），且示例现在让 EM 在 $\Delta F < 10^{-4}$ 时停止（BIC 的容差为 $10^{-3}$）：搜索使用 EM 时耗时 **58.0 s**，使用梯度步时为 163.8 s，路径和得分相同。
 
-**`examples/structure_clusters.jl`**（`structure_clusters.md`）：基于 `moment_statistics` 的逐因子 M 步非常慢（同样的小噪声开关；1 143 s，且得到更差的结构）；而塌缩 M 步（给定指派后把各 $u$ 积分掉）使搜索耗时降至 181 s，梯度步为 1 121 s，但两者走的是另一条路径，并进入生成结构的更差局部最优。`fit_em(...; mstep)` 接受调用者提供的这种 M 步。若偏移无约束，库中已经提供：`collapsed_em_step`（[[collapsed_em]]，S3）。
+**`examples/structure_clusters.jl`**（`structure_clusters.md`）：基于 `moment_statistics` 的逐因子 M 步非常慢（同样的小噪声开关；1 143 s，且得到更差的结构）；而塌缩 M 步（给定指派后把各 $u$ 积分掉）使搜索耗时降至 181 s，梯度步为 1 121 s，但 EM 搜索走的是另一条路径，并进入生成结构的一个更差局部最优。`fit_em(...; mstep)` 接受调用者提供的这种 M 步。若偏移无约束，库中已经提供：`collapsed_em_step`（[[collapsed_em]]，S3）。
 
 **批处理统计（2026-11-04）。**对于副本共享结构的聚类节点所在的盘行，可以从堆叠信念读取（`FrozenClusterBeliefs`，与批处理自由能所用的相同）：每个因子和结果的 $n_k$、$m_k$ 和 $S_k$ 只需对所有副本的指派做几次矩阵乘积，不再需要为每个副本建立一个信念并循环其指派。不能批处理的行（逐结果形式、输入形状不同的副本）以及盘外节点走逐节点路径；`moment_statistics(...; batched = false)` 可强制走该路径，`test/em.jl` 检查两种路径所得统计量在 $10^{-12}$ 内一致。在 §3 的图上，`em_step` 从 0.03 s 降至 0.003 s，热启动拟合从 1.0 s 降至 0.4 s（300 步梯度为 7.1 s；临时计时）；`structure_edits` 使用 EM 的搜索从 58.0 s 降至 34.9 s，路径和得分相同。
 
@@ -57,7 +57,7 @@ $$
 
 - **聚类外的因子**（单因子聚类除外）没有统计量：因此这里不会用 EM 拟合建立在近似（带环）信念上的待学习因子。
 - **仅支持闭式。**没有 `m_step` 的因子保持参数不变；是否将 M 步与其他因子的梯度步混合，由调用者决定（广义 EM）。
-- **每个结构分别编译**会主导结构搜索的首次拟合；这是类型化推断代码的性质，而不是 EM 本身的性质（LP-023 的 "typed execution plans"）。
+- **每个结构分别编译**会主导结构搜索的首次拟合；这是类型化推断代码的性质，而不是 EM 本身的性质（LP-023 的 "类型化执行计划"）。
 
 ## 5. 困难
 
@@ -99,12 +99,12 @@ MomentStats 用抽象数组保存各结果的质量、均值之和与二阶矩�
 
 `step!(cache)` 是 `fit_em` 循环体的一次迭代——先执行 E 步（把自由能推入历史）、检查 `|ΔF| < tol`（上升不代表收敛），再执行 M 步或 SQUAREM 循环——此外，恰在迭代预算耗尽且未收敛时，还执行 `fit_em` 的后置 E 步。因此，在 `iters = k` 的缓存上调用 `step!` k 次，对每个 k 都等于 `fit_em(...; iters = k)`（包括 `iters = 0`），且 `solve!(init(...))` 与 `fit_em(...)` 逐位相等。`solve!` 反复循环 `step!`，直到收敛或耗尽预算，并返回 `(ps, Fs, store)`。`reinit!(cache; ps, st, reset = true)` 总是重置循环状态，仅在 `reset` 为真时重置存储的消息（保留钉住项），以镜像 `fit_em` 的热 `store`。测试：Lenticulum 的 `test/solver_caches.jl`（在 `em.jl` 夹具上与 `fit_em` 逐位对照，带和不带 `accelerate`、`step!` k 次与 `iters = k` 对照、自定义 `mstep`、`iters = 0`，以及无学习因子的图）。
 
-**Codex 对 Q11c 的评审之后（2026-11-27）。**带新参数的 `reinit!` 会重新计算可学习键（缺少旧键的树曾使 SQUAREM 的展平操作抛出异常）；`reset = true` 也会丢弃存储的 `AndersonSchedule` 记忆；缓存接受任何存储类型，与 `fit_em` 相同（其他类型的存储需要 `sweep!` 和 `scalar_free_energy`，`reset = true` 时还需要 `reset!`）。抛出异常的 `step!` 会使缓存停留在抛出异常时所处的迭代：再次求解前先调用 `reinit!`（旧的 `fit_em` 没有可保留的状态）。测试：`test/em_cache.jl`，对照冻结在 `test/support/fit_em_reference.jl` 中的 Q11c 之前的循环。
+**Codex 对 Q11c 的评审之后（2026-11-27）。**带新参数的 `reinit!` 会重新计算可学习键（缺少其中一个旧键的树曾使 SQUAREM 的展平操作抛出异常）；`reset = true` 也会丢弃存储的 `AndersonSchedule` 记忆；缓存接受任何存储类型，与 `fit_em` 相同（其他类型的存储需要 `sweep!` 和 `scalar_free_energy`，`reset = true` 时还需要 `reset!`）。抛出异常的 `step!` 会使缓存停留在抛出异常时所处的迭代：再次求解前先调用 `reinit!`（旧的 `fit_em` 没有可保留的状态）。测试：`test/em_cache.jl`，对照冻结在 `test/support/fit_em_reference.jl` 中的 Q11c 之前的循环。
 
 ## LP-113 修复（Q30b）
 
-- **EM 中 trait 冻结的因子（`ML-H3`）。**`moment_statistics` 与 `_learnable_keys` 检查了节点上的 `islearnable` 和 `freeze === :all`，但未检查 `LenticulumCore.isfrozen`，所以 `isfrozen(f) == true` 且 `freeze = ()` 的因子其参数仍会被更新（且会被 SQUAREM 展平）。`moment_statistics`（批处理与非批处理、独立与聚类情形）和 `_learnable_keys` 现在都会跳过 `isfrozen` 因子。测试：`test/lp113.jl` 的 `LP-113 ML-H3`。
-- **SQUAREM 外插守卫与设备数组（`ML-H4`）。**在外插点 `pext` 处，`_em_estep` 有 `_try_estep` 守卫，而 `alg.mstep` 没有，因此 M 步的定义域失败会中止 `fit_em`。`_try_mstep` 现在会捕获 `pext` 处的 `DomainError`、`PosDefException` 和 `SingularException`，并回退到普通 EM 步 `p2`（普通 EM 步及其他异常仍继续传播）。此外，`_dense(::AbstractArray)` 曾调用 `Array(x)`，把设备数组搬到宿主；现在改为 `copy(x)`，使 `_unflatten` 的视图在输入数组所在的后端上实体化（宿主为 `Array`，设备为 `JLArray`/`CuArray`）；Q37 已随扁平向量移除 `_dense`。测试：`test/lp113.jl` 的 `LP-113 ML-H4`。
+- **EM 中由 trait 标记冻结的因子（`ML-H3`）。**`moment_statistics` 与 `_learnable_keys` 检查了节点上的 `islearnable` 和 `freeze === :all`，但未检查 `LenticulumCore.isfrozen`，所以 `isfrozen(f) == true` 且 `freeze = ()` 的因子其参数仍会被更新（且会被 SQUAREM 展平）。`moment_statistics`（批处理与非批处理、独立与聚类情形）和 `_learnable_keys` 现在都会跳过 `isfrozen` 因子。测试：`test/lp113.jl` 的 `LP-113 ML-H3`。
+- **SQUAREM 外插守卫与设备数组（`ML-H4`）。**在外插点 `pext` 处，`_em_estep` 有 `_try_estep` 守卫，而 `alg.mstep` 没有，因此 M 步的定义域失败会中止 `fit_em`。`_try_mstep` 现在会捕获 `pext` 处的 `DomainError`、`PosDefException` 和 `SingularException`，并回退到普通 EM 步 `p2`（普通 EM 步中的异常以及其他异常仍会继续传播）。此外，`_dense(::AbstractArray)` 曾调用 `Array(x)`，把设备数组搬到宿主；现在改为 `copy(x)`，使 `_unflatten` 的视图在输入数组所在的后端上实体化（宿主为 `Array`，设备为 `JLArray`/`CuArray`）；Q37 已随扁平向量移除 `_dense`。测试：`test/lp113.jl` 的 `LP-113 ML-H4`。
 - **绑定到冻结因子的键（Q30b 评审，Codex）。**绑定节点共享一个参数子树，因此只要任一冻结因子使用某个键，该键就会对所有这些节点固定（`_frozen_keys`），即使另有可学习因子也共享该键。测试：`LP-113 ML-H3: a key shared with a frozen factor is pinned`。
 
 ## SQUAREM 逐叶进行，以及拒绝后的存储（Q37）
@@ -115,7 +115,7 @@ Q30b 的评审（Codex，探针在 `../Lenticulum.jl-Review-2026-12-06/q30/revie
 - 拼接宿主叶和设备叶时会进行标量索引；普通 EM 则可以正常工作。
 - 外插被拒绝后（M 步抛出异常，或 `Fnew > F`），存储中仍是被拒绝点的消息，下一次 E 步会从这些消息开始：如果 `sweeps` 太少而无法收敛，下一个 M 步看到的便是被拒绝点的腔（两个一元因子扫掠一次时：腔均值为 1.0，普通 EM 为 -0.5）。
 
-现在外插直接作用在树上：`r = θ₁ − θ₀` 和 `v = (θ₂ − θ₁) − r` 逐叶广播，`‖r‖` 和 `‖v‖` 通过 `hypot` 合并各叶的范数；每个叶的范数按其最大条目缩放，并在其所在设备上归约，每个叶再以转换为自身元素类型的 α 广播外插（Float64 的 α 会把 Float32 叶加宽）。若某叶的 `r` 和 `v` 都为零，即两个 M 步都未改变它，则原样返回。缩放方式和 `v` 的形式来自下文的评审：朴素的平方和会在 Float32 中于 1e-30 下溢、于 1e20 溢出，而扁平向量的 `LinearAlgebra.norm` 不会；在 `floatmax` 处的叶上，`2θ₁` 会溢出。Lenticulum 的 `test/solver_caches.jl` 仍发现在回归混合夹具上，加速 EM 与 Q11c 之前冻结的循环逐位相等；一般而言，最后几位可能不同。
+现在外插直接作用在树上：`r = θ₁ − θ₀` 和 `v = (θ₂ − θ₁) − r` 逐叶广播，`‖r‖` 和 `‖v‖` 通过 `hypot` 合并各叶的范数；每个叶的范数按其最大条目缩放，并在其所在设备上归约，每个叶再以转换为自身元素类型的 α 广播外插（Float64 的 α 会把 Float32 叶加宽）。若某叶的 `r` 和 `v` 都为零，即两个 M 步都未改变它，则原样返回。缩放方式和 `v` 的形式来自下文的评审：朴素的平方和会在 Float32 中于 1e-30 下溢、于 1e20 溢出，而扁平向量的 `LinearAlgebra.norm` 不会；在 `floatmax` 处的叶上，`2θ₁` 会溢出。Lenticulum 的 `test/solver_caches.jl` 仍发现在混合回归夹具上，加速 EM 与 Q11c 之前冻结的循环逐位相等；一般而言，最后几位可能不同。
 
 在外插 E 步之前，先复制存储的消息（`_em_snapshot`：复制两个方向的信念向量、迭代标签和块，而不是信念本身；扫掠会替换信念，从不原地修改）；循环回退到 θ₂ 时把它们放回，存储的 `AndersonSchedule` 记忆也同样处理（复制其历史向量；替换其中条目，从不修改条目本身）。下一次 E 步于是从普通 EM 所在的起点开始，并带有相同的 Anderson 历史。该复制每个循环只需两个指针向量，与此相对，重新运行则需要一次 E 步的代价。只有 `MessageStore` 会恢复；其他存储类型（调用者自己的）仍与之前一样保留被拒绝点的消息。
 

@@ -1,10 +1,8 @@
 #implementation
 
-> 观测盘子共享的均值与方差表示为一个具有精确后验的变量：
-> `NormalGammaBelief`、`NormalGammaPrior`、`SharedNormalFactor` 与构造器
-> `shared_normal_plate!`。待办清单第 U4 行。
+> 盘子中的观测共享一个均值和一个方差，二者合为一个具有精确后验的变量：`NormalGammaBelief`、`NormalGammaPrior`、`SharedNormalFactor` 和构造器 `shared_normal_plate!`。待办清单第 U4 行。
 
-> 来源：共轭更新是教科书式的，下面推导。代码：`normal_gamma.jl`；测试：`test/normal_gamma.jl`，对照数值积分。
+> 来源：共轭更新是教科书中的标准结果，下面给出推导。代码：`normal_gamma.jl`；测试：`test/normal_gamma.jl`，对照数值积分。
 
 ## 理论
 

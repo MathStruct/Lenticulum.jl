@@ -122,7 +122,7 @@ store 可取声明的信念类型并保持一个小 union 而非 `Any`。
 - **变量 → 因子**（`_step_cavity!`）：每个成员的排除边际是其他行上的
   `combine_blocks`，每行执行一次块操作。
 
-变量被钉住、输入行部分填充，或某行仅在某些列无信息时，组走此前的逐边路径。测试检查分组扫掠仍能得到顺序调度的消息，精度到 $10^{-12}$，且因子分析盘一轮后全部六个活行都是块：四个共享精度的 Gaussian 块与两个点块。
+变量被钉住，输入行部分填充，或某行仅在某些列无信息时，组走此前的逐边路径。测试检查分组扫掠仍能得到顺序调度的消息，精度到 $10^{-12}$，且因子分析盘一轮后全部六个活行都是块：四个共享精度的 Gaussian 块与两个点块。
 
 批方法：`LinearConstraintFactor`（输入为点、平凡，或带一个共享精度的正常 Gaussian：一次分解，然后
 $H = Kc\,\mathbf 1^\top - \sum_n (K A_n) M_n$）、`GaussianPrior`（副本共享均值与协方差时一次转换）、`DataFactor`（数据作为一个点块），以及
@@ -169,12 +169,12 @@ store 与一轮）：
 | 1000 | 1.14 ms | 10.67 ms | 2.06 ms | 57.40 ms |
 | 3000 | 3.49 ms | 32.88 ms | 5.51 ms | 166.47 ms |
 
-切换因子的盘、每点一个副本的 Gaussian 混合（`bench/mixture_plates.jl`、$d = 2$、$K = 3$；同样取五次运行的最小值）：E 步是到结果的消息。
+切换因子的盘，即每点一个副本的 Gaussian 混合（`bench/mixture_plates.jl`、$d = 2$、$K = 3$；同样取五次运行的最小值）：E 步是到结果的消息。
 
 | $N$ | sequential | grouped, on blocks | both directions | by hand | $F$, blocks | $F$, per edge | $\nabla F$, blocks | $\nabla F$, per edge |
 |---|---|---|---|---|---|---|---|---|
 | 100 | 1.02 ms | 0.021 ms | 0.56 ms | 0.0061 ms | 0.12 ms | 0.53 ms | 0.43 ms | 2.89 ms |
-| 1000 | 9.69 ms | 0.10 ms | 5.02 ms（带混合块 0.22 ms） | 0.044 ms | 1.09 ms | 5.14 ms | 2.86 ms | 28.99 ms |
+| 1000 | 9.69 ms | 0.10 ms | 5.02 ms (0.22 ms with mixture blocks) | 0.044 ms | 1.09 ms | 5.14 ms | 2.86 ms | 28.99 ms |
 | 3000 | 29.36 ms | 0.27 ms | 15.25 ms | 0.13 ms | 3.59 ms | 15.89 ms | 8.45 ms | 87.12 ms |
 
 "Sequential" 逐边；"both directions" 把到观测 $z$ 的边变为双向，因此每个副本也逐副本发回其混合消息。块上的 E 步耗时约为闭式的 2.3 倍；计算 $F$ 的速度约为逐边计算的 4.7
@@ -184,13 +184,13 @@ store 与一轮）：
 
 绑定切换因子的盘在其输入与结果方法所需相同且每个结果都可能时（`_switch_mixture_block`、
 `switching.md` §12）把其混合消息作为一个 `MixtureBlock` 发到连续通道。
-`ExpectationPropagationRule()` 节点的盘也分组：`_group_plan` 记录目标腔的行；块上的组计算消息块、腔块（这些行的组合，如 `excluded_marginal`）和 `ep_block`：混合块乘共享精度 Gaussian 腔，逐副本投影并相除，得到带逐副本精度的位点的一个 `GaussianBlock`；其他块逐列通过 `ep_message`。任何列的更新会被跳过、变量被钉住，或输入有负方向时，组走逐边路径，并恰好跳过这些情况。EP 组从不走信念传播的向量批路径，后者会发送未投影的消息。
+`ExpectationPropagationRule()` 节点的盘也分组：`_group_plan` 记录目标腔的行；块上的组计算消息块、腔块（这些行的组合，如 `excluded_marginal`）和 `ep_block`：混合块乘共享精度 Gaussian 腔，逐副本投影并相除，得到带逐副本精度的位点的一个 `GaussianBlock`；其他块逐列通过 `ep_message`。任何列的更新会被跳过，变量被钉住，或输入有负方向时，组走逐边路径，并恰好跳过这些情况。EP 组从不走信念传播的向量批路径，后者会发送未投影的消息。
 
 `test/plates.jl`（"Mixture blocks"）：将混合发回观测点的盘，以及隐变量将
 Gaussian 先验与混合池化的盘（腔因此是一个混合块乘一个 Gaussian 块），与顺序调度的消息比较到 $10^{-10}$，两个方向都有混合块；在正常和非正常分量以及两种次序下，块乘积都与逐列 `combine` 在 $10^{-12}$ 内一致。"Plates of switching
 factors on message blocks" 的 EP 盘现在在块上运行（断言带逐副本精度的位点块），30 轮后仍与顺序调度在 $10^{-10}$ 内匹配。
 
-`bench/mixture_plates.jl` 中 EP 节点上的隐混合（$x_i = z_i + \delta$ 观测、$z_i$ 上的混合），暖 store 的一轮：
+`bench/mixture_plates.jl` 中 EP 节点上的隐混合（$x_i = z_i + \delta$ 观测，$z_i$ 上的混合），暖 store 的一轮：
 
 | $N$ | EP edge by edge | EP grouped, on blocks | max $\lvert\Delta\mu\rvert$ |
 |---|---|---|---|
@@ -201,7 +201,7 @@ factors on message blocks" 的 EP 盘现在在块上运行（断言带逐副本�
 此外，Gaussian 混合盘在 $N = 1000$ 处的 "both directions" 扫掠从 5.02 ms 降到
 0.22 ms。
 
-两层时（$z$ 上的 EP 位点喂一个线性因子、$y = z + \delta_1$ 隐、
+两层时（$z$ 上的 EP 位点喂一个线性因子，$y = z + \delta_1$ 隐，
 $x = y + \delta_2$ 观测），线性因子收到带逐副本精度的输入。其块方法在一个循环中处理它们（`_linear_block_each`、L-SPEC-006 §8.4）：
 
 | $N$ | edge by edge | grouped, on blocks |

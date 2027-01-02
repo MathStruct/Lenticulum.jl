@@ -1,6 +1,6 @@
 #implementation #derivation
 
-> `edge_gates`：每条候选边是否存在与其权重大小分开判断。所有边集上的后验可由一次所有边均存在的高斯推断得到。
+> `edge_gates`：每条候选边是否存在与其权重大小分开判断。所有边集上的后验可由一次将所有边都设为存在的高斯推断得到。
 
 > 来源：Mitchell & Beauchamp, *Bayesian Variable Selection in Linear Regression*, JASA 83(404), 1988（先验）；密度比即 Dickey 或 Savage–Dickey 比（凭记忆引用；下文的推导不依赖它）；[[The Regulariser and the Loss]] §2、§6；代码：`edge_gates.jl`；测试：Lenticulum 的 `test/edge_gates.jl`；测量：`bench/edge_gates.jl`
 >
@@ -14,7 +14,7 @@ $$
 \frac{p(D\mid O\ \text{closed})}{p(D)} = \frac{p(D\mid\theta_O=0)}{p(D)} = \frac{p(\theta_O=0\mid D)}{p(\theta_O=0)},
 $$
 
-两个在零处取值的高斯密度。乘以 $\prod\pi_e\prod(1-\pi_e)$ 并对各集合归一化，即得门的后验；对各集合求和后取负对数，就是从图的自由能到把门积分掉的 $-\log p(D)$ 的 `shift`。给定集合时，权重是在零处条件化的后验，`mean` 与 `cov` 对各集合取平均。
+两个在零处取值的高斯密度。乘以 $\prod\pi_e\prod(1-\pi_e)$ 并对各集合归一化，即得门的后验；对各集合求和后取负对数，就是从图的自由能到把门积分掉的 $-\log p(D)$ 的 `shift`。给定集合时，权重的后验是在零处条件化得到的，`mean` 与 `cov` 对各集合取平均。
 
 集合按深度优先枚举，每一步都给一个 Cholesky 因子增加一个块。超过 `maxexact = 16` 条边时，用 Gibbs 采样器每次翻转一个门；`probability` 对条件概率取平均，`shift` 对已评估的集合求和，从而给出 $-\log p(D)$ 的上界。
 
@@ -32,14 +32,13 @@ $$
 \pi = \frac1E\sum_e p_e, \qquad s = \frac{\sum_e \mathbb E\big[g_e\,(\theta_e-\mu_e)^\top P_e^{-1}(\theta_e-\mu_e)\mid D\big]}{\sum_e p_e\dim\theta_e}.
 $$
 
-这些步骤都不需要运行推断。设 $D$ 表示先验精度的变化（边外为零），全开门时的后验变为 $S' = S(I+DS)^{-1}$ 和 $m'-\mu = (I+SD)^{-1}(m-\mu)$，证据的变化为
-$-\tfrac12\big(\log\det(I+SD) + \sum_e \dim\theta_e\log s + (m-\mu)^\top D(I+SD)^{-1}(m-\mu)\big)$。图保留自己的板；将先验的协方差乘以 `scale`，即可把结果写回图中。
+这些步骤都不需要运行推断。设 $D$ 表示先验精度的变化（边外为零），全开门时的后验变为 $S' = S(I+DS)^{-1}$ 和 $m'-\mu = (I+SD)^{-1}(m-\mu)$，证据的变化为 $-\tfrac12\big(\log\det(I+SD) + \sum_e \dim\theta_e\log s + (m-\mu)^\top D(I+SD)^{-1}(m-\mu)\big)$。图保留自己的板；将先验的协方差乘以 `scale`，即可把结果写回图中。
 
 `counts = (a, b)` 为 $\pi$ 添加一个 Beta 先验。没有它时，概率取 0 或 1 可能就是最优解，而 EM 会缓慢逼近该值。
 
 ## 其他变量
 
-`gated_marginals` 给出把门积分掉后任何其他变量 $u$ 的均值与协方差。给定 $\theta$ 与数据，$u$ 不依赖门，且 $\mathbb E[u\mid\theta, D] = a + B\theta$。因此，由全开门时的边缘 $m_u$ 和 $S_u$，以及权重对门取平均后的矩 $M$ 和 $C$，
+`gated_marginals` 给出任何其他变量 $u$ 在对门取平均后的均值与协方差。给定 $\theta$ 与数据，$u$ 不依赖门，且 $\mathbb E[u\mid\theta, D] = a + B\theta$。因此，由全开门时的边缘 $m_u$ 和 $S_u$，以及权重对门取平均后的矩 $M$ 和 $C$，
 
 $$
 \mathbb E[u] = m_u + B(M-m), \qquad \operatorname{Cov}[u] = S_u + B(C-S)B^\top.
@@ -67,9 +66,9 @@ $B$ 通过把权重固定在 $m$ 以及每个坐标一个偏移处得到：$\dim
 | 100 | 0.8 | 8 of 8 | 0.219 | **0.217** | 0.220 | 0.258 | **0.42** | 1.95 |
 
 - 在部分权重缺席时，平均后的权重在四种方法中误差最小；在全部权重都存在时，其误差比岭回归至多高 2%。
-- **作为决策**（概率超过一半）时，在边缺席的情况下，门的错误次数比 BIC 更多。一个尚未测试的可能原因是：有 8 条边时，单个数据集很难确定 $\pi$，它在网格上的最优值常常偏高。若已知边的比例，应直接给出。
+- **作为决策**（概率超过一半）时，在边缺席的情况下，门的错误次数比 BIC 更多。一个尚未测试的可能原因是：有 8 条边时，单个数据集很难确定 $\pi$，其在网格上的最优值常常偏高。若已知边的比例，应直接提供这一比例。
 
-EM 对该网格（同脚本，每行 40 个数据集，独立输入，从 $\pi = \tfrac12$ 与方差 1 开始，无 `counts`，至多 1000 步）：
+EM 与该网格的比较（同脚本，每行 40 个数据集，独立输入，从 $\pi = \tfrac12$ 与方差 1 开始，无 `counts`，至多 1000 步）：
 
 | $n$ | weights present | nats below the best grid point: least | median | steps: median | most | not converged |
 |---|---|---|---|---|---|---|
@@ -80,15 +79,15 @@ EM 对该网格（同脚本，每行 40 个数据集，独立输入，从 $\pi =
 | 100 | 4 of 8 | 0.011 | 0.150 | 10 | 54 | 0 |
 | 100 | 8 of 8 | 0.060 | 0.674 | 15 | 116 | 0 |
 
-EM 从未优于网格上的最佳点；再增加两个起点（$\pi = 0.1$ 和 $0.9$）也至多只改善 0.003 nats。
+EM 的最终证据从未高于网格上的最佳点；再增加两个起点（$\pi = 0.1$ 和 $0.9$）也至多只使证据提高 0.003 nats。
 
 ## 限制
 
 - 只要权重的边缘分布是精确的，该比值就精确，例如线性高斯因子构成的树。有环或使用 EP 时，比值使用近似边缘分布。
 - 权重必须是图中的变量，并以已知输入线性进入模型。未知权重与未知隐变量的乘积（如因子分析）没有这种边缘分布（S8）。
 - 噪声维持给定值不变。
-- 如果舍入导致 EM 的某一步增大目标值，`fit_edge_gates` 会停在前一步。若增大量至多为 `tol` 乘 $\max(1,|F|)$（其中 `tol` 至多取 `Float64` 的 $\sqrt\epsilon$），`converged` 为 `true`；更大则为 `false`。矩按相对均值的偏差计算，因此远离零的权重仍保留其方差（LP-124, 11 和 12）。
-- 门的赔率由差值 $m-\mu$ 和 $P-S$ 计算，因此不提供信息的数据会使先验概率保持不变，无论 $\mu$ 多大（LP-124, 64）。这些项也可能相消，因此当 $\mu^\top P^{-1}\mu+m^\top S^{-1}m$ 的大小超过 $5\cdot10^6$ 时，改用 `BigFloat` 计算各集合，精度位数按这些项的需要设置，速度会更慢（70、91）；`Float32` 输入则按 `Float64` 计算。赔率的精度不可能超过输入：仅 $S$ 和 $P$ 的舍入就会使对数赔率移动约 $\epsilon\,\mu^\top P^{-1}\mu$，在 `Float64` 的 $\mu=10^8\sqrt P$ 和 `Float32` 的 $3\cdot10^3\sqrt P$ 处即达到 1。`fit_edge_gates` 会重缩放板，其舍入方式相同。
+- 如果舍入导致 EM 的某一步增大目标值，`fit_edge_gates` 会停在前一步。若增大量至多为 `tol` 乘 $\max(1,|F|)$（其中 `tol` 至多取 `Float64` 的 $\sqrt\epsilon$），`converged` 为 `true`；更大则为 `false`。矩相对于各自的均值计算，因此远离零的权重仍保留其方差（LP-124, 11 和 12）。
+- 门的赔率由差值 $m-\mu$ 和 $P-S$ 计算，因此不提供信息的数据会使先验概率保持不变，无论 $\mu$ 多大（LP-124, 64）。这些项也可能相消，因此当 $\mu^\top P^{-1}\mu+m^\top S^{-1}m$ 的大小超过 $5\cdot10^6$ 时，改用 `BigFloat` 计算各集合，所用二进制位数按这些项的需要设置，速度会更慢（70、91）；`Float32` 输入则按 `Float64` 计算。赔率的精度不可能高于输入数据的精度：仅 $S$ 和 $P$ 的舍入就会使对数赔率移动约 $\epsilon\,\mu^\top P^{-1}\mu$，达到 1 的位置分别为 `Float64` 下的 $\mu=10^8\sqrt P$ 和 `Float32` 下的 $3\cdot10^3\sqrt P$。`fit_edge_gates` 会重缩放板，这一操作也会产生同样的舍入。
 - 各板必须相互独立：块之间的所有先验相关项都至多为 $\sqrt{\epsilon}$。
 - `fit_edge_gates` 会枚举集合，因此至多支持 `maxexact` 条边，而且所有边共用同一个概率和同一个尺度。
 - `gated_marginals` 要求权重是图中的变量，而不是聚类内部的量。

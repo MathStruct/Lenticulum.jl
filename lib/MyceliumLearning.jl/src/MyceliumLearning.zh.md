@@ -1,6 +1,6 @@
 #implementation #overview
 
-> **MyceliumLearning** 包含所有用于改变因子图参数的功能：自由能的梯度、期望最大化与优化器步。它于
+> **MyceliumLearning** 包含改变因子图参数所需的功能：自由能的梯度、期望最大化与优化器步。它于
 > 2026 年 11 月从 Mycelium 拆分（[[Refactor 2026-11]]）；Mycelium 推断，本包学习。
 
 > 来源：代码：`MyceliumLearning.jl`；测试：`lib/MyceliumLearning.jl/test/`，以及 `lib/Lenticulum.jl/test/` 的学习测试（`lp020.jl`、`lp021.jl`、`em.jl`、`gaussian_oracle.jl`）
@@ -14,14 +14,14 @@
 | `graph_adjoint.jl` | 收敛的消息不动点的隐式伴随 | [[graph_adjoint]] |
 | `em.jl` | `em_step`、`fit_em`、`m_step` 钩子 | [[em]] |
 | `sample_gradient.jl` | 对 `SampleBuffer` 的样本取平均的梯度 | [[sample_gradient]] |
-| `energy_discrepancy.jl` | 用于学得能量的损失，该能量并不是其数据的归一化密度 | [[energy_discrepancy]] |
+| `energy_discrepancy.jl` | 针对某个学得能量的损失，该能量并非其数据的归一化密度 | [[energy_discrepancy]] |
 | `energy_level.jl` | 使能量成为归一化密度的常数及其标准误 | [[energy_level]] |
 
 ## 边界
 
-Mycelium 不依赖这个包。这个包把它用到的 Mycelium 名称——包括内部名称——放在 `MyceliumLearning.jl` 顶部的一个显式列表里导入；该列表由源码生成，需要新名称时手工扩充。
+Mycelium 不依赖这个包。这个包在 `MyceliumLearning.jl` 顶部的一个显式列表中导入所用的 Mycelium 名称（包括内部名称）；该列表由源码生成，需要新名称时手工扩充。
 
-因推断需要，或因因子类型在此扩展而留在 Mycelium 的内容：
+以下内容留在 Mycelium 中，因为推断需要它们，或因子类型会在那里扩展它们：
 
 - 钩子 `factor_belief`、`belief_free_energy`、`factor_beliefs`、`belief_free_energies`
   （一个因子在给定信念下的信念与自由能）；
@@ -30,7 +30,7 @@ Mycelium 不依赖这个包。这个包把它用到的 Mycelium 名称——包�
 - 更新规则 `GradientDescent`、`Momentum`、`Nesterov` 与 `OptimiserFactor`（一个发出参数值的因子）；
 - 冻结坐标的扁平向量辅助函数（`_gather_active`、`_mask_gradient`）。
 
-因子类型若在 Mycelium 中实现两个信念钩子（用于梯度）和 `MyceliumLearning.m_step`（用于 EM），即加入学习。
+因子类型通过在 Mycelium 中实现两个信念钩子（用于梯度）和 `MyceliumLearning.m_step`（用于 EM）来接入学习。
 
 ## 它做不到什么
 
@@ -42,4 +42,4 @@ Mycelium 不依赖这个包。这个包把它用到的 Mycelium 名称——包�
 
 ## 设备数组（Q7）
 
-Adapt 是直接依赖，用于在后端之间搬运矩统计量。
+Adapt 是直接依赖，用于在后端之间传递矩统计量。

@@ -10,7 +10,7 @@ GMRES 在当前仿射 Krylov 空间上最小化残差。它通过两遍
 Gram–Schmidt 构建 Arnoldi 基，并用 Givens 旋转求解小型最小二乘问题。估计残差可以结束一轮，但收敛与否由更新后迭代点处的真实残差决定。
 
 左近似逆 $M$ 把一轮开始时的残差映射为
-$M(b-Ax)$。右近似逆 $N$ 把本轮修正映射回原始坐标。Arnoldi 算子为 $MAN$，省略的一侧按恒等算子处理。对于左预条件子，轮内估计在轮开始时按
+$M(b-Ax)$。右近似逆 $N$ 把本轮修正映射回原始坐标。Arnoldi 算子为 $MAN$，省略的任一侧都视为恒等算子。对于左预条件子，轮内估计在轮开始时按
 $\lVert M(b-Ax)\rVert/\lVert b-Ax\rVert$ 缩放 D2 界。更新后，用一次原算子乘积重新计算 $b-Ax$，将其范数写入报告，并与尺度为 $\lVert b\rVert$ 的 D2 界比较。因此，达到目标的估计仍可能触发再一次重启。原来的无预条件路径使用与之前相同的乘积。
 
 Arnoldi 分解中止的判据按正交化前的算子乘积作相对度量，因此方程组重缩放不会改变这一检验。奇异的三角步返回该轮已完成列中最优的迭代点。
@@ -31,7 +31,7 @@ Paige–Saunders MINRES 在实对称或复 Hermitian 算子（包括不定方程
 Krylov 空间上最小化残差。三项 Lanczos 递推使用共轭内积的实部计算三对角矩阵的对角元。每一新列由前两个
 Givens 旋转和一个新旋转约化；所得的两个上对角元和对角元再与前两个方向一起给出下一个搜索方向。当前 Givens 旋转既对该方向上的步加权，也更新残差估计。只有当前的 Lanczos 向量、搜索方向和迭代点使用右端项后端上的向量存储。
 
-对于非零右端项，在起始迭代点作一次算子乘积来初始化残差。每轮结束时，只要估计满足 D2 界，或 Lanczos 分解中止，或步数预算耗尽，求解器都会再作一次乘积，检查真实残差。若真实残差未达到该界，且预算仍足，变更后的迭代点会以该残差开始新一轮；迭代点不变则判定停滞。报告分别统计 Lanczos 步数和全部乘积次数，标量决策使用原始值。
+对于非零右端项，在起始迭代点作一次算子乘积来初始化残差。在每轮结束时，如果估计满足 D2 界，或 Lanczos 分解中止，或步数预算耗尽，求解器会再作一次乘积来检查真实残差。若真实残差未达到该界，只要预算尚存，改变后的迭代点就会以该残差开始新一轮；迭代点不变则判定为停滞。报告分别统计 Lanczos 步数和全部乘积次数，标量决策使用原始值。
 
 MINRES 假设算子具有 Hermitian 对称性；若假设不成立，则由真实残差评判所得迭代点。当前实现只支持无预条件方程组；预条件变体要求预条件子对称正定。
 
@@ -109,7 +109,7 @@ MINRES 改动其向量，因此 Zygote 行记录为失败测试。
 | `linsolve/GMRES` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | pass |
 | `linsolve/MINRES` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | pass |
 | `linsolve/KrylovJL` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | broken: mutation/unsupported construct |
-| `solve_root/Picard` | broken: mutation/unsupported construct（自 Q11b 缓存起） | pass | broken: mutation/unsupported construct | pass |
+| `solve_root/Picard` | broken: mutation/unsupported construct (since the Q11b cache) | pass | broken: mutation/unsupported construct | pass |
 | `solve_root/Broyden` | broken: differentiates through a solver loop | pass | broken: mutation/unsupported construct | pass |
 | `solve_columns/NewtonDescent` | broken: differentiates through a solver loop | pass | broken: mutation/unsupported construct | pass |
 
@@ -142,6 +142,6 @@ MINRES 沿用其无预条件递推。求根求解器也有缓存（Q11b，`roots
 ## 复数求解（LP-113）
 
 ForwardDiff 的复 GMRES 旋转由两个条目的模的平方构成缩放范数，因此原始值为零的条目不会引入 NaN 导数。`LP-113 IS-H1`
-将实部和虚部 `partial` 与稠密求解比较。稠密 Cholesky 对复输入使用 Hermitian 包装，以便正确共轭存储的三角元素。非 Hermitian 复矩阵（例如复对称矩阵）仍会被拒绝：分解失败、`x = 0`，报告不是 `:converged`；没有该防护时，按其中一个三角作 Hermitian 读取会完成分解，并返回调用者从未传入的矩阵的解（GLM 对
+将实部和虚部 `partial` 与稠密求解比较。稠密 Cholesky 对复输入使用 Hermitian 包装，以便正确处理存储三角元素的共轭。非 Hermitian 复矩阵（例如复对称矩阵）仍会被拒绝：分解失败、`x = 0`，报告不是 `:converged`；没有该防护时，按其中一个三角作 Hermitian 读取会完成分解，并返回调用者从未传入的矩阵的解（GLM 对
 Q29 的评审）。`LP-113 IS-H3` 将复 HPD 和实 SPD
 求解与稠密参考比较，并检查对 `[2 im; im 2]` 的拒绝。
