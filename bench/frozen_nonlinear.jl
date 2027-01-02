@@ -338,10 +338,11 @@ end
 copy_net(f::Net) = Net(copy.(f.p))
 """
 Joint retraining: from the two models and the bridge, maximum likelihood of the pairs for both decoders and the bridge together,
-with the codes summed over the nodes. The number of steps is chosen on a quarter of the pairs.
+with the codes summed over the nodes. The number of steps is chosen on a quarter of the pairs, in a run that starts from a bridge
+fitted without that quarter: otherwise it has been seen, and no step looks better than it.
 """
-function retrain(A::Model, B::Model, bridge::Bridge, X, Y; steps = SMOKE ? 20 : 150, rate = 0.003)
-    function run(x, y, todo, watch)
+function retrain(A::Model, B::Model, bridge::Bridge, X, Y; steps = SMOKE ? 20 : 300, rate = 0.003)
+    function run(bridge, x, y, todo, watch)
         nets, v, o, b = (copy_net(A.decoder), copy_net(B.decoder)), [A.noise, B.noise], (Adam(A.decoder), Adam(B.decoder)), bridge
         N = size(x, 2)
         losses = Float64[]
@@ -367,9 +368,11 @@ function retrain(A::Model, B::Model, bridge::Bridge, X, Y; steps = SMOKE ? 20 : 
         return (Model(nets[1], v[1], A.encoder, A.turn), Model(nets[2], v[2], B.encoder, B.turn), b, losses)
     end
     q = max(1, size(X, 2) ÷ 4)
-    losses = run(X[:, q+1:end], Y[:, q+1:end], steps, (X[:, 1:q], Y[:, 1:q]))[4]
+    x, y = X[:, q+1:end], Y[:, q+1:end]
+    unseen = fit_bridge(Xoshiro(size(X, 2)), divided(exact_posterior(A, x), 0), divided(exact_posterior(B, y), 0), length(bridge.w))
+    losses = run(unseen, x, y, steps, (X[:, 1:q], Y[:, 1:q]))[4]
     chosen = 10 * (argmin(losses) - 1)
-    return (run(X, Y, chosen, nothing)[1:3]..., chosen)
+    return (run(bridge, X, Y, chosen, nothing)[1:3]..., chosen)
 end
 
 # ── the experiments ──────────────────────────────────────────────────────────────────────────────
