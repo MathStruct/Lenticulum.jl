@@ -1,0 +1,721 @@
+law	seed	arm	reading	f1	recall	precision	answered_empty	recall_outer	recall_crossing
+D-curve	1	one	minima	0.88596	1.0	0.79528	1.0	NaN	NaN
+D-curve	1	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	1	one	minima, best	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	1	split	zeros	0.90403	0.98	0.83898	0.0	NaN	NaN
+D-curve	1	split	minima	0.68285	0.97	0.52688	1.0	NaN	NaN
+D-curve	1	split	minima, 95 %	0.95595	0.97	0.94231	0.0	NaN	NaN
+D-curve	1	split	minima, best	0.95595	0.97	0.94231	0.0	NaN	NaN
+D-curve	1	split-0	zeros	0.90403	0.98	0.83898	0.0	NaN	NaN
+D-curve	1	split-0	minima	0.80648	0.97	0.69014	1.0	NaN	NaN
+D-curve	1	split-0	minima, 95 %	0.95595	0.97	0.94231	0.0	NaN	NaN
+D-curve	1	split-0	minima, best	0.95595	0.97	0.94231	0.0	NaN	NaN
+D-curve	1	joint	zeros	0.99029	1.0	0.98077	0.0	NaN	NaN
+D-curve	1	joint	minima	0.86834	0.98	0.77953	1.0	NaN	NaN
+D-curve	1	joint	minima, 95 %	0.9801	0.98	0.9802	0.0	NaN	NaN
+D-curve	1	joint	minima, best	0.9801	0.98	0.9802	0.0	NaN	NaN
+D-curve	1	mixture	minima	0.39912	0.95	0.25263	1.0	NaN	NaN
+D-curve	1	mixture	minima, 95 %	0.90047	0.95	0.85586	0.11538	NaN	NaN
+D-curve	1	mixture	minima, best	0.92683	0.95	0.90476	0.0	NaN	NaN
+circles 90/10	1	one	minima	0.92969	0.99167	0.875	1.0	0.9875	NaN
+circles 90/10	1	one	minima, 95 %	0.99167	0.99167	0.99167	0.0	0.9875	NaN
+circles 90/10	1	one	minima, best	0.99167	0.99167	0.99167	0.0	0.9875	NaN
+circles 90/10	1	split	zeros	0.80702	0.95833	0.69697	1.0	0.9625	NaN
+circles 90/10	1	split	minima	0.79585	0.95833	0.68047	1.0	0.9625	NaN
+circles 90/10	1	split	minima, 95 %	0.88803	0.95833	0.82734	0.25	0.9625	NaN
+circles 90/10	1	split	minima, best	0.90476	0.95	0.86364	0.125	0.95	NaN
+circles 90/10	1	split-0	zeros	0.80702	0.95833	0.69697	1.0	0.9625	NaN
+circles 90/10	1	split-0	minima	0.83871	0.975	0.73585	1.0	0.9625	NaN
+circles 90/10	1	split-0	minima, 95 %	0.98319	0.975	0.99153	0.0	0.9625	NaN
+circles 90/10	1	split-0	minima, best	0.98319	0.975	0.99153	0.0	0.9625	NaN
+circles 90/10	1	joint	zeros	0.97915	0.975	0.98333	0.0	0.975	NaN
+circles 90/10	1	joint	minima	0.92969	0.99167	0.875	1.0	0.9875	NaN
+circles 90/10	1	joint	minima, 95 %	0.98745	0.98333	0.9916	0.0	0.975	NaN
+circles 90/10	1	joint	minima, best	0.99167	0.99167	0.99167	0.0	0.9875	NaN
+circles 90/10	1	mixture	minima	0.33469	0.34167	0.328	1.0	0.025	NaN
+circles 90/10	1	mixture	minima, 95 %	0.33898	0.33333	0.34483	0.0	0.0125	NaN
+circles 90/10	1	mixture	minima, best	0.48148	0.325	0.92857	0.0	0.0	NaN
+circles 99/1	1	one	minima	0.94444	0.99167	0.90152	1.0	0.9875	NaN
+circles 99/1	1	one	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	1	one	minima, best	0.98347	0.99167	0.97541	0.0	0.9875	NaN
+circles 99/1	1	split	zeros	0.71378	0.84167	0.61963	1.0	0.825	NaN
+circles 99/1	1	split	minima	0.72789	0.89167	0.61494	1.0	0.85	NaN
+circles 99/1	1	split	minima, 95 %	0.46154	0.325	0.79592	0.0	0.0	NaN
+circles 99/1	1	split	minima, best	0.76087	0.875	0.67308	0.0	0.825	NaN
+circles 99/1	1	split-0	zeros	0.71378	0.84167	0.61963	1.0	0.825	NaN
+circles 99/1	1	split-0	minima	0.79412	0.9	0.71053	1.0	0.85	NaN
+circles 99/1	1	split-0	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	1	split-0	minima, best	0.8547	0.83333	0.87719	0.0	0.75	NaN
+circles 99/1	1	joint	zeros	0.97915	0.975	0.98333	0.0	0.9875	NaN
+circles 99/1	1	joint	minima	0.92969	0.99167	0.875	1.0	0.9875	NaN
+circles 99/1	1	joint	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	1	joint	minima, best	0.98755	0.99167	0.98347	0.0	0.9875	NaN
+circles 99/1	1	mixture	minima	0.304	0.31667	0.29231	1.0	0.0	NaN
+circles 99/1	1	mixture	minima, 95 %	0.45783	0.31667	0.82609	0.0	0.0	NaN
+circles 99/1	1	mixture	minima, best	0.46626	0.31667	0.88372	0.0	0.0	NaN
+lemniscate	1	one	minima	0.84091	0.94872	0.7551	1.0	NaN	1.0
+lemniscate	1	one	minima, 95 %	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	1	one	minima, best	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	1	split	zeros	0.724	0.87179	0.61905	0.5	NaN	0.75
+lemniscate	1	split	minima	0.62672	0.89744	0.48148	1.0	NaN	0.75
+lemniscate	1	split	minima, 95 %	0.71261	0.89744	0.59091	0.5	NaN	0.75
+lemniscate	1	split	minima, best	0.71918	0.89744	0.6	0.5	NaN	0.75
+lemniscate	1	split-0	zeros	0.724	0.87179	0.61905	0.5	NaN	0.75
+lemniscate	1	split-0	minima	0.56863	0.74359	0.46032	1.0	NaN	0.33333
+lemniscate	1	split-0	minima, 95 %	0.6988	0.74359	0.65909	0.0	NaN	0.33333
+lemniscate	1	split-0	minima, best	0.71605	0.74359	0.69048	0.0	NaN	0.33333
+lemniscate	1	joint	zeros	0.62979	0.58974	0.67568	1.0	NaN	0.5
+lemniscate	1	joint	minima	0.71395	0.97436	0.56338	1.0	NaN	1.0
+lemniscate	1	joint	minima, 95 %	0.91736	0.97436	0.86667	0.0	NaN	1.0
+lemniscate	1	joint	minima, best	0.95091	0.97436	0.92857	0.0	NaN	1.0
+lemniscate	1	mixture	minima	0.49057	1.0	0.325	1.0	NaN	1.0
+lemniscate	1	mixture	minima, 95 %	0.91765	1.0	0.84783	0.0	NaN	1.0
+lemniscate	1	mixture	minima, best	0.975	1.0	0.95122	0.0	NaN	1.0
+pitchfork	1	one	minima	0.73939	1.0	0.58654	1.0	NaN	1.0
+pitchfork	1	one	minima, 95 %	0.99187	1.0	0.98387	0.0	NaN	1.0
+pitchfork	1	one	minima, best	0.99187	1.0	0.98387	0.0	NaN	1.0
+pitchfork	1	split	zeros	0.80786	0.98361	0.68539	0.75	NaN	1.0
+pitchfork	1	split	minima	0.75159	0.96721	0.61458	1.0	NaN	1.0
+pitchfork	1	split	minima, 95 %	0.92187	0.96721	0.8806	0.1875	NaN	1.0
+pitchfork	1	split	minima, best	0.95161	0.96721	0.93651	0.0625	NaN	1.0
+pitchfork	1	split-0	zeros	0.80786	0.98361	0.68539	0.75	NaN	1.0
+pitchfork	1	split-0	minima	0.79221	1.0	0.65591	1.0	NaN	1.0
+pitchfork	1	split-0	minima, 95 %	0.99187	1.0	0.98387	0.0	NaN	1.0
+pitchfork	1	split-0	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	1	joint	zeros	0.61635	0.80328	0.5	1.0	NaN	0.66667
+pitchfork	1	joint	minima	0.68358	0.98361	0.52381	1.0	NaN	0.88889
+pitchfork	1	joint	minima, 95 %	0.94218	0.98361	0.90411	0.0	NaN	0.88889
+pitchfork	1	joint	minima, best	0.94896	0.98361	0.91667	0.0	NaN	0.88889
+pitchfork	1	mixture	minima	0.39375	1.0	0.24514	1.0	NaN	1.0
+pitchfork	1	mixture	minima, 95 %	0.98387	1.0	0.96825	0.0	NaN	1.0
+pitchfork	1	mixture	minima, best	0.98387	1.0	0.96825	0.0	NaN	1.0
+D-curve	2	one	minima	0.88496	1.0	0.79365	1.0	NaN	NaN
+D-curve	2	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	2	one	minima, best	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	2	split	zeros	0.9703	0.98	0.96078	0.0	NaN	NaN
+D-curve	2	split	minima	0.86463	0.99	0.76744	1.0	NaN	NaN
+D-curve	2	split	minima, 95 %	0.98507	0.99	0.9802	0.0	NaN	NaN
+D-curve	2	split	minima, best	0.98507	0.99	0.9802	0.0	NaN	NaN
+D-curve	2	split-0	zeros	0.9703	0.98	0.96078	0.0	NaN	NaN
+D-curve	2	split-0	minima	0.88596	1.0	0.79528	1.0	NaN	NaN
+D-curve	2	split-0	minima, 95 %	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	2	split-0	minima, best	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	2	joint	zeros	0.64818	0.64	0.65657	0.84615	NaN	NaN
+D-curve	2	joint	minima	0.79439	0.97	0.67262	1.0	NaN	NaN
+D-curve	2	joint	minima, 95 %	0.92767	0.97	0.88889	0.0	NaN	NaN
+D-curve	2	joint	minima, best	0.96612	0.97	0.96226	0.0	NaN	NaN
+D-curve	2	mixture	minima	0.41525	0.98	0.26344	1.0	NaN	NaN
+D-curve	2	mixture	minima, 95 %	0.92019	0.98	0.86726	0.076923	NaN	NaN
+D-curve	2	mixture	minima, best	0.9561	0.98	0.93333	0.0	NaN	NaN
+circles 90/10	2	one	minima	0.91538	0.99167	0.85	1.0	0.9875	NaN
+circles 90/10	2	one	minima, 95 %	0.98347	0.99167	0.97541	0.0	0.9875	NaN
+circles 90/10	2	one	minima, best	0.98347	0.99167	0.97541	0.0	0.9875	NaN
+circles 90/10	2	split	zeros	0.96694	0.975	0.95902	0.0	0.975	NaN
+circles 90/10	2	split	minima	0.92607	0.99167	0.86861	1.0	0.9875	NaN
+circles 90/10	2	split	minima, 95 %	0.96104	0.925	1.0	0.0	0.8875	NaN
+circles 90/10	2	split	minima, best	0.99167	0.99167	0.99167	0.0	0.9875	NaN
+circles 90/10	2	split-0	zeros	0.96694	0.975	0.95902	0.0	0.975	NaN
+circles 90/10	2	split-0	minima	0.92607	0.99167	0.86861	1.0	0.9875	NaN
+circles 90/10	2	split-0	minima, 95 %	0.96104	0.925	1.0	0.0	0.8875	NaN
+circles 90/10	2	split-0	minima, best	0.99582	0.99167	1.0	0.0	0.9875	NaN
+circles 90/10	2	joint	zeros	0.99582	0.99167	1.0	0.0	0.9875	NaN
+circles 90/10	2	joint	minima	0.9375	1.0	0.88235	1.0	1.0	NaN
+circles 90/10	2	joint	minima, 95 %	0.99582	0.99167	1.0	0.0	0.9875	NaN
+circles 90/10	2	joint	minima, best	1.0	1.0	1.0	0.0	1.0	NaN
+circles 90/10	2	mixture	minima	0.36431	0.40833	0.32886	1.0	0.1875	NaN
+circles 90/10	2	mixture	minima, 95 %	0.38247	0.4	0.36641	0.25	0.175	NaN
+circles 90/10	2	mixture	minima, best	0.48387	0.375	0.68182	0.0	0.1375	NaN
+circles 99/1	2	one	minima	0.93651	0.98333	0.89394	1.0	0.975	NaN
+circles 99/1	2	one	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	2	one	minima, best	0.98333	0.98333	0.98333	0.0	0.975	NaN
+circles 99/1	2	split	zeros	0.96283	0.96667	0.95902	0.0	0.95	NaN
+circles 99/1	2	split	minima	0.91051	0.975	0.85401	1.0	0.9625	NaN
+circles 99/1	2	split	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	2	split	minima, best	0.97908	0.975	0.98319	0.0	0.9625	NaN
+circles 99/1	2	split-0	zeros	0.96283	0.96667	0.95902	0.0	0.95	NaN
+circles 99/1	2	split-0	minima	0.90625	0.96667	0.85294	1.0	0.95	NaN
+circles 99/1	2	split-0	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	2	split-0	minima, best	0.97479	0.96667	0.98305	0.0	0.95	NaN
+circles 99/1	2	joint	zeros	0.57556	0.58333	0.568	1.0	0.55	NaN
+circles 99/1	2	joint	minima	0.72222	0.8	0.65823	1.0	0.7	NaN
+circles 99/1	2	joint	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	2	joint	minima, best	0.75776	0.78333	0.73381	0.375	0.675	NaN
+circles 99/1	2	mixture	minima	0.29703	0.41667	0.23077	1.0	0.15	NaN
+circles 99/1	2	mixture	minima, 95 %	0.45307	0.31667	0.79592	0.0	0.0	NaN
+circles 99/1	2	mixture	minima, best	0.46385	0.31667	0.86667	0.0	0.0	NaN
+lemniscate	2	one	minima	0.84394	0.94872	0.76	1.0	NaN	1.0
+lemniscate	2	one	minima, 95 %	0.92622	0.94872	0.90476	0.0	NaN	1.0
+lemniscate	2	one	minima, best	0.92622	0.94872	0.90476	0.0	NaN	1.0
+lemniscate	2	split	zeros	0.93671	0.94872	0.925	0.0	NaN	1.0
+lemniscate	2	split	minima	0.84091	0.94872	0.7551	1.0	NaN	1.0
+lemniscate	2	split	minima, 95 %	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	2	split	minima, best	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	2	split-0	zeros	0.93671	0.94872	0.925	0.0	NaN	1.0
+lemniscate	2	split-0	minima	0.86364	0.97436	0.77551	1.0	NaN	1.0
+lemniscate	2	split-0	minima, 95 %	0.95	0.97436	0.92683	0.0	NaN	1.0
+lemniscate	2	split-0	minima, best	0.95	0.97436	0.92683	0.0	NaN	1.0
+lemniscate	2	joint	zeros	0.55767	0.51282	0.61111	0.5	NaN	0.5
+lemniscate	2	joint	minima	0.74981	0.97436	0.60938	1.0	NaN	1.0
+lemniscate	2	joint	minima, 95 %	0.91736	0.97436	0.86667	0.0	NaN	1.0
+lemniscate	2	joint	minima, best	0.92828	0.97436	0.88636	0.0	NaN	1.0
+lemniscate	2	mixture	minima	0.49057	1.0	0.325	1.0	NaN	1.0
+lemniscate	2	mixture	minima, 95 %	0.91765	1.0	0.84783	0.0	NaN	1.0
+lemniscate	2	mixture	minima, best	0.97436	0.97436	0.97436	0.0	NaN	1.0
+pitchfork	2	one	minima	0.73939	1.0	0.58654	1.0	NaN	1.0
+pitchfork	2	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	2	one	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	2	split	zeros	0.80263	1.0	0.67033	0.75	NaN	1.0
+pitchfork	2	split	minima	0.75472	0.98361	0.61224	1.0	NaN	1.0
+pitchfork	2	split	minima, 95 %	0.93023	0.98361	0.88235	0.125	NaN	1.0
+pitchfork	2	split	minima, best	0.96774	0.98361	0.95238	0.0	NaN	1.0
+pitchfork	2	split-0	zeros	0.80263	1.0	0.67033	0.75	NaN	1.0
+pitchfork	2	split-0	minima	0.77419	0.98361	0.6383	1.0	NaN	1.0
+pitchfork	2	split-0	minima, 95 %	0.97561	0.98361	0.96774	0.0	NaN	1.0
+pitchfork	2	split-0	minima, best	0.98361	0.98361	0.98361	0.0	NaN	1.0
+pitchfork	2	joint	zeros	0.55629	0.68852	0.46667	0.5	NaN	0.55556
+pitchfork	2	joint	minima	0.67692	1.0	0.51163	1.0	NaN	1.0
+pitchfork	2	joint	minima, 95 %	0.87922	0.98361	0.79487	0.0	NaN	1.0
+pitchfork	2	joint	minima, best	0.928	0.95082	0.90625	0.0	NaN	1.0
+pitchfork	2	mixture	minima	0.37288	1.0	0.22917	1.0	NaN	1.0
+pitchfork	2	mixture	minima, 95 %	0.97674	1.0	0.95455	0.1875	NaN	1.0
+pitchfork	2	mixture	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+D-curve	3	one	minima	0.88496	1.0	0.79365	1.0	NaN	NaN
+D-curve	3	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	3	one	minima, best	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	3	split	zeros	0.77189	0.99	0.63253	0.61538	NaN	NaN
+D-curve	3	split	minima	0.71932	0.98	0.56818	1.0	NaN	NaN
+D-curve	3	split	minima, 95 %	0.9522	0.98	0.92593	0.0	NaN	NaN
+D-curve	3	split	minima, best	0.96497	0.96	0.97	0.0	NaN	NaN
+D-curve	3	split-0	zeros	0.77189	0.99	0.63253	0.61538	NaN	NaN
+D-curve	3	split-0	minima	0.76562	0.98	0.62821	1.0	NaN	NaN
+D-curve	3	split-0	minima, 95 %	0.98	0.98	0.98	0.0	NaN	NaN
+D-curve	3	split-0	minima, best	0.98	0.98	0.98	0.0	NaN	NaN
+D-curve	3	joint	zeros	0.77131	0.82	0.72807	0.30769	NaN	NaN
+D-curve	3	joint	minima	0.80315	1.0	0.67105	1.0	NaN	NaN
+D-curve	3	joint	minima, 95 %	0.98537	1.0	0.97115	0.0	NaN	NaN
+D-curve	3	joint	minima, best	0.9902	1.0	0.98058	0.0	NaN	NaN
+D-curve	3	mixture	minima	0.41348	0.97	0.26273	1.0	NaN	NaN
+D-curve	3	mixture	minima, 95 %	0.90728	0.97	0.85217	0.11538	NaN	NaN
+D-curve	3	mixture	minima, best	0.94672	0.97	0.92453	0.0	NaN	NaN
+circles 90/10	3	one	minima	0.92913	0.98333	0.8806	1.0	0.975	NaN
+circles 90/10	3	one	minima, 95 %	0.86512	0.775	0.97895	0.0	0.6625	NaN
+circles 90/10	3	one	minima, best	0.98333	0.98333	0.98333	0.0	0.975	NaN
+circles 90/10	3	split	zeros	0.97915	0.975	0.98333	0.0	0.975	NaN
+circles 90/10	3	split	minima	0.94071	0.99167	0.89474	1.0	0.9875	NaN
+circles 90/10	3	split	minima, 95 %	0.96137	0.93333	0.99115	0.0	0.9	NaN
+circles 90/10	3	split	minima, best	0.99167	0.99167	0.99167	0.0	0.9875	NaN
+circles 90/10	3	split-0	zeros	0.97915	0.975	0.98333	0.0	0.975	NaN
+circles 90/10	3	split-0	minima	0.94071	0.99167	0.89474	1.0	0.9875	NaN
+circles 90/10	3	split-0	minima, 95 %	0.9569	0.925	0.99107	0.0	0.8875	NaN
+circles 90/10	3	split-0	minima, best	0.99167	0.99167	0.99167	0.0	0.9875	NaN
+circles 90/10	3	joint	zeros	0.97548	0.98333	0.96774	0.0	0.975	NaN
+circles 90/10	3	joint	minima	0.93701	0.99167	0.88806	1.0	0.9875	NaN
+circles 90/10	3	joint	minima, 95 %	0.9661	0.95	0.98276	0.0	0.925	NaN
+circles 90/10	3	joint	minima, best	0.98755	0.99167	0.98347	0.0	0.9875	NaN
+circles 90/10	3	mixture	minima	0.31496	0.33333	0.29851	1.0	0.05	NaN
+circles 90/10	3	mixture	minima, 95 %	0.33613	0.33333	0.33898	0.375	0.05	NaN
+circles 90/10	3	mixture	minima, best	0.44444	0.3	0.85714	0.0	0.0	NaN
+circles 99/1	3	one	minima	0.93651	0.98333	0.89394	1.0	0.975	NaN
+circles 99/1	3	one	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	3	one	minima, best	0.98333	0.98333	0.98333	0.0	0.975	NaN
+circles 99/1	3	split	zeros	0.98748	0.98333	0.99167	0.0	0.975	NaN
+circles 99/1	3	split	minima	0.92913	0.98333	0.8806	1.0	0.975	NaN
+circles 99/1	3	split	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	3	split	minima, best	0.98745	0.98333	0.9916	0.0	0.975	NaN
+circles 99/1	3	split-0	zeros	0.98748	0.98333	0.99167	0.0	0.975	NaN
+circles 99/1	3	split-0	minima	0.92913	0.98333	0.8806	1.0	0.975	NaN
+circles 99/1	3	split-0	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	3	split-0	minima, best	0.98745	0.98333	0.9916	0.0	0.975	NaN
+circles 99/1	3	joint	zeros	0.84999	0.89167	0.81203	0.5	0.9	NaN
+circles 99/1	3	joint	minima	0.84185	0.925	0.77241	1.0	0.8875	NaN
+circles 99/1	3	joint	minima, 95 %	0.48235	0.33333	0.87234	0.0	0.0	NaN
+circles 99/1	3	joint	minima, best	0.89118	0.88333	0.89916	0.0	0.825	NaN
+circles 99/1	3	mixture	minima	0.30952	0.325	0.29545	1.0	0.0125	NaN
+circles 99/1	3	mixture	minima, 95 %	0.45783	0.31667	0.82609	0.0	0.0	NaN
+circles 99/1	3	mixture	minima, best	0.46914	0.31667	0.90476	0.0	0.0	NaN
+lemniscate	3	one	minima	0.84394	0.94872	0.76	1.0	NaN	1.0
+lemniscate	3	one	minima, 95 %	0.92622	0.94872	0.90476	0.0	NaN	1.0
+lemniscate	3	one	minima, best	0.92622	0.94872	0.90476	0.0	NaN	1.0
+lemniscate	3	split	zeros	0.97368	0.94872	1.0	0.0	NaN	1.0
+lemniscate	3	split	minima	0.86364	0.97436	0.77551	1.0	NaN	1.0
+lemniscate	3	split	minima, 95 %	0.95	0.97436	0.92683	0.0	NaN	1.0
+lemniscate	3	split	minima, best	0.97436	0.97436	0.97436	0.0	NaN	1.0
+lemniscate	3	split-0	zeros	0.97368	0.94872	1.0	0.0	NaN	1.0
+lemniscate	3	split-0	minima	0.90909	1.0	0.83333	1.0	NaN	1.0
+lemniscate	3	split-0	minima, 95 %	1.0	1.0	1.0	0.0	NaN	1.0
+lemniscate	3	split-0	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+lemniscate	3	joint	zeros	0.73938	0.92308	0.61667	0.5	NaN	1.0
+lemniscate	3	joint	minima	0.76726	0.94872	0.64407	1.0	NaN	1.0
+lemniscate	3	joint	minima, 95 %	0.89355	0.94872	0.84444	0.0	NaN	1.0
+lemniscate	3	joint	minima, best	0.90418	0.94872	0.86364	0.0	NaN	1.0
+lemniscate	3	mixture	minima	0.46988	1.0	0.30709	1.0	NaN	1.0
+lemniscate	3	mixture	minima, 95 %	0.92857	1.0	0.86667	0.0	NaN	1.0
+lemniscate	3	mixture	minima, best	0.975	1.0	0.95122	0.0	NaN	1.0
+pitchfork	3	one	minima	0.73054	1.0	0.57547	1.0	NaN	1.0
+pitchfork	3	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	3	one	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	3	split	zeros	0.80272	0.96721	0.68605	0.75	NaN	1.0
+pitchfork	3	split	minima	0.77207	0.98361	0.63542	1.0	NaN	1.0
+pitchfork	3	split	minima, 95 %	0.91033	0.98361	0.84722	0.125	NaN	1.0
+pitchfork	3	split	minima, best	0.95212	0.96721	0.9375	0.0625	NaN	1.0
+pitchfork	3	split-0	zeros	0.80272	0.96721	0.68605	0.75	NaN	1.0
+pitchfork	3	split-0	minima	0.77419	0.98361	0.6383	1.0	NaN	1.0
+pitchfork	3	split-0	minima, 95 %	0.96	0.98361	0.9375	0.0625	NaN	1.0
+pitchfork	3	split-0	minima, best	0.97561	0.98361	0.96774	0.0	NaN	1.0
+pitchfork	3	joint	zeros	0.6242	0.80328	0.51042	1.0	NaN	0.66667
+pitchfork	3	joint	minima	0.69074	0.98361	0.53226	1.0	NaN	1.0
+pitchfork	3	joint	minima, 95 %	0.94218	0.98361	0.90411	0.0	NaN	1.0
+pitchfork	3	joint	minima, best	0.94218	0.98361	0.90411	0.0	NaN	1.0
+pitchfork	3	mixture	minima	0.37356	1.0	0.22968	1.0	NaN	1.0
+pitchfork	3	mixture	minima, 95 %	0.96875	1.0	0.93939	0.1875	NaN	1.0
+pitchfork	3	mixture	minima, best	0.992	1.0	0.98413	0.0	NaN	1.0
+D-curve	4	one	minima	0.88596	1.0	0.79528	1.0	NaN	NaN
+D-curve	4	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	4	one	minima, best	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	4	split	zeros	0.9802	0.99	0.97059	0.0	NaN	NaN
+D-curve	4	split	minima	0.87826	1.0	0.78295	1.0	NaN	NaN
+D-curve	4	split	minima, 95 %	0.9902	1.0	0.98058	0.0	NaN	NaN
+D-curve	4	split	minima, best	0.9902	1.0	0.98058	0.0	NaN	NaN
+D-curve	4	split-0	zeros	0.9802	0.99	0.97059	0.0	NaN	NaN
+D-curve	4	split-0	minima	0.87826	1.0	0.78295	1.0	NaN	NaN
+D-curve	4	split-0	minima, 95 %	0.9902	1.0	0.98058	0.0	NaN	NaN
+D-curve	4	split-0	minima, best	0.9902	1.0	0.98058	0.0	NaN	NaN
+D-curve	4	joint	zeros	0.63874	0.61	0.67033	0.84615	NaN	NaN
+D-curve	4	joint	minima	0.82819	0.98	0.71711	1.0	NaN	NaN
+D-curve	4	joint	minima, 95 %	0.98	0.98	0.98	0.0	NaN	NaN
+D-curve	4	joint	minima, best	0.98	0.98	0.98	0.0	NaN	NaN
+D-curve	4	mixture	minima	0.41002	0.97	0.25995	1.0	NaN	NaN
+D-curve	4	mixture	minima, 95 %	0.90233	0.97	0.84348	0.038462	NaN	NaN
+D-curve	4	mixture	minima, best	0.94634	0.97	0.92381	0.0	NaN	NaN
+circles 90/10	4	one	minima	0.92607	0.99167	0.86861	1.0	0.9875	NaN
+circles 90/10	4	one	minima, 95 %	0.95726	0.93333	0.98246	0.0	0.9	NaN
+circles 90/10	4	one	minima, best	0.98755	0.99167	0.98347	0.0	0.9875	NaN
+circles 90/10	4	split	zeros	0.55705	0.69167	0.46629	1.0	0.6625	NaN
+circles 90/10	4	split	minima	0.61491	0.825	0.4901	1.0	0.75	NaN
+circles 90/10	4	split	minima, 95 %	0.70251	0.81667	0.61635	1.0	0.7375	NaN
+circles 90/10	4	split	minima, best	0.71014	0.81667	0.62821	1.0	0.7375	NaN
+circles 90/10	4	split-0	zeros	0.55705	0.69167	0.46629	1.0	0.6625	NaN
+circles 90/10	4	split-0	minima	0.64744	0.84167	0.52604	1.0	0.7625	NaN
+circles 90/10	4	split-0	minima, 95 %	0.7874	0.83333	0.74627	0.5	0.75	NaN
+circles 90/10	4	split-0	minima, best	0.7874	0.83333	0.74627	0.5	0.75	NaN
+circles 90/10	4	joint	zeros	0.66387	0.65833	0.66949	0.0	0.9875	NaN
+circles 90/10	4	joint	minima	0.92607	0.99167	0.86861	1.0	0.9875	NaN
+circles 90/10	4	joint	minima, 95 %	0.90583	0.84167	0.98058	0.0	0.7625	NaN
+circles 90/10	4	joint	minima, best	0.98755	0.99167	0.98347	0.0	0.9875	NaN
+circles 90/10	4	mixture	minima	0.33198	0.34167	0.32283	1.0	0.025	NaN
+circles 90/10	4	mixture	minima, 95 %	0.33473	0.33333	0.33613	0.125	0.0125	NaN
+circles 90/10	4	mixture	minima, best	0.47853	0.325	0.90698	0.0	0.0	NaN
+circles 99/1	4	one	minima	0.92187	0.98333	0.86765	1.0	0.975	NaN
+circles 99/1	4	one	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	4	one	minima, best	0.97925	0.98333	0.97521	0.0	0.975	NaN
+circles 99/1	4	split	zeros	0.35032	0.45833	0.28351	1.0	0.275	NaN
+circles 99/1	4	split	minima	0.37059	0.525	0.28636	1.0	0.2875	NaN
+circles 99/1	4	split	minima, 95 %	0.56667	0.425	0.85	0.0	0.1375	NaN
+circles 99/1	4	split	minima, best	0.56831	0.43333	0.8254	0.125	0.15	NaN
+circles 99/1	4	split-0	zeros	0.35032	0.45833	0.28351	1.0	0.275	NaN
+circles 99/1	4	split-0	minima	0.39514	0.54167	0.311	1.0	0.3125	NaN
+circles 99/1	4	split-0	minima, 95 %	0.55738	0.425	0.80952	0.125	0.1375	NaN
+circles 99/1	4	split-0	minima, best	0.56667	0.425	0.85	0.0	0.1375	NaN
+circles 99/1	4	joint	zeros	0.92629	0.93333	0.91935	0.0	0.9	NaN
+circles 99/1	4	joint	minima	0.9243	0.96667	0.8855	1.0	0.95	NaN
+circles 99/1	4	joint	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	4	joint	minima, best	0.97071	0.96667	0.97479	0.0	0.95	NaN
+circles 99/1	4	mixture	minima	0.3035	0.325	0.28467	1.0	0.0125	NaN
+circles 99/1	4	mixture	minima, 95 %	0.45783	0.31667	0.82609	0.0	0.0	NaN
+circles 99/1	4	mixture	minima, best	0.46914	0.31667	0.90476	0.0	0.0	NaN
+lemniscate	4	one	minima	0.84091	0.94872	0.7551	1.0	NaN	1.0
+lemniscate	4	one	minima, 95 %	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	4	one	minima, best	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	4	split	zeros	0.97368	0.94872	1.0	0.0	NaN	1.0
+lemniscate	4	split	minima	0.86364	0.97436	0.77551	1.0	NaN	1.0
+lemniscate	4	split	minima, 95 %	0.95	0.97436	0.92683	0.0	NaN	1.0
+lemniscate	4	split	minima, best	0.97436	0.97436	0.97436	0.0	NaN	1.0
+lemniscate	4	split-0	zeros	0.97368	0.94872	1.0	0.0	NaN	1.0
+lemniscate	4	split-0	minima	0.90909	1.0	0.83333	1.0	NaN	1.0
+lemniscate	4	split-0	minima, 95 %	1.0	1.0	1.0	0.0	NaN	1.0
+lemniscate	4	split-0	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+lemniscate	4	joint	zeros	0.96324	0.97436	0.95238	0.0	NaN	1.0
+lemniscate	4	joint	minima	0.86641	0.97436	0.78	1.0	NaN	1.0
+lemniscate	4	joint	minima, 95 %	0.95091	0.97436	0.92857	0.0	NaN	1.0
+lemniscate	4	joint	minima, best	0.96265	0.97436	0.95122	0.0	NaN	1.0
+lemniscate	4	mixture	minima	0.42045	0.94872	0.27007	1.0	NaN	1.0
+lemniscate	4	mixture	minima, 95 %	0.88095	0.94872	0.82222	0.125	NaN	1.0
+lemniscate	4	mixture	minima, best	0.925	0.94872	0.90244	0.0	NaN	1.0
+pitchfork	4	one	minima	0.68539	1.0	0.52137	1.0	NaN	1.0
+pitchfork	4	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	4	one	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	4	split	zeros	0.8129	1.0	0.68478	0.625	NaN	1.0
+pitchfork	4	split	minima	0.75949	0.98361	0.61856	1.0	NaN	1.0
+pitchfork	4	split	minima, 95 %	0.96	0.98361	0.9375	0.0625	NaN	1.0
+pitchfork	4	split	minima, best	0.97561	0.98361	0.96774	0.0	NaN	1.0
+pitchfork	4	split-0	zeros	0.8129	1.0	0.68478	0.625	NaN	1.0
+pitchfork	4	split-0	minima	0.75949	0.98361	0.61856	1.0	NaN	1.0
+pitchfork	4	split-0	minima, 95 %	0.97561	0.98361	0.96774	0.0	NaN	1.0
+pitchfork	4	split-0	minima, best	0.97561	0.98361	0.96774	0.0	NaN	1.0
+pitchfork	4	joint	zeros	0.66116	0.65574	0.66667	0.75	NaN	0.55556
+pitchfork	4	joint	minima	0.77457	1.0	0.63208	1.0	NaN	1.0
+pitchfork	4	joint	minima, 95 %	0.8899	0.98361	0.8125	0.0	NaN	1.0
+pitchfork	4	joint	minima, best	0.92395	0.95082	0.89855	0.0	NaN	1.0
+pitchfork	4	mixture	minima	0.35196	1.0	0.21356	1.0	NaN	1.0
+pitchfork	4	mixture	minima, 95 %	0.96124	1.0	0.92537	0.25	NaN	1.0
+pitchfork	4	mixture	minima, best	0.992	1.0	0.98413	0.0	NaN	1.0
+D-curve	5	one	minima	0.88496	1.0	0.79365	1.0	NaN	NaN
+D-curve	5	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	5	one	minima, best	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	5	split	zeros	0.98497	0.98	0.99	0.0	NaN	NaN
+D-curve	5	split	minima	0.87225	0.99	0.77953	1.0	NaN	NaN
+D-curve	5	split	minima, 95 %	0.98507	0.99	0.9802	0.0	NaN	NaN
+D-curve	5	split	minima, best	0.98507	0.99	0.9802	0.0	NaN	NaN
+D-curve	5	split-0	zeros	0.98497	0.98	0.99	0.0	NaN	NaN
+D-curve	5	split-0	minima	0.87826	1.0	0.78295	1.0	NaN	NaN
+D-curve	5	split-0	minima, 95 %	0.9902	1.0	0.98058	0.0	NaN	NaN
+D-curve	5	split-0	minima, best	0.9902	1.0	0.98058	0.0	NaN	NaN
+D-curve	5	joint	zeros	0.81517	0.86	0.77477	0.26923	NaN	NaN
+D-curve	5	joint	minima	0.827	0.98	0.71533	1.0	NaN	NaN
+D-curve	5	joint	minima, 95 %	0.98	0.98	0.98	0.0	NaN	NaN
+D-curve	5	joint	minima, best	0.98	0.98	0.98	0.0	NaN	NaN
+D-curve	5	mixture	minima	0.40336	0.96	0.25532	1.0	NaN	NaN
+D-curve	5	mixture	minima, 95 %	0.8972	0.96	0.84211	0.11538	NaN	NaN
+D-curve	5	mixture	minima, best	0.92754	0.96	0.8972	0.0	NaN	NaN
+circles 90/10	5	one	minima	0.91473	0.98333	0.85507	1.0	0.975	NaN
+circles 90/10	5	one	minima, 95 %	0.9163	0.86667	0.97196	0.0	0.8	NaN
+circles 90/10	5	one	minima, best	0.97925	0.98333	0.97521	0.0	0.975	NaN
+circles 90/10	5	split	zeros	0.97915	0.975	0.98333	0.0	0.975	NaN
+circles 90/10	5	split	minima	0.92607	0.99167	0.86861	1.0	0.9875	NaN
+circles 90/10	5	split	minima, 95 %	0.97479	0.96667	0.98305	0.0	0.95	NaN
+circles 90/10	5	split	minima, best	0.98755	0.99167	0.98347	0.0	0.9875	NaN
+circles 90/10	5	split-0	zeros	0.97915	0.975	0.98333	0.0	0.975	NaN
+circles 90/10	5	split-0	minima	0.92607	0.99167	0.86861	1.0	0.9875	NaN
+circles 90/10	5	split-0	minima, 95 %	0.97908	0.975	0.98319	0.0	0.9625	NaN
+circles 90/10	5	split-0	minima, best	0.98755	0.99167	0.98347	0.0	0.9875	NaN
+circles 90/10	5	joint	zeros	0.82213	0.86667	0.78195	0.5	0.95	NaN
+circles 90/10	5	joint	minima	0.83154	0.96667	0.72956	1.0	0.95	NaN
+circles 90/10	5	joint	minima, 95 %	0.81731	0.70833	0.96591	0.0	0.5625	NaN
+circles 90/10	5	joint	minima, best	0.94468	0.925	0.96522	0.0	0.8875	NaN
+circles 90/10	5	mixture	minima	0.32653	0.33333	0.32	1.0	0.025	NaN
+circles 90/10	5	mixture	minima, 95 %	0.33051	0.325	0.33621	0.0	0.0125	NaN
+circles 90/10	5	mixture	minima, best	0.47205	0.31667	0.92683	0.0	0.0	NaN
+circles 99/1	5	one	minima	0.94071	0.99167	0.89474	1.0	0.9875	NaN
+circles 99/1	5	one	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	5	one	minima, best	0.98755	0.99167	0.98347	0.0	0.9875	NaN
+circles 99/1	5	split	zeros	0.97109	0.975	0.96721	0.0	0.975	NaN
+circles 99/1	5	split	minima	0.9112	0.98333	0.84892	1.0	0.975	NaN
+circles 99/1	5	split	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	5	split	minima, best	0.98333	0.98333	0.98333	0.0	0.975	NaN
+circles 99/1	5	split-0	zeros	0.97109	0.975	0.96721	0.0	0.975	NaN
+circles 99/1	5	split-0	minima	0.91473	0.98333	0.85507	1.0	0.975	NaN
+circles 99/1	5	split-0	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	5	split-0	minima, best	0.98333	0.98333	0.98333	0.0	0.975	NaN
+circles 99/1	5	joint	zeros	0.054299	0.05	0.059406	0.5	0.0625	NaN
+circles 99/1	5	joint	minima	0.67969	0.725	0.63971	1.0	0.5875	NaN
+circles 99/1	5	joint	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	5	joint	minima, best	0.73543	0.68333	0.79612	0.0	0.525	NaN
+circles 99/1	5	mixture	minima	0.30952	0.325	0.29545	1.0	0.0125	NaN
+circles 99/1	5	mixture	minima, 95 %	0.45509	0.31667	0.80851	0.0	0.0	NaN
+circles 99/1	5	mixture	minima, best	0.46626	0.31667	0.88372	0.0	0.0	NaN
+lemniscate	5	one	minima	0.84394	0.94872	0.76	1.0	NaN	1.0
+lemniscate	5	one	minima, 95 %	0.92622	0.94872	0.90476	0.0	NaN	1.0
+lemniscate	5	one	minima, best	0.92622	0.94872	0.90476	0.0	NaN	1.0
+lemniscate	5	split	zeros	0.96104	0.94872	0.97368	0.0	NaN	1.0
+lemniscate	5	split	minima	0.86364	0.97436	0.77551	1.0	NaN	1.0
+lemniscate	5	split	minima, 95 %	0.95	0.97436	0.92683	0.0	NaN	1.0
+lemniscate	5	split	minima, best	0.97436	0.97436	0.97436	0.0	NaN	1.0
+lemniscate	5	split-0	zeros	0.96104	0.94872	0.97368	0.0	NaN	1.0
+lemniscate	5	split-0	minima	0.89655	1.0	0.8125	1.0	NaN	1.0
+lemniscate	5	split-0	minima, 95 %	0.98734	1.0	0.975	0.0	NaN	1.0
+lemniscate	5	split-0	minima, best	0.98734	1.0	0.975	0.0	NaN	1.0
+lemniscate	5	joint	zeros	0.52941	0.46154	0.62069	1.0	NaN	0.5
+lemniscate	5	joint	minima	0.7033	0.82051	0.61538	1.0	NaN	0.66667
+lemniscate	5	joint	minima, 95 %	0.79012	0.82051	0.7619	0.0	NaN	0.66667
+lemniscate	5	joint	minima, best	0.79012	0.82051	0.7619	0.0	NaN	0.66667
+lemniscate	5	mixture	minima	0.45714	1.0	0.2963	1.0	NaN	1.0
+lemniscate	5	mixture	minima, 95 %	0.95238	1.0	0.90909	0.0	NaN	1.0
+lemniscate	5	mixture	minima, best	0.97436	0.97436	0.97436	0.0	NaN	1.0
+pitchfork	5	one	minima	0.72619	1.0	0.57009	1.0	NaN	1.0
+pitchfork	5	one	minima, 95 %	0.99187	1.0	0.98387	0.0	NaN	1.0
+pitchfork	5	one	minima, best	0.99187	1.0	0.98387	0.0	NaN	1.0
+pitchfork	5	split	zeros	0.80822	0.96721	0.69412	0.75	NaN	1.0
+pitchfork	5	split	minima	0.76129	0.96721	0.62766	1.0	NaN	1.0
+pitchfork	5	split	minima, 95 %	0.92913	0.96721	0.89394	0.125	NaN	1.0
+pitchfork	5	split	minima, best	0.95935	0.96721	0.95161	0.0	NaN	1.0
+pitchfork	5	split-0	zeros	0.80822	0.96721	0.69412	0.75	NaN	1.0
+pitchfork	5	split-0	minima	0.79739	1.0	0.66304	1.0	NaN	1.0
+pitchfork	5	split-0	minima, 95 %	0.98387	1.0	0.96825	0.0	NaN	1.0
+pitchfork	5	split-0	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	5	joint	zeros	0.81333	1.0	0.68539	1.0	NaN	1.0
+pitchfork	5	joint	minima	0.77419	0.98361	0.6383	1.0	NaN	0.88889
+pitchfork	5	joint	minima, 95 %	0.98361	0.98361	0.98361	0.0	NaN	0.88889
+pitchfork	5	joint	minima, best	0.98361	0.98361	0.98361	0.0	NaN	0.88889
+pitchfork	5	mixture	minima	0.37101	1.0	0.22776	1.0	NaN	1.0
+pitchfork	5	mixture	minima, 95 %	0.98413	1.0	0.96875	0.125	NaN	1.0
+pitchfork	5	mixture	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+D-curve	6	one	minima	0.88496	1.0	0.79365	1.0	NaN	NaN
+D-curve	6	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	6	one	minima, best	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	6	split	zeros	0.98	0.98	0.98	0.0	NaN	NaN
+D-curve	6	split	minima	0.86842	0.99	0.77344	1.0	NaN	NaN
+D-curve	6	split	minima, 95 %	0.98507	0.99	0.9802	0.0	NaN	NaN
+D-curve	6	split	minima, best	0.98507	0.99	0.9802	0.0	NaN	NaN
+D-curve	6	split-0	zeros	0.98	0.98	0.98	0.0	NaN	NaN
+D-curve	6	split-0	minima	0.87225	0.99	0.77953	1.0	NaN	NaN
+D-curve	6	split-0	minima, 95 %	0.99	0.99	0.99	0.0	NaN	NaN
+D-curve	6	split-0	minima, best	0.99	0.99	0.99	0.0	NaN	NaN
+D-curve	6	joint	zeros	0.99029	1.0	0.98077	0.0	NaN	NaN
+D-curve	6	joint	minima	0.87438	0.99	0.78295	1.0	NaN	NaN
+D-curve	6	joint	minima, 95 %	0.98527	0.99	0.98058	0.0	NaN	NaN
+D-curve	6	joint	minima, best	0.98527	0.99	0.98058	0.0	NaN	NaN
+D-curve	6	mixture	minima	0.4177	0.98	0.26542	1.0	NaN	NaN
+D-curve	6	mixture	minima, 95 %	0.92453	0.98	0.875	0.038462	NaN	NaN
+D-curve	6	mixture	minima, best	0.9561	0.98	0.93333	0.0	NaN	NaN
+circles 90/10	6	one	minima	0.78667	0.98333	0.65556	1.0	0.975	NaN
+circles 90/10	6	one	minima, 95 %	0.95319	0.93333	0.97391	0.0	0.9	NaN
+circles 90/10	6	one	minima, best	0.97925	0.98333	0.97521	0.0	0.975	NaN
+circles 90/10	6	split	zeros	0.85824	0.93333	0.79433	0.5	0.925	NaN
+circles 90/10	6	split	minima	0.8	0.91667	0.70968	1.0	0.8875	NaN
+circles 90/10	6	split	minima, 95 %	0.84112	0.75	0.95745	0.0	0.6375	NaN
+circles 90/10	6	split	minima, best	0.8664	0.89167	0.84252	0.5	0.85	NaN
+circles 90/10	6	split-0	zeros	0.85824	0.93333	0.79433	0.5	0.925	NaN
+circles 90/10	6	split-0	minima	0.85502	0.95833	0.77181	1.0	0.95	NaN
+circles 90/10	6	split-0	minima, 95 %	0.84112	0.75	0.95745	0.0	0.6375	NaN
+circles 90/10	6	split-0	minima, best	0.92742	0.95833	0.89844	0.0	0.95	NaN
+circles 90/10	6	joint	zeros	0.98748	0.98333	0.99167	0.0	0.9875	NaN
+circles 90/10	6	joint	minima	0.94118	1.0	0.88889	1.0	1.0	NaN
+circles 90/10	6	joint	minima, 95 %	1.0	1.0	1.0	0.0	1.0	NaN
+circles 90/10	6	joint	minima, best	1.0	1.0	1.0	0.0	1.0	NaN
+circles 90/10	6	mixture	minima	0.32061	0.35	0.29577	1.0	0.05	NaN
+circles 90/10	6	mixture	minima, 95 %	0.33333	0.34167	0.3254	0.5	0.0375	NaN
+circles 90/10	6	mixture	minima, best	0.46341	0.31667	0.86364	0.0	0.0	NaN
+circles 99/1	6	one	minima	0.94444	0.99167	0.90152	1.0	0.9875	NaN
+circles 99/1	6	one	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	6	one	minima, best	0.99167	0.99167	0.99167	0.0	0.9875	NaN
+circles 99/1	6	split	zeros	0.75316	0.80833	0.70504	0.5	0.725	NaN
+circles 99/1	6	split	minima	0.71739	0.825	0.63462	1.0	0.7375	NaN
+circles 99/1	6	split	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	6	split	minima, best	0.81057	0.76667	0.85981	0.125	0.65	NaN
+circles 99/1	6	split-0	zeros	0.75316	0.80833	0.70504	0.5	0.725	NaN
+circles 99/1	6	split-0	minima	0.71111	0.8	0.64	1.0	0.7125	NaN
+circles 99/1	6	split-0	minima, 95 %	0.4875	0.325	0.975	0.0	0.0	NaN
+circles 99/1	6	split-0	minima, best	0.81778	0.76667	0.87619	0.125	0.6625	NaN
+circles 99/1	6	joint	zeros	0.97109	0.975	0.96721	0.0	0.9625	NaN
+circles 99/1	6	joint	minima	0.92963	0.98333	0.88148	1.0	0.975	NaN
+circles 99/1	6	joint	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	6	joint	minima, best	0.9834	0.98333	0.98347	0.0	0.975	NaN
+circles 99/1	6	mixture	minima	0.31621	0.33333	0.30075	1.0	0.0125	NaN
+circles 99/1	6	mixture	minima, 95 %	0.46429	0.325	0.8125	0.0	0.0	NaN
+circles 99/1	6	mixture	minima, best	0.47853	0.325	0.90698	0.0	0.0	NaN
+lemniscate	6	one	minima	0.84091	0.94872	0.7551	1.0	NaN	1.0
+lemniscate	6	one	minima, 95 %	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	6	one	minima, best	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	6	split	zeros	0.97368	0.94872	1.0	0.0	NaN	1.0
+lemniscate	6	split	minima	0.89655	1.0	0.8125	1.0	NaN	1.0
+lemniscate	6	split	minima, 95 %	0.98734	1.0	0.975	0.0	NaN	1.0
+lemniscate	6	split	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+lemniscate	6	split-0	zeros	0.97368	0.94872	1.0	0.0	NaN	1.0
+lemniscate	6	split-0	minima	0.90698	1.0	0.82979	1.0	NaN	1.0
+lemniscate	6	split-0	minima, 95 %	1.0	1.0	1.0	0.0	NaN	1.0
+lemniscate	6	split-0	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+lemniscate	6	joint	zeros	1.0	1.0	1.0	0.0	NaN	1.0
+lemniscate	6	joint	minima	0.89888	1.0	0.81633	1.0	NaN	1.0
+lemniscate	6	joint	minima, 95 %	0.98765	1.0	0.97561	0.0	NaN	1.0
+lemniscate	6	joint	minima, best	0.98765	1.0	0.97561	0.0	NaN	1.0
+lemniscate	6	mixture	minima	0.47853	1.0	0.31452	1.0	NaN	1.0
+lemniscate	6	mixture	minima, 95 %	0.90698	1.0	0.82979	0.0	NaN	1.0
+lemniscate	6	mixture	minima, best	0.98734	1.0	0.975	0.0	NaN	1.0
+pitchfork	6	one	minima	0.71345	1.0	0.55455	1.0	NaN	1.0
+pitchfork	6	one	minima, 95 %	0.99187	1.0	0.98387	0.0	NaN	1.0
+pitchfork	6	one	minima, best	0.99187	1.0	0.98387	0.0	NaN	1.0
+pitchfork	6	split	zeros	0.70133	0.95082	0.55556	0.5	NaN	0.88889
+pitchfork	6	split	minima	0.65181	0.95082	0.49587	1.0	NaN	0.88889
+pitchfork	6	split	minima, 95 %	0.78894	0.95082	0.67416	0.0625	NaN	0.88889
+pitchfork	6	split	minima, best	0.79654	0.93443	0.69412	0.0	NaN	0.88889
+pitchfork	6	split-0	zeros	0.70133	0.95082	0.55556	0.5	NaN	0.88889
+pitchfork	6	split-0	minima	0.68952	0.96721	0.53571	1.0	NaN	0.88889
+pitchfork	6	split-0	minima, 95 %	0.83314	0.96721	0.73171	0.0	NaN	0.88889
+pitchfork	6	split-0	minima, best	0.92189	0.86885	0.98182	0.0	NaN	0.88889
+pitchfork	6	joint	zeros	0.71521	0.70492	0.72581	0.75	NaN	0.66667
+pitchfork	6	joint	minima	0.77249	1.0	0.62931	1.0	NaN	1.0
+pitchfork	6	joint	minima, 95 %	0.93506	1.0	0.87805	0.0	NaN	1.0
+pitchfork	6	joint	minima, best	0.9359	1.0	0.87952	0.0	NaN	1.0
+pitchfork	6	mixture	minima	0.37389	1.0	0.22993	1.0	NaN	1.0
+pitchfork	6	mixture	minima, 95 %	0.98413	1.0	0.96875	0.125	NaN	1.0
+pitchfork	6	mixture	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+D-curve	7	one	minima	0.87611	0.99	0.78571	1.0	NaN	NaN
+D-curve	7	one	minima, 95 %	0.99	0.99	0.99	0.0	NaN	NaN
+D-curve	7	one	minima, best	0.99	0.99	0.99	0.0	NaN	NaN
+D-curve	7	split	zeros	0.77192	0.97	0.64103	0.69231	NaN	NaN
+D-curve	7	split	minima	0.76324	0.98	0.625	1.0	NaN	NaN
+D-curve	7	split	minima, 95 %	0.94321	0.98	0.90909	0.15385	NaN	NaN
+D-curve	7	split	minima, best	0.95975	0.95	0.9697	0.0	NaN	NaN
+D-curve	7	split-0	zeros	0.77192	0.97	0.64103	0.69231	NaN	NaN
+D-curve	7	split-0	minima	0.78705	0.97	0.66216	1.0	NaN	NaN
+D-curve	7	split-0	minima, 95 %	0.97015	0.97	0.9703	0.0	NaN	NaN
+D-curve	7	split-0	minima, best	0.97015	0.97	0.9703	0.0	NaN	NaN
+D-curve	7	joint	zeros	0.76712	0.84	0.70588	0.80769	NaN	NaN
+D-curve	7	joint	minima	0.80866	0.98	0.68831	1.0	NaN	NaN
+D-curve	7	joint	minima, 95 %	0.95425	0.98	0.92982	0.038462	NaN	NaN
+D-curve	7	joint	minima, best	0.96667	0.98	0.9537	0.038462	NaN	NaN
+D-curve	7	mixture	minima	0.41102	0.97	0.26075	1.0	NaN	NaN
+D-curve	7	mixture	minima, 95 %	0.91943	0.97	0.87387	0.11538	NaN	NaN
+D-curve	7	mixture	minima, best	0.9372	0.97	0.90654	0.0	NaN	NaN
+circles 90/10	7	one	minima	0.92607	0.99167	0.86861	1.0	0.9875	NaN
+circles 90/10	7	one	minima, 95 %	0.94828	0.91667	0.98214	0.0	0.875	NaN
+circles 90/10	7	one	minima, best	0.98755	0.99167	0.98347	0.0	0.9875	NaN
+circles 90/10	7	split	zeros	0.98748	0.98333	0.99167	0.0	0.9875	NaN
+circles 90/10	7	split	minima	0.93701	0.99167	0.88806	1.0	0.9875	NaN
+circles 90/10	7	split	minima, 95 %	0.98319	0.975	0.99153	0.0	0.9625	NaN
+circles 90/10	7	split	minima, best	0.99167	0.99167	0.99167	0.0	0.9875	NaN
+circles 90/10	7	split-0	zeros	0.98748	0.98333	0.99167	0.0	0.9875	NaN
+circles 90/10	7	split-0	minima	0.93701	0.99167	0.88806	1.0	0.9875	NaN
+circles 90/10	7	split-0	minima, 95 %	0.97458	0.95833	0.99138	0.0	0.9375	NaN
+circles 90/10	7	split-0	minima, best	0.99167	0.99167	0.99167	0.0	0.9875	NaN
+circles 90/10	7	joint	zeros	0.84175	0.81667	0.86842	0.0	0.9875	NaN
+circles 90/10	7	joint	minima	0.90769	0.98333	0.84286	1.0	0.975	NaN
+circles 90/10	7	joint	minima, 95 %	0.92105	0.875	0.97222	0.0	0.8125	NaN
+circles 90/10	7	joint	minima, best	0.97521	0.98333	0.96721	0.0	0.975	NaN
+circles 90/10	7	mixture	minima	0.32258	0.375	0.28302	1.0	0.1375	NaN
+circles 90/10	7	mixture	minima, 95 %	0.3719	0.375	0.36885	0.375	0.1375	NaN
+circles 90/10	7	mixture	minima, best	0.42038	0.275	0.89189	0.0	0.0	NaN
+circles 99/1	7	one	minima	0.94444	0.99167	0.90152	1.0	0.9875	NaN
+circles 99/1	7	one	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	7	one	minima, best	0.99167	0.99167	0.99167	0.0	0.9875	NaN
+circles 99/1	7	split	zeros	0.93748	0.93333	0.94167	0.0	0.9125	NaN
+circles 99/1	7	split	minima	0.84528	0.93333	0.77241	1.0	0.9	NaN
+circles 99/1	7	split	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	7	split	minima, best	0.92946	0.93333	0.92562	0.0	0.9	NaN
+circles 99/1	7	split-0	zeros	0.93748	0.93333	0.94167	0.0	0.9125	NaN
+circles 99/1	7	split-0	minima	0.83774	0.925	0.76552	1.0	0.8875	NaN
+circles 99/1	7	split-0	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	7	split-0	minima, best	0.92116	0.925	0.91736	0.0	0.8875	NaN
+circles 99/1	7	joint	zeros	0.84712	0.85	0.84426	0.5	0.925	NaN
+circles 99/1	7	joint	minima	0.84546	0.925	0.77852	1.0	0.8875	NaN
+circles 99/1	7	joint	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	7	joint	minima, best	0.9013	0.925	0.87879	0.125	0.8875	NaN
+circles 99/1	7	mixture	minima	0.31076	0.325	0.29771	1.0	0.0	NaN
+circles 99/1	7	mixture	minima, 95 %	0.46707	0.325	0.82979	0.0	0.0	NaN
+circles 99/1	7	mixture	minima, best	0.48148	0.325	0.92857	0.0	0.0	NaN
+lemniscate	7	one	minima	0.84091	0.94872	0.7551	1.0	NaN	1.0
+lemniscate	7	one	minima, 95 %	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	7	one	minima, best	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	7	split	zeros	0.7042	0.92308	0.56923	1.0	NaN	1.0
+lemniscate	7	split	minima	0.73359	0.97436	0.58824	1.0	NaN	1.0
+lemniscate	7	split	minima, 95 %	0.86364	0.97436	0.77551	0.5	NaN	1.0
+lemniscate	7	split	minima, best	0.87356	0.97436	0.79167	0.5	NaN	1.0
+lemniscate	7	split-0	zeros	0.7042	0.92308	0.56923	1.0	NaN	1.0
+lemniscate	7	split-0	minima	0.81319	0.94872	0.71154	1.0	NaN	0.91667
+lemniscate	7	split-0	minima, 95 %	0.94872	0.94872	0.94872	0.0	NaN	0.91667
+lemniscate	7	split-0	minima, best	0.94872	0.94872	0.94872	0.0	NaN	0.91667
+lemniscate	7	joint	zeros	0.59483	0.58974	0.6	0.5	NaN	0.25
+lemniscate	7	joint	minima	0.73207	0.92308	0.60656	1.0	NaN	0.83333
+lemniscate	7	joint	minima, 95 %	0.84976	0.92308	0.78723	0.0	NaN	0.83333
+lemniscate	7	joint	minima, best	0.88008	0.92308	0.84091	0.0	NaN	0.83333
+lemniscate	7	mixture	minima	0.4875	1.0	0.32231	1.0	NaN	1.0
+lemniscate	7	mixture	minima, 95 %	0.90698	1.0	0.82979	0.0	NaN	1.0
+lemniscate	7	mixture	minima, best	0.98734	1.0	0.975	0.0	NaN	1.0
+pitchfork	7	one	minima	0.74847	1.0	0.59804	1.0	NaN	1.0
+pitchfork	7	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	7	one	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	7	split	zeros	0.78947	0.98361	0.65934	0.75	NaN	1.0
+pitchfork	7	split	minima	0.77419	0.98361	0.6383	1.0	NaN	1.0
+pitchfork	7	split	minima, 95 %	0.96774	0.98361	0.95238	0.0625	NaN	1.0
+pitchfork	7	split	minima, best	0.97561	0.98361	0.96774	0.0	NaN	1.0
+pitchfork	7	split-0	zeros	0.78947	0.98361	0.65934	0.75	NaN	1.0
+pitchfork	7	split-0	minima	0.79739	1.0	0.66304	1.0	NaN	1.0
+pitchfork	7	split-0	minima, 95 %	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	7	split-0	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	7	joint	zeros	0.43275	0.60656	0.33636	1.0	NaN	0.44444
+pitchfork	7	joint	minima	0.64865	0.98361	0.48387	1.0	NaN	0.88889
+pitchfork	7	joint	minima, 95 %	0.95868	0.95082	0.96667	0.0625	NaN	0.88889
+pitchfork	7	joint	minima, best	0.97561	0.98361	0.96774	0.0625	NaN	0.88889
+pitchfork	7	mixture	minima	0.36676	1.0	0.22456	1.0	NaN	1.0
+pitchfork	7	mixture	minima, 95 %	0.96124	1.0	0.92537	0.25	NaN	1.0
+pitchfork	7	mixture	minima, best	0.992	1.0	0.98413	0.0	NaN	1.0
+D-curve	8	one	minima	0.88596	1.0	0.79528	1.0	NaN	NaN
+D-curve	8	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	8	one	minima, best	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	8	split	zeros	0.9901	0.99	0.9902	0.0	NaN	NaN
+D-curve	8	split	minima	0.82151	0.98	0.70714	1.0	NaN	NaN
+D-curve	8	split	minima, 95 %	0.97527	0.98	0.97059	0.0	NaN	NaN
+D-curve	8	split	minima, best	0.97527	0.98	0.97059	0.0	NaN	NaN
+D-curve	8	split-0	zeros	0.9901	0.99	0.9902	0.0	NaN	NaN
+D-curve	8	split-0	minima	0.85217	0.98	0.75385	1.0	NaN	NaN
+D-curve	8	split-0	minima, 95 %	0.97512	0.98	0.9703	0.0	NaN	NaN
+D-curve	8	split-0	minima, best	0.97512	0.98	0.9703	0.0	NaN	NaN
+D-curve	8	joint	zeros	0.78302	0.83	0.74107	0.30769	NaN	NaN
+D-curve	8	joint	minima	0.81928	1.0	0.69388	1.0	NaN	NaN
+D-curve	8	joint	minima, 95 %	0.99512	1.0	0.99029	0.0	NaN	NaN
+D-curve	8	joint	minima, best	1.0	1.0	1.0	0.0	NaN	NaN
+D-curve	8	mixture	minima	0.40412	0.98	0.25455	1.0	NaN	NaN
+D-curve	8	mixture	minima, 95 %	0.92453	0.98	0.875	0.038462	NaN	NaN
+D-curve	8	mixture	minima, best	0.94686	0.98	0.91589	0.0	NaN	NaN
+circles 90/10	8	one	minima	0.91892	0.99167	0.85612	1.0	0.9875	NaN
+circles 90/10	8	one	minima, 95 %	0.95726	0.93333	0.98246	0.0	0.9	NaN
+circles 90/10	8	one	minima, best	0.98755	0.99167	0.98347	0.0	0.9875	NaN
+circles 90/10	8	split	zeros	0.54274	0.64167	0.47024	0.5	0.6	NaN
+circles 90/10	8	split	minima	0.53395	0.73333	0.41981	1.0	0.65	NaN
+circles 90/10	8	split	minima, 95 %	0.59905	0.69167	0.5283	0.5	0.5875	NaN
+circles 90/10	8	split	minima, best	0.65393	0.64167	0.66667	0.5	0.5125	NaN
+circles 90/10	8	split-0	zeros	0.54274	0.64167	0.47024	0.5	0.6	NaN
+circles 90/10	8	split-0	minima	0.70548	0.85833	0.59884	1.0	0.8	NaN
+circles 90/10	8	split-0	minima, 95 %	0.78112	0.75833	0.80531	0.125	0.65	NaN
+circles 90/10	8	split-0	minima, best	0.81967	0.83333	0.80645	0.125	0.7625	NaN
+circles 90/10	8	joint	zeros	0.97915	0.975	0.98333	0.0	0.975	NaN
+circles 90/10	8	joint	minima	0.93385	1.0	0.87591	1.0	1.0	NaN
+circles 90/10	8	joint	minima, 95 %	0.9789	0.96667	0.99145	0.0	0.95	NaN
+circles 90/10	8	joint	minima, best	0.99585	1.0	0.99174	0.0	1.0	NaN
+circles 90/10	8	mixture	minima	0.29752	0.3	0.29508	1.0	0.025	NaN
+circles 90/10	8	mixture	minima, 95 %	0.30769	0.28333	0.33663	0.0	0.0	NaN
+circles 90/10	8	mixture	minima, best	0.41718	0.28333	0.7907	0.0	0.0	NaN
+circles 99/1	8	one	minima	0.95238	1.0	0.90909	1.0	1.0	NaN
+circles 99/1	8	one	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	8	one	minima, best	0.99585	1.0	0.99174	0.0	1.0	NaN
+circles 99/1	8	split	zeros	0.51302	0.59167	0.45283	1.0	0.475	NaN
+circles 99/1	8	split	minima	0.48544	0.625	0.39683	1.0	0.475	NaN
+circles 99/1	8	split	minima, 95 %	0.44048	0.30833	0.77083	0.0	0.0	NaN
+circles 99/1	8	split	minima, best	0.58537	0.6	0.57143	0.25	0.4375	NaN
+circles 99/1	8	split-0	zeros	0.51302	0.59167	0.45283	1.0	0.475	NaN
+circles 99/1	8	split-0	minima	0.53691	0.66667	0.44944	1.0	0.5	NaN
+circles 99/1	8	split-0	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	8	split-0	minima, best	0.64957	0.63333	0.66667	0.5	0.45	NaN
+circles 99/1	8	joint	zeros	0.038835	0.033333	0.046512	0.0	0.0	NaN
+circles 99/1	8	joint	minima	0.62205	0.65833	0.58955	1.0	0.4875	NaN
+circles 99/1	8	joint	minima, 95 %	0.5	0.33333	1.0	0.0	0.0	NaN
+circles 99/1	8	joint	minima, best	0.67857	0.63333	0.73077	0.125	0.45	NaN
+circles 99/1	8	mixture	minima	0.31373	0.33333	0.2963	1.0	0.0125	NaN
+circles 99/1	8	mixture	minima, 95 %	0.46988	0.325	0.84783	0.0	0.0	NaN
+circles 99/1	8	mixture	minima, best	0.48447	0.325	0.95122	0.0	0.0	NaN
+lemniscate	8	one	minima	0.84091	0.94872	0.7551	1.0	NaN	1.0
+lemniscate	8	one	minima, 95 %	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	8	one	minima, best	0.925	0.94872	0.90244	0.0	NaN	1.0
+lemniscate	8	split	zeros	0.97368	0.94872	1.0	0.0	NaN	1.0
+lemniscate	8	split	minima	0.87356	0.97436	0.79167	1.0	NaN	1.0
+lemniscate	8	split	minima, 95 %	0.96203	0.97436	0.95	0.0	NaN	1.0
+lemniscate	8	split	minima, best	0.98701	0.97436	1.0	0.0	NaN	1.0
+lemniscate	8	split-0	zeros	0.97368	0.94872	1.0	0.0	NaN	1.0
+lemniscate	8	split-0	minima	0.90698	1.0	0.82979	1.0	NaN	1.0
+lemniscate	8	split-0	minima, 95 %	1.0	1.0	1.0	0.0	NaN	1.0
+lemniscate	8	split-0	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+lemniscate	8	joint	zeros	0.57895	0.5641	0.59459	1.0	NaN	0.5
+lemniscate	8	joint	minima	0.71489	0.92308	0.58333	1.0	NaN	0.83333
+lemniscate	8	joint	minima, 95 %	0.84422	0.92308	0.77778	0.0	NaN	0.83333
+lemniscate	8	joint	minima, best	0.87047	0.92308	0.82353	0.0	NaN	0.83333
+lemniscate	8	mixture	minima	0.49057	1.0	0.325	1.0	NaN	1.0
+lemniscate	8	mixture	minima, 95 %	0.90698	1.0	0.82979	0.0	NaN	1.0
+lemniscate	8	mixture	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	8	one	minima	0.75776	1.0	0.61	1.0	NaN	1.0
+pitchfork	8	one	minima, 95 %	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	8	one	minima, best	1.0	1.0	1.0	0.0	NaN	1.0
+pitchfork	8	split	zeros	0.80263	1.0	0.67033	0.75	NaN	1.0
+pitchfork	8	split	minima	0.77207	0.98361	0.63542	1.0	NaN	1.0
+pitchfork	8	split	minima, 95 %	0.9605	0.98361	0.93846	0.125	NaN	1.0
+pitchfork	8	split	minima, best	0.97587	0.98361	0.96825	0.0	NaN	1.0
+pitchfork	8	split-0	zeros	0.80263	1.0	0.67033	0.75	NaN	1.0
+pitchfork	8	split-0	minima	0.77419	0.98361	0.6383	1.0	NaN	1.0
+pitchfork	8	split-0	minima, 95 %	0.98361	0.98361	0.98361	0.0	NaN	1.0
+pitchfork	8	split-0	minima, best	0.98361	0.98361	0.98361	0.0	NaN	1.0
+pitchfork	8	joint	zeros	0.54321	0.72131	0.43564	0.375	NaN	0.55556
+pitchfork	8	joint	minima	0.60204	0.96721	0.43704	1.0	NaN	1.0
+pitchfork	8	joint	minima, 95 %	0.81944	0.96721	0.71084	0.0625	NaN	1.0
+pitchfork	8	joint	minima, best	0.89431	0.90164	0.8871	0.0	NaN	0.88889
+pitchfork	8	mixture	minima	0.37714	1.0	0.23239	1.0	NaN	1.0
+pitchfork	8	mixture	minima, 95 %	0.99213	1.0	0.98438	0.0625	NaN	1.0
+pitchfork	8	mixture	minima, best	1.0	1.0	1.0	0.0	NaN	1.0

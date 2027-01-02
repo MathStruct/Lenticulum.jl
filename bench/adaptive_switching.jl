@@ -215,7 +215,8 @@ function budgeted(c, name, K, B, β = nothing; report = true)
     rule = Dict("prune" => :prune, "merge" => :merge, "change" => :change, "nearest" => :nearest, "merge+" => :merge, "nearest+" => :nearest, "bound+" => :change, "ahead+" => :change)[name]
     endswith(name, "+") || return run(c, (M, i) -> reduction(M, rule, K; report))
     weight(i) = name == "ahead+" ? β[i] : name == "bound+" ? Returns(B[i]) : Returns(1.0)
-    attempt(τ; report = false) = run(c, (M, i) -> reduction(M, rule, K; τ, f = weight(i), report); limit = K * sites(c))
+    limit = sum(run(c, (M, i) -> reduction(M, :prune, K)).kept)      # what every fixed rule keeps: less than K per site where a message has fewer
+    attempt(τ; report = false) = run(c, (M, i) -> reduction(M, rule, K; τ, f = weight(i), report); limit)
     # the threshold: between one that is surely small and one where the run fits; costs may have any scale
     hi = 1e3; while attempt(hi) === nothing; hi *= 1e3; end
     lo = hi * 1e-3; while lo > 1e-60 && attempt(lo) !== nothing; hi = lo; lo *= 1e-3; end
@@ -324,6 +325,7 @@ function selftest()
             name == "ahead+" && β === nothing && continue
             out = budgeted(c, name, 100, B, β)             # a budget that is never reached changes nothing
             # (`ahead+` may still join what the later evidence rules out, so the last law is compared, not the messages)
+            out.kept == run(c, (M, _) -> (M, 0.0)).kept || endswith(name, "+") || error("$name does not keep all components")
             lo, hi = extrema(k -> k.m, M); xs = range(lo - 2, hi + 2; length = 4000)
             step(xs) * sum(abs, density(out.M, xs) - density(M, xs)) < (name == "ahead+" ? 1e-6 : 1e-9) && abs(mass(out.M) / mass(M) - 1) < 1e-6 || error("$name is not exact without a budget")
         end
@@ -349,6 +351,10 @@ function table(family, T, budgets, instances; seed)
         end
     end
     sample = results["merge", budgets[1]]
+    for K in budgets, name in RULES, o in results[name, K]     # equal totals: the fixed rules keep the same number, the adaptive ones at most that
+        m = only(x.total for x in results["merge", K] if x.i == o.i)
+        (endswith(name, "+") ? o.total <= m : o.total == m) || error("$name keeps $(o.total) components, merge $m")
+    end
     println("\n", family, family == "tree" ? ", $(2^T) leaves" : ", $T links", ", ", instances, " cases of ", tried[], " drawn, ", sum(o -> o.answers, sample), " answers, ", sum(o -> o.minority, sample), " of them minority")
     println("K  rule      lost  minority  cases  blurred | error: median  90%     largest | unseen: local  bound | median local  bound   | curvature 10%, median | evidence kept 10%, median | largest message")
     for K in budgets, name in RULES
