@@ -44,6 +44,8 @@ At fixed evidence take $r(y)=y^2-1$ with equal prior density at both roots. In o
 
 Conditioning the volume law of a positive-dimensional graph on $x$ can retain its graph-volume multiplier. It need not agree with assigning counting measure directly to the fibre. Specify which sampling process generates the evidence.
 
+[[Geometry and Mass of a Relation]] derives the same weights as the small-noise limit of a learned precision, with the energy on the relation and the crossings where the formula fails.
+
 ## A branch objective
 
 For finitely many (at least one) regular roots with positive unnormalised masses $a_j$ and probability vector $w$, use
