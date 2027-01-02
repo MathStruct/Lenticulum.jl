@@ -209,3 +209,81 @@ end
     @test ismutabletype(Mycelium.FactorGraph)
     @test all(i -> isconst(Mycelium.FactorGraph, i), 1:fieldcount(Mycelium.FactorGraph))
 end
+
+# I2: a sweep of the schedule against messages computed from the definition, without `step!`, its plans or its result cell; and the
+# same on an edited graph, whose sweeps must not use what the graph before the edit had planned.
+# The factor's message depends on its parameter, every input, the cavity and a state that counts its messages.
+struct WeighFactor <: AbstractLenticulumFactor; names::Tuple{Vararg{Symbol}}; w::Float64; end
+LenticulumCore.channels(f::WeighFactor) = map(c -> LenticulumCore.Channel(c, nothing), f.names)
+LenticulumCore.hasnopolarity(::WeighFactor) = false
+LenticulumCore.islearnable(::WeighFactor) = true
+LenticulumCore.supports_polarity(::WeighFactor, ::Polarity) = true
+weigh(::TrivialBelief) = 0.0
+weigh(b::GaussianBelief) = only(b.η) / (1 + only(b.Λ))
+function Mycelium.factor_message(f::WeighFactor, target::Symbol, pol, inputs, prior, ps, st)
+    n = get(st, :n, 0) + 1
+    η = f.w + ps.a * sum(weigh, values(inputs); init = 0.0) + weigh(prior) / 3 + 0.01n + 0.1findfirst(==(target), f.names)
+    return GaussianBelief([η], fill(1.0 + length(inputs), 1, 1)), (; n)
+end
+
+function weigh_builder(rng, nv, nf)
+    b = GraphBuilder()
+    foreach(i -> variable!(b, Symbol(:v, i), 1), 1:nv)
+    for k in 1:nf
+        vs = randperm(rng, nv)[1:rand(rng, 1:3)]
+        names = Tuple(Symbol(:c, i) for i in eachindex(vs))
+        factor!(b, Symbol(:f, k), WeighFactor(names, randn(rng)))
+        foreach((c, v) -> connect!(b, Symbol(:f, k), c, Symbol(:v, v)), names, vs)
+    end
+    return b
+end
+
+pool(bs) = isempty(bs) ? TrivialBelief() : GaussianBelief(foldl(+, (b.η for b in bs)), foldl(+, (b.Λ for b in bs)))
+# One message from its definition; `M` maps (edge, kind) to a message, `counts` factor names to their states.
+function defined_message(g, M, counts, ps, t)
+    e = g.edges[t.edge]; f = g.factors[e.factor]
+    cavity = pool([M[(i, :to_variable)] for i in g.edges_of_variable[e.variable] if i != t.edge && haskey(M, (i, :to_variable))])
+    t.kind === :to_factor && return cavity
+    ins = [i for i in g.edges_of_factor[e.factor] if i != t.edge && !(get(M, (i, :to_factor), TrivialBelief()) isa TrivialBelief)]
+    inputs = NamedTuple{Tuple(g.edges[i].channel for i in ins)}(Tuple(M[(i, :to_factor)] for i in ins))
+    b, counts[f.name] = Mycelium.factor_message(f.factor, e.channel, nothing, inputs, cavity, ps[f.name], counts[f.name])
+    return b
+end
+bits(b::GaussianBelief) = (only(b.η), only(b.Λ))
+bits(::TrivialBelief) = nothing
+function same_as_defined(g, sched, ps, st; sweeps = 3)
+    s, M, counts = MessageStore(g), Dict{Tuple{Int,Symbol},Any}(), Dict{Symbol,Any}(pairs(st))
+    for _ in 1:sweeps
+        _, st = sweep!(s, g, sched, ps, st)
+        new = sched isa FloodingSchedule ? Dict{Tuple{Int,Symbol},Any}() : M
+        foreach(t -> new[(t.edge, t.kind)] = defined_message(g, M, counts, ps, t), tasks(sched))
+        M = new
+        all((((e, kind), b),) -> bits(getproperty(s, kind)[e].belief) === bits(b), pairs(M)) || return false
+        all(k -> st[k] === counts[k], keys(st)) || return false
+    end
+    return true
+end
+trees(g, rng) = (ks = Tuple(f.name for f in g.factors); (NamedTuple{ks}(Tuple((a = randn(rng),) for _ in ks)), NamedTuple{ks}(map(_ -> (n = 0,), ks))))
+
+@testset "sweeps agree with the messages' definition, also after an edit (I2)" begin
+    for seed in 1:12
+        rng = Xoshiro(seed)
+        g = build(weigh_builder(rng, 5, 7))
+        ps, st = trees(g, rng)
+        schedules(h) = (SequentialSchedule(shuffle(rng, all_tasks(h))), FloodingSchedule(all_tasks(h)))
+        @test all(sch -> same_as_defined(g, sch, ps, st), schedules(g))
+        @test !isempty(g.emit_plans)
+        # Another factor under an old name, with the same channels (so the same keys of the plans), and one removed: edge ids move.
+        b = GraphBuilder(g)
+        replace_factor!(b, :f3, WeighFactor(g.factors[g.factor_index[:f3]].factor.names, 10.0))
+        remove_factor!(b, :f1)
+        h = build(b)
+        @test isempty(h.emit_plans)
+        ph, sh = Base.structdiff(ps, (f1 = 0,)), Base.structdiff(st, (f1 = 0,))
+        @test all(sch -> same_as_defined(h, sch, ph, sh), schedules(h))
+        @test all(p -> p === nothing || any(f -> f.factor === p.factor, h.factors), values(h.emit_plans))
+        # new numbers in the old graph: its plans hold none
+        pn, _ = trees(g, rng)
+        @test all(sch -> same_as_defined(g, sch, pn, st), schedules(g))
+    end
+end

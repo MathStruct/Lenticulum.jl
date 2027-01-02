@@ -1,18 +1,21 @@
-# What a typed execution plan (I2: factors grouped by type and rule, one kernel per group) could still save in a sweep, measured without
-# building it. Sweep the graph until the message types settle, record what every message of one more sweep is computed from, group the
-# records by their concrete type, and time the loops over the groups, each behind a function barrier. That is the arithmetic of the sweep
-# with every type known: the cavities, the factors' messages and the residuals, with no store, no planning and no dispatch. The sweep
-# minus this is the most a plan can save with the kernels as they are.
+# What a typed execution plan (I2: factors grouped by type and rule, one kernel per group) would save in a sweep. Three times per message:
+#  - the library's sweep;
+#  - the prototype plan of `typed_plan/plan.jl`, whose messages and residuals must equal the sweep's bit for bit;
+#  - the arithmetic alone: what every message is computed from is recorded, grouped by its concrete type, and computed in typed loops: the
+#    cavities, the factors' messages and the residuals, with no store, planning or dispatch. No plan with the kernels as they are can be faster.
+# And what the plan costs: the time Julia compiles in its first sweeps, after the library's sweep of the same graph has compiled.
 # The second table is the first use of a graph whose structure is new, part by part, with the share that Julia spent compiling.
 #
-# Recorded in `lib/Mycelium.jl/src/passing.md`, "What a typed execution plan could save (I2)".
-# Run:  julia -t 1 --project=bench bench/execution_plan.jl          (about a minute)
+# Recorded in `lib/Mycelium.jl/src/passing.md`, "Typed execution plans, measured and not adopted (I2)".
+# Run:  julia -t 1 --project=bench bench/execution_plan.jl          (one to two minutes)
 # Smoke: LENTICULUM_SMOKE=true (bench/smoke.jl) runs the smallest graphs, one timed run each.
 
 @isdefined(provenance) || include(joinpath(@__DIR__, "provenance.jl"))
 abspath(PROGRAM_FILE) == (@__FILE__) && provenance()
 const SMOKE_EP = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
 using Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Random, Printf, LuxCore
+include(joinpath(@__DIR__, "typed_plan", "plan.jl"))
+using .TypedPlans: TypedPlan, typed_sweep!
 
 spd(rng, d) = (M = randn(rng, d, d); Matrix(Symmetric(M * M' / d + I)))
 ordered(g, ps) = NamedTuple{parameter_keys(g)}((; ps...))
@@ -94,15 +97,27 @@ end
 
 best(f, n) = (f(); GC.gc(); minimum(_ -> @elapsed(f()), 1:(SMOKE_EP ? 1 : n)))
 
+bits(b::GaussianBelief) = (b.η, b.Λ, b.improper)
+bits(b::ExtendedGaussian) = (b.μ, b.Σ, b.D)
+bits(b::MixtureBelief) = (map(bits, b.components), b.logw)
+bits(b::CategoricalBelief) = b.logp
+bits(::TrivialBelief) = nothing
+messages(s) = [bits(m.belief) for dir in (s.to_variable, s.to_factor) for m in dir if m !== nothing]
+
 function sweep_row(name, (g, ps), schedule)
-    sched = schedule(g); s = MessageStore(g)
-    foreach(_ -> sweep!(s, g, sched, ps, (;)), 1:4)
-    groups = typed_groups(g, sched, ps, s)
-    plain = best(() -> sweep!(s, g, sched, ps, (;)), 15)
-    typed = best(() -> run_groups(groups), 15)
+    sched = schedule(g); s = MessageStore(g); st = map(_ -> (;), ps)
+    c = MessageStore(g); p = TypedPlan(g, sched); compiling = 0.0
+    for _ in 1:5                                    # the plan's kernels settle in the fourth sweep at the latest
+        res, _ = sweep!(s, g, sched, ps, st)
+        (planned, _), _, ms = timed(() -> typed_sweep!(c, g, p, ps, st))
+        compiling += ms
+        planned === res && isequal(messages(c), messages(s)) || error("$name: the planned sweep differs")
+    end
+    groups = typed_groups(g, sched, ps, s); run_groups(groups)
     n = length(tasks(sched))
-    a, b = @allocated(sweep!(s, g, sched, ps, (;))), @allocated(run_groups(groups))
-    @printf("| %s | %d | %d | %.2f | %.2f | %.0f %% | %.0f | %.0f |\n", name, n, length(groups), 1e6plain / n, 1e6typed / n, 100 * (1 - typed / plain), a / n, b / n)
+    plain, planned, alone = (best(f, 15) for f in (() -> sweep!(s, g, sched, ps, st), () -> typed_sweep!(c, g, p, ps, st), () -> run_groups(groups)))
+    @printf("| %s | %d | %.2f | %.2f | %.2f | %.0f %% | %d | %.1f | %.0f |\n", name, n, 1e6plain / n, 1e6planned / n, 1e6alone / n,
+            100 * (1 - planned / plain), length(unique(map(typeof, p.kernels))), compiling / 1e3, compiling / (1e3 * (plain - planned)))
 end
 
 # --- the first use of a new structure ------------------------------------------------------------------------------------------------
@@ -115,7 +130,7 @@ function timed(f)
     return r, t / 1e6, c / 1e6
 end
 function first_row(name, make, schedule; print = true)
-    (g, ps), tb, cb = timed(make)
+    g, ps = make()
     sched, tc, cc = timed(() -> schedule(g))
     s = MessageStore(g)
     P = Ref{Any}(ps)                    # a closure over `ps` would itself be compiled for every structure
@@ -124,20 +139,19 @@ function first_row(name, make, schedule; print = true)
     warm = 1e3best(sw, 5)
     F = () -> scalar_free_energy(s, g, P[], (;))
     _, tf, cf = timed(F)
-    print && @printf("| %s | %d | %.0f (%.0f) | %.0f (%.0f) | %.0f (%.0f) | %.0f (%.0f) | %.1f | %.0f (%.0f) | %.1f |\n", name, length(g.factors), tb, cb, tc, cc, t1, c1, t2, c2, warm, tf, cf, 1e3best(F, 5))
+    print && @printf("| %s | %d | %.0f (%.0f) | %.0f (%.0f) | %.0f (%.0f) | %.1f | %.0f (%.0f) | %.1f |\n", name, length(g.factors), tc, cc, t1, c1, t2, c2, warm, tf, cf, 1e3best(F, 5))
 end
 
 if abspath(PROGRAM_FILE) == (@__FILE__)
     m = SMOKE_EP ? 9 : 400
-    println("| graph | messages | typed groups | sweep, μs per message | arithmetic alone | at most saved | sweep, bytes per message | arithmetic alone |\n|---|---|---|---|---|---|---|---|")
+    println("| graph | messages | sweep, μs per message | typed plan | arithmetic alone | plan saves | kernels | compiling them, s | sweeps to pay that back |\n|---|---|---|---|---|---|---|---|---|")
     for (name, (gp, schedule)) in shapes(Xoshiro(1), m); Base.invokelatest(sweep_row, name, gp, schedule); end
     println("\nFirst use of a new structure, ms (of it compiling); the same factor and belief types were used before.\n")
-    println("| graph | factors | build | schedule | first sweep | second sweep | warm sweep | first free energy | warm |\n|---|---|---|---|---|---|---|---|---|")
+    println("| graph | factors | schedule | first sweep | second sweep | warm sweep | first free energy | warm |\n|---|---|---|---|---|---|---|---|")
     r = Xoshiro(2)
     for (name, mk, schedule) in (("tree, one type", n -> links_graph(r, n, tree_links(r, n), _ -> 2), tree_schedule),
-                                 ("grid", n -> links_graph(r, isqrt(n)^2, grid_links(isqrt(n)), _ -> 2), flooding_schedule),
-                                 ("mixed tree", n -> links_graph(r, n, tree_links(r, n), _ -> 2; mixed = true), tree_schedule))
-        foreach(n -> first_row(name, () -> mk(n), schedule; print = false), (9, 16))
-        for n in (SMOKE_EP ? (25,) : (25, 100, 400)); first_row(name, () -> mk(n), schedule); end
+                                 ("grid", n -> links_graph(r, isqrt(n)^2, grid_links(isqrt(n)), _ -> 2), flooding_schedule))
+        foreach(n -> first_row(name, () -> mk(n), schedule; print = false), (9, 9, 16))
+        for n in (SMOKE_EP ? (25,) : (25, 100, 225)); first_row(name, () -> mk(n), schedule); end
     end
 end
