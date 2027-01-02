@@ -615,17 +615,19 @@ function _query_checks(sol::ImplicitSolution, roots, rank::Int, cnd, ::Type{Tj},
     return PropertyCheck[c_conv, c_stab, c_uniq, c_low, c_cond, c_rt, c_ridge, c_cov]
 end
 
-# How far rounding errors are magnified by a solve with J = P + Diagonal(ρ²), the condition number of the pullback's test (Q69). ρ² is known to its own relative precision, and P only
-# to that of its norm. In units of eps(T), T the type of J, the entry J_ij carries an error of the size √(dᵢ dⱼ) or less, with d = ρ² + ‖P‖₁. In coordinates scaled by √d all these errors have the
-# size 1, and the number is ‖(J_ij / √(dᵢ dⱼ))⁻¹‖₁. A spread of the precisions alone leaves it small, unlike cond₁ J. Where ρ² and P cancel, as at a fold, it is large, also for a single coordinate.
-# `_term_scales` gives √d, rounded to powers of two. ρ² in a coarser type than J has the larger error of that type. `floor` is the size of a term that was added to J in all coordinates (`_lift`).
+# An estimate of how far rounding errors are magnified by a solve with J = P + Diagonal(ρ²), the condition number of the pullback's test (Q69). ρ² is known to its own relative precision, and P
+# only to that of its norm. In units of eps(T), T the type of J, the entry J_ij carries an error of the size √(dᵢ dⱼ) or less, with d = ρ² + ‖P‖₁. In coordinates scaled by √d all these errors have
+# the size 1, and the number is ‖(J_ij / √(dᵢ dⱼ))⁻¹‖₁. It is no bound: that would need the sum of the errors over the entries, and the growth in the LU factorisation.
+# A spread of the precisions alone leaves it small, unlike cond₁ J. Where ρ² and P cancel, as at a fold, it is large, also for a single coordinate.
+# `_term_scales` gives √d. An entry of ρ² in a coarser type than J has the larger error of that type. `floor` is the size of a term that was added to J in all coordinates (`_lift`).
 function _term_scales(::Type{T}, P, ρ², floor = 0) where {T}
-    coarser = max(one(T), T(eps(float(_precision_eltype(ρ²))) / eps(T)))
-    d = T.(ρ²) .* coarser .+ T(LinearAlgebra.opnorm(P, 1)) .+ T(floor)
-    return map(x -> iszero(x) ? one(T) : exp2(round(log2(x) / 2)), d)
+    size_P = T(LinearAlgebra.opnorm(P, 1)) + T(floor)
+    d = T[T(x) * max(one(T), T(eps(float(typeof(x))) / eps(T))) + size_P for x in ρ²]
+    return map(x -> iszero(x) ? one(T) : sqrt(x), d)
 end
+_scaled(J, s) = J ./ (s .* s')                     # not J ./ s ./ s', where the first division can underflow
 function _scaled_condition(J, s)
-    F = LinearAlgebra.lu(J ./ s ./ s'; check = false)
+    F = LinearAlgebra.lu(_scaled(J, s); check = false)
     LinearAlgebra.issuccess(F) || return oftype(float(one(eltype(J))), Inf)
     return LinearAlgebra.opnorm(LinearAlgebra.inv(F), 1)
 end
@@ -657,7 +659,7 @@ function _conditioning(::DenseSolve, m, z, ρ, ps, st)
     Jh = P .+ Diagonal(D)
     all(isfinite, Jh) || return ((cond = float(eltype(Jh))(NaN), scaled = float(eltype(Jh))(NaN), lambda_min = float(eltype(Jh))(NaN)), eltype(Jh))
     # the element type of J_FF is the arithmetic the pullback's test uses (LP-031 F1)
-    return ((cond = float(LinearAlgebra.cond(Jh, 1)), scaled = float(_scaled_condition(float(Jh), _term_scales(float(eltype(Jh)), float(P), float(D)))), lambda_min = float(LinearAlgebra.eigmin(Symmetric((Jh .+ Jh') ./ 2)))),
+    return ((cond = float(LinearAlgebra.cond(Jh, 1)), scaled = float(_scaled_condition(float(Jh), _term_scales(float(eltype(Jh)), float(P), D))), lambda_min = float(LinearAlgebra.eigmin(Symmetric((Jh .+ Jh') ./ 2)))),
             eltype(Jh))
 end
 

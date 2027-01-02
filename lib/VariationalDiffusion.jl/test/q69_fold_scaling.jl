@@ -56,6 +56,16 @@ q69_solve(P, ρ, b) = VariationalDiffusion._adjoint_solve(DenseSolve(), Q69Stub(
     r = 0.1f0
     @test_throws "singular or nearly so" q69_solve([-Float64(r)^2 0; 0 1], [r, 1f4], [1.0, 1.0])
     @test q69_solve([1.0 0.5; 0.5 2.0], [r, 1f4], [1.0, 1.0]) ≈ [1.0 + r^2 0.5; 0.5 2.0 + 1f4^2] \ [1.0, 1.0]
+    # the same in a vector of mixed types, where only the square of the first entry was rounded in Float32
+    @test_throws "singular or nearly so" q69_solve([-Float64(r)^2 0; 0 1], Real[r, 1e4], [1.0, 1.0])
+    @test q69_solve([1.0 0.5; 0.5 2.0], Real[r, 1e4], [1.0, 1.0]) ≈ [1.0 + r^2 0.5; 0.5 2.0 + 1e8] \ [1.0, 1.0]
+    # no underflow on the way to an adjoint of ordinary size
+    @test q69_solve(Float32[1f-30 1f-30; 0 1f-30], Float32[1f18, 0], Float32[1f36, 0]) ≈ [1, -1]
+    # the measure itself is not rounded: cond₁ = 70000 without evidence is accepted as before
+    @test VariationalDiffusion._scaled_condition(Float32[2.1 0; 0 3f-5], VariationalDiffusion._term_scales(Float32, Float32[2.1 0; 0 3f-5], zeros(Float32, 2))) ≈ 70000 rtol = 1e-3
+    # Known limit, not of this test but of LU: on Wilkinson's growth matrix the accepted solve is wrong, with and without a stiff coordinate
+    W = Matrix{Float32}(I, 40, 40) - tril(ones(Float32, 40, 40), -1); W[:, end] .= 1
+    @test_broken q69_solve(Matrix(W'), zeros(Float32, 40), W * ones(Float32, 40)) ≈ ones(Float32, 40)
     # a generator that fixes the answer lifts nothing, so the spread does not count there either
     λ = VariationalDiffusion._adjoint_solve(DenseSolve(), Q69Stub(Matrix(1f0I, 3, 3)), zeros(Float32, 3), Float32[1000, 0, 0], ones(Float32, 3), (;), (;), zeros(Float32, 3, 0))
     @test λ ≈ Float32[1 / (1 + 1f6), 1, 1]
