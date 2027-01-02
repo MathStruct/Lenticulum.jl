@@ -1,6 +1,6 @@
 #problem
 
-> **Status: fixed (2026-12-31), not yet read by another model family.** `tree_schedule` on Gaussian trees with nearly noiseless relations gave means that
+> **Status: fixed (2026-12-31); reviewed by Codex (2027-01-02), whose findings are corrected below. The corrections are not reviewed.** `tree_schedule` on Gaussian trees with nearly noiseless relations gave means that
 > were many posterior standard deviations off and reported them as exact. Three computations with extended Gaussians lost the digits; they are corrected.
 > What rounding can still move is estimated after the sweep, and above 0.01 the report is no longer `exact` and a warning is given.
 > The free energy of a prior that hears a mixture is refused with a reason.
@@ -24,6 +24,16 @@
 | 8 | benchmark T4 | the docstring of `smooth_chain` recommends `tree_schedule` for small noise | yes, and so did its warning | both name `kalman_smoother` | — |
 | 9 | benchmark T4 | `scalar_free_energy` throws a `MethodError` when a mixture meets a `GaussianPrior` | yes, a `GaussianFactor` too | `ArgumentError` that names `cluster` as the remedy | "a prior or a Gaussian factor that hears a mixture …" |
 
+### The review of pull request 312 (Codex, 2027-01-02)
+
+Both high findings give the same wrong answers on `master`: gaps in the new check, not regressions.
+
+| # | finding | right? | what was done | test |
+|---|---|---|---|---|
+| 10 | High: $x\to y$ through $[1\;10^{-8}]$ without a prior: the proper marginal comes out flat and is called exact | yes, for coefficients of $10^{-7}$ and less, in `Float32` $10^{-3}$ | The angle between the null spaces is read itself, not its square. The answer is still flat, but no longer called exact | "relations nearly blind to the same direction" |
+| 11 | High: under ForwardDiff the check is skipped and the answer called exact | yes | Improper messages, hard directions, mixtures and wider number types are read; a message of any other kind leaves exactness unknown | "ForwardDiff gives the verdict …", "trees with exact relations", "mixtures, wide number types, …" |
+| 12 | Low: the inequality for the quick test in [[rounding]] is false for the $\kappa$ defined there | yes; the code uses $\lambda_{\min}$, for which it holds | the text | — |
+
 ## How the step was found
 
 Every step of a sweep was computed in `BigFloat` in turn, the others in `Float64`. On the benchmark's chain only finding 3 mattered. The first estimate (finding 6) then passed on 40 random
@@ -34,12 +44,13 @@ step, which gave findings 4 and 5 and three corrections of the estimate ([[round
 
 - **The benchmark's family `singular`** (chains of 20 steps, 10 seeds per case), motion and sensor noise $10^{-12}$, prior variance 1: the median error of the means falls from 67 standard deviations to
   $6\cdot10^{-5}$ (worst $1.1\cdot10^{-4}$), that of the log evidence from 770 to $2\cdot10^{-5}$. None of the 180 runs is wrong any more; 10 were. The rows in `bench/compositional/results/` are the old ones.
-- **Random trees**, seeds not used in the development: of 8,805 answers called exact, 3 are off by more than 0.01, the worst by 0.081 ([[rounding]], "Measured").
-- **Cost**: the estimate takes 1–4 % of a sweep, 6 % of a parallel chain. The corrected products are faster than the old ones, so sweeps with extended Gaussians take about a third less time.
+- **Random trees**, seeds not used in the development, after the review: of 5,945 answers called exact 1 is off by more than 0.01; with relations nearly blind to a direction 1 of 1,764; with exact relations 19 of 3,079,
+  each a small variance that a message took for none ([[rounding]], "Measured").
+- **Cost**: the estimate takes 1–4 % of a sweep on trees, 9 % on a chain of 400 variables, 12 % with `chain_schedule`. The corrected products save more than that where extended Gaussians take part.
 
 ## Open
 
-- The estimate is not a bound, and it skips mixtures, `BigFloat`, hard directions and the inside of cluster nodes ([[rounding]], "What it does not do").
+- The estimate is not a bound. What a message has itself dropped as zero, below about $16n\epsilon$ of its largest variance or precision, is not in it, and such an answer is still called exact: two cases as `@test_broken` in `lp130.jl` ([[rounding]], "What it does not do"). The inside of factors and cluster nodes is not read.
 - It is cautious: with noise at or below $10^{-13}$ in `Float64` many accurate answers are no longer called exact. `kalman_smoother` and a wider number type remain.
 - A prior variance of $10^{14}$ times the sensor noise or more loses `exact` although the answers are good (backlog I59). Up to $10^{12}$ times nothing is flagged.
 - Some of the hardest graphs are refused with an `ArgumentError` ("not positive definite", "flat along 1 direction"), as before.

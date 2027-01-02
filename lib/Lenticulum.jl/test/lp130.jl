@@ -4,7 +4,7 @@
 using Test, Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Random
 import ForwardDiff
 using LenticulumCore: ExtendedGaussian, MixtureBelief
-using Mycelium: _rounding, _rounding_clear, _ROUNDING_TOL
+using Mycelium: _ROUNDING_TOL, _rounding_parts, PriorFactor
 
 include(joinpath(@__DIR__, "support", "noiseless_trees.jl"))
 
@@ -93,6 +93,77 @@ include(joinpath(@__DIR__, "support", "noiseless_trees.jl"))
         d = ForwardDiff.gradient(f, [0.3])[1]
         @test seen[].exact
         @test d ≈ (f([0.3 + 1e-4]) - f([0.3 - 1e-4])) / 2e-4 rtol = 1e-6
+    end
+
+    # The review of pull request 312, finding 1: two relations nearly blind to the same direction. The product
+    # keeps a precision of θ² there, loses it below θ ≈ √eps and comes out flat; that was reported as exact.
+    @testset "relations nearly blind to the same direction, $T" for (T, fine, lost) in
+            ((Float64, (1e-4, 1e-6), (1e-7, 1e-8, 1e-12)), (Float32, (1e-2,), (1e-3, 1e-4)))
+        function nearly_blind(c)
+            t = noiseless_tree(T, [2, 1]; prior = nothing)
+            sense!(t, 1, T[1 0], T[0], 1.0); move!(t, 1, 2, T[1 c], T[0], 0.5); sense!(t, 2, ones(T, 1, 1), T[1], 0.5)
+            return t
+        end
+        for c in fine; exact, e, = outcome(nearly_blind(c)); @test exact && e < 1e-3; end
+        for c in lost; exact, e, rep = outcome(nearly_blind(c)); @test !exact && e == Inf && occursin("rounding", rep.reason); end
+        # a known limit: an angle below the rounding of the messages themselves cannot be told from none
+        @test_broken !outcome(nearly_blind(eps(T)))[1]
+
+        claimed = missed = 0; worst = 0.0
+        for decades in (T === Float64 ? (2, 6, 9, 12) : (1, 3, 5)), seed in 1:25
+            o = outcome(blind_tree(T, Xoshiro(seed), 5; decades)); o === nothing && continue
+            o[1] ? (claimed += 1; worst = max(worst, o[2])) : (missed += o[2] > 0.01)
+        end
+        @test worst < _ROUNDING_TOL && missed > 0 && claimed >= 20
+        # the control: the direction that no relation sees is flat in truth, and that is exact
+        flat = [(tree_run(finish(blind_tree(T, Xoshiro(seed), 5; decades = 0))...)[1:2]) for seed in 1:25]
+        @test all(((m, _),) -> all(b -> b isa ExtendedGaussian && size(b.D, 2) == 1, values(m)), flat)
+        @test count(((_, rep),) -> rep.exact, flat) >= (T === Float64 ? 25 : 20)
+    end
+
+    # Exact relations beside Gaussian ones: messages with hard directions were not read before the review.
+    @testset "trees with exact relations, $T" for (T, vs) in ((Float64, (1.0, 1e-4, 1e-8)), (Float32, (1.0, 1e-5)))
+        for v in vs
+            os = filter(!isnothing, [outcome(hard_tree(T, Xoshiro(seed), 6, v)) for seed in 1:25])
+            @test all(o -> !o[1] || o[2] < _ROUNDING_TOL, os)
+            v == 1e-5 ? (@test any(o -> !o[1] && o[2] > 0.01, os)) : (@test count(first, os) >= 24)
+        end
+    end
+    @testset "a known limit: a variance cut to zero inside a message" begin
+        # 1.3e-6 of the largest variance, below the rank tolerance of Float32: the exact relation sends it on as zero
+        @test_broken !outcome(hard_tree(Float32, Xoshiro(166), 6, 1e-5))[1]
+    end
+
+    # Finding 2: under ForwardDiff the messages of a relation are improper `GaussianBelief`s, which were skipped.
+    @testset "ForwardDiff gives the verdict of the plain run, $T, y = $y" for (T, y, exact) in
+            ((Float32, 1.0f0, true), (Float32, 1.0f8, false), (Float64, 1.0, true), (Float64, 1e17, false))
+        t = noiseless_tree(T, [2]); sense!(t, 1, T[1 0], [y], 2.0); g, ps = finish(t)
+        verdict(c) = Base.CoreLogging.with_logger(() -> tree_run(g, merge(ps, (s1 = (A = ps.s1.A, c = c),)))[1:2], Base.CoreLogging.NullLogger())
+        @test verdict([y])[2].exact == exact
+        seen = Ref(!exact)
+        ForwardDiff.gradient(c -> ((m, rep) = verdict(c); seen[] = rep.exact; belief_mean(m.x1)[1]), [y])
+        @test seen[] == exact
+    end
+
+    @testset "mixtures, wide number types, and messages that are not read" begin
+        scalar(m, v) = GaussianBelief([m / v], fill(1 / v, 1, 1))
+        function priors(d, beliefs...)
+            b = GraphBuilder(); variable!(b, :x, d)
+            for (i, p) in enumerate(beliefs); factor!(b, Symbol(:p, i), PriorFactor(:x, p, _ -> 0.0)); connect!(b, Symbol(:p, i), :x, :x); end
+            g = build(b); ps = NamedTuple(Symbol(:p, i) => (;) for i in eachindex(beliefs))
+            return Base.CoreLogging.with_logger(() -> tree_run(g, ps)[2], Base.CoreLogging.NullLogger())
+        end
+        mix(k, m, v) = MixtureBelief([scalar(m + i, v) for i in 1:k], fill(1.0, k))
+        @test priors(1, mix(2, 0.0, 1.0), mix(3, 0.0, 2.0)).exact
+        rep = priors(1, mix(2, 1e9, 1e-12), mix(3, 1e9, 2e-12))      # means of 1e15 standard deviations
+        @test !rep.exact && occursin("rounding may have moved", rep.reason)
+        rep = priors(1, mix(40, 1e9, 1e-12), mix(40, 1e9, 2e-12))    # too many products: not estimated, so not exact
+        @test !rep.exact && occursin("not estimated", rep.reason) && property_status(rep, :exact_marginals) === :unknown
+        # 2^-60 of a precision is left after elimination: nothing in Float64, plenty in BigFloat
+        near(T) = GaussianBelief(T[1, 1], T[1 1; 1 1] + T[0 0; 0 1] * T(2)^-60)
+        @test priors(2, near(BigFloat)).exact
+        @test _rounding_parts(SampleBelief([[0.0], [1.0]]), Float64) === missing
+        @test _rounding_parts(CategoricalBelief([0.3, 0.7]), Float64) === nothing
     end
 end
 

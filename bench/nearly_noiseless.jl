@@ -3,7 +3,7 @@
 #
 #     julia --project=bench bench/nearly_noiseless.jl [trees per setting = 750] [first seed = 1]
 #
-# About 10 minutes for 250 trees; the seeds can be split over processes. Smoke (LENTICULUM_SMOKE=true): 2 trees per setting, one timed run.
+# About 15 minutes for 250 trees; the seeds can be split over processes. Smoke (LENTICULUM_SMOKE=true): 2 trees per setting, one timed run.
 include(joinpath(@__DIR__, "..", "lib", "Lenticulum.jl", "test", "support", "noiseless_trees.jl"))
 using Logging
 global_logger(NullLogger())
@@ -28,6 +28,13 @@ for (T, vs) in ((Float64, (3e-12, 1e-12, 5e-13, 2e-13, 1e-13, 5e-14, 2e-14)), (F
 end
 for (T, los) in ((Float64, (-4, -8, -12, -15)), (Float32, (-2, -4, -7))), lo in los
     table("$T mixed scales, noise from 1e$lo", rng -> mixed_tree(T, rng, 8, lo))
+end
+# Found missing by the review of pull request 312: relations nearly blind to one direction, without a prior, and exact relations.
+for (T, ds) in ((Float64, (2, 6, 9, 12, 16)), (Float32, (1, 3, 5, 8))), d in ds
+    table("$T nearly blind, $d decades", rng -> blind_tree(T, rng, 5; decades = d))
+end
+for (T, vs) in ((Float64, (1.0, 1e-4, 1e-8, 1e-12)), (Float32, (1.0, 1e-3, 1e-5))), v in vs
+    table("$T exact relations, noise $v", rng -> hard_tree(T, rng, 6, v))
 end
 
 println("\nTime of a sweep, and of the estimate in it (minimum of $RUNS)")

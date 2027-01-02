@@ -940,7 +940,9 @@ is the expected outcome, and callers must decide whether to trust the marginals.
 `exact` says that the marginals are the model's exact marginals, not only a fixed point. Only a
 tree schedule's single sweep on a tree claims it, and only when nothing on the way approximated
 (P13, [`exact_messages`](@ref)); `reason` then says "one sweep is exact", and otherwise names what
-approximated. An iterated schedule never claims it.
+approximated. An iterated schedule never claims it. It allows for rounding by an estimate, not a bound:
+a variance or precision that a message itself has lost, below about `16n·eps` of its largest one, goes
+unnoticed (`rounding.md`, "What it does not do").
 
 `checks` (`Vector{PropertyCheck}`, Q63) records what was checked and with which method, tolerance,
 evidence source, assumptions and reason, for `:fixed_point` and `:exact_marginals`. Read them
@@ -1124,7 +1126,8 @@ only when nothing approximated: every node that sends a message declares [`exact
 none is a `MixtureReduction` node, no factor received a mixture on one edge and sent on
 another (it collapses the mixture to its moments), and rounding is estimated to have moved no Gaussian
 mean by more than $(_ROUNDING_TOL) of its standard deviations and no covariance by more than that
-fraction; otherwise `reason` names each of these. Rounding also gives a warning, once per graph. It
+fraction; otherwise `reason` names each of these. A message whose rounding is not estimated (neither
+Gaussian, categorical nor a small mixture) also leaves exactness unknown. Lost digits also give a warning, once per graph. That
 matters when a noise is very small beside other uncertainty or beside the values themselves
 (`rounding.md`); [`kalman_smoother`](@ref) or a wider number type helps there.
 [`ExpectationPropagationRule`](@ref) and [`MeanField`](@ref) messages also depend on the target's
@@ -1317,7 +1320,8 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
                 PropertyCheck[fp, ex]), st
         end
         why = _inexact_reasons(s, g)
-        rounding = _rounding_reason(s, g, lost[], _chain_edges(sched))         # exact in exact arithmetic is not enough (LP-130)
+        # exact in exact arithmetic is not enough (LP-130)
+        rounding = _rounding_reason(s, g, lost[], _chain_edges(sched))
         rounding === nothing || push!(why, rounding)
         fp = PropertyCheck(:fixed_point, :verified; method = :tree_sweep, tolerance = 0.0,
             evidence = :graph_structure,
@@ -1326,7 +1330,7 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
         if isempty(why)
             ex = PropertyCheck(:exact_marginals, :verified; method = :exact_messages_audit,
                 tolerance = _ROUNDING_TOL, evidence = :graph_and_store,
-                assumptions = "acyclic topology, valid one-sweep schedule, undamped BeliefPropagation, all emitting factors declare exact_messages, no collapsed MixtureBelief; assumes declared factors are exact on encountered input beliefs; the tolerance bounds the estimated rounding (a mean in its standard deviations, a covariance relative), which reads Gaussian messages in floating point only",
+                assumptions = "acyclic topology, valid one-sweep schedule, undamped BeliefPropagation, all emitting factors declare exact_messages, no collapsed MixtureBelief; assumes declared factors are exact on encountered input beliefs; the tolerance bounds the estimated rounding (a mean in its standard deviations, a covariance relative), which does not see what a message itself has dropped as zero",
                 reason = "tree schedule: one sweep is exact")
             return ConvergenceReport(true, 1, 0.0, "tree schedule: one sweep is exact", true,
                 PropertyCheck[fp, ex]), st
