@@ -4,7 +4,8 @@
 # Laws, clamps, metric and the energy of the first arm are those of the calibration suite (F2, F11, F12):
 # `calibration_setup.jl`, `branch_shares.jl`, `energy_shares.jl`, `clean_energy.jl` in lib/VariationalDiffusion.jl/examples.
 # Arms, with (about) the same number of parameters and the same number of multiply-adds in training, counted:
-#   one      E = |x|²/2R² + net(x), noise contrastive estimation (NCE) against a fitted mixture: the best energy of F12
+#   one      E = |x|²/2R² + net(x), noise contrastive estimation (NCE) against a fitted mixture, the best energy of F12; here a tenth
+#            of the noise is broad, for all arms
 #   split    first a residual ρ and one precision λ², by a loss that does not see the mass of a branch; then, with ρ and λ
 #            frozen, U by the same NCE in E = λ²ρ²/2 - log(λ|∇ρ|) + U      (the volume correction of V130)
 #   split-0  the same residual, but E = λ²ρ²/2 + U
@@ -21,6 +22,8 @@ const PILOT = get(ENV, "PILOT", "false") == "true"
 const RUNS = (PILOT ? 1000 : 0) .+ (1:(SMOKE || PILOT ? 2 : 8))
 const T_QUANTILE = length(RUNS) == 2 ? 12.706 : 2.365          # 97.5 % of Student's t with 1 and 7 degrees of freedom
 const BUDGET = SMOKE ? 2.0e8 : parse(Float64, get(ENV, "BUDGET", "2.5e11"))   # multiply-adds in the matrix products of training, per arm
+# step sizes of Adam, chosen per arm on the pilot seeds from 2e-3 (that of F12) and 6e-3
+const RATE = haskey(ENV, "RATE") ? (r = parse(Float64, ENV["RATE"]); (one = r, two = r)) : (one = 6.0e-3, two = 2.0e-3)
 const BATCH = SMOKE ? 16 : 256
 const NOISE = 4                                                # noise points per sample
 const HIDDEN = (one = 128, two = 88)                           # width of the two hidden layers: one network, or each of two
@@ -139,13 +142,13 @@ function step!(o::Adam, ps, gs, η)
         @. p -= Float32(η) * (m / c1) / (sqrt(v / c2) + 1.0f-8)
     end
 end
-"Repeats `gradient!(gs)` until `budget` is used, with the step sizes of F12: 2e-3, and 2e-4 in the last third."
-function train!(ps, k::Counter, budget, gradient!)
+"Repeats `gradient!(gs)` until `budget` is used; a tenth of the step size in the last third, as in F12."
+function train!(ps, k::Counter, budget, rate, gradient!)
     o, gs, start, steps = Adam(ps), map(zero, ps), k.n, 0
     while k.n - start < budget
         foreach(g -> fill!(g, 0), gs)
         gradient!(gs)
-        step!(o, ps, gs, k.n - start < 2budget / 3 ? 2.0e-3 : 2.0e-4)
+        step!(o, ps, gs, k.n - start < 2budget / 3 ? rate : rate / 10)
         steps += 1
     end
     return steps
@@ -171,7 +174,7 @@ combine(ρ, ∇, a, u, X, volume) = exp(2a) .* ρ .^ 2 ./ 2 .+ u .+ quadratic(X)
 
 function train_one(rng, batch, k)
     n = Net(rng, HIDDEN.one)
-    steps = train!(fields(n), k, BUDGET, gs -> begin
+    steps = train!(fields(n), k, BUDGET, RATE.one, gs -> begin
         X, lq = batch()
         chunks(X, lq) do x, l, data
             e, _, m = jet(n, k, x, 0)
@@ -198,7 +201,7 @@ function geometry_loss!(g, n, k, X, Y, h)
 end
 function train_residual(rng, sample, k)
     n = Net(rng, HIDDEN.two)
-    steps = train!(fields(n), k, BUDGET / 2, gs -> begin
+    steps = train!(fields(n), k, BUDGET / 2, RATE.two, gs -> begin
         X = sample(BATCH)
         h = h_MIN .* (h_MAX / h_MIN) .^ rand(rng, Float32, 1, BATCH)
         geometry_loss!(Net(gs...), n, k, X, X .+ h .* randn(rng, Float32, 2, BATCH), h)
@@ -211,7 +214,7 @@ function train_residual(rng, sample, k)
 end
 function train_mass(rng, n, a, volume, batch, k)
     u = Net(rng, HIDDEN.two)
-    steps = train!(fields(u), k, BUDGET / 2, gs -> begin
+    steps = train!(fields(u), k, BUDGET / 2, RATE.two, gs -> begin
         X, lq = batch()
         chunks(X, lq) do x, l, data
             ρ, ∇, _ = jet(n, k, x, volume ? 2 : 0)
@@ -223,7 +226,7 @@ function train_mass(rng, n, a, volume, batch, k)
 end
 function train_joint(rng, batch, k)
     n, u, a = Net(rng, HIDDEN.two), Net(rng, HIDDEN.two), fill(Float32(log(1 / 0.1)), 1)
-    steps = train!((fields(n)..., fields(u)..., a), k, BUDGET, gs -> begin
+    steps = train!((fields(n)..., fields(u)..., a), k, BUDGET, RATE.two, gs -> begin
         a[1] = max(a[1], 0)                                    # V130 asks for a precision bounded below; here λ ≥ 1
         X, lq = batch()
         chunks(X, lq) do x, l, data
@@ -374,7 +377,9 @@ function prepare(P)
 end
 function run_problem(P, seed, shared)
     (; fine, cw, held) = shared
-    q = fit_mixture(Xoshiro(seed), draw(Xoshiro(seed), fine, cw, SMOKE ? 200 : 10_000), 8)
+    fit = fit_mixture(Xoshiro(seed), draw(Xoshiro(seed), fine, cw, SMOKE ? 200 : 10_000), 8)
+    # a tenth of the noise is broad: without it nothing holds an energy up where neither data nor mixture reach
+    q = Mixture([0.9 .* fit.w; 0.1], hcat(fit.μ, zeros(2)), [fit.Σ; [Matrix(R^2 * I, 2, 2)]])
     stream(s) = (rng = Xoshiro(10seed + s); B -> Float32.(draw(rng, fine, cw, B)))
     function batches(s)
         rng, data = Xoshiro(10seed + s + 5), stream(s)
@@ -398,7 +403,7 @@ function run_problem(P, seed, shared)
     clock = @elapsed ((nj, uj, aj, s) = train_joint(Xoshiro(seed + 1), batches(1), k))
     push!(models, relation_model("joint", nj, aj, uj, true))
     cost["joint"] = (; madds = k.n, steps = string(s), parameters = parameters(nj) + parameters(uj) + 1, clock)
-    push!(models, Model("mixture", q, nothing, nothing))       # the noise alone: what no training gives
+    push!(models, Model("mixture", fit, nothing, nothing))       # the noise alone: what no training gives
     cost["mixture"] = (; madds = 0.0, steps = "0", parameters = 8 * 6, clock = 0.0)
     return [(; law = P.name, seed, arm = M.name, cost = cost[M.name], geometry = geometry(P, M, held), mass = mass(M, shared)) for M in models]
 end
