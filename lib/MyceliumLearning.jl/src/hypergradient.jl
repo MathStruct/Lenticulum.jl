@@ -36,7 +36,7 @@ function hypergradient(build, ps, λ::AbstractVector; outer, schedule, st = Name
     T = argmax(eps, (float(eltype(θ0)), float(eltype(λ))))                          # the coarser of the two
     ad === nothing && eps(T) > 1e-12 && throw(ArgumentError("hypergradient: second derivatives by differences need Float64, not $T; pass ad = AutoForwardDiff()"))
     S = float(promote_type(eltype(θ0), eltype(λ)))
-    S <: AbstractFloat && !(S <: LinearAlgebra.BlasFloat) && !hasmethod(LinearAlgebra.eigen!, Tuple{LinearAlgebra.Symmetric{S,Matrix{S}}}) &&
+    S <: AbstractFloat && !(S <: Union{Float16,Float32,Float64}) && !hasmethod(LinearAlgebra.eigen!, Tuple{LinearAlgebra.Symmetric{S,Matrix{S}}}) &&
         throw(ArgumentError("hypergradient: the Hessian needs an eigendecomposition, which $S does not have; use Float64 for ps and λ, or load GenericLinearAlgebra.jl"))
     any(f -> f.factor isa StraightThroughFactor, g.factors) &&
         throw(ArgumentError("hypergradient: the derivative of a StraightThroughFactor is not that of its value, so the response of the fit would be wrong"))

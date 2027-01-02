@@ -9,10 +9,10 @@
 # A field that is equivariant up to rounding passes, one that is so only approximately does not.
 _orbit_tol(m, z, ps) = 10 * sqrt(_arith_eps(m, z, ps))
 
-# The orbits take singular values and eigenvectors, which LinearAlgebra has for the types of BLAS only.
+# The orbits take singular values and eigenvectors, which LinearAlgebra has for Float64 and smaller types only.
 _check_decompositions(::Type) = nothing
 function _check_decompositions(::Type{T}) where {T<:AbstractFloat}
-    T <: LinearAlgebra.BlasFloat || hasmethod(LinearAlgebra.eigen!, Tuple{LinearAlgebra.Hermitian{Complex{T},Matrix{Complex{T}}}}) || throw(ArgumentError(
+    T <: Union{Float16,Float32,Float64} || hasmethod(LinearAlgebra.eigen!, Tuple{LinearAlgebra.Hermitian{Complex{T},Matrix{Complex{T}}}}) || throw(ArgumentError(
         "generators need singular values and eigenvectors, which $T does not have; use Float64, or load GenericLinearAlgebra.jl"))
     return nothing
 end
