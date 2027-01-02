@@ -62,7 +62,7 @@ end
 
 function portable_description(f::ClusterFactor)
     return (; names = Tuple(f.names), keys = Tuple(f.keys), factors = copy(f.factors), wiring = Tuple(NamedTuple(w) for w in f.wiring),
-              variables = Tuple(v => f.dims[v] for v in f.variables) |> NamedTuple, discrete = Tuple(f.discrete), boundary = Tuple(f.boundary))
+              variables = NamedTuple(v => f.dims[v] for v in f.variables), discrete = Tuple(f.discrete), boundary = Tuple(f.boundary))
 end
 function portable_construct(::Type{ClusterFactor}, d::NamedTuple)
     n, vs = length(d.factors), d.variables
@@ -195,9 +195,11 @@ function _tasks_from(d)
 end
 
 const _SCHEDULERS = (serial = SerialScheduler(), dynamic = DynamicScheduler(), static = StaticScheduler())
-_scheduler_name(s::Scheduler) = something(findfirst(==(s), _SCHEDULERS), Some(nothing)) === nothing ?
-    _refuse("a schedule with a ", s, " cannot be stored: only `SerialScheduler()`, `DynamicScheduler()` and `StaticScheduler()` without settings, which belong to a machine") :
-    findfirst(==(s), _SCHEDULERS)
+function _scheduler_name(s::Scheduler)
+    name = findfirst(==(s), _SCHEDULERS)
+    name === nothing && _refuse("a schedule with a ", s, " cannot be stored: only `SerialScheduler()`, `DynamicScheduler()` and `StaticScheduler()` without settings, which belong to a machine")
+    return name
+end
 
 for T in (SequentialSchedule, HybridSchedule)
     @eval portable_description(s::$T) = (; tasks = _task_data(s.tasks))
