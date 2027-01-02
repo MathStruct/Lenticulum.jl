@@ -59,7 +59,8 @@ The device column is JLArrays, which runs on the CPU. No CI job has a GPU; see *
 | `DiffusionFactor` | experimental [vd] | experimental [q54] [q58] | experimental [vdev] | |
 
 `ImplicitLayers`' device tests run in the weekly job only (`Weekly.yml`, since Q72): a pull request does not run them.
-They passed locally on 2027-01-02 (Julia 1.13.4, Enzyme 0.13.247, JLArrays on the CPU); `LuxFactor` is not in them.
+They passed locally on 2027-01-02 in a full `Pkg.test()` (Julia 1.13.4, Enzyme 0.13.247, JLArrays 0.5.2: 3458 assertions, about 23 of
+79 min); `LuxFactor` is not in them.
 
 ## Schedules and solvers
 
