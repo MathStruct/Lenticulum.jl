@@ -234,7 +234,7 @@ Composing $T$ links with two quadratics each gives $2^T$ quadratics. Which rule 
 **Result: no rule met the criterion, so the library was not changed.** Reductions chosen by the bound of [[Errors of Approximate Elimination]] §3 lose far more answers than merging by Runnalls' cost, which `reduce_mixture` already does.
 
 **Setting.** `bench/adaptive_switching.jl`, 2027-01-02, Julia 1.13.4, 200 cases per family, scalar states. Four families: one link composed with itself 12 times (*free*), the same with an observation after every third link (*observed*), a rare branch of 1–5 % that the only observation, after the last link, speaks for (*late*), and a binary tree with 8 leaves (*tree*).
-Most laws after 12 links have a single mode. So cases were drawn until the exact law, by enumeration, had a minority answer; the numbers hold for such cases only. This and a larger spread of the offsets were decided from the exact laws, before any rule had run at full depth.
+Most laws after 12 links have a single mode. So cases were drawn until the exact law, by enumeration, had a minority answer; the numbers hold for such cases only. This and a larger spread of the offsets were decided from the exact laws; until then the rules had run at full depth only to be timed, on 4 cases per family.
 
 - An **answer** is a mode of the exact law of the last state, with its basin and a mass of at least 0.001. It is a *minority* answer up to 0.2.
 - It is **lost** if the reduced law gives its basin less than half of its mass, and **blurred** if it has the mass but no mode there.
