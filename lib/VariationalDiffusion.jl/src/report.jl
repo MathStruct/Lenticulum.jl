@@ -629,7 +629,7 @@ _scaled(J, s) = J ./ (s .* s')                     # not J ./ s ./ s', where the
 function _scaled_condition(J, s)
     F = LinearAlgebra.lu(_scaled(J, s); check = false)
     LinearAlgebra.issuccess(F) || return oftype(float(one(eltype(J))), Inf)
-    return LinearAlgebra.opnorm(LinearAlgebra.inv(F), 1)
+    return LinearAlgebra.opnorm(inv(F), 1)
 end
 
 # the pullback's test: a condition number so large that a solve with J_FF loses all accuracy
