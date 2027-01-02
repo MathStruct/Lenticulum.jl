@@ -102,6 +102,7 @@ what the learner can represent, and what does not work yet. Code: `VariationalDi
 - [[RED-Diff as a Statistical Game]] — Implemented in `lib/VariationalDiffusion.jl/src/reddiff.jl`; see [[reddiff]].
 - [[Energies on Embeddings]] — when an energy on an embedding is a density on the data: the determinant of the encoder, or a reference law
 - [[Geometry and Mass of a Relation]] — zero set, ridge and mass along a relation: what a change of the residual or of the energy leaves alone, the volume correction, and where crossings break it
+- [[Separate Support and Density]] — an experiment: a residual for where the relation is and an energy for its mass, against one energy for both
 - [[Training Energy-Based Models]] — Song & Kingma, Du & Mordatch. Two of the three standard EBM training methods are already implemented here under other names: score matching is `VariationalDiffusion`, NCE is `AdversarialFactors.RatioFactor` — and NCE with a known noise distribution is the `belief_logdensity` [[messages]] §1 has always wanted
 - [[Why Learned Relations Do Not Collapse]] — how each learnable factor family avoids (or does not avoid) learning a relation that holds everywhere: normalisation in the data channels, the `output` option, log partitions, comparison; what is guarded and what is not (the DEQ)
 
