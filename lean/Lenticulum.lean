@@ -67,6 +67,9 @@ import Lenticulum.GaussianMoments
 import Lenticulum.GaussianPropagation
 import Lenticulum.GaussianSites
 import Lenticulum.GaussianStationary
+import Lenticulum.GeometryMass
+import Lenticulum.GeometryMassFibres
+import Lenticulum.GeometryMassSingular
 import Lenticulum.GraphExistence
 import Lenticulum.GraphMeans
 import Lenticulum.GraphTrees
