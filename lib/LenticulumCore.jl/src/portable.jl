@@ -260,8 +260,10 @@ _tensor_name(T::Type) = only(name for (S, name) in _TENSOR_TYPES if S === T)
 struct _PortableWriter
     arrays::Dict{String,Array}
     shared::IdDict{Any,String}      # the arrays of `ps` and `st` and their names: one that occurs twice is written once
+    owned::Set{String}              # the names of those that belong to a registered object in `ps` or `st`
+    inside::Bool                    # whether such an object is being written
 end
-_PortableWriter() = _PortableWriter(Dict{String,Array}(), IdDict{Any,String}())
+_PortableWriter() = _PortableWriter(Dict{String,Array}(), IdDict{Any,String}(), Set{String}(), false)
 
 _tagged(pairs::Pair...) = _JObject(collect(Pair{String,Any}, pairs))
 
@@ -288,7 +290,7 @@ function _encode(w, @nospecialize(x::NamedTuple), at)
 end
 function _encode(w, x::Array{T}, at) where {T<:_TensorElement}
     isconcretetype(T) || _refuse(at, " is an array of the abstract element type ", T)
-    tree = !startswith(at, "factor")           # `ps` and `st`
+    tree = !startswith(at, "factor") && !w.inside           # `ps` and `st`, without the objects in them
     name = tree ? get(w.shared, x, nothing) : nothing
     if name === nothing
         name, i = at, 1
@@ -297,6 +299,7 @@ function _encode(w, x::Array{T}, at) where {T<:_TensorElement}
         end
         w.arrays[name] = x
         tree && (w.shared[x] = name)
+        w.inside && push!(w.owned, name)
     end
     return _tagged("array" => name, "eltype" => _tensor_name(T), "size" => collect(Any, size(x)))
 end
@@ -314,7 +317,7 @@ function _encode(w, @nospecialize(x), at)
         end
         _refuse(at, " is a ", typeof(x), ", which has no registered type tag (`register_portable!`)")
     end
-    return _tagged("object" => e.tag, "version" => e.version, "data" => _encode(w, portable_description(x), at))
+    return _tagged("object" => e.tag, "version" => e.version, "data" => _encode(_PortableWriter(w.arrays, w.shared, w.owned, !startswith(at, "factor")), portable_description(x), at))
 end
 
 # the object of a description, checked against it
@@ -429,13 +432,10 @@ end
 function _build(r, s::_Stored, ps, st)
     e, d = s.type, s.data
     for v in s.version:(e.version - 1)
-        before = ps, st
+        before = (; d, ps, st)
         d, ps, st = _migrate(e, v, d, ps, st, s.at)
-        kept = _leaves!(IdDict{Any,Nothing}(), (ps, st))
-        for x in keys(_leaves!(IdDict{Any,Nothing}(), before))
-            haskey(r.shared, x) && !haskey(kept, x) &&
-                _refuse(s.at, ": parameters that are shared cannot be migrated (", e.tag, ", version ", v, "); they would come back as copies")
-        end
+        _keeps_sharing(r, before, (; d, ps, st)) ||
+            _refuse(s.at, ": parameters that are shared cannot be migrated (", e.tag, ", version ", v, "); they would come back as copies")
     end
     members = portable_members(e.type, d)
     ps0, st0 = ps, st
@@ -479,14 +479,45 @@ function _with_subtree(@nospecialize(t), place, @nospecialize(new))
     k = first(place)
     return merge(t, NamedTuple{(k,)}((_with_subtree(get(t, k, (;)), Base.tail(place), new),)))
 end
-function _leaves!(out, @nospecialize(x))
-    x isa Array && (out[x] = nothing)
-    x isa Diagonal && _leaves!(out, x.diag)
-    x isa Symmetric && _leaves!(out, parent(x))
-    if x isa Union{Tuple,NamedTuple}
-        for y in values(x)
-            _leaves!(out, y)
+
+# Whether a migration left every shared array shared. It may move one, mention it more often and drop a place. It is
+# refused where a copy is possible: something new stands in a shared array's place, or there are fewer places and
+# something new anywhere, or a shared array went into the description, whose arrays are not shared.
+function _keeps_sharing(r, before, after)
+    old, new = _leaves!(Pair{Tuple,Any}[], before, ()), _leaves!(Pair{Tuple,Any}[], after, ())
+    known = IdDict{Any,Nothing}(x => nothing for (_, x) in old)
+    was, is = _places(old), _places(new)
+    fresh = Set{Tuple}(path for (path, x) in new if !haskey(known, x))
+    kept = true
+    for (x, paths) in was
+        haskey(r.shared, x) || continue
+        now = get(is, x, Tuple[])
+        kept &= isdisjoint(paths, fresh) && (length(now) >= length(paths) || isempty(fresh)) && !any(p -> first(p) === :d, now)
+    end
+    for (x, paths) in is                       # shared from here on, for the migrations that follow
+        x isa Array && length(paths) > 1 && (r.shared[x] = nothing)
+    end
+    return kept
+end
+function _places(leaves)
+    out = IdDict{Any,Vector{Tuple}}()
+    for (path, x) in leaves
+        push!(get!(() -> Tuple[], out, x), path)
+    end
+    return out
+end
+# everything in plain data that is or may hold an array, with its path
+function _leaves!(out, @nospecialize(x), path::Tuple)
+    if x isa Diagonal
+        _leaves!(out, x.diag, path)
+    elseif x isa Symmetric
+        _leaves!(out, parent(x), path)
+    elseif x isa Union{Tuple,NamedTuple}
+        for k in keys(x)
+            _leaves!(out, x[k], (path..., k))
         end
+    elseif !(x isa Union{Nothing,Number,Symbol,String})
+        push!(out, path => x)
     end
     return out
 end
@@ -668,11 +699,19 @@ function _read_node(source, content, tensors, mapped::Bool)
     return _fit_node(_build(r, stored, ps, st)...)
 end
 
-# Two arrays over the same memory that are not the same array (a `reshape`) would come back independent.
+# Two arrays over the same memory that are not the same array (a `reshape`) would come back independent, and so would
+# an array of a registered object in the trees, which its constructor may copy.
 function _check_memory(w::_PortableWriter)
-    at = sort!([(UInt(pointer(x)), sizeof(x), name) for (x, name) in w.shared if sizeof(x) > 0])
+    at = [(UInt(pointer(x)), sizeof(x), name) for (x, name) in w.shared if sizeof(x) > 0]
+    for name in w.owned
+        x = w.arrays[name]
+        sizeof(x) > 0 && push!(at, (UInt(pointer(x)), sizeof(x), name))
+    end
+    sort!(at)
     for i in 2:length(at)
-        at[i - 1][1] + at[i - 1][2] <= at[i][1] ||
+        at[i - 1][1] + at[i - 1][2] <= at[i][1] && continue
+        at[i - 1][3] in w.owned || at[i][3] in w.owned ?
+            _refuse(at[i - 1][3], " and ", at[i][3], " use the same memory, and one is part of a registered object; the sharing would be lost. Copy one") :
             _refuse(at[i - 1][3], " and ", at[i][3], " use the same memory without being the same array; the sharing would be lost. Copy one, or use one array for both")
     end
     return nothing

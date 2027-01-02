@@ -77,7 +77,7 @@ Two numbers, for two kinds of change.
 - `lenticulum_format` changes when the container or the codec does. A reader refuses a number above its own.
 - Each registered type has its own `version`, raised when its description or its parameters change. A file with version `v` below the current one is passed through
   `portable_migrate(T, Val(v), d, ps, st) -> (d, ps, st)`, one step at a time, before the constructor sees it. A version above the current one, or a step without a method, is refused.
-  For an object inside another one the outer object is migrated first and then the inner one, with its own part of the trees if `portable_members` names it; otherwise `ps` and `st` are `nothing`. A migration that replaces an array which is shared (next section) is refused.
+  For an object inside another one the outer object is migrated first and then the inner one, with its own part of the trees if `portable_members` names it; otherwise `ps` and `st` are `nothing`. Arrays that are shared (next section) must stay so: a migration may move one, mention it in more places or drop a place. It is refused if something new stands where a shared array was, if there are fewer places than before and something new anywhere, or if a shared array went into the description. That also refuses some migrations that would be right, such as one that drops a shared place and adds an unrelated array.
 
 A release that raises a version keeps a file of the old one in its tests.
 
@@ -85,6 +85,7 @@ A release that raises a version keeps a file of the old one in its tests.
 
 - **`ps` and `st`.** An array that occurs more than once (the same object, as with tied parameters) is written once, and after loading it is again one array. Its second mention costs nothing.
 - Two arrays over the same memory that are not the same object (`A` and `vec(A)`) are refused when saving, since they would come back independent.
+- An array of a registered object inside `ps` or `st` that is also used elsewhere in them is refused when saving, in whatever order the fields stand: the object's constructor may copy it. So is an object that occurs twice, if it has arrays.
 - **The factor's constants** (a covariance, an index set) are always copies of their own, also where the original shared them with `ps` or with each other; its constructor may copy them anyway. A file that names one tensor twice there is refused.
 - For Q66: sharing is a matter of names in the file, so a graph whose nodes use one parameter key, or one array, needs nothing new in the container.
 

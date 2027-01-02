@@ -40,6 +40,23 @@ LC.portable_shapes(f::Outer) = (s = LC.portable_shapes(f.member); (; ps = (; ins
 LC.portable_members(::Type{Outer}, d) = ((:member,) => (:inside, :it),)
 LC.portable_migrate(::Type{Outer}, ::Val{1}, d, ps, st) = ((; member = d.factor), ps === nothing ? nothing : (; inside = ps), st === nothing ? nothing : (; inside = st))
 
+# its migration is the function that a test puts here
+struct Migrating <: AbstractLenticulumFactor end
+const MIGRATION = Ref{Any}()
+LC.portable_description(::Migrating) = (;)
+LC.portable_construct(::Type{Migrating}, d::NamedTuple) = isempty(d) ? Migrating() : throw(ArgumentError("no arguments"))
+LC.portable_migrate(::Type{Migrating}, ::Val{1}, d, ps, st) = MIGRATION[](d, ps, st)
+
+# version 2 has one `W` for both members
+struct Tied{A,B} <: AbstractLenticulumFactor
+    first::A
+    second::B
+end
+LC.portable_description(f::Tied) = (; f.first, f.second)
+LC.portable_construct(::Type{Tied}, d::NamedTuple) = Tied(d.first, d.second)
+LC.portable_members(::Type{Tied}, d) = ((:first,) => (:first,), (:second,) => (:second,))
+LC.portable_migrate(::Type{Tied}, ::Val{1}, d, ps, st) = (d, (first = ps, second = ps), st)
+
 # uses its state by the members' names
 struct Stateful <: AbstractLenticulumFactor end
 LC.portable_description(::Stateful) = (;)
@@ -51,6 +68,8 @@ register_portable!("Test.Versioned", Versioned; version = 2)
 register_portable!("Test.Rounding", Rounding)
 register_portable!("Test.Outer", Outer; version = 2)
 register_portable!("Test.Stateful", Stateful)
+register_portable!("Test.Migrating", Migrating; version = 2)
+register_portable!("Test.Tied", Tied; version = 2)
 
 same(a, b) = LC._same_plain(a, b)
 bits(x::Array{Bool}) = x
@@ -305,6 +324,53 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
         # members without their parameters, and no members at all
         @test refused(() -> load_node(file(composed, (; first = (; W)))), "ps must have the entries")
         @test refused(() -> load_node(file("""{"object":"LenticulumCore.TensorFactor","version":1,"data":{"named":{}}}""", (;))), "refuses its stored arguments")
+    end
+
+    # Findings of the second review: every place of a shared array counts
+    @testset "a migration and shared arrays" begin
+        a = [1.0, 2.0]
+        save_node(path, Migrating(), (u = a, v = a, D = Diagonal(a), w = [3.0]), (; s = a))
+        old = rewrite(content(c -> put(c, "factor", put(at(c, "factor"), "version", 1))), path)
+        run(f) = (MIGRATION[] = f; load_node(old))
+        lost(f) = refused(() -> run(f), "shared cannot be migrated")
+        for f in ((d, ps, st) -> (d, merge(ps, (; v = copy(ps.v))), st),
+                  (d, ps, st) -> (d, merge(ps, (; v = 2 .* ps.v, x = ps.u)), st),           # as many places as before
+                  (d, ps, st) -> (d, (; ps.u, moved = copy(ps.v), ps.D, ps.w), st),
+                  (d, ps, st) -> (d, (; ps.u, moved = copy(ps.v)', ps.D, ps.w), st),
+                  (d, ps, st) -> (d, merge(ps, (; D = Diagonal(copy(ps.u)))), st),
+                  (d, ps, st) -> (d, ps, (; s = copy(st.s))),
+                  (d, ps, st) -> ((; constant = ps.v), (; ps.u, ps.D, ps.w), st),
+                  (d, ps, st) -> ((; constant = copy(ps.v)), (; ps.u, ps.D, ps.w), st))
+            @test lost(f)
+        end
+        n = run((d, ps, st) -> (d, ps, st))
+        @test n.ps.u === n.ps.v === n.ps.D.diag === n.st.s
+        n = run((d, ps, st) -> (d, (; ps.u, ps.w), st))                          # a place dropped on purpose
+        @test keys(n.ps) == (:u, :w) && n.ps.u === n.st.s
+        n = run((d, ps, st) -> (d, (; ps.w), (;)))                               # all of them
+        @test n.ps == (; w = [3.0]) && n.st === (;)
+        n = run((d, ps, st) -> (d, (; x = ps.u, y = (ps.v, ps.D), w = 2 .* ps.w), st))     # moved, and another array replaced
+        @test n.ps.x === n.ps.y[1] === n.ps.y[2].diag === n.st.s && n.ps.w == [6.0]
+        # shared only by the outer object's migration, and copied by those of its members
+        v1 = """{"object":"Test.Versioned","version":1,"data":{"named":{"width":2}}}"""
+        save_node(path, Holder(1), (; W = [1.0 2.0 5.0; 3.0 4.0 6.0]))
+        tied = rewrite(content(c -> put(c, "factor", LC._parse_json("""{"object":"Test.Tied","version":1,"data":{"named":{"first":$v1,"second":$v1}}}""", ""))), path)
+        @test refused(() -> load_node(tied), "shared cannot be migrated")
+    end
+
+    @testset "an array shared with an object in the parameters" begin
+        x = [1.0, 2.0]
+        g = Holder(x)
+        for ps in ((u = g, v = x), (v = x, u = g), (u = g, v = reshape(x, 1, 2)), (u = g, v = g), (u = g, v = (; D = Diagonal(x))))
+            rm(path; force = true)
+            @test refused(() -> save_node(path, Holder(1), ps), "part of a registered object") && !isfile(path)
+        end
+        @test refused(() -> save_node(path, Holder(1), (; u = g), (; v = x)), "part of a registered object")
+        for ps in ((u = g, v = copy(x)), (v = copy(x), u = g))
+            save_node(path, Holder(1), ps)
+            n = load_node(path)
+            @test n.ps.u.data == x && n.ps.v == x && keys(n.ps) == keys(ps)
+        end
     end
 
     # whatever is written can be read: the reader is asked before the file is made
