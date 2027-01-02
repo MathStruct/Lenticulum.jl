@@ -129,10 +129,14 @@ end
 
 # --- one gradient of the package -------------------------------------------------------------------------------------
 q68_error(ours, exact) = Float64(norm(BigFloat.(vec(ours)) .- vec(exact)) / norm(vec(exact)))
-# the largest relative error over the cotangents: targets and clamps, precisions, and the parameters together
-function q68_errors(g, inst)
+# the largest relative error over the cotangents: targets and clamps, precisions, and the parameters together. A parameter
+# that the relation has and the result lacks is an infinite error. Without a backend the relation has none (`q68_relation`):
+# the package has no parameter gradient for it, and only targets, clamps and precisions are compared
+q68_leaves(kind, ad) = kind === :energy ? (:S, :c, :b, :W) : ad === nothing ? () : (:S, :c, :V, :b, :W)
+function q68_errors(g, inst, ad)
     e = inst.exact
-    leaves = filter(k -> haskey(g.ps, k) && !(k === :V && inst.kind === :energy), (:S, :c, :V, :b, :W))
+    leaves = q68_leaves(inst.kind, ad)
+    all(k -> haskey(g.ps, k) && g.ps[k] isa AbstractArray, leaves) || return Inf
     ps = isempty(leaves) ? 0.0 :
          q68_error(reduce(vcat, [vec(g.ps[k]) for k in leaves]), reduce(vcat, [vec(e[k]) for k in leaves]))
     return max(q68_error(g.z₀, e.z₀), q68_error(g.ρ[1:Q68_NF], e.ρ), ps)
@@ -153,7 +157,7 @@ function q68_run(inst, ad, ls, ::Type{T}; solve::Bool, kw...) where {T}
         return (Inf, occursin("singular or nearly so", e.msg) ? :singular : occursin("unstable root", e.msg) ? :unstable : rethrow())
     end
     @assert eltype(g.z₀) === T
-    return (q68_errors(g, inst), isempty(logger.logs) ? :ok : :warned)
+    return (q68_errors(g, inst, ad), isempty(logger.logs) ? :ok : :warned)
 end
 
 const Q68_ENZYME = AutoEnzyme(; mode = Enzyme.set_runtime_activity(Enzyme.Reverse))
@@ -166,8 +170,9 @@ q68_solvers(kind, T) = [["dense" => DenseSolve(), "GMRES" => KrylovSolve(rtol = 
                         kind === :energy ? ["MINRES" => KrylovSolve(rtol = q68_tight(T), method = :minres)] : []]
 
 # What the error may be, and it is in the sweep: the adjoint at an accurate root, κε for an AD backend and κ times the
-# error of the differences without one; after the solve, also κ² times the residual it accepted (the root is off by up
-# to κ·residual, and the curvature along the soft direction changes by that much relative to 1/κ).
+# error of the differences without one; after the solve, also κ² times the requested tolerance. The κ² is an estimate (the
+# root is off by up to κ·residual, and the curvature along the soft direction changes by that much relative to 1/κ); the
+# sweep checks the bound, not the argument: it records neither the residual nor the distance to a fold.
 q68_adjoint_bound(ad, κ, T) = 30κ * (ad === nothing ? (T === Float64 ? 3e-11 : 3e-6) : eps(T))
 q68_solve_bound(ad, κ, T, tol, bend) = q68_adjoint_bound(ad, κ, T) + 30 * tol * (bend == 0 ? κ : κ^2)
 
@@ -333,7 +338,8 @@ end
 end
 
 # --- the sweep (slow tier) ---------------------------------------------------------------------------------------------
-# One line per combination: the largest error over the instances at each κ, `w` if a solver warned, `singular` if refused.
+# One line per combination: the largest error over the instances at each κ, `w` if a solver warned, `n/6` if only n of the
+# six gave a gradient, and the reasons of the others.
 Q68_SLOW && @testset "Q68 sweep: $T, $kind, $(bend == 1 ? "curved" : "linear")" for T in (Float64, Float32),
                                                                                 kind in (:field, :energy), bend in (1, 0)
     # a curved relation has no root left near z★ once rounding its inputs moves the root by more than 1/κ
@@ -349,16 +355,18 @@ Q68_SLOW && @testset "Q68 sweep: $T, $kind, $(bend == 1 ? "curved" : "linear")" 
             tol = mode === :tight ? tight : default
             runs = [mode === :tight ? q68_run(i, ad, ls, T; solve = true, tol) : q68_run(i, ad, ls, T; solve = mode === :solve) for i in is]
             solved = [e for (e, o) in runs if o in (:ok, :warned)]
-            push!(cells, isempty(solved) ? string(last(runs[1])) :
-                         string(round(maximum(solved); sigdigits = 1), any(r -> r[2] === :warned, runs) ? "w" : ""))
+            refused = join(unique(o for (_, o) in runs if !(o in (:ok, :warned))), ",")
+            push!(cells, isempty(solved) ? refused :
+                         string(round(maximum(solved); sigdigits = 1), any(r -> r[2] === :warned, runs) ? "w" : "",
+                                isempty(refused) ? "" : " $(length(solved))/$(length(is)) $refused"))
             bound = mode === :adjoint ? q68_adjoint_bound(ad, κ, T) : q68_solve_bound(ad, κ, T, tol, bend)
-            bound < 0.1 && mode !== :tight && @test length(solved) == length(is)
+            bound < 0.1 && @test length(solved) == length(is)
             bound < 0.1 && @test all(<(bound), solved)
             # at κ ε ≥ 1e-1 the dense solver refuses and a Krylov solver warns, if J_FF is as good as the arithmetic
             κ * eps(T) >= 1e-1 && ad !== nothing &&
                 @test all(r -> r[2] === (ls isa DenseSolve ? :singular : :warned), runs)
         end
-        push!(lines, string(rpad("$name, $solver, $mode", 58), join(rpad.(cells, 10))))
+        push!(lines, string(rpad("$name, $solver, $mode", 58), join(rpad.(cells, 9), " ")))
     end
     @info "Q68 $T $kind $(bend == 1 ? "curved" : "linear"), κ = $(round.(κs; sigdigits = 1))\n" * join(lines, "\n")
 end
