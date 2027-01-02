@@ -622,8 +622,8 @@ end
 # is curved J_FF changes on the way. One Newton step gives z⁺ = z - d, and λ, which solves J(z)ᵀλ = b, misses the system there by q = b - J(z⁺)ᵀλ. The
 # relative change of the adjoint is then |J⁻ᵀq|/|λ| to first order. It costs a residual, a vector-Jacobian product at z⁺ and two solves with J(z), no
 # second Jacobian. The rounding of r and, without an AD backend, that of the differences in J(z) and J(z⁺) enter in the same way. It cannot see an error
-# that both points share. Measured against the alternatives in `implicit.md` ("The root behind a gradient"). `solve(r, λ)` and `solve_t(q, b)` apply J⁻¹ to r
-# and J⁻ᵀ to q, or return `nothing` where they cannot; then so does this. The second arguments say to an iterative solver what matters (`_newton_step`).
+# that both points share. Measured against the alternatives in `implicit.md` ("The root behind a gradient"). `solve` applies J⁻¹
+# to r and `solve_t` J⁻ᵀ to q, or they return `nothing` where they cannot; then so does this.
 function _adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, solve, solve_t)
     # an estimate, not differentiated: duals in the query, the parameters or the seed are stripped
     z, z₀, ρ, b, λ, ps, U = map(LenticulumCore.stop_gradient, (z, z₀, ρ, b, λ, ps, U))
@@ -631,7 +631,7 @@ function _adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, solve, solve_t)
     iszero(size_λ) && return size_λ
     free = .!isinf.(ρ)
     r, = implicit_residual(m, z, z₀, ρ, ps, st)
-    d = solve(r[free], λ)
+    d = solve(r[free])
     d === nothing && return nothing
     z⁺ = float.(z)
     z⁺[free] .-= d
@@ -640,7 +640,7 @@ function _adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, solve, solve_t)
     u[free] .= λ
     q = b .- prior_vjp(m, z⁺, u, ps, st)[free] .- ρ[free] .^ 2 .* λ
     U === nothing || (q = q .- U * (U' * q))
-    change = solve_t(q, b)
+    change = solve_t(q)
     return change === nothing ? nothing : norm(change) / size_λ
 end
 
@@ -685,7 +685,7 @@ end
 
 # the check with the factors F of J_FF in the scaled coordinates
 _check_root(F, c, m, z, z₀, ρ, b, λ, ps, st, U) =
-    _judge_adjoint_change(_adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, (r, λ) -> _solve_scaled(v -> F \ v, r, c), (q, b) -> _solve_scaled(v -> F' \ v, q, c)))
+    _judge_adjoint_change(_adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, r -> _solve_scaled(v -> F \ v, r, c), q -> _solve_scaled(v -> F' \ v, q, c)))
 
 # λ_F from J_FFᵀ λ_F = b
 # (with tangents U of an orbit: lifted along them, `orbits.jl`)
@@ -734,25 +734,21 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable
     return _dense_adjoint_solve(ls, Jff', b)
 end
 
-# The matrix-free solves of the check. An estimate needs few digits, but a small residual does not say that the solution has them: a soft direction can hold
-# a small part of the right-hand side and most of the solution. `nothing` where a solve stops short.
+# The matrix-free solves of the check, A x = v. A small residual does not say that x is right: a soft direction can hold a small part of v and nearly all of x.
+# So the solve is repeated on what is left of v, until that is rounding: beside `scale`, the size of the numbers that v was computed from, or because a round no
+# longer halves it. A fixed tolerance, and a rule that looked along the seed only, each missed a fold (reviews of #314). `nothing` where a solve stops short.
 const _CHECK_RTOL = 1e-4
-function _solve_to(A, v, atol, alg)
-    iszero(norm(v)) && return zero(v)
-    x, report = ImplicitSolvers.linsolve(A, v, alg; tol = ImplicitSolvers.Tolerance(; atol, rtol = 0))
-    return report.converged ? x : nothing
-end
-# d = J⁻¹r. The adjoint weighs what is left: λ·(r - Jd) is the error of b·d, the part of the step that the seed b sees, and λ·r is b·d itself. So the solve goes on with the
-# remainder until that error is a tenth, or the remainder is rounding. Without it a fold beside a larger residual in a stiff coordinate is missed (review of #314).
-function _newton_step(J, r, λ, alg)
-    d, rest = zero(r), r
-    for _ in 1:6
-        δ = _solve_to(J, rest, _CHECK_RTOL * norm(rest), alg)
-        δ === nothing && return nothing
-        d = d .+ δ
-        rest = r .- J(d)
-        seen = abs(dot(λ, rest)) <= abs(dot(λ, r)) / 10
-        (seen || norm(rest) <= 10 * eps(eltype(r)) * norm(r)) && return d
+function _solve_out(A, v, scale, alg)
+    x, rest, size = zero(v), v, norm(v)
+    for round in 1:12
+        size <= 10 * eps(typeof(size)) * scale && return x
+        δ, report = ImplicitSolvers.linsolve(A, rest, alg; tol = ImplicitSolvers.Tolerance(; atol = _CHECK_RTOL * size, rtol = 0))
+        report.converged || return nothing
+        x⁺ = x .+ δ
+        rest = v .- A(x⁺)
+        left = norm(rest)
+        left <= size / 2 || return round == 1 ? nothing : left < size ? x⁺ : x
+        x, size = x⁺, left
     end
     return nothing
 end
@@ -775,8 +771,9 @@ function _adjoint_solve(ls::KrylovSolve, m, z, ρ, b, ps, st, U = nothing; stabl
         # MINRES has a symmetric block, so the same products serve both ways
         J = alg isa ImplicitSolvers.MINRES ? Jt : U === nothing ? op.J : _lift(op.J, σ, U)
         products = map(A -> (v -> LenticulumCore.stop_gradient(A(v))), (J, Jt))
-        _judge_adjoint_change(_adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, (r, λ) -> _newton_step(products[1], r, λ, alg),
-                                              (q, b) -> _solve_to(products[2], q, _CHECK_RTOL * min(norm(q), norm(b)), alg)))
+        scale = norm(LenticulumCore.stop_gradient(b))
+        _judge_adjoint_change(_adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, r -> _solve_out(products[1], r, norm(r), alg),
+                                              q -> _solve_out(products[2], q, scale, alg)))
     end
     return λ
 end
