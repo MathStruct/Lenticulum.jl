@@ -1,10 +1,11 @@
 # LP-132: what a schedule reports when an expectation-propagation update is skipped. All schedules
 # compute the same messages, so on a graph whose skipped updates do not depend on the order they
 # must report the same: an edge without a message is not converged (residual `Inf`), a kept message
-# is (the sweep changes nothing), and a kept message with a NaN is not (residual `NaN`).
+# is (the sweep changes nothing), but without a verified fixed point, and a kept message with a NaN is
+# not (residual `NaN`).
 # The expected report follows from how the graph is built, not from a schedule.
-using Test, Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Logging, Random
-using LenticulumCore: GaussianBelief, MixtureBelief
+using Test, Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Random
+using LenticulumCore: DiracBelief, GaussianBelief, MixtureBelief, SampleBelief
 
 su_flat() = GaussianBelief([0.0], zeros(1, 1), true)
 # A Gaussian bump and a flat component: the projection fails unless the cavity is informative.
@@ -16,10 +17,10 @@ su_ep!(b, name, v, y, w) = (factor!(b, name, PriorFactor(:x, su_mixture(y, w), x
 # both orders; the nodes here make it iterate, like any tree schedule on a graph with such a node.
 su_schedules(g) = (
     flooding = FloodingSchedule(all_tasks(g)), sequential = SequentialSchedule(all_tasks(g)), tree = TreeSchedule(reverse(all_tasks(g)), all_tasks(g)),
-    anderson = AndersonSchedule(FloodingSchedule(all_tasks(g))),
+    anderson = AndersonSchedule(FloodingSchedule(all_tasks(g))), grouped = grouped_schedule(g, FloodingSchedule(all_tasks(g))),
     residual = ResidualSchedule(), fresh = ResidualSchedule(; reuse = false), partial = ResidualSchedule(3))
 
-su_quiet(f) = with_logger(f, NullLogger())       # the expected warnings of skipped updates
+su_quiet(f) = Base.CoreLogging.with_logger(f, Base.CoreLogging.NullLogger())       # the expected warnings of skipped updates
 function su_store(g, old)
     s = MessageStore(g)
     for (e, b) in old; s.to_variable[e] = Mycelium.Message(b, 0); end
@@ -89,10 +90,20 @@ end
                 else
                     m = [only(belief_mean(marginal(s, g, i))) for i in eachindex(g.variables)]
                     reference === nothing && (reference = m)
-                    r.converged && r.residual <= 1e-9 && length(m) == length(reference) && isapprox(m, reference; atol = 1e-6) &&
+                    ok = r.converged && r.residual <= 1e-9 && length(m) == length(reference) && isapprox(m, reference; atol = 1e-6) &&
                         all(e -> has_to_variable(s, e), eachindex(g.edges)) && all(old) do (e, b)
                             s.to_variable[e].belief === b               # skipped, so never replaced
                         end
+                    fp = property_check(r, :fixed_point)
+                    if mode === :kept
+                        ok &= fp.status === :unknown
+                        # damped, another reason can come first
+                        damping == 0 && (ok &= occursin("$(length(edges)) update", fp.reason) && occursin("factor :ep", fp.reason))
+                    else
+                        damping == 0 && (ok &= fp.status === :verified)
+                        ok &= !occursin("skipped", fp.reason)
+                    end
+                    ok
                 end
                 @test ok
                 ok || @info "unexpected report" seed mode damping name r.converged r.residual
@@ -131,14 +142,69 @@ end
     end
 end
 
-@testset "LP-132: quiet marginals do not verify a fixed point with a missing message" begin
+@testset "LP-132: quiet marginals do not verify a fixed point with a skipped update" begin
     for seed in 1:6
         g, ps, st, edges = su_forest(Xoshiro(200 + seed); stuck = 1)
         for (name, sched) in pairs(su_schedules(g)), old in ((), [e => GaussianBelief([1.0], ones(1, 1)) for e in edges])
             r, _ = su_quiet(() -> propagate!(su_store(g, old), g, sched, ps, st; tol = 1e-9, maxsweeps = 1000, criterion = :marginals))
             # A partial residual sweep also asks for every pending message (LP-052).
             @test r.converged == !(isempty(old) && name === :partial)
-            @test property_status(r, :fixed_point) === (isempty(old) ? :unknown : :verified)
+            @test property_status(r, :fixed_point) === :unknown
         end
     end
+end
+
+# The findings of the review (L-025-320): ways to a verified fixed point without a complete, finite store.
+@testset "LP-132 review: nothing is verified on a missing or nonfinite message" begin
+    function unary(m)
+        b = GraphBuilder(); variable!(b, :x, 1); factor!(b, :p, PriorFactor(:x, m, x -> 0.0)); connect!(b, :p, :x, :x)
+        return build(b)
+    end
+    gauss(x) = GaussianBelief([x], ones(1, 1))
+    for (m, residual) in ((DiracBelief([Inf]), NaN), (SampleBelief([[NaN]]), NaN), (SampleBelief([[Inf]]), NaN),
+                          (gauss(NaN), NaN), (gauss(Inf), NaN), (MixtureBelief([gauss(0.0), gauss(NaN)], [0.5, 0.5]), NaN), (nothing, Inf))
+        g = unary(m)
+        for sched in (su_schedules(g)..., tree_schedule(g)), rtol in (0.0, 0.01)
+            r, _ = su_quiet(() -> propagate!(MessageStore(g), g, sched, (;), (;); rtol, maxsweeps = 5))
+            @test !r.converged && isequal(r.residual, residual) && !r.exact
+            @test property_status(r, :fixed_point) === :unknown && property_status(r, :exact_marginals) === :unknown
+        end
+    end
+    # A skipped update over an infinite point.
+    b = GraphBuilder(); variable!(b, :x, 1); su_ep!(b, :m, :x, 0.3, 0.5); g = build(b)
+    for sched in su_schedules(g), rtol in (0.0, 0.01)
+        r, _ = su_quiet(() -> propagate!(su_store(g, [1 => DiracBelief([Inf])]), g, sched, (;), (;); rtol, maxsweeps = 5))
+        @test !r.converged && isnan(r.residual) && property_status(r, :fixed_point) === :unknown
+    end
+    # A factor of any rule that returns `nothing` over an old message is a skipped update too.
+    g = unary(nothing)
+    for sched in (su_schedules(g)..., tree_schedule(g))
+        r, _ = su_quiet(() -> propagate!(su_store(g, [1 => gauss(1.0)]), g, sched, (;), (;); maxsweeps = 5))
+        @test r.converged && !r.exact && property_status(r, :exact_marginals) === :unknown
+        @test property_status(r, :fixed_point) === :unknown && occursin("1 update is skipped", property_check(r, :fixed_point).reason)
+    end
+    # Finite messages are verified as before, a label among them.
+    for m in (DiracBelief([1.0]), DiracBelief(:cat), SampleBelief([[1.0], [2.0]]), gauss(1.0))
+        g = unary(m)
+        for sched in su_schedules(g)
+            @test property_status(propagate!(MessageStore(g), g, sched, (;), (;); maxsweeps = 5)[1], :fixed_point) === :verified
+        end
+        @test property_status(propagate!(MessageStore(g), g, tree_schedule(g), (;), (;))[1], :fixed_point) === :verified
+    end
+end
+
+struct SUThrows <: AbstractLenticulumFactor; calls::Base.RefValue{Int}; end
+LenticulumCore.channels(::SUThrows) = (LenticulumCore.Channel(:x, 1),)
+LenticulumCore.supported_polarities(::SUThrows) = (LenticulumCore.Polarity(x = LenticulumCore.Unobserved()),)
+LenticulumCore.supports_polarity(::SUThrows, p::LenticulumCore.Polarity) = p[:x] isa LenticulumCore.Unobserved
+Mycelium.factor_message(f::SUThrows, ::Symbol, _, _, _, ps, st) =
+    (f.calls[] += 1) > 2 ? error("third call") : (GaussianBelief([1.0], ones(1, 1)), st)
+
+@testset "LP-132: a probe that throws leaves the report, with an unknown fixed point" begin
+    b = GraphBuilder(); variable!(b, :x, 1)
+    factor!(b, :t, SUThrows(Ref(0)); rule = ExpectationPropagationRule()); connect!(b, :t, :x, :x; direction = Emitting())
+    g = build(b)
+    r, _ = propagate!(MessageStore(g), g, SequentialSchedule(all_tasks(g)), (;), (;))
+    @test r.converged && property_status(r, :fixed_point) === :unknown
+    @test occursin("cannot be computed", property_check(r, :fixed_point).reason)
 end

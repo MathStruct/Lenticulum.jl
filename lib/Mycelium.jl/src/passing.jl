@@ -967,7 +967,9 @@ inexact fixed point (a collapsed mixture, `MixtureReduction`, an undeclared fact
 converged iterated schedule), `:fixed_point` is `:verified` while `:exact_marginals` stays
 `:unknown`. When `residual` is nonfinite (for example no `belief_distance` method, or an edge whose
 expectation-propagation update is skipped and that has no message) or `maxsweeps == 0`, `:fixed_point`
-stays `:unknown`; under `criterion = :marginals` also when the last sweep's message residual is nonfinite.
+stays `:unknown`. It is also `:unknown`, with `converged` true, when a run has settled but a message is
+missing or not finite, or an update is skipped and its edge keeps an old message: `reason` then says how
+many, and names one.
 
 `residual` is a `Float64`. Under ForwardDiff the sweeps' residuals are dual numbers; the report
 holds their primal value, and convergence is decided on it (I23).
@@ -1284,16 +1286,19 @@ function _covers_all_tasks(sched::AbstractSchedule, g::FactorGraph)
     return true
 end
 
-# Finite-value sanity check on beliefs stored after a one-sweep tree pass (catches NaN beliefs).
+# Whether the numbers of a stored belief are finite, asked before a report verifies anything.
 # Zero-probability categorical entries and zero-weight mixture components legitimately have logp = -Inf,
 # so log-space vectors allow -Inf as long as no entry is NaN/+Inf and at least one entry is finite.
 _valid_logp(v) = !isempty(v) &&
     all(x -> (p = _primal(x); !isnan(p) && p != Inf), v) &&
     any(x -> isfinite(_primal(x)), v)
-_belief_finite(::Any) = true
+# A belief type without a method here is refused if its distance to itself is NaN.
+_belief_finite(b) = !isnan(_primal(belief_distance(b, b)))
+_belief_finite(::LenticulumCore.TrivialBelief) = true
 _belief_finite(b::LenticulumCore.GaussianBelief) =
     all(x -> isfinite(_primal(x)), b.η) && all(x -> isfinite(_primal(x)), b.Λ)
-_belief_finite(b::LenticulumCore.DiracBelief) = all(x -> isfinite(_primal(x)), b.value)
+_belief_finite(b::LenticulumCore.DiracBelief) = _finite_entries(b.value)
+_belief_finite(b::LenticulumCore.SampleBelief) = _finite_entries(b.samples)     # the constructor checks the weights
 _belief_finite(b::LenticulumCore.CategoricalBelief) = _valid_logp(b.logp)
 _belief_finite(b::LenticulumCore.ExtendedGaussian) =
     all(x -> isfinite(_primal(x)), b.μ) && all(x -> isfinite(_primal(x)), b.Σ) &&
@@ -1309,6 +1314,63 @@ function _all_messages_finite(s::MessageStore, g::FactorGraph)
     return true
 end
 
+_edge_name(g::FactorGraph, ei::Int) = "factor :$(factornode(g, g.edges[ei].factor).name) on :$(g.edges[ei].channel)"
+
+# The first message that is required and missing, or present and not finite: `(:missing | :nonfinite,
+# a sentence)`, or `nothing`. Every path of `propagate!` asks it before it verifies anything
+# (LP-132). Required is every legal message except those to a mean-field node, which reads marginals.
+function _message_defect(s::MessageStore, g::FactorGraph)
+    for ei in 1:nedges(g)
+        d = g.edges[ei].direction
+        for (msgs, legal, way) in ((s.to_variable, emits(d), "from"), (s.to_factor, absorbs(d), "to"))
+            b = _belief(msgs, ei)
+            if b === nothing
+                legal || continue
+                way == "to" && g.factors[g.edges[ei].factor].rule isa MeanField && continue
+                return :missing, "the message $way $(_edge_name(g, ei)) is missing"
+            end
+            _belief_finite(b) || return :nonfinite, "the message $way $(_edge_name(g, ei)) is not finite"
+        end
+    end
+    return nothing
+end
+
+# The edges whose message to the variable may be one that a skipped update kept: those of a rule that
+# skips, and those that the last sweep did not commit (a factor of any rule that returned `nothing`).
+_maybe_skipped(s::MessageStore, g::FactorGraph, sched) =
+    [ei for ei in 1:nedges(g) if emits(g.edges[ei].direction) &&
+        (g.factors[g.edges[ei].factor].rule isa ExpectationPropagationRule || _iteration(s.to_variable, ei) != s.iteration)]
+# A residual sweep also leaves settled messages uncommitted. A queue kept from it tells them apart:
+# the key of a skipped update is negative, and the keys in `dirty` are out of date.
+function _maybe_skipped(s::MessageStore, g::FactorGraph, sched::ResidualSchedule)
+    mem = get(sched.memory, s, nothing)
+    mem === nothing && return invoke(_maybe_skipped, Tuple{MessageStore,FactorGraph,Any}, s, g, sched)
+    dirty = BitSet(mem.dirty)
+    return [t.edge for (i, t) in enumerate(all_tasks(g)) if t.kind === :to_variable && (mem.heap.res[i] < 0 || i in dirty)]
+end
+
+# The updates that are skipped at the store as it stands, as a sentence, or `nothing`. A kept message
+# is unchanged by a sweep, but it is not what its factor would send, so no fixed point is verified
+# (LP-132). Asked once, when a run has settled, by probing without a commit every edge whose update can
+# have been skipped (`_maybe_skipped`), so a graph without such edges is not evaluated again.
+function _skipped_updates(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st), sched, damping)
+    count, example = 0, 0
+    ips, ist = _indexed(ps), _readonly(_statebuffer(st))
+    for ei in _maybe_skipped(s, g, sched)
+        skipped = try
+            _step!(s, g, to_variable_task(ei), ips, ist; damping, commit = false)[4]
+        catch err
+            err isa InterruptException && rethrow()
+            return "the update of $(_edge_name(g, ei)) cannot be computed from the stored messages ($(nameof(typeof(err))))"
+        end
+        skipped || continue
+        count += 1
+        example == 0 && (example = ei)
+    end
+    count == 0 && return nothing
+    return "$count update$(count == 1 ? " is" : "s are") skipped and the edge keeps an old message, for example $(_edge_name(g, example))"
+end
+
 function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps, st;
                     maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
                     record = nothing, criterion::Symbol = _default_criterion(sched))
@@ -1322,27 +1384,33 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
         lost = Threads.Atomic{Bool}(false)               # set by a sweep that saw its own digits go (`_chain_warn`)
         _, st = Base.ScopedValues.with(() -> sweep!(s, g, sched, ps, st; damping), _SWEEP_LOST => lost)
         sname = nameof(typeof(sched))
-        if !_all_messages_finite(s, g)
+        defect = _message_defect(s, g)
+        if defect !== nothing
+            kind, which = defect
+            missed = kind === :missing
             fp = PropertyCheck(:fixed_point, :unknown; method = :tree_sweep, tolerance = 0.0,
                 evidence = :message_store,
-                assumptions = "acyclic tree graph, undamped one-sweep schedule ($sname); stored messages must be finite",
-                reason = "one tree sweep produced nonfinite message parameters; fixed point cannot be verified")
+                assumptions = "acyclic tree graph, undamped one-sweep schedule ($sname); every message must be stored and finite",
+                reason = "after one tree sweep $which; fixed point cannot be verified")
             ex = PropertyCheck(:exact_marginals, :unknown; method = :exact_messages_audit,
                 tolerance = nothing, evidence = :graph_and_store,
-                assumptions = "tree exactness requires finite messages",
-                reason = "nonfinite message parameters after tree sweep; marginal exactness is unknown")
-            return ConvergenceReport(false, 1, NaN,
-                "tree schedule: nonfinite message parameters after one sweep", false,
+                assumptions = "tree exactness requires every message, and finite ones",
+                reason = "after one tree sweep $which; marginal exactness is unknown")
+            return ConvergenceReport(false, 1, missed ? Inf : NaN,
+                "tree schedule: after one sweep $which", false,
                 PropertyCheck[fp, ex]), st
         end
         why = _inexact_reasons(s, g)
         # exact in exact arithmetic is not enough (LP-130)
         rounding = _rounding_reason(s, g, lost[], _chain_edges(sched))
         rounding === nothing || push!(why, rounding)
-        fp = PropertyCheck(:fixed_point, :verified; method = :tree_sweep, tolerance = 0.0,
+        skips = _skipped_updates(s, g, ps, st, sched, damping)
+        skips === nothing || push!(why, skips)
+        fp = PropertyCheck(:fixed_point, skips === nothing ? :verified : :unknown; method = :tree_sweep, tolerance = 0.0,
             evidence = :graph_structure,
             assumptions = "acyclic graph, complete dependency-ordered undamped schedule ($sname), BeliefPropagation/MixtureReduction without cavity-reading messages, finite messages",
-            reason = "one undamped tree sweep reaches the message fixed point")
+            reason = skips === nothing ? "one undamped tree sweep reaches the message fixed point" :
+                "one undamped tree sweep has settled, but $skips")
         if isempty(why)
             ex = PropertyCheck(:exact_marginals, :verified; method = :exact_messages_audit,
                 tolerance = _ROUNDING_TOL, evidence = :graph_and_store,
@@ -1355,9 +1423,10 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
         ex = PropertyCheck(:exact_marginals, :unknown; method = rounding === nothing ? :exact_messages_audit : :rounding_estimate,
             tolerance = rounding === nothing ? nothing : _ROUNDING_TOL, evidence = :graph_and_store,
             assumptions = "tree exactness requires exact_messages on every emitting factor, no MixtureReduction, no collapsed MixtureBelief, and an estimated rounding below the tolerance",
-            reason = "one sweep is a fixed point, but exact marginals are not verified: " * joined)
+            reason = (skips === nothing ? "one sweep is a fixed point, but exact" : "exact") * " marginals are not verified: " * joined)
         return ConvergenceReport(true, 1, 0.0,
-            "tree schedule: one sweep is the fixed point, not exact: " * joined, false,
+            (skips === nothing ? "tree schedule: one sweep is the fixed point, not exact: " :
+                "tree schedule: one sweep has settled, not exact: ") * joined, false,
             PropertyCheck[fp, ex]), st
     end
     rtol > 0 || return _iterate!(s, g, sched, ps, st, maxsweeps, tol, nothing, damping, record, criterion)
@@ -1413,7 +1482,8 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
             what = !partial ? (criterion === :marginals ? "marginals changed, in two sweeps in a row, by less than " : "residual below ") :
                 "marginals changed, in two sweeps in a row, and every pending message residual (partial residual sweeps), by less than "
             reason = what * (rel === nothing ? "tol" : "tol + rtol·scale (residual in units of that bound)")
-            checks = _iterated_checks(true, i, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g, pending)
+            doubt = _unsettled(s, g, ps, st, sched, damping, pending)
+            checks = _iterated_checks(true, i, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g, doubt)
             return ConvergenceReport(true, i, res, reason, false, checks), st
         end
     end
@@ -1428,13 +1498,22 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
     else
         "residual is $res: convergence cannot be verified (no `belief_distance` method, nonfinite belief, or an edge whose update is skipped and that has no message; see messages.md). Ran to maxsweeps rather than claim success."
     end
-    checks = _iterated_checks(false, sweeps_budget, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g, pending)
+    checks = _iterated_checks(false, sweeps_budget, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g, nothing)
     return ConvergenceReport(false, sweeps_budget, res, reason, false, checks), st
+end
+
+# What keeps a settled run from a verified fixed point, as a sentence, or `nothing` (LP-132).
+function _unsettled(s, g, @nospecialize(ps), @nospecialize(st), sched, damping, pending::Real)
+    defect = _message_defect(s, g)
+    defect === nothing || return defect[2]
+    # `:marginals` alone leaves one: a message that is new, or has no distance, and moved no marginal.
+    isfinite(pending) || return "the last sweep's message residual is $pending"
+    return _skipped_updates(s, g, ps, st, sched, damping)
 end
 
 function _iterated_checks(converged::Bool, sweeps::Int, maxsweeps::Int, res::Real, bound::Real, quiet::Int,
                           reason::String, sched::AbstractSchedule, tol, rel, damping, criterion::Symbol,
-                          partial::Bool, g::FactorGraph, pending::Real)
+                          partial::Bool, g::FactorGraph, doubt::Union{Nothing,String})
     sname = nameof(typeof(sched))
     check_tol = rel === nothing ? Float64(_primal(tol)) : (atol = rel[1], rtol = rel[2])
     fp_method = partial ? :iterated_partial_residual :
@@ -1469,11 +1548,10 @@ function _iterated_checks(converged::Bool, sweeps::Int, maxsweeps::Int, res::Rea
             PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
                           evidence = fp_evidence, assumptions = fp_assumptions,
                           reason = "$reason, but the schedule leaves out messages that others read, and these were not checked")
-        elseif !isfinite(pending)
-            # `:marginals` alone gets here: an edge without a message, or a NaN in a message that no marginal reads.
+        elseif doubt !== nothing
             PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
                           evidence = fp_evidence, assumptions = fp_assumptions,
-                          reason = "$reason, but the last sweep's message residual is $pending: a message is missing (a skipped update), new, not finite or without a distance")
+                          reason = "$reason, but $doubt")
         else
             PropertyCheck(:fixed_point, :verified; method = fp_method, tolerance = check_tol,
                           evidence = fp_evidence, assumptions = fp_assumptions,

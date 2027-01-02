@@ -501,11 +501,26 @@ schedules report, for a skipped update, the residual of what the edge holds:
 | a message with a NaN | `NaN` | no | its distance to itself is NaN, as for a message that is not skipped |
 | a message without a distance | `Inf` | no | as for a message that is not skipped |
 
-The third and fourth row were 0 in every schedule before. In the second row `:fixed_point` is `:verified`:
-it says that a sweep changes nothing, not that the kept message satisfies the moment conditions of
-expectation propagation on that edge. Under `:marginals` the run can settle without a message, since the
-marginals do not change; `converged` is then true, and `:fixed_point` is `:unknown` because the last
-sweep's message residual is not finite. Test: `lib/Lenticulum.jl/test/skipped_updates.jl`
+The third and fourth row were 0 in every schedule before.
+
+**What is asked before a fixed point is verified.** In the second row `converged` is true, but
+`:fixed_point` is `:unknown` (Daniel, 2027-01-02): a sweep changes nothing, yet the kept message is not what
+its factor would send. `_skipped_updates` asks this once, when a run has settled, and its reason names how
+many updates are skipped and one of the edges. No schedule's interface changed for it: it probes, without
+a commit, the edges under `ExpectationPropagationRule`, and those the last sweep did not commit, which is
+how a factor of another rule that returned `nothing` shows. A kept residual queue knows its skipped tasks by
+their keys, so only these and its out-of-date ones are probed. A probe that throws gives `:unknown` too.
+
+Before that, `_message_defect` asks whether every required message is there and finite: every legal one, but
+for those to a mean-field node. One tree sweep and the iterated runs both use it. A defect after one tree
+sweep is not converged, with residual `Inf` (missing) or `NaN` (not finite). In an iterated run it is
+left mostly under `:marginals`, where the marginals settle without a message: `converged` stays true and
+`:fixed_point` is `:unknown`. Two equal point or sample messages with an infinite entry had distance 0 and
+so counted as settled; their distance is now NaN, as for a Gaussian.
+
+On 1000 variables the two questions took 0.15 ms of a run of 8 ms without expectation propagation; with 1000
+such nodes 13 ms of 108 ms under flooding, 0.7 ms of 56 ms under the residual schedule (one container, the
+smallest of several runs). A factor that draws random numbers in its message draws once more. Test: `lib/Lenticulum.jl/test/skipped_updates.jl`
 ([[LP-132 A skipped update counted as converged]]).
 
 ## Compilation per structure (2026-11-04)
@@ -1240,8 +1255,8 @@ method, tolerance, evidence source, assumptions and reason:
 - **Iterated schedule (converged)**: `:fixed_point => :verified` (recording the criterion,
   absolute `Float64` tolerance or relative `(atol, rtol)` tuple, and evidence source), unless
   damping is so heavy that the implied undamped change `res / (1 - damping)` still exceeds the
-  bound, or the last sweep's message residual is not finite, which only `criterion = :marginals` can
-  leave (LP-132) (`:unknown`). `:exact_marginals` is always `:unknown`.
+  bound, or a message is missing or not finite, or an update is skipped and its edge keeps an old message
+  (LP-132) (`:unknown`). `:exact_marginals` is always `:unknown`.
 - **Iterated schedule (not converged)**: `:fixed_point => :violated` when `maxsweeps > 0`, the stopping tolerance is nonnegative, and the final finite
   residual exceeds the bound; `:fixed_point => :unknown` when `maxsweeps <= 0` (clamped to 0
   sweeps), tolerance is negative (`rtol == 0`), residual is nonfinite (`Inf` or `NaN`, including
