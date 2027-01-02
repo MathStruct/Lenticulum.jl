@@ -4306,3 +4306,28 @@ references:
     year: 2020
     collection-title: "International Conference on Learning Representations (ICLR)"
     url: "https://arxiv.org/abs/1911.08731"
+  - type: article
+    title: "Loop Calculus in Statistical Physics and Information Science"
+    authors:
+      - family-names: "Chertkov"
+        given-names: "Michael"
+      - family-names: "Chernyak"
+        given-names: "Vladimir Y."
+    year: 2006
+    journal: "Physical Review E"
+    volume: "73"
+    start: "065102"
+    doi: "10.1103/PhysRevE.73.065102"
+    url: "https://arxiv.org/abs/cond-mat/0601487"
+  - type: conference-paper
+    title: "Tractable Inference for Complex Stochastic Processes"
+    authors:
+      - family-names: "Boyen"
+        given-names: "Xavier"
+      - family-names: "Koller"
+        given-names: "Daphne"
+    year: 1998
+    collection-title: "Uncertainty in Artificial Intelligence (UAI)"
+    start: "33"
+    end: "42"
+    url: "https://arxiv.org/abs/1301.7362"
