@@ -40,9 +40,7 @@
 
 ## Production readiness and composition
 
-| id | feature | status | needs | priority | source | why |
-|---|---|---|---|---|---|---|
-| F64 | **Compose frozen nonlinear models.** Extend F18 in both directions with independently trained encoders, a fitted bridge, rotated coordinates, prior shift and shuffled pairs. Compare with the known joint, naive multiplication and joint retraining. | proposed | I56 | high | [[LP-127 Production readiness and compositional learning]] | Test whether evidence transfers across models without retraining either one. |
+No open row: F62, F63 and F64 are done.
 
 ## Finite-field factors and language
 
