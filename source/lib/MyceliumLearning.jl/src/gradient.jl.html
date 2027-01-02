@@ -20,7 +20,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">gradient.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/MyceliumLearning.jl/src/gradient.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/8c5975cefe5c5305ed0e29f37e7ac0a3883b680f/lib/MyceliumLearning.jl/src/gradient.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">gradient.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/MyceliumLearning.jl/src/gradient.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/d45dc88b9d0c187b1a12a86174348f8e434f3842/lib/MyceliumLearning.jl/src/gradient.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
 <span data-line id="l2"><b class="s6A737D6A737D"># Parameter gradients of the graph free energy, and the optimiser step.</b></span>
 <span data-line id="l3"><b class="s6A737D6A737D">#</b></span>
 <span data-line id="l4"><b class="s6A737D6A737D"># At a fixed point of message passing the beliefs are stationary, so the derivative of the Bethe</b></span>
@@ -119,238 +119,239 @@
 <span data-line id="l97"><b class="s032F629ECBFF">It requires CPU Gaussian/Dirac messages, empty message state and an invertible</b></span>
 <span data-line id="l98"><b class="s032F629ECBFF">`I-DT`; diagonal/detach rows are constant cuts, and a factor whose edges are all cut is held at</b></span>
 <span data-line id="l99"><b class="s032F629ECBFF">its fixed belief, as in the diagonal driver (LP-021). Choose `linear_solver=:dense` (default) for</b></span>
-<span data-line id="l100"><b class="s032F629ECBFF">the assembled Jacobian or `:gmres` for matrix-free GMRES. The `:krylov` alias for `:gmres` is</b></span>
-<span data-line id="l101"><b class="s032F629ECBFF">kept for existing callers. Every solver checks the original adjoint</b></span>
-<span data-line id="l102"><b class="s032F629ECBFF">residual against `linear_tol * max(1, norm(rhs))`. The iterative solvers use `linear_maxiter`</b></span>
-<span data-line id="l103"><b class="s032F629ECBFF">as their iteration budget. Reference</b></span>
-<span data-line id="l104"><b class="s032F629ECBFF">differences, ForwardDiff and Zygote are supported. [`gradient_semantics`](@ref) says which of these derivatives a call returns. See `graph_adjoint.md` and</b></span>
-<span data-line id="l105"><b class="s032F629ECBFF">`gradient_couplings.md` for equations, estimator domains, costs and mixed rules.</b></span>
-<span data-line id="l106"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l107"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy_gradient</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, ps, st;</span>
-<span data-line id="l108">                                            ad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, ε <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-6</b>,</span>
-<span data-line id="l109">                                            schedule <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, nsweeps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>,</span>
-<span data-line id="l110">                                            rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, nsamples <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, damping <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>,</span>
-<span data-line id="l111">                                            adjoint <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:unrolled</b>, maxsweeps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1000</b>, tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-10</b>,</span>
-<span data-line id="l112">                                            linear_solver <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:dense</b>, linear_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-10</b>,</span>
-<span data-line id="l113">                                            linear_maxiter <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1000</b>)</span>
-<span data-line id="l114">    <b class="s6A737D6A737D"># Keep the same cavity validation as the reporting API.</b></span>
-<span data-line id="l115">    <b class="s005CC579B8FF">_check_energy_edges</b>(g)</span>
-<span data-line id="l116">    <b class="s005CC579B8FF">_check_unnormalised</b>(g, s)</span>
-<span data-line id="l117">    adjoint <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:unrolled</b>, <b class="s005CC579B8FF">:implicit</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;adjoint must be :unrolled or :implicit&quot;</b>))</span>
-<span data-line id="l118">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">_uses_coupled_driver</b>(g, adjoint, schedule)</span>
-<span data-line id="l119">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_coupled_gradient</b>(s, g, ps, st; ad, ε, schedule, nsweeps, rng, nsamples,</span>
-<span data-line id="l120">            damping, adjoint, maxsweeps, tol, linear_solver, linear_tol, linear_maxiter)</span>
-<span data-line id="l121">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l122">    gradient <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_envelope_gradient</b>(s, g, ps, st; ad, ε)</span>
-<span data-line id="l123">    <b class="s005CC579B8FF">_check_finite_free_energy</b>(s, g, ps, st)            <b class="s6A737D6A737D"># after the driver&#039;s own refusals (I27)</b></span>
-<span data-line id="l124">    <b class="sD73A49F97583">return</b> gradient</span>
-<span data-line id="l125"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l126"></span>
-<span data-line id="l127"><b class="s6A737D6A737D"># I27: at fixed beliefs the gradient reads neither the variable terms (the overlap of exact</b></span>
-<span data-line id="l128"><b class="s6A737D6A737D"># messages, LP-071) nor a factor&#039;s own check of its energy (a `HardConstraintFactor`&#039;s rank on</b></span>
-<span data-line id="l129"><b class="s6A737D6A737D"># its cavity&#039;s support), so a free energy that is infinite would still get a finite gradient.</b></span>
-<span data-line id="l130"><b class="s6A737D6A737D"># The total is evaluated once at the store, after the gradient, so that the driver&#039;s own</b></span>
-<span data-line id="l131"><b class="s6A737D6A737D"># refusals (an AD backend a factor does not support, before any evaluation) come first; the free</b></span>
-<span data-line id="l132"><b class="s6A737D6A737D"># energy&#039;s own refusals stand, and a value that is not finite is refused here. It costs one</b></span>
-<span data-line id="l133"><b class="s6A737D6A737D"># forward pass of the free energy. The coupled drivers check what they differentiate instead: the</b></span>
-<span data-line id="l134"><b class="s6A737D6A737D"># replay its loss, the implicit adjoint the free energy at its converged fixed point (neither reads</b></span>
-<span data-line id="l135"><b class="s6A737D6A737D"># the beliefs of the store passed in).</b></span>
-<span data-line id="l136"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_finite_free_energy</b>(s, g, ps, st)</span>
-<span data-line id="l137">    <b class="s005CC579B8FF">_check_finite</b>(<b class="s005CC579B8FF">first</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">scalar_free_energy</b>(s, g, ps, st)))</span>
-<span data-line id="l138"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l139"><b class="s6F42C1B392F0">_check_finite</b>(F) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isfinite</b>(F) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
-<span data-line id="l140">    <b class="s032F629ECBFF">&quot;the free energy at the beliefs the gradient is taken at is </b><b class="s005CC579B8FF">$F</b><b class="s032F629ECBFF">, so it has no parameter gradient&quot;</b>))</span>
-<span data-line id="l141"></span>
-<span data-line id="l142"><b class="s6A737D6A737D"># Which driver a gradient request takes; one rule for `free_energy_gradient` and `parameter_step`.</b></span>
-<span data-line id="l143"><b class="s6A737D6A737D"># LP-021, option 3: without a replay (no `schedule`) the couplings do not change the free-energy</b></span>
-<span data-line id="l144"><b class="s6A737D6A737D"># gradient, which at a fixed point is the envelope one; they matter for a replay only.</b></span>
-<span data-line id="l145"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_uses_coupled_driver</b>(g, adjoint, schedule)</span>
-<span data-line id="l146">    coupled <b class="sD73A49F97583">=</b> adjoint <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:implicit </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">any</b>(e <b class="sD73A49F97583">-&gt; !</b>(e<b class="sD73A49F97583">.</b>coupling <b class="sD73A49F97583">isa</b> DiagonalCoupling), g<b class="sD73A49F97583">.</b>edges)</span>
-<span data-line id="l147">    <b class="sD73A49F97583">return</b> coupled <b class="sD73A49F97583">&amp;&amp; !</b>(adjoint <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:unrolled </b><b class="sD73A49F97583">&amp;&amp;</b> schedule <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_deterministic_couplings</b>(g))</span>
-<span data-line id="l148"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l149"></span>
-<span data-line id="l150"><b class="s6A737D6A737D"># The free-energy gradient at the store&#039;s beliefs (LP-020): each factor&#039;s term differentiated at</b></span>
-<span data-line id="l151"><b class="s6A737D6A737D"># its fixed belief, tied nodes summed, each times the weight of its plate (L20).</b></span>
-<span data-line id="l152"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_envelope_gradient</b>(s, g, ps, st; ad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, ε <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-6</b>)</span>
-<span data-line id="l153">    keys_ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">parameter_keys</b>(g)</span>
-<span data-line id="l154">    <b class="s6A737D6A737D"># The groups, the rows and the trees&#039; key positions once, not per key (I5).</b></span>
-<span data-line id="l155">    groups, rows, psi, sti <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_key_groups</b>(g), <b class="s005CC579B8FF">_energy_rows</b>(s, g), <b class="s005CC579B8FF">_indexed</b>(ps), <b class="s005CC579B8FF">_indexed</b>(st)</span>
-<span data-line id="l156">    W <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_weights</b>(g)</span>
-<span data-line id="l157">    grads <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(keys_) <b class="sD73A49F97583">do</b> key</span>
-<span data-line id="l158">        nodes <b class="sD73A49F97583">=</b> [g<b class="sD73A49F97583">.</b>factors[i] <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in</b> groups[key]]</span>
-<span data-line id="l159">        f <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(nodes)</span>
-<span data-line id="l160">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_subtree</b>(psi, key)</span>
-<span data-line id="l161">        learnable <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(f<b class="sD73A49F97583">.</b>factor)</span>
-<span data-line id="l162">        stf <b class="sD73A49F97583">=</b> learnable <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_subtree</b>(sti, key) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
-<span data-line id="l163">        learnable <b class="sD73A49F97583">&amp;&amp;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_check_factor_ad</b>(ad, f<b class="sD73A49F97583">.</b>factor, stf)    <b class="s6A737D6A737D"># refused also when frozen</b></span>
-<span data-line id="l164">        indices <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_active_indices</b>(f, p)</span>
-<span data-line id="l165">        <b class="s6A737D6A737D"># Nothing to train: zeros without the factor&#039;s belief or a derivative (L33).</b></span>
-<span data-line id="l166">        <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isempty</b>(indices)</span>
-<span data-line id="l167">            θ <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten</b>(p)</span>
-<span data-line id="l168">            <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_unflatten</b>(<b class="s005CC579B8FF">zero</b>(θ), p)</span>
-<span data-line id="l169">        <b class="sD73A49F97583">end</b></span>
-<span data-line id="l170">        <b class="s6A737D6A737D"># One derivative per weight: all of a key&#039;s nodes have the same one unless the key is read</b></span>
-<span data-line id="l171">        <b class="s6A737D6A737D"># inside and outside a weighted plate.</b></span>
-<span data-line id="l172">        weights <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unique!</b>([<b class="s005CC579B8FF">_node_weight</b>(W, <b class="s005CC579B8FF">:factors</b>, h<b class="sD73A49F97583">.</b>id) <b class="sD73A49F97583">for</b> h <b class="sD73A49F97583">in</b> nodes])</span>
-<span data-line id="l173">        θ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">mapreduce</b>(<b class="sD73A49F97583">+</b>, weights) <b class="sD73A49F97583">do</b> w</span>
-<span data-line id="l174">            of_w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(weights) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">?</b> nodes <b class="sD73A49F97583">:</b> [h <b class="sD73A49F97583">for</b> h <b class="sD73A49F97583">in</b> nodes <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">_node_weight</b>(W, <b class="s005CC579B8FF">:factors</b>, h<b class="sD73A49F97583">.</b>id) <b class="sD73A49F97583">==</b> w]</span>
-<span data-line id="l175">            <b class="s005CC579B8FF">_weigh_vector</b>(w, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten</b>(<b class="s005CC579B8FF">_key_gradient</b>(s, g, rows, key, p, stf, of_w, ad, ε)))</span>
-<span data-line id="l176">        <b class="sD73A49F97583">end</b></span>
-<span data-line id="l177">        <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_unflatten</b>(<b class="s005CC579B8FF">_mask_gradient</b>(θ, indices), p)</span>
-<span data-line id="l178">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l179">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NamedTuple{keys_}</b>(grads)</span>
-<span data-line id="l180"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l181"></span>
-<span data-line id="l182"><b class="s6F42C1B392F0">_weigh_vector</b>(w, θ) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isone</b>(w) <b class="sD73A49F97583">?</b> θ <b class="sD73A49F97583">:</b> w <b class="sD73A49F97583">.*</b> θ</span>
-<span data-line id="l183"><b class="s6A737D6A737D"># The gradient of the summed terms of `nodes`, which all read `key`.</b></span>
-<span data-line id="l184"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_key_gradient</b>(s, g, rows, key, p, stf, nodes, ad, ε)</span>
-<span data-line id="l185">    items, rest <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_items</b>(s, g, rows, key, p, stf, nodes)</span>
-<span data-line id="l186">    <b class="s005CC579B8FF">append!</b>(items, <b class="s005CC579B8FF">map</b>(h <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_gradient_item</b>(h, h<b class="sD73A49F97583">.</b>rule <b class="sD73A49F97583">isa</b> MeanField <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">marginals_into</b>(s, g, h<b class="sD73A49F97583">.</b>id) <b class="sD73A49F97583">:</b></span>
-<span data-line id="l187">                                                              <b class="s005CC579B8FF">messages_into</b>(s, g, h<b class="sD73A49F97583">.</b>id), p, stf), rest))</span>
-<span data-line id="l188">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">length</b>(items) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">?</b></span>
-<span data-line id="l189">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_parameter_gradient</b>(ad, <b class="s005CC579B8FF">only</b>(items)[<b class="s005CC579B8FF">1</b>], p, <b class="s005CC579B8FF">only</b>(items)[<b class="s005CC579B8FF">2</b>], <b class="s005CC579B8FF">only</b>(items)[<b class="s005CC579B8FF">3</b>], stf; ε) <b class="sD73A49F97583">:</b></span>
-<span data-line id="l190">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_parameter_gradient</b>(ad, _tied_scalar, p, items, stf; ε)</span>
-<span data-line id="l191"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l192"></span>
-<span data-line id="l193"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l194"><b class="s032F629ECBFF">    parameter_step(store, g, ps, st; ad = nothing, rule = GradientDescent(0.01), optimiser_state = nothing)</b></span>
-<span data-line id="l195"><b class="s032F629ECBFF">        -&gt; (ps_new, st_new, optimiser_state_new)</b></span>
-<span data-line id="l196"></span>
-<span data-line id="l197"><b class="s032F629ECBFF">One graph free-energy parameter step with an explicit AD backend (`nothing` selects</b></span>
-<span data-line id="l198"><b class="s032F629ECBFF">reference differences). Inference must populate incoming messages first. The rule&#039;s</b></span>
-<span data-line id="l199"><b class="s032F629ECBFF">`get` supplies a look-ahead parameter vector per learnable factor, the gradient is</b></span>
-<span data-line id="l200"><b class="s032F629ECBFF">computed at those parameters with the factor beliefs fixed (see</b></span>
-<span data-line id="l201"><b class="s032F629ECBFF">[`free_energy_gradient`](@ref LenticulumCore.free_energy_gradient)), and `put` applies the update.</b></span>
-<span data-line id="l202"><b class="s032F629ECBFF">Optimiser state is a NamedTuple of vectors keyed by learnable factor name, initialised</b></span>
-<span data-line id="l203"><b class="s032F629ECBFF">to zero if omitted. Pass the returned state on the next step (Momentum/Nesterov).</b></span>
-<span data-line id="l204"><b class="s032F629ECBFF">Lux state advances once, by evaluating local energies at the look-ahead parameters.</b></span>
-<span data-line id="l205"><b class="s032F629ECBFF">Frozen coordinates are excluded from state vectors; fully frozen factors have no entry.</b></span>
-<span data-line id="l206"><b class="s032F629ECBFF">Non-diagonal drivers forward `schedule`, `nsweeps`, `rng`, `nsamples` to the gradient API.</b></span>
-<span data-line id="l207"><b class="s032F629ECBFF">With `adjoint=:implicit`, the step forwards `linear_solver` (`:dense` or `:gmres`, also accepted as `:krylov`),</b></span>
-<span data-line id="l208"><b class="s032F629ECBFF">`linear_tol`, and `linear_maxiter` to the same driver as `free_energy_gradient`.</b></span>
-<span data-line id="l209"><b class="s032F629ECBFF">Score steps return `(ps_new, st_new, optimiser_state_new, estimate)` so uncertainty</b></span>
-<span data-line id="l210"><b class="s032F629ECBFF">is available to the caller; deterministic steps retain the three-tuple return.</b></span>
-<span data-line id="l211"><b class="s032F629ECBFF">Coupled steps commit inference and one local-energy state advance from the first</b></span>
-<span data-line id="l212"><b class="s032F629ECBFF">replicate; other replicates do not accumulate Lux state. This does not update the input</b></span>
-<span data-line id="l213"><b class="s032F629ECBFF">message store or exposed OptimiserFactor wires.</b></span>
-<span data-line id="l214"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l215"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">parameter_step</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, ps, st;</span>
-<span data-line id="l216">                        ad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, rule <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">GradientDescent</b>(<b class="s005CC579B8FF">0.01</b>), optimiser_state <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
-<span data-line id="l217">                        kwargs<b class="sD73A49F97583">...</b>)</span>
-<span data-line id="l218">    <b class="s6A737D6A737D"># Every tree is read by position (I5): `ps`, the optimiser state and the gradient.</b></span>
-<span data-line id="l219">    groups, psi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_key_groups</b>(g), <b class="s005CC579B8FF">_indexed</b>(ps)</span>
-<span data-line id="l220">    fs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(f <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">map</b>(k <b class="sD73A49F97583">-&gt;</b> g<b class="sD73A49F97583">.</b>factors[<b class="s005CC579B8FF">first</b>(groups[k])], <b class="s005CC579B8FF">parameter_keys</b>(g))</span>
-<span data-line id="l221">               <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">isempty</b>(<b class="s005CC579B8FF">_active_indices</b>(f, <b class="s005CC579B8FF">_subtree</b>(psi, f<b class="sD73A49F97583">.</b>params))))</span>
-<span data-line id="l222">    names <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(f<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> fs)</span>
-<span data-line id="l223">    indices <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(f <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_active_indices</b>(f, <b class="s005CC579B8FF">_subtree</b>(psi, f<b class="sD73A49F97583">.</b>params)), fs)</span>
-<span data-line id="l224">    θs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((f, ii) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_gather_active</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten</b>(<b class="s005CC579B8FF">_subtree</b>(psi, f<b class="sD73A49F97583">.</b>params)), ii), fs, indices)</span>
-<span data-line id="l225">    os <b class="sD73A49F97583">=</b> optimiser_state <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(zero, θs)) <b class="sD73A49F97583">:</b> optimiser_state</span>
-<span data-line id="l226">    osi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_indexed</b>(os)</span>
-<span data-line id="l227">    <b class="sD73A49F97583">for</b> (f, θ) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(fs, θs)</span>
-<span data-line id="l228">        o <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_stored</b>(osi, f<b class="sD73A49F97583">.</b>params)</span>
-<span data-line id="l229">        o <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(o) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(θ) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
-<span data-line id="l230">            <b class="s032F629ECBFF">&quot;optimiser_state for :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">params)</b><b class="s032F629ECBFF"> must contain exactly </b><b class="s005CC579B8FF">$(length(θ))</b><b class="s032F629ECBFF"> active coordinates; reinitialise it after changing freeze paths&quot;</b>))</span>
-<span data-line id="l231">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l232">    at <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_look_ahead</b>(g, ps, rule, os)</span>
-<span data-line id="l233">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">_uses_coupled_driver</b>(g, <b class="s005CC579B8FF">get</b>(kwargs, <b class="s005CC579B8FF">:adjoint</b>, <b class="s005CC579B8FF">:unrolled</b>), <b class="s005CC579B8FF">get</b>(kwargs, <b class="s005CC579B8FF">:schedule</b>, <b class="s005CC579B8FF">nothing</b>))</span>
-<span data-line id="l234">        result, stnew <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_coupled_gradient</b>(s,g,at,st;ad,return_state<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">true</b>,kwargs<b class="sD73A49F97583">...</b>)</span>
-<span data-line id="l235">    <b class="sD73A49F97583">else</b></span>
-<span data-line id="l236">        result <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">free_energy_gradient</b>(s, g, at, st; ad, kwargs<b class="sD73A49F97583">...</b>)</span>
-<span data-line id="l237">        _, stnew <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factor_free_energies</b>(s, g, at, st)</span>
-<span data-line id="l238">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l239">    grad <b class="sD73A49F97583">=</b> result <b class="sD73A49F97583">isa</b> GradientEstimate <b class="sD73A49F97583">?</b> result<b class="sD73A49F97583">.</b>value <b class="sD73A49F97583">:</b> result</span>
-<span data-line id="l240">    gi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_indexed</b>(grad)</span>
-<span data-line id="l241">    updates <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(fs, θs, indices) <b class="sD73A49F97583">do</b> f, θ, ii</span>
-<span data-line id="l242">        <b class="s005CC579B8FF">rule_put</b>(rule, <b class="s005CC579B8FF">_stored</b>(osi, f<b class="sD73A49F97583">.</b>params), θ, <b class="s005CC579B8FF">_gather_active</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten</b>(<b class="s005CC579B8FF">_stored</b>(gi, f<b class="sD73A49F97583">.</b>params)), ii))</span>
-<span data-line id="l243">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l244">    newps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(fs, updates, indices) <b class="sD73A49F97583">do</b> f, u, ii</span>
-<span data-line id="l245">        <b class="s005CC579B8FF">_replace_active</b>(<b class="s005CC579B8FF">_subtree</b>(psi, f<b class="sD73A49F97583">.</b>params), ii, u[<b class="s005CC579B8FF">2</b>])</span>
-<span data-line id="l246">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l247">    output <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">merge</b>(ps, <b class="s005CC579B8FF">NamedTuple{names}</b>(newps)), stnew,</span>
-<span data-line id="l248">              <b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(first, updates)))</span>
-<span data-line id="l249">    <b class="sD73A49F97583">return</b> result <b class="sD73A49F97583">isa</b> GradientEstimate <b class="sD73A49F97583">?</b> (output<b class="sD73A49F97583">...</b>, result) <b class="sD73A49F97583">:</b> output</span>
-<span data-line id="l250"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l251"></span>
-<span data-line id="l252"><b class="s6A737D6A737D"># Where a step takes its gradient: the parameters after the rule&#039;s `get`; `ps` itself at the start (`os === nothing`)</b></span>
-<span data-line id="l253"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_look_ahead</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, ps, rule, os)</span>
-<span data-line id="l254">    groups, psi, osi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_key_groups</b>(g), <b class="s005CC579B8FF">_indexed</b>(ps), os <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_indexed</b>(os)</span>
-<span data-line id="l255">    look <b class="sD73A49F97583">=</b> Pair{Symbol,Any}[]</span>
-<span data-line id="l256">    <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">parameter_keys</b>(g)</span>
-<span data-line id="l257">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_subtree</b>(psi, k); ii <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_active_indices</b>(g<b class="sD73A49F97583">.</b>factors[<b class="s005CC579B8FF">first</b>(groups[k])], p)</span>
-<span data-line id="l258">        <b class="s005CC579B8FF">isempty</b>(ii) <b class="sD73A49F97583">&amp;&amp; continue</b></span>
-<span data-line id="l259">        θ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_gather_active</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten</b>(p), ii)</span>
-<span data-line id="l260">        <b class="s005CC579B8FF">push!</b>(look, k <b class="sD73A49F97583">=&gt; </b><b class="s005CC579B8FF">_replace_active</b>(p, ii, <b class="s005CC579B8FF">rule_get</b>(rule, osi <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(θ) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_stored</b>(osi, k), θ)))</span>
-<span data-line id="l261">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l262">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">merge</b>(ps, <b class="s005CC579B8FF">NamedTuple</b>(look))</span>
-<span data-line id="l263"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l264"></span>
-<span data-line id="l265"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_replace_active</b>(ps, indices, active)</span>
-<span data-line id="l266">    θ <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten_active</b>(ps)</span>
-<span data-line id="l267">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_unflatten</b>(<b class="s005CC579B8FF">_replace_coordinates</b>(θ, indices, active), ps)</span>
-<span data-line id="l268"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l269"></span>
-<span data-line id="l270"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_replace_coordinates</b>(θ, indices, active)</span>
-<span data-line id="l271">    positions <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict</b>(i <b class="sD73A49F97583">=&gt;</b> k <b class="sD73A49F97583">for</b> (k, i) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(indices))</span>
-<span data-line id="l272">    <b class="s6A737D6A737D"># One element type for both: frozen coordinates are Float64 while the active ones are</b></span>
-<span data-line id="l273">    <b class="s6A737D6A737D"># ForwardDiff duals, and the comprehension alone gives a `Vector{Real}` (I29).</b></span>
-<span data-line id="l274">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(θ), <b class="s005CC579B8FF">eltype</b>(active))</span>
-<span data-line id="l275">    <b class="sD73A49F97583">return</b> [<b class="s005CC579B8FF">convert</b>(T, <b class="s005CC579B8FF">haskey</b>(positions, i) <b class="sD73A49F97583">?</b> active[positions[i]] <b class="sD73A49F97583">:</b> θ[i]) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(θ)]</span>
-<span data-line id="l276"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l277"></span>
-<span data-line id="l278"><b class="s6A737D6A737D"># I30, step 3: the graph-wide pinning in flat coordinates, `θ -&gt; _pin_coordinates_wide(θref, mask, θ)`</b></span>
-<span data-line id="l279"><b class="s6A737D6A737D"># applied at the boundary of `_graph_parameter_gradient`. The mask is precomputed outside AD, so no</b></span>
-<span data-line id="l280"><b class="s6A737D6A737D"># `Dict` per evaluation. One element type for the whole vector, `promote_type(eltype(θref), eltype(θ))`,</b></span>
-<span data-line id="l281"><b class="s6A737D6A737D"># so a frozen coordinate under ForwardDiff is a dual with zero partials, as the per-key pinning</b></span>
-<span data-line id="l282"><b class="s6A737D6A737D"># gave, and the vector is never a `Vector{Real}` (a plain `ifelse.(mask, θ, θref)` gave `Float64`</b></span>
-<span data-line id="l283"><b class="s6A737D6A737D"># frozen leaves and a `Vector{Real}`; `scratch/i30/flat-mask-probe.jl`).</b></span>
-<span data-line id="l284"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_pin_coordinates_wide</b>(θref, mask, θ)</span>
-<span data-line id="l285">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(θref), <b class="s005CC579B8FF">eltype</b>(θ))</span>
-<span data-line id="l286">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ifelse</b>.(mask, <b class="s005CC579B8FF">convert</b>.(T, θ), <b class="s005CC579B8FF">convert</b>.(T, θref))</span>
-<span data-line id="l287"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l288"></span>
-<span data-line id="l289"><b class="s6A737D6A737D"># The nodes that warrant the warning, by name: unfrozen, learnable `learns_unnormalised` factors</b></span>
-<span data-line id="l290"><b class="s6A737D6A737D"># with a channel on an observed variable; inside a cluster node, the clustered factors whose channels</b></span>
-<span data-line id="l291"><b class="s6A737D6A737D"># reach such a boundary variable. Observed: by a `DataFactor` or `InputFactor`; with a store also a pinned</b></span>
-<span data-line id="l292"><b class="s6A737D6A737D"># variable, and one that a factor of a single edge (a data node of the user&#039;s own) sends a point (L1).</b></span>
-<span data-line id="l293"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_unnormalised_nodes</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
-<span data-line id="l294">    data <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set{Int}</b>(g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>variable <b class="sD73A49F97583">for</b> fn <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">if</b> fn<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">isa</b> _Observation <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_sends_point</b>(s, g, fn) <b class="sD73A49F97583">for</b> ei <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_factor[fn<b class="sD73A49F97583">.</b>id])</span>
-<span data-line id="l295">    s <b class="sD73A49F97583">isa</b> MessageStore <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">union!</b>(data, <b class="s005CC579B8FF">keys</b>(s<b class="sD73A49F97583">.</b>pins))</span>
-<span data-line id="l296">    <b class="s005CC579B8FF">isempty</b>(data) <b class="sD73A49F97583">&amp;&amp; return</b> Symbol[]</span>
-<span data-line id="l297">    names <b class="sD73A49F97583">=</b> Symbol[]</span>
-<span data-line id="l298">    <b class="sD73A49F97583">for</b> fn <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors</span>
-<span data-line id="l299">        (fn<b class="sD73A49F97583">.</b>freeze <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:all </b><b class="sD73A49F97583">||</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isfrozen</b>(fn<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">||</b></span>
-<span data-line id="l300">         <b class="s005CC579B8FF">any</b>(p <b class="sD73A49F97583">-&gt; !</b><b class="s005CC579B8FF">isempty</b>(p) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">first</b>(p) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:A</b>, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_freeze_paths</b>(fn<b class="sD73A49F97583">.</b>freeze))) <b class="sD73A49F97583">&amp;&amp; continue</b></span>
-<span data-line id="l301">        vars <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict</b>(g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>channel <b class="sD73A49F97583">=&gt;</b> g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>variable <b class="sD73A49F97583">for</b> ei <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_factor[fn<b class="sD73A49F97583">.</b>id])</span>
-<span data-line id="l302">        <b class="sD73A49F97583">if</b> fn<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">isa</b> ClusterFactor</span>
-<span data-line id="l303">            c <b class="sD73A49F97583">=</b> fn<b class="sD73A49F97583">.</b>factor</span>
-<span data-line id="l304">            observed <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set</b>(ch <b class="sD73A49F97583">for</b> (ch, v) <b class="sD73A49F97583">in</b> vars <b class="sD73A49F97583">if</b> v <b class="sD73A49F97583">in</b> data)</span>
-<span data-line id="l305">            <b class="s6A737D6A737D"># the cluster node&#039;s paths are the clustered nodes&#039; under their keys: (key,) or (key, :A, ...)</b></span>
-<span data-line id="l306">            paths <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_freeze_paths</b>(fn<b class="sD73A49F97583">.</b>freeze)</span>
-<span data-line id="l307">            <b class="s6F42C1B392F0">frozenA</b>(k) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">any</b>(p <b class="sD73A49F97583">-&gt;</b> p[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">===</b> k <b class="sD73A49F97583">&amp;&amp;</b> (<b class="s005CC579B8FF">length</b>(p) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">||</b> p[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:A</b>), paths)</span>
-<span data-line id="l308">            <b class="sD73A49F97583">for</b> (f, w, nm, k) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(c<b class="sD73A49F97583">.</b>factors, c<b class="sD73A49F97583">.</b>wiring, c<b class="sD73A49F97583">.</b>names, c<b class="sD73A49F97583">.</b>keys)</span>
-<span data-line id="l309">                obs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set</b>(p<b class="sD73A49F97583">.</b>first <b class="sD73A49F97583">for</b> p <b class="sD73A49F97583">in</b> w <b class="sD73A49F97583">if</b> p<b class="sD73A49F97583">.</b>second <b class="sD73A49F97583">in</b> observed)</span>
-<span data-line id="l310">                LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(f) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">frozenA</b>(k) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">learns_unnormalised</b>(f, obs) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(names, <b class="s005CC579B8FF">Symbol</b>(fn<b class="sD73A49F97583">.</b>name, <b class="s032F629ECBFF">&quot;/&quot;</b>, nm))</span>
-<span data-line id="l311">            <b class="sD73A49F97583">end</b></span>
-<span data-line id="l312">        <b class="sD73A49F97583">elseif</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(fn<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">learns_unnormalised</b>(fn<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">Set</b>(ch <b class="sD73A49F97583">for</b> (ch, v) <b class="sD73A49F97583">in</b> vars <b class="sD73A49F97583">if</b> v <b class="sD73A49F97583">in</b> data))</span>
-<span data-line id="l313">            <b class="s005CC579B8FF">push!</b>(names, fn<b class="sD73A49F97583">.</b>name)</span>
-<span data-line id="l314">        <b class="sD73A49F97583">end</b></span>
-<span data-line id="l315">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l316">    <b class="sD73A49F97583">return</b> names</span>
-<span data-line id="l317"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l318"><b class="s6F42C1B392F0">_sends_point</b>(s, g, fn) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
-<span data-line id="l319"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sends_point</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, g, fn)</span>
-<span data-line id="l320">    es <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges_of_factor[fn<b class="sD73A49F97583">.</b>id]</span>
-<span data-line id="l321">    <b class="s005CC579B8FF">length</b>(es) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">has_to_variable</b>(s, <b class="s005CC579B8FF">only</b>(es)) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
-<span data-line id="l322">    <b class="sD73A49F97583">return</b> s<b class="sD73A49F97583">.</b>to_variable[<b class="s005CC579B8FF">only</b>(es)]<b class="sD73A49F97583">.</b>belief <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
-<span data-line id="l323"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l324"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_unnormalised</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, s)</span>
-<span data-line id="l325">    names <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_unnormalised_nodes</b>(g, s)</span>
-<span data-line id="l326">    <b class="s005CC579B8FF">isempty</b>(names) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
-<span data-line id="l327">    shown <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">join</b>(<b class="s005CC579B8FF">first</b>(names, <b class="s005CC579B8FF">3</b>), <b class="s032F629ECBFF">&quot;, &quot;</b>) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">length</b>(names) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">3 </b><b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot; and </b><b class="s005CC579B8FF">$(length(names) </b><b class="sD73A49F97583">-</b><b class="s005CC579B8FF"> 3)</b><b class="s032F629ECBFF"> more&quot; </b><b class="sD73A49F97583">: </b><b class="s032F629ECBFF">&quot;&quot;</b>)</span>
-<span data-line id="l328">    <b class="s005CC579B8FF">@warn </b><b class="s032F629ECBFF">&quot;free_energy_gradient: </b><b class="s005CC579B8FF">$shown</b><b class="s032F629ECBFF"> learn a relation on observed data that is not normalised in its data &quot; </b><b class="sD73A49F97583">*</b></span>
-<span data-line id="l329">          <b class="s032F629ECBFF">&quot;channels, so the free energy can fall without fitting (a constraint factor&#039;s A = 0 or an unnormalised &quot; </b><b class="sD73A49F97583">*</b></span>
-<span data-line id="l330">          <b class="s032F629ECBFF">&quot;toric potential, unbounded below; a DEQ cell that is the identity in its observed state). Declare an &quot; </b><b class="sD73A49F97583">*</b></span>
-<span data-line id="l331">          <b class="s032F629ECBFF">&quot;`output`, freeze the coefficient, normalise, or train by a loss on the solved state &quot; </b><b class="sD73A49F97583">*</b></span>
-<span data-line id="l332">          <b class="s032F629ECBFF">&quot;(LP-022; vault/Energy-Based/Why Learned Relations Do Not Collapse.md).&quot;</b> maxlog <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
-<span data-line id="l333">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
-<span data-line id="l334"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
+<span data-line id="l100"><b class="s032F629ECBFF">the assembled Jacobian or `:gmres` for GMRES, which is matrix-free with Zygote (use it there) and multiplies with the</b></span>
+<span data-line id="l101"><b class="s032F629ECBFF">assembled Jacobian with ForwardDiff and reference differences, where a product costs as much as the Jacobian. The `:krylov` alias for `:gmres` is</b></span>
+<span data-line id="l102"><b class="s032F629ECBFF">kept for existing callers. Every solver checks the original adjoint</b></span>
+<span data-line id="l103"><b class="s032F629ECBFF">residual against `linear_tol * max(1, norm(rhs))`. The iterative solvers use `linear_maxiter`</b></span>
+<span data-line id="l104"><b class="s032F629ECBFF">as their iteration budget. Reference</b></span>
+<span data-line id="l105"><b class="s032F629ECBFF">differences, ForwardDiff and Zygote are supported. [`gradient_semantics`](@ref) says which of these derivatives a call returns. See `graph_adjoint.md` and</b></span>
+<span data-line id="l106"><b class="s032F629ECBFF">`gradient_couplings.md` for equations, estimator domains, costs and mixed rules.</b></span>
+<span data-line id="l107"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l108"><b class="sD73A49F97583">function</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s6F42C1B392F0">free_energy_gradient</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, ps, st;</span>
+<span data-line id="l109">                                            ad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, ε <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-6</b>,</span>
+<span data-line id="l110">                                            schedule <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, nsweeps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b>,</span>
+<span data-line id="l111">                                            rng <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, nsamples <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, damping <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.0</b>,</span>
+<span data-line id="l112">                                            adjoint <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:unrolled</b>, maxsweeps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1000</b>, tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-10</b>,</span>
+<span data-line id="l113">                                            linear_solver <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:dense</b>, linear_tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-10</b>,</span>
+<span data-line id="l114">                                            linear_maxiter <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1000</b>)</span>
+<span data-line id="l115">    <b class="s6A737D6A737D"># Keep the same cavity validation as the reporting API.</b></span>
+<span data-line id="l116">    <b class="s005CC579B8FF">_check_energy_edges</b>(g)</span>
+<span data-line id="l117">    <b class="s005CC579B8FF">_check_unnormalised</b>(g, s)</span>
+<span data-line id="l118">    adjoint <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:unrolled</b>, <b class="s005CC579B8FF">:implicit</b>) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;adjoint must be :unrolled or :implicit&quot;</b>))</span>
+<span data-line id="l119">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">_uses_coupled_driver</b>(g, adjoint, schedule)</span>
+<span data-line id="l120">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_coupled_gradient</b>(s, g, ps, st; ad, ε, schedule, nsweeps, rng, nsamples,</span>
+<span data-line id="l121">            damping, adjoint, maxsweeps, tol, linear_solver, linear_tol, linear_maxiter)</span>
+<span data-line id="l122">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l123">    gradient <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_envelope_gradient</b>(s, g, ps, st; ad, ε)</span>
+<span data-line id="l124">    <b class="s005CC579B8FF">_check_finite_free_energy</b>(s, g, ps, st)            <b class="s6A737D6A737D"># after the driver&#039;s own refusals (I27)</b></span>
+<span data-line id="l125">    <b class="sD73A49F97583">return</b> gradient</span>
+<span data-line id="l126"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l127"></span>
+<span data-line id="l128"><b class="s6A737D6A737D"># I27: at fixed beliefs the gradient reads neither the variable terms (the overlap of exact</b></span>
+<span data-line id="l129"><b class="s6A737D6A737D"># messages, LP-071) nor a factor&#039;s own check of its energy (a `HardConstraintFactor`&#039;s rank on</b></span>
+<span data-line id="l130"><b class="s6A737D6A737D"># its cavity&#039;s support), so a free energy that is infinite would still get a finite gradient.</b></span>
+<span data-line id="l131"><b class="s6A737D6A737D"># The total is evaluated once at the store, after the gradient, so that the driver&#039;s own</b></span>
+<span data-line id="l132"><b class="s6A737D6A737D"># refusals (an AD backend a factor does not support, before any evaluation) come first; the free</b></span>
+<span data-line id="l133"><b class="s6A737D6A737D"># energy&#039;s own refusals stand, and a value that is not finite is refused here. It costs one</b></span>
+<span data-line id="l134"><b class="s6A737D6A737D"># forward pass of the free energy. The coupled drivers check what they differentiate instead: the</b></span>
+<span data-line id="l135"><b class="s6A737D6A737D"># replay its loss, the implicit adjoint the free energy at its converged fixed point (neither reads</b></span>
+<span data-line id="l136"><b class="s6A737D6A737D"># the beliefs of the store passed in).</b></span>
+<span data-line id="l137"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_finite_free_energy</b>(s, g, ps, st)</span>
+<span data-line id="l138">    <b class="s005CC579B8FF">_check_finite</b>(<b class="s005CC579B8FF">first</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">scalar_free_energy</b>(s, g, ps, st)))</span>
+<span data-line id="l139"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l140"><b class="s6F42C1B392F0">_check_finite</b>(F) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isfinite</b>(F) <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l141">    <b class="s032F629ECBFF">&quot;the free energy at the beliefs the gradient is taken at is </b><b class="s005CC579B8FF">$F</b><b class="s032F629ECBFF">, so it has no parameter gradient&quot;</b>))</span>
+<span data-line id="l142"></span>
+<span data-line id="l143"><b class="s6A737D6A737D"># Which driver a gradient request takes; one rule for `free_energy_gradient` and `parameter_step`.</b></span>
+<span data-line id="l144"><b class="s6A737D6A737D"># LP-021, option 3: without a replay (no `schedule`) the couplings do not change the free-energy</b></span>
+<span data-line id="l145"><b class="s6A737D6A737D"># gradient, which at a fixed point is the envelope one; they matter for a replay only.</b></span>
+<span data-line id="l146"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_uses_coupled_driver</b>(g, adjoint, schedule)</span>
+<span data-line id="l147">    coupled <b class="sD73A49F97583">=</b> adjoint <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:implicit </b><b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">any</b>(e <b class="sD73A49F97583">-&gt; !</b>(e<b class="sD73A49F97583">.</b>coupling <b class="sD73A49F97583">isa</b> DiagonalCoupling), g<b class="sD73A49F97583">.</b>edges)</span>
+<span data-line id="l148">    <b class="sD73A49F97583">return</b> coupled <b class="sD73A49F97583">&amp;&amp; !</b>(adjoint <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:unrolled </b><b class="sD73A49F97583">&amp;&amp;</b> schedule <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">_deterministic_couplings</b>(g))</span>
+<span data-line id="l149"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l150"></span>
+<span data-line id="l151"><b class="s6A737D6A737D"># The free-energy gradient at the store&#039;s beliefs (LP-020): each factor&#039;s term differentiated at</b></span>
+<span data-line id="l152"><b class="s6A737D6A737D"># its fixed belief, tied nodes summed, each times the weight of its plate (L20).</b></span>
+<span data-line id="l153"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_envelope_gradient</b>(s, g, ps, st; ad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, ε <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1e-6</b>)</span>
+<span data-line id="l154">    keys_ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">parameter_keys</b>(g)</span>
+<span data-line id="l155">    <b class="s6A737D6A737D"># The groups, the rows and the trees&#039; key positions once, not per key (I5).</b></span>
+<span data-line id="l156">    groups, rows, psi, sti <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_key_groups</b>(g), <b class="s005CC579B8FF">_energy_rows</b>(s, g), <b class="s005CC579B8FF">_indexed</b>(ps), <b class="s005CC579B8FF">_indexed</b>(st)</span>
+<span data-line id="l157">    W <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_weights</b>(g)</span>
+<span data-line id="l158">    grads <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(keys_) <b class="sD73A49F97583">do</b> key</span>
+<span data-line id="l159">        nodes <b class="sD73A49F97583">=</b> [g<b class="sD73A49F97583">.</b>factors[i] <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in</b> groups[key]]</span>
+<span data-line id="l160">        f <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">first</b>(nodes)</span>
+<span data-line id="l161">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_subtree</b>(psi, key)</span>
+<span data-line id="l162">        learnable <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(f<b class="sD73A49F97583">.</b>factor)</span>
+<span data-line id="l163">        stf <b class="sD73A49F97583">=</b> learnable <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">_subtree</b>(sti, key) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l164">        learnable <b class="sD73A49F97583">&amp;&amp;</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_check_factor_ad</b>(ad, f<b class="sD73A49F97583">.</b>factor, stf)    <b class="s6A737D6A737D"># refused also when frozen</b></span>
+<span data-line id="l165">        indices <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_active_indices</b>(f, p)</span>
+<span data-line id="l166">        <b class="s6A737D6A737D"># Nothing to train: zeros without the factor&#039;s belief or a derivative (L33).</b></span>
+<span data-line id="l167">        <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">isempty</b>(indices)</span>
+<span data-line id="l168">            θ <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten</b>(p)</span>
+<span data-line id="l169">            <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_unflatten</b>(<b class="s005CC579B8FF">zero</b>(θ), p)</span>
+<span data-line id="l170">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l171">        <b class="s6A737D6A737D"># One derivative per weight: all of a key&#039;s nodes have the same one unless the key is read</b></span>
+<span data-line id="l172">        <b class="s6A737D6A737D"># inside and outside a weighted plate.</b></span>
+<span data-line id="l173">        weights <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">unique!</b>([<b class="s005CC579B8FF">_node_weight</b>(W, <b class="s005CC579B8FF">:factors</b>, h<b class="sD73A49F97583">.</b>id) <b class="sD73A49F97583">for</b> h <b class="sD73A49F97583">in</b> nodes])</span>
+<span data-line id="l174">        θ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">mapreduce</b>(<b class="sD73A49F97583">+</b>, weights) <b class="sD73A49F97583">do</b> w</span>
+<span data-line id="l175">            of_w <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">length</b>(weights) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">?</b> nodes <b class="sD73A49F97583">:</b> [h <b class="sD73A49F97583">for</b> h <b class="sD73A49F97583">in</b> nodes <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">_node_weight</b>(W, <b class="s005CC579B8FF">:factors</b>, h<b class="sD73A49F97583">.</b>id) <b class="sD73A49F97583">==</b> w]</span>
+<span data-line id="l176">            <b class="s005CC579B8FF">_weigh_vector</b>(w, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten</b>(<b class="s005CC579B8FF">_key_gradient</b>(s, g, rows, key, p, stf, of_w, ad, ε)))</span>
+<span data-line id="l177">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l178">        <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_unflatten</b>(<b class="s005CC579B8FF">_mask_gradient</b>(θ, indices), p)</span>
+<span data-line id="l179">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l180">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">NamedTuple{keys_}</b>(grads)</span>
+<span data-line id="l181"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l182"></span>
+<span data-line id="l183"><b class="s6F42C1B392F0">_weigh_vector</b>(w, θ) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isone</b>(w) <b class="sD73A49F97583">?</b> θ <b class="sD73A49F97583">:</b> w <b class="sD73A49F97583">.*</b> θ</span>
+<span data-line id="l184"><b class="s6A737D6A737D"># The gradient of the summed terms of `nodes`, which all read `key`.</b></span>
+<span data-line id="l185"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_key_gradient</b>(s, g, rows, key, p, stf, nodes, ad, ε)</span>
+<span data-line id="l186">    items, rest <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_row_items</b>(s, g, rows, key, p, stf, nodes)</span>
+<span data-line id="l187">    <b class="s005CC579B8FF">append!</b>(items, <b class="s005CC579B8FF">map</b>(h <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_gradient_item</b>(h, h<b class="sD73A49F97583">.</b>rule <b class="sD73A49F97583">isa</b> MeanField <b class="sD73A49F97583">? </b><b class="s005CC579B8FF">marginals_into</b>(s, g, h<b class="sD73A49F97583">.</b>id) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l188">                                                              <b class="s005CC579B8FF">messages_into</b>(s, g, h<b class="sD73A49F97583">.</b>id), p, stf), rest))</span>
+<span data-line id="l189">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">length</b>(items) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">?</b></span>
+<span data-line id="l190">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_parameter_gradient</b>(ad, <b class="s005CC579B8FF">only</b>(items)[<b class="s005CC579B8FF">1</b>], p, <b class="s005CC579B8FF">only</b>(items)[<b class="s005CC579B8FF">2</b>], <b class="s005CC579B8FF">only</b>(items)[<b class="s005CC579B8FF">3</b>], stf; ε) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l191">        LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_parameter_gradient</b>(ad, _tied_scalar, p, items, stf; ε)</span>
+<span data-line id="l192"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l193"></span>
+<span data-line id="l194"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l195"><b class="s032F629ECBFF">    parameter_step(store, g, ps, st; ad = nothing, rule = GradientDescent(0.01), optimiser_state = nothing)</b></span>
+<span data-line id="l196"><b class="s032F629ECBFF">        -&gt; (ps_new, st_new, optimiser_state_new)</b></span>
+<span data-line id="l197"></span>
+<span data-line id="l198"><b class="s032F629ECBFF">One graph free-energy parameter step with an explicit AD backend (`nothing` selects</b></span>
+<span data-line id="l199"><b class="s032F629ECBFF">reference differences). Inference must populate incoming messages first. The rule&#039;s</b></span>
+<span data-line id="l200"><b class="s032F629ECBFF">`get` supplies a look-ahead parameter vector per learnable factor, the gradient is</b></span>
+<span data-line id="l201"><b class="s032F629ECBFF">computed at those parameters with the factor beliefs fixed (see</b></span>
+<span data-line id="l202"><b class="s032F629ECBFF">[`free_energy_gradient`](@ref LenticulumCore.free_energy_gradient)), and `put` applies the update.</b></span>
+<span data-line id="l203"><b class="s032F629ECBFF">Optimiser state is a NamedTuple of vectors keyed by learnable factor name, initialised</b></span>
+<span data-line id="l204"><b class="s032F629ECBFF">to zero if omitted. Pass the returned state on the next step (Momentum/Nesterov).</b></span>
+<span data-line id="l205"><b class="s032F629ECBFF">Lux state advances once, by evaluating local energies at the look-ahead parameters.</b></span>
+<span data-line id="l206"><b class="s032F629ECBFF">Frozen coordinates are excluded from state vectors; fully frozen factors have no entry.</b></span>
+<span data-line id="l207"><b class="s032F629ECBFF">Non-diagonal drivers forward `schedule`, `nsweeps`, `rng`, `nsamples` to the gradient API.</b></span>
+<span data-line id="l208"><b class="s032F629ECBFF">With `adjoint=:implicit`, the step forwards `linear_solver` (`:dense` or `:gmres`, also accepted as `:krylov`),</b></span>
+<span data-line id="l209"><b class="s032F629ECBFF">`linear_tol`, and `linear_maxiter` to the same driver as `free_energy_gradient`.</b></span>
+<span data-line id="l210"><b class="s032F629ECBFF">Score steps return `(ps_new, st_new, optimiser_state_new, estimate)` so uncertainty</b></span>
+<span data-line id="l211"><b class="s032F629ECBFF">is available to the caller; deterministic steps retain the three-tuple return.</b></span>
+<span data-line id="l212"><b class="s032F629ECBFF">Coupled steps commit inference and one local-energy state advance from the first</b></span>
+<span data-line id="l213"><b class="s032F629ECBFF">replicate; other replicates do not accumulate Lux state. This does not update the input</b></span>
+<span data-line id="l214"><b class="s032F629ECBFF">message store or exposed OptimiserFactor wires.</b></span>
+<span data-line id="l215"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l216"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">parameter_step</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, ps, st;</span>
+<span data-line id="l217">                        ad <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, rule <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">GradientDescent</b>(<b class="s005CC579B8FF">0.01</b>), optimiser_state <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>,</span>
+<span data-line id="l218">                        kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l219">    <b class="s6A737D6A737D"># Every tree is read by position (I5): `ps`, the optimiser state and the gradient.</b></span>
+<span data-line id="l220">    groups, psi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_key_groups</b>(g), <b class="s005CC579B8FF">_indexed</b>(ps)</span>
+<span data-line id="l221">    fs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(f <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">map</b>(k <b class="sD73A49F97583">-&gt;</b> g<b class="sD73A49F97583">.</b>factors[<b class="s005CC579B8FF">first</b>(groups[k])], <b class="s005CC579B8FF">parameter_keys</b>(g))</span>
+<span data-line id="l222">               <b class="sD73A49F97583">if !</b><b class="s005CC579B8FF">isempty</b>(<b class="s005CC579B8FF">_active_indices</b>(f, <b class="s005CC579B8FF">_subtree</b>(psi, f<b class="sD73A49F97583">.</b>params))))</span>
+<span data-line id="l223">    names <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Tuple</b>(f<b class="sD73A49F97583">.</b>params <b class="sD73A49F97583">for</b> f <b class="sD73A49F97583">in</b> fs)</span>
+<span data-line id="l224">    indices <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(f <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_active_indices</b>(f, <b class="s005CC579B8FF">_subtree</b>(psi, f<b class="sD73A49F97583">.</b>params)), fs)</span>
+<span data-line id="l225">    θs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>((f, ii) <b class="sD73A49F97583">-&gt; </b><b class="s005CC579B8FF">_gather_active</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten</b>(<b class="s005CC579B8FF">_subtree</b>(psi, f<b class="sD73A49F97583">.</b>params)), ii), fs, indices)</span>
+<span data-line id="l226">    os <b class="sD73A49F97583">=</b> optimiser_state <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(zero, θs)) <b class="sD73A49F97583">:</b> optimiser_state</span>
+<span data-line id="l227">    osi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_indexed</b>(os)</span>
+<span data-line id="l228">    <b class="sD73A49F97583">for</b> (f, θ) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(fs, θs)</span>
+<span data-line id="l229">        o <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_stored</b>(osi, f<b class="sD73A49F97583">.</b>params)</span>
+<span data-line id="l230">        o <b class="sD73A49F97583">!== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">length</b>(o) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">length</b>(θ) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l231">            <b class="s032F629ECBFF">&quot;optimiser_state for :</b><b class="s005CC579B8FF">$(f</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">params)</b><b class="s032F629ECBFF"> must contain exactly </b><b class="s005CC579B8FF">$(length(θ))</b><b class="s032F629ECBFF"> active coordinates; reinitialise it after changing freeze paths&quot;</b>))</span>
+<span data-line id="l232">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l233">    at <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_look_ahead</b>(g, ps, rule, os)</span>
+<span data-line id="l234">    <b class="sD73A49F97583">if </b><b class="s005CC579B8FF">_uses_coupled_driver</b>(g, <b class="s005CC579B8FF">get</b>(kwargs, <b class="s005CC579B8FF">:adjoint</b>, <b class="s005CC579B8FF">:unrolled</b>), <b class="s005CC579B8FF">get</b>(kwargs, <b class="s005CC579B8FF">:schedule</b>, <b class="s005CC579B8FF">nothing</b>))</span>
+<span data-line id="l235">        result, stnew <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_coupled_gradient</b>(s,g,at,st;ad,return_state<b class="sD73A49F97583">=</b><b class="s005CC579B8FF">true</b>,kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l236">    <b class="sD73A49F97583">else</b></span>
+<span data-line id="l237">        result <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">free_energy_gradient</b>(s, g, at, st; ad, kwargs<b class="sD73A49F97583">...</b>)</span>
+<span data-line id="l238">        _, stnew <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">factor_free_energies</b>(s, g, at, st)</span>
+<span data-line id="l239">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l240">    grad <b class="sD73A49F97583">=</b> result <b class="sD73A49F97583">isa</b> GradientEstimate <b class="sD73A49F97583">?</b> result<b class="sD73A49F97583">.</b>value <b class="sD73A49F97583">:</b> result</span>
+<span data-line id="l241">    gi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_indexed</b>(grad)</span>
+<span data-line id="l242">    updates <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(fs, θs, indices) <b class="sD73A49F97583">do</b> f, θ, ii</span>
+<span data-line id="l243">        <b class="s005CC579B8FF">rule_put</b>(rule, <b class="s005CC579B8FF">_stored</b>(osi, f<b class="sD73A49F97583">.</b>params), θ, <b class="s005CC579B8FF">_gather_active</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten</b>(<b class="s005CC579B8FF">_stored</b>(gi, f<b class="sD73A49F97583">.</b>params)), ii))</span>
+<span data-line id="l244">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l245">    newps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">map</b>(fs, updates, indices) <b class="sD73A49F97583">do</b> f, u, ii</span>
+<span data-line id="l246">        <b class="s005CC579B8FF">_replace_active</b>(<b class="s005CC579B8FF">_subtree</b>(psi, f<b class="sD73A49F97583">.</b>params), ii, u[<b class="s005CC579B8FF">2</b>])</span>
+<span data-line id="l247">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l248">    output <b class="sD73A49F97583">=</b> (<b class="s005CC579B8FF">merge</b>(ps, <b class="s005CC579B8FF">NamedTuple{names}</b>(newps)), stnew,</span>
+<span data-line id="l249">              <b class="s005CC579B8FF">NamedTuple{names}</b>(<b class="s005CC579B8FF">map</b>(first, updates)))</span>
+<span data-line id="l250">    <b class="sD73A49F97583">return</b> result <b class="sD73A49F97583">isa</b> GradientEstimate <b class="sD73A49F97583">?</b> (output<b class="sD73A49F97583">...</b>, result) <b class="sD73A49F97583">:</b> output</span>
+<span data-line id="l251"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l252"></span>
+<span data-line id="l253"><b class="s6A737D6A737D"># Where a step takes its gradient: the parameters after the rule&#039;s `get`; `ps` itself at the start (`os === nothing`)</b></span>
+<span data-line id="l254"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_look_ahead</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, ps, rule, os)</span>
+<span data-line id="l255">    groups, psi, osi <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_key_groups</b>(g), <b class="s005CC579B8FF">_indexed</b>(ps), os <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_indexed</b>(os)</span>
+<span data-line id="l256">    look <b class="sD73A49F97583">=</b> Pair{Symbol,Any}[]</span>
+<span data-line id="l257">    <b class="sD73A49F97583">for</b> k <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">parameter_keys</b>(g)</span>
+<span data-line id="l258">        p <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_subtree</b>(psi, k); ii <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_active_indices</b>(g<b class="sD73A49F97583">.</b>factors[<b class="s005CC579B8FF">first</b>(groups[k])], p)</span>
+<span data-line id="l259">        <b class="s005CC579B8FF">isempty</b>(ii) <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l260">        θ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_gather_active</b>(LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten</b>(p), ii)</span>
+<span data-line id="l261">        <b class="s005CC579B8FF">push!</b>(look, k <b class="sD73A49F97583">=&gt; </b><b class="s005CC579B8FF">_replace_active</b>(p, ii, <b class="s005CC579B8FF">rule_get</b>(rule, osi <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">zero</b>(θ) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">_stored</b>(osi, k), θ)))</span>
+<span data-line id="l262">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l263">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">merge</b>(ps, <b class="s005CC579B8FF">NamedTuple</b>(look))</span>
+<span data-line id="l264"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l265"></span>
+<span data-line id="l266"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_replace_active</b>(ps, indices, active)</span>
+<span data-line id="l267">    θ <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_flatten_active</b>(ps)</span>
+<span data-line id="l268">    <b class="sD73A49F97583">return</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_unflatten</b>(<b class="s005CC579B8FF">_replace_coordinates</b>(θ, indices, active), ps)</span>
+<span data-line id="l269"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l270"></span>
+<span data-line id="l271"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_replace_coordinates</b>(θ, indices, active)</span>
+<span data-line id="l272">    positions <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict</b>(i <b class="sD73A49F97583">=&gt;</b> k <b class="sD73A49F97583">for</b> (k, i) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">enumerate</b>(indices))</span>
+<span data-line id="l273">    <b class="s6A737D6A737D"># One element type for both: frozen coordinates are Float64 while the active ones are</b></span>
+<span data-line id="l274">    <b class="s6A737D6A737D"># ForwardDiff duals, and the comprehension alone gives a `Vector{Real}` (I29).</b></span>
+<span data-line id="l275">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(θ), <b class="s005CC579B8FF">eltype</b>(active))</span>
+<span data-line id="l276">    <b class="sD73A49F97583">return</b> [<b class="s005CC579B8FF">convert</b>(T, <b class="s005CC579B8FF">haskey</b>(positions, i) <b class="sD73A49F97583">?</b> active[positions[i]] <b class="sD73A49F97583">:</b> θ[i]) <b class="sD73A49F97583">for</b> i <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">eachindex</b>(θ)]</span>
+<span data-line id="l277"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l278"></span>
+<span data-line id="l279"><b class="s6A737D6A737D"># I30, step 3: the graph-wide pinning in flat coordinates, `θ -&gt; _pin_coordinates_wide(θref, mask, θ)`</b></span>
+<span data-line id="l280"><b class="s6A737D6A737D"># applied at the boundary of `_graph_parameter_gradient`. The mask is precomputed outside AD, so no</b></span>
+<span data-line id="l281"><b class="s6A737D6A737D"># `Dict` per evaluation. One element type for the whole vector, `promote_type(eltype(θref), eltype(θ))`,</b></span>
+<span data-line id="l282"><b class="s6A737D6A737D"># so a frozen coordinate under ForwardDiff is a dual with zero partials, as the per-key pinning</b></span>
+<span data-line id="l283"><b class="s6A737D6A737D"># gave, and the vector is never a `Vector{Real}` (a plain `ifelse.(mask, θ, θref)` gave `Float64`</b></span>
+<span data-line id="l284"><b class="s6A737D6A737D"># frozen leaves and a `Vector{Real}`; `scratch/i30/flat-mask-probe.jl`).</b></span>
+<span data-line id="l285"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_pin_coordinates_wide</b>(θref, mask, θ)</span>
+<span data-line id="l286">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(θref), <b class="s005CC579B8FF">eltype</b>(θ))</span>
+<span data-line id="l287">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">ifelse</b>.(mask, <b class="s005CC579B8FF">convert</b>.(T, θ), <b class="s005CC579B8FF">convert</b>.(T, θref))</span>
+<span data-line id="l288"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l289"></span>
+<span data-line id="l290"><b class="s6A737D6A737D"># The nodes that warrant the warning, by name: unfrozen, learnable `learns_unnormalised` factors</b></span>
+<span data-line id="l291"><b class="s6A737D6A737D"># with a channel on an observed variable; inside a cluster node, the clustered factors whose channels</b></span>
+<span data-line id="l292"><b class="s6A737D6A737D"># reach such a boundary variable. Observed: by a `DataFactor` or `InputFactor`; with a store also a pinned</b></span>
+<span data-line id="l293"><b class="s6A737D6A737D"># variable, and one that a factor of a single edge (a data node of the user&#039;s own) sends a point (L1).</b></span>
+<span data-line id="l294"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_unnormalised_nodes</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, s <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>)</span>
+<span data-line id="l295">    data <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set{Int}</b>(g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>variable <b class="sD73A49F97583">for</b> fn <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors <b class="sD73A49F97583">if</b> fn<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">isa</b> _Observation <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">_sends_point</b>(s, g, fn) <b class="sD73A49F97583">for</b> ei <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_factor[fn<b class="sD73A49F97583">.</b>id])</span>
+<span data-line id="l296">    s <b class="sD73A49F97583">isa</b> MessageStore <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">union!</b>(data, <b class="s005CC579B8FF">keys</b>(s<b class="sD73A49F97583">.</b>pins))</span>
+<span data-line id="l297">    <b class="s005CC579B8FF">isempty</b>(data) <b class="sD73A49F97583">&amp;&amp; return</b> Symbol[]</span>
+<span data-line id="l298">    names <b class="sD73A49F97583">=</b> Symbol[]</span>
+<span data-line id="l299">    <b class="sD73A49F97583">for</b> fn <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>factors</span>
+<span data-line id="l300">        (fn<b class="sD73A49F97583">.</b>freeze <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:all </b><b class="sD73A49F97583">||</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">isfrozen</b>(fn<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l301">         <b class="s005CC579B8FF">any</b>(p <b class="sD73A49F97583">-&gt; !</b><b class="s005CC579B8FF">isempty</b>(p) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">first</b>(p) <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:A</b>, LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_freeze_paths</b>(fn<b class="sD73A49F97583">.</b>freeze))) <b class="sD73A49F97583">&amp;&amp; continue</b></span>
+<span data-line id="l302">        vars <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Dict</b>(g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>channel <b class="sD73A49F97583">=&gt;</b> g<b class="sD73A49F97583">.</b>edges[ei]<b class="sD73A49F97583">.</b>variable <b class="sD73A49F97583">for</b> ei <b class="sD73A49F97583">in</b> g<b class="sD73A49F97583">.</b>edges_of_factor[fn<b class="sD73A49F97583">.</b>id])</span>
+<span data-line id="l303">        <b class="sD73A49F97583">if</b> fn<b class="sD73A49F97583">.</b>factor <b class="sD73A49F97583">isa</b> ClusterFactor</span>
+<span data-line id="l304">            c <b class="sD73A49F97583">=</b> fn<b class="sD73A49F97583">.</b>factor</span>
+<span data-line id="l305">            observed <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set</b>(ch <b class="sD73A49F97583">for</b> (ch, v) <b class="sD73A49F97583">in</b> vars <b class="sD73A49F97583">if</b> v <b class="sD73A49F97583">in</b> data)</span>
+<span data-line id="l306">            <b class="s6A737D6A737D"># the cluster node&#039;s paths are the clustered nodes&#039; under their keys: (key,) or (key, :A, ...)</b></span>
+<span data-line id="l307">            paths <b class="sD73A49F97583">=</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">_freeze_paths</b>(fn<b class="sD73A49F97583">.</b>freeze)</span>
+<span data-line id="l308">            <b class="s6F42C1B392F0">frozenA</b>(k) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">any</b>(p <b class="sD73A49F97583">-&gt;</b> p[<b class="s005CC579B8FF">1</b>] <b class="sD73A49F97583">===</b> k <b class="sD73A49F97583">&amp;&amp;</b> (<b class="s005CC579B8FF">length</b>(p) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">||</b> p[<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:A</b>), paths)</span>
+<span data-line id="l309">            <b class="sD73A49F97583">for</b> (f, w, nm, k) <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">zip</b>(c<b class="sD73A49F97583">.</b>factors, c<b class="sD73A49F97583">.</b>wiring, c<b class="sD73A49F97583">.</b>names, c<b class="sD73A49F97583">.</b>keys)</span>
+<span data-line id="l310">                obs <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">Set</b>(p<b class="sD73A49F97583">.</b>first <b class="sD73A49F97583">for</b> p <b class="sD73A49F97583">in</b> w <b class="sD73A49F97583">if</b> p<b class="sD73A49F97583">.</b>second <b class="sD73A49F97583">in</b> observed)</span>
+<span data-line id="l311">                LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(f) <b class="sD73A49F97583">&amp;&amp; !</b><b class="s005CC579B8FF">frozenA</b>(k) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">learns_unnormalised</b>(f, obs) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">push!</b>(names, <b class="s005CC579B8FF">Symbol</b>(fn<b class="sD73A49F97583">.</b>name, <b class="s032F629ECBFF">&quot;/&quot;</b>, nm))</span>
+<span data-line id="l312">            <b class="sD73A49F97583">end</b></span>
+<span data-line id="l313">        <b class="sD73A49F97583">elseif</b> LenticulumCore<b class="sD73A49F97583">.</b><b class="s005CC579B8FF">islearnable</b>(fn<b class="sD73A49F97583">.</b>factor) <b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">learns_unnormalised</b>(fn<b class="sD73A49F97583">.</b>factor, <b class="s005CC579B8FF">Set</b>(ch <b class="sD73A49F97583">for</b> (ch, v) <b class="sD73A49F97583">in</b> vars <b class="sD73A49F97583">if</b> v <b class="sD73A49F97583">in</b> data))</span>
+<span data-line id="l314">            <b class="s005CC579B8FF">push!</b>(names, fn<b class="sD73A49F97583">.</b>name)</span>
+<span data-line id="l315">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l316">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l317">    <b class="sD73A49F97583">return</b> names</span>
+<span data-line id="l318"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l319"><b class="s6F42C1B392F0">_sends_point</b>(s, g, fn) <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l320"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_sends_point</b>(s<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">MessageStore</b>, g, fn)</span>
+<span data-line id="l321">    es <b class="sD73A49F97583">=</b> g<b class="sD73A49F97583">.</b>edges_of_factor[fn<b class="sD73A49F97583">.</b>id]</span>
+<span data-line id="l322">    <b class="s005CC579B8FF">length</b>(es) <b class="sD73A49F97583">== </b><b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">&amp;&amp; </b><b class="s005CC579B8FF">has_to_variable</b>(s, <b class="s005CC579B8FF">only</b>(es)) <b class="sD73A49F97583">|| return </b><b class="s005CC579B8FF">false</b></span>
+<span data-line id="l323">    <b class="sD73A49F97583">return</b> s<b class="sD73A49F97583">.</b>to_variable[<b class="s005CC579B8FF">only</b>(es)]<b class="sD73A49F97583">.</b>belief <b class="sD73A49F97583">isa</b> LenticulumCore<b class="sD73A49F97583">.</b>DiracBelief</span>
+<span data-line id="l324"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l325"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_check_unnormalised</b>(g<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FactorGraph</b>, s)</span>
+<span data-line id="l326">    names <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_unnormalised_nodes</b>(g, s)</span>
+<span data-line id="l327">    <b class="s005CC579B8FF">isempty</b>(names) <b class="sD73A49F97583">&amp;&amp; return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l328">    shown <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">join</b>(<b class="s005CC579B8FF">first</b>(names, <b class="s005CC579B8FF">3</b>), <b class="s032F629ECBFF">&quot;, &quot;</b>) <b class="sD73A49F97583">*</b> (<b class="s005CC579B8FF">length</b>(names) <b class="sD73A49F97583">&gt; </b><b class="s005CC579B8FF">3 </b><b class="sD73A49F97583">? </b><b class="s032F629ECBFF">&quot; and </b><b class="s005CC579B8FF">$(length(names) </b><b class="sD73A49F97583">-</b><b class="s005CC579B8FF"> 3)</b><b class="s032F629ECBFF"> more&quot; </b><b class="sD73A49F97583">: </b><b class="s032F629ECBFF">&quot;&quot;</b>)</span>
+<span data-line id="l329">    <b class="s005CC579B8FF">@warn </b><b class="s032F629ECBFF">&quot;free_energy_gradient: </b><b class="s005CC579B8FF">$shown</b><b class="s032F629ECBFF"> learn a relation on observed data that is not normalised in its data &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l330">          <b class="s032F629ECBFF">&quot;channels, so the free energy can fall without fitting (a constraint factor&#039;s A = 0 or an unnormalised &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l331">          <b class="s032F629ECBFF">&quot;toric potential, unbounded below; a DEQ cell that is the identity in its observed state). Declare an &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l332">          <b class="s032F629ECBFF">&quot;`output`, freeze the coefficient, normalise, or train by a loss on the solved state &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l333">          <b class="s032F629ECBFF">&quot;(LP-022; vault/Energy-Based/Why Learned Relations Do Not Collapse.md).&quot;</b> maxlog <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1</b></span>
+<span data-line id="l334">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">nothing</b></span>
+<span data-line id="l335"><b class="sD73A49F97583">end</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
