@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # Portable nodes (backlog O2): a factor, its parameters and its state in one file, as a description
-# plus arrays. A safetensors file; its metadata holds a type tag, the constructor's arguments as
+# plus arrays. Mycelium stores whole graphs and trainings in the same way (Q66). A safetensors file; its metadata holds a type tag, the constructor's arguments as
 # plain data and the trees `ps` and `st`, whose arrays are the file's tensors. Nothing in a file is
 # code, and nothing in it is evaluated: a tag is looked up in a registry. See `portable.md`.
 # ---------------------------------------------------------------------------
@@ -89,6 +89,15 @@ Which objects in the description `d` of a `T` have a part of its parameters and 
 `((:parts, :u) => (:u,),)`. Needed for their migration. None by default.
 """
 portable_members(::Type, d) = ()
+
+"""
+    portable_shared(::Type{T}) -> Tuple of names
+
+The arguments in the description of a `T` whose arrays the object holds itself, not as copies, after [`portable_construct`](@ref). An array in one of them that also occurs
+elsewhere in a file's parameters, state, messages, … is then one array again after loading. None by default: the arrays of the object come back as its own. That the constructor
+keeps them is checked for each object. When a version renames such an argument, leave the old name in the tuple.
+"""
+portable_shared(::Type) = ()
 
 """
     portable_refusal(x) -> String or nothing
@@ -259,11 +268,15 @@ _tensor_name(T::Type) = only(name for (S, name) in _TENSOR_TYPES if S === T)
 
 struct _PortableWriter
     arrays::Dict{String,Array}
-    shared::IdDict{Any,String}      # the arrays of `ps` and `st` and their names: one that occurs twice is written once
-    owned::Set{String}              # the names of those that belong to a registered object in `ps` or `st`
-    inside::Bool                    # whether such an object is being written
+    shared::IdDict{Any,String}      # the arrays that may be shared, and their names: one that occurs twice is written once
+    trees::Set{String}              # the names of those that occur outside the factor: in `ps`, `st`, …
+    owned::Set{String}              # the names of the arrays there that an object keeps for itself
+    objects::IdDict{Any,String}     # the mutable objects written so far, and where
+    tree::Bool                      # whether this is outside the factor
+    share::Bool                     # whether arrays may be shared here: in the trees, and in the arguments that `portable_shared` names
 end
-_PortableWriter() = _PortableWriter(Dict{String,Array}(), IdDict{Any,String}(), Set{String}(), false)
+_PortableWriter() = _PortableWriter(Dict{String,Array}(), IdDict{Any,String}(), Set{String}(), Set{String}(), IdDict{Any,String}(), false, false)
+_writer(w::_PortableWriter, tree::Bool, share::Bool) = _PortableWriter(w.arrays, w.shared, w.trees, w.owned, w.objects, tree, share)
 
 _tagged(pairs::Pair...) = _JObject(collect(Pair{String,Any}, pairs))
 
@@ -281,6 +294,8 @@ function _encode(w, @nospecialize(x::Tuple), at)
     end
     return _tagged("tuple" => out)
 end
+# a list of unlike things; its elements are not part of any type, so it may be long
+_encode(w, x::Vector{Any}, at) = _tagged("list" => Any[_encode(w, y, "$at/$i") for (i, y) in enumerate(x)])
 function _encode(w, @nospecialize(x::NamedTuple), at)
     out = _JObject()
     for k in keys(x)
@@ -290,17 +305,16 @@ function _encode(w, @nospecialize(x::NamedTuple), at)
 end
 function _encode(w, x::Array{T}, at) where {T<:_TensorElement}
     isconcretetype(T) || _refuse(at, " is an array of the abstract element type ", T)
-    tree = !startswith(at, "factor") && !w.inside           # `ps` and `st`, without the objects in them
-    name = tree ? get(w.shared, x, nothing) : nothing
+    name = w.share ? get(w.shared, x, nothing) : nothing
     if name === nothing
         name, i = at, 1
         while haskey(w.arrays, name)           # ("a/b",) and ("a", "b") have the same path
             name = "$at#$(i += 1)"
         end
         w.arrays[name] = x
-        tree && (w.shared[x] = name)
-        w.inside && push!(w.owned, name)
+        w.share && (w.shared[x] = name)
     end
+    w.tree && push!(w.share ? w.trees : w.owned, name)
     return _tagged("array" => name, "eltype" => _tensor_name(T), "size" => collect(Any, size(x)))
 end
 _encode(w, x::Diagonal, at) = _tagged("diagonal" => _encode(w, x.diag, at))
@@ -317,7 +331,15 @@ function _encode(w, @nospecialize(x), at)
         end
         _refuse(at, " is a ", typeof(x), ", which has no registered type tag (`register_portable!`)")
     end
-    return _tagged("object" => e.tag, "version" => e.version, "data" => _encode(_PortableWriter(w.arrays, w.shared, w.owned, !startswith(at, "factor")), portable_description(x), at))
+    if ismutable(x)                            # a random generator: two places with one are not two generators
+        haskey(w.objects, x) && _refuse(at, " is the same ", e.tag, " as ", w.objects[x], "; it would come back as two. Store it once")
+        w.objects[x] = at
+    end
+    data, kept = _JObject(), portable_shared(e.type)
+    for (k, y) in pairs(portable_description(x)::NamedTuple)
+        push!(data, String(k) => _encode(_writer(w, w.tree, k in kept), y, "$at/$k"))
+    end
+    return _tagged("object" => e.tag, "version" => e.version, "data" => _tagged("named" => data))
 end
 
 # the object of a description, checked against it
@@ -329,9 +351,20 @@ function _portable_rebuild(e::_PortableType, @nospecialize(d), at)
         err isa Union{InterruptException,OutOfMemoryError,PortableError} && rethrow()
         _refuse(at, ": ", e.tag, " refuses its stored arguments: ", first(split(sprint(showerror, err), '\n')))
     end
-    x isa e.type && _same_plain(portable_description(x), d) ||
+    back = x isa e.type ? portable_description(x) : nothing
+    back isa NamedTuple && _same_plain(back, d) ||
         _refuse(at, ": the arguments of ", e.tag, " do not come back from its constructor unchanged (one is missing, additional or altered)")
+    for k in portable_shared(e.type)
+        haskey(d, k) && !_same_arrays(back[k], d[k]) && _refuse(at, ": ", e.tag, " does not keep the arrays of its argument ", k, ", although `portable_shared` names it")
+    end
     return x
+end
+# whether two equal trees of plain data hold the same arrays
+function _same_arrays(@nospecialize(a), @nospecialize(b))
+    a isa Union{Tuple,NamedTuple,Vector{Any}} && return all(map(_same_arrays, values(a), values(b)))
+    a isa Diagonal && return a.diag === b.diag
+    a isa Symmetric && return parent(a) === parent(b)
+    return !(a isa Array) || a === b
 end
 
 _same_plain(@nospecialize(a::NamedTuple), @nospecialize(b::NamedTuple)) = keys(a) == keys(b) && _same_plain(values(a), values(b))
@@ -342,9 +375,11 @@ function _same_plain(@nospecialize(a::Tuple), @nospecialize(b::Tuple))
     end
     return true
 end
+_same_plain(a::Vector{Any}, b::Vector{Any}) = length(a) == length(b) && all(i -> _same_plain(a[i], b[i]), eachindex(a))
 _same_plain(a::Diagonal, b::Diagonal) = _same_plain(a.diag, b.diag)
 _same_plain(a::Symmetric, b::Symmetric) = a.uplo == b.uplo && _same_plain(parent(a), parent(b))
 function _same_plain(@nospecialize(a), @nospecialize(b))
+    a === b && return true
     a isa Union{Array,Nothing,Real,String,Symbol} && return typeof(a) === typeof(b) && isequal(a, b)
     e = _portable_type_of(a)
     return e !== nothing && b isa e.type && _same_plain(portable_description(a), portable_description(b))
@@ -361,9 +396,9 @@ struct _PortableReader
     source::Union{IO,Dict{String,Array}}      # the file, or when saving the arrays themselves
     tensors::Dict{String,_Tensor}
     mapped::Bool
-    trees::Dict{String,Array}                 # the arrays of `ps` and `st` read so far
-    constants::Set{String}                    # those of the factor
-    shared::IdDict{Any,Nothing}               # the arrays that `ps` and `st` mention more than once
+    trees::Dict{String,Array}                 # the arrays read so far that may be shared (those of `ps` and `st`)
+    constants::Set{String}                    # those that an object keeps for itself
+    shared::IdDict{Any,Nothing}               # the arrays that are mentioned more than once
 end
 _PortableReader(source, tensors, mapped) = _PortableReader(source, tensors, mapped, Dict{String,Array}(), Set{String}(), IdDict{Any,Nothing}())
 
@@ -377,13 +412,13 @@ end
 
 _symbol(s, at) = s isa String && !occursin('\0', s) ? Symbol(s) : _refuse(at, " is not a name")
 
-# Plain data; with `tree` that of `ps` or `st`. Objects come as `_Stored`.
-function _decode(r::_PortableReader, x, at::String; tree::Bool = false)
+# Plain data; `share`: its arrays may occur elsewhere, `mapped`: and are mapped if the reader maps. Objects come as `_Stored`.
+function _decode(r::_PortableReader, x, at::String; share::Bool = false, mapped::Bool = false)
     x isa Union{Nothing,Bool,Int,String} && return x
     x isa _JObject && !isempty(x) || _refuse(at, ": expected plain data")
     kind, v = first(x)
     fields = Tuple(first.(x))
-    inner(y, name) = _decode(r, y, "$at/$name"; tree)
+    inner(y, name) = _decode(r, y, "$at/$name"; share, mapped)
     if fields == ("symbol",)
         return _symbol(v, at)
     elseif fields == ("float64",) || fields == ("float32",) || fields == ("float16",)
@@ -396,25 +431,28 @@ function _decode(r::_PortableReader, x, at::String; tree::Bool = false)
     elseif fields == ("tuple",)
         v isa Vector{Any} || _refuse(at, " is not a tuple")
         return Tuple(Any[inner(y, i) for (i, y) in enumerate(v)])
+    elseif fields == ("list",)
+        v isa Vector{Any} || _refuse(at, " is not a list")
+        return Any[inner(y, i) for (i, y) in enumerate(v)]
     elseif fields == ("named",)
         v isa _JObject || _refuse(at, " is not a named tuple")
         return NamedTuple{Tuple(Symbol[_symbol(k, at) for (k, _) in v])}(Tuple(Any[inner(y, k) for (k, y) in v]))
     elseif fields == ("array", "eltype", "size")
-        return _decode_array(r, v, x[2].second, x[3].second, at, tree)
+        return _decode_array(r, v, x[2].second, x[3].second, at, share, mapped)
     elseif fields == ("diagonal",)
-        d = _decode(r, v, at; tree)
+        d = _decode(r, v, at; share, mapped)
         return d isa Vector ? Diagonal(d) : _refuse(at, " is not a diagonal")
     elseif fields == ("symmetric", "uplo")
-        M, uplo = _decode(r, v, at; tree), x[2].second
+        M, uplo = _decode(r, v, at; share, mapped), x[2].second
         M isa Matrix && size(M, 1) == size(M, 2) && uplo in ("U", "L") || _refuse(at, " is not a symmetric matrix")
         return Symmetric(M, Symbol(uplo))
     elseif fields == ("object", "version", "data")
-        return _decode_object(r, x, at)
+        return _decode_object(r, x, at; mapped)
     end
     _refuse(at, ": unknown kind of data ", repr(kind))
 end
 
-function _decode_object(r, x, at)
+function _decode_object(r, x, at; mapped::Bool = false)
     x isa _JObject && Tuple(first.(x)) == ("object", "version", "data") || _refuse(at, " is not the description of a registered type")
     tag, version, data = last.(x)
     tag isa String || _refuse(at, ": the type tag is not a string")
@@ -422,46 +460,75 @@ function _decode_object(r, x, at)
     e === nothing && _refuse(at, ": unknown type tag ", repr(tag), "; load the package that registers it")
     version isa Int && version >= 1 || _refuse(at, ": the version of ", tag, " is not a positive integer")
     version <= e.version || _refuse(at, ": ", tag, " was stored with version ", version, ", but this package reads versions up to ", e.version)
-    d = _decode(r, data, at)
-    d isa NamedTuple || _refuse(at, ": the arguments of ", tag, " are not a named tuple")
+    data isa _JObject && length(data) == 1 && data[1].first == "named" && data[1].second isa _JObject || _refuse(at, ": the arguments of ", tag, " are not a named tuple")
+    fields, kept = data[1].second, portable_shared(e.type)
+    names = Symbol[_symbol(k, at) for (k, _) in fields]
+    d = NamedTuple{Tuple(names)}(Tuple(Any[_decode(r, y, "$at/$k"; share = name in kept, mapped) for (name, (k, y)) in zip(names, fields)]))
     return _Stored(e, version, d, at)
 end
 
 # --- Building the objects: migration from the outside in, construction from the inside out ---
 
+# An object and its parts of the trees, brought to the current versions.
 function _build(r, s::_Stored, ps, st)
+    _outdated(s) || return _build_current(s), ps, st
     e, d = s.type, s.data
     for v in s.version:(e.version - 1)
         before = (; d, ps, st)
         d, ps, st = _migrate(e, v, d, ps, st, s.at)
-        _keeps_sharing(r, before, (; d, ps, st)) ||
+        _keeps_sharing(r, before, (; d, ps, st), portable_shared(e.type)) ||
             _refuse(s.at, ": parameters that are shared cannot be migrated (", e.tag, ", version ", v, "); they would come back as copies")
     end
-    members = portable_members(e.type, d)
-    ps0, st0 = ps, st
-    for (_, place) in members                  # a tree that was left out as `(;)` gets its parts, so that one member's migration does not hide the others
-        ps, st = _with_subtree(ps, place, _subtree(ps0, place)), _with_subtree(st, place, _subtree(st0, place))
+    places = _members(e, d, s.at)
+    done, order = Dict{Tuple,Any}(), Tuple[]               # each part of the trees, and what the migration of its member made of it
+    d = _map_stored(d, ()) do x, path
+        haskey(places, path) || return first(_build(r, x, nothing, nothing))
+        made = nothing
+        for place in places[path]                          # one object may have several parts: untied replicas of one factor
+            y, p, q = _build(r, x, _subtree(ps, place), _subtree(st, place))
+            made === nothing || _same_plain(made, y) || _refuse(x.at, ": its migration depends on which of its parameters it gets, at ", place)
+            made = something(made, y)
+            if haskey(done, place)                         # and several objects one part: tied factors
+                _same_plain(done[place], (p, q)) || _refuse(x.at, ": its migration makes other parameters of ", place, " than that of another object that reads them")
+            else
+                done[place] = (p, q); push!(order, place)
+            end
+        end
+        return made
     end
-    trees = Ref{Any}((ps, st))
-    d = _build_inside(r, d, (), members, trees)
-    return _portable_rebuild(e, d, s.at), trees[]...
+    ps = _with_subtrees(ps, Pair{Tuple,Any}[place => done[place][1] for place in order])
+    st = _with_subtrees(st, Pair{Tuple,Any}[place => done[place][2] for place in order])
+    return _portable_rebuild(e, d, s.at), ps, st
 end
-# plain data with its objects built; the members' parts of the trees are replaced by what their migrations return
-function _build_inside(r, @nospecialize(x), path::Tuple, members, trees)
-    if x isa _Stored
-        i = findfirst(m -> first(m) == path, members)
-        i === nothing && return first(_build(r, x, nothing, nothing))
-        place = last(members[i])
-        ps, st = map(t -> _subtree(t, place), trees[])
-        y, ps, st = _build(r, x, ps, st)
-        trees[] = map((t, new) -> _with_subtree(t, place, new), trees[], (ps, st))
-        return y
-    elseif x isa NamedTuple
-        return NamedTuple{keys(x)}(Tuple(Any[_build_inside(r, x[k], (path..., k), members, trees) for k in keys(x)]))
-    elseif x isa Tuple
-        return Tuple(Any[_build_inside(r, x[i], (path..., i), members, trees) for i in 1:length(x)])
-    end
+_build_current(s::_Stored) = _portable_rebuild(s.type, _map_stored((x, _) -> _build_current(x), s.data, ()), s.at)
+# the objects in the trees, which have no parameters of their own
+_build_inside(r, @nospecialize(x)) = _map_stored((y, _) -> first(_build(r, y, nothing, nothing)), x, ())
+
+# whether an object, or one inside it, is of an older version
+function _outdated(@nospecialize(x))
+    x isa _Stored && return x.version < x.type.version || _outdated(x.data)
+    return x isa Union{Tuple,NamedTuple,Vector{Any}} && any(_outdated, values(x))
+end
+# plain data with `f(object, path)` in the place of each stored object
+function _map_stored(f, @nospecialize(x), path::Tuple)
+    x isa _Stored && return f(x, path)
+    x isa NamedTuple && return NamedTuple{keys(x)}(Tuple(Any[_map_stored(f, x[k], (path..., k)) for k in keys(x)]))
+    x isa Tuple && return Tuple(Any[_map_stored(f, x[i], (path..., i)) for i in 1:length(x)])
+    x isa Vector{Any} && return Any[_map_stored(f, y, (path..., i)) for (i, y) in enumerate(x)]
     return x
+end
+# path of an object in the description => the places of its parameters
+function _members(e, d, at)
+    places = Dict{Tuple,Vector{Tuple}}()
+    try
+        for (path, place) in portable_members(e.type, d)
+            push!(get!(() -> Tuple[], places, path), place)
+        end
+    catch err
+        err isa Union{InterruptException,OutOfMemoryError,PortableError} && rethrow()
+        _refuse(at, ": ", e.tag, " does not find its members in its stored arguments: ", first(split(sprint(showerror, err), '\n')))
+    end
+    return places
 end
 # the part of a tree at a path, `nothing` where there is none; an empty tree has only empty parts
 function _subtree(@nospecialize(t), place)
@@ -472,18 +539,26 @@ function _subtree(@nospecialize(t), place)
     end
     return t
 end
-function _with_subtree(@nospecialize(t), place, @nospecialize(new))
-    new === nothing && return t
-    isempty(place) && return new
+# the tree with new parts at their places, in one pass
+function _with_subtrees(@nospecialize(t), parts::Vector{Pair{Tuple,Any}})
+    parts = filter(p -> last(p) !== nothing, parts)
+    isempty(parts) && return t
+    i = findfirst(p -> isempty(first(p)), parts)
+    i === nothing || return last(parts[i])
     t isa NamedTuple || return t
-    k = first(place)
-    return merge(t, NamedTuple{(k,)}((_with_subtree(get(t, k, (;)), Base.tail(place), new),)))
+    names, inside = collect(Symbol, keys(t)), Dict{Symbol,Vector{Pair{Tuple,Any}}}()
+    for (place, new) in parts
+        k = first(place)
+        k in keys(t) || haskey(inside, k) || push!(names, k)
+        push!(get!(() -> Pair{Tuple,Any}[], inside, k), Base.tail(place) => new)
+    end
+    return NamedTuple{Tuple(names)}(Tuple(Any[haskey(inside, k) ? _with_subtrees(get(t, k, (;)), inside[k]) : t[k] for k in names]))
 end
 
 # Whether a migration left every shared array shared. It may move one, mention it more often and drop a place. It is
 # refused where a copy is possible: something new stands in a shared array's place, or there are fewer places and
-# something new anywhere, or a shared array went into the description, whose arrays are not shared.
-function _keeps_sharing(r, before, after)
+# something new anywhere, or a shared array went into an argument whose arrays are not shared (`kept` are those that are).
+function _keeps_sharing(r, before, after, kept)
     old, new = _leaves!(Pair{Tuple,Any}[], before, ()), _leaves!(Pair{Tuple,Any}[], after, ())
     known = IdDict{Any,Nothing}(x => nothing for (_, x) in old)
     was, is = _places(old), _places(new)
@@ -492,7 +567,7 @@ function _keeps_sharing(r, before, after)
     for (x, paths) in was
         haskey(r.shared, x) || continue
         now = get(is, x, Tuple[])
-        kept &= isdisjoint(paths, fresh) && (length(now) >= length(paths) || isempty(fresh)) && !any(p -> first(p) === :d, now)
+        kept &= isdisjoint(paths, fresh) && (length(now) >= length(paths) || isempty(fresh)) && !any(p -> first(p) === :d && !(p[2] in kept), now)
     end
     for (x, paths) in is                       # shared from here on, for the migrations that follow
         x isa Array && length(paths) > 1 && (r.shared[x] = nothing)
@@ -512,7 +587,7 @@ function _leaves!(out, @nospecialize(x), path::Tuple)
         _leaves!(out, x.diag, path)
     elseif x isa Symmetric
         _leaves!(out, parent(x), path)
-    elseif x isa Union{Tuple,NamedTuple}
+    elseif x isa Union{Tuple,NamedTuple,Vector{Any}}
         for k in keys(x)
             _leaves!(out, x[k], (path..., k))
         end
@@ -533,20 +608,22 @@ function _migrate(e, v, d, ps, st, at)
     end
 end
 
-function _decode_array(r, name, T, dims, at, tree)
+function _decode_array(r, name, T, dims, at, share, mapped)
     t = name isa String ? get(r.tensors, name, nothing) : nothing
     t === nothing && _refuse(at, ": the file has no array ", repr(name))
     dims isa Vector{Any} && dims == t.size && T == _tensor_name(t.type) ||
         _refuse(at, ": the description gives the array ", repr(name), " the element type ", T, " and the size ", dims, ", the file has ", _tensor_name(t.type), " and ", t.size)
-    read_one() = r.source isa Dict ? r.source[name] : _read_tensor(r.source, t.type, Tuple(t.size), t.offset, at, tree && r.mapped)
-    # one tensor is read once, however often it is named. In the trees a second mention is the same array;
-    # the factor's constructor may copy its arguments, so that there a second mention is refused.
-    if tree
+    read_one() = r.source isa Dict ? r.source[name] : _read_tensor(r.source, t.type, Tuple(t.size), t.offset, at, mapped && r.mapped)
+    # one tensor is read once, however often it is named. Where arrays may be shared a second mention is the same array;
+    # elsewhere a constructor may copy its arguments, so that there a second mention is refused.
+    twice() = _refuse(at, ": the array ", repr(name), " is used twice; only ps and st may share arrays, and objects that keep them")
+    if share
+        name in r.constants && twice()
         haskey(r.trees, name) || return r.trees[name] = read_one()
         r.shared[r.trees[name]] = nothing
         return r.trees[name]
     end
-    name in r.constants || haskey(r.trees, name) ? _refuse(at, ": the array ", repr(name), " is used twice; only ps and st may share arrays") : push!(r.constants, name)
+    name in r.constants || haskey(r.trees, name) ? twice() : push!(r.constants, name)
     return read_one()
 end
 
@@ -565,7 +642,7 @@ end
 
 # --- The container ---------------------------------------------------------------
 
-const _PORTABLE_FORMAT = 1
+const _PORTABLE_FORMAT = 2              # 2 added lists to the codec and models to the kinds (Q66); 1 is read as it is
 
 _check_host() = ENDIAN_BOM == 0x04030201 || _refuse("portable files need a little-endian machine")
 
@@ -616,7 +693,7 @@ function _check_header(text::String, kind::String, total::Int)
     meta = _field(header, "__metadata__", "the header")
     meta isa _JObject || _refuse("the header's __metadata__ is not a JSON object")
     format = _field(meta, "lenticulum_format", "the metadata")
-    format == string(_PORTABLE_FORMAT) || _refuse("unknown format version ", repr(format), "; this package reads version ", _PORTABLE_FORMAT)
+    format in ntuple(string, _PORTABLE_FORMAT) || _refuse("unknown format version ", repr(format), "; this package reads versions up to ", _PORTABLE_FORMAT)
     stored = _field(meta, "kind", "the metadata")
     stored == kind || _refuse("the file holds a ", repr(stored), ", not a ", repr(kind))
     content = _field(meta, "content", "the metadata")
@@ -678,43 +755,72 @@ function _fit(@nospecialize(x), @nospecialize(shape), at)
     size(x) == shape || _refuse(at, " must have the size ", shape, "; got ", size(x))
     return x
 end
+_fit_trees(root, ps, st) = (shapes = portable_shapes(root); (_fit(ps, shapes.ps, "ps"), _fit(st, shapes.st, "st")))
 function _fit_node(f, ps, st)
     f isa AbstractLenticulumFactor || _refuse("a node needs a factor; got a ", typeof(f))
     ps isa NamedTuple && st isa NamedTuple || _refuse("ps and st must be named tuples; got ", typeof(ps), " and ", typeof(st))
-    shapes = portable_shapes(f)
-    return (; factor = f, ps = _fit(ps, shapes.ps, "ps"), st = _fit(st, shapes.st, "st"))
+    ps, st = _fit_trees(f, ps, st)
+    return (; factor = f, ps, st)
 end
 
-# The node of a checked header; `source` has the arrays.
-function _read_node(source, content, tensors, mapped::Bool)
-    content isa _JObject && Tuple(first.(content)) == ("factor", "ps", "st") || _refuse("the description is not that of a node")
+# What a checked header describes: an object, its `ps` and `st`, and further trees, under these names. `source` has the arrays.
+function _read_content(source, content, tensors, mapped::Bool, names::Tuple)
+    content isa _JObject && Tuple(first.(content)) == names || _refuse("the description is not that of a ", names[1] == "factor" ? "node" : names[1])
     r = _PortableReader(source, tensors, mapped)
-    ps = _decode(r, content[2].second, "ps"; tree = true)
-    st = _decode(r, content[3].second, "st"; tree = true)
-    stored = _decode_object(r, content[1].second, "factor")
+    trees = Any[_decode(r, content[i].second, names[i]; share = true, mapped = i <= 3) for i in 2:length(names)]
+    stored = _decode_object(r, content[1].second, names[1])
     for name in keys(tensors)
         haskey(r.trees, name) || name in r.constants || _refuse("the description does not use the array ", repr(name), " of the file")
     end
-    ps, st = map(t -> _build_inside(r, t, (), (), nothing), (ps, st))      # objects in the trees have no parameters of their own
-    return _fit_node(_build(r, stored, ps, st)...)
+    trees = Any[_build_inside(r, t) for t in trees]
+    root, ps, st = _build(r, stored, trees[1], trees[2])
+    return root, ps, st, trees[3:end]...
 end
 
 # Two arrays over the same memory that are not the same array (a `reshape`) would come back independent, and so would
-# an array of a registered object in the trees, which its constructor may copy.
+# an array that an object in the trees keeps for itself.
 function _check_memory(w::_PortableWriter)
-    at = [(UInt(pointer(x)), sizeof(x), name) for (x, name) in w.shared if sizeof(x) > 0]
+    at = Tuple{UInt,Int,String}[]
+    lost(a, b) = a in w.owned || b in w.owned ?
+        _refuse(a, " and ", b, " use the same memory, and one is part of a registered object; the sharing would be lost. Copy one") :
+        _refuse(a, " and ", b, " use the same memory without being the same array; the sharing would be lost. Copy one, or use one array for both")
+    empty_ = IdDict{Any,String}()                       # an empty array has no memory to compare, but it is an object
+    for name in w.trees
+        x = w.arrays[name]
+        sizeof(x) > 0 ? push!(at, (UInt(pointer(x)), sizeof(x), name)) : (empty_[x] = name)
+    end
     for name in w.owned
         x = w.arrays[name]
-        sizeof(x) > 0 && push!(at, (UInt(pointer(x)), sizeof(x), name))
+        sizeof(x) > 0 ? push!(at, (UInt(pointer(x)), sizeof(x), name)) : haskey(empty_, x) ? lost(empty_[x], name) : (empty_[x] = name)
     end
     sort!(at)
     for i in 2:length(at)
-        at[i - 1][1] + at[i - 1][2] <= at[i][1] && continue
-        at[i - 1][3] in w.owned || at[i][3] in w.owned ?
-            _refuse(at[i - 1][3], " and ", at[i][3], " use the same memory, and one is part of a registered object; the sharing would be lost. Copy one") :
-            _refuse(at[i - 1][3], " and ", at[i][3], " use the same memory without being the same array; the sharing would be lost. Copy one, or use one array for both")
+        at[i - 1][1] + at[i - 1][2] <= at[i][1] || lost(at[i - 1][3], at[i][3])
     end
     return nothing
+end
+
+# Write an object and its trees under `names`. `check` takes what is stored, and refuses it or returns what the reader gives.
+function _save_portable(check, path::AbstractString, kind::String, names::Tuple, root, trees::Tuple)
+    w = _PortableWriter()
+    content = _tagged(names[1] => _encode(w, root, names[1]))
+    for (name, t) in zip(Base.tail(names), trees)
+        push!(content, name => _encode(_writer(w, true, true), t, name))
+    end
+    check(root, trees...)
+    _check_memory(w)
+    _check_host()
+    head, order, bytes = _portable_header(kind, content, w.arrays)
+    # the reader itself on what will be written, with the arrays in memory: what it would refuse is noticed
+    # here, not when the original is gone
+    check(_read_content(w.arrays, _check_header(head, kind, 8 + ncodeunits(head) + bytes)..., false, names)...)
+    return _write_portable(path, head, order)
+end
+function _load_portable(check, path::AbstractString, kind::String, names::Tuple, mmap::Bool)
+    return open(path, "r") do io
+        content, tensors = _open_portable(io, kind)
+        return check(_read_content(io, content, tensors, mmap, names)...)
+    end
 end
 
 """
@@ -727,18 +833,7 @@ Throws a [`PortableError`](@ref) for a factor whose type is not registered ([`re
 sizes do not fit the factor. A function that only draws initial parameters is left out; the loaded factor then has parameters, but `initialparameters` throws, unless it was the
 constructor's default. An array that occurs more than once in `ps` and `st` is written once and comes back as one array. See `portable.md`.
 """
-function save_node(path::AbstractString, factor, ps = (;), st = (;))
-    w = _PortableWriter()
-    content = _tagged("factor" => _encode(w, factor, "factor"), "ps" => _encode(w, ps, "ps"), "st" => _encode(w, st, "st"))
-    _fit_node(factor, ps, st)
-    _check_memory(w)
-    _check_host()
-    head, order, bytes = _portable_header("node", content, w.arrays)
-    # the reader itself on what will be written, with the arrays in memory: what it would refuse is noticed
-    # here, not when the original is gone
-    _read_node(w.arrays, _check_header(head, "node", 8 + ncodeunits(head) + bytes)..., false)
-    return _write_portable(path, head, order)
-end
+save_node(path::AbstractString, factor, ps = (;), st = (;)) = _save_portable(_fit_node, path, "node", ("factor", "ps", "st"), factor, (ps, st))
 
 """
     load_node(path; mmap = false) -> (; factor, ps, st)
@@ -749,12 +844,7 @@ read-only, and writing into one can end the process. The file must not be change
 Nothing in the file is run. An unknown type tag or version, arguments that the factor's constructor refuses, arrays of the wrong size or element type and a truncated file throw a
 [`PortableError`](@ref).
 """
-function load_node(path::AbstractString; mmap::Bool = false)
-    return open(path, "r") do io
-        content, tensors = _open_portable(io, "node")
-        return _read_node(io, content, tensors, mmap)
-    end
-end
+load_node(path::AbstractString; mmap::Bool = false) = _load_portable(_fit_node, path, "node", ("factor", "ps", "st"), mmap)
 
 # --- The types of this package ------------------------------------------------------
 
@@ -784,8 +874,67 @@ end
 portable_members(::Type{TensorFactor}, d) = (p = get(d, :parts, nothing); p isa NamedTuple ? map(k -> (:parts, k) => (k,), keys(p)) : ())
 portable_shapes(f::TensorFactor) = (; ps = map(p -> portable_shapes(p).ps, f.parts), st = map(p -> portable_shapes(p).st, f.parts))
 
+# --- Beliefs: the messages of a stored training (Q66) ---
+#
+# A belief holds the arrays it is given, and messages share them: replicas that start alike have one precision, which the
+# batched rules recognise by identity (Mycelium's `belief_block`). So the arrays are shared in a file, too.
+
+# labels and samples: an array of numbers, or a list of anything else, which gets its element type back
+_plain_list(x::Union{Nothing,Array{<:_TensorElement}}) = x
+_plain_list(x::AbstractVector) = Any[y for y in x]
+_plain_list(x) = x
+_from_list(x::Vector{Any}) = identity.(x)
+_from_list(x) = x
+
+portable_description(::TrivialBelief) = (;)
+portable_construct(::Type{TrivialBelief}, d::NamedTuple) = TrivialBelief()
+portable_description(b::DiracBelief) = (; b.value)
+portable_construct(::Type{DiracBelief}, d::NamedTuple) = DiracBelief(d.value)
+portable_shared(::Type{DiracBelief}) = (:value,)
+portable_description(b::GaussianBelief) = (; b.η, b.Λ, b.improper)
+portable_construct(::Type{GaussianBelief}, d::NamedTuple) = GaussianBelief(d.η, d.Λ, d.improper)
+portable_shared(::Type{GaussianBelief}) = (:η, :Λ)
+portable_description(b::ExtendedGaussian) = (; b.μ, b.Σ, b.D)
+function portable_construct(::Type{ExtendedGaussian}, d::NamedTuple)
+    n = length(d.μ)
+    size(d.Σ) == (n, n) && size(d.D, 1) == n || throw(DimensionMismatch("μ has length $n, but Σ is $(size(d.Σ)) and D is $(size(d.D))"))
+    return ExtendedGaussian(Val(:normalised), d.μ, d.Σ, d.D)
+end
+portable_shared(::Type{ExtendedGaussian}) = (:μ, :Σ, :D)
+portable_description(b::CategoricalBelief) = (; b.logp, labels = _plain_list(b.labels))
+function portable_construct(::Type{CategoricalBelief}, d::NamedTuple)
+    d.labels === nothing || d.labels isa Vector && length(d.labels) == length(d.logp) || throw(ArgumentError("need one label per state"))
+    return CategoricalBelief(Val(:log), d.logp, _from_list(d.labels))
+end
+portable_shared(::Type{CategoricalBelief}) = (:logp,)
+portable_description(b::MixtureBelief) = (; components = Any[c for c in b.components], b.logw)
+function portable_construct(::Type{MixtureBelief}, d::NamedTuple)
+    isempty(d.components) && throw(ArgumentError("a mixture needs at least one component"))
+    length(d.components) == length(d.logw) || throw(ArgumentError("need one weight per component"))
+    return MixtureBelief(Val(:log), _from_list(d.components), d.logw)
+end
+portable_shared(::Type{MixtureBelief}) = (:logw,)
+portable_description(b::SampleBelief) = (; samples = _plain_list(b.samples), b.weights)
+portable_construct(::Type{SampleBelief}, d::NamedTuple) = SampleBelief(_from_list(d.samples), d.weights)
+portable_shared(::Type{SampleBelief}) = (:samples, :weights)
+portable_refusal(::LogPotentialBelief) = "it holds the function logφ, and functions are not stored"
+
+# --- Random generators: the five words of Julia's default one ---
+
+portable_description(r::Xoshiro) = (; state = UInt64[r.s0, r.s1, r.s2, r.s3, r.s4])
+function portable_construct(::Type{Xoshiro}, d::NamedTuple)
+    d.state isa Vector{UInt64} && length(d.state) == 5 || throw(ArgumentError("the state of a Xoshiro is five UInt64"))
+    all(iszero, d.state[1:4]) && throw(ArgumentError("the state of a Xoshiro must not be zero"))
+    return Xoshiro(d.state...)
+end
+portable_refusal(::TaskLocalRNG) = "it stands for the generator of the running task; store `copy(rng)`, a Xoshiro in the same state"
+portable_refusal(::MersenneTwister) = "Julia does not document its state; use a Xoshiro for a training that is to be continued"
+portable_refusal(::RandomDevice) = "it has no state, so nothing drawn from it can be repeated"
+
 function __init__()
-    for T in (DiagonalCoupling, PathwiseCoupling, ExactCoupling, ScoreFunctionCoupling, ComposedFactor, TensorFactor)
+    for T in (DiagonalCoupling, PathwiseCoupling, ExactCoupling, ScoreFunctionCoupling, ComposedFactor, TensorFactor,
+              TrivialBelief, DiracBelief, GaussianBelief, ExtendedGaussian, CategoricalBelief, MixtureBelief, SampleBelief)
         register_portable!("LenticulumCore.$(nameof(T))", T)
     end
+    register_portable!("Random.Xoshiro", Xoshiro)
 end

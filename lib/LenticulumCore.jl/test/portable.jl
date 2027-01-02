@@ -198,7 +198,7 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
         @test no("only an Array", Holder(1), (; A = 1:3))
         @test no("only an Array", Holder(1), (; A = view([1.0, 2.0], 1:1)))
         @test no("only an Array", Holder(1), (; A = [1.0im]))
-        @test no("only an Array", Holder(1), (; A = Any[1.0]))
+        @test no("only an Array", Holder(1), (; A = Real[1.0]))
         @test no("no registered type tag", Holder(1), (; A = 1.0im))
         @test no("do not come back", Rounding(1.5))
         @test no("a node needs a factor", (; a = 1))
@@ -246,7 +246,7 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
         @test no("does not use", content(c -> put(c, "ps", Pair{String,Any}["named" => Pair{String,Any}[]])))
         # the frame
         meta(k, v) = (h, d) -> (put(h, "__metadata__", put(at(h, "__metadata__"), k, v)), d)
-        @test no("unknown format version", meta("lenticulum_format", "2"))
+        @test no("unknown format version", meta("lenticulum_format", "3"))
         @test no("holds a \"graph\"", meta("kind", "graph"))
         @test no("not the JSON", meta("content", "{"))
         @test no("no entry", (h, d) -> (filter(p -> p.first != "__metadata__", h), d))
