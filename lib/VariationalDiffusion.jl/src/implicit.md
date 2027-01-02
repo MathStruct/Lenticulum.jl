@@ -595,7 +595,7 @@ estimate of at least $10^{-2}$. Counts in the order second adjoint / defect / qu
   tolerance is the cause. At the rounding floor it stays wrong ($6\cdot10^{-2}$ in Float32), and with differences it is no better, so a refined gradient would need the
   check again. It would also hide that the answer itself is off. A smaller `tol` repairs both, so the pullback warns and changes no number.
 - **Cost** (one thread, an energy network of two hidden layers of 64, one node, `tol` default, two runs): the pullback takes 1.2 to 1.3 times as long with `DenseSolve` at 4 and 16
-  coordinates, with no difference beyond the noise at 64, and 2.2 to 3.0 times with `KrylovSolve`. `check_root = false` skips it.
+  coordinates, with no difference beyond the noise at 64, and 3.4 to 3.6 times with `KrylovSolve`. `check_root = false` skips it.
 - **The matrix-free solves** of the check are repeated on what is left of the right-hand side, each to `rtol` $10^{-4}$, until the remainder is rounding: below $10\varepsilon$ of the
   size of $r$ (for the change of $\lambda$, of $b$), or no longer halved by a round. Nothing less was enough. At $10^{-2}$ GMRES stopped before it reached a single soft direction, and the
   estimate was $10^4$ times too small. At $10^{-4}$, beside a residual of $5\cdot10^{-10}$ in a stiff coordinate, it does not see the $10^{-14}$ that belongs to a fold (first review of #314). A rule
