@@ -1401,6 +1401,7 @@ fast_include("hard_inputs.jl")
 fast_include("split.jl")
 fast_include("scale_shift.jl")
 fast_include("residual_queue.jl")
+fast_include("skipped_updates.jl")   # LP-132
 slow_include("zygote_keys.jl")
 
 fast_include("p34_output_coeff.jl")

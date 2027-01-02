@@ -355,6 +355,7 @@ belief_distance(::LenticulumCore.TrivialBelief, ::LenticulumCore.TrivialBelief) 
 belief_distance(a::LenticulumCore.LogPotentialBelief, b::LenticulumCore.LogPotentialBelief) =
     a.logφ === b.logφ ? 0.0 : Inf
 function belief_distance(a::LenticulumCore.DiracBelief, b::LenticulumCore.DiracBelief)
+    # 0 also for equal infinite values; the report asks once whether the messages are finite (`_message_defect`)
     return a.value == b.value ? 0.0 : _numeric_distance(a.value, b.value)
 end
 belief_distance(a::LenticulumCore.CategoricalBelief, b::LenticulumCore.CategoricalBelief) =

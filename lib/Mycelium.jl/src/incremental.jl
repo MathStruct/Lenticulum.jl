@@ -466,10 +466,13 @@ function _demand_report!(inc::IncrementalInference, ids, cleared::Int)
     restored, computed = _demand!(inc, ids)
     kept = before
     left = total - kept - restored - computed
-    exact, reason = if !_all_messages_finite(inc.store, inc.graph)
-        false, "nonfinite message parameters"
+    defect = _message_defect(inc.store, inc.graph; required = false)
+    exact, reason = if defect !== nothing
+        false, defect[2]
     else
         why = _inexact_reasons(inc.store, inc.graph)
+        rounding = _rounding_reason(inc.store, inc.graph, false; owner = inc)       # as `propagate!` asks (LP-130)
+        rounding === nothing || push!(why, rounding)
         isempty(why) ? (true, "the marginals are exact, as after a full tree sweep") :
             (false, "the messages are those of a full tree sweep, but not exact: " * join(why, "; "))
     end

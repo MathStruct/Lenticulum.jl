@@ -119,9 +119,13 @@ function full_solve(g, m)
     sched = istree(g) ? tree_schedule(g) : TreeSchedule(spanning_tree_schedule(g).tasks, MessageTask[])
     # keyed by a `Dict`, not a `NamedTuple`: each of the hundreds of graphs would compile its own
     rep, _ = propagate!(s, g, sched, Mycelium._KeyedTree(params(m)), NamedTuple())
-    @test rep.exact && rep.sweeps == 1
-    return s
+    @test rep.converged && rep.sweeps == 1
+    return s, rep
 end
+# Float32 digits can go in some of the random trees. Whether the marginals may be called exact is then the full
+# solve's answer, and with it the reasons (LP-130), not something these trees guarantee.
+why_not(r) = r.exact ? "" : last(split(r.reason, "not exact: "; limit = 2))
+same_report(r, rep) = r.exact == rep.exact && why_not(r) == why_not(rep)
 same_messages(a, b, g) = all(1:nedges(g)) do e
     Mycelium._same(Mycelium._belief(a.to_variable, e), Mycelium._belief(b.to_variable, e)) &&
         Mycelium._same(Mycelium._belief(a.to_factor, e), Mycelium._belief(b.to_factor, e))
@@ -231,13 +235,13 @@ end
 balanced(r) = r.total == r.kept + r.restored + r.computed + r.missing
 
 @testset "incremental inference: random edits of random trees, $T (I10)" for (T, tol) in ((Float64, 1e-9), (Float32, 3e-3))
-    worst, kinds, n_edits, n_computed, n_total = 0.0, Dict{Symbol,Int}(), 0, 0, 0
+    worst, kinds, n_edits, n_computed, n_total, n_inexact = 0.0, Dict{Symbol,Int}(), 0, 0, 0, 0
     for seed in 1:20
         rng = Xoshiro(seed)
         m, g = random_model(T, rng, rand(rng, 1:8); chain = isodd(seed))
         inc = IncrementalInference(g, NamedTuple(params(m)), NamedTuple())
         r0 = propagate!(inc)
-        @test r0.computed == r0.total == length(all_tasks(g)) && r0.exact
+        @test r0.computed == r0.total == length(all_tasks(g)) && same_report(r0, full_solve(g, m)[2])
         for _ in 1:15
             # Half of the edits are followed by one marginal only, so messages stay missing over later edits.
             one_target = rand(rng, Bool)
@@ -248,15 +252,20 @@ balanced(r) = r.total == r.kept + r.restored + r.computed + r.missing
             k = touched_messages(inc.graph, m, touched)
             complete ? (@test rep.missing == k) : (@test rep.missing >= k)
             kind === :nothing && @test rep.cleared == 0
-            s = full_solve(inc.graph, m)
+            s, full = full_solve(inc.graph, m)
+            full.exact || (n_inexact += 1)
             if one_target
                 x = pick(rng, m.dim)
                 @test Mycelium._same(marginal(inc, x), marginal(s, inc.graph, inc.graph.variable_index[x]))
                 again = propagate!(inc; targets = x)
                 @test again.computed == again.restored == 0
+                # of the messages that are there, the estimate is at most the full solve's
+                @test again.exact || !full.exact
+                part, whole = Mycelium._rounding(inc.store, inc.graph), Mycelium._rounding(s, inc.graph)
+                @test part[1] <= whole[1] && part[2] <= whole[2]
             else
                 r = propagate!(inc)
-                @test balanced(r) && r.missing == 0 && r.exact && r.computed + r.restored == rep.missing
+                @test balanced(r) && r.missing == 0 && same_report(r, full) && r.computed + r.restored == rep.missing
                 @test same_messages(inc.store, s, inc.graph)
                 worst = max(worst, check_dense(m, x -> marginal(inc, x), tol))
                 n_edits += 1; n_computed += r.computed; n_total += r.total
@@ -264,12 +273,14 @@ balanced(r) = r.total == r.kept + r.restored + r.computed + r.missing
         end
         # the graph built from the model alone, in another order, has the same marginals
         r = propagate!(inc)
-        @test r.exact && same_messages(inc.store, full_solve(inc.graph, m), inc.graph)
+        s, full = full_solve(inc.graph, m)
+        @test same_report(r, full) && same_messages(inc.store, s, inc.graph)
         worst = max(worst, check_dense(m, x -> marginals(inc)[x], tol))
         @test eltype(moments(marginal(inc, first(keys(m.dim))))[1]) === T
     end
+    T === Float64 && @test n_inexact == 0
     @test length(kinds) == 15                       # every kind of edit was drawn
-    @info "I10, $T: largest relative difference from the dense solve; messages computed of a full solve's" worst n_edits n_computed n_total
+    @info "I10, $T: largest relative difference from the dense solve; messages computed of a full solve's" worst n_edits n_computed n_total n_inexact
 end
 
 # A chain x1 … xn with data on every state.
@@ -473,6 +484,66 @@ end
     @test !r.exact && occursin("collapses", r.reason)
     m, rep, _, _ = infer!(inc.graph, tree_schedule(g), ps, NamedTuple())
     @test !rep.exact && Mycelium._same(marginals(inc), m)
+end
+
+@testset "incremental inference: digits lost to rounding are reported as by a full sweep (I10, LP-130)" begin
+    # two nearly equal, nearly noiseless looks at a two-dimensional state: the products lose digits
+    sensor(q) = GaussianFactor(2 => 1; noise = fill(q, 1, 1), channels = (:a, :b))
+    function two_looks(q)
+        b = GraphBuilder(); ps = Dict{Symbol,Any}()
+        variable!(b, :x, 2); factor!(b, :p, GaussianPrior(:x, zeros(2), [1.0 0.0; 0.0 1.0])); connect!(b, :p, :x, :x)
+        for (i, A) in enumerate(([1.0 1.0], [1.0 1.0001]))
+            h, d, y = Symbol(:h, i), Symbol(:d, i), Symbol(:y, i)
+            variable!(b, y, 1); factor!(b, h, sensor(q)); ps[h] = (; A, b = [0.0]); connect!(b, h, :a, :x); connect!(b, h, :b, y)
+            factor!(b, d, DataFactor(:v, [1.0])); connect!(b, d, :v, y; direction = Emitting())
+        end
+        variable!(b, :z, 1); factor!(b, :f, sensor(0.5)); ps[:f] = (A = [1.0 0.0], b = [0.0]); connect!(b, :f, :a, :x); connect!(b, :f, :b, :z)
+        return build(b), NamedTuple(ps)
+    end
+    quiet(f) = Base.CoreLogging.with_logger(f, Base.CoreLogging.NullLogger())
+    full(inc, ps) = quiet(() -> infer!(inc.graph, tree_schedule(inc.graph), ps, NamedTuple())[2])
+    g, ps = two_looks(1e-14)
+    inc = IncrementalInference(g, ps, NamedTuple())
+    set_noise(q) = b -> foreach(h -> replace_factor!(b, h, sensor(q)), (:h1, :h2))
+    # every edit makes a new graph, but the warning stays the same one, which a logger shows once
+    warning(f) = ((logs, r) = Test.collect_test_logs(f); (only(l for l in logs if occursin("rounding", l.message)), r))
+    w1, r = warning(() -> propagate!(inc))
+    @test !r.exact && occursin("rounding", r.reason) && same_report(r, full(inc, ps))
+    old = inc.graph
+    w2, r = warning(() -> edit!(new_data(:d1, 2.0), inc))
+    @test !r.exact && same_report(r, full(inc, ps))
+    @test inc.graph !== old && w1.id === w2.id && w2.kwargs[:maxlog] == 1
+    # an edit mends it, and another brings it back; asked for one variable the answer is the same
+    for (q, exact) in ((0.5, true), (1e-14, false))
+        r = quiet(() -> edit!(set_noise(q), inc; targets = :z))
+        @test r.missing > 0 && r.exact == exact
+        r = quiet(() -> propagate!(inc))
+        @test r.exact == exact && same_report(r, full(inc, ps))
+    end
+end
+
+@testset "incremental inference: only products that were formed are estimated (I10, LP-130)" begin
+    # Two looks at :x in nearly the same direction say nearly nothing about the other one. Multiplied with the message from
+    # :u or from :w that loses no digits, alone it would. Towards :w the message from :w is missing, and the message to :u,
+    # the only one that would be made of the looks alone, was not formed.
+    b = GraphBuilder(); foreach(v -> variable!(b, v, 2), (:x, :u, :w)); ps = Dict{Symbol,Any}()
+    for v in (:w, :u)
+        f, q = Symbol(:f, v), Symbol(:q, v)
+        factor!(b, f, GaussianFactor(2 => 2; noise = [0.5 0.0; 0.0 0.5], channels = (:a, :b))); ps[f] = (A = [1.0 0.0; 0.0 1.0], b = zeros(2))
+        connect!(b, f, :a, :x); connect!(b, f, :b, v)
+        factor!(b, q, GaussianPrior(:x, zeros(2), [1.0 0.0; 0.0 1.0])); connect!(b, q, :x, v)
+    end
+    for (i, A) in enumerate(([1.0 1.0], [1.0 1.0000001]))
+        h, d, y = Symbol(:h, i), Symbol(:d, i), Symbol(:y, i)
+        variable!(b, y, 1); factor!(b, h, GaussianFactor(2 => 1; noise = [0.5;;], channels = (:a, :b))); ps[h] = (; A, b = [0.0])
+        connect!(b, h, :a, :x); connect!(b, h, :b, y); factor!(b, d, DataFactor(:v, [1.0])); connect!(b, d, :v, y; direction = Emitting())
+    end
+    g = build(b)
+    @test infer!(g, tree_schedule(g), NamedTuple(ps), NamedTuple())[2].exact
+    inc = IncrementalInference(g, NamedTuple(ps), NamedTuple())
+    r = propagate!(inc; targets = :w)
+    @test r.missing > 0 && r.exact
+    @test propagate!(inc).exact
 end
 
 end # module
