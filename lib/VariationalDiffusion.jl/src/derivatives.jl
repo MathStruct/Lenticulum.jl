@@ -154,21 +154,19 @@ function implicit_gradient(policy::BranchDerivative, m::AbstractImplicitRelation
         "`(select = :lowest_loss)`, or `ExpectationDerivative()` for their weighted mean"))
     foreach(s -> _require_root(s, policy.allow_unstable), sols)
     losses = [_loss_at(loss, s.z) for s in sols]
-    pull(k, check_root) = implicit_pullback(m, sols[k], z₀, ρ, last(losses[k]), ps, st; linsolve, check_root, policy.allow_unstable)
-    length(sols) == 1 && return (; value = first(only(losses)), pull(1, check_root)..., selected = 1, margin = Inf)
-    if policy.select === :lowest_energy
-        _require_energy(m, "the answer of lowest energy")
-        heights = _root_energies(m, sols, z₀, ρ, ps, st)
-        k = argmin(heights)
-        g = pull(k, check_root)
-        slopes = [_energy_slope(m, s.z, z₀, ρ, ps, st) for s in sols]
-    else
-        heights = map(first, losses)
-        k = argmin(heights)
-        g = pull(k, check_root)
-        slopes = [j == k ? g : pull(j, false) for j in eachindex(sols)]        # for the margin only
-    end
-    margin = minimum(j -> _tie_distance(heights[j] - heights[k], slopes[j], slopes[k], z₀, ρ, ps), filter(!=(k), eachindex(sols)))
+    pull(k, check) = implicit_pullback(m, sols[k], z₀, ρ, last(losses[k]), ps, st; linsolve, check_root = check && check_root, policy.allow_unstable)
+    length(sols) == 1 && return (; value = first(only(losses)), pull(1, true)..., selected = 1, margin = Inf)
+    policy.select === :lowest_loss && return _lowest(policy, map(first, losses), losses, pull, (k, g) -> [j == k ? g : pull(j, false) for j in eachindex(sols)],
+                                                     m, z₀, ρ, ps)                                  # the other gradients for the margin only
+    _require_energy(m, "the answer of lowest energy")
+    return _lowest(policy, _root_energies(m, sols, z₀, ρ, ps, st), losses, pull, (_, _) -> [_energy_slope(m, s.z, z₀, ρ, ps, st) for s in sols], m, z₀, ρ, ps)
+end
+# the answer where `heights` is lowest; `slopes_of(k, g)` are the gradients of the heights, where g is that of the loss at the selected answer k
+function _lowest(policy, heights, losses, pull::P, slopes_of::S, m, z₀, ρ, ps) where {P,S}
+    k = argmin(heights)
+    g = pull(k, true)
+    slopes = slopes_of(k, g)
+    margin = minimum(_tie_distance(heights[j] - heights[k], slopes[j], slopes[k], z₀, ρ, ps) for j in eachindex(heights) if j != k)
     _judge_margin(margin, 10 * default_tolerance(m, z₀, ps), policy)
     return (; value = first(losses[k]), g..., selected = k, margin)
 end
@@ -186,10 +184,11 @@ _require_energy(m, what) = _has_energy(m) || throw(ArgumentError(
 function _tie_distance(gap, a, b, z₀, ρ, ps)
     gap > 0 || return 0.0
     finite = map(r -> isinf(r) ? zero(r) : r, ρ)
-    return minimum(((a.z₀, b.z₀, z₀), (a.ρ, b.ρ, finite), (a.ps, b.ps, ps))) do (x, y, at)
-        slope = sqrt(_sum_abs2(_axpy(-1, x, y)))
-        iszero(slope) ? Inf : Float64(gap / slope) / (1 + sqrt(Float64(_sum_abs2(at))))
-    end
+    return min(_reach(gap, a.z₀, b.z₀, z₀), _reach(gap, a.ρ, b.ρ, finite), _reach(gap, a.ps, b.ps, ps))
+end
+function _reach(gap, a, b, x)
+    slope = sqrt(_sum_abs2(_axpy(-1, a, b)))
+    return iszero(slope) ? Inf : Float64(gap) / slope / (1 + sqrt(_sum_abs2(x)))
 end
 function _judge_margin(margin, tie, policy)
     said = "implicit_gradient: a relative change of the query or the parameters by about $(round(margin; sigdigits = 2)) changes the selected answer ($(policy.select))"
@@ -247,16 +246,16 @@ function implicit_gradient(::ExpectationDerivative, m::AbstractImplicitRelation,
     free = .!isinf.(ρ)
     factors = [_curvature_factor(m, s.z, ρ, free, ps, st) for s in sols]
     logw = -_root_energies(m, sols, z₀, ρ, ps, st) .- [LinearAlgebra.logdet(C) / 2 for C in factors]
-    w = exp.(logw .- maximum(logw))
-    w = w ./ sum(w)
+    masses = exp.(logw .- maximum(logw))
+    w = masses ./ sum(masses)
     losses = [_loss_at(loss, s.z) for s in sols]
     value = sum(w .* map(first, losses))
     parts = map(eachindex(sols)) do k
         z, c = sols[k].z, w[k] * (first(losses[k]) - value)          # c = ∂value/∂log w_k
         slope, bend = _energy_slope(m, z, z₀, ρ, ps, st), _half_logdet_slope(m, z, ρ, factors[k], free, ps, st)
-        g = implicit_pullback(m, sols[k], z₀, ρ, w[k] .* last(losses[k]) .- c .* bend.z, ps, st; linsolve, check_root)
+        b = implicit_pullback(m, sols[k], z₀, ρ, w[k] .* last(losses[k]) .- c .* bend.z, ps, st; linsolve, check_root)
         # the energy is stationary in the free coordinates, so only its explicit dependence on the inputs is left
-        (z₀ = g.z₀ .- c .* slope.z₀, ρ = g.ρ .- c .* (slope.ρ .+ bend.ρ), ps = _axpy(-c, _axpy(1, slope.ps, bend.ps), g.ps))
+        (z₀ = b.z₀ .- c .* slope.z₀, ρ = b.ρ .- c .* (slope.ρ .+ bend.ρ), ps = _axpy(-c, _axpy(1, slope.ps, bend.ps), b.ps))
     end
     g = reduce((a, b) -> (z₀ = a.z₀ .+ b.z₀, ρ = a.ρ .+ b.ρ, ps = _axpy(1, a.ps, b.ps)), parts)
     return (; value, g..., weights = w)

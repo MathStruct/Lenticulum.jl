@@ -855,6 +855,8 @@ gradient, from the adjoint across the orbit. Throws if `z̄` has a part along th
 invariant. A `z̄` without one does not prove that it is. The cotangents are derivatives for changes of `z₀`, `ρ`
 and the parameters that keep the symmetry. For other changes there is no guarantee that they are, and they can depend on
 which point of the orbit `sol` is.
+
+This is the derivative of one branch of answers. For others (of the truncated iteration, of an expectation over several answers, of an observable) see [`implicit_gradient`](@ref).
 """
 function implicit_pullback(m::AbstractImplicitRelation, sol::ImplicitSolution, z₀, ρ, z̄, ps, st;
                            linsolve::AbstractLinearSolve = DenseSolve(), generators = (),

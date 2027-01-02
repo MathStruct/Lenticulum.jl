@@ -48,7 +48,8 @@ l36_tol(::Type{Float32}) = 1f-3
         # the branch moves with κ only
         for sol in sols
             g = implicit_gradient(m, l36_y, sol, args...)
-            @test g.value ≈ sol.z[1] && g.z₀[2] ≈ κ atol = tol
+            @test g.value ≈ sol.z[1]
+            @test g.z₀[2] ≈ κ atol = tol
             @test g.ps.θ ≈ [c, 0] atol = tol
             p = implicit_pullback(m, sol, z₀, ρ, T[1, 0], ps, (;))
             @test (g.z₀, g.ρ, g.ps) == (p.z₀, p.ρ, p.ps)                            # the default is `implicit_pullback`
@@ -64,7 +65,8 @@ l36_tol(::Type{Float32}) = 1f-3
         @test eltype(e.z₀) === eltype(e.ps.θ) === T
         # the selected answer is the one of lower energy; its energy is ±s, so the other one takes over after a change of |s|
         b = implicit_gradient(BranchDerivative(select = :lowest_energy), m, l36_y, sols, args...)
-        @test b.selected == (s > 0 ? 2 : 1) && b.z₀[2] ≈ κ atol = tol
+        @test b.selected == (s > 0 ? 2 : 1)
+        @test b.z₀[2] ≈ κ atol = tol
         @test b.margin ≈ min(abs(s) / (1 + norm(z₀)), abs(s) / (1 + norm(ps.θ))) rtol = 10tol
         @test_throws "no rule to select" implicit_gradient(m, l36_y, sols, args...)
         # from a fixed start, K steps
@@ -84,7 +86,8 @@ l36_tol(::Type{Float32}) = 1f-3
         m, ps, ρ = L36Energy(l36_wells), (θ = zeros(T, 2),), T[0, Inf]
         at(c) = (T[0, c], ρ, ps, (;))
         sols(c) = [l36_solve(m, T[0, c], ρ, ps, T[u, c]) for u in (1, -1)]
-        lowest, nearest(y) = BranchDerivative(select = :lowest_energy), z -> ((z[1] - y)^2 / 2, [z[1] - y, zero(y)])
+        lowest = BranchDerivative(select = :lowest_energy)
+        nearest(y) = z -> ((z[1] - y)^2 / 2, [z[1] - y, zero(y)])
         @test_throws "two answers tie" implicit_gradient(lowest, m, l36_y, sols(0), at(0)...)
         @test_logs (:warn, r"changes the selected answer") implicit_gradient(lowest, m, l36_y, sols(5e-4), at(5e-4)...)
         @test_logs implicit_gradient(lowest, m, l36_y, sols(0.01), at(0.01)...)
@@ -99,7 +102,8 @@ l36_tol(::Type{Float32}) = 1f-3
         moving = (θ = T[0.5, 0],)
         @test_throws "two answers tie" implicit_gradient(by_loss, m, nearest(zero(T)), sols(0), T[0, 0], ρ, moving, (;))
         g = implicit_gradient(by_loss, m, nearest(T(0.3)), sols(0), T[0, 0], ρ, moving, (;))
-        @test g.selected == 1 && g.z₀[2] ≈ 0.5 * 0.7 atol = l36_tol(T)
+        @test g.selected == 1
+        @test g.z₀[2] ≈ 0.5 * 0.7 atol = l36_tol(T)
         @test g.margin ≈ 0.6 / (2 * 0.5) rtol = 1e-3                                 # the gap is 0.6, the slopes of the losses are 0.35 and -0.65
         # where the two answers of `wells` lose their stability (s = ±2/3) there is none of the two
         edge = l36_sol(T[1, 2 / 3])
@@ -116,7 +120,8 @@ l36_tol(::Type{Float32}) = 1f-3
         size²(z) = (z[1]^2 + z[2]^2, [2z[1], 2z[2], zero(z[1])])
         observable(; kw...) = ObservableDerivative((T.(L36_TURN),); kw...)
         o = implicit_gradient(observable(wrt = (:z₀, :ρ)), m, size², sol, args...)
-        @test o.value ≈ b && o.z₀ ≈ [0, 0, 1] atol = tol
+        @test o.value ≈ b
+        @test o.z₀ ≈ [0, 0, 1] atol = tol
         @test o.ps === nothing
         # a parameter of the relation that breaks the symmetry, beside one that keeps it
         @test_throws "the gradient in ps depends on the point" implicit_gradient(observable(), m, size², sol, args...)
@@ -216,6 +221,26 @@ l36_tol(::Type{Float32}) = 1f-3
     end
 
     # Overlapping components, where the curvature moves with the query: against differences of the value, solved again at every point
+    @testset "the same three against differences, solved again" begin
+        value(policy, m, loss, starts, z₀, ρ, ps) =
+            implicit_gradient(policy, m, loss, [l36_solve(m, z₀, ρ, ps, s; tol = 1e-13) for s in starts], z₀, ρ, ps, (;)).value
+        gradient(policy, m, loss, starts, z₀, ρ, ps) = implicit_gradient(policy, m, loss, [l36_solve(m, z₀, ρ, ps, s; tol = 1e-13) for s in starts], z₀, ρ, ps, (;))
+        size²(z) = (z[1]^2 + z[2]^2, [2z[1], 2z[2], 0.0])
+        wells, fold, circle = L36Energy(l36_wells), L36Energy(l36_fold), L36Energy((z, θ) -> l36_circle(z, [θ[1], 0]))
+        # with soft evidence on y as well, where there is no closed form
+        for (policy, m, loss, starts, z₀, ρ, θ) in (
+                (ExpectationDerivative(), wells, l36_y, ([1.0, 0.1], [-1.0, 0.1]), [0.3, 0.1], [0.4, Inf], [0.2, 0.05]),
+                (BranchDerivative(select = :lowest_energy), wells, l36_y, ([1.0, 0.1], [-1.0, 0.1]), [0.3, 0.1], [0.4, Inf], [0.2, 0.05]),
+                (BranchDerivative(), fold, l36_y, ([0.7, 0.3],), [0.4, 0.3], [0.5, Inf], Float64[]),
+                (ObservableDerivative((L36_TURN,); wrt = :ps), circle, size², ([0.6, 0.7, 0.9],), [0.0, 0.0, 0.9], [0.3, 0.3, Inf], [0.1]))
+            g = gradient(policy, m, loss, starts, z₀, ρ, (; θ))
+            isempty(θ) || @test g.ps.θ ≈ l36_fd(θ -> value(policy, m, loss, starts, z₀, ρ, (; θ)), θ) atol = 1e-7
+            policy isa ObservableDerivative && continue
+            @test g.z₀ ≈ l36_fd(z₀ -> value(policy, m, loss, starts, z₀, ρ, (; θ)), z₀) atol = 1e-7
+            @test g.ρ[1] ≈ only(l36_fd(r -> value(policy, m, loss, starts, z₀, [r; Inf], (; θ)), ρ[1:1])) atol = 1e-7
+        end
+    end
+
     several = Bool[]
     @testset "random relations against differences ($name, $seed)" for name in (:mixture, :product, :network), seed in 1:3
         rng, s = Xoshiro(seed), VPSDE()
@@ -225,7 +250,7 @@ l36_tol(::Type{Float32}) = 1f-3
         relation(p) = ImplicitDiffusion(p, nodes; λ = density_lambda(s, nodes))
         m, ps, st = if name === :network
             net = EnergyNetwork(Lux.Chain(Lux.Dense(4 => 12, tanh), Lux.Dense(12 => 1)); reference = (zeros(3), ones(3)))
-            p = NoisePredictor(net, s; ad = AutoZygote())
+            p = NoisePredictor(net, s; ad = AutoZygote(), input = (x, t) -> vcat(x, t))
             θ, st = LuxCore.setup(rng, p)
             relation(p), Lux.f64(θ), st
         else

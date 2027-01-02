@@ -2334,6 +2334,7 @@ include("q63_report_checks.jl")
 include("l35_unstable_pullback.jl")
 include("q68_implicit_gradients.jl")   # its sweep is in the slow tier (LENTICULUM_SLOW_TESTS)
 include("q70_gradient_diagnostic.jl")    # the same
+include("l36_derivative_policies.jl")
 
 include("p35_mixture_prox.jl")
 include("q25_state_type.jl")
