@@ -357,7 +357,19 @@ function _message(f::LinearConstraintFactor{names}, target::Symbol, inputs, ps, 
         "channel :$target is not a channel of this LinearConstraintFactor (has $names)"))
     Q = _covariance_at(f.Q, ps, inputs)
     parts = _input_parts(_split_moments, Val(names), target, inputs, f.dims, eltype(Q))
-    return _linear_message(_coeffs(f, ps), _offset_at(ps.c, Q), Q, target, parts, st)
+    return _input_message(f, _coeffs(f, ps), _offset_at(ps.c, Q), Q, target, parts, inputs, st)
+end
+# `_linear_message`, with the weak directions of its `_graded` inputs taken for flat where the covariance does not hold them.
+# One call for both, after `_coeffs`, whose result is not inferred.
+function _input_message(f::LinearConstraintFactor{names}, A, c, Q, target, parts, inputs, st) where {names}
+    any(map(_graded, values(inputs))) && _unresolved(_accumulate(A, Q, parts)[2]) || return _linear_message(A, c, Q, target, parts, st)
+    return _linear_message(A, c, Q, target, _input_parts(_weak_split_moments, Val(names), target, inputs, f.dims, eltype(Q)), st)
+end
+_weak_split_moments(b, n, T) = _split_moments(b, n, T)
+function _weak_split_moments(b::GaussianBelief, n, T)
+    _graded(b) || return _split_moments(b, n, T)
+    e = LenticulumCore.extended(b)
+    return e.μ, e.Σ, size(e.D, 2) == 0 ? nothing : e.D
 end
 
 # The message to `target` from Σᵢ Aᵢxᵢ = c + ε, the other channels given as `parts`.
@@ -402,16 +414,16 @@ function _replica_messages(fs, names, target, inputs, ps, st)
     partss = [map(n -> (n, _split_moments(_get(inp, n), h.dims[n], eltype(Qi))), others)
               for (h, inp, Qi) in zip(fs, inputs, covariances)]
     A = _coeffs(fs[1], ps)
-    return _replica_messages(A, f, fs, target, Q, covariances, partss, ps, st)
+    return _replica_messages(A, f, fs, target, Q, covariances, partss, inputs, ps, st)
 end
 
 # Specialize the message loop on the merged coefficients and the collected parts.
-function _replica_messages(A, f, fs, ::Val{target}, Q, covariances, partss, ps, st) where {target}
+function _replica_messages(A, f, fs, ::Val{target}, Q, covariances, partss, inputs, ps, st) where {target}
     offset = ps.c
     p1 = first(partss)
     same(a, b) = isequal(a[2][2], b[2][2]) && isequal(a[2][3], b[2][3])
     c = _offset_at(offset, Q)
-    if !_same_relations(fs) ||
+    if !_same_relations(fs) || any(inp -> any(map(_graded, values(inp))), inputs) ||
        !all(Qi -> eltype(Qi) === eltype(Q), covariances) ||
        !all(p -> all(splat(same), zip(p, p1)), partss)
         beliefs = Vector{Any}(undef, length(partss))
@@ -421,7 +433,7 @@ function _replica_messages(A, f, fs, ::Val{target}, Q, covariances, partss, ps, 
             Qi = covariances[i]
             # each replica's own coefficients: its fixed output coefficient may differ (LT-M10)
             Ai = fs[i] === f ? A : _coeffs(fs[i], ps)
-            beliefs[i], st = _linear_message(Ai, _offset_at(offset, Qi), Qi, target, p, st)
+            beliefs[i], st = _input_message(fs[i], Ai, _offset_at(offset, Qi), Qi, target, p, inputs[i], st)
         end
         return beliefs, st
     end
@@ -491,6 +503,9 @@ function Mycelium.factor_messages(fs::AbstractVector{<:LinearConstraintFactor{na
                            polarity, inputs, priors, ps, st)
 end
 _block_replica(::Nothing, i) = nothing
+_graded_block(b) = false
+_graded_block(b::Mycelium.GaussianBlock{<:Any,<:Matrix{<:AbstractFloat}}) = _graded_precision(b.Λ)
+_graded_block(b::Mycelium.GaussianBlock{<:Any,<:AbstractVector{<:Matrix{<:AbstractFloat}}}) = any(_graded_precision, b.Λ)
 _block_replica(b, i) = Mycelium.replica(b, i)
 
 function _block_messages(fs, names, key::Val{target}, A, polarity, inputs, priors, ps, st) where {target}
@@ -500,12 +515,13 @@ function _block_messages(fs, names, key::Val{target}, A, polarity, inputs, prior
     parts = map(c -> (c, _block_parts(_get(inputs, c), f.dims[c], n, eltype(Q))), others)
     same = _same_relations(fs)
     shared = !any(p -> p[2] === nothing, parts)
-    if same && !shared && _plain_batch_arrays(A, ps.c, Q, inputs)
+    weak = any(map(_graded_block, values(inputs)))         # replica by replica, as `_input_message` takes such inputs
+    if same && !shared && !weak && _plain_batch_arrays(A, ps.c, Q, inputs)
         # inputs with a precision per replica (EP sites, L-SPEC-006 §8.4): one loop, no belief objects
         out = _linear_block_each(A, _offset_at(ps.c, Q), Q, target, others, inputs, f.dims, n)
         out === nothing || return out, st
     end
-    if !same || !shared
+    if !same || !shared || weak
         cols = [NamedTuple{keys(inputs)}(map(b -> _block_replica(b, i), values(inputs))) for i in 1:n]
         return Mycelium.belief_block(first(Mycelium.factor_messages(fs, target, polarity, cols, priors, ps, st))), st
     end
@@ -884,12 +900,37 @@ function _reduced_residual_statistics(G, c_eff, canon, Q)
     m = length(c_eff)
     size(G, 2) == 0 && return (-c_eff, _zeros_like(c_eff, eltype(c_eff), m, m), false)
     Qi = _spd_inv(Q, "Q")
+    unit = length(canon) > 1 ? _unit_block(G, canon) : nothing
+    if unit !== nothing
+        i, cols, s, others, left = unit
+        M = G[:, cols]
+        # M⁻¹, where M = s·I in value but may carry a derivative: two Newton steps from s·I, right to the third order
+        M1 = 2s * I - M
+        Mi = M1 * (2I - M * M1)
+        rest = canon[left]
+        return _eliminated_statistics(nothing, G[:, others], M, Mi, c_eff, Qi, reduce(vcat, map(first, rest)),
+                                      _blockdiag(map(last, rest)), canon[i]...; check = _check_not_flat)
+    end
     Λ = G' * Qi * G + _blockdiag(map(last, canon))
     η = G' * (Qi * c_eff) + reduce(vcat, map(first, canon))
     _check_not_flat(Λ)
     bel = GaussianBelief(η, Λ)
     mb, Σ = belief_mean(bel), belief_cov(bel)
     return (G * mb .- c_eff, G * Σ * G', Mycelium.variable_entropy(bel))
+end
+
+# The last channel whose coefficient is the identity or its negative, or `nothing`: the one to eliminate
+# (`_eliminated_statistics`). `(channel, its columns, sign, the other columns, the other channels)`. Decided on values.
+function _unit_block(G, canon)
+    m, stop = size(G, 1), size(G, 2)
+    for i in reverse(eachindex(canon))
+        d = length(first(canon[i])); cols = stop-d+1:stop; stop -= d
+        d == m || continue
+        B = Matrix(LenticulumCore.stop_gradient(G[:, cols]))
+        s = isone(B) ? 1 : isone(-B) ? -1 : continue
+        return i, cols, s, setdiff(1:size(G, 2), cols), setdiff(eachindex(canon), i)
+    end
+    return nothing
 end
 
 # n-ary block diagonal. `gaussian.jl`'s `_blockdiag` takes exactly two blocks.
