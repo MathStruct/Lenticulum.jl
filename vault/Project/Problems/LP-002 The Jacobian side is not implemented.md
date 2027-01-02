@@ -59,11 +59,11 @@ opts into endpoint scoring while preserving the default zero-energy wrapper.
   entry points reject a mode without runtime activity and give the correct configuration;
   no custom Enzyme flow rule intercepts differentiation. DEQ and scored LuxFactor
   checks still use plain `AutoEnzyme()`. See [[neuralode]].
-  Outer Enzyme closures capturing arrays need constant contexts or
-  an explicit constant function annotation; see [[solve]].
+  Outer Enzyme closures capturing arrays may be refused, depending on the closure and the Enzyme
+  version; constant contexts or an explicit constant function annotation work; see [[solve]].
 
 Remaining: forward-mode Enzyme Jacobian NaNs, an upstream Enzyme defect diagnosed on
-2026-10-28 and reported as Enzyme.jl#3884 (section at the end); automatic annotations for arbitrary outer Enzyme closures (reproducer and
+2026-10-28 and reported as Enzyme.jl#3884 (section at the end); automatic annotations for arbitrary outer Enzyme closures (some are refused; reproducer and
 explicit annotation workaround below); Kvaerno3/InterpolatingAdjoint reverse
 compatibility (guarded accuracy failure); Enzyme forward SciML endpoint AD and broader
 solver/sensealg coverage for Enzyme; general AD through CNF divergence and finite-difference
@@ -523,6 +523,12 @@ active closure data. The reproducer raises EnzymeMutabilityException, while
 explicit `function_annotation=Enzyme.Const` gives the closed-form derivative.
 Library-owned parameter derivatives already use constant callable/context
 arguments. The failing and working outer-closure cases are tested.
+
+**Correction (2027-01-02).** With Enzyme 0.13.244 and 0.13.247 the reproducer no longer raises: it
+returns the closed-form gradient (0.13.242 still refuses). Other closures are still refused
+(differentiating the observed input, `solve_input`, a captured buffer that is written first).
+In 840 calls on random cells per version no value was wrong. The test now accepts a refusal or
+the right value; the table is in [[solve]].
 
 The diagonal Mycelium parameter driver is checked with fixed-state affine
 SciML factors on four backends. LP-011 and [[gradient_couplings]] record that this

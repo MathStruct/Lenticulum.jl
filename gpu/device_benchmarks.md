@@ -289,7 +289,7 @@ What still grows at 10⁴ is mostly the work on the host for each replica: the l
 
 The device's messages differ from the CPU's by at most 5.7e-7 (Float32) and 1.1e-15 (Float64), relative to the largest entry of each array.
 
-**Left out:** chains with d ≥ 8 and 10⁴ replicas (the script's limit of memory), more than one Julia thread on the CPU, gradients, other GPUs, devices without CUDA. What still goes replica by replica is row I60 of the backlog.
+**Left out:** chains with d ≥ 8 and 10⁴ replicas (the script's limit of memory), more than one Julia thread on the CPU, gradients, other GPUs, devices without CUDA. What still goes replica by replica is row I62 of the backlog.
 
 ## Not measured
 
