@@ -68,8 +68,8 @@ for them to be stationary points of.
 
 Hamiltonian and Lagrangian neural networks (Greydanus et al.; Cranmer et al.) are exactly the
 fix: they impose the variational structure — $\dot x = J\nabla H(x)$ for HNNs, or the
-Euler–Lagrange equations of $L(q,\dot q)$ for LNNs — and *then* a continuous symplectic (or
-variational) symmetry gives conservation by Noether. But "the dynamics are Hamiltonian" is a **relation**
+Euler–Lagrange equations of $L(q,\dot q)$ for LNNs — and *then* a continuous symplectic symmetry
+of $H$ (or a variational symmetry of the action) gives conservation by Noether. But "the dynamics are Hamiltonian" is a **relation**
 between $\dot x$ and $x$, not a symmetry. So HNNs are a case of adding a relation on top of
 geometry, which is the point.
 

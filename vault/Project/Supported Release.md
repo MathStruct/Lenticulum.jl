@@ -164,7 +164,7 @@ The slow tier of `Lenticulum` runs on `1` only, and so do [f32] and [f32b].
 
 | case | where |
 |---|---|
-| draws too narrow where a strong separator outweighs the relations (82 % of the variance) | F61; `@test_broken` [f60] |
+| draws too narrow where a strong separator outweighs the relations: since F61 (2027-01-02) refused, or with fewer than 30 draws a warning that nothing was decided | limits `@test_broken` [f60] |
 | weak evidence on an orbit whose generator is not given | the test asserts the wrong answer without a warning [f50] |
 | a weakly coupled pair of circles: the variance is off (Float64) | `@test_broken` [lp124] |
 | Float32 extended Gaussian with variances $10^6$ apart: a direction is taken for hard, the free energy is wrong | `@test_broken` [split]; no backlog row found |

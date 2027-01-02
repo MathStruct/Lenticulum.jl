@@ -241,8 +241,8 @@ What was deliberately *not* done:
 2. **Structural diagnostics.** Check matching only for blocks requesting a simultaneous equation solve. Test numerical rank separately.
 3. **Latent-channel marginalisation.** Flat-prior latent projection is implemented in `constraint.jl` ([[constraint]] §4.1); comparing a Schur complement with direct integration for proper Gaussians and reporting normalisers separately remains open.
 4. **Derivatives.** No `D(x)`, hence no DAE and no index. See
-   [[Differential Algebra and DAE Factors]] for what that costs and why index $\ge 2$ makes
-   the *adjoint* wrong rather than merely slow.
+   [[Differential Algebra and DAE Factors]] for what that costs, and for index $\ge 2$:
+   the adjoint for index one, applied without compatible terminal constraints, can be wrong and not merely slow.
 5. **Units and domains.** MTK's `@connector` carries physical types. Lenticulum channels carry
    a dimension and nothing else.
 

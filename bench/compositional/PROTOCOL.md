@@ -95,6 +95,48 @@ measure does not apply. Columns:
 Learned and nonlinear relations in a graph (folds, tangencies: only through `fixtures`), discrete graphs of larger
 treewidth, edits of switching graphs, masks on loopy graphs, sequences of many edits, Float32, GPUs, training.
 
+## Second part: wiring varied in more ways
+
+Written on 2026-12-31 before the first full run of these families. Same rows, outcomes, seeds, stop rules and summary as
+above; what differs is said here. Later changes are listed under "Changes to the second part".
+
+| family | axes, crossed | model | reference | library | outside | control |
+|---|---|---|---|---|---|---|
+| `masks` | mask of the sensors (`all`, `half` at random, `hole`: the middle block is missing, `corner`: one sensor) × size $n\in\{4,8\}$ × variance of the priors $\{1,10^2\}$ | $n\times n$ grid, links of variance 0.1, a prior on every variable and a sensor of variance 0.1 where the mask has one | joint precision, 256 bits | the loopy schedules and `cluster` of `width` | dense Cholesky | `local` |
+| `switching_edits` | kind of edit (new reading of a sensor, sensor removed, sensor added, evidence on a switch, one step of the dynamics removed) × rarity $\varepsilon\in\{0.15, 10^{-3}\}$ | the switching chain with eight states, edited at a random inner step | all $2^7$ switch sequences, each with its joint Gaussian | `cluster`, `cluster warm`, `loopy`, `loopy warm` (both warm ones: `transfer` of the messages from before the edit) | the sequences with at most two steps in the second regime | `stale` |
+| `sequences` | number of edits made (1, 5, 10, 25, 50) × variance of the priors $\{1,10\}$ | a $5\times5$ grid; every edit at random: sensor added, removed or read anew, link weakened or strengthened, removed or added | joint precision, 256 bits | `fresh` and `carried` (messages transferred along all edits), each by flooding and by spanning trees with Anderson | dense Cholesky | `stale`: the answer before the first edit |
+| `discrete` | side $n\in\{3,4,6,10\}$ of a binary grid (treewidth $n$) × coupling $J\in\{0.2, 0.6, 1.2\}$, all positive or of random sign | unary and pairwise tables, fields at random | forward–backward over whole columns ($2^n$ states), checked against enumeration for $n\le4$ | `flooding`, `flooding+damping`, `residual`, `spanning`, `spanning+anderson`, `cluster` (one, exact), `columns` (one cluster per column) | naive mean field | `local`: each variable from its field |
+| `f32_chain`, `f32_grid`, `f32_switching` | everything in Float32: the chain (length $\times$ noise), the grid (size × variance of the priors), the switching chain (rarity × outlier) | as above | as above, from the Float32 numbers that the model holds | as above | as above | `local`, `prior` |
+
+In the smoke run: two seeds, the small sizes (binary grids of side 2 and 3), 6 edits instead of 50.
+
+**What counts as a failure.** The verdicts and false confidence as above. In the `f32` families a verdict is `exact` up to $10^{-3}$ instead of
+$10^{-6}$ (about $\sqrt{\varepsilon}$ of Float32 is $3\cdot10^{-4}$), `close` up to 0.1 as before; iterative methods stop at a residual of $10^{-5}$.
+In these families an answer that is not held in Float32 is noted in `detail`. An edited model that answers as before the edit is `wrong` like any
+other. A refusal of `cluster` above its limit of $2^{16}$ joint states is expected from its error message and is still recorded as `needless`,
+since the model has an answer. For the outside competitors and the controls, a failure says something about the instance, not about the library.
+
+### Changes to the second part
+
+All on 2026-12-31, after smoke runs and timing single calls, before the first full run of these families.
+
+- `discrete`: `cluster` at $n=4$ runs for two seeds (about ten seconds a run), `columns` at $n=6$ for one (about 45 s a run); the other seeds are
+  rows with the status `skipped`.
+- After the first full run, which was stopped after an hour with `discrete` unfinished: `columns` at $n=6$ runs only at $J=0.2$ and seed 1.
+  At $J\ge0.6$ a run took up to three minutes (one run per case, seen in that run). The four processes of the full run were rearranged.
+
+- Before the same run: the smoke run took 145 s, above its two minutes, mostly compiling. Its processes now run with `-O1` (104 s). The full run
+  is as before, but in four processes instead of three, so no core stays free.
+
+- After the second full run, whose rows are kept (`results/full-second.tsv`, the rows of the families above; 23 minutes in four processes): the
+  harness had returned the standard deviations of `kalman_smoother` and `smooth_chain` in Float64 (`columns_sd`), so the note "not Float32" was
+  false there. Fixed, and `f32_chain` run again alone: no status, claim or verdict changed. The processes were rearranged once more for the time.
+  The rows of the first part were compared with `results/full.tsv`: all 3899 have the same status, claim and verdict.
+
+- After a review (L-026-325): #312 (LP-130) had changed `tree_schedule` after the rows were made. Both parts were run again at commit `bfe610f`
+  (20 minutes on four cores). `results/full-second.tsv` is replaced by these rows; `results/full-after312.tsv` holds the families of the first part
+  with `tree_schedule`. A carried run of `sequences` that fails is now noticed also when the fresh one succeeds; none failed.
+
 ## Changes after the first runs
 
 All of 2026-12-31, after two smoke runs and four aborted full runs, before the run whose rows are kept. No threshold was changed, and no case was removed.
