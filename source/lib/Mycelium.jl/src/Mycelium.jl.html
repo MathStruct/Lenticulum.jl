@@ -20,7 +20,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">Mycelium.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/Mycelium.jl/src/Mycelium.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/ea9d09a1ae3e2f4f841f260ee4eccdd3ace3fd9b/lib/Mycelium.jl/src/Mycelium.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">Mycelium.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/Mycelium.jl/src/Mycelium.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/fc20837ed369fd83ede95e1fdedbbe163b2d9963/lib/Mycelium.jl/src/Mycelium.jl">in the repository</a></p><style>.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
 <span data-line id="l2"><b class="s032F629ECBFF">    Mycelium</b></span>
 <span data-line id="l3"></span>
 <span data-line id="l4"><b class="s032F629ECBFF">Factor graphs and message passing for Lenticulum.jl.</b></span>
@@ -100,66 +100,68 @@
 <span data-line id="l78"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;kalman.jl&quot;</b>)</span>
 <span data-line id="l79"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;trajectory.jl&quot;</b>)</span>
 <span data-line id="l80"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;grouped.jl&quot;</b>)</span>
-<span data-line id="l81"></span>
-<span data-line id="l82"><b class="s6A737D6A737D"># --- Graph -----------------------------------------------------------------</b></span>
-<span data-line id="l83"><b class="sD73A49F97583">export</b> FactorGraph, GraphBuilder, VariableNode, FactorNode, Edge</span>
-<span data-line id="l84"><b class="sD73A49F97583">export</b> AbstractMessageRule, BeliefPropagation, MeanField, ExpectationPropagationRule, MixtureReduction</span>
-<span data-line id="l85"><b class="sD73A49F97583">export</b> ep_message, ep_project, ep_divide, ep_block, mixture_message, reduce_message, reduce_mixture</span>
-<span data-line id="l86"><b class="sD73A49F97583">export</b> OverlayFactor</span>
-<span data-line id="l87"><b class="sD73A49F97583">export</b> cluster, as_cluster, ClusterFactor, ClusterForm, TableFactor, FrozenClusterBeliefs, cluster_form, cluster_switch, cluster_parameters, cluster_marginal, overlap_groups, FrozenClusterBelief</span>
-<span data-line id="l88"><b class="sD73A49F97583">export</b> remove_factor!, remove_variable!, disconnect!, replace_factor!, transfer, first_replicas</span>
-<span data-line id="l89"><b class="sD73A49F97583">export</b> IncrementalInference, IncrementalReport, edit!</span>
-<span data-line id="l90"><b class="sD73A49F97583">export</b> variable!, factor!, connect!, build, validate, validate_parameters</span>
-<span data-line id="l91"><b class="sD73A49F97583">export</b> EdgeDirection, Bidirectional, Emitting, Absorbing, emits, absorbs</span>
-<span data-line id="l92"><b class="sD73A49F97583">export</b> nvariables, nfactors, nedges, variable, factornode</span>
-<span data-line id="l93"><b class="sD73A49F97583">export</b> edges_of_factor, edges_of_variable, variable_degree, factor_degree, channels_of</span>
-<span data-line id="l94"><b class="sD73A49F97583">export</b> euler_characteristic, isconnected, istree, isdag, topological_order, leaves</span>
-<span data-line id="l95"><b class="sD73A49F97583">export</b> learnable_factors, parameter_key, parameter_keys, tied_factors</span>
-<span data-line id="l96"><b class="sD73A49F97583">export</b> Plate, PlateBuilder, plate!, plates, replica_name, PlateSchedule, plate_schedule, as_plate, graph_batch, batch_parameters, replica_free_energies</span>
-<span data-line id="l97"></span>
-<span data-line id="l98"><b class="s6A737D6A737D"># --- Polarity --------------------------------------------------------------</b></span>
-<span data-line id="l99"><b class="sD73A49F97583">export</b> PolarityError, resolve_polarity, check_legal, can_emit, can_absorb</span>
-<span data-line id="l100"><b class="sD73A49F97583">export</b> legal_targets, legal_sources</span>
-<span data-line id="l101"></span>
-<span data-line id="l102"><b class="s6A737D6A737D"># --- Messages --------------------------------------------------------------</b></span>
-<span data-line id="l103"><b class="sD73A49F97583">export</b> Message, MessageStore, reset!, pin!, unpin!, combine, combine_with_overlap, belief_logdensity, belief_distance, relative_residual</span>
-<span data-line id="l104"><b class="sD73A49F97583">export</b> marginal, excluded_marginal, damp, can_damp, exact_messages, repeatable_messages, message_uses_cavity</span>
-<span data-line id="l105"><b class="sD73A49F97583">export</b> has_to_variable, has_to_factor</span>
-<span data-line id="l106"><b class="sD73A49F97583">export</b> BeliefBlock, TrivialBlock, PointBlock, GaussianBlock, CategoricalBlock, MixtureBlock, ComponentMixtureBlock, VectorBlock, belief_block, replica, replicas, nreplicas</span>
-<span data-line id="l107"></span>
-<span data-line id="l108"><b class="s6A737D6A737D"># --- Schedules -------------------------------------------------------------</b></span>
-<span data-line id="l109"><b class="sD73A49F97583">export</b> AbstractSchedule, MessageTask, tasks, all_tasks, islegal</span>
-<span data-line id="l110"><b class="sD73A49F97583">export</b> ChainSchedule, chain_schedule, smooth_chain, chain_potentials, kalman_smoother, smooth_trajectory, TrajectoryReport</span>
-<span data-line id="l111"><b class="sD73A49F97583">export</b> SequentialSchedule, FloodingSchedule, TreeSchedule, ForwardBackwardSchedule,</span>
-<span data-line id="l112">    ResidualSchedule</span>
-<span data-line id="l113"><b class="sD73A49F97583">export</b> flooding_schedule, tree_schedule, GroupedSchedule, grouped_schedule, linear_relation, spanning_tree_schedule, AndersonSchedule, anderson_restarts, sweep_spectrum, SweepSpectrum, forward_backward_schedule, HybridSchedule, hybrid_schedule</span>
-<span data-line id="l114"></span>
-<span data-line id="l115"><b class="s6A737D6A737D"># --- Passing ---------------------------------------------------------------</b></span>
-<span data-line id="l116"><b class="sD73A49F97583">export</b> factor_message, factor_messages, mean_field_message, mean_field_energy, available_channels, step!, sweep!, propagate!, infer!</span>
-<span data-line id="l117"><b class="sD73A49F97583">export</b> ConvergenceReport</span>
-<span data-line id="l118"><b class="sD73A49F97583">export</b> PropertyCheck, property_checks, property_check, property_status, all_verified, has_violations, properties_with_status</span>
-<span data-line id="l119"><b class="s6A737D6A737D"># The problem/cache form of inference (Q11c, C8). `init`, `solve` and `solve!` are CommonSolve&#039;s</b></span>
-<span data-line id="l120"><b class="s6A737D6A737D"># verbs and are not re-exported: user code defines its own `solve` (`examples/regime_lines.jl`), and</b></span>
-<span data-line id="l121"><b class="s6A737D6A737D"># a re-export would refuse that definition. Callers write `using CommonSolve: init, solve!` (or</b></span>
-<span data-line id="l122"><b class="s6A737D6A737D"># `using Mycelium: init, solve!`). `step!` was exported before and is now CommonSolve&#039;s function.</b></span>
-<span data-line id="l123"><b class="sD73A49F97583">export</b> reinit!, marginals, InferenceProblem, InferenceCache</span>
-<span data-line id="l124"></span>
-<span data-line id="l125"><b class="s6A737D6A737D"># --- Sampling --------------------------------------------------------------</b></span>
-<span data-line id="l126"><b class="sD73A49F97583">export</b> sample_belief, GibbsSampler, GibbsState, gibbs_init, gibbs_sweep!, gibbs_points</span>
-<span data-line id="l127"><b class="sD73A49F97583">export</b> factor_residual_moments, AbstractSampleFilter, WindowFilter, DecayFilter</span>
-<span data-line id="l128"><b class="sD73A49F97583">export</b> SampleBuffer, record!, advance!, sample_weights, energy_moments, free_energy_mean</span>
-<span data-line id="l129"><b class="sD73A49F97583">export</b> residual_moments</span>
-<span data-line id="l130"></span>
-<span data-line id="l131"><b class="s6A737D6A737D"># --- Free energy -----------------------------------------------------------</b></span>
-<span data-line id="l132"><b class="sD73A49F97583">export</b> counting_number, bp_degree, counting_numbers, total_counting_number, variable_entropy</span>
-<span data-line id="l133"><b class="sD73A49F97583">export</b> factor_free_energies, variable_corrections, messages_into, variable_free_energy</span>
-<span data-line id="l134"><b class="sD73A49F97583">export</b> bethe_free_energy, chain_free_energy   <b class="s6A737D6A737D"># scalar_free_energy extends LenticulumCore&#039;s</b></span>
-<span data-line id="l135"></span>
-<span data-line id="l136"><b class="s6A737D6A737D"># --- Factors ---------------------------------------------------------------</b></span>
-<span data-line id="l137"><b class="sD73A49F97583">export</b> learns_unnormalised, local_free_energy, local_free_energies, factor_beliefs, belief_free_energies, marginals_into, uses_cavity, issink, point, factor_belief, belief_free_energy</span>
-<span data-line id="l138"><b class="sD73A49F97583">export</b> DataFactor, InputFactor, with_data, PriorFactor, LossFactor, RelayFactor, OptimiserFactor</span>
-<span data-line id="l139"><b class="sD73A49F97583">export</b> ExposedFactor, expose, supports_parameter_polarity, parameter_message, parameter_free_energy</span>
-<span data-line id="l140"><b class="sD73A49F97583">export</b> AbstractUpdateRule, GradientDescent, Momentum, Nesterov</span>
-<span data-line id="l141"><b class="sD73A49F97583">export</b> rule_get, rule_put, optimiser_step</span>
-<span data-line id="l142"></span>
-<span data-line id="l143"><b class="sD73A49F97583">end </b><b class="s6A737D6A737D"># module</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
+<span data-line id="l81"><b class="s005CC579B8FF">include</b>(<b class="s032F629ECBFF">&quot;provenance.jl&quot;</b>)</span>
+<span data-line id="l82"></span>
+<span data-line id="l83"><b class="s6A737D6A737D"># --- Graph -----------------------------------------------------------------</b></span>
+<span data-line id="l84"><b class="sD73A49F97583">export</b> FactorGraph, GraphBuilder, VariableNode, FactorNode, Edge</span>
+<span data-line id="l85"><b class="sD73A49F97583">export</b> AbstractMessageRule, BeliefPropagation, MeanField, ExpectationPropagationRule, MixtureReduction</span>
+<span data-line id="l86"><b class="sD73A49F97583">export</b> ep_message, ep_project, ep_divide, ep_block, mixture_message, reduce_message, reduce_mixture</span>
+<span data-line id="l87"><b class="sD73A49F97583">export</b> OverlayFactor</span>
+<span data-line id="l88"><b class="sD73A49F97583">export</b> cluster, as_cluster, ClusterFactor, ClusterForm, TableFactor, FrozenClusterBeliefs, cluster_form, cluster_switch, cluster_parameters, cluster_marginal, overlap_groups, FrozenClusterBelief</span>
+<span data-line id="l89"><b class="sD73A49F97583">export</b> remove_factor!, remove_variable!, disconnect!, replace_factor!, transfer, first_replicas</span>
+<span data-line id="l90"><b class="sD73A49F97583">export</b> IncrementalInference, IncrementalReport, edit!</span>
+<span data-line id="l91"><b class="sD73A49F97583">export</b> variable!, factor!, connect!, build, validate, validate_parameters</span>
+<span data-line id="l92"><b class="sD73A49F97583">export</b> EdgeDirection, Bidirectional, Emitting, Absorbing, emits, absorbs</span>
+<span data-line id="l93"><b class="sD73A49F97583">export</b> nvariables, nfactors, nedges, variable, factornode</span>
+<span data-line id="l94"><b class="sD73A49F97583">export</b> edges_of_factor, edges_of_variable, variable_degree, factor_degree, channels_of</span>
+<span data-line id="l95"><b class="sD73A49F97583">export</b> euler_characteristic, isconnected, istree, isdag, topological_order, leaves</span>
+<span data-line id="l96"><b class="sD73A49F97583">export</b> learnable_factors, parameter_key, parameter_keys, tied_factors</span>
+<span data-line id="l97"><b class="sD73A49F97583">export</b> Plate, PlateBuilder, plate!, plates, replica_name, PlateSchedule, plate_schedule, as_plate, graph_batch, batch_parameters, replica_free_energies</span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="s6A737D6A737D"># --- Polarity --------------------------------------------------------------</b></span>
+<span data-line id="l100"><b class="sD73A49F97583">export</b> PolarityError, resolve_polarity, check_legal, can_emit, can_absorb</span>
+<span data-line id="l101"><b class="sD73A49F97583">export</b> legal_targets, legal_sources</span>
+<span data-line id="l102"></span>
+<span data-line id="l103"><b class="s6A737D6A737D"># --- Messages --------------------------------------------------------------</b></span>
+<span data-line id="l104"><b class="sD73A49F97583">export</b> Message, MessageStore, reset!, pin!, unpin!, combine, combine_with_overlap, belief_logdensity, belief_distance, relative_residual</span>
+<span data-line id="l105"><b class="sD73A49F97583">export</b> marginal, excluded_marginal, damp, can_damp, exact_messages, repeatable_messages, message_uses_cavity</span>
+<span data-line id="l106"><b class="sD73A49F97583">export</b> has_to_variable, has_to_factor</span>
+<span data-line id="l107"><b class="sD73A49F97583">export</b> BeliefBlock, TrivialBlock, PointBlock, GaussianBlock, CategoricalBlock, MixtureBlock, ComponentMixtureBlock, VectorBlock, belief_block, replica, replicas, nreplicas</span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="s6A737D6A737D"># --- Schedules -------------------------------------------------------------</b></span>
+<span data-line id="l110"><b class="sD73A49F97583">export</b> AbstractSchedule, MessageTask, tasks, all_tasks, islegal</span>
+<span data-line id="l111"><b class="sD73A49F97583">export</b> ChainSchedule, chain_schedule, smooth_chain, chain_potentials, kalman_smoother, smooth_trajectory, TrajectoryReport</span>
+<span data-line id="l112"><b class="sD73A49F97583">export</b> SequentialSchedule, FloodingSchedule, TreeSchedule, ForwardBackwardSchedule,</span>
+<span data-line id="l113">    ResidualSchedule</span>
+<span data-line id="l114"><b class="sD73A49F97583">export</b> flooding_schedule, tree_schedule, GroupedSchedule, grouped_schedule, linear_relation, spanning_tree_schedule, AndersonSchedule, anderson_restarts, sweep_spectrum, SweepSpectrum, forward_backward_schedule, HybridSchedule, hybrid_schedule</span>
+<span data-line id="l115"></span>
+<span data-line id="l116"><b class="s6A737D6A737D"># --- Passing ---------------------------------------------------------------</b></span>
+<span data-line id="l117"><b class="sD73A49F97583">export</b> factor_message, factor_messages, mean_field_message, mean_field_energy, available_channels, step!, sweep!, propagate!, infer!</span>
+<span data-line id="l118"><b class="sD73A49F97583">export</b> ConvergenceReport</span>
+<span data-line id="l119"><b class="sD73A49F97583">export</b> PropertyCheck, property_checks, property_check, property_status, all_verified, has_violations, properties_with_status</span>
+<span data-line id="l120"><b class="sD73A49F97583">export</b> Provenance, declared_provenance, check_composition, CompositionReport   <b class="s6A737D6A737D"># declared before wiring (I56)</b></span>
+<span data-line id="l121"><b class="s6A737D6A737D"># The problem/cache form of inference (Q11c, C8). `init`, `solve` and `solve!` are CommonSolve&#039;s</b></span>
+<span data-line id="l122"><b class="s6A737D6A737D"># verbs and are not re-exported: user code defines its own `solve` (`examples/regime_lines.jl`), and</b></span>
+<span data-line id="l123"><b class="s6A737D6A737D"># a re-export would refuse that definition. Callers write `using CommonSolve: init, solve!` (or</b></span>
+<span data-line id="l124"><b class="s6A737D6A737D"># `using Mycelium: init, solve!`). `step!` was exported before and is now CommonSolve&#039;s function.</b></span>
+<span data-line id="l125"><b class="sD73A49F97583">export</b> reinit!, marginals, InferenceProblem, InferenceCache</span>
+<span data-line id="l126"></span>
+<span data-line id="l127"><b class="s6A737D6A737D"># --- Sampling --------------------------------------------------------------</b></span>
+<span data-line id="l128"><b class="sD73A49F97583">export</b> sample_belief, GibbsSampler, GibbsState, gibbs_init, gibbs_sweep!, gibbs_points</span>
+<span data-line id="l129"><b class="sD73A49F97583">export</b> factor_residual_moments, AbstractSampleFilter, WindowFilter, DecayFilter</span>
+<span data-line id="l130"><b class="sD73A49F97583">export</b> SampleBuffer, record!, advance!, sample_weights, energy_moments, free_energy_mean</span>
+<span data-line id="l131"><b class="sD73A49F97583">export</b> residual_moments</span>
+<span data-line id="l132"></span>
+<span data-line id="l133"><b class="s6A737D6A737D"># --- Free energy -----------------------------------------------------------</b></span>
+<span data-line id="l134"><b class="sD73A49F97583">export</b> counting_number, bp_degree, counting_numbers, total_counting_number, variable_entropy</span>
+<span data-line id="l135"><b class="sD73A49F97583">export</b> factor_free_energies, variable_corrections, messages_into, variable_free_energy</span>
+<span data-line id="l136"><b class="sD73A49F97583">export</b> bethe_free_energy, chain_free_energy   <b class="s6A737D6A737D"># scalar_free_energy extends LenticulumCore&#039;s</b></span>
+<span data-line id="l137"></span>
+<span data-line id="l138"><b class="s6A737D6A737D"># --- Factors ---------------------------------------------------------------</b></span>
+<span data-line id="l139"><b class="sD73A49F97583">export</b> learns_unnormalised, local_free_energy, local_free_energies, factor_beliefs, belief_free_energies, marginals_into, uses_cavity, issink, point, factor_belief, belief_free_energy</span>
+<span data-line id="l140"><b class="sD73A49F97583">export</b> DataFactor, InputFactor, with_data, PriorFactor, LossFactor, RelayFactor, OptimiserFactor</span>
+<span data-line id="l141"><b class="sD73A49F97583">export</b> ExposedFactor, expose, supports_parameter_polarity, parameter_message, parameter_free_energy</span>
+<span data-line id="l142"><b class="sD73A49F97583">export</b> AbstractUpdateRule, GradientDescent, Momentum, Nesterov</span>
+<span data-line id="l143"><b class="sD73A49F97583">export</b> rule_get, rule_put, optimiser_step</span>
+<span data-line id="l144"></span>
+<span data-line id="l145"><b class="sD73A49F97583">end </b><b class="s6A737D6A737D"># module</b></span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
