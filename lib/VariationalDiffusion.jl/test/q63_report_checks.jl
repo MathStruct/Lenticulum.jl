@@ -90,7 +90,7 @@ LuxCore.initialstates(::AbstractRNG, ::_Q63CircleEnergy) = NamedTuple()
         @test c_conv.method === :implicit_infer && c_conv.tolerance === 1e-12 && c_conv.evidence === :solver_residual
 
         c_cond = property_check(r, :conditioning)
-        @test c_cond.method === :cond1_dense_jacobian && c_cond.tolerance === 1e-2 && c_cond.evidence === :dense_jacobian
+        @test c_cond.method === :scaled_cond1_dense_jacobian && c_cond.tolerance === 1e-2 && c_cond.evidence === :dense_jacobian
 
         # Providing reference and thresholds makes every applicable property :verified
         rf, _ = query_report(mg, z₀, ρ, pg, sg; tol = 1e-12, nstarts = 4,

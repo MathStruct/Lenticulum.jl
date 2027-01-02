@@ -79,6 +79,7 @@ L35VD._params_cotangent(::L35Linear, z, λ, ps, st) = (A = λ * z', c = copy(λ)
 struct L35Stub{M} <: L35VD.AbstractImplicitRelation
     J::M
 end
+L35VD.prior_field(m::L35Stub, z, ps, st) = (m.J * z, st)
 L35VD.prior_jacobian(m::L35Stub, z, ps, st; coords = Colon()) = m.J[coords, coords]
 L35VD._params_cotangent(::L35Stub, z, λ, ps, st) = ps
 

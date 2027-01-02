@@ -2333,6 +2333,9 @@ include("f60_likelihood.jl")
 include("q63_report_checks.jl")
 include("l35_unstable_pullback.jl")
 include("q68_implicit_gradients.jl")   # its sweep is in the slow tier (LENTICULUM_SLOW_TESTS)
+include("q70_gradient_diagnostic.jl")    # the same
+include("l36_derivative_policies.jl")
+include("l36_review.jl")
 
 include("p35_mixture_prox.jl")
 include("q25_state_type.jl")
@@ -2341,6 +2344,8 @@ include("thread_safety.jl")
 include("lp113.jl")
 include("lp114.jl")
 include("lp125.jl")
+include("q69_fold_scaling.jl")
+include("lp134.jl")
 include("aqua.jl")
 # Not under coverage (`tools/coverage.jl`): JET then counts more dispatch than the budgets allow (18 for 3, 39
 # for 21, 2026-12-22), while the same Julia passes them without it. CI and Weekly's Julia 1.12 job run the file.

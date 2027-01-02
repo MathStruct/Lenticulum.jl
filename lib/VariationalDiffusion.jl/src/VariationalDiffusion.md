@@ -18,6 +18,7 @@
 | `analytic.jl` | [[analytic]] | closed-form ε* of a Gaussian mixture: an exact-score relation (oracle) |
 | `kernel.jl` | [[kernel]] | kernel density estimates as relations: batch KDE with bandwidth selection, an online forgetting KDE |
 | `implicit.jl` | [[implicit]] | deterministic implicit inference and its adjoint backward pass |
+| `derivatives.jl` | [[derivatives]] | `implicit_gradient`: the derivative of a branch, of an unrolled iteration, of an expectation over answers or of an observable, by name |
 | `orbits.jl` | [[orbits]] | answers on an orbit of a known symmetry: stability and pullback across it |
 | `energy_network.jl` | [[energy_network]] | energy-parametrised predictors: $\varepsilon = \sigma_t\nabla_x E_\theta$, a conservative score, an energy for the relation |
 | `product.jl` | [[product]] | products of relations on the same variables: intersections, with the adjoint into every factor |

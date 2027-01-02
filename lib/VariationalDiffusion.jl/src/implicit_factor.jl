@@ -153,7 +153,8 @@ Returns the cotangents with respect to
 - each channel's precision (`precisions`, for the ``\\rho`` in ``\\tfrac12\\|\\rho(z-z_0)\\|^2``; zero for hard-clamped channels, whose precision is
   infinite and not a differentiable quantity).
 
-Throws if the solve did not converge or reached an unstable root, as `implicit_pullback` does
+Throws if the solve did not converge, or reached an unstable root or one too inaccurate for a gradient, and warns where the
+gradient is approximate, as `implicit_pullback` does
 (for [`ImplicitProx`](@ref)). For a [`ProxDM`](@ref)
 inversion the adjoint is [`prox_pullback`](@ref), and `ps` is `(predictor = 0, prox = ps̄)`: the
 inversion does not read the prior's parameters.

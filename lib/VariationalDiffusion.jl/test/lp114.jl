@@ -404,6 +404,7 @@ end
 end
 
 struct Q43MixedAdjoint <: Q43VD.AbstractImplicitRelation end
+Q43VD.prior_field(::Q43MixedAdjoint, z, ps, st) = (eltype(z)(0.75) .* z, st)
 Q43VD.prior_jacobian(::Q43MixedAdjoint, z, ps, st; coords = :) =
     Matrix(Diagonal(fill(eltype(z)(0.75), length(z))))[coords, coords]
 Q43VD._params_cotangent(::Q43MixedAdjoint, z, λ, ps, st) = ps

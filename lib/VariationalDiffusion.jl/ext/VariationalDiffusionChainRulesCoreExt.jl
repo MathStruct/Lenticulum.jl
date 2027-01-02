@@ -7,7 +7,7 @@
 #
 # Conventions (`Backward Signatures.md` §5): no cotangent for `st` or the model, none for the
 # solver's report (residual, iterations, flags), and the pullback refuses non-converged and
-# unstable solutions by default, as `implicit_pullback` does (L35).
+# unstable solutions by default, as `implicit_pullback` does (L35), and checks the root (Q70).
 # ---------------------------------------------------------------------------
 module VariationalDiffusionChainRulesCoreExt
 
