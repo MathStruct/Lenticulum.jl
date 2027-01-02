@@ -1,14 +1,13 @@
 #comparison
 
 > Geometric deep learning builds the **symmetry** of a physical problem into a network.
-> That is necessary — and it is not sufficient, because a physical law is not a symmetry.
-> It is a **relation**, and a network can respect every symmetry a problem has while
-> violating every law it has.
+> A symmetry restriction alone need not enforce a particular physical law. Test both separately.
 >
 > There is a clean example where this is not philosophy but a measured, published failure
 > (§4), and a one-line counterexample that makes the distinction precise (§2).
 
 > Sources: Bronstein, Bruna, Cohen & Veličković, *Geometric Deep Learning: Grids, Groups, Graphs, Geodesics, and Gauges*, [arXiv:2104.13478](https://arxiv.org/abs/2104.13478), 2021; Bigi, Langer & Ceriotti, *The dark side of the forces: assessing non-conservative force models for atomistic machine learning*, ICML 2025, [arXiv:2412.11569](https://arxiv.org/abs/2412.11569); Greydanus, Dzamba & Yosinski, *Hamiltonian Neural Networks*, NeurIPS 2019; Cranmer et al., *Lagrangian Neural Networks*, 2020; Batzner et al., *E(3)-equivariant graph neural networks for data-efficient and accurate interatomic potentials* (NequIP), Nature Communications 2022; Batatia et al., *MACE*, NeurIPS 2022; Noether, *Invariante Variationsprobleme*, 1918
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^bronstein2021gdl|Bronstein et al. 2021]] · [[Bibliography#^bigi2025dark|Bigi et al. 2025]] · [[Bibliography#^greydanus2019hnn|Greydanus et al. 2019]] · [[Bibliography#^cranmer2020lnn|Cranmer et al. 2020]] · [[Bibliography#^batzner2022nequip|Batzner et al. 2022]] · [[Bibliography#^batatia2022mace|Batatia et al. 2022]] · [[Bibliography#^noether1918invariante|Noether 1918]]
 >
@@ -51,11 +50,10 @@ produce outputs satisfying any given law. One line makes it concrete:
 
 Or, for forces: **$F(x) = x^\perp$** (the 90° rotation field in the plane) is
 rotation-equivariant and has curl $2$. It is not the gradient of any potential, and it does
-net work around every closed loop. An equivariant force field need not be a conservative one.
+net work around the unit circle (the integral is $2\pi$). An equivariant field can fail to be conservative.
 
-Being the gradient of a scalar — $F = -\nabla E$, equivalently $\nabla \times F = 0$ — is a
-**relation on the output**, not a symmetry of the map. That is the whole of the argument, and
-the rest of this note is one instance of it, measured.
+On a simply connected open domain a smooth curl-free field has a scalar potential. On a punctured plane $(-y,x)/(x^2+y^2)$ has zero curl but circulation $2\pi$. Being a gradient
+is a restriction on the field. Rotation equivariance alone does not impose it.
 
 ## 3. Why one might have expected otherwise: Noether
 
@@ -69,8 +67,9 @@ about whether trajectories of $\dot x = f(x)$ conserve anything, because there i
 for them to be stationary points of.
 
 Hamiltonian and Lagrangian neural networks (Greydanus et al.; Cranmer et al.) are exactly the
-fix: they impose the variational structure — $\dot x = J\nabla H(x)$ — and *then* symmetry
-of $H$ gives conservation by Noether. But "the dynamics are Hamiltonian" is a **relation**
+fix: they impose the variational structure — $\dot x = J\nabla H(x)$ for HNNs, or the
+Euler–Lagrange equations of $L(q,\dot q)$ for LNNs — and *then* a continuous symplectic symmetry
+of $H$ (or a variational symmetry of the action) gives conservation by Noether. But "the dynamics are Hamiltonian" is a **relation**
 between $\dot x$ and $x$, not a symmetry. So HNNs are a case of adding a relation on top of
 geometry, which is the point.
 
@@ -110,19 +109,14 @@ is *one polarity* of it — solve for $F$ given $E$. The direct-force models dro
 relation and kept the symmetry, and that is exactly the failure the opening sentence
 describes.
 
-> [!important] "Hard to learn" is the key phrase
-> A relation that must hold *exactly* cannot be acquired from finite data by a function
-> approximator. It can be approximated to any accuracy on the training distribution and still
-> be violated by an amount that compounds over $10^6$ integration steps. Laws are imposed,
-> not learned — which is the case for putting them in the graph as factors rather than in the
-> network as hoped-for behaviour.
+Finite samples alone cannot certify a law on an entire continuous domain in an unrestricted class. Exact enforcement may follow from architecture, an explicit constraint or an independent proof.
 
 ## 5. A second example, in a domain the vault already has
 
 A permutation-equivariant GNN over a power grid respects the graph's symmetry — relabel the
 buses and the predictions relabel with them. Nothing in that symmetry makes the predicted
 flows satisfy Kirchhoff's current law at each node. KCL is a relation among the *outputs at
-neighbouring nodes*, $\sum_i i_i = 0$, and an equivariant map is free to violate it at every
+neighbouring nodes*, $\sum_k i_k = 0$, and an equivariant map is free to violate it at every
 node simultaneously.
 
 [[Energy Markets and Power Grids]] and the `LinearConstraintFactor` example in this project
@@ -135,10 +129,7 @@ Not on single-shot accuracy. An equivariant network trained on enough data is ve
 beat at predicting one output from one input, and nothing here claims otherwise. The
 advantage is elsewhere, and it is specific.
 
-**Long horizons.** Any quantity that is *approximately* conserved per step and *exactly*
-conserved by the physics diverges over enough steps. Molecular dynamics, climate integration,
-orbital mechanics: the error is not in any single prediction but in the accumulation. A
-relation enforced exactly has zero drift by construction. §4 is the measured version.
+**Long horizons.** If the invariant error per step is bounded by $\varepsilon$, the triangle inequality gives at most $n\varepsilon$ after $n$ steps. Alternating errors may cancel. A conservative continuous force law alone does not ensure an energy-preserving time integrator.
 
 **Partial observation.** A symmetry constrains a map from what you observe to what you
 predict. A relation lets you solve for *whichever quantity is missing*. Given a conservation
@@ -153,21 +144,11 @@ number with domain meaning — energy drift, a failed sensor, a mispricing
 ([[Motivating Examples]] §6). An equivariant network has no such quantity: it produces an
 output, and how badly that output violates the physics is not something it computes.
 
-**Model comparison.** The free energy scores a model against data with the law's cost
-included. There is no equivariant-network analogue of "how well does this respect
-conservation, as a number".
+**Model comparison.** Evaluate both held-out prediction and physical residuals. The same metrics can be applied to an equivariant network.
 
-## 7. The converse, which is also true
+## 7. Combining both constraints
 
-Relations without geometry are insufficient too, and this project is on the wrong side of
-that one.
-
-**Nothing in Lenticulum is equivariant.** A `GaussianFactor` is not rotation-equivariant; a
-`LinearConstraintFactor` has no notion of a group acting on its channels; the factor libraries
-wrap Lux models without asking whether those models respect anything. A factor graph that
-enforces $F = -\nabla E$ exactly but whose learned energy $E$ is not rotation-invariant would
-conserve energy while predicting different physics in different orientations — a different,
-equally fatal failure.
+For an orthogonal action, a Gaussian conditional with mean $Ax$ and covariance $Q$ is equivariant if $A$ commutes with the action and $Q$ is invariant under it. A learned energy can similarly encode rotation invariance while differentiation enforces a conservative force.
 
 So the honest position is not "relations beat symmetry" but:
 
@@ -180,10 +161,11 @@ So the honest position is not "relations beat symmetry" but:
 > alone is a physical model, and the case for factor graphs of learned relations is precisely
 > that they are the natural place to hold both.
 
-Making that concrete — an equivariant Lux model as a `DEQFactor` cell or a `DiffusionFactor`
-prior, beside a `LinearConstraintFactor` for the law — needs no new machinery on the graph
-side. What it needs on the factor side, an equivariance-aware `Channel` and a group action
-on beliefs, is entirely absent and is a real gap.
+An equivariant Lux cell beside a constraint factor is one possible implementation.
+[[Invariant Relations and Equivariant Queries]] proves the graph equivalence and
+the closure result for arbitrary query directions. The missing general interface
+would specify actions on channels and beliefs and test each numerical message path.
+The tutorial below already gives a specific invariant construction.
 
 ## 7½. Measured: the tutorial
 
@@ -220,14 +202,15 @@ network's Jacobian is 2.6% asymmetric.
 - Noether needs a Lagrangian; an equivariant network is not one. Symmetry gives conservation
   only *through* a relation.
 - Direct-force models are the measured failure: equivariant, non-conservative, unstable over
-  long horizons. Energy conservation *"is hard to learn"* because it is not the kind of thing
-  learning does.
-- Relations win on long horizons, partial observation, attribution and model comparison —
-  not on single-shot accuracy.
+  long horizons. Finite samples alone cannot certify exact conservation on a continuous domain
+  without architectural enforcement or an explicit constraint.
+- Relations help on long horizons, partial observation and attribution — not on single-shot
+  accuracy; model comparison uses the same held-out prediction and physical-residual metrics
+  for both (§6).
 - When the physics breaks a symmetry, imposing it anyway does not just cost accuracy: the
   misfit turns into a law violation (§7½, measured).
-- And this project has no equivariance at all, so the right architecture is equivariant
-  factors on a relational graph, and only half of it exists here.
+- A symmetric energy constrains the solution set. F77–F81 in [[Backlog F Families]]
+  ask how to check the answers returned by a finite computation.
 
 ## Sources
 

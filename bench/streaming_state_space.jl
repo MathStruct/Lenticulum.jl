@@ -10,7 +10,8 @@
 # the note). That sensor was chosen after the first smoke run showed this.
 #
 # Methods, all on the graph that the step's edit gives (building it is timed in each):
-#   fresh      an empty store, one tree sweep
+#   fresh      an empty store, one tree sweep, then the marginals of all states
+#   fresh one  the same, then the marginal of the newest state only
 #   warm       the previous step's messages carried over by `transfer`, then `ResidualSchedule`
 #   edit all   `edit!`, every message
 #   edit one   `edit!` with `targets` the newest state
@@ -24,6 +25,8 @@
 #      Also: after every step the messages of `edit all` equal those of `fresh` bit for bit.
 #   C2 latency. A method is called faster than `fresh` if, over the last sixth of the stream, its median
 #      and its 99th percentile are both at most half of `fresh`'s, in every repetition separately.
+# Changed after the first full run (review of #319): `fresh one` was added, and `edit one`, which asks another question than
+# `fresh`, is judged against it. The threshold and the window are as before; the regime tables had judged the last third.
 #
 # The methods take turns, in an order that rotates with the step, on the same stream; a young-generation
 # collection runs before each timed call. `warm` is run every `WARM_EVERY`th step, from the full solve of
@@ -348,7 +351,7 @@ function run_stream(kind, steps, rep; check, warm_every, burn = 5, checkpoints =
         one_name = [state(t)]
         # a stream starts with every sensor it has; the switching key joins with the first regime
         read_now = isempty(switched) ? read_by(g, ps) : merge(read_by(g, ps), kind === :gauss ? (;) : (; ps.switch))
-        methods = [:fresh, :edit_all, :edit_one]
+        methods = [:fresh, :fresh_one, :edit_all, :edit_one]
         (t - burn - 1) % warm_every == 0 && push!(methods, :warm)
         order = circshift(methods, t + rep)
         results = Dict{Symbol,Any}()
@@ -356,6 +359,8 @@ function run_stream(kind, steps, rep; check, warm_every, burn = 5, checkpoints =
             GC.gc(false)
             r = if m === :fresh
                 @timed fresh(g, kind, s, ps, all_names)
+            elseif m === :fresh_one
+                @timed fresh(g, kind, s, ps, one_name)
             elseif m === :warm
                 @timed warm(g, old, kind, s, ps, all_names)
             elseif m === :edit_all
@@ -373,7 +378,7 @@ function run_stream(kind, steps, rep; check, warm_every, burn = 5, checkpoints =
             ref = reference(data, collect(regimes))
             n = length(regimes)
             for (m, v) in results
-                err = m === :edit_one ? error_of(v.ans, ref, (t,)) :
+                err = m in (:edit_one, :fresh_one) ? error_of(v.ans, ref, (t,)) :
                     error_of(view(v.ans, 1:t), ref, 1:t, view(v.ans, t+1:t+n))
                 tally!(tl(m), t, err, v.exact)
             end
@@ -397,10 +402,23 @@ function run_stream(kind, steps, rep; check, warm_every, burn = 5, checkpoints =
 end
 
 # ── tables ───────────────────────────────────────────────────────────────────────────────────────
-const NAMES = (fresh = "fresh", warm = "warm", edit_all = "edit all", edit_one = "edit one",
+const NAMES = (fresh = "fresh", fresh_one = "fresh one", warm = "warm", edit_all = "edit all", edit_one = "edit one",
                edit_one_then_all = "edit one, then all")
-const ORDER = (:fresh, :warm, :edit_all, :edit_one, :edit_one_then_all)
+const ORDER = (:fresh, :fresh_one, :warm, :edit_all, :edit_one, :edit_one_then_all)
 q(x, p) = 1e3 * quantile(x, p)
+
+# One row per timed call, so that every number of the latency tables can be recomputed.
+function write_samples(path, runs)
+    mkpath(dirname(path))
+    open(path, "w") do io
+        println(io, "variant\trep\tstep\tevent\tmethod\tms\tbytes\tgc_ms\tcompile_ms\tmessages\trestored")
+        for (variant, samples) in runs, x in samples
+            @printf(io, "%s\t%d\t%d\t%s\t%s\t%.3f\t%d\t%.3f\t%.3f\t%d\t%d\n", variant, x.rep, x.t, x.event, x.method,
+                    1e3x.seconds, x.bytes, 1e3x.gcseconds, 1e3x.compileseconds, x.messages, x.restored)
+        end
+    end
+    println("\nsamples in ", path)
+end
 
 function correctness_table(title, variants)
     println("\n### ", title, ": correctness\n")
@@ -449,13 +467,14 @@ function event_table(title, samples, window)
 end
 
 function criterion_table(title, samples, window, reps)
-    println("\n### ", title, ": C2, steps $(first(window))–$(last(window)), per repetition (fresh time / method time)\n")
+    println("\n### ", title, ": C2, steps $(first(window))–$(last(window)), per repetition (time of the fresh solve asking the same / method time)\n")
     println("| method | ", join(("rep $r: median, p99" for r in 1:reps), " | "), " | faster |")
     println("|---|", "---|"^(reps + 1))
     of(m, r) = [x.seconds for x in samples if x.method === m && x.rep == r && x.t in window]
     for m in (:warm, :edit_all, :edit_one)
-        ratios = [(median(of(:fresh, r)) / median(of(m, r)), quantile(of(:fresh, r), 0.99) / quantile(of(m, r), 0.99)) for r in 1:reps]
-        println("| ", NAMES[m], " | ", join((@sprintf("%.2f, %.2f", a, b) for (a, b) in ratios), " | "), " | ",
+        base = m === :edit_one ? :fresh_one : :fresh
+        ratios = [(median(of(base, r)) / median(of(m, r)), quantile(of(base, r), 0.99) / quantile(of(m, r), 0.99)) for r in 1:reps]
+        println("| ", NAMES[m], " against ", NAMES[base], " | ", join((@sprintf("%.2f, %.2f", a, b) for (a, b) in ratios), " | "), " | ",
                 all(x -> min(x...) >= 2, ratios) ? "yes" : "no", " |")
     end
 end
@@ -498,7 +517,7 @@ end
 # The regime graphs with the two partial sensors, solved from scratch by one tree sweep: which steps of the stream can be.
 function partial_sensor_limit(N, switches)
     steps = stream(N, switches; seed = 2)
-    println("\n### Regimes with the partial sensors: one fresh tree sweep per step\n")
+    println("\n### Regimes with the partial sensors (another stream than the measured one): one fresh tree sweep per step\n")
     println("| variant | steps tried | solved | refused | first refused step | message |")
     println("|---|---|---|---|---|---|")
     for (kind, name) in ((:expand, "exact mixtures"), (:collapse, "BP"))
@@ -531,7 +550,7 @@ function main()
     burn = 8
     windows = SMOKE_T6 ? [9:20, 21:40] : [9:100, 101:200, 201:300, 301:400, 401:500, 501:600]
     checkpoints = SMOKE_T6 ? (20, 40) : (50, 100, 200, 300, 400, 500, 600)
-    swindows = SMOKE_T6 ? [9:20] : [9:20, 21:40, 41:60]
+    swindows = SMOKE_T6 ? [9:16, 17:20] : [9:20, 21:40, 41:50, 51:60]     # the last is the last sixth
     gauss = stream(N, Int[])
     regime = stream(Ns, switches; seed = 2, full = true)
     @printf("stream: %d steps, %d readings, events: %s\n", N, sum(s -> length(s.readings), gauss),
@@ -579,6 +598,9 @@ function main()
     # the last step that reads its own position, so that the appended step says something about the past
     restore_diagnostic(gauss, findlast(s -> any(r -> r.kind === :pos && r.step == s.t, s.readings), gauss))
     partial_sensor_limit(Ns, switches)
+    out = get(ENV, "OUT", joinpath(homedir(), ".cache", "lenticulum", "t6"))
+    write_samples(joinpath(out, SMOKE_T6 ? "samples_smoke.tsv" : "samples.tsv"),
+                  [("no regimes", samples), ("regimes, exact mixtures", sw[:expand][1]), ("regimes, BP", sw[:collapse][1])])
     @printf("\ntotal %.0f s\n", time() - t0)
 end
 abspath(PROGRAM_FILE) == (@__FILE__) && main()

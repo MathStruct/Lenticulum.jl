@@ -7,6 +7,7 @@
 > Implemented in `lib/ImplicitLayers.jl/src/neuralode.jl`; see [[neuralode]] and [[flow]].
 
 > Sources: Hairer, Lubich, Wanner, *Geometric Numerical Integration*, 2nd ed., II.3 (adjoint and symmetric methods); Chen, Rubanova, Bettencourt, Duvenaud, *Neural Ordinary Differential Equations*, NeurIPS 2018; Grathwohl, Chen, Bettencourt, Sutskever, Duvenaud, *FFJORD*, ICLR 2019; [DiffEqFlux.jl NeuralDELayers](https://docs.sciml.ai/DiffEqFlux/stable/layers/NeuralDELayers/)
+> tests: `lib/ImplicitLayers.jl/test/roundtrip.jl`, `sciml.jl`, `runtests.jl`; `tools/check_parked.py` (selected mathematical examples)
 >
 > Bibliography: [[Bibliography#^hairer2006geometric|Hairer et al. 2006]] · [[Bibliography#^chen2018neuralode|Chen et al. 2018]] · [[Bibliography#^grathwohl2019ffjord|Grathwohl et al. 2019]]
 >
@@ -59,14 +60,14 @@ solve tolerance and roundoff. The trait permits `ExactInversion` only for these 
 conservative whitelist of solver options. `assemble` also requires empty Lux state.
 This is discrete inverse accuracy, not exactness against the continuous flow. See [[flow]].
 
-Euler's round-trip residual is $O(h)$, with leading term $a^2Th$ for $z'=az$.
+Euler's relative round-trip residual $|z_1 - \Phi_h(\Phi_{-h}(z_1))|/|z_1|$ is $O(h)$, with leading term $a^2Th$ for $z'=az$.
 RK4 has $O(h^4)$ forward error and a corresponding round-trip bound, but this scalar linear
 round trip is actually $O(h^5)$: its step polynomial satisfies
 $R(x)R(-x)=1+x^6/72+x^8/576$. The measured doubling ratios are therefore 2 and 32; 16 belongs
 to RK4's forward error. [[neuralode]] §4.3 gives the derivation, tested convergence tolerances
 and the table from `lib/ImplicitLayers.jl/examples/flow_roundtrip.jl`.
 
-At $a=-5,T=1,N=50$, the script measures Euler's residual as 0.394994 (start point 20.9%
+At $a=-5,T=1,N=50$, the script measures Euler's relative residual as 0.394994 (start point 20.9%
 off), RK4's as $6.953127\times10^{-7}$; RK4 at $N=1$ gives 895.18. These are truncation
 errors, not merely floating-point effects.
 
@@ -81,7 +82,8 @@ $$
 \log p(z_1) = \log p(z_0) - \int_{t_0}^{t_1}\!\operatorname{tr}\,\partial_z f_\theta\,dt
 $$
 
-`flow_logdet` computes it, and the test suite checks it against a linear field where
+`flow_logdet` returns the integrated divergence $\Delta = \int_{t_0}^{t_1}\!\operatorname{tr}\,\partial_z f_\theta\,dt$
+(subtracted from $\log p(z_0)$), and the test suite checks it against a linear field where
 $\operatorname{tr}\partial_z f = \operatorname{tr}A$ is constant.
 
 > [!warning] Density transport is not implemented
@@ -94,8 +96,7 @@ $\operatorname{tr}\partial_z f = \operatorname{tr}A$ is constant.
 ### 5.1 Change dimension
 
 $z(t)$ lives in one space for all $t$, so `NeuralODEFactor` takes **one** `dim` and both
-channels share it. A NeuralODE cannot be an encoder that compresses. (It is also why §4 works
-at all — a change of variables needs a bijection between spaces of equal dimension.)
+channels share it. A compression requires an extra operation such as projection, whose inverse is generally set-valued. For $\dot z=az$ over one step of length $h$, the flow has log absolute determinant $ah$, whereas Euler gives $\log|1+ah|$ where invertible. At $ah=-1$ Euler collapses the line even though the flow remains invertible.
 
 `DEQFactor`'s two channels are independent spaces; this one's are the same space at two times.
 
@@ -109,10 +110,12 @@ for $a=-5,T=1$). This is absolute amplification, not that scalar map's relative 
 number. Even a symmetric method may invert its own map accurately while giving the wrong
 continuous initial point.
 
-SciMLSensitivity gradients remain LP-002. Its
-[`BacksolveAdjoint` docs](https://docs.sciml.ai/SciMLSensitivity/stable/manual/differential_equation_sensitivities/#SciMLSensitivity.BacksolveAdjoint)
-describe backward re-integration, the instability of reverse solutions and checkpointing.
-The extension here does not implement adjoints.
+`ImplicitLayersSciMLSensitivityExt` implements first-order endpoint sensitivities for
+`SciMLIntegrator(alg; sensealg=...)`, defaulting to `ForwardDiffSensitivity()` and accepting
+explicit adjoints such as `InterpolatingAdjoint` and `GaussAdjoint` ([[neuralode]], [[flow]]).
+Reverse-time instability still affects re-integrating adjoints such as
+[`BacksolveAdjoint`](https://docs.sciml.ai/SciMLSensitivity/stable/manual/differential_equation_sensitivities/#SciMLSensitivity.BacksolveAdjoint);
+`BacksolveAdjoint`, GPU paths and second-order flow sensitivities remain untested/unsupported.
 
 ### 5.3 Let you touch the trajectory in between
 

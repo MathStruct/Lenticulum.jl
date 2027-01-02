@@ -117,15 +117,11 @@ interconnect with the plant, restricting the joint behaviour to what you want.
 > A block diagram with a feedback arrow and a factor graph with a shared variable are the same
 > object. The arrow is a choice of representation; the shared variable is the system.
 
-Which means the controller/plant loop, in this project's terms, is *two factors sharing two
-variables* — and nothing about that is hard. The vault demonstrated exactly this shape
-already, and found it loopy in the graph-theoretic sense: the resistive divider in
-[[ModelingToolkit as an Acausal Relation]] §6 is a three-factor cycle, and the finding
-there was that message passing handles it badly compared to a direct solve.
-
-So the difficulty with control in Lenticulum is not the feedback. It is that a loopy graph
-gets exact means and wrong variances ([[Loopy Message Passing]]), which for a controller means
-your gains are right and your confidence in them is not.
+Two factors sharing two variables already form an incidence cycle. The resistive divider in
+[[ModelingToolkit as an Acausal Relation]] §7 is another example of a loop. In that test,
+Gaussian BP recovers the means but misestimates the variances ([[constraint]] §4.3).
+A controller that uses those variances may therefore choose different gains.
+Check the relevant moments against a joint solve before trusting convergence.
 
 ## 5. Active inference: the case that fits
 

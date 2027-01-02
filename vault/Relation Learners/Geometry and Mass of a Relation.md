@@ -164,6 +164,8 @@ $$
 factors of the residual and the precision are continuous (§3). Geometry: judge $r$ by its zeros, on every branch and without weights. Mass: judge $\rho$, or $q$ if $\log J$ is in the energy; an energy without it learns $U=-\log q-\log J$, whose shape depends on the arbitrary scale of the residual. It is an **expectation**, not tested, that training is easier
 in the form of this section, since $U$ then does not have to follow $J$. $J$ needs the derivative of the residual in the forward pass.
 
+[[Residual Measures and Branch Weights]] treats the same weights for a residual with a declared base measure, with a two-root example.
+
 ## 7. What is not covered
 
 - Not in Lean: the area formula, the coarea formula for a nonlinear residual, the statements in terms of $\mathcal H^{n-m}$, Hadamard's lemma, and the leading order of the ridge shift.
