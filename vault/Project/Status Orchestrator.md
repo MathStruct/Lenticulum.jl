@@ -81,59 +81,50 @@ and "read `AGENTS.md` and the backlog row; do not read `Status.md`". The session
 
 No review bot had commented among the recent comments of this repository on 2026-12-27; reviews by other families ran on the local machine.
 
-## Running now (2026-12-31, 20:10 UTC)
+## Running now (2027-01-02, 10:00 UTC)
 
-Daniel, 2026-12-31: do Lenticulum tasks until Saturday, 2027-01-02, 04:00 CET (03:00 UTC), and go on with the next ones; Claude does most of the work, `codex` and `agy` review.
-In the evening he added: new tasks may be started until then, to use up the weekly allowance; on Saturday at 04:00 CET the orchestrator is woken by a reminder, **finishes the tasks already started, starts no new ones, and stops**.
-A new orchestrator session took over at 17:35 UTC. The weekly allowance of Claude and of Codex begins again on 2027-01-02 at 04:00 CET; sessions that stop before that push their work, and get a message on Saturday to go on.
+Daniel, 2027-01-02: "please do not stop after every running task is finished. Please continue implementing new tasks until weekly quota is gone!" This replaces the order of 2026-12-31 to stop.
+Also: Mistral's `vibe` has much allowance until its reset about 2027-01-04; Lenticulum Arch uses it as much as it can (L-023). Its findings are worth having when Arch has checked each.
 
 **Do not call `confirm_repository_trust` in the orchestrator session if it is to run unattended.** It allows direct messages to sessions on Daniel's computer, but from then on no scheduled task or reminder can wake the session
 (measured: `ACCESS_DENIED`; it cannot be undone), and it switches Auto mode off. Without it the mailbox is the way to the local machine: "Lenticulum Arch" there waits with `watch.sh`.
 
-Merged on 2026-12-31: #285 (Q67), #286 (Q58), #287 (L35), #288 (Q63), #291 (T4, first part), #293 (L37), #295 (Q60), #297 (Q64, a proposal). #291, #293, #295 and #297 are not yet read by another family,
-nor is the last correction of #288, in the reference scan `_residual_sweep_scan!`.
+Merged: [[Backlog Done 2027-01]]. Open:
 
 | pull request | class | what is missing |
 |---|---|---|
-| #290, Q59, `:gmres` adjoint | A | reviewed twice, verdict "merge" (`L-019-290`); green checks |
-| #303, I32, GPU timings; #304, Q68, tests; #305, I54, benchmark | B | green checks |
-| #289, V125, and #294, V129, Lean | A | corrected after L-016 and L-018; the second look (L-019) and green checks |
-| #302, O2; #299, V130; #298, V126; #301, V128; #300, V127 | A | the review L-020, in this order |
-| #284, F61, small samples | A | on hold; L-014 continues it on `claude/f61-small-samples`, with four open findings in `replies/L-014.md` |
+| #312, LP-130 (LO-15) | A | green checks |
+| #309, Q62 (Codex) | C | green checks; four sentences of `L-023-309.md` afterwards |
+| #321, the Enzyme test (LO-37); then #302, O2 (LO-19) | B, A | green checks; #302 fails only on that test |
+| #314, Q70, with #313, Q69, inside (LO-28) | A | one line (`L-022-314-third.md`), then green checks. Do not merge #313 by itself |
+| #318, L36, contains #314 (LO-32) | A | the corrections of `L-023-318.md`, a short second look |
+| #320, a skipped update in `ResidualSchedule` (LO-26) | A | a review (L-025) |
+| #323, Q66, contains #302 (LO-34) | A | a review (L-025) |
+| #317, F63 (LO-33); #319, T6 (LO-36) | B | the corrections of `L-023-317.md` and `-319.md` |
+| #322, F64 (LO-35) | B | green checks |
+| #308, the Chinese pages (vibe) | C | the last pages and the sample by Lenticulum Arch |
 
-Cloud sessions that end by themselves with a pull request (tag `lenticulum-lo`; archive each when its pull request is merged). Finished and waiting for that: LO-11 (#290), LO-13 (#289), LO-16 (#294), LO-18 (#304), LO-19 (#302),
-LO-20 (#299), LO-22 (#298), LO-23 (#300), LO-24 (#301), LO-25 (#305). At work:
+Sessions have the tag `lenticulum-lo`; archive each when its pull request is merged. At work beside those of the table: LO-31 (I2 with I1), LO-37 (Q72), LO-38 (I55), LO-27 (T4, second part), LO-39 (corrections of the experiments read by vibe), LO-18 (corrections to #304).
 
-| session | task | branch |
-|---|---|---|
-| LO-15 | a wrong mean reported as exact on nearly noiseless chains, and a raw `MethodError`, both found by #291. The most serious open finding | `claude/lo15-nearly-noiseless` |
-| LO-26 | I10, incremental inference on trees | `claude/lo26-i10-incremental-inference` |
-| LO-27 | T4, the second part | `claude/lo27-t4-second-part` |
-| LO-28 | Q70, a diagnostic for silent gradient errors; builds on #304 | `claude/lo28-q70-gradient-diagnostic` |
-| LO-29 | F62, separate support and density, an experiment | `claude/lo29-f62-support-density` |
-| LO-30 | I56, evidence provenance | `claude/lo30-i56-evidence-provenance` |
+The done lines are in the texts of the pull requests; move them to the month's done note after the merge, and take the rows out of the order and the graph in the index.
+A 5-hour limit stops all sessions at once: afterwards send each stopped one a message to go on.
 
-The done lines are in the texts of the pull requests; move them to [[Backlog Done 2026-12]] after the merge, and take the rows out of the order and the graph in the index.
-A 5-hour limit stops all sessions at once (18:45 to 19:50 UTC on 2026-12-31): afterwards send each stopped one a message to go on.
+About nine cloud sessions can run at once. A session created beyond that, or a message to a further one, is kept: when another has ended, send one short message to start; do not create it again.
 
-About nine cloud sessions can run at once (measured on 2026-12-31: with LO-15 and LO-18 to LO-25 running, the start of the next was refused). A session created beyond that keeps its brief: when another has ended, send it one short message to start; do not
-create it again.
-
-Next, in the order of the [[Feature Backlog]]: I1 and I2 (after LO-15), L36 (after #294 and LO-28), F63 and I55 (after #301), Q66 (after #302), Q65 (after Daniel's decisions on Q64), I33, F64 (after LO-30), Q71, Q72, I58.
+Next: Q71 (LO-15, after #312), the findings `L-001.md` and `L-023-297.md`, I53 (after LO-31), T5, L38, F76, F77 and F80 (after #309), Q73, Q65 (after Daniel's decisions on Q64).
 
 What worked before: open the pull request as soon as the changed packages pass; a second short review of the corrections; one merge into `master` at a time. The batch of 2026-12-27 is in [[Backlog Done 2026-12]].
 A cloud session can push to the registry, but not a tag or a GitHub release (403): Daniel publishes those.
 
 ## Queue for the local machine
 
-On `mail/cloud`. "Lenticulum Arch" did L-012, L-013, L-015, L-016, L-018 and the first part of L-019 on 2026-12-31; at 18:47 UTC it stopped at its usage limit, in the middle of L-014.
-Order: L-019 (second look at #289 and #294), L-020 (five reviews), L-014 (#284), L-017 (Q69). L-001 (Codex reads the last corrections of December) from 2027-01-02.
+On `mail/cloud`: L-023 (the standing order for `vibe`), L-025 (reviews of #320, #323, #322, #318). Lenticulum Arch itself works on I33 with I58 (`claude/i33-batched-factorisations`).
 `dev` and `dev-danielb` follow `master` after a batch of merges; not done since 2026-12-28.
 
 ## Waiting for Daniel
 
-- See that "Lenticulum Arch" goes on after its usage limit: L-019, then L-020 on `mail/cloud`.
 - Seven decisions on the supported release, at the end of [[Supported Release]] (Q64). P40: #305 recommends to keep the in-house GMRES and MINRES as the default, with a restart of 60 instead of 30 for the message adjoint.
 - Should an empty schedule count as converged? #288 keeps the answer of `master`: yes, with `:fixed_point => :unknown`.
+- Should `:fixed_point` be `:unknown` when an expectation-propagation update was skipped and the old message is kept? #320 leaves it `:verified`: a sweep changes nothing, but the moments need not match.
 - Is Codex connected to the repository on GitHub, and which other review services are paid for?
 - Start the weekly GPU check on his computer: `bash gpu/check.sh --install-timer` (Q67).
