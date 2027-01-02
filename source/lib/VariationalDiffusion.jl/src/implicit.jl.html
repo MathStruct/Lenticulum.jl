@@ -20,7 +20,7 @@
         list.scrollTop = top - list.clientHeight / 3
       }
     }
-  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">implicit.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/implicit.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/dc4ca93ea7b3803e9b0aac1458dfe9efd6fea0a4/lib/VariationalDiffusion.jl/src/implicit.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">implicit.jl</h1></header><article class="popover-hint"><p class="source-place"><code>lib/VariationalDiffusion.jl/src/implicit.jl</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/f1fee2bfc56614ad7d4ca8f9d8daeb862cd1acf6/lib/VariationalDiffusion.jl/src/implicit.jl">in the repository</a></p><style>.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s032F629ECBFF{color:light-dark(#032F62,#9ECBFF)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}</style><pre class="source"><code data-language="julia" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="s6A737D6A737D"># ---------------------------------------------------------------------------</b></span>
 <span data-line id="l2"><b class="s6A737D6A737D"># A diffusion model as an implicit learner: a relation R_θ ⊂ Z, inference by root-finding on</b></span>
 <span data-line id="l3"><b class="s6A737D6A737D"># a residual field, and backpropagation by the adjoint (implicit function theorem).</b></span>
 <span data-line id="l4"><b class="s6A737D6A737D">#</b></span>
@@ -751,173 +751,175 @@
 <span data-line id="l729"><b class="s032F629ECBFF">With `generators`, the known symmetries of the query as in [`implicit_infer`](@ref), the answer is one of an</b></span>
 <span data-line id="l730"><b class="s032F629ECBFF">orbit and ``J_{FF}`` is singular along it. A readout ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ell`` that is the same on the whole orbit still has a</b></span>
 <span data-line id="l731"><b class="s032F629ECBFF">gradient, from the adjoint across the orbit. Throws if `z̄` has a part along the orbit: then ``</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">ell`` is not</b></span>
-<span data-line id="l732"><b class="s032F629ECBFF">invariant. A `z̄` without one does not prove that it is.</b></span>
-<span data-line id="l733"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l734"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">implicit_pullback</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, sol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolution</b>, z₀, ρ, z̄, ps, st;</span>
-<span data-line id="l735">                           linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>(), generators <b class="sD73A49F97583">=</b> (),</span>
-<span data-line id="l736">                           allow_unstable<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
-<span data-line id="l737">    <b class="s6A737D6A737D"># first: a non-root is refused even when an unstable branch is asked for</b></span>
-<span data-line id="l738">    sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
-<span data-line id="l739">        <b class="s032F629ECBFF">&quot;implicit_pullback at a non-converged state (residual </b><b class="s005CC579B8FF">$(sol</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">residual)</b><b class="s032F629ECBFF">): the implicit &quot; </b><b class="sD73A49F97583">*</b></span>
-<span data-line id="l740">        <b class="s032F629ECBFF">&quot;function theorem does not apply. Re-solve, or use an unrolled/one-step surrogate.&quot;</b>))</span>
-<span data-line id="l741">    z <b class="sD73A49F97583">=</b> sol<b class="sD73A49F97583">.</b>z</span>
-<span data-line id="l742">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
-<span data-line id="l743">    λF <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(generators) <b class="sD73A49F97583">?</b></span>
-<span data-line id="l744">         <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">_adjoint_solve</b>(linsolve, m, z, ρ, z̄[free], ps, st; stable <b class="sD73A49F97583">=</b> sol<b class="sD73A49F97583">.</b>stable, allow_unstable) <b class="sD73A49F97583">:</b></span>
-<span data-line id="l745">         <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">_adjoint_across</b>(linsolve, m, sol, z₀, ρ, z̄[free], ps, st, generators; allow_unstable)</span>
-<span data-line id="l746">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_implicit_cotangents</b>(m, z, z₀, ρ, z̄, λF, free, ps, st)</span>
-<span data-line id="l747"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l748"></span>
-<span data-line id="l749"><b class="s6A737D6A737D"># Specialize the buffer writes on the actual adjoint type, including for iterative solves.</b></span>
-<span data-line id="l750"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_implicit_cotangents</b>(m, z, z₀, ρ, z̄, λF, free, ps, st)</span>
-<span data-line id="l751">    clamped <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b>free</span>
-<span data-line id="l752">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(z), <b class="s005CC579B8FF">eltype</b>(z₀), <b class="s005CC579B8FF">eltype</b>(z̄), <b class="s005CC579B8FF">_precision_eltype</b>(ρ), <b class="s005CC579B8FF">eltype</b>(λF)))</span>
-<span data-line id="l753">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill!</b>(<b class="s005CC579B8FF">similar</b>(z, T), <b class="s005CC579B8FF">zero</b>(T)); λ[free] .<b class="sD73A49F97583">=</b> λF</span>
-<span data-line id="l754"></span>
-<span data-line id="l755">    ps̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_params_cotangent</b>(m, z, λ, ps, st)</span>
+<span data-line id="l732"><b class="s032F629ECBFF">invariant. A `z̄` without one does not prove that it is. The cotangents are derivatives for changes of `z₀`, `ρ`</b></span>
+<span data-line id="l733"><b class="s032F629ECBFF">and the parameters that keep the symmetry. For other changes there is no guarantee that they are, and they can depend on</b></span>
+<span data-line id="l734"><b class="s032F629ECBFF">which point of the orbit `sol` is.</b></span>
+<span data-line id="l735"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l736"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">implicit_pullback</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractImplicitRelation</b>, sol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitSolution</b>, z₀, ρ, z̄, ps, st;</span>
+<span data-line id="l737">                           linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>(), generators <b class="sD73A49F97583">=</b> (),</span>
+<span data-line id="l738">                           allow_unstable<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>)</span>
+<span data-line id="l739">    <b class="s6A737D6A737D"># first: a non-root is refused even when an unstable branch is asked for</b></span>
+<span data-line id="l740">    sol<b class="sD73A49F97583">.</b>converged <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l741">        <b class="s032F629ECBFF">&quot;implicit_pullback at a non-converged state (residual </b><b class="s005CC579B8FF">$(sol</b><b class="sD73A49F97583">.</b><b class="s005CC579B8FF">residual)</b><b class="s032F629ECBFF">): the implicit &quot; </b><b class="sD73A49F97583">*</b></span>
+<span data-line id="l742">        <b class="s032F629ECBFF">&quot;function theorem does not apply. Re-solve, or use an unrolled/one-step surrogate.&quot;</b>))</span>
+<span data-line id="l743">    z <b class="sD73A49F97583">=</b> sol<b class="sD73A49F97583">.</b>z</span>
+<span data-line id="l744">    free <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b><b class="s005CC579B8FF">isinf</b>.(ρ)</span>
+<span data-line id="l745">    λF <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">isempty</b>(generators) <b class="sD73A49F97583">?</b></span>
+<span data-line id="l746">         <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">_adjoint_solve</b>(linsolve, m, z, ρ, z̄[free], ps, st; stable <b class="sD73A49F97583">=</b> sol<b class="sD73A49F97583">.</b>stable, allow_unstable) <b class="sD73A49F97583">:</b></span>
+<span data-line id="l747">         <b class="sD73A49F97583">-</b><b class="s005CC579B8FF">_adjoint_across</b>(linsolve, m, sol, z₀, ρ, z̄[free], ps, st, generators; allow_unstable)</span>
+<span data-line id="l748">    <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">_implicit_cotangents</b>(m, z, z₀, ρ, z̄, λF, free, ps, st)</span>
+<span data-line id="l749"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l750"></span>
+<span data-line id="l751"><b class="s6A737D6A737D"># Specialize the buffer writes on the actual adjoint type, including for iterative solves.</b></span>
+<span data-line id="l752"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_implicit_cotangents</b>(m, z, z₀, ρ, z̄, λF, free, ps, st)</span>
+<span data-line id="l753">    clamped <b class="sD73A49F97583">=</b> .<b class="sD73A49F97583">!</b>free</span>
+<span data-line id="l754">    T <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">float</b>(<b class="s005CC579B8FF">promote_type</b>(<b class="s005CC579B8FF">eltype</b>(z), <b class="s005CC579B8FF">eltype</b>(z₀), <b class="s005CC579B8FF">eltype</b>(z̄), <b class="s005CC579B8FF">_precision_eltype</b>(ρ), <b class="s005CC579B8FF">eltype</b>(λF)))</span>
+<span data-line id="l755">    λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">fill!</b>(<b class="s005CC579B8FF">similar</b>(z, T), <b class="s005CC579B8FF">zero</b>(T)); λ[free] .<b class="sD73A49F97583">=</b> λF</span>
 <span data-line id="l756"></span>
-<span data-line id="l757">    z̄₀ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(λ)</span>
-<span data-line id="l758">    z̄₀[free] .<b class="sD73A49F97583">= .-</b>(ρ[free] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">.*</b> λF</span>
-<span data-line id="l759">    <b class="s005CC579B8FF">any</b>(clamped) <b class="sD73A49F97583">&amp;&amp;</b> (z̄₀[clamped] .<b class="sD73A49F97583">=</b> z̄[clamped] <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">prior_vjp</b>(m, z, λ, ps, st)[clamped])   <b class="s6A737D6A737D"># J_FCᵀλ</b></span>
-<span data-line id="l760">    ρ̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(λ)</span>
-<span data-line id="l761">    ρ̄[free] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.*</b> ρ[free] <b class="sD73A49F97583">.*</b> (z[free] <b class="sD73A49F97583">.-</b> z₀[free]) <b class="sD73A49F97583">.*</b> λF</span>
-<span data-line id="l762">    <b class="sD73A49F97583">return</b> (z₀ <b class="sD73A49F97583">=</b> z̄₀, ρ <b class="sD73A49F97583">=</b> ρ̄, ps <b class="sD73A49F97583">=</b> ps̄)</span>
-<span data-line id="l763"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l764"></span>
-<span data-line id="l765"><b class="s6A737D6A737D"># (∂_θ g)ᵀ λ: the parameter part of the adjoint, one VJP per node (per noise level when batched)</b></span>
-<span data-line id="l766"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_params_cotangent</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion</b>, z, λ, ps, st)</span>
-<span data-line id="l767">    ps̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_zero</b>(ps)</span>
-<span data-line id="l768">    <b class="s005CC579B8FF">_hasparams</b>(ps) <b class="sD73A49F97583">|| return</b> ps̄</span>
-<span data-line id="l769">    <b class="sD73A49F97583">for</b> grp <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">_groups</b>(m)</span>
-<span data-line id="l770">        t <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>t[<b class="s005CC579B8FF">first</b>(grp)]</span>
-<span data-line id="l771">        X <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_group_input</b>(m, z, grp)</span>
-<span data-line id="l772">        _, _, λc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_coefs</b>(m, t)</span>
-<span data-line id="l773">        τ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_times</b>(m, t)</span>
-<span data-line id="l774">        <b class="sD73A49F97583">if</b> m<b class="sD73A49F97583">.</b>batched                    <b class="s6A737D6A737D"># the node weights go into the cotangent, one per column</b></span>
-<span data-line id="l775">            g <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">epsilon_vjp_params</b>(m<b class="sD73A49F97583">.</b>predictor, X, τ, ps, st, (λc <b class="sD73A49F97583">.*</b> λ) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">transpose</b>(m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>w[grp]))</span>
-<span data-line id="l776">            ps̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_axpy</b>(<b class="s005CC579B8FF">1</b>, g, ps̄)</span>
-<span data-line id="l777">        <b class="sD73A49F97583">else</b></span>
-<span data-line id="l778">            g <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">epsilon_vjp_params</b>(m<b class="sD73A49F97583">.</b>predictor, X, τ, ps, st, λc <b class="sD73A49F97583">.*</b> λ)</span>
-<span data-line id="l779">            ps̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_axpy</b>(m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>w[<b class="s005CC579B8FF">only</b>(grp)], g, ps̄)</span>
-<span data-line id="l780">        <b class="sD73A49F97583">end</b></span>
-<span data-line id="l781">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l782">    <b class="sD73A49F97583">return</b> ps̄</span>
-<span data-line id="l783"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l784"></span>
-<span data-line id="l785"><b class="s6A737D6A737D"># --- As a factor&#039;s inversion ----------------------------------------------------</b></span>
+<span data-line id="l757">    ps̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_params_cotangent</b>(m, z, λ, ps, st)</span>
+<span data-line id="l758"></span>
+<span data-line id="l759">    z̄₀ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(λ)</span>
+<span data-line id="l760">    z̄₀[free] .<b class="sD73A49F97583">= .-</b>(ρ[free] <b class="sD73A49F97583">.^ </b><b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">.*</b> λF</span>
+<span data-line id="l761">    <b class="s005CC579B8FF">any</b>(clamped) <b class="sD73A49F97583">&amp;&amp;</b> (z̄₀[clamped] .<b class="sD73A49F97583">=</b> z̄[clamped] <b class="sD73A49F97583">.+ </b><b class="s005CC579B8FF">prior_vjp</b>(m, z, λ, ps, st)[clamped])   <b class="s6A737D6A737D"># J_FCᵀλ</b></span>
+<span data-line id="l762">    ρ̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">zero</b>(λ)</span>
+<span data-line id="l763">    ρ̄[free] .<b class="sD73A49F97583">= </b><b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">.*</b> ρ[free] <b class="sD73A49F97583">.*</b> (z[free] <b class="sD73A49F97583">.-</b> z₀[free]) <b class="sD73A49F97583">.*</b> λF</span>
+<span data-line id="l764">    <b class="sD73A49F97583">return</b> (z₀ <b class="sD73A49F97583">=</b> z̄₀, ρ <b class="sD73A49F97583">=</b> ρ̄, ps <b class="sD73A49F97583">=</b> ps̄)</span>
+<span data-line id="l765"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l766"></span>
+<span data-line id="l767"><b class="s6A737D6A737D"># (∂_θ g)ᵀ λ: the parameter part of the adjoint, one VJP per node (per noise level when batched)</b></span>
+<span data-line id="l768"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_params_cotangent</b>(m<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitDiffusion</b>, z, λ, ps, st)</span>
+<span data-line id="l769">    ps̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_zero</b>(ps)</span>
+<span data-line id="l770">    <b class="s005CC579B8FF">_hasparams</b>(ps) <b class="sD73A49F97583">|| return</b> ps̄</span>
+<span data-line id="l771">    <b class="sD73A49F97583">for</b> grp <b class="sD73A49F97583">in </b><b class="s005CC579B8FF">_groups</b>(m)</span>
+<span data-line id="l772">        t <b class="sD73A49F97583">=</b> m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>t[<b class="s005CC579B8FF">first</b>(grp)]</span>
+<span data-line id="l773">        X <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_group_input</b>(m, z, grp)</span>
+<span data-line id="l774">        _, _, λc <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_coefs</b>(m, t)</span>
+<span data-line id="l775">        τ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_node_times</b>(m, t)</span>
+<span data-line id="l776">        <b class="sD73A49F97583">if</b> m<b class="sD73A49F97583">.</b>batched                    <b class="s6A737D6A737D"># the node weights go into the cotangent, one per column</b></span>
+<span data-line id="l777">            g <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">epsilon_vjp_params</b>(m<b class="sD73A49F97583">.</b>predictor, X, τ, ps, st, (λc <b class="sD73A49F97583">.*</b> λ) <b class="sD73A49F97583">* </b><b class="s005CC579B8FF">transpose</b>(m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>w[grp]))</span>
+<span data-line id="l778">            ps̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_axpy</b>(<b class="s005CC579B8FF">1</b>, g, ps̄)</span>
+<span data-line id="l779">        <b class="sD73A49F97583">else</b></span>
+<span data-line id="l780">            g <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">epsilon_vjp_params</b>(m<b class="sD73A49F97583">.</b>predictor, X, τ, ps, st, λc <b class="sD73A49F97583">.*</b> λ)</span>
+<span data-line id="l781">            ps̄ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_axpy</b>(m<b class="sD73A49F97583">.</b>nodes<b class="sD73A49F97583">.</b>w[<b class="s005CC579B8FF">only</b>(grp)], g, ps̄)</span>
+<span data-line id="l782">        <b class="sD73A49F97583">end</b></span>
+<span data-line id="l783">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l784">    <b class="sD73A49F97583">return</b> ps̄</span>
+<span data-line id="l785"><b class="sD73A49F97583">end</b></span>
 <span data-line id="l786"></span>
-<span data-line id="l787"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l788"><b class="s032F629ECBFF">    ImplicitProx(nodes; λ = nothing, tol = nothing, maxiters = 200, step = 0.05, message = :point,</b></span>
-<span data-line id="l789"><b class="s032F629ECBFF">                 batched = false, linsolve = DenseSolve(), evidence = :polarity, nstarts = 16, spread = 1.0,</b></span>
-<span data-line id="l790"><b class="s032F629ECBFF">                 generators = [])</b></span>
-<span data-line id="l791"></span>
-<span data-line id="l792"><b class="s032F629ECBFF">The deterministic implicit solver as a [`DiffusionFactor`](@ref)&#039;s inversion, in place of</b></span>
-<span data-line id="l793"><b class="s032F629ECBFF">[`REDDiff`](@ref):</b></span>
-<span data-line id="l794"></span>
-<span data-line id="l795"><b class="s032F629ECBFF">```julia</b></span>
-<span data-line id="l796"><b class="s032F629ECBFF">f = DiffusionFactor((x = 1, y = 1), pred; prox = ImplicitProx(field_nodes(rng, 2)))</b></span>
-<span data-line id="l797"><b class="s032F629ECBFF">```</b></span>
-<span data-line id="l798"></span>
-<span data-line id="l799"><b class="s032F629ECBFF">Inversion is then [`implicit_infer`](@ref) on the factor&#039;s state space with the polarity&#039;s</b></span>
-<span data-line id="l800"><b class="s032F629ECBFF">precisions (`Inf` = hard clamp). Compared with RED-Diff it is deterministic, it reports</b></span>
-<span data-line id="l801"><b class="s032F629ECBFF">convergence and stability ([`implicit_solution`](@ref)), its free energy is deterministic, and it</b></span>
-<span data-line id="l802"><b class="s032F629ECBFF">has a backward pass ([`implicit_factor_pullback`](@ref)). `nodes` must have the factor&#039;s state</b></span>
-<span data-line id="l803"><b class="s032F629ECBFF">dimension.</b></span>
-<span data-line id="l804"></span>
-<span data-line id="l805"><b class="s032F629ECBFF">`message` chooses what `invert` and `factor_message` return on the target channel:</b></span>
-<span data-line id="l806"><b class="s032F629ECBFF">- `:point` — a `DiracBelief` at the answer;</b></span>
-<span data-line id="l807"><b class="s032F629ECBFF">- `:gaussian` — a `GaussianBelief` from the Laplace approximation at the answer</b></span>
-<span data-line id="l808"><b class="s032F629ECBFF">  ([`laplace_belief`](@ref)): the posterior marginal from `invert`, and from `factor_message`</b></span>
-<span data-line id="l809"><b class="s032F629ECBFF">  the same with the target&#039;s own anchor divided out, so that a variable does not count its</b></span>
-<span data-line id="l810"><b class="s032F629ECBFF">  incoming belief twice;</b></span>
-<span data-line id="l811"><b class="s032F629ECBFF">- `:mixture` — a `MixtureBelief`, one Laplace component per basin ([`implicit_mixture`](@ref)).</b></span>
-<span data-line id="l812"></span>
-<span data-line id="l813"><b class="s032F629ECBFF">`λ` weights the prior term ([`ImplicitDiffusion`](@ref)). Left at `nothing`, the</b></span>
-<span data-line id="l814"><b class="s032F629ECBFF">[`DiffusionFactor`](@ref) that receives the inversion chooses it from its predictor&#039;s schedule:</b></span>
-<span data-line id="l815"><b class="s032F629ECBFF">[`density_lambda`](@ref)`(schedule, nodes)` for `:gaussian` and `:mixture` messages, whose</b></span>
-<span data-line id="l816"><b class="s032F629ECBFF">covariances are then calibrated in data units, and `1` for `:point` messages. A `λ` given</b></span>
-<span data-line id="l817"><b class="s032F629ECBFF">explicitly is kept; a non-point message whose `λ` is more than a factor 2 from `density_lambda`</b></span>
-<span data-line id="l818"><b class="s032F629ECBFF">warns once that its covariances are off by that ratio.</b></span>
-<span data-line id="l819"></span>
-<span data-line id="l820"><b class="s032F629ECBFF">`tol` is the solver&#039;s tolerance. Left at `nothing`, every solve uses [`default_tolerance`](@ref) of its own arithmetic,</b></span>
-<span data-line id="l821"><b class="s032F629ECBFF">``10^{-9}`` in Float64 and about ``3.6</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">cdot10^{-6}`` in Float32, which could not reach ``10^{-9}``, and allows for the rounding of</b></span>
-<span data-line id="l822"><b class="s032F629ECBFF">precise evidence (`evidence_ulps` of [`implicit_infer`](@ref)). An explicit `tol` is met by the whole residual.</b></span>
-<span data-line id="l823"></span>
-<span data-line id="l824"><b class="s032F629ECBFF">`evidence` chooses where the precision of a channel comes from:</b></span>
-<span data-line id="l825"><b class="s032F629ECBFF">- `:polarity` — from the polarity. In a graph that means a hard clamp at the mean of each incoming</b></span>
-<span data-line id="l826"><b class="s032F629ECBFF">  belief, and an anchor of precision 1 around 0 on every channel without one;</b></span>
-<span data-line id="l827"><b class="s032F629ECBFF">- `:belief` — from the beliefs. A channel without a belief is free, a Gaussian belief counts with its</b></span>
-<span data-line id="l828"><b class="s032F629ECBFF">  own precision, and a `DiracBelief` is a hard clamp (on the target it is only the starting point).</b></span>
-<span data-line id="l829"><b class="s032F629ECBFF">  Precisions written into the polarity are not read. A belief the solver cannot use as evidence throws:</b></span>
-<span data-line id="l830"><b class="s032F629ECBFF">  one without a mean, or one correlated within a channel. A `MixtureBelief` is evidence too if `message = :mixture`</b></span>
-<span data-line id="l831"><b class="s032F629ECBFF">  and the predictor has an energy: the query runs once for each of its components. Answers that are not stable throw as well.</b></span>
-<span data-line id="l832"></span>
-<span data-line id="l833"><b class="s032F629ECBFF">With `:belief` a mixture message may have components that are improper once the target&#039;s own evidence</b></span>
-<span data-line id="l834"><b class="s032F629ECBFF">is divided out. Weights are then undefined, and the message is the one of expectation propagation:</b></span>
-<span data-line id="l835"><b class="s032F629ECBFF">the Gaussian with the moments of the mixture, divided by the evidence, possibly improper. An answer</b></span>
-<span data-line id="l836"><b class="s032F629ECBFF">more than `100spread` wide throws, because then the evidence leaves a direction free.</b></span>
-<span data-line id="l837"></span>
-<span data-line id="l838"><b class="s032F629ECBFF">`nstarts` and `spread` are the random starts of a `:mixture` message ([`implicit_roots`](@ref)).</b></span>
+<span data-line id="l787"><b class="s6A737D6A737D"># --- As a factor&#039;s inversion ----------------------------------------------------</b></span>
+<span data-line id="l788"></span>
+<span data-line id="l789"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l790"><b class="s032F629ECBFF">    ImplicitProx(nodes; λ = nothing, tol = nothing, maxiters = 200, step = 0.05, message = :point,</b></span>
+<span data-line id="l791"><b class="s032F629ECBFF">                 batched = false, linsolve = DenseSolve(), evidence = :polarity, nstarts = 16, spread = 1.0,</b></span>
+<span data-line id="l792"><b class="s032F629ECBFF">                 generators = [])</b></span>
+<span data-line id="l793"></span>
+<span data-line id="l794"><b class="s032F629ECBFF">The deterministic implicit solver as a [`DiffusionFactor`](@ref)&#039;s inversion, in place of</b></span>
+<span data-line id="l795"><b class="s032F629ECBFF">[`REDDiff`](@ref):</b></span>
+<span data-line id="l796"></span>
+<span data-line id="l797"><b class="s032F629ECBFF">```julia</b></span>
+<span data-line id="l798"><b class="s032F629ECBFF">f = DiffusionFactor((x = 1, y = 1), pred; prox = ImplicitProx(field_nodes(rng, 2)))</b></span>
+<span data-line id="l799"><b class="s032F629ECBFF">```</b></span>
+<span data-line id="l800"></span>
+<span data-line id="l801"><b class="s032F629ECBFF">Inversion is then [`implicit_infer`](@ref) on the factor&#039;s state space with the polarity&#039;s</b></span>
+<span data-line id="l802"><b class="s032F629ECBFF">precisions (`Inf` = hard clamp). Compared with RED-Diff it is deterministic, it reports</b></span>
+<span data-line id="l803"><b class="s032F629ECBFF">convergence and stability ([`implicit_solution`](@ref)), its free energy is deterministic, and it</b></span>
+<span data-line id="l804"><b class="s032F629ECBFF">has a backward pass ([`implicit_factor_pullback`](@ref)). `nodes` must have the factor&#039;s state</b></span>
+<span data-line id="l805"><b class="s032F629ECBFF">dimension.</b></span>
+<span data-line id="l806"></span>
+<span data-line id="l807"><b class="s032F629ECBFF">`message` chooses what `invert` and `factor_message` return on the target channel:</b></span>
+<span data-line id="l808"><b class="s032F629ECBFF">- `:point` — a `DiracBelief` at the answer;</b></span>
+<span data-line id="l809"><b class="s032F629ECBFF">- `:gaussian` — a `GaussianBelief` from the Laplace approximation at the answer</b></span>
+<span data-line id="l810"><b class="s032F629ECBFF">  ([`laplace_belief`](@ref)): the posterior marginal from `invert`, and from `factor_message`</b></span>
+<span data-line id="l811"><b class="s032F629ECBFF">  the same with the target&#039;s own anchor divided out, so that a variable does not count its</b></span>
+<span data-line id="l812"><b class="s032F629ECBFF">  incoming belief twice;</b></span>
+<span data-line id="l813"><b class="s032F629ECBFF">- `:mixture` — a `MixtureBelief`, one Laplace component per basin ([`implicit_mixture`](@ref)).</b></span>
+<span data-line id="l814"></span>
+<span data-line id="l815"><b class="s032F629ECBFF">`λ` weights the prior term ([`ImplicitDiffusion`](@ref)). Left at `nothing`, the</b></span>
+<span data-line id="l816"><b class="s032F629ECBFF">[`DiffusionFactor`](@ref) that receives the inversion chooses it from its predictor&#039;s schedule:</b></span>
+<span data-line id="l817"><b class="s032F629ECBFF">[`density_lambda`](@ref)`(schedule, nodes)` for `:gaussian` and `:mixture` messages, whose</b></span>
+<span data-line id="l818"><b class="s032F629ECBFF">covariances are then calibrated in data units, and `1` for `:point` messages. A `λ` given</b></span>
+<span data-line id="l819"><b class="s032F629ECBFF">explicitly is kept; a non-point message whose `λ` is more than a factor 2 from `density_lambda`</b></span>
+<span data-line id="l820"><b class="s032F629ECBFF">warns once that its covariances are off by that ratio.</b></span>
+<span data-line id="l821"></span>
+<span data-line id="l822"><b class="s032F629ECBFF">`tol` is the solver&#039;s tolerance. Left at `nothing`, every solve uses [`default_tolerance`](@ref) of its own arithmetic,</b></span>
+<span data-line id="l823"><b class="s032F629ECBFF">``10^{-9}`` in Float64 and about ``3.6</b><b class="s005CC579B8FF">\\</b><b class="s032F629ECBFF">cdot10^{-6}`` in Float32, which could not reach ``10^{-9}``, and allows for the rounding of</b></span>
+<span data-line id="l824"><b class="s032F629ECBFF">precise evidence (`evidence_ulps` of [`implicit_infer`](@ref)). An explicit `tol` is met by the whole residual.</b></span>
+<span data-line id="l825"></span>
+<span data-line id="l826"><b class="s032F629ECBFF">`evidence` chooses where the precision of a channel comes from:</b></span>
+<span data-line id="l827"><b class="s032F629ECBFF">- `:polarity` — from the polarity. In a graph that means a hard clamp at the mean of each incoming</b></span>
+<span data-line id="l828"><b class="s032F629ECBFF">  belief, and an anchor of precision 1 around 0 on every channel without one;</b></span>
+<span data-line id="l829"><b class="s032F629ECBFF">- `:belief` — from the beliefs. A channel without a belief is free, a Gaussian belief counts with its</b></span>
+<span data-line id="l830"><b class="s032F629ECBFF">  own precision, and a `DiracBelief` is a hard clamp (on the target it is only the starting point).</b></span>
+<span data-line id="l831"><b class="s032F629ECBFF">  Precisions written into the polarity are not read. A belief the solver cannot use as evidence throws:</b></span>
+<span data-line id="l832"><b class="s032F629ECBFF">  one without a mean, or one correlated within a channel. A `MixtureBelief` is evidence too if `message = :mixture`</b></span>
+<span data-line id="l833"><b class="s032F629ECBFF">  and the predictor has an energy: the query runs once for each of its components. Answers that are not stable throw as well.</b></span>
+<span data-line id="l834"></span>
+<span data-line id="l835"><b class="s032F629ECBFF">With `:belief` a mixture message may have components that are improper once the target&#039;s own evidence</b></span>
+<span data-line id="l836"><b class="s032F629ECBFF">is divided out. Weights are then undefined, and the message is the one of expectation propagation:</b></span>
+<span data-line id="l837"><b class="s032F629ECBFF">the Gaussian with the moments of the mixture, divided by the evidence, possibly improper. An answer</b></span>
+<span data-line id="l838"><b class="s032F629ECBFF">more than `100spread` wide throws, because then the evidence leaves a direction free.</b></span>
 <span data-line id="l839"></span>
-<span data-line id="l840"><b class="s032F629ECBFF">`generators` are known symmetries of the relation, as skew-symmetric matrices on the full state in the order of the</b></span>
-<span data-line id="l841"><b class="s032F629ECBFF">blocks, for `:mixture` messages with a `DenseSolve()`. A query uses those that its evidence does not break, and an orbit</b></span>
-<span data-line id="l842"><b class="s032F629ECBFF">of answers is then sent as Gaussians along it ([`implicit_mixture`](@ref)).</b></span>
-<span data-line id="l843"></span>
-<span data-line id="l844"><b class="s032F629ECBFF">`batched` and `linsolve` are passed on to [`ImplicitDiffusion`](@ref) and to the solver: one</b></span>
-<span data-line id="l845"><b class="s032F629ECBFF">network call per noise level, and the matrix-free [`KrylovSolve`](@ref) for factors with many</b></span>
-<span data-line id="l846"><b class="s032F629ECBFF">free coordinates.</b></span>
-<span data-line id="l847"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
-<span data-line id="l848"><b class="sD73A49F97583">struct</b> ImplicitProx{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,L<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractLinearSolve</b>}</span>
-<span data-line id="l849">    nodes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FieldNodes{T}</b></span>
-<span data-line id="l850">    λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{T,Nothing}          </b><b class="s6A737D6A737D"># nothing: chosen by the DiffusionFactor (`_resolve_lambda`)</b></span>
-<span data-line id="l851">    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{T,Nothing}        </b><b class="s6A737D6A737D"># nothing: `default_tolerance` of the arithmetic of the solve</b></span>
-<span data-line id="l852">    maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
-<span data-line id="l853">    step<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
-<span data-line id="l854">    message<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
-<span data-line id="l855">    batched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
-<span data-line id="l856">    linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b></span>
-<span data-line id="l857">    evidence<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
-<span data-line id="l858">    nstarts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
-<span data-line id="l859">    spread<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
-<span data-line id="l860">    generators<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Matrix{T}}</b></span>
-<span data-line id="l861">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ImplicitProx</b>(nodes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FieldNodes{T}</b>, λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{T,Nothing}</b>, tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{T,Nothing}</b>, maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, step<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, message<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>,</span>
-<span data-line id="l862">                          batched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b>, evidence<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, nstarts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, spread<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>,</span>
-<span data-line id="l863">                          generators<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Matrix{T}} </b><b class="sD73A49F97583">=</b> Matrix{T}[]) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,L<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractLinearSolve</b>}</span>
-<span data-line id="l864">        message <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:point</b>, <b class="s005CC579B8FF">:gaussian</b>, <b class="s005CC579B8FF">:mixture</b>) <b class="sD73A49F97583">||</b></span>
-<span data-line id="l865">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;message must be :point, :gaussian, or :mixture, got :</b><b class="s005CC579B8FF">$message</b><b class="s032F629ECBFF">&quot;</b>))</span>
-<span data-line id="l866">        evidence <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:polarity</b>, <b class="s005CC579B8FF">:belief</b>) <b class="sD73A49F97583">||</b></span>
-<span data-line id="l867">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;evidence must be :polarity or :belief, got :</b><b class="s005CC579B8FF">$evidence</b><b class="s032F629ECBFF">&quot;</b>))</span>
-<span data-line id="l868">        <b class="s005CC579B8FF">isempty</b>(generators) <b class="sD73A49F97583">||</b> (message <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:mixture </b><b class="sD73A49F97583">&amp;&amp;</b> linsolve <b class="sD73A49F97583">isa</b> DenseSolve) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
-<span data-line id="l869">            <b class="s032F629ECBFF">&quot;generators are for message = :mixture with a DenseSolve: only there an orbit of answers can be sent&quot;</b>))</span>
-<span data-line id="l870">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new{T,L}</b>(nodes, λ, tol, maxiters, step, message, batched, linsolve, evidence, nstarts, spread, generators)</span>
-<span data-line id="l871">    <b class="sD73A49F97583">end</b></span>
-<span data-line id="l872"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l873"><b class="s005CC579B8FF">ImplicitProx</b>(nodes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FieldNodes{T}</b>; λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">200</b>, step <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.05</b>,</span>
-<span data-line id="l874">             message<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:point</b>, batched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>,</span>
-<span data-line id="l875">             linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>(), evidence<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:polarity</b>,</span>
-<span data-line id="l876">             nstarts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">16</b>, spread <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1.0</b>, generators <b class="sD73A49F97583">=</b> ()) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">=</b></span>
-<span data-line id="l877">    <b class="s005CC579B8FF">ImplicitProx</b>(nodes, λ <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(λ), tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(tol), <b class="s005CC579B8FF">Int</b>(maxiters), <b class="s005CC579B8FF">T</b>(step), message, batched, linsolve,</span>
-<span data-line id="l878">                 evidence, <b class="s005CC579B8FF">Int</b>(nstarts), <b class="s005CC579B8FF">T</b>(spread), Matrix{T}[<b class="s005CC579B8FF">Matrix{T}</b>(A) <b class="sD73A49F97583">for</b> A <b class="sD73A49F97583">in</b> generators])</span>
-<span data-line id="l879"></span>
-<span data-line id="l880"><b class="s6A737D6A737D"># The default λ, chosen once the schedule is known (P12): density_lambda for Gaussian and mixture</b></span>
-<span data-line id="l881"><b class="s6A737D6A737D"># messages, so that their covariances are calibrated, and 1 for point messages, whose answers it</b></span>
-<span data-line id="l882"><b class="s6A737D6A737D"># would otherwise change. An explicit λ is returned as it is.</b></span>
-<span data-line id="l883"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_resolve_lambda</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx{T}</b>, schedule) <b class="sD73A49F97583">where</b> {T}</span>
-<span data-line id="l884">    λ <b class="sD73A49F97583">=</b> prox<b class="sD73A49F97583">.</b>λ                                   <b class="s6A737D6A737D"># one read, so that the test narrows it</b></span>
-<span data-line id="l885">    λ <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return</b> λ</span>
-<span data-line id="l886">    <b class="sD73A49F97583">return</b> prox<b class="sD73A49F97583">.</b>message <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:point </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">one</b>(T) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">density_lambda</b>(schedule, prox<b class="sD73A49F97583">.</b>nodes))</span>
-<span data-line id="l887"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l888"><b class="s6F42C1B392F0">_with_lambda</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx</b>, λ) <b class="sD73A49F97583">=</b></span>
-<span data-line id="l889">    <b class="s005CC579B8FF">ImplicitProx</b>(prox<b class="sD73A49F97583">.</b>nodes, λ, prox<b class="sD73A49F97583">.</b>tol, prox<b class="sD73A49F97583">.</b>maxiters, prox<b class="sD73A49F97583">.</b>step, prox<b class="sD73A49F97583">.</b>message, prox<b class="sD73A49F97583">.</b>batched, prox<b class="sD73A49F97583">.</b>linsolve,</span>
-<span data-line id="l890">                 prox<b class="sD73A49F97583">.</b>evidence, prox<b class="sD73A49F97583">.</b>nstarts, prox<b class="sD73A49F97583">.</b>spread, prox<b class="sD73A49F97583">.</b>generators)</span>
-<span data-line id="l891"></span>
-<span data-line id="l892"><b class="s6A737D6A737D"># The tolerance of one solve (Q54): of a concrete type, so that the solver&#039;s keywords infer.</b></span>
-<span data-line id="l893"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_resolve_tolerance</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx{T}</b>, m, z, ps) <b class="sD73A49F97583">where</b> {T}</span>
-<span data-line id="l894">    tol <b class="sD73A49F97583">=</b> prox<b class="sD73A49F97583">.</b>tol                               <b class="s6A737D6A737D"># one read, so that the test narrows it</b></span>
-<span data-line id="l895">    <b class="sD73A49F97583">return</b> tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">default_tolerance</b>(m, z, ps)) <b class="sD73A49F97583">:</b> tol</span>
-<span data-line id="l896"><b class="sD73A49F97583">end</b></span>
-<span data-line id="l897"><b class="s6A737D6A737D"># The solver sees a number in either case, so it is told whether the tolerance was chosen (Q58).</b></span>
-<span data-line id="l898"><b class="s6F42C1B392F0">_resolve_ulps</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx</b>) <b class="sD73A49F97583">=</b> prox<b class="sD73A49F97583">.</b>tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> _EVIDENCE_ULPS <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0</b></span>
-<span data-line id="l899"></span>
-<span data-line id="l900"><b class="s6A737D6A737D"># the solver&#039;s keyword arguments, as the factor configures them</b></span>
-<span data-line id="l901"><b class="s6F42C1B392F0">_solver_kwargs</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx</b>, m, z, ps) <b class="sD73A49F97583">=</b> (tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_resolve_tolerance</b>(p, m, z, ps), evidence_ulps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_resolve_ulps</b>(p), maxiters <b class="sD73A49F97583">=</b> p<b class="sD73A49F97583">.</b>maxiters, step <b class="sD73A49F97583">=</b> p<b class="sD73A49F97583">.</b>step, linsolve <b class="sD73A49F97583">=</b> p<b class="sD73A49F97583">.</b>linsolve)</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
+<span data-line id="l840"><b class="s032F629ECBFF">`nstarts` and `spread` are the random starts of a `:mixture` message ([`implicit_roots`](@ref)).</b></span>
+<span data-line id="l841"></span>
+<span data-line id="l842"><b class="s032F629ECBFF">`generators` are known symmetries of the relation, as skew-symmetric matrices on the full state in the order of the</b></span>
+<span data-line id="l843"><b class="s032F629ECBFF">blocks, for `:mixture` messages with a `DenseSolve()`. A query uses those that its evidence does not break, and an orbit</b></span>
+<span data-line id="l844"><b class="s032F629ECBFF">of answers is then sent as Gaussians along it ([`implicit_mixture`](@ref)).</b></span>
+<span data-line id="l845"></span>
+<span data-line id="l846"><b class="s032F629ECBFF">`batched` and `linsolve` are passed on to [`ImplicitDiffusion`](@ref) and to the solver: one</b></span>
+<span data-line id="l847"><b class="s032F629ECBFF">network call per noise level, and the matrix-free [`KrylovSolve`](@ref) for factors with many</b></span>
+<span data-line id="l848"><b class="s032F629ECBFF">free coordinates.</b></span>
+<span data-line id="l849"><b class="s032F629ECBFF">&quot;&quot;&quot;</b></span>
+<span data-line id="l850"><b class="sD73A49F97583">struct</b> ImplicitProx{T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,L<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractLinearSolve</b>}</span>
+<span data-line id="l851">    nodes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FieldNodes{T}</b></span>
+<span data-line id="l852">    λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{T,Nothing}          </b><b class="s6A737D6A737D"># nothing: chosen by the DiffusionFactor (`_resolve_lambda`)</b></span>
+<span data-line id="l853">    tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{T,Nothing}        </b><b class="s6A737D6A737D"># nothing: `default_tolerance` of the arithmetic of the solve</b></span>
+<span data-line id="l854">    maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l855">    step<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l856">    message<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l857">    batched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b></span>
+<span data-line id="l858">    linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b></span>
+<span data-line id="l859">    evidence<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b></span>
+<span data-line id="l860">    nstarts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b></span>
+<span data-line id="l861">    spread<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b></span>
+<span data-line id="l862">    generators<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Matrix{T}}</b></span>
+<span data-line id="l863">    <b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">ImplicitProx</b>(nodes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FieldNodes{T}</b>, λ<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{T,Nothing}</b>, tol<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Union{T,Nothing}</b>, maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, step<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>, message<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>,</span>
+<span data-line id="l864">                          batched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool</b>, linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">L</b>, evidence<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol</b>, nstarts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Int</b>, spread<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">T</b>,</span>
+<span data-line id="l865">                          generators<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Vector{Matrix{T}} </b><b class="sD73A49F97583">=</b> Matrix{T}[]) <b class="sD73A49F97583">where</b> {T<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">Real</b>,L<b class="sD73A49F97583">&lt;:</b><b class="s005CC579B8FF">AbstractLinearSolve</b>}</span>
+<span data-line id="l866">        message <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:point</b>, <b class="s005CC579B8FF">:gaussian</b>, <b class="s005CC579B8FF">:mixture</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l867">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;message must be :point, :gaussian, or :mixture, got :</b><b class="s005CC579B8FF">$message</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l868">        evidence <b class="sD73A49F97583">in</b> (<b class="s005CC579B8FF">:polarity</b>, <b class="s005CC579B8FF">:belief</b>) <b class="sD73A49F97583">||</b></span>
+<span data-line id="l869">            <b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(<b class="s032F629ECBFF">&quot;evidence must be :polarity or :belief, got :</b><b class="s005CC579B8FF">$evidence</b><b class="s032F629ECBFF">&quot;</b>))</span>
+<span data-line id="l870">        <b class="s005CC579B8FF">isempty</b>(generators) <b class="sD73A49F97583">||</b> (message <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:mixture </b><b class="sD73A49F97583">&amp;&amp;</b> linsolve <b class="sD73A49F97583">isa</b> DenseSolve) <b class="sD73A49F97583">|| </b><b class="s005CC579B8FF">throw</b>(<b class="s005CC579B8FF">ArgumentError</b>(</span>
+<span data-line id="l871">            <b class="s032F629ECBFF">&quot;generators are for message = :mixture with a DenseSolve: only there an orbit of answers can be sent&quot;</b>))</span>
+<span data-line id="l872">        <b class="sD73A49F97583">return </b><b class="s005CC579B8FF">new{T,L}</b>(nodes, λ, tol, maxiters, step, message, batched, linsolve, evidence, nstarts, spread, generators)</span>
+<span data-line id="l873">    <b class="sD73A49F97583">end</b></span>
+<span data-line id="l874"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l875"><b class="s005CC579B8FF">ImplicitProx</b>(nodes<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">FieldNodes{T}</b>; λ <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">nothing</b>, maxiters<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">200</b>, step <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">0.05</b>,</span>
+<span data-line id="l876">             message<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:point</b>, batched<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Bool </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">false</b>,</span>
+<span data-line id="l877">             linsolve<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">AbstractLinearSolve </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">DenseSolve</b>(), evidence<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Symbol </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">:polarity</b>,</span>
+<span data-line id="l878">             nstarts<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">Integer </b><b class="sD73A49F97583">= </b><b class="s005CC579B8FF">16</b>, spread <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">1.0</b>, generators <b class="sD73A49F97583">=</b> ()) <b class="sD73A49F97583">where</b> {T} <b class="sD73A49F97583">=</b></span>
+<span data-line id="l879">    <b class="s005CC579B8FF">ImplicitProx</b>(nodes, λ <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(λ), tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(tol), <b class="s005CC579B8FF">Int</b>(maxiters), <b class="s005CC579B8FF">T</b>(step), message, batched, linsolve,</span>
+<span data-line id="l880">                 evidence, <b class="s005CC579B8FF">Int</b>(nstarts), <b class="s005CC579B8FF">T</b>(spread), Matrix{T}[<b class="s005CC579B8FF">Matrix{T}</b>(A) <b class="sD73A49F97583">for</b> A <b class="sD73A49F97583">in</b> generators])</span>
+<span data-line id="l881"></span>
+<span data-line id="l882"><b class="s6A737D6A737D"># The default λ, chosen once the schedule is known (P12): density_lambda for Gaussian and mixture</b></span>
+<span data-line id="l883"><b class="s6A737D6A737D"># messages, so that their covariances are calibrated, and 1 for point messages, whose answers it</b></span>
+<span data-line id="l884"><b class="s6A737D6A737D"># would otherwise change. An explicit λ is returned as it is.</b></span>
+<span data-line id="l885"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_resolve_lambda</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx{T}</b>, schedule) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l886">    λ <b class="sD73A49F97583">=</b> prox<b class="sD73A49F97583">.</b>λ                                   <b class="s6A737D6A737D"># one read, so that the test narrows it</b></span>
+<span data-line id="l887">    λ <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">|| return</b> λ</span>
+<span data-line id="l888">    <b class="sD73A49F97583">return</b> prox<b class="sD73A49F97583">.</b>message <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">:point </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">one</b>(T) <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">density_lambda</b>(schedule, prox<b class="sD73A49F97583">.</b>nodes))</span>
+<span data-line id="l889"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l890"><b class="s6F42C1B392F0">_with_lambda</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx</b>, λ) <b class="sD73A49F97583">=</b></span>
+<span data-line id="l891">    <b class="s005CC579B8FF">ImplicitProx</b>(prox<b class="sD73A49F97583">.</b>nodes, λ, prox<b class="sD73A49F97583">.</b>tol, prox<b class="sD73A49F97583">.</b>maxiters, prox<b class="sD73A49F97583">.</b>step, prox<b class="sD73A49F97583">.</b>message, prox<b class="sD73A49F97583">.</b>batched, prox<b class="sD73A49F97583">.</b>linsolve,</span>
+<span data-line id="l892">                 prox<b class="sD73A49F97583">.</b>evidence, prox<b class="sD73A49F97583">.</b>nstarts, prox<b class="sD73A49F97583">.</b>spread, prox<b class="sD73A49F97583">.</b>generators)</span>
+<span data-line id="l893"></span>
+<span data-line id="l894"><b class="s6A737D6A737D"># The tolerance of one solve (Q54): of a concrete type, so that the solver&#039;s keywords infer.</b></span>
+<span data-line id="l895"><b class="sD73A49F97583">function </b><b class="s6F42C1B392F0">_resolve_tolerance</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx{T}</b>, m, z, ps) <b class="sD73A49F97583">where</b> {T}</span>
+<span data-line id="l896">    tol <b class="sD73A49F97583">=</b> prox<b class="sD73A49F97583">.</b>tol                               <b class="s6A737D6A737D"># one read, so that the test narrows it</b></span>
+<span data-line id="l897">    <b class="sD73A49F97583">return</b> tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">? </b><b class="s005CC579B8FF">T</b>(<b class="s005CC579B8FF">default_tolerance</b>(m, z, ps)) <b class="sD73A49F97583">:</b> tol</span>
+<span data-line id="l898"><b class="sD73A49F97583">end</b></span>
+<span data-line id="l899"><b class="s6A737D6A737D"># The solver sees a number in either case, so it is told whether the tolerance was chosen (Q58).</b></span>
+<span data-line id="l900"><b class="s6F42C1B392F0">_resolve_ulps</b>(prox<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx</b>) <b class="sD73A49F97583">=</b> prox<b class="sD73A49F97583">.</b>tol <b class="sD73A49F97583">=== </b><b class="s005CC579B8FF">nothing </b><b class="sD73A49F97583">?</b> _EVIDENCE_ULPS <b class="sD73A49F97583">: </b><b class="s005CC579B8FF">0</b></span>
+<span data-line id="l901"></span>
+<span data-line id="l902"><b class="s6A737D6A737D"># the solver&#039;s keyword arguments, as the factor configures them</b></span>
+<span data-line id="l903"><b class="s6F42C1B392F0">_solver_kwargs</b>(p<b class="sD73A49F97583">::</b><b class="s005CC579B8FF">ImplicitProx</b>, m, z, ps) <b class="sD73A49F97583">=</b> (tol <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_resolve_tolerance</b>(p, m, z, ps), evidence_ulps <b class="sD73A49F97583">= </b><b class="s005CC579B8FF">_resolve_ulps</b>(p), maxiters <b class="sD73A49F97583">=</b> p<b class="sD73A49F97583">.</b>maxiters, step <b class="sD73A49F97583">=</b> p<b class="sD73A49F97583">.</b>step, linsolve <b class="sD73A49F97583">=</b> p<b class="sD73A49F97583">.</b>linsolve)</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>

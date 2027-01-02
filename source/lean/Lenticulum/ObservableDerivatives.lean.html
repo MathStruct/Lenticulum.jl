@@ -1,0 +1,680 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ObservableDerivatives.lean · Lenticulum</title><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="ObservableDerivatives.lean · Lenticulum"><meta property="og:type" content="website"><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/source/lean/Lenticulum/ObservableDerivatives.lean"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/source.DeMA7zNy.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/listing.BDNGoEvP.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="source/lean/Lenticulum/ObservableDerivatives.lean"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><h1 class="article-title">ObservableDerivatives.lean</h1></header><article class="popover-hint"><p class="source-place"><code>lean/Lenticulum/ObservableDerivatives.lean</code> · <a class="external" href="https://github.com/MathStruct/Lenticulum.jl/blob/f1fee2bfc56614ad7d4ca8f9d8daeb862cd1acf6/lean/Lenticulum/ObservableDerivatives.lean">in the repository</a></p><style>.sD73A49F97583{color:light-dark(#C9303F,#F97583)}.s6A737D6A737D{color:light-dark(#616A74,#7D8590)}.s6F42C1B392F0{color:light-dark(#6F42C1,#B392F0)}.s005CC579B8FF{color:light-dark(#005CC5,#79B8FF)}</style><pre class="source"><code data-language="lean" data-line-numbers-max-digits="3"><span data-line id="l1"><b class="sD73A49F97583">import</b> Lenticulum.SymmetricImplicit</span>
+<span data-line id="l2"><b class="sD73A49F97583">import</b> Mathlib.Analysis.Calculus.Deriv.Abs</span>
+<span data-line id="l3"><b class="sD73A49F97583">import</b> Mathlib.Analysis.LocallyConvex.HahnBanach</span>
+<span data-line id="l4"></span>
+<span data-line id="l5"><b class="s6A737D6A737D">/-!</b></span>
+<span data-line id="l6"><b class="s6A737D6A737D"># Derivatives of an observable when the hidden state is not unique</b></span>
+<span data-line id="l7"></span>
+<span data-line id="l8"><b class="s6A737D6A737D">`vault/Design/Observable Derivatives at Constant Rank.md`. The hidden state `h` solves `F (h, θ) = 0`, an observable `L (h, θ)` is asked for. The</b></span>
+<span data-line id="l9"><b class="s6A737D6A737D">Jacobian `stateDeriv F` in the hidden state may be singular, so `h` is not unique.</b></span>
+<span data-line id="l10"></span>
+<span data-line id="l11"><b class="s6A737D6A737D">* `mem_compatible_iff`, `change_const_iff`, `exists_derivative_iff`, `exists_adjoint_iff`, `change_eq_adjoint`: the linearised problem, over any field.</b></span>
+<span data-line id="l12"><b class="s6A737D6A737D">* `RankAlong`, `invariant_iff`, `exists_observable`, `exists_solutions`: the nonlinear problem, if the rank is constant.</b></span>
+<span data-line id="l13"><b class="s6A737D6A737D">* `RankAlong.of_eventually`, `RankAlong.of_reduced`, `reduced_of_generators`: where the rank is constant.</b></span>
+<span data-line id="l14"><b class="s6A737D6A737D">* `quartic_fold`, `cubed_square`, `pointwise_only`, `compatible_not_solvable`, `tilted_circle`: what goes wrong without each hypothesis.</b></span>
+<span data-line id="l15"><b class="s6A737D6A737D">-/</b></span>
+<span data-line id="l16"></span>
+<span data-line id="l17"><b class="sD73A49F97583">open</b> Filter Topology Module Metric</span>
+<span data-line id="l18"><b class="sD73A49F97583">open scoped</b> InnerProductSpace</span>
+<span data-line id="l19"></span>
+<span data-line id="l20"><b class="sD73A49F97583">namespace</b> Lenticulum.ObservableDerivatives</span>
+<span data-line id="l21"></span>
+<span data-line id="l22"><b class="s6A737D6A737D">/-! ### The linearised problem -/</b></span>
+<span data-line id="l23"></span>
+<span data-line id="l24"><b class="sD73A49F97583">section</b> Linear</span>
+<span data-line id="l25"></span>
+<span data-line id="l26"><b class="sD73A49F97583">variable</b> {𝕜 E P G Y : <b class="sD73A49F97583">Type</b>*} [Field 𝕜] [AddCommGroup E] [Module 𝕜 E] [AddCommGroup P] [Module 𝕜 P] [AddCommGroup G] [Module 𝕜 G]</span>
+<span data-line id="l27">  [AddCommGroup Y] [Module 𝕜 Y]</span>
+<span data-line id="l28"></span>
+<span data-line id="l29"><b class="s6A737D6A737D">/-- The perturbations `v` of the parameter that some change of the state can answer: `B v` lies in the range of `J`. -/</b></span>
+<span data-line id="l30"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">compatible</b> (J : E →ₗ[𝕜] G) (B : P →ₗ[𝕜] G) : Submodule 𝕜 P := (LinearMap.range J).comap B</span>
+<span data-line id="l31"></span>
+<span data-line id="l32"><b class="sD73A49F97583">variable</b> {J : E →ₗ[𝕜] G} {B : P →ₗ[𝕜] G} {g : E →ₗ[𝕜] Y} {c : P →ₗ[𝕜] Y}</span>
+<span data-line id="l33"></span>
+<span data-line id="l34"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">mem_compatible_iff</b> {v : P} : v ∈ compatible J B ↔ ∃ u, J u + B v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l35">  constructor</span>
+<span data-line id="l36">  · rintro ⟨u, hu⟩</span>
+<span data-line id="l37">    exact ⟨-u, <b class="sD73A49F97583">by</b> rw [map_neg, hu, neg_add_cancel]⟩</span>
+<span data-line id="l38">  · rintro ⟨u, hu⟩</span>
+<span data-line id="l39">    exact ⟨-u, <b class="sD73A49F97583">by</b> rw [map_neg, neg_eq_of_add_eq_zero_right hu]⟩</span>
+<span data-line id="l40"></span>
+<span data-line id="l41"><b class="s6A737D6A737D">/-- **One compatible perturbation.** All tangents `u` give the same change of the observable exactly if it vanishes on the kernel. -/</b></span>
+<span data-line id="l42"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">change_const_iff</b> {u : E} {v : P} (hu : J u + B v = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l43">    (∀ u&#039;, J u&#039; + B v = <b class="s005CC579B8FF">0</b> → g u&#039; + c v = g u + c v) ↔ LinearMap.ker J ≤ LinearMap.ker g := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l44">  constructor</span>
+<span data-line id="l45">  · intro h k hk</span>
+<span data-line id="l46">    <b class="sD73A49F97583">have</b> h1 := h (u + k) (<b class="sD73A49F97583">by</b> rw [map_add, LinearMap.mem_ker.<b class="s005CC579B8FF">1</b> hk, add_zero, hu])</span>
+<span data-line id="l47">    rwa [map_add, add_left_inj, add_eq_left] at h1</span>
+<span data-line id="l48">  · intro h u&#039; hu&#039;</span>
+<span data-line id="l49">    <b class="sD73A49F97583">have</b> h1 : u&#039; - u ∈ LinearMap.ker J := <b class="sD73A49F97583">by</b> rw [LinearMap.mem_ker, map_sub, sub_eq_zero]; exact add_right_cancel (hu&#039;.trans hu.symm)</span>
+<span data-line id="l50">    <b class="sD73A49F97583">have</b> h2 := h h1</span>
+<span data-line id="l51">    rw [LinearMap.mem_ker, map_sub, sub_eq_zero] at h2</span>
+<span data-line id="l52">    rw [h2]</span>
+<span data-line id="l53"></span>
+<span data-line id="l54"><b class="s6A737D6A737D">/-- **The adjoint equation** `W J = g` is solvable exactly if the observable vanishes on the kernel. -/</b></span>
+<span data-line id="l55"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_adjoint_iff</b> : (∃ W : G →ₗ[𝕜] Y, W ∘ₗ J = g) ↔ LinearMap.ker J ≤ LinearMap.ker g := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l56">  constructor</span>
+<span data-line id="l57">  · rintro ⟨W, rfl⟩ k hk</span>
+<span data-line id="l58">    rw [LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.mem_ker.<b class="s005CC579B8FF">1</b> hk, map_zero]</span>
+<span data-line id="l59">  · intro h</span>
+<span data-line id="l60">    obtain ⟨W, hW⟩ := (((LinearMap.ker J).liftQ g h) ∘ₗ (J.quotKerEquivRange.symm : LinearMap.range J →ₗ[𝕜] _)).exists_extend</span>
+<span data-line id="l61">    refine ⟨W, LinearMap.ext <b class="sD73A49F97583">fun</b> u =&gt; ?_⟩</span>
+<span data-line id="l62">    <b class="sD73A49F97583">have</b> h1 := LinearMap.congr_fun hW ⟨J u, u, rfl⟩</span>
+<span data-line id="l63">    <b class="sD73A49F97583">have</b> h2 : J.quotKerEquivRange.symm ⟨J u, u, rfl⟩ = (LinearMap.ker J).mkQ u := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l64">      rw [LinearEquiv.symm_apply_eq]; rfl</span>
+<span data-line id="l65">    simpa [h2] using h1</span>
+<span data-line id="l66"></span>
+<span data-line id="l67"><b class="s6A737D6A737D">/-- Any adjoint gives the change of the observable for every tangent of a compatible perturbation. -/</b></span>
+<span data-line id="l68"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">change_eq_adjoint</b> {W : G →ₗ[𝕜] Y} (hW : W ∘ₗ J = g) {u : E} {v : P} (hu : J u + B v = <b class="s005CC579B8FF">0</b>) : g u + c v = c v - W (B v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l69">  rw [← hW, LinearMap.comp_apply, eq_neg_of_add_eq_zero_left hu, map_neg]</span>
+<span data-line id="l70">  abel</span>
+<span data-line id="l71"></span>
+<span data-line id="l72"><b class="s6A737D6A737D">/-- **The derivative of the observable exists**, as one linear map on the compatible perturbations that agrees with every tangent, exactly if the</b></span>
+<span data-line id="l73"><b class="s6A737D6A737D">observable vanishes on the kernel. It is then unique. -/</b></span>
+<span data-line id="l74"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_derivative_iff</b> :</span>
+<span data-line id="l75">    (∃! D : compatible J B →ₗ[𝕜] Y, ∀ (v : compatible J B) (u : E), J u + B v = <b class="s005CC579B8FF">0</b> → D v = g u + c v) ↔ LinearMap.ker J ≤ LinearMap.ker g := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l76">  constructor</span>
+<span data-line id="l77">  · rintro ⟨D, hD, -⟩</span>
+<span data-line id="l78">    <b class="sD73A49F97583">have</b> h0 : J <b class="s005CC579B8FF">0</b> + B ((<b class="s005CC579B8FF">0</b> : compatible J B) : P) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simp</span>
+<span data-line id="l79">    exact (change_const_iff (c := c) h0).<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">fun</b> u&#039; hu&#039; =&gt; <b class="sD73A49F97583">by</b> rw [← hD <b class="s005CC579B8FF">0</b> u&#039; hu&#039;, hD <b class="s005CC579B8FF">0 0</b> h0]</span>
+<span data-line id="l80">  · intro h</span>
+<span data-line id="l81">    obtain ⟨W, hW⟩ := exists_adjoint_iff.<b class="s005CC579B8FF">2</b> h</span>
+<span data-line id="l82">    refine ⟨(c - W ∘ₗ B) ∘ₗ (compatible J B).subtype, <b class="sD73A49F97583">fun</b> v u hu =&gt; (change_eq_adjoint hW hu).symm, <b class="sD73A49F97583">fun</b> D hD =&gt; LinearMap.ext <b class="sD73A49F97583">fun</b> v =&gt; ?_⟩</span>
+<span data-line id="l83">    obtain ⟨u, hu⟩ := mem_compatible_iff.<b class="s005CC579B8FF">1</b> v.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l84">    rw [hD v u hu, change_eq_adjoint hW hu]</span>
+<span data-line id="l85">    rfl</span>
+<span data-line id="l86"></span>
+<span data-line id="l87"><b class="sD73A49F97583">end</b> Linear</span>
+<span data-line id="l88"></span>
+<span data-line id="l89"><b class="s6A737D6A737D">/-! ### The nonlinear problem -/</b></span>
+<span data-line id="l90"></span>
+<span data-line id="l91"><b class="sD73A49F97583">section</b> Nonlinear</span>
+<span data-line id="l92"></span>
+<span data-line id="l93"><b class="sD73A49F97583">variable</b> {E P G Y : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup G] [NormedSpace ℝ G]</span>
+<span data-line id="l94">  [NormedAddCommGroup Y] [NormedSpace ℝ Y]</span>
+<span data-line id="l95"></span>
+<span data-line id="l96"><b class="s6A737D6A737D">/-- The derivative in the hidden state. -/</b></span>
+<span data-line id="l97"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">stateDeriv</b> (F : E × P → G) (x : E × P) : E →ₗ[ℝ] G := (fderiv ℝ F x ∘L .inl ℝ E P : E →L[ℝ] G)</span>
+<span data-line id="l98"></span>
+<span data-line id="l99"><b class="s6A737D6A737D">/-- The derivative in the parameter. -/</b></span>
+<span data-line id="l100"><b class="sD73A49F97583">noncomputable def </b><b class="s6F42C1B392F0">paramDeriv</b> (F : E × P → G) (x : E × P) : P →ₗ[ℝ] G := (fderiv ℝ F x ∘L .inr ℝ E P : P →L[ℝ] G)</span>
+<span data-line id="l101"></span>
+<span data-line id="l102"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stateDeriv_apply</b> (F : E × P → G) (x : E × P) (u : E) : stateDeriv F x u = fderiv ℝ F x (u, <b class="s005CC579B8FF">0</b>) := rfl</span>
+<span data-line id="l103"></span>
+<span data-line id="l104"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">paramDeriv_apply</b> (F : E × P → G) (x : E × P) (v : P) : paramDeriv F x v = fderiv ℝ F x (<b class="s005CC579B8FF">0</b>, v) := rfl</span>
+<span data-line id="l105"></span>
+<span data-line id="l106"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">stateDeriv_add_paramDeriv</b> (F : E × P → G) (x : E × P) (u : E) (v : P) : stateDeriv F x u + paramDeriv F x v = fderiv ℝ F x (u, v) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l107">  rw [stateDeriv_apply, paramDeriv_apply, ← map_add]; simp</span>
+<span data-line id="l108"></span>
+<span data-line id="l109"><b class="s6A737D6A737D">/-- `Q` is a projection onto the range of the Jacobian at `x₀`. The equations `Q (F x) = 0` are as many as its rank. -/</b></span>
+<span data-line id="l110"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">IsReduction</b> (F : E × P → G) (x₀ : E × P) (Q : G →L[ℝ] G) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l111">  (∀ y, Q y ∈ LinearMap.range (stateDeriv F x₀)) ∧ ∀ u, Q (stateDeriv F x₀ u) = stateDeriv F x₀ u</span>
+<span data-line id="l112"></span>
+<span data-line id="l113"><b class="s6A737D6A737D">/-- **Constant rank**, asked for near `x₀` where the reduced equations `Q (F x) = 0` hold. -/</b></span>
+<span data-line id="l114"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">RankAlong</b> (F : E × P → G) (x₀ : E × P) (Q : G →L[ℝ] G) : <b class="sD73A49F97583">Prop</b> :=</span>
+<span data-line id="l115">  ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, Q (F x) = <b class="s005CC579B8FF">0</b> → finrank ℝ (LinearMap.range (stateDeriv F x)) = finrank ℝ (LinearMap.range (stateDeriv F x₀))</span>
+<span data-line id="l116"></span>
+<span data-line id="l117"><b class="s6A737D6A737D">/-- Constant rank in a neighbourhood is enough. -/</b></span>
+<span data-line id="l118"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">RankAlong.of_eventually</b> {F : E × P → G} {x₀ : E × P} (Q : G →L[ℝ] G)</span>
+<span data-line id="l119">    (h : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, finrank ℝ (LinearMap.range (stateDeriv F x)) = finrank ℝ (LinearMap.range (stateDeriv F x₀))) : RankAlong F x₀ Q :=</span>
+<span data-line id="l120">  h.mono <b class="sD73A49F97583">fun</b> _ hx _ =&gt; hx</span>
+<span data-line id="l121"></span>
+<span data-line id="l122"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">eq_of_hasFDerivAt_zero</b> {K : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup K] [NormedSpace ℝ K] {f : K → Y} {k₀ : K} {ε : ℝ}</span>
+<span data-line id="l123">    (hf : ∀ k ∈ ball k₀ ε, HasFDerivAt f (<b class="s005CC579B8FF">0</b> : K →L[ℝ] Y) k) {k k&#039; : K} (hk : k ∈ ball k₀ ε) (hk&#039; : k&#039; ∈ ball k₀ ε) : f k = f k&#039; := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l124">  <b class="sD73A49F97583">have</b> h := (convex_ball k₀ ε).norm_image_sub_le_of_norm_hasFDerivWithin_le (f := f) (f&#039; := <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">0</b>) (C := <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l125">    (<b class="sD73A49F97583">fun</b> x hx =&gt; (hf x hx).hasFDerivWithinAt) (<b class="sD73A49F97583">fun</b> _ _ =&gt; <b class="sD73A49F97583">by</b> simp) hk&#039; hk</span>
+<span data-line id="l126">  rw [zero_mul, norm_le_zero_iff, sub_eq_zero] at h</span>
+<span data-line id="l127">  exact h</span>
+<span data-line id="l128"></span>
+<span data-line id="l129"><b class="sD73A49F97583">variable</b> [FiniteDimensional ℝ E]</span>
+<span data-line id="l130"></span>
+<span data-line id="l131"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_kernel_projection</b> (J : E →ₗ[ℝ] G) : ∃ π : E →L[ℝ] LinearMap.ker J, ∀ k : LinearMap.ker J, π k = k := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l132">  obtain ⟨π, hπ⟩ := (LinearMap.ker J).subtype.exists_leftInverse_of_injective (Submodule.ker_subtype _)</span>
+<span data-line id="l133">  exact ⟨LinearMap.toContinuousLinearMap π, <b class="sD73A49F97583">fun</b> k =&gt; LinearMap.congr_fun hπ k⟩</span>
+<span data-line id="l134"></span>
+<span data-line id="l135"><b class="s6A737D6A737D">/-- Such a projection always exists. -/</b></span>
+<span data-line id="l136"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_reduction</b> (F : E × P → G) (x₀ : E × P) : ∃ Q, IsReduction F x₀ Q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l137">  obtain ⟨p, hp⟩ := Submodule.ClosedComplemented.of_finiteDimensional (𝕜 := ℝ) (LinearMap.range (stateDeriv F x₀))</span>
+<span data-line id="l138">  exact ⟨(LinearMap.range (stateDeriv F x₀)).subtypeL ∘L p, <b class="sD73A49F97583">fun</b> y =&gt; (p y).<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">fun</b> u =&gt; congrArg Subtype.val (hp ⟨_, u, rfl⟩)⟩</span>
+<span data-line id="l139"></span>
+<span data-line id="l140"><b class="sD73A49F97583">variable</b> [CompleteSpace P]</span>
+<span data-line id="l141"></span>
+<span data-line id="l142"><b class="s6A737D6A737D">/-- **The reduced equations have a chart**, whatever the rank does: near `x₀` their solutions are the points `(φ (k, θ), θ)`, with `k` in the kernel at</b></span>
+<span data-line id="l143"><b class="s6A737D6A737D">`x₀`, and the derivative of `φ` in `k` runs through the kernel of the reduced Jacobian. -/</b></span>
+<span data-line id="l144"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_slice</b> {F : E × P → G} {x₀ : E × P} {Q : G →L[ℝ] G} (hF : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> F x₀) (h0 : F x₀ = <b class="s005CC579B8FF">0</b>) (hQ : IsReduction F x₀ Q)</span>
+<span data-line id="l145">    {π : E →L[ℝ] LinearMap.ker (stateDeriv F x₀)} (hπ : ∀ k : LinearMap.ker (stateDeriv F x₀), π k = k) {U : Set (E × P)} (hU : U ∈ 𝓝 x₀) :</span>
+<span data-line id="l146">    ∃ (φ : LinearMap.ker (stateDeriv F x₀) × P → E) (ε : ℝ), <b class="s005CC579B8FF">0</b> &lt; ε ∧ φ (π x₀.<b class="s005CC579B8FF">1</b>, x₀.<b class="s005CC579B8FF">2</b>) = x₀.<b class="s005CC579B8FF">1</b> ∧</span>
+<span data-line id="l147">      (∀ k ∈ ball (π x₀.<b class="s005CC579B8FF">1</b>) ε, ∀ θ ∈ ball x₀.<b class="s005CC579B8FF">2</b> ε, ContDiffAt ℝ <b class="s005CC579B8FF">1</b> φ (k, θ) ∧ (φ (k, θ), θ) ∈ U ∧ Q (F (φ (k, θ), θ)) = <b class="s005CC579B8FF">0</b> ∧</span>
+<span data-line id="l148">        (∀ w, Q (stateDeriv F (φ (k, θ), θ) (fderiv ℝ φ (k, θ) (w, <b class="s005CC579B8FF">0</b>))) = <b class="s005CC579B8FF">0</b>) ∧ (∀ w, π (fderiv ℝ φ (k, θ) (w, <b class="s005CC579B8FF">0</b>)) = w) ∧</span>
+<span data-line id="l149">        ∀ u, Q (stateDeriv F (φ (k, θ), θ) u) = <b class="s005CC579B8FF">0</b> → fderiv ℝ φ (k, θ) (π u, <b class="s005CC579B8FF">0</b>) = u) ∧</span>
+<span data-line id="l150">      ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, π x.<b class="s005CC579B8FF">1</b> ∈ ball (π x₀.<b class="s005CC579B8FF">1</b>) ε ∧ x.<b class="s005CC579B8FF">2</b> ∈ ball x₀.<b class="s005CC579B8FF">2</b> ε ∧ (Q (F x) = <b class="s005CC579B8FF">0</b> → φ (π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) = x.<b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l151">  obtain ⟨h₀, θ₀⟩ := x₀</span>
+<span data-line id="l152">  <b class="sD73A49F97583">let</b> J := stateDeriv F (h₀, θ₀)</span>
+<span data-line id="l153">  <b class="sD73A49F97583">let</b> K := LinearMap.ker J</span>
+<span data-line id="l154">  -- the reduced equations, corestricted to the range, completed <b class="sD73A49F97583">by</b> the coordinate <b class="sD73A49F97583">in</b> the kernel</span>
+<span data-line id="l155">  <b class="sD73A49F97583">let</b> q : G →L[ℝ] LinearMap.range J := Q.codRestrict (LinearMap.range J) hQ.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l156">  <b class="sD73A49F97583">have</b> hq0 : ∀ y, q y = <b class="s005CC579B8FF">0</b> ↔ Q y = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> y =&gt; <b class="sD73A49F97583">by</b> rw [← Submodule.coe_eq_zero]; rfl</span>
+<span data-line id="l157">  <b class="sD73A49F97583">let</b> s : (K × P) × E → E × P := <b class="sD73A49F97583">fun</b> z =&gt; (z.<b class="s005CC579B8FF">2</b>, z.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l158">  <b class="sD73A49F97583">let</b> sL : (K × P) × E →L[ℝ] E × P := (ContinuousLinearMap.snd ℝ (K × P) E).prod (.snd ℝ K P ∘L .fst ℝ (K × P) E)</span>
+<span data-line id="l159">  <b class="sD73A49F97583">let</b> Φ : (K × P) × E → LinearMap.range J × K := <b class="sD73A49F97583">fun</b> z =&gt; (q (F (s z)), π z.<b class="s005CC579B8FF">2</b> - z.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b>)</span>
+<span data-line id="l160">  <b class="sD73A49F97583">have</b> hs : ∀ z, HasFDerivAt s sL z := <b class="sD73A49F97583">fun</b> z =&gt; sL.hasFDerivAt</span>
+<span data-line id="l161">  <b class="sD73A49F97583">let</b> ΦL : (E × P →L[ℝ] G) → (K × P) × E →L[ℝ] LinearMap.range J × K := <b class="sD73A49F97583">fun</b> F&#039; =&gt;</span>
+<span data-line id="l162">    (q ∘L F&#039; ∘L sL).prod (π ∘L .snd ℝ (K × P) E - .fst ℝ K P ∘L .fst ℝ (K × P) E)</span>
+<span data-line id="l163">  <b class="sD73A49F97583">have</b> hΦd : ∀ z, DifferentiableAt ℝ F (s z) → HasFDerivAt Φ (ΦL (fderiv ℝ F (s z))) z := <b class="sD73A49F97583">fun</b> z hz =&gt;</span>
+<span data-line id="l164">    ((q.hasFDerivAt).comp z (hz.hasFDerivAt.comp z (hs z))).prodMk</span>
+<span data-line id="l165">      ((π.hasFDerivAt.comp z hasFDerivAt_snd).sub (hasFDerivAt_fst.comp z hasFDerivAt_fst))</span>
+<span data-line id="l166">  <b class="sD73A49F97583">let</b> z₀ : (K × P) × E := ((π h₀, θ₀), h₀)</span>
+<span data-line id="l167">  <b class="sD73A49F97583">have</b> hz₀ : s z₀ = (h₀, θ₀) := rfl</span>
+<span data-line id="l168">  <b class="sD73A49F97583">have</b> hΦ : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> Φ z₀ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l169">    refine ContDiffAt.prodMk (q.contDiff.contDiffAt.comp z₀ (ContDiffAt.comp z₀ (<b class="sD73A49F97583">by</b> rw [hz₀]; exact hF) sL.contDiff.contDiffAt)) ?_</span>
+<span data-line id="l170">    exact (π.contDiff.contDiffAt.comp z₀ contDiffAt_snd).sub (contDiffAt_fst.comp z₀ contDiffAt_fst)</span>
+<span data-line id="l171">  <b class="sD73A49F97583">have</b> hΦ0 : Φ z₀ = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l172">    change (q (F (h₀, θ₀)), π h₀ - π h₀) = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l173">    rw [h0, map_zero, sub_self]; rfl</span>
+<span data-line id="l174">  -- the derivative <b class="sD73A49F97583">in</b> the state is `u ↦ (J u, π u)`</span>
+<span data-line id="l175">  <b class="sD73A49F97583">have</b> hMa : ∀ (F&#039; : E × P →L[ℝ] G) u, (ΦL F&#039; ∘L .inr ℝ (K × P) E) u = (q (F&#039; (u, <b class="s005CC579B8FF">0</b>)), π u) := <b class="sD73A49F97583">fun</b> F&#039; u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l176">    change (q (F&#039; (u, <b class="s005CC579B8FF">0</b>)), π u - <b class="s005CC579B8FF">0</b>) = _</span>
+<span data-line id="l177">    rw [sub_zero]</span>
+<span data-line id="l178">  <b class="sD73A49F97583">have</b> hinj : Function.Injective (ΦL (fderiv ℝ F (h₀, θ₀)) ∘L .inr ℝ (K × P) E) := (injective_iff_map_eq_zero _).<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> u hu =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l179">    rw [hMa, Prod.mk_eq_zero, hq0] at hu</span>
+<span data-line id="l180">    <b class="sD73A49F97583">have</b> h1 : J u = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [← hQ.<b class="s005CC579B8FF">2</b> u]; exact hu.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l181">    <b class="sD73A49F97583">have</b> h2 := hπ ⟨u, h1⟩</span>
+<span data-line id="l182">    rw [<b class="sD73A49F97583">show</b> π ((⟨u, h1⟩ : K) : E) = π u <b class="sD73A49F97583">from</b> rfl, hu.<b class="s005CC579B8FF">2</b>] at h2</span>
+<span data-line id="l183">    exact (congrArg Subtype.val h2).symm</span>
+<span data-line id="l184">  <b class="sD73A49F97583">have</b> hinv : (fderiv ℝ Φ z₀ ∘L .inr ℝ (K × P) E).IsInvertible := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l185">    rw [(hΦd z₀ (hF.differentiableAt one_ne_zero)).fderiv, hz₀]</span>
+<span data-line id="l186">    <b class="sD73A49F97583">have</b> hdim : finrank ℝ E = finrank ℝ (LinearMap.range J × K) := <b class="sD73A49F97583">by</b> rw [finrank_prod]; exact (LinearMap.finrank_range_add_finrank_ker J).symm</span>
+<span data-line id="l187">    exact ⟨(LinearEquiv.ofInjectiveOfFinrankEq</span>
+<span data-line id="l188">      ((ΦL (fderiv ℝ F (h₀, θ₀)) ∘L .inr ℝ (K × P) E : E →L[ℝ] LinearMap.range J × K) : E →ₗ[ℝ] LinearMap.range J × K) hinj hdim).toContinuousLinearEquiv,</span>
+<span data-line id="l189">      <b class="sD73A49F97583">by</b> ext v &lt;;&gt; rfl⟩</span>
+<span data-line id="l190">  set φ := hΦ.implicitFunction one_ne_zero hinv <b class="sD73A49F97583">with</b> hφ</span>
+<span data-line id="l191">  <b class="sD73A49F97583">have</b> hbase : φ (π h₀, θ₀) = h₀ := hΦ.implicitFunction_apply_self one_ne_zero hinv</span>
+<span data-line id="l192">  <b class="sD73A49F97583">have</b> hC1 : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> φ (π h₀, θ₀) := hΦ.contDiffAt_implicitFunction one_ne_zero hinv</span>
+<span data-line id="l193">  <b class="sD73A49F97583">have</b> hzero : ∀ᶠ y <b class="sD73A49F97583">in</b> 𝓝 (π h₀, θ₀), Φ (y, φ y) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l194">    simpa only [hΦ0] using hΦ.eventually_apply_implicitFunction one_ne_zero hinv</span>
+<span data-line id="l195">  <b class="sD73A49F97583">have</b> huniq : ∀ᶠ z <b class="sD73A49F97583">in</b> 𝓝 z₀, Φ z = <b class="s005CC579B8FF">0</b> ↔ φ z.<b class="s005CC579B8FF">1</b> = z.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l196">    simpa only [hΦ0] using hΦ.eventually_apply_eq_iff_implicitFunction one_ne_zero hinv</span>
+<span data-line id="l197">  -- what holds near <b class="s6F42C1B392F0">`x₀`</b></span>
+<span data-line id="l198">  <b class="sD73A49F97583">have</b> hdiff : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (h₀, θ₀), DifferentiableAt ℝ F x := (hF.eventually (<b class="sD73A49F97583">by</b> simp)).mono <b class="sD73A49F97583">fun</b> x hx =&gt; hx.differentiableAt one_ne_zero</span>
+<span data-line id="l199">  <b class="sD73A49F97583">have</b> hinj&#039; : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (h₀, θ₀), Function.Injective (ΦL (fderiv ℝ F x) ∘L .inr ℝ (K × P) E) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l200">    <b class="sD73A49F97583">let</b> M : (E × P →L[ℝ] G) → E →L[ℝ] LinearMap.range J × K := <b class="sD73A49F97583">fun</b> F&#039; =&gt;</span>
+<span data-line id="l201">      .inl ℝ (LinearMap.range J) K ∘L q ∘L F&#039; ∘L .inl ℝ E P + .inr ℝ (LinearMap.range J) K ∘L π</span>
+<span data-line id="l202">    <b class="sD73A49F97583">have</b> hM : ∀ F&#039;, M F&#039; = ΦL F&#039; ∘L .inr ℝ (K × P) E := <b class="sD73A49F97583">fun</b> F&#039; =&gt; ContinuousLinearMap.ext <b class="sD73A49F97583">fun</b> u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l203">      rw [hMa]</span>
+<span data-line id="l204">      change (q (F&#039; (u, <b class="s005CC579B8FF">0</b>)), <b class="s005CC579B8FF">0</b>) + (<b class="s005CC579B8FF">0</b>, π u) = (_, _)</span>
+<span data-line id="l205">      rw [Prod.mk_add_mk, add_zero, zero_add]</span>
+<span data-line id="l206">    <b class="sD73A49F97583">have</b> h1 : ContinuousAt (fderiv ℝ F) (h₀, θ₀) := (hF.fderiv_right (m := <b class="s005CC579B8FF">0</b>) (<b class="sD73A49F97583">by</b> simp)).continuousAt</span>
+<span data-line id="l207">    <b class="sD73A49F97583">have</b> h2 : Continuous M := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l208">    <b class="sD73A49F97583">have</b> h3 := (h2.continuousAt.comp h1).eventually (ContinuousLinearMap.isOpen_injective.mem_nhds (<b class="sD73A49F97583">show</b> Function.Injective (M _) <b class="sD73A49F97583">by</b> rw [hM]; exact hinj))</span>
+<span data-line id="l209">    exact h3.mono <b class="sD73A49F97583">fun</b> x hx =&gt; <b class="sD73A49F97583">by</b> rw [← hM]; exact hx</span>
+<span data-line id="l210">  <b class="sD73A49F97583">have</b> hlim : ContinuousAt (<b class="sD73A49F97583">fun</b> y : K × P =&gt; (φ y, y.<b class="s005CC579B8FF">2</b>)) (π h₀, θ₀) := hC1.continuousAt.prodMk continuousAt_snd</span>
+<span data-line id="l211">  <b class="sD73A49F97583">have</b> hall := (((hC1.eventually (<b class="sD73A49F97583">by</b> simp)).and hzero.eventually_nhds).and</span>
+<span data-line id="l212">    (hlim.eventually (<b class="sD73A49F97583">show</b> ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (φ (π h₀, θ₀), θ₀), _ <b class="sD73A49F97583">by</b> rw [hbase]; exact (Filter.Eventually.and hU hdiff).and hinj&#039;)))</span>
+<span data-line id="l213">  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.<b class="s005CC579B8FF">1</b> hall</span>
+<span data-line id="l214">  refine ⟨φ, ε, hε, hbase, <b class="sD73A49F97583">fun</b> k hk θ hθ =&gt; ?_, ?_⟩</span>
+<span data-line id="l215">  · obtain ⟨⟨hd, hz⟩, ⟨hUx, hFx⟩, hi⟩ := hball (k, θ) (<b class="sD73A49F97583">by</b> rw [← ball_prod_same]; exact ⟨hk, hθ⟩)</span>
+<span data-line id="l216">    <b class="sD73A49F97583">have</b> hz1 := hz.self_of_nhds</span>
+<span data-line id="l217">    rw [Prod.mk_eq_zero, hq0] at hz1</span>
+<span data-line id="l218">    -- differentiate the equations along <b class="s6F42C1B392F0">`k`</b></span>
+<span data-line id="l219">    <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (<b class="sD73A49F97583">fun</b> y : K × P =&gt; Φ (y, φ y)) (ΦL (fderiv ℝ F (φ (k, θ), θ)) ∘L (ContinuousLinearMap.id ℝ (K × P)).prod (fderiv ℝ φ (k, θ))) (k, θ) :=</span>
+<span data-line id="l220">      (hΦd ((k, θ), φ (k, θ)) hFx).comp (k, θ) ((hasFDerivAt_id _).prodMk (hd.differentiableAt one_ne_zero).hasFDerivAt)</span>
+<span data-line id="l221">    <b class="sD73A49F97583">have</b> h2 := h1.unique ((hasFDerivAt_const (<b class="s005CC579B8FF">0</b> : LinearMap.range J × K) (k, θ)).congr_of_eventuallyEq hz)</span>
+<span data-line id="l222">    <b class="sD73A49F97583">have</b> h3 : ∀ w : K, (q (fderiv ℝ F (φ (k, θ), θ) (fderiv ℝ φ (k, θ) (w, <b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">0</b>)), π (fderiv ℝ φ (k, θ) (w, <b class="s005CC579B8FF">0</b>)) - w) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> w =&gt;</span>
+<span data-line id="l223">      congrArg (<b class="sD73A49F97583">fun</b> l : K × P →L[ℝ] LinearMap.range J × K =&gt; l (w, <b class="s005CC579B8FF">0</b>)) h2</span>
+<span data-line id="l224">    <b class="sD73A49F97583">have</b> h4 : ∀ w : K, Q (stateDeriv F (φ (k, θ), θ) (fderiv ℝ φ (k, θ) (w, <b class="s005CC579B8FF">0</b>))) = <b class="s005CC579B8FF">0</b> ∧ π (fderiv ℝ φ (k, θ) (w, <b class="s005CC579B8FF">0</b>)) = w := <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l225">      <b class="sD73A49F97583">have</b> := h3 w</span>
+<span data-line id="l226">      rw [Prod.mk_eq_zero, hq0, sub_eq_zero] at this</span>
+<span data-line id="l227">      exact this</span>
+<span data-line id="l228">    refine ⟨hd, hUx, hz1.<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> w =&gt; (h4 w).<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> w =&gt; (h4 w).<b class="s005CC579B8FF">2</b>, <b class="sD73A49F97583">fun</b> u hu =&gt; hi ?_⟩</span>
+<span data-line id="l229">    <b class="sD73A49F97583">have</b> h5 := (hq0 _).<b class="s005CC579B8FF">2</b> (h4 (π u)).<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l230">    <b class="sD73A49F97583">have</b> h6 := (hq0 _).<b class="s005CC579B8FF">2</b> hu</span>
+<span data-line id="l231">    rw [hMa, hMa, (h4 _).<b class="s005CC579B8FF">2</b>]</span>
+<span data-line id="l232">    exact Prod.ext (h5.trans h6.symm) rfl</span>
+<span data-line id="l233">  · <b class="sD73A49F97583">have</b> hc : ContinuousAt (<b class="sD73A49F97583">fun</b> x : E × P =&gt; (((π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>), x.<b class="s005CC579B8FF">1</b>) : (K × P) × E)) (h₀, θ₀) := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l234">    <b class="sD73A49F97583">have</b> h1 : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (h₀, θ₀), π x.<b class="s005CC579B8FF">1</b> ∈ ball (π h₀) ε :=</span>
+<span data-line id="l235">      (<b class="sD73A49F97583">show</b> Continuous <b class="sD73A49F97583">fun</b> x : E × P =&gt; π x.<b class="s005CC579B8FF">1 </b><b class="sD73A49F97583">by</b> fun_prop).continuousAt.eventually (ball_mem_nhds (π h₀) hε)</span>
+<span data-line id="l236">    <b class="sD73A49F97583">have</b> h2 : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (h₀, θ₀), x.<b class="s005CC579B8FF">2</b> ∈ ball θ₀ ε := continuousAt_snd.eventually (ball_mem_nhds θ₀ hε)</span>
+<span data-line id="l237">    filter_upwards [h1, h2, hc.eventually huniq] <b class="sD73A49F97583">with</b> x hx1 hx2 hx3</span>
+<span data-line id="l238">    exact ⟨hx1, hx2, <b class="sD73A49F97583">fun</b> hx =&gt; hx3.<b class="s005CC579B8FF">1</b> (Prod.mk_eq_zero.<b class="s005CC579B8FF">2</b> ⟨(hq0 _).<b class="s005CC579B8FF">2</b> hx, sub_self _⟩)⟩</span>
+<span data-line id="l239"></span>
+<span data-line id="l240"><b class="s6A737D6A737D">/-- **If every solution of the reduced equations solves all of them, the rank is constant along them.** This is the case of a residual whose other</b></span>
+<span data-line id="l241"><b class="s6A737D6A737D">equations follow from these, near `x₀`. -/</b></span>
+<span data-line id="l242"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">RankAlong.of_reduced</b> {F : E × P → G} {x₀ : E × P} {Q : G →L[ℝ] G} (hF : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> F x₀) (h0 : F x₀ = <b class="s005CC579B8FF">0</b>) (hQ : IsReduction F x₀ Q)</span>
+<span data-line id="l243">    (h : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, Q (F x) = <b class="s005CC579B8FF">0</b> → F x = <b class="s005CC579B8FF">0</b>) : RankAlong F x₀ Q := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l244">  obtain ⟨π, hπ⟩ := exists_kernel_projection (stateDeriv F x₀)</span>
+<span data-line id="l245">  <b class="sD73A49F97583">have</b> hd : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, DifferentiableAt ℝ F x := (hF.eventually (<b class="sD73A49F97583">by</b> simp)).mono <b class="sD73A49F97583">fun</b> x hx =&gt; hx.differentiableAt one_ne_zero</span>
+<span data-line id="l246">  obtain ⟨φ, ε, hε, -, hφ, hN⟩ := exists_slice hF h0 hQ hπ (h.and hd)</span>
+<span data-line id="l247">  filter_upwards [hN] <b class="sD73A49F97583">with</b> x hx hQx</span>
+<span data-line id="l248">  obtain ⟨hk, hθ, hx⟩ := hx</span>
+<span data-line id="l249">  <b class="sD73A49F97583">have</b> hx1 := hx hQx</span>
+<span data-line id="l250">  obtain ⟨hC, ⟨-, hdx⟩, -, hA, hB, hC&#039;⟩ := hφ _ hk _ hθ</span>
+<span data-line id="l251">  rw [hx1] at hdx hA hC&#039;</span>
+<span data-line id="l252">  <b class="sD73A49F97583">have</b> hker : ∀ w, stateDeriv F x (fderiv ℝ φ (π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) (w, <b class="s005CC579B8FF">0</b>)) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l253">    <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (<b class="sD73A49F97583">fun</b> k =&gt; F (φ (k, x.<b class="s005CC579B8FF">2</b>), x.<b class="s005CC579B8FF">2</b>)) (fderiv ℝ F x ∘L (fderiv ℝ φ (π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) ∘L .inl ℝ _ P).prod <b class="s005CC579B8FF">0</b>) (π x.<b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l254">      refine HasFDerivAt.comp (g := F) (f := <b class="sD73A49F97583">fun</b> k =&gt; (φ (k, x.<b class="s005CC579B8FF">2</b>), x.<b class="s005CC579B8FF">2</b>)) (π x.<b class="s005CC579B8FF">1</b>) (<b class="sD73A49F97583">by</b> rw [hx1]; exact hdx.hasFDerivAt) (HasFDerivAt.prodMk ?_ (hasFDerivAt_const _ _))</span>
+<span data-line id="l255">      exact ((hC.differentiableAt one_ne_zero).hasFDerivAt).comp (π x.<b class="s005CC579B8FF">1</b>) (hasFDerivAt_prodMk_left _ _)</span>
+<span data-line id="l256">    <b class="sD73A49F97583">have</b> h2 : (<b class="sD73A49F97583">fun</b> k =&gt; F (φ (k, x.<b class="s005CC579B8FF">2</b>), x.<b class="s005CC579B8FF">2</b>)) =ᶠ[𝓝 (π x.<b class="s005CC579B8FF">1</b>)] <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l257">      filter_upwards [isOpen_ball.mem_nhds hk] <b class="sD73A49F97583">with</b> k hk&#039;</span>
+<span data-line id="l258">      obtain ⟨-, ⟨h3, -⟩, h4, -⟩ := hφ k hk&#039; _ hθ</span>
+<span data-line id="l259">      exact h3 h4</span>
+<span data-line id="l260">    exact congrArg (<b class="sD73A49F97583">fun</b> l : _ →L[ℝ] G =&gt; l w) (h1.unique ((hasFDerivAt_const <b class="s005CC579B8FF">0</b> _).congr_of_eventuallyEq h2))</span>
+<span data-line id="l261">  -- the kernels at <b class="s6F42C1B392F0">`x`</b> and at <b class="s6F42C1B392F0">`x₀` </b><b class="sD73A49F97583">have</b> the same dimension</span>
+<span data-line id="l262">  <b class="sD73A49F97583">have</b> h3 : finrank ℝ (LinearMap.ker (stateDeriv F x)) = finrank ℝ (LinearMap.ker (stateDeriv F x₀)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l263">    apply le_antisymm</span>
+<span data-line id="l264">    · refine LinearMap.finrank_le_finrank_of_injective (f := (π : E →ₗ[ℝ] _) ∘ₗ (LinearMap.ker (stateDeriv F x)).subtype) <b class="sD73A49F97583">fun</b> a b hab =&gt; ?_</span>
+<span data-line id="l265">      <b class="sD73A49F97583">have</b> h5 : ∀ a : LinearMap.ker (stateDeriv F x), fderiv ℝ φ (π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) (π a, <b class="s005CC579B8FF">0</b>) = a := <b class="sD73A49F97583">fun</b> a =&gt; hC&#039; a (<b class="sD73A49F97583">by</b> rw [LinearMap.mem_ker.<b class="s005CC579B8FF">1</b> a.<b class="s005CC579B8FF">2</b>, map_zero])</span>
+<span data-line id="l266">      apply Subtype.ext</span>
+<span data-line id="l267">      rw [← h5 a, ← h5 b, <b class="sD73A49F97583">show</b> π a = π b <b class="sD73A49F97583">from</b> hab]</span>
+<span data-line id="l268">    · refine LinearMap.finrank_le_finrank_of_injective</span>
+<span data-line id="l269">        (f := LinearMap.codRestrict (LinearMap.ker (stateDeriv F x)) (fderiv ℝ φ (π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) ∘L .inl ℝ _ P : _ →L[ℝ] E).toLinearMap hker) <b class="sD73A49F97583">fun</b> a b hab =&gt; ?_</span>
+<span data-line id="l270">      <b class="sD73A49F97583">have</b> h5 : fderiv ℝ φ (π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) (a, <b class="s005CC579B8FF">0</b>) = fderiv ℝ φ (π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) (b, <b class="s005CC579B8FF">0</b>) := congrArg Subtype.val hab</span>
+<span data-line id="l271">      rw [← hB a, ← hB b, h5]</span>
+<span data-line id="l272">  <b class="sD73A49F97583">have</b> h4 := LinearMap.finrank_range_add_finrank_ker (stateDeriv F x)</span>
+<span data-line id="l273">  <b class="sD73A49F97583">have</b> h5 := LinearMap.finrank_range_add_finrank_ker (stateDeriv F x₀)</span>
+<span data-line id="l274">  omega</span>
+<span data-line id="l275"></span>
+<span data-line id="l276"><b class="s6A737D6A737D">/-- **The chart of the solutions at constant rank.** Along `φ` the residual depends on the parameter only, and the derivative of `φ` in `k` runs</b></span>
+<span data-line id="l277"><b class="s6A737D6A737D">through the kernel of the full Jacobian. -/</b></span>
+<span data-line id="l278"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_chart</b> {F : E × P → G} {x₀ : E × P} {Q : G →L[ℝ] G} (hF : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> F x₀) (h0 : F x₀ = <b class="s005CC579B8FF">0</b>) (hQ : IsReduction F x₀ Q)</span>
+<span data-line id="l279">    (hr : RankAlong F x₀ Q) {π : E →L[ℝ] LinearMap.ker (stateDeriv F x₀)} (hπ : ∀ k : LinearMap.ker (stateDeriv F x₀), π k = k)</span>
+<span data-line id="l280">    {U : Set (E × P)} (hU : U ∈ 𝓝 x₀) :</span>
+<span data-line id="l281">    ∃ (φ : LinearMap.ker (stateDeriv F x₀) × P → E) (ε : ℝ), <b class="s005CC579B8FF">0</b> &lt; ε ∧ φ (π x₀.<b class="s005CC579B8FF">1</b>, x₀.<b class="s005CC579B8FF">2</b>) = x₀.<b class="s005CC579B8FF">1</b> ∧</span>
+<span data-line id="l282">      (∀ k ∈ ball (π x₀.<b class="s005CC579B8FF">1</b>) ε, ∀ θ ∈ ball x₀.<b class="s005CC579B8FF">2</b> ε, ContDiffAt ℝ <b class="s005CC579B8FF">1</b> φ (k, θ) ∧ (φ (k, θ), θ) ∈ U ∧ Q (F (φ (k, θ), θ)) = <b class="s005CC579B8FF">0</b> ∧</span>
+<span data-line id="l283">        F (φ (k, θ), θ) = F (φ (π x₀.<b class="s005CC579B8FF">1</b>, θ), θ) ∧</span>
+<span data-line id="l284">        (∀ w, stateDeriv F (φ (k, θ), θ) (fderiv ℝ φ (k, θ) (w, <b class="s005CC579B8FF">0</b>)) = <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l285">        ∀ u, stateDeriv F (φ (k, θ), θ) u = <b class="s005CC579B8FF">0</b> → fderiv ℝ φ (k, θ) (π u, <b class="s005CC579B8FF">0</b>) = u) ∧</span>
+<span data-line id="l286">      ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, π x.<b class="s005CC579B8FF">1</b> ∈ ball (π x₀.<b class="s005CC579B8FF">1</b>) ε ∧ x.<b class="s005CC579B8FF">2</b> ∈ ball x₀.<b class="s005CC579B8FF">2</b> ε ∧ (F x = <b class="s005CC579B8FF">0</b> → φ (π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) = x.<b class="s005CC579B8FF">1</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l287">  <b class="sD73A49F97583">have</b> hd : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, DifferentiableAt ℝ F x := (hF.eventually (<b class="sD73A49F97583">by</b> simp)).mono <b class="sD73A49F97583">fun</b> x hx =&gt; hx.differentiableAt one_ne_zero</span>
+<span data-line id="l288">  obtain ⟨φ, ε, hε, hb, hφ, hN⟩ := exists_slice hF h0 hQ hπ (inter_mem hU (hr.and hd))</span>
+<span data-line id="l289">  <b class="sD73A49F97583">have</b> hker : ∀ k ∈ ball (π x₀.<b class="s005CC579B8FF">1</b>) ε, ∀ θ ∈ ball x₀.<b class="s005CC579B8FF">2</b> ε, ∀ w, stateDeriv F (φ (k, θ), θ) (fderiv ℝ φ (k, θ) (w, <b class="s005CC579B8FF">0</b>)) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> k hk θ hθ w =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l290">    obtain ⟨-, ⟨-, hrx, -⟩, hQx, hA, -, hC⟩ := hφ k hk θ hθ</span>
+<span data-line id="l291">    set x := (φ (k, θ), θ)</span>
+<span data-line id="l292">    <b class="sD73A49F97583">have</b> h1 : LinearMap.ker (stateDeriv F x) ≤ LinearMap.ker ((Q : G →ₗ[ℝ] G) ∘ₗ stateDeriv F x) := LinearMap.ker_le_ker_comp _ _</span>
+<span data-line id="l293">    <b class="sD73A49F97583">have</b> h2 : finrank ℝ (LinearMap.ker ((Q : G →ₗ[ℝ] G) ∘ₗ stateDeriv F x)) ≤ finrank ℝ (LinearMap.ker (stateDeriv F x)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l294">      <b class="sD73A49F97583">have</b> h3 : finrank ℝ (LinearMap.ker ((Q : G →ₗ[ℝ] G) ∘ₗ stateDeriv F x)) ≤ finrank ℝ (LinearMap.ker (stateDeriv F x₀)) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l295">        refine LinearMap.finrank_le_finrank_of_injective (f := (π : E →ₗ[ℝ] _) ∘ₗ (LinearMap.ker ((Q : G →ₗ[ℝ] G) ∘ₗ stateDeriv F x)).subtype) <b class="sD73A49F97583">fun</b> a b hab =&gt; ?_</span>
+<span data-line id="l296">        <b class="sD73A49F97583">have</b> h5 : ∀ a : LinearMap.ker ((Q : G →ₗ[ℝ] G) ∘ₗ stateDeriv F x), fderiv ℝ φ (k, θ) (π a, <b class="s005CC579B8FF">0</b>) = a := <b class="sD73A49F97583">fun</b> a =&gt; hC a a.<b class="s005CC579B8FF">2</b></span>
+<span data-line id="l297">        apply Subtype.ext</span>
+<span data-line id="l298">        rw [← h5 a, ← h5 b, <b class="sD73A49F97583">show</b> π a = π b <b class="sD73A49F97583">from</b> hab]</span>
+<span data-line id="l299">      <b class="sD73A49F97583">have</b> h4 := LinearMap.finrank_range_add_finrank_ker (stateDeriv F x)</span>
+<span data-line id="l300">      <b class="sD73A49F97583">have</b> h5 := LinearMap.finrank_range_add_finrank_ker (stateDeriv F x₀)</span>
+<span data-line id="l301">      <b class="sD73A49F97583">have</b> h6 := hrx hQx</span>
+<span data-line id="l302">      omega</span>
+<span data-line id="l303">    <b class="sD73A49F97583">have</b> h3 : fderiv ℝ φ (k, θ) (w, <b class="s005CC579B8FF">0</b>) ∈ LinearMap.ker ((Q : G →ₗ[ℝ] G) ∘ₗ stateDeriv F x) := hA w</span>
+<span data-line id="l304">    rw [← Submodule.eq_of_le_of_finrank_le h1 h2] at h3</span>
+<span data-line id="l305">    exact h3</span>
+<span data-line id="l306">  refine ⟨φ, ε, hε, hb, <b class="sD73A49F97583">fun</b> k hk θ hθ =&gt; ?_, hN.mono <b class="sD73A49F97583">fun</b> x hx =&gt; ⟨hx.<b class="s005CC579B8FF">1</b>, hx.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, <b class="sD73A49F97583">fun</b> h =&gt; hx.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> rw [h, map_zero])⟩⟩</span>
+<span data-line id="l307">  obtain ⟨h1, h2, h3, -, -, h6⟩ := hφ k hk θ hθ</span>
+<span data-line id="l308">  refine ⟨h1, h2.<b class="s005CC579B8FF">1</b>, h3, ?_, hker k hk θ hθ, <b class="sD73A49F97583">fun</b> u hu =&gt; h6 u (<b class="sD73A49F97583">by</b> rw [hu, map_zero])⟩</span>
+<span data-line id="l309">  refine eq_of_hasFDerivAt_zero (f := <b class="sD73A49F97583">fun</b> k =&gt; F (φ (k, θ), θ)) (<b class="sD73A49F97583">fun</b> k hk =&gt; ?_) hk (mem_ball_self hε)</span>
+<span data-line id="l310">  obtain ⟨hC, ⟨-, -, hdx⟩, -⟩ := hφ k hk θ hθ</span>
+<span data-line id="l311">  <b class="sD73A49F97583">have</b> h7 : HasFDerivAt (<b class="sD73A49F97583">fun</b> k =&gt; F (φ (k, θ), θ)) (fderiv ℝ F (φ (k, θ), θ) ∘L (fderiv ℝ φ (k, θ) ∘L .inl ℝ _ P).prod <b class="s005CC579B8FF">0</b>) k :=</span>
+<span data-line id="l312">    HasFDerivAt.comp (g := F) (f := <b class="sD73A49F97583">fun</b> k =&gt; (φ (k, θ), θ)) k hdx.hasFDerivAt</span>
+<span data-line id="l313">      ((((hC.differentiableAt one_ne_zero).hasFDerivAt).comp k (hasFDerivAt_prodMk_left _ _)).prodMk (hasFDerivAt_const _ _))</span>
+<span data-line id="l314">  exact h7.congr_fderiv (ContinuousLinearMap.ext <b class="sD73A49F97583">fun</b> w =&gt; hker k hk θ hθ w)</span>
+<span data-line id="l315"></span>
+<span data-line id="l316">omit [FiniteDimensional ℝ E] [CompleteSpace P] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l317"><b class="s6A737D6A737D">/-- The derivative of the observable along a fibre of the chart. -/</b></span>
+<span data-line id="l318"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_along</b> {K : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup K] [NormedSpace ℝ K] {φ : K × P → E} {L : E × P → Y} {k : K} {θ : P}</span>
+<span data-line id="l319">    (hφ : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> φ (k, θ)) (hL : DifferentiableAt ℝ L (φ (k, θ), θ)) :</span>
+<span data-line id="l320">    HasFDerivAt (<b class="sD73A49F97583">fun</b> k =&gt; L (φ (k, θ), θ)) (fderiv ℝ L (φ (k, θ), θ) ∘L (fderiv ℝ φ (k, θ) ∘L .inl ℝ K P).prod <b class="s005CC579B8FF">0</b>) k :=</span>
+<span data-line id="l321">  HasFDerivAt.comp (g := L) (f := <b class="sD73A49F97583">fun</b> k =&gt; (φ (k, θ), θ)) k hL.hasFDerivAt</span>
+<span data-line id="l322">    ((((hφ.differentiableAt one_ne_zero).hasFDerivAt).comp k (hasFDerivAt_prodMk_left _ _)).prodMk (hasFDerivAt_const _ _))</span>
+<span data-line id="l323"></span>
+<span data-line id="l324"><b class="s6A737D6A737D">/-- **Invariance along the fibres.** At constant rank, the observable has one value for all solutions near `x₀` with the same parameter exactly if its</b></span>
+<span data-line id="l325"><b class="s6A737D6A737D">derivative vanishes on the kernel at **every** solution near `x₀`. -/</b></span>
+<span data-line id="l326"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">invariant_iff</b> {F : E × P → G} {x₀ : E × P} {Q : G →L[ℝ] G} (hF : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> F x₀) (h0 : F x₀ = <b class="s005CC579B8FF">0</b>) (hQ : IsReduction F x₀ Q)</span>
+<span data-line id="l327">    (hr : RankAlong F x₀ Q) {L : E × P → Y} (hL : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> L x₀) :</span>
+<span data-line id="l328">    (∃ N ∈ 𝓝 x₀, ∀ x ∈ N, ∀ x&#039; ∈ N, x.<b class="s005CC579B8FF">2</b> = x&#039;.<b class="s005CC579B8FF">2</b> → F x = <b class="s005CC579B8FF">0</b> → F x&#039; = <b class="s005CC579B8FF">0</b> → L x = L x&#039;) ↔</span>
+<span data-line id="l329">      ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, F x = <b class="s005CC579B8FF">0</b> → LinearMap.ker (stateDeriv F x) ≤ LinearMap.ker (stateDeriv L x) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l330">  obtain ⟨π, hπ⟩ := exists_kernel_projection (stateDeriv F x₀)</span>
+<span data-line id="l331">  <b class="sD73A49F97583">have</b> hd : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, DifferentiableAt ℝ L x := (hL.eventually (<b class="sD73A49F97583">by</b> simp)).mono <b class="sD73A49F97583">fun</b> x hx =&gt; hx.differentiableAt one_ne_zero</span>
+<span data-line id="l332">  constructor</span>
+<span data-line id="l333">  · rintro ⟨N, hN, hinv⟩</span>
+<span data-line id="l334">    obtain ⟨φ, ε, hε, -, hφ, hx⟩ := exists_chart hF h0 hQ hr hπ (inter_mem hN hd)</span>
+<span data-line id="l335">    filter_upwards [hx] <b class="sD73A49F97583">with</b> x hx hFx u hu</span>
+<span data-line id="l336">    obtain ⟨hk, hθ, hx⟩ := hx</span>
+<span data-line id="l337">    <b class="sD73A49F97583">have</b> hx1 := hx hFx</span>
+<span data-line id="l338">    obtain ⟨hC, ⟨hxN, hdx⟩, -, hc, -, hB⟩ := hφ _ hk _ hθ</span>
+<span data-line id="l339">    rw [hx1] at hxN hB hc</span>
+<span data-line id="l340">    <b class="sD73A49F97583">have</b> h1 := hasFDerivAt_along hC hdx</span>
+<span data-line id="l341">    <b class="sD73A49F97583">have</b> h2 : (<b class="sD73A49F97583">fun</b> k =&gt; L (φ (k, x.<b class="s005CC579B8FF">2</b>), x.<b class="s005CC579B8FF">2</b>)) =ᶠ[𝓝 (π x.<b class="s005CC579B8FF">1</b>)] <b class="sD73A49F97583">fun</b> _ =&gt; L x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l342">      filter_upwards [isOpen_ball.mem_nhds hk] <b class="sD73A49F97583">with</b> k hk&#039;</span>
+<span data-line id="l343">      obtain ⟨-, ⟨h3, -⟩, -, h4, -⟩ := hφ k hk&#039; _ hθ</span>
+<span data-line id="l344">      exact hinv _ h3 _ hxN rfl (<b class="sD73A49F97583">by</b> rw [h4, ← hc]; exact hFx) hFx</span>
+<span data-line id="l345">    <b class="sD73A49F97583">have</b> h3 := congrArg (<b class="sD73A49F97583">fun</b> l : _ →L[ℝ] Y =&gt; l (π u)) (h1.unique ((hasFDerivAt_const (L x) _).congr_of_eventuallyEq h2))</span>
+<span data-line id="l346">    <b class="sD73A49F97583">have</b> h4 : fderiv ℝ L (φ (π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>), x.<b class="s005CC579B8FF">2</b>) (fderiv ℝ φ (π x.<b class="s005CC579B8FF">1</b>, x.<b class="s005CC579B8FF">2</b>) (π u, <b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">0</b>) = <b class="s005CC579B8FF">0</b> := h3</span>
+<span data-line id="l347">    rw [hx1, hB u hu] at h4</span>
+<span data-line id="l348">    exact h4</span>
+<span data-line id="l349">  · intro hk</span>
+<span data-line id="l350">    obtain ⟨φ, ε, hε, -, hφ, hx⟩ := exists_chart hF h0 hQ hr hπ (inter_mem hk hd)</span>
+<span data-line id="l351">    refine ⟨_, hx, ?_⟩</span>
+<span data-line id="l352">    rintro ⟨h, θ⟩ ⟨h1, h2, h3⟩ ⟨h&#039;, θ&#039;⟩ ⟨h1&#039;, -, h3&#039;⟩ rfl hFx hFx&#039;</span>
+<span data-line id="l353">    <b class="sD73A49F97583">have</b> hzero : ∀ k ∈ ball (π x₀.<b class="s005CC579B8FF">1</b>) ε, F (φ (k, θ), θ) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> k hk&#039; =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l354">      rw [(hφ k hk&#039; θ h2).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, ← (hφ _ h1 θ h2).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, h3 hFx]; exact hFx</span>
+<span data-line id="l355">    <b class="sD73A49F97583">have</b> h4 := eq_of_hasFDerivAt_zero (f := <b class="sD73A49F97583">fun</b> k =&gt; L (φ (k, θ), θ)) (<b class="sD73A49F97583">fun</b> k hk&#039; =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l356">      obtain ⟨hC, ⟨hker, hdx⟩, -, -, hA, -⟩ := hφ k hk&#039; θ h2</span>
+<span data-line id="l357">      exact (hasFDerivAt_along hC hdx).congr_fderiv (ContinuousLinearMap.ext <b class="sD73A49F97583">fun</b> w =&gt; hker (hzero k hk&#039;) (hA w))) h1 h1&#039;</span>
+<span data-line id="l358">    simp only at h4</span>
+<span data-line id="l359">    rw [h3 hFx, h3&#039; hFx&#039;] at h4</span>
+<span data-line id="l360">    exact h4</span>
+<span data-line id="l361"></span>
+<span data-line id="l362"><b class="s6A737D6A737D">/-- **Which parameters keep a solution.** There are functions `c` and `h`, `C¹` near the parameter, with `h` through `x₀`: near `x₀` a parameter with</b></span>
+<span data-line id="l363"><b class="s6A737D6A737D">`c θ = 0` has the solution `h θ`, and one with `c θ ≠ 0` has none. The derivative of `c` vanishes exactly on the compatible perturbations. -/</b></span>
+<span data-line id="l364"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_solutions</b> {F : E × P → G} {x₀ : E × P} {Q : G →L[ℝ] G} (hF : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> F x₀) (h0 : F x₀ = <b class="s005CC579B8FF">0</b>) (hQ : IsReduction F x₀ Q)</span>
+<span data-line id="l365">    (hr : RankAlong F x₀ Q) :</span>
+<span data-line id="l366">    ∃ (c : P → G) (h : P → E), ContDiffAt ℝ <b class="s005CC579B8FF">1</b> c x₀.<b class="s005CC579B8FF">2</b> ∧ ContDiffAt ℝ <b class="s005CC579B8FF">1</b> h x₀.<b class="s005CC579B8FF">2</b> ∧ c x₀.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ∧ h x₀.<b class="s005CC579B8FF">2</b> = x₀.<b class="s005CC579B8FF">1</b> ∧ (∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 x₀.<b class="s005CC579B8FF">2</b>, F (h θ, θ) = c θ) ∧</span>
+<span data-line id="l367">      (∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 x₀.<b class="s005CC579B8FF">2</b>, Q (c θ) = <b class="s005CC579B8FF">0</b>) ∧ (∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, F x = <b class="s005CC579B8FF">0</b> → c x.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l368">      ∀ v, fderiv ℝ c x₀.<b class="s005CC579B8FF">2</b> v = <b class="s005CC579B8FF">0</b> ↔ v ∈ compatible (stateDeriv F x₀) (paramDeriv F x₀) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l369">  obtain ⟨π, hπ⟩ := exists_kernel_projection (stateDeriv F x₀)</span>
+<span data-line id="l370">  obtain ⟨φ, ε, hε, hb, hφ, hx⟩ := exists_chart hF h0 hQ hr hπ univ_mem</span>
+<span data-line id="l371">  <b class="sD73A49F97583">have</b> hθ : ∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 x₀.<b class="s005CC579B8FF">2</b>, θ ∈ ball x₀.<b class="s005CC579B8FF">2</b> ε := ball_mem_nhds _ hε</span>
+<span data-line id="l372">  <b class="sD73A49F97583">have</b> hk := mem_ball_self (x := π x₀.<b class="s005CC579B8FF">1</b>) hε</span>
+<span data-line id="l373">  <b class="sD73A49F97583">have</b> hh : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> θ =&gt; φ (π x₀.<b class="s005CC579B8FF">1</b>, θ)) x₀.<b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l374">    (hφ _ hk _ (mem_ball_self hε)).<b class="s005CC579B8FF">1</b>.comp x₀.<b class="s005CC579B8FF">2</b> (contDiffAt_const.prodMk contDiffAt_id)</span>
+<span data-line id="l375">  <b class="sD73A49F97583">have</b> hp : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> θ =&gt; (φ (π x₀.<b class="s005CC579B8FF">1</b>, θ), θ)) x₀.<b class="s005CC579B8FF">2</b> := hh.prodMk contDiffAt_id</span>
+<span data-line id="l376">  <b class="sD73A49F97583">have</b> hc : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> θ =&gt; F (φ (π x₀.<b class="s005CC579B8FF">1</b>, θ), θ)) x₀.<b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l377">    ContDiffAt.comp (g := F) (f := <b class="sD73A49F97583">fun</b> θ =&gt; (φ (π x₀.<b class="s005CC579B8FF">1</b>, θ), θ)) x₀.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> rw [hb]; exact hF) hp</span>
+<span data-line id="l378">  <b class="sD73A49F97583">have</b> hQc : ∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 x₀.<b class="s005CC579B8FF">2</b>, Q (F (φ (π x₀.<b class="s005CC579B8FF">1</b>, θ), θ)) = <b class="s005CC579B8FF">0</b> := hθ.mono <b class="sD73A49F97583">fun</b> θ h =&gt; (hφ _ hk θ h).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l379">  refine ⟨<b class="sD73A49F97583">fun</b> θ =&gt; F (φ (π x₀.<b class="s005CC579B8FF">1</b>, θ), θ), <b class="sD73A49F97583">fun</b> θ =&gt; φ (π x₀.<b class="s005CC579B8FF">1</b>, θ), hc, hh, <b class="sD73A49F97583">by</b> simp only [hb]; exact h0, hb, .of_forall <b class="sD73A49F97583">fun</b> _ =&gt; rfl, hQc, ?_, <b class="sD73A49F97583">fun</b> v =&gt; ?_⟩</span>
+<span data-line id="l380">  · filter_upwards [hx] <b class="sD73A49F97583">with</b> x hx hFx</span>
+<span data-line id="l381">    rw [← (hφ _ hx.<b class="s005CC579B8FF">1</b> _ hx.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>).<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">1</b>, hx.<b class="s005CC579B8FF">2</b>.<b class="s005CC579B8FF">2</b> hFx]; exact hFx</span>
+<span data-line id="l382">  · set u := fderiv ℝ (<b class="sD73A49F97583">fun</b> θ =&gt; φ (π x₀.<b class="s005CC579B8FF">1</b>, θ)) x₀.<b class="s005CC579B8FF">2</b> v</span>
+<span data-line id="l383">    <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (<b class="sD73A49F97583">fun</b> θ =&gt; F (φ (π x₀.<b class="s005CC579B8FF">1</b>, θ), θ))</span>
+<span data-line id="l384">        (fderiv ℝ F x₀ ∘L (fderiv ℝ (<b class="sD73A49F97583">fun</b> θ =&gt; φ (π x₀.<b class="s005CC579B8FF">1</b>, θ)) x₀.<b class="s005CC579B8FF">2</b>).prod (.id ℝ P)) x₀.<b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l385">      HasFDerivAt.comp (g := F) (f := <b class="sD73A49F97583">fun</b> θ =&gt; (φ (π x₀.<b class="s005CC579B8FF">1</b>, θ), θ)) x₀.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> rw [hb]; exact (hF.differentiableAt one_ne_zero).hasFDerivAt)</span>
+<span data-line id="l386">        ((hh.differentiableAt one_ne_zero).hasFDerivAt.prodMk (hasFDerivAt_id _))</span>
+<span data-line id="l387">    <b class="sD73A49F97583">have</b> h2 : fderiv ℝ (<b class="sD73A49F97583">fun</b> θ =&gt; F (φ (π x₀.<b class="s005CC579B8FF">1</b>, θ), θ)) x₀.<b class="s005CC579B8FF">2</b> v = stateDeriv F x₀ u + paramDeriv F x₀ v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l388">      rw [h1.fderiv, stateDeriv_add_paramDeriv]; rfl</span>
+<span data-line id="l389">    rw [h2]</span>
+<span data-line id="l390">    constructor</span>
+<span data-line id="l391">    · exact <b class="sD73A49F97583">fun</b> h =&gt; mem_compatible_iff.<b class="s005CC579B8FF">2</b> ⟨u, h⟩</span>
+<span data-line id="l392">    · rintro ⟨w, hw⟩</span>
+<span data-line id="l393">      <b class="sD73A49F97583">have</b> h3 : Q (stateDeriv F x₀ u + paramDeriv F x₀ v) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l394">        rw [← h2]</span>
+<span data-line id="l395">        exact congrArg (<b class="sD73A49F97583">fun</b> l : P →L[ℝ] G =&gt; l v) ((Q.hasFDerivAt.comp x₀.<b class="s005CC579B8FF">2</b> (hc.differentiableAt one_ne_zero).hasFDerivAt).unique</span>
+<span data-line id="l396">          ((hasFDerivAt_const (<b class="s005CC579B8FF">0</b> : G) _).congr_of_eventuallyEq hQc))</span>
+<span data-line id="l397">      rw [← hw, ← map_add, hQ.<b class="s005CC579B8FF">2</b>] at h3</span>
+<span data-line id="l398">      rw [← hw, ← map_add]</span>
+<span data-line id="l399">      exact h3</span>
+<span data-line id="l400"></span>
+<span data-line id="l401"><b class="s6A737D6A737D">/-- **Every perturbation is allowed** if the reduced equations imply the others: the solution continues for all parameters near by. -/</b></span>
+<span data-line id="l402"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_solutions_of_reduced</b> {F : E × P → G} {x₀ : E × P} {Q : G →L[ℝ] G} (hF : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> F x₀) (h0 : F x₀ = <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l403">    (hQ : IsReduction F x₀ Q) (h : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, Q (F x) = <b class="s005CC579B8FF">0</b> → F x = <b class="s005CC579B8FF">0</b>) :</span>
+<span data-line id="l404">    (∃ s : P → E, ContDiffAt ℝ <b class="s005CC579B8FF">1</b> s x₀.<b class="s005CC579B8FF">2</b> ∧ s x₀.<b class="s005CC579B8FF">2</b> = x₀.<b class="s005CC579B8FF">1</b> ∧ ∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 x₀.<b class="s005CC579B8FF">2</b>, F (s θ, θ) = <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l405">      compatible (stateDeriv F x₀) (paramDeriv F x₀) = ⊤ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l406">  obtain ⟨c, s, -, hs, -, hb, hc, hQc, -, hv⟩ := exists_solutions hF h0 hQ (.of_reduced hF h0 hQ h)</span>
+<span data-line id="l407">  <b class="sD73A49F97583">have</b> h1 : ContinuousAt (<b class="sD73A49F97583">fun</b> θ =&gt; (s θ, θ)) x₀.<b class="s005CC579B8FF">2</b> := hs.continuousAt.prodMk continuousAt_id</span>
+<span data-line id="l408">  <b class="sD73A49F97583">have</b> h2 : ∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 x₀.<b class="s005CC579B8FF">2</b>, F (s θ, θ) = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l409">    filter_upwards [hc, hQc, h1.eventually (<b class="sD73A49F97583">show</b> ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (s x₀.<b class="s005CC579B8FF">2</b>, x₀.<b class="s005CC579B8FF">2</b>), _ <b class="sD73A49F97583">by</b> rw [hb]; exact h)] <b class="sD73A49F97583">with</b> θ h3 h4 h5</span>
+<span data-line id="l410">    exact h5 (<b class="sD73A49F97583">by</b> rw [h3]; exact h4)</span>
+<span data-line id="l411">  refine ⟨⟨s, hs, hb, h2⟩, eq_top_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> v _ =&gt; (hv v).<b class="s005CC579B8FF">1</b> ?_⟩</span>
+<span data-line id="l412">  <b class="sD73A49F97583">have</b> h3 : c =ᶠ[𝓝 x₀.<b class="s005CC579B8FF">2</b>] <b class="sD73A49F97583">fun</b> _ =&gt; <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> filter_upwards [hc, h2] <b class="sD73A49F97583">with</b> θ h4 h5; rw [← h4, h5]</span>
+<span data-line id="l413">  rw [h3.fderiv_eq]; simp</span>
+<span data-line id="l414"></span>
+<span data-line id="l415">omit [FiniteDimensional ℝ E] [CompleteSpace P] <b class="sD73A49F97583">in</b></span>
+<span data-line id="l416"><b class="s6A737D6A737D">/-- The derivative along a family `h` of states. -/</b></span>
+<span data-line id="l417"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fderiv_along_family</b> {f : E × P → Y} {h : P → E} {x₀ : E × P} (hh : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> h x₀.<b class="s005CC579B8FF">2</b>) (hb : h x₀.<b class="s005CC579B8FF">2</b> = x₀.<b class="s005CC579B8FF">1</b>) (hf : DifferentiableAt ℝ f x₀)</span>
+<span data-line id="l418">    (v : P) : fderiv ℝ (<b class="sD73A49F97583">fun</b> θ =&gt; f (h θ, θ)) x₀.<b class="s005CC579B8FF">2</b> v = stateDeriv f x₀ (fderiv ℝ h x₀.<b class="s005CC579B8FF">2</b> v) + paramDeriv f x₀ v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l419">  <b class="sD73A49F97583">have</b> h2 : HasFDerivAt (<b class="sD73A49F97583">fun</b> θ =&gt; f (h θ, θ)) (fderiv ℝ f x₀ ∘L (fderiv ℝ h x₀.<b class="s005CC579B8FF">2</b>).prod (.id ℝ P)) x₀.<b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l420">    HasFDerivAt.comp (g := f) (f := <b class="sD73A49F97583">fun</b> θ =&gt; (h θ, θ)) x₀.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> rw [hb]; exact hf.hasFDerivAt)</span>
+<span data-line id="l421">      ((hh.differentiableAt one_ne_zero).hasFDerivAt.prodMk (hasFDerivAt_id _))</span>
+<span data-line id="l422">  rw [h2.fderiv, stateDeriv_add_paramDeriv]; rfl</span>
+<span data-line id="l423"></span>
+<span data-line id="l424"><b class="s6A737D6A737D">/-- **The derivative of the observable at constant rank.** If its derivative vanishes on the kernel at every solution near `x₀`, there is one function `ℓ`</b></span>
+<span data-line id="l425"><b class="s6A737D6A737D">of the parameter, `C¹` near it, whose value is that of the observable at every solution near `x₀`. In a compatible direction `v` its derivative is</b></span>
+<span data-line id="l426"><b class="s6A737D6A737D">the linearised change, for every tangent `u`. -/</b></span>
+<span data-line id="l427"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">exists_observable</b> {F : E × P → G} {x₀ : E × P} {Q : G →L[ℝ] G} (hF : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> F x₀) (h0 : F x₀ = <b class="s005CC579B8FF">0</b>) (hQ : IsReduction F x₀ Q)</span>
+<span data-line id="l428">    (hr : RankAlong F x₀ Q) {L : E × P → Y} (hL : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> L x₀)</span>
+<span data-line id="l429">    (hk : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, F x = <b class="s005CC579B8FF">0</b> → LinearMap.ker (stateDeriv F x) ≤ LinearMap.ker (stateDeriv L x)) :</span>
+<span data-line id="l430">    ∃ ℓ : P → Y, ContDiffAt ℝ <b class="s005CC579B8FF">1</b> ℓ x₀.<b class="s005CC579B8FF">2</b> ∧ (∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, F x = <b class="s005CC579B8FF">0</b> → L x = ℓ x.<b class="s005CC579B8FF">2</b>) ∧</span>
+<span data-line id="l431">      ∀ u v, stateDeriv F x₀ u + paramDeriv F x₀ v = <b class="s005CC579B8FF">0</b> → fderiv ℝ ℓ x₀.<b class="s005CC579B8FF">2</b> v = stateDeriv L x₀ u + paramDeriv L x₀ v := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l432">  obtain ⟨N, hN, hinv⟩ := (invariant_iff hF h0 hQ hr hL).<b class="s005CC579B8FF">2</b> hk</span>
+<span data-line id="l433">  obtain ⟨c, h, -, hh, hc0, hb, hc, -, hz, hv⟩ := exists_solutions hF h0 hQ hr</span>
+<span data-line id="l434">  <b class="sD73A49F97583">have</b> hp : ContDiffAt ℝ <b class="s005CC579B8FF">1</b> (<b class="sD73A49F97583">fun</b> θ =&gt; (h θ, θ)) x₀.<b class="s005CC579B8FF">2</b> := hh.prodMk contDiffAt_id</span>
+<span data-line id="l435">  refine ⟨<b class="sD73A49F97583">fun</b> θ =&gt; L (h θ, θ), ContDiffAt.comp (g := L) (f := <b class="sD73A49F97583">fun</b> θ =&gt; (h θ, θ)) x₀.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> rw [hb]; exact hL) hp, ?_, <b class="sD73A49F97583">fun</b> u v huv =&gt; ?_⟩</span>
+<span data-line id="l436">  · <b class="sD73A49F97583">have</b> h1 : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, (h x.<b class="s005CC579B8FF">2</b>, x.<b class="s005CC579B8FF">2</b>) ∈ N ∧ F (h x.<b class="s005CC579B8FF">2</b>, x.<b class="s005CC579B8FF">2</b>) = c x.<b class="s005CC579B8FF">2</b> :=</span>
+<span data-line id="l437">      continuousAt_snd.eventually ((hp.continuousAt.eventually (<b class="sD73A49F97583">show</b> N ∈ 𝓝 (h x₀.<b class="s005CC579B8FF">2</b>, x₀.<b class="s005CC579B8FF">2</b>) <b class="sD73A49F97583">by</b> rw [hb]; exact hN)).and hc)</span>
+<span data-line id="l438">    filter_upwards [hN, h1, hz] <b class="sD73A49F97583">with</b> x hx h1 hz hFx</span>
+<span data-line id="l439">    exact hinv x hx _ h1.<b class="s005CC579B8FF">1</b> rfl hFx (<b class="sD73A49F97583">by</b> rw [h1.<b class="s005CC579B8FF">2</b>, hz hFx])</span>
+<span data-line id="l440">  · set w := fderiv ℝ h x₀.<b class="s005CC579B8FF">2</b> v</span>
+<span data-line id="l441">    <b class="sD73A49F97583">have</b> h2 : stateDeriv F x₀ w + paramDeriv F x₀ v = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l442">      <b class="sD73A49F97583">have</b> h3 : (<b class="sD73A49F97583">fun</b> θ =&gt; F (h θ, θ)) =ᶠ[𝓝 x₀.<b class="s005CC579B8FF">2</b>] c := hc</span>
+<span data-line id="l443">      rw [← fderiv_along_family hh hb (hF.differentiableAt one_ne_zero), h3.fderiv_eq]</span>
+<span data-line id="l444">      exact (hv v).<b class="s005CC579B8FF">2</b> (mem_compatible_iff.<b class="s005CC579B8FF">2</b> ⟨u, huv⟩)</span>
+<span data-line id="l445">    rw [fderiv_along_family hh hb (hL.differentiableAt one_ne_zero)]</span>
+<span data-line id="l446">    exact (change_const_iff huv).<b class="s005CC579B8FF">2</b> (hk.self_of_nhds h0) w h2</span>
+<span data-line id="l447"></span>
+<span data-line id="l448"><b class="sD73A49F97583">end</b> Nonlinear</span>
+<span data-line id="l449"></span>
+<span data-line id="l450"><b class="s6A737D6A737D">/-! ### A symmetry gives constant rank -/</b></span>
+<span data-line id="l451"></span>
+<span data-line id="l452"><b class="sD73A49F97583">section</b> Symmetry</span>
+<span data-line id="l453"></span>
+<span data-line id="l454"><b class="sD73A49F97583">variable</b> {E P : <b class="sD73A49F97583">Type</b>*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup P] [NormedSpace ℝ P]</span>
+<span data-line id="l455">  {J : <b class="sD73A49F97583">Type</b>*} [Fintype J]</span>
+<span data-line id="l456"></span>
+<span data-line id="l457"><b class="s6A737D6A737D">/-- **The critical points of an energy with known generators.** Near `x₀` the residual is orthogonal to the directions `A j h`, as the gradient of an</b></span>
+<span data-line id="l458"><b class="s6A737D6A737D">invariant energy is, for **all** parameters near by. The Hessian at `x₀` is symmetric and its kernel is spanned by these directions. Then the equations</b></span>
+<span data-line id="l459"><b class="s6A737D6A737D">across the orbit imply the others. -/</b></span>
+<span data-line id="l460"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">reduced_of_generators</b> {F : E × P → E} {x₀ : E × P} {A : J → E →L[ℝ] E} (hA : ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, ∀ j, ⟪F x, A j x.<b class="s005CC579B8FF">1</b>⟫_ℝ = <b class="s005CC579B8FF">0</b>)</span>
+<span data-line id="l461">    (hs : ∀ u v, ⟪stateDeriv F x₀ u, v⟫_ℝ = ⟪u, stateDeriv F x₀ v⟫_ℝ) (hker : LinearMap.ker (stateDeriv F x₀) = SymmetricImplicit.tangent A x₀.<b class="s005CC579B8FF">1</b>) :</span>
+<span data-line id="l462">    IsReduction F x₀ (SymmetricImplicit.tangent A x₀.<b class="s005CC579B8FF">1</b>)ᗮ.starProjection ∧</span>
+<span data-line id="l463">      ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 x₀, (SymmetricImplicit.tangent A x₀.<b class="s005CC579B8FF">1</b>)ᗮ.starProjection (F x) = <b class="s005CC579B8FF">0</b> → F x = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l464">  set T := SymmetricImplicit.tangent A x₀.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l465">  <b class="sD73A49F97583">have</b> h1 : (LinearMap.range (stateDeriv F x₀))ᗮ = T := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l466">    rw [← hker]</span>
+<span data-line id="l467">    ext w</span>
+<span data-line id="l468">    rw [Submodule.mem_orthogonal, LinearMap.mem_ker]</span>
+<span data-line id="l469">    constructor</span>
+<span data-line id="l470">    · intro h</span>
+<span data-line id="l471">      <b class="sD73A49F97583">have</b> := h _ ⟨stateDeriv F x₀ w, rfl⟩</span>
+<span data-line id="l472">      rwa [hs, inner_self_eq_zero] at this</span>
+<span data-line id="l473">    · rintro h _ ⟨u, rfl⟩</span>
+<span data-line id="l474">      rw [hs, h, inner_zero_right]</span>
+<span data-line id="l475">  <b class="sD73A49F97583">have</b> h2 : Tᗮ = LinearMap.range (stateDeriv F x₀) := <b class="sD73A49F97583">by</b> rw [← h1, Submodule.orthogonal_orthogonal]</span>
+<span data-line id="l476">  refine ⟨⟨<b class="sD73A49F97583">fun</b> y =&gt; ?_, <b class="sD73A49F97583">fun</b> u =&gt; ?_⟩, ?_⟩</span>
+<span data-line id="l477">  · rw [← h2]; exact Submodule.starProjection_apply_mem _ _</span>
+<span data-line id="l478">  · exact Submodule.starProjection_eq_self_iff.<b class="s005CC579B8FF">2</b> (<b class="sD73A49F97583">by</b> rw [h2]; exact ⟨u, rfl⟩)</span>
+<span data-line id="l479">  · filter_upwards [hA, continuousAt_fst.eventually (SymmetricImplicit.eventually_separates A x₀.<b class="s005CC579B8FF">1</b>)] <b class="sD73A49F97583">with</b> x hx h3 h4</span>
+<span data-line id="l480">    rw [Submodule.starProjection_apply_eq_zero_iff, Submodule.orthogonal_orthogonal] at h4</span>
+<span data-line id="l481">    exact h3 _ h4 hx</span>
+<span data-line id="l482"></span>
+<span data-line id="l483"><b class="sD73A49F97583">end</b> Symmetry</span>
+<span data-line id="l484"></span>
+<span data-line id="l485"><b class="s6A737D6A737D">/-! ### What goes wrong without the hypotheses -/</b></span>
+<span data-line id="l486"></span>
+<span data-line id="l487"><b class="sD73A49F97583">section</b> Examples</span>
+<span data-line id="l488"></span>
+<span data-line id="l489"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_quartic</b> (x : ℝ × ℝ) : HasFDerivAt (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">4</b> - x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l490">    ((<b class="s005CC579B8FF">4</b> * x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">3</b>) • ContinuousLinearMap.fst ℝ ℝ ℝ - (<b class="s005CC579B8FF">2</b> * x.<b class="s005CC579B8FF">2</b>) • ContinuousLinearMap.snd ℝ ℝ ℝ) x := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l491">  <b class="sD73A49F97583">have</b> h1 := (hasFDerivAt_fst (𝕜 := ℝ) (p := x)).pow <b class="s005CC579B8FF">4</b></span>
+<span data-line id="l492">  <b class="sD73A49F97583">have</b> h2 := (hasFDerivAt_snd (𝕜 := ℝ) (p := x)).pow <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l493">  exact (h1.sub h2).congr_fderiv (<b class="sD73A49F97583">by</b> ext &lt;;&gt; simp)</span>
+<span data-line id="l494"></span>
+<span data-line id="l495"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">hasFDerivAt_fst_sq</b> (x : ℝ × ℝ) : HasFDerivAt (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b>) ((<b class="s005CC579B8FF">2</b> * x.<b class="s005CC579B8FF">1</b>) • ContinuousLinearMap.fst ℝ ℝ ℝ) x :=</span>
+<span data-line id="l496">  ((hasFDerivAt_fst (𝕜 := ℝ) (p := x)).pow <b class="s005CC579B8FF">2</b>).congr_fderiv (<b class="sD73A49F97583">by</b> ext &lt;;&gt; simp)</span>
+<span data-line id="l497"></span>
+<span data-line id="l498"><b class="s6A737D6A737D">/-- **The rank changes: every linear test passes and there is no derivative.** For `F = h⁴ - θ²` and the observable `h²`: every parameter has a solution;</b></span>
+<span data-line id="l499"><b class="s6A737D6A737D">at every solution all perturbations are compatible and the observable vanishes on the kernel; its value is the same at all solutions. That value is</b></span>
+<span data-line id="l500"><b class="s6A737D6A737D">`|θ|`. At `0` the linearised change is `0`. -/</b></span>
+<span data-line id="l501"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">quartic_fold</b> :</span>
+<span data-line id="l502">    (∀ θ : ℝ, ∃ h : ℝ, h ^ <b class="s005CC579B8FF">4</b> - θ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l503">    (∀ x : ℝ × ℝ, x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">4</b> - x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> →</span>
+<span data-line id="l504">      compatible (stateDeriv (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">4</b> - x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>) x) (paramDeriv (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">4</b> - x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>) x) = ⊤ ∧</span>
+<span data-line id="l505">      LinearMap.ker (stateDeriv (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">4</b> - x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>) x) ≤ LinearMap.ker (stateDeriv (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b>) x) ∧ x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> = |x.<b class="s005CC579B8FF">2</b>|) ∧</span>
+<span data-line id="l506">    fderiv ℝ (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">0</b> ∧</span>
+<span data-line id="l507">    ∀ ℓ : ℝ → ℝ, (∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (<b class="s005CC579B8FF">0</b> : ℝ × ℝ), x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">4</b> - x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> → x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> = ℓ x.<b class="s005CC579B8FF">2</b>) → ¬DifferentiableAt ℝ ℓ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l508">  <b class="sD73A49F97583">have</b> hval : ∀ x : ℝ × ℝ, x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">4</b> - x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> → x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> = |x.<b class="s005CC579B8FF">2</b>| := <b class="sD73A49F97583">fun</b> x hx =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l509">    rw [← abs_of_nonneg (sq_nonneg x.<b class="s005CC579B8FF">1</b>), ← sq_eq_sq_iff_abs_eq_abs]; linarith [hx, <b class="sD73A49F97583">show</b> (x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b> = x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">4 </b><b class="sD73A49F97583">by</b> ring]</span>
+<span data-line id="l510">  <b class="sD73A49F97583">have</b> hsol : ∀ θ : ℝ, √|θ| ^ <b class="s005CC579B8FF">4</b> - θ ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">fun</b> θ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l511">    rw [<b class="sD73A49F97583">show</b> √|θ| ^ <b class="s005CC579B8FF">4</b> = (√|θ| ^ <b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">by</b> ring, Real.sq_sqrt (abs_nonneg _), sq_abs, sub_self]</span>
+<span data-line id="l512">  refine ⟨<b class="sD73A49F97583">fun</b> θ =&gt; ⟨_, hsol θ⟩, <b class="sD73A49F97583">fun</b> x hx =&gt; ⟨?_, ?_, hval x hx⟩, <b class="sD73A49F97583">by</b> rw [(hasFDerivAt_fst_sq <b class="s005CC579B8FF">0</b>).fderiv]; simp, <b class="sD73A49F97583">fun</b> ℓ hℓ hd =&gt; ?_⟩</span>
+<span data-line id="l513">  · refine eq_top_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> v _ =&gt; mem_compatible_iff.<b class="s005CC579B8FF">2</b> ?_</span>
+<span data-line id="l514">    simp only [stateDeriv_add_paramDeriv, (hasFDerivAt_quartic x).fderiv]</span>
+<span data-line id="l515">    by_cases h : x.<b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b></span>
+<span data-line id="l516">    · <b class="sD73A49F97583">have</b> h2 : x.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> simpa [h] using hx</span>
+<span data-line id="l517">      exact ⟨<b class="s005CC579B8FF">0</b>, <b class="sD73A49F97583">by</b> simp [h, h2]⟩</span>
+<span data-line id="l518">    · refine ⟨<b class="s005CC579B8FF">2</b> * x.<b class="s005CC579B8FF">2</b> * v / (<b class="s005CC579B8FF">4</b> * x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">3</b>), ?_⟩</span>
+<span data-line id="l519">      <b class="sD73A49F97583">have</b> : <b class="s005CC579B8FF">4</b> * x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">3</b> ≠ <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> positivity</span>
+<span data-line id="l520">      simp only [sub_apply, smul_apply, ContinuousLinearMap.coe_fst&#039;, ContinuousLinearMap.coe_snd&#039;, smul_eq_mul]</span>
+<span data-line id="l521">      field_simp</span>
+<span data-line id="l522">      ring</span>
+<span data-line id="l523">  · intro u hu</span>
+<span data-line id="l524">    rw [LinearMap.mem_ker, stateDeriv_apply, (hasFDerivAt_quartic x).fderiv] at hu</span>
+<span data-line id="l525">    rw [LinearMap.mem_ker, stateDeriv_apply, (hasFDerivAt_fst_sq x).fderiv]</span>
+<span data-line id="l526">    simp only [sub_apply, smul_apply, ContinuousLinearMap.coe_fst&#039;, ContinuousLinearMap.coe_snd&#039;, smul_eq_mul,</span>
+<span data-line id="l527">      mul_zero, sub_zero, mul_eq_zero, pow_eq_zero_iff (three_ne_zero), OfNat.ofNat_ne_zero, false_or] at hu ⊢</span>
+<span data-line id="l528">    exact hu</span>
+<span data-line id="l529">  · <b class="sD73A49F97583">have</b> hc : ContinuousAt (<b class="sD73A49F97583">fun</b> θ : ℝ =&gt; ((√|θ|, θ) : ℝ × ℝ)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l530">    <b class="sD73A49F97583">have</b> h1 : ∀ᶠ θ <b class="sD73A49F97583">in</b> 𝓝 (<b class="s005CC579B8FF">0</b> : ℝ), |θ| = ℓ θ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l531">      <b class="sD73A49F97583">have</b> h2 := hc.eventually (<b class="sD73A49F97583">show</b> ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 ((√|(<b class="s005CC579B8FF">0</b> : ℝ)|, (<b class="s005CC579B8FF">0</b> : ℝ)) : ℝ × ℝ), _ <b class="sD73A49F97583">by</b> rw [abs_zero, Real.sqrt_zero]; exact hℓ)</span>
+<span data-line id="l532">      filter_upwards [h2] <b class="sD73A49F97583">with</b> θ hθ</span>
+<span data-line id="l533">      rw [← hval (√|θ|, θ) (hsol θ)]; exact hθ (hsol θ)</span>
+<span data-line id="l534">    exact not_differentiableAt_abs_zero (hd.congr_of_eventuallyEq h1)</span>
+<span data-line id="l535"></span>
+<span data-line id="l536"><b class="s6A737D6A737D">/-- **Constant rank on the solutions only is not enough: a wrong derivative.** For `F = (h³ - θ)²` and the observable `h³`: every parameter has exactly</b></span>
+<span data-line id="l537"><b class="s6A737D6A737D">one solution, the derivative of `F` is `0` at each, and the observable is `θ`, with the derivative `1`. At `0` the linear test passes, and the</b></span>
+<span data-line id="l538"><b class="s6A737D6A737D">linearised change is `0`. -/</b></span>
+<span data-line id="l539"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">cubed_square</b> :</span>
+<span data-line id="l540">    (∀ θ : ℝ, ∃! h : ℝ, (h ^ <b class="s005CC579B8FF">3</b> - θ) ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l541">    (∀ x : ℝ × ℝ, (x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">3</b> - x.<b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> → fderiv ℝ (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; (x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">3</b> - x.<b class="s005CC579B8FF">2</b>) ^ <b class="s005CC579B8FF">2</b>) x = <b class="s005CC579B8FF">0</b> ∧ x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">3</b> = x.<b class="s005CC579B8FF">2</b>) ∧</span>
+<span data-line id="l542">    fderiv ℝ (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">3</b>) <b class="s005CC579B8FF">0</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l543">  <b class="sD73A49F97583">have</b> h3 : Odd <b class="s005CC579B8FF">3</b> := <b class="sD73A49F97583">by</b> decide</span>
+<span data-line id="l544">  <b class="sD73A49F97583">have</b> hsurj : ∀ θ : ℝ, ∃ h : ℝ, h ^ <b class="s005CC579B8FF">3</b> = θ := <b class="sD73A49F97583">fun</b> θ =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l545">    obtain ⟨h, -, hh⟩ := intermediate_value_Icc (a := -(<b class="s005CC579B8FF">1</b> + |θ|)) (b := <b class="s005CC579B8FF">1</b> + |θ|) (<b class="sD73A49F97583">by</b> linarith [abs_nonneg θ])</span>
+<span data-line id="l546">      (f := <b class="sD73A49F97583">fun</b> h : ℝ =&gt; h ^ <b class="s005CC579B8FF">3</b>) (<b class="sD73A49F97583">by</b> fun_prop) (<b class="sD73A49F97583">show</b> θ ∈ _ <b class="sD73A49F97583">from</b> ⟨<b class="sD73A49F97583">by</b> nlinarith [neg_abs_le θ, abs_nonneg θ, sq_nonneg |θ|, pow_nonneg (abs_nonneg θ) <b class="s005CC579B8FF">3</b>],</span>
+<span data-line id="l547">        <b class="sD73A49F97583">by</b> nlinarith [le_abs_self θ, abs_nonneg θ, sq_nonneg |θ|, pow_nonneg (abs_nonneg θ) <b class="s005CC579B8FF">3</b>]⟩)</span>
+<span data-line id="l548">    exact ⟨h, hh⟩</span>
+<span data-line id="l549">  refine ⟨<b class="sD73A49F97583">fun</b> θ =&gt; ?_, <b class="sD73A49F97583">fun</b> x hx =&gt; ?_, ?_⟩</span>
+<span data-line id="l550">  · obtain ⟨h, hh⟩ := hsurj θ</span>
+<span data-line id="l551">    refine ⟨h, <b class="sD73A49F97583">by</b> simp only [hh]; ring, <b class="sD73A49F97583">fun</b> h&#039; hh&#039; =&gt; h3.strictMono_pow.injective ?_⟩</span>
+<span data-line id="l552">    exact (sub_eq_zero.<b class="s005CC579B8FF">1</b> (pow_eq_zero_iff two_ne_zero |&gt;.<b class="s005CC579B8FF">1</b> hh&#039;)).trans hh.symm</span>
+<span data-line id="l553">  · <b class="sD73A49F97583">have</b> h1 : x.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">3</b> - x.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> := pow_eq_zero_iff two_ne_zero |&gt;.<b class="s005CC579B8FF">1</b> hx</span>
+<span data-line id="l554">    <b class="sD73A49F97583">have</b> h2 := (((hasFDerivAt_fst (𝕜 := ℝ) (p := x)).pow <b class="s005CC579B8FF">3</b>).sub (hasFDerivAt_snd (𝕜 := ℝ) (p := x))).pow <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l555">    refine ⟨?_, sub_eq_zero.<b class="s005CC579B8FF">1</b> h1⟩</span>
+<span data-line id="l556">    refine (h2.congr_fderiv (g&#039; := <b class="s005CC579B8FF">0</b>) ?_).fderiv</span>
+<span data-line id="l557">    simp [h1]</span>
+<span data-line id="l558">  · <b class="sD73A49F97583">have</b> h2 := (hasFDerivAt_fst (𝕜 := ℝ) (p := (<b class="s005CC579B8FF">0</b> : ℝ × ℝ))).pow <b class="s005CC579B8FF">3</b></span>
+<span data-line id="l559">    refine (h2.congr_fderiv (g&#039; := <b class="s005CC579B8FF">0</b>) ?_).fderiv</span>
+<span data-line id="l560">    simp</span>
+<span data-line id="l561"></span>
+<span data-line id="l562"><b class="s6A737D6A737D">/-- **The test at one solution is not enough.** For `F = h₁ - θ` on `h = (h₁, h₂)`, of rank 1 everywhere, the observable `h₁ + h₂²` vanishes on the kernel</b></span>
+<span data-line id="l563"><b class="s6A737D6A737D">at `0`, and it is not a function of the parameter near `0`. -/</b></span>
+<span data-line id="l564"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">pointwise_only</b> :</span>
+<span data-line id="l565">    (∀ x, finrank ℝ (LinearMap.range (stateDeriv (<b class="sD73A49F97583">fun</b> x : (ℝ × ℝ) × ℝ =&gt; x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> - x.<b class="s005CC579B8FF">2</b>) x)) = <b class="s005CC579B8FF">1</b>) ∧</span>
+<span data-line id="l566">    LinearMap.ker (stateDeriv (<b class="sD73A49F97583">fun</b> x : (ℝ × ℝ) × ℝ =&gt; x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> - x.<b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">0</b>) ≤ LinearMap.ker (stateDeriv (<b class="sD73A49F97583">fun</b> x : (ℝ × ℝ) × ℝ =&gt; x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l567">    ¬∃ ℓ : ℝ → ℝ, ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (<b class="s005CC579B8FF">0</b> : (ℝ × ℝ) × ℝ), x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> - x.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> → x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> = ℓ x.<b class="s005CC579B8FF">2</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l568">  <b class="sD73A49F97583">have</b> hF : ∀ (x : (ℝ × ℝ) × ℝ) (u : ℝ × ℝ), stateDeriv (<b class="sD73A49F97583">fun</b> x : (ℝ × ℝ) × ℝ =&gt; x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> - x.<b class="s005CC579B8FF">2</b>) x u = u.<b class="s005CC579B8FF">1</b> := <b class="sD73A49F97583">fun</b> x u =&gt; <b class="sD73A49F97583">by</b></span>
+<span data-line id="l569">    <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (<b class="sD73A49F97583">fun</b> x : (ℝ × ℝ) × ℝ =&gt; x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> - x.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l570">        (ContinuousLinearMap.fst ℝ ℝ ℝ ∘L .fst ℝ (ℝ × ℝ) ℝ - .snd ℝ (ℝ × ℝ) ℝ) x := (hasFDerivAt_fst.comp x hasFDerivAt_fst).sub hasFDerivAt_snd</span>
+<span data-line id="l571">    rw [stateDeriv_apply, h1.fderiv]; simp</span>
+<span data-line id="l572">  refine ⟨<b class="sD73A49F97583">fun</b> x =&gt; ?_, <b class="sD73A49F97583">fun</b> u hu =&gt; ?_, ?_⟩</span>
+<span data-line id="l573">  · rw [LinearMap.range_eq_top.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> y =&gt; ⟨(y, <b class="s005CC579B8FF">0</b>), hF x _⟩, finrank_top, finrank_self]</span>
+<span data-line id="l574">  · rw [LinearMap.mem_ker, hF] at hu</span>
+<span data-line id="l575">    <b class="sD73A49F97583">have</b> h1 : HasFDerivAt (<b class="sD73A49F97583">fun</b> x : (ℝ × ℝ) × ℝ =&gt; x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>) (ContinuousLinearMap.fst ℝ ℝ ℝ ∘L .fst ℝ (ℝ × ℝ) ℝ) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l576">      <b class="sD73A49F97583">have</b> h2 := (hasFDerivAt_snd (𝕜 := ℝ).comp (<b class="s005CC579B8FF">0</b> : (ℝ × ℝ) × ℝ) hasFDerivAt_fst).pow <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l577">      exact ((hasFDerivAt_fst.comp (<b class="s005CC579B8FF">0</b> : (ℝ × ℝ) × ℝ) hasFDerivAt_fst).add h2).congr_fderiv (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l578">    rw [LinearMap.mem_ker, stateDeriv_apply, h1.fderiv]</span>
+<span data-line id="l579">    exact hu</span>
+<span data-line id="l580">  · rintro ⟨ℓ, hℓ⟩</span>
+<span data-line id="l581">    <b class="sD73A49F97583">have</b> hc : ContinuousAt (<b class="sD73A49F97583">fun</b> t : ℝ =&gt; (((<b class="s005CC579B8FF">0</b>, t), <b class="s005CC579B8FF">0</b>) : (ℝ × ℝ) × ℝ)) <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> fun_prop</span>
+<span data-line id="l582">    <b class="sD73A49F97583">have</b> h1 := hc.eventually (<b class="sD73A49F97583">show</b> ∀ᶠ x <b class="sD73A49F97583">in</b> 𝓝 (((<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">0</b>) : (ℝ × ℝ) × ℝ), _ <b class="sD73A49F97583">from</b> hℓ)</span>
+<span data-line id="l583">    obtain ⟨ε, hε, h2⟩ := Metric.eventually_nhds_iff_ball.<b class="s005CC579B8FF">1</b> h1</span>
+<span data-line id="l584">    <b class="sD73A49F97583">have</b> h3 := h2 <b class="s005CC579B8FF">0</b> (mem_ball_self hε) (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l585">    <b class="sD73A49F97583">have</b> h4 := h2 (ε / <b class="s005CC579B8FF">2</b>) (<b class="sD73A49F97583">by</b> rw [mem_ball, dist_zero_right, Real.norm_of_nonneg (<b class="sD73A49F97583">by</b> positivity)]; linarith) (<b class="sD73A49F97583">by</b> simp)</span>
+<span data-line id="l586">    simp only at h3 h4</span>
+<span data-line id="l587">    rw [← h3] at h4</span>
+<span data-line id="l588">    nlinarith [h4]</span>
+<span data-line id="l589"></span>
+<span data-line id="l590"><b class="s6A737D6A737D">/-- **Compatible to first order, and no solution.** `F = θ²` does not depend on the state. Its rank is 0 everywhere and every perturbation is</b></span>
+<span data-line id="l591"><b class="s6A737D6A737D">compatible at `θ = 0`, but no other parameter has a solution. -/</b></span>
+<span data-line id="l592"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">compatible_not_solvable</b> :</span>
+<span data-line id="l593">    (∀ x, stateDeriv (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>) x = <b class="s005CC579B8FF">0</b>) ∧</span>
+<span data-line id="l594">    compatible (stateDeriv (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">0</b>) (paramDeriv (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>) <b class="s005CC579B8FF">0</b>) = ⊤ ∧ ∀ x : ℝ × ℝ, x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> ↔ x.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l595">  <b class="sD73A49F97583">have</b> h1 : ∀ x : ℝ × ℝ, HasFDerivAt (<b class="sD73A49F97583">fun</b> x : ℝ × ℝ =&gt; x.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b>) ((<b class="s005CC579B8FF">2</b> * x.<b class="s005CC579B8FF">2</b>) • ContinuousLinearMap.snd ℝ ℝ ℝ) x := <b class="sD73A49F97583">fun</b> x =&gt;</span>
+<span data-line id="l596">    ((hasFDerivAt_snd (𝕜 := ℝ) (p := x)).pow <b class="s005CC579B8FF">2</b>).congr_fderiv (<b class="sD73A49F97583">by</b> ext &lt;;&gt; simp)</span>
+<span data-line id="l597">  refine ⟨<b class="sD73A49F97583">fun</b> x =&gt; LinearMap.ext <b class="sD73A49F97583">fun</b> u =&gt; ?_, eq_top_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> v _ =&gt; mem_compatible_iff.<b class="s005CC579B8FF">2</b> ⟨<b class="s005CC579B8FF">0</b>, ?_⟩, <b class="sD73A49F97583">fun</b> x =&gt; pow_eq_zero_iff two_ne_zero⟩</span>
+<span data-line id="l598">  · rw [stateDeriv_apply, (h1 x).fderiv]; simp</span>
+<span data-line id="l599">  · rw [stateDeriv_add_paramDeriv, (h1 <b class="s005CC579B8FF">0</b>).fderiv]; simp</span>
+<span data-line id="l600"></span>
+<span data-line id="l601"><b class="s6A737D6A737D">/-- The gradient of `¼(‖h‖² - 1)² + ε h₁` on the plane. -/</b></span>
+<span data-line id="l602"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">tilted</b> (x : (ℝ × ℝ) × ℝ) : ℝ × ℝ := ((x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>) * x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> + x.<b class="s005CC579B8FF">2</b>, (x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b>) * x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>)</span>
+<span data-line id="l603"></span>
+<span data-line id="l604"><b class="s6A737D6A737D">/-- `‖h‖²`. -/</b></span>
+<span data-line id="l605"><b class="sD73A49F97583">def </b><b class="s6F42C1B392F0">radiusSq</b> (x : (ℝ × ℝ) × ℝ) : ℝ := x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l606"></span>
+<span data-line id="l607"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fderiv_radiusSq</b> (x : (ℝ × ℝ) × ℝ) (u : ℝ × ℝ) (v : ℝ) : fderiv ℝ radiusSq x (u, v) = <b class="s005CC579B8FF">2</b> * (x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> * u.<b class="s005CC579B8FF">1</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> * u.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l608">  <b class="sD73A49F97583">have</b> h1 := (hasFDerivAt_fst (𝕜 := ℝ).comp x hasFDerivAt_fst).pow <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l609">  <b class="sD73A49F97583">have</b> h2 := (hasFDerivAt_snd (𝕜 := ℝ).comp x hasFDerivAt_fst).pow <b class="s005CC579B8FF">2</b></span>
+<span data-line id="l610">  <b class="sD73A49F97583">have</b> h3 : HasFDerivAt radiusSq _ x := h1.add h2</span>
+<span data-line id="l611">  rw [h3.fderiv]</span>
+<span data-line id="l612">  simp</span>
+<span data-line id="l613">  ring</span>
+<span data-line id="l614"></span>
+<span data-line id="l615"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">fderiv_tilted</b> {x : (ℝ × ℝ) × ℝ} (hx : radiusSq x = <b class="s005CC579B8FF">1</b>) (u : ℝ × ℝ) (v : ℝ) :</span>
+<span data-line id="l616">    fderiv ℝ tilted x (u, v) = (<b class="s005CC579B8FF">2</b> * (x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> * u.<b class="s005CC579B8FF">1</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> * u.<b class="s005CC579B8FF">2</b>) * x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> + v, <b class="s005CC579B8FF">2</b> * (x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> * u.<b class="s005CC579B8FF">1</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> * u.<b class="s005CC579B8FF">2</b>) * x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b>) := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l617">  <b class="sD73A49F97583">have</b> ha := hasFDerivAt_fst (𝕜 := ℝ).comp x hasFDerivAt_fst</span>
+<span data-line id="l618">  <b class="sD73A49F97583">have</b> hb := hasFDerivAt_snd (𝕜 := ℝ).comp x hasFDerivAt_fst</span>
+<span data-line id="l619">  <b class="sD73A49F97583">have</b> hr : HasFDerivAt radiusSq (fderiv ℝ radiusSq x) x := ((ha.pow <b class="s005CC579B8FF">2</b>).add (hb.pow <b class="s005CC579B8FF">2</b>)).differentiableAt.hasFDerivAt</span>
+<span data-line id="l620">  <b class="sD73A49F97583">have</b> h0 : radiusSq x - <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> := <b class="sD73A49F97583">by</b> rw [hx, sub_self]</span>
+<span data-line id="l621">  <b class="sD73A49F97583">have</b> h1 : HasFDerivAt tilted _ x := (((hr.sub_const <b class="s005CC579B8FF">1</b>).mul ha).add hasFDerivAt_snd).prodMk ((hr.sub_const <b class="s005CC579B8FF">1</b>).mul hb)</span>
+<span data-line id="l622">  rw [h1.fderiv]</span>
+<span data-line id="l623">  simp [h0, fderiv_radiusSq]</span>
+<span data-line id="l624">  constructor &lt;;&gt; ring</span>
+<span data-line id="l625"></span>
+<span data-line id="l626"><b class="s6A737D6A737D">/-- **A perturbation that breaks the symmetry.** At `ε = 0` the solutions on the unit circle have one value of `‖h‖²`, and it vanishes on the kernel at</b></span>
+<span data-line id="l627"><b class="s6A737D6A737D">each. The tilt `ε h₁` is a compatible perturbation at `(1, 0)` and at `(-1, 0)`, where the linearised changes are `-v` and `v`. At</b></span>
+<span data-line id="l628"><b class="s6A737D6A737D">`(0, 1)` it is not compatible. -/</b></span>
+<span data-line id="l629"><b class="sD73A49F97583">theorem </b><b class="s6F42C1B392F0">tilted_circle</b> :</span>
+<span data-line id="l630">    (∀ x, x.<b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">0</b> → radiusSq x = <b class="s005CC579B8FF">1</b> → tilted x = <b class="s005CC579B8FF">0</b> ∧ LinearMap.ker (stateDeriv tilted x) ≤ LinearMap.ker (stateDeriv radiusSq x)) ∧</span>
+<span data-line id="l631">    (∀ s : ℝ, s ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> → compatible (stateDeriv tilted ((s, <b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">0</b>)) (paramDeriv tilted ((s, <b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">0</b>)) = ⊤ ∧</span>
+<span data-line id="l632">      ∀ u v, fderiv ℝ tilted ((s, <b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">0</b>) (u, v) = <b class="s005CC579B8FF">0</b> → fderiv ℝ radiusSq ((s, <b class="s005CC579B8FF">0</b>), <b class="s005CC579B8FF">0</b>) (u, v) = -s * v) ∧</span>
+<span data-line id="l633">    compatible (stateDeriv tilted ((<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>), <b class="s005CC579B8FF">0</b>)) (paramDeriv tilted ((<b class="s005CC579B8FF">0</b>, <b class="s005CC579B8FF">1</b>), <b class="s005CC579B8FF">0</b>)) = ⊥ := <b class="sD73A49F97583">by</b></span>
+<span data-line id="l634">  refine ⟨<b class="sD73A49F97583">fun</b> x h0 hx =&gt; ⟨?_, <b class="sD73A49F97583">fun</b> u hu =&gt; ?_⟩, <b class="sD73A49F97583">fun</b> s hs =&gt; ⟨?_, <b class="sD73A49F97583">fun</b> u v h =&gt; ?_⟩, ?_⟩</span>
+<span data-line id="l635">  · <b class="sD73A49F97583">have</b> h1 : x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">1</b> = <b class="s005CC579B8FF">0</b> := sub_eq_zero.<b class="s005CC579B8FF">2</b> hx</span>
+<span data-line id="l636">    simp [tilted, h1, h0]</span>
+<span data-line id="l637">  · rw [LinearMap.mem_ker, stateDeriv_apply, fderiv_tilted hx, Prod.mk_eq_zero] at hu</span>
+<span data-line id="l638">    rw [LinearMap.mem_ker, stateDeriv_apply, fderiv_radiusSq]</span>
+<span data-line id="l639">    <b class="sD73A49F97583">have</b> h1 : x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> ^ <b class="s005CC579B8FF">2</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> ^ <b class="s005CC579B8FF">2</b> = <b class="s005CC579B8FF">1</b> := hx</span>
+<span data-line id="l640">    linear_combination x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> * hu.<b class="s005CC579B8FF">1</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> * hu.<b class="s005CC579B8FF">2</b> - <b class="s005CC579B8FF">2</b> * (x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">1</b> * u.<b class="s005CC579B8FF">1</b> + x.<b class="s005CC579B8FF">1</b>.<b class="s005CC579B8FF">2</b> * u.<b class="s005CC579B8FF">2</b>) * h1</span>
+<span data-line id="l641">  · refine eq_top_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> v _ =&gt; mem_compatible_iff.<b class="s005CC579B8FF">2</b> ⟨(-v / <b class="s005CC579B8FF">2</b>, <b class="s005CC579B8FF">0</b>), ?_⟩</span>
+<span data-line id="l642">    rw [stateDeriv_add_paramDeriv, fderiv_tilted (<b class="sD73A49F97583">by</b> simp [radiusSq, hs])]</span>
+<span data-line id="l643">    ext</span>
+<span data-line id="l644">    · simp only [Prod.fst_zero]; linear_combination -v * hs</span>
+<span data-line id="l645">    · simp</span>
+<span data-line id="l646">  · rw [fderiv_tilted (<b class="sD73A49F97583">by</b> simp [radiusSq, hs]), Prod.mk_eq_zero] at h</span>
+<span data-line id="l647">    rw [fderiv_radiusSq]</span>
+<span data-line id="l648">    <b class="sD73A49F97583">have</b> h1 := h.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l649">    simp only at h1 ⊢</span>
+<span data-line id="l650">    linear_combination s * h1 - <b class="s005CC579B8FF">2</b> * s * u.<b class="s005CC579B8FF">1</b> * hs</span>
+<span data-line id="l651">  · refine eq_bot_iff.<b class="s005CC579B8FF">2 </b><b class="sD73A49F97583">fun</b> v hv =&gt; ?_</span>
+<span data-line id="l652">    obtain ⟨u, hu⟩ := mem_compatible_iff.<b class="s005CC579B8FF">1</b> hv</span>
+<span data-line id="l653">    rw [stateDeriv_add_paramDeriv, fderiv_tilted (<b class="sD73A49F97583">by</b> simp [radiusSq]), Prod.mk_eq_zero] at hu</span>
+<span data-line id="l654">    simpa using hu.<b class="s005CC579B8FF">1</b></span>
+<span data-line id="l655"></span>
+<span data-line id="l656"><b class="sD73A49F97583">end</b> Examples</span>
+<span data-line id="l657"></span>
+<span data-line id="l658"><b class="sD73A49F97583">end</b> Lenticulum.ObservableDerivatives</span></code></pre></article></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script></body></html>
