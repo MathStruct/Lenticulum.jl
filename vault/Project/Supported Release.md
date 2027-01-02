@@ -194,7 +194,7 @@ Zygote; a user's environment is not protected).
 
 **Not run.** Every "untested" cell above: nothing is known about what happens there.
 
-Production items that are still open: model format (O2, Q66), installed-package tests (Q65), implicit gradient
+Production items that are still open: installed-package tests (Q65), implicit gradient
 validation (Q68).
 
 ## Public symbols

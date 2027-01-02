@@ -1334,6 +1334,7 @@ fast_include("hypergradient.jl")          # L9
 fast_include("trajectory.jl")             # I49
 fast_include("normal_gamma.jl")           # U4
 fast_include("portable_nodes.jl")         # O2
+fast_include("portable_models.jl")        # Q66
 fast_include("collapsed_em.jl")           # S3
 fast_include("edge_diagnostics.jl")       # S5
 fast_include("edge_gates.jl")             # S4

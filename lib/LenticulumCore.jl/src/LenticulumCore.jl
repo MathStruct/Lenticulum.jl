@@ -28,7 +28,7 @@ module LenticulumCore
 import Adapt
 using Mmap: Mmap
 
-using Random: Random, AbstractRNG
+using Random: Random, AbstractRNG, MersenneTwister, RandomDevice, TaskLocalRNG, Xoshiro
 using LuxCore: LuxCore
 using LinearAlgebra: LinearAlgebra, Diagonal, Hermitian, Symmetric, cholesky, cholesky!, dot, eigen, eigvals, I, isposdef, issuccess, logdet, norm, svd
 
@@ -103,6 +103,6 @@ export PropertyCheck, property_checks, property_check, property_status, all_veri
 
 # Portable nodes: a factor, its parameters and its state in one file
 export save_node, load_node, PortableError, register_portable!
-export portable_description, portable_construct, portable_shapes, portable_migrate, portable_members, portable_refusal
+export portable_description, portable_construct, portable_shapes, portable_migrate, portable_members, portable_shared, portable_refusal
 
 end # module

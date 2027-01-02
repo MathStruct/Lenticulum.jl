@@ -4,7 +4,7 @@
 # rules are LenticulumCore's (`portable.jl` there). See `portable.md`.
 # ---------------------------------------------------------------------------
 
-import LenticulumCore: portable_description, portable_construct, portable_shapes, portable_refusal
+import LenticulumCore: portable_description, portable_construct, portable_shapes, portable_shared, portable_refusal
 
 # --- Initialisers: code, so only whether it is the constructor's own is stored ---
 
@@ -161,6 +161,7 @@ function portable_construct(::Type{NormalGammaBelief}, d::NamedTuple)
     all(>=(0), d.κ) && all(>=(0), d.S) || throw(ArgumentError("the count and the rate of a NormalGammaBelief must not be negative"))
     return NormalGammaBelief(Val(:centred), v...)
 end
+portable_shared(::Type{NormalGammaBelief}) = (:ν, :κ, :m, :S, :e)            # it is a message, too
 portable_description(f::NormalGammaPrior) = (; f.channel, f.belief)
 portable_construct(::Type{NormalGammaPrior}, d::NamedTuple) = NormalGammaPrior(d.channel, d.belief)
 portable_shapes(::NormalGammaPrior) = (; ps = (;), st = (;))
