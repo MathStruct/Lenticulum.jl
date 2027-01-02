@@ -99,6 +99,7 @@ what the learner can represent, and what does not work yet. Code: `VariationalDi
 - [[RED-Diff as a Statistical Game]] — Implemented in `lib/VariationalDiffusion.jl/src/reddiff.jl`; see [[reddiff]].
 - [[Energies on Embeddings]] — when an energy on an embedding is a density on the data: the determinant of the encoder, or a reference law
 - [[Geometry and Mass of a Relation]] — zero set, ridge and mass along a relation: what a change of the residual or of the energy leaves alone, the volume correction, and where crossings break it
+- [[Separate Support and Density]] — an experiment: a residual for where the relation is and an energy for its mass, against one energy for both
 - [[Training Energy-Based Models]] — Song & Kingma, Du & Mordatch. Two of the three standard EBM training methods are already implemented here under other names: score matching is `VariationalDiffusion`, NCE is `AdversarialFactors.RatioFactor` — and NCE with a known noise distribution is the `belief_logdensity` [[messages]] §1 has always wanted
 - [[Why Learned Relations Do Not Collapse]] — how each learnable factor family avoids (or does not avoid) learning a relation that holds everywhere: normalisation in the data channels, the `output` option, log partitions, comparison; what is guarded and what is not (the DEQ)
 
@@ -121,6 +122,7 @@ Design notes that cut across the paths.
 
 - [[Backward Signatures]] — the backward pass at solver, factor and graph level: forward arguments + forward result + cotangent; `rrule`s on top (the solver's is built); unrolled vs adjoint message passing
 - [[Composing Stochastic Factors]] — what the experiments of the branch `experiment-qm` showed: wiring, not depth, buys expressivity; the diffusion bound pins switching chains; learning needs exact blocks and mean-field iteration
+- [[Evidence Provenance in Composition]] — what a frozen model declares about its messages, and what comparing the declarations can and cannot show (I56)
 - [[Extending Mycelium]] — the plan: a free energy per message rule, plates, rule-aware schedules, EP and mixture reduction, cluster nodes, structure edits
 - [[Formal Verification in Lean]] — which of the vault's theorems are proved in Lean (`lean/`), how each differs from its note, and why that does not verify the Julia code
 - [[Parallelism and Compilation]] — parallelism, GPUs and XLA/MLIR in a *dynamic* SLAM setting. There is no junction tree and no parallelism today; a sweep is quadratic in the number of factors (measured); and the compile-vs-dynamic tension dissolves if you compile the factor types, not the graph
