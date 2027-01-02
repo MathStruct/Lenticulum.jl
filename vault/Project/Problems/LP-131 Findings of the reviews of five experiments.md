@@ -57,7 +57,7 @@
 | 3 | 15 times fewer bytes is the in-house MINRES, 10 ms is KrylovJL's (13.8 times) | yes | Both named |
 | 4 | `summary.jl` lets a solve that reports failure into the timing ratios if its error is small | yes | Filtered, and also out of the reference time. Recomputed from the stored rows, two lines of `tables.md` change: KrylovJL MINRES + BJ worst 90.9 → 31.0, mean 10.6 → 9.4, fresh/reused 1.29 → 1.31, bytes 644 → 730, failed rows 1 → 2; KrylovJL CG + BJ 80.7 → 25.7, 9.5 → 8.4, 1.28 → 1.29, 589 → 672, 1 → 2. No verdict changes |
 | 5 | The sentence on the restart is the wrong way round | unclear wording | Rewritten with both numbers |
-| 6 | `restart.tsv` has grid rows the script no longer writes; the spectral radii are stored nowhere | taken from the review, not checked against the script's history | Said |
+| 6 | `restart.tsv` has grid rows the script no longer writes; the spectral radii are stored nowhere | yes, by `message_adjoint.jl`: its graphs are chains and exact grids, and the radius goes to stderr | Said |
 | 7 | The large references start from the block QR under test | yes | Said |
 | – | One corrected solve costs a third more: only when reused (1.33), 1.14 when fresh | yes | Both given |
 
