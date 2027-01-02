@@ -438,14 +438,23 @@ _writeback(st, name::Symbol, old, new) = new === old ? st : _setsubtree(st, name
 # builds a `Dict` of the tree's key positions once (O(keys)) and reads `getfield(tree, i)` by
 # position. Users still pass and receive `NamedTuple`s; these types never leave the package.
 
-_keypositions(tree::NamedTuple) = (d = Dict{Symbol,Int}(); for (i, k) in enumerate(keys(tree)); d[k] = i; end; d)
+# Compiled once, not per tree: the keys are in the tree's type, so a specialised loop over them was compiled again for every new
+# structure, for longer than any other part of its first sweep (I2; `passing.md`, "Typed execution plans, measured and not adopted").
+function _keypositions(@nospecialize(tree::NamedTuple))
+    names = (typeof(tree)::DataType).parameters[1]::Tuple
+    d = Dict{Symbol,Int}()
+    for i in 1:nfields(names)
+        d[getfield(names, i)::Symbol] = i
+    end
+    return d
+end
 
 # Indexed parameters or state. A functional write returns a new tree.
 struct _IndexedTree
     tree::NamedTuple
     pos::Dict{Symbol,Int}
 end
-_indexed(tree::NamedTuple) = _IndexedTree(tree, _keypositions(tree))
+_indexed(@nospecialize(tree::NamedTuple)) = _IndexedTree(tree, _keypositions(tree))
 _indexed(x) = x                       # `nothing`, or a tree already indexed or buffered
 _stored(d::AbstractDict, name::Symbol) = get(d, name, nothing)   # an optimiser state given as a `Dict` (Mistral's I5 review)
 _slot(t::_IndexedTree, name::Symbol) = get(t.pos, name, 0)
@@ -488,7 +497,7 @@ mutable struct _StateBuffer
     keys::Vector{Symbol}
     vals::Union{Nothing,Vector{Any}}
 end
-_statebuffer(st::NamedTuple) = _StateBuffer(st, _keypositions(st), Symbol[], nothing)
+_statebuffer(@nospecialize(st::NamedTuple)) = _StateBuffer(st, _keypositions(st), Symbol[], nothing)
 _statebuffer(x) = x
 function _stored(b::_StateBuffer, name::Symbol)
     i = get(b.pos, name, 0)
@@ -1313,7 +1322,7 @@ function _all_messages_finite(s::MessageStore, g::FactorGraph)
     return true
 end
 
-function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps, st;
+function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, @nospecialize(ps), @nospecialize(st);
                     maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
                     record = nothing, criterion::Symbol = _default_criterion(sched))
     _check_propagate(tol, rtol, damping, criterion)
@@ -1369,7 +1378,7 @@ end
 
 # The sweeps of `propagate!` until the residual meets the bound: `tol` (absolute), or 1 when `rel`
 # is `(tol, rtol)` and the sweeps report residuals in units of their bounds (`_RELATIVE_TOL`).
-function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, criterion)
+function _iterate!(s, g, sched, @nospecialize(ps), @nospecialize(st), maxsweeps, tol, rel, damping, record, criterion)
     res = Inf
     margs = criterion === :marginals ? _all_marginals(s, g) : nothing
     quiet = 0           # consecutive sweeps whose residual met the bound (I22)
@@ -1511,7 +1520,7 @@ function _max_pending(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospe
     return _max_pending(s, g, ps, st, damping)
 end
 
-function _max_pending(s::MessageStore, g::FactorGraph, ps, st, damping)
+function _max_pending(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st), damping)
     m = 0.0
     ps, st = _indexed(ps), _statebuffer(st)
     for t in all_tasks(g)
@@ -1531,8 +1540,8 @@ same return value. Reverse-mode replay supports sequential, tree, forward-backwa
 and residual schedules. A plate, hybrid or grouped schedule raises `ArgumentError`. For an envelope
 gradient at converged beliefs use `free_energy_gradient` without a schedule.
 """
-infer!(g::FactorGraph, sched::AbstractSchedule, ps, st; kwargs...) =
-    solve(InferenceProblem(g, ps, st), sched; kwargs...)
+infer!(g::FactorGraph, sched::AbstractSchedule, @nospecialize(ps), @nospecialize(st); kwargs...) =
+    _solve(g, ps, st, sched; kwargs...)
 
 # --- The problem/cache form of inference (Q11c, C8) -------------------------
 
@@ -1594,11 +1603,14 @@ end
 Build the cache for `problem` run by `sched`: a fresh `MessageStore(g)` and the keywords, with
 the same defaults as [`propagate!`](@ref), checked here as `propagate!` checks them.
 """
-function init(prob::InferenceProblem, sched::AbstractSchedule;
-              maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
-              record = nothing, criterion::Symbol = _default_criterion(sched))
+init(prob::InferenceProblem, sched::AbstractSchedule; kwargs...) = _init(prob.g, prob.ps, prob.st, sched; kwargs...)
+# Without an `InferenceProblem`, whose type holds the trees': its constructor alone took a third of a second to compile for a new
+# structure of 600 factors (I2).
+function _init(g, @nospecialize(ps), @nospecialize(st), sched::AbstractSchedule;
+               maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
+               record = nothing, criterion::Symbol = _default_criterion(sched))
     _check_propagate(tol, rtol, damping, criterion)
-    return InferenceCache(prob.g, sched, MessageStore(prob.g), prob.ps, prob.st,
+    return InferenceCache(g, sched, MessageStore(g), ps, st,
         maxsweeps, tol, rtol, damping, criterion, record)
 end
 
@@ -1653,8 +1665,9 @@ end
 `init` a fresh cache, `solve!` it and read the marginals: the problem/cache form of
 [`infer!`](@ref), with the same return value.
 """
-function solve(prob::InferenceProblem, sched::AbstractSchedule; kwargs...)
-    cache = init(prob, sched; kwargs...)
+solve(prob::InferenceProblem, sched::AbstractSchedule; kwargs...) = _solve(prob.g, prob.ps, prob.st, sched; kwargs...)
+function _solve(g, @nospecialize(ps), @nospecialize(st), sched::AbstractSchedule; kwargs...)
+    cache = _init(g, ps, st, sched; kwargs...)
     report, st = solve!(cache)
     return marginals(cache), report, st, cache.store
 end

@@ -287,3 +287,20 @@ trees(g, rng) = (ks = Tuple(f.name for f in g.factors); (NamedTuple{ks}(Tuple((a
         @test all(sch -> same_as_defined(g, sch, pn, st), schedules(g))
     end
 end
+
+# I2: the key of a node is in the type of `ps` and `st`, so a function specialised on a tree is compiled again for every new structure
+# (`infer!` on 599 factors: 1.7 s). Nothing that runs once per call or per sweep may be: no compiled signature may name a key.
+@testset "inference is compiled once, not per structure (I2)" begin
+    key = :only_in_this_graph
+    b = weigh_builder(Xoshiro(3), 4, 5)
+    variable!(b, :extra, 1); factor!(b, key, WeighFactor((:x,), 1.0)); connect!(b, key, :x, :extra)
+    g = build(b); ps, st = trees(g, Xoshiro(4))
+    for sch in (SequentialSchedule(all_tasks(g)), FloodingSchedule(all_tasks(g)), ResidualSchedule(; maxtasks = 4))
+        infer!(g, sch, ps, (; st...); maxsweeps = 3)
+    end
+    named = [string(f) for f in (Mycelium._keypositions, Mycelium._indexed, Mycelium._statebuffer, Mycelium._step!, Mycelium._iterate!,
+                                 Mycelium._solve, Mycelium._init, propagate!, sweep!, infer!)
+             for m in methods(f), mi in Base.specializations(m) if occursin(string(key), string(mi.specTypes))]
+    @test isempty(named)
+    @test !isempty([1 for m in methods(Mycelium._keypositions) for mi in Base.specializations(m)])      # the query sees what was compiled
+end

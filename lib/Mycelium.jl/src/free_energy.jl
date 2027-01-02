@@ -791,7 +791,7 @@ end
 
 # Tied nodes read one state entry; with a non-empty one, which node's update is kept would depend
 # on evaluation order, so it is refused (`plates.md`).
-function _check_tied_state(g, st)
+function _check_tied_state(g, @nospecialize(st))
     st isa NamedTuple || return nothing
     # One pass over the factors: counting per key made this O(keys × factors), half the cost of
     # the free energy of a 2 401-factor chain (`bench/state_scaling.jl`).
