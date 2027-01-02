@@ -396,9 +396,44 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
                 @test refused(() -> LC._replace_file(old, part, length(good)), "only $n of $(length(good)) bytes")
                 @test read(old) == good
             end
-            write(part, good)
-            LC._replace_file(old, part, length(good))
+            rm(part)
+            # the writer itself, with arrays of which only a part fits
+            w = LC._PortableWriter()
+            x = LC._tagged("factor" => LC._encode(w, Holder(2), "factor"), "ps" => LC._encode(w, (; A = [3.0, 4.0]), "ps"), "st" => LC._encode(w, (;), "st"))
+            head, order, _ = LC._portable_header("node", x, w.arrays)
+            short(io, x) = write(io, x[1:(end - 1)])
+            @test refused(() -> LC._write_portable(old, head, order, short), "only $(length(good) - 8) of $(length(good)) bytes")
             @test read(old) == good && readdir(dir) == ["node"]
+            @test refused(() -> LC._write_portable(joinpath(dir, "new"), head, order, short), "bytes could be written") && readdir(dir) == ["node"]
+            LC._write_portable(old, head, order)
+            @test load_node(old).ps.A == [3.0, 4.0] && readdir(dir) == ["node"]
+        end
+    end
+
+    Sys.iswindows() || @testset "permissions and symbolic links" begin
+        mktempdir() do dir
+            file, link, plain = joinpath(dir, "node"), joinpath(dir, "link"), joinpath(dir, "plain")
+            mode(p) = filemode(p) & 0o777
+            touch(plain)
+            save_node(file, Holder(1))
+            @test mode(file) == mode(plain)                         # a new file, like any other
+            for m in (0o600, 0o640, 0o444)
+                chmod(file, m)
+                save_node(file, Holder(Int(m)))
+                @test mode(file) == m && load_node(file).factor.data == m
+            end
+            w = LC._PortableWriter()                                # while it is written
+            x = LC._tagged("factor" => LC._encode(w, Holder(1), "factor"), "ps" => LC._encode(w, (; A = [1.0]), "ps"), "st" => LC._encode(w, (;), "st"))
+            head, order, _ = LC._portable_header("node", x, w.arrays)
+            chmod(file, 0o644)
+            seen = Int[]
+            LC._write_portable(file, head, order, (io, x) -> (append!(seen, [mode(joinpath(dir, n)) for n in readdir(dir) if !(n in ("node", "plain"))]); write(io, x)))
+            @test seen == [0o600] && mode(file) == 0o644
+            symlink("node", link)
+            save_node(link, Holder(5))
+            @test islink(link) && !islink(file) && load_node(file).factor.data == 5
+            rm(file)
+            @test refused(() -> save_node(link, Holder(6)), "symbolic link") && islink(link) && readdir(dir) == ["link", "plain"]
         end
     end
 

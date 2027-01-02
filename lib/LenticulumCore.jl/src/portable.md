@@ -95,6 +95,8 @@ A release that raises a version keeps a file of the old one in its tests.
 
 **A full disk.** Julia's `write` to a file does not throw when only a part fits. `save_node` therefore compares the size of the new file with what it should be before it replaces the old one; if it is short, it throws a `PortableError` and the old file stays.
 
+**Permissions and links.** The file that replaces an old one gets the old one's permissions (read, write, execute), and only the owner can read it while it is written. Its owner, access lists and other attributes are those of any new file. If the path is a symbolic link, the file it points to is replaced and the link stays; a link to nothing is refused. Other hard links keep the old content.
+
 ## Loading data that is not trusted
 
 Everything is checked before it is used, and a failure is a `PortableError` that names the place in the file: unknown tag, kind or version, a missing or additional argument, an argument of the wrong type, a tensor whose bytes do not match its shape and element type, a

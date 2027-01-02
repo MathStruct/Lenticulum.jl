@@ -582,14 +582,27 @@ function _portable_header(kind::String, content::_JObject, arrays)
     return head * " "^mod(-(8 + ncodeunits(head)), 64), order, stop
 end
 
-function _write_portable(path::AbstractString, head::String, order)
+# `put` writes the bytes of one array; a test gives one that falls short, as `write` does on a full disk
+function _write_portable(path::AbstractString, head::String, order, put::F = write) where {F}
+    if islink(path)                            # the file it points to is replaced, not the link
+        ispath(path) || _refuse(repr(path), " is a symbolic link to a file that does not exist")
+        path = realpath(path)
+    end
     # a new file, renamed at the end: an interrupted write leaves the old one, and a mapped old one stays valid
-    part = tempname(dirname(abspath(path)); cleanup = false)
+    dir = dirname(abspath(path))
+    mode = isfile(path) ? filemode(path) & 0o777 : nothing
+    if mode === nothing
+        part = tempname(dir; cleanup = false)
+    else                                       # `mktemp` makes a file that nobody else can read; the old one's permissions come at the end
+        part, io = mktemp(dir; cleanup = false)
+        close(io)
+    end
     try
         open(part, "w") do io
             write(io, htol(UInt64(ncodeunits(head))), head)
-            foreach(p -> write(io, p.second), order)
+            foreach(p -> put(io, p.second), order)
         end
+        mode === nothing || chmod(part, mode)
         _replace_file(path, part, 8 + ncodeunits(head) + sum(p -> sizeof(p.second), order; init = 0))
     catch
         rm(part; force = true)
@@ -729,7 +742,7 @@ end
     save_node(path, factor, ps = (;), st = (;))
 
 Write a factor with its parameters and state to the file `path`: a type tag with a version, the constructor's arguments as plain data, and the arrays as raw bytes. The file is in
-the safetensors format and holds no code. An existing file is replaced once the new one is complete. Read it with [`load_node`](@ref).
+the safetensors format and holds no code. An existing file is replaced once the new one is complete, and its permissions are kept. Read it with [`load_node`](@ref).
 
 Throws a [`PortableError`](@ref) for a factor whose type is not registered ([`register_portable!`](@ref)) or that holds a function, for arrays on a device, and for parameters whose names or
 sizes do not fit the factor. A function that only draws initial parameters is left out; the loaded factor then has parameters, but `initialparameters` throws, unless it was the
