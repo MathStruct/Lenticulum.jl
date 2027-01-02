@@ -190,8 +190,8 @@ LP-002's dated batch C section for run measurements and verification results.
 
 Measured by `test/q68_implicit_gradients.jl` (slow tier) on random Gaussian loops of three variables, three instances for each column,
 against belief propagation in 256-bit arithmetic written in the test. Weak unary potentials bring the spectral radius of $D_mT$
-to 1. The entries are the largest relative error of the whole gradient, in norm, so a small component can be worse. Not
-reviewed by a person.
+to 1. The entries are the largest relative error of the whole gradient, in norm, so a small component can be worse. The sweep fails above
+1e-8 (differences 1e-6) in Float64 and 1e-3 (5e-2) in Float32. Read by two other models (#304), not by a person.
 
 | condition of $I - D_mT$ (radius) | 15 (0.68) | 150 (0.88) | 9600 (0.96) | $9.9\cdot10^5$ (0.988) |
 |---|---|---|---|---|
@@ -202,14 +202,15 @@ reviewed by a person.
 | Float32, differences, `:dense` | 3e-6 | 6e-6 | 3e-6 | not run |
 | Float32, differences, `:gmres` | 1e-2 | 6e-4 | 4e-3 | not run |
 
-Measured with the assembled Jacobian of Q59 and OpenBLAS's AVX2 kernels. Float64 has `tol = 1e-10`, `linear_tol = 1e-10`; Float32 `tol = 1e-5`, `linear_tol = 1e-4` (differences `1e-2`). With `tol = 1e-13` the last
-column is refused, because the reference inference does not converge in $10^5$ sweeps.
+Measured with the assembled Jacobian of Q59 and OpenBLAS's AVX2 kernels. Float64 has `tol = 1e-10`, `linear_tol = 1e-10`; Float32 `tol = 1e-5`, `linear_tol = 1e-4` (differences `1e-2`). With `tol = 1e-13` two of
+the three instances of the last column are refused, because the reference inference does not converge in $10^5$ sweeps (the sweep compares the message).
 
 Diagnosed: a singular $I - D_mT$ with `:dense`, and an inference that has not converged. With `:gmres` a singular system that has no
 solution is **not reliably** refused: a $\lambda$ of about the size $|r|/\varepsilon$ or more, for the right-hand side $r$, can hide the residual in
 the rounding. At the pitchfork $w = 1$, $b = 0$ of the loop $x = \tanh(wx + b)$ the same call is refused with OpenBLAS's AVX-512 kernels and
-returns $4\cdot10^{16}$ with the AVX2 ones; of 81 scales of the loss 35 and 9 were accepted. What holds, and is tested, is that an
-accepted number there is at least $|r|/(10\varepsilon)$. A check of $\varepsilon\,\|\lambda\|$ against the tolerance would refuse it; the driver has
+returns $4\cdot10^{16}$ with the AVX2 ones; of 81 scales of the loss 35 and 9 were accepted (the slow tier of the same test prints
+the count; run it with `OPENBLAS_CORETYPE=SkylakeX` and `Haswell`). What holds, and is tested, is that an accepted number there is at least
+$|r|/(10\varepsilon)$. A check of $\varepsilon\,\|\lambda\|$ against the tolerance would refuse it; the driver has
 none. Not diagnosed (`@test_broken`, on the same loop):
 
 - a fold, once `maxsweeps` is large enough for the slowing sweeps to meet `tol` before the root is reached;

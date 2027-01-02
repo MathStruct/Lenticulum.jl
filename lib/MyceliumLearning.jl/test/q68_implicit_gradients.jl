@@ -20,8 +20,9 @@ const Q68G_SLOW = get(ENV, "LENTICULUM_SLOW_TESTS", "false") in ("true", "only")
 const Q68G_BACKENDS = ["differences" => nothing, "ForwardDiff" => AutoForwardDiff(), "Zygote" => AutoZygote()]
 
 # --- the oracle ---------------------------------------------------------------------------------------------------------
-# θ = (q₁, h₁, q₂, h₂, q₃, h₃, k₁, …), the order of the package's flat gradient. An attachment is (potential, variable):
+# θ = (q₁, h₁, q₂, h₂, q₃, h₃, k₁, …), packed by name here and not by the package's flattening. An attachment is (potential, variable):
 # 1:3 the unary ones, then two for each pair. The state holds (q, h) of both messages of each attachment.
+q68g_flat(p) = [p.u.q, p.u.h, p.v.q, p.v.h, p.w.q, p.w.h, p.a.k, p.b.k, (haskey(p, :c) ? (p.c.k,) : ())...]
 q68g_pairs(θ) = ((1, 2), (2, 3), (3, 1))[1:(length(θ) - 6)]
 q68g_variable(θ, a) = a <= 3 ? a : q68g_pairs(θ)[(a - 2) ÷ 2][iseven(a) ? 1 : 2]
 function q68g_update(x, θ)
@@ -84,18 +85,18 @@ function q68g_instance(rng, weak, ::Type{T}; loopy) where {T}
     pair() = (k = T(0.7 + rand(rng)),)
     p = (u = unary(), v = unary(), w = unary(), a = pair(), b = pair())
     loopy && (p = merge(p, (c = pair(),)))
-    θ = adjoint_flat(p)
+    θ = q68g_flat(p)
     return (; g, p, st, oracle = q68g_oracle(θ))
 end
-# the relative error of the gradient, or the refusal
+# the relative error of the gradient, or :notconverged if the reference inference was refused. No other refusal is expected
 function q68g_run(inst, ad, solver; kw...)
     try
         d = free_energy_gradient(MessageStore(inst.g), inst.g, inst.p, inst.st; ad, schedule = flooding_schedule(inst.g),
                                  adjoint = :implicit, linear_solver = solver, maxsweeps = 100_000, kw...)
-        return Float64(norm(adjoint_flat(d) .- inst.oracle.gradient) / norm(inst.oracle.gradient))
+        return Float64(norm(q68g_flat(d) .- inst.oracle.gradient) / norm(inst.oracle.gradient))
     catch e
-        e isa ArgumentError || rethrow()
-        return e.msg
+        e isa ArgumentError && occursin("reference inference did not converge", e.msg) || rethrow()
+        return :notconverged
     end
 end
 
@@ -155,7 +156,7 @@ q68g_tanh_gradient(w, x) = (x - 1) * (1 - x^2) / (1 - w * (1 - x^2)) .* (x, 1)
     @testset "the oracle: exact on a tree, stationary messages" begin
         for seed in 1:3
             inst = q68g_instance(Xoshiro(seed), 0.5, Float64; loopy = false)
-            q1, h1, q2, h2, q3, h3, k1, k2 = big.(adjoint_flat(inst.p))
+            q1, h1, q2, h2, q3, h3, k1, k2 = big.(q68g_flat(inst.p))
             Q = [q1+k1 -k1 0; -k1 q2+k1+k2 -k2; 0 -k2 q3+k2]
             h = [h1, h2, h3]
             @test inst.oracle.value ≈ -(3log(2big(π)) - log(det(Q)) + dot(h, Q \ h)) / 2 rtol = 1e-50
@@ -230,7 +231,17 @@ q68g_tanh_gradient(w, x) = (x - 1) * (1 - x^2) / (1 - w * (1 - x^2)) .* (x, 1)
     end
 end
 
-# --- the sweep (slow tier): the largest error over the instances, or the refusal ------------------------------------------
+# --- the slow tier --------------------------------------------------------------------------------------------------------
+# The exactly singular system of the pitchfork over 81 scales of the loss. How many GMRES accepts depends on the BLAS kernel
+# (compare OPENBLAS_CORETYPE = Haswell and SkylakeX); the size of an accepted number does not (see the fast tier)
+Q68G_SLOW && @testset "Q68: :gmres at a singular system, 81 scales" begin
+    scales = [1.0; [10.0^k * m for k in -6:3 for m in (1, 1.7, 2.3, 3.1, 4.9, 6.1, 7.7, 9.3)]]
+    runs = [q68g_loop(1.0, 0.0, x -> a * (x * x / 2 - x); start = 0.0, solver = :gmres) for a in scales]
+    @test all(((a, (outcome, _, db)),) -> outcome === :stalled || (outcome === :ok && abs(db) > a / (10 * eps())), zip(scales, runs))
+    @info "Q68: :gmres accepted $(count(r -> first(r) === :ok, runs)) of $(length(runs)) singular systems; at scale 1: $(first(runs))"
+end
+
+# The sweep: the largest error over the instances, or the refusal
 Q68G_SLOW && @testset "Q68 sweep: graph adjoint, $T" for T in (Float64, Float32)
     weaks = T === Float64 ? (1.0, 1e-1, 1e-2, 1e-3) : (1.0, 1e-1, 1e-2)
     insts = [[q68g_instance(Xoshiro(s), weak, T; loopy = true) for s in 1:3] for weak in weaks]
@@ -241,10 +252,16 @@ Q68G_SLOW && @testset "Q68 sweep: graph adjoint, $T" for T in (Float64, Float32)
         cells = map(insts) do is
             runs = [q68g_run(i, ad, solver; tol, linear_tol) for i in is]
             errors = filter(r -> r isa Float64, runs)
-            for (i, r) in zip(is, runs)                     # an accepted answer is within the tolerances times the condition
-                r isa Float64 && @test r < 10 * i.oracle.cond * (linear_tol + tol / (1 - i.oracle.radius))
+            # An accepted answer is within the tolerances times the condition. That alone exceeds 1, the error of a gradient
+            # of zeros, where the condition is large, so there is a cap: 5 to 1000 times the errors in `graph_adjoint.md`
+            cap = T === Float64 ? (ad === nothing ? 1e-6 : 1e-8) : ad === nothing ? 5e-2 : 1e-3
+            for (i, r) in zip(is, runs)
+                r isa Float64 && @test r < min(cap, 10 * i.oracle.cond * (linear_tol + tol / (1 - i.oracle.radius)))
             end
-            length(errors) == length(runs) ? string(round(maximum(errors); sigdigits = 1)) : "refused"
+            # only the tight tolerance at the largest radius may be out of reach of the reference inference
+            tol == 1e-13 && is === last(insts) || @test length(errors) == length(runs)
+            isempty(errors) ? "refused" : string(round(maximum(errors); sigdigits = 1),
+                                                 length(errors) == length(runs) ? "" : " $(length(errors))/$(length(runs))")
         end
         push!(lines, string(rpad("$name, :$solver, tol = $tol", 40), join(rpad.(cells, 10))))
     end

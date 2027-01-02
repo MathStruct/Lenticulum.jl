@@ -523,7 +523,8 @@ Measured by `test/q68_implicit_gradients.jl` (slow tier) on random relations wit
 condition number $\kappa$ of $J_{FF}$, six instances for each $\kappa$, one noise level, against a 256-bit root and a
 derivative written by hand. "Curved" is a linear field plus three $\tanh$ units, "linear" the same without them. An
 entry is the largest $\kappa$ of the sweep up to which every instance is within the target: relative error $10^{-6}$ in Float64,
-$10^{-2}$ in Float32. Not reviewed by a person.
+$10^{-2}$ in Float32. All six gave a gradient in every cell up to these limits; the sweep prints how many did. A relation without an AD backend
+has no parameter gradient, so its row covers targets, clamps and precisions only. Read by another model (#304), not by a person.
 
 | | Float64, curved | Float64, linear | Float32, curved | Float32, linear |
 |---|---|---|---|---|
@@ -535,14 +536,17 @@ $10^{-2}$ in Float32. Not reviewed by a person.
 | default `tol` | $10$ | $10^9$ | $30$ | $10^4$ |
 | `tol = 1e-14` (Float32: $5\varepsilon$) | $10^4$ | $10^9$ | $100$ | $10^4$ |
 
-"End" is the end of the sweep: beyond it, rounding the inputs of a curved relation moves the root by more than the distance to a fold.
+"End" is the end of the sweep. It was put there because, by the estimate below, rounding the inputs of a curved relation then moves the root by about the
+distance to a fold; that distance was not measured.
 The sweep's steps are factors of 10 (curved Float64, linear Float32), 100 (linear Float64) and $\sqrt{10}$ (curved Float32).
 
 - **The backends agree.** ForwardDiff, Zygote and Enzyme on a noise predictor, Zygote and ForwardDiff over Zygote on an energy
   have the same error, about $\kappa\varepsilon$. So have the solvers. Only one backend for each kind of field was swept through `implicit_infer`.
   Mooncake and Reactant were not measured.
-- **The root is the weak part, not the adjoint.** The error after a solve is about $\kappa^2$ times the accepted residual if the
-  relation is curved: the root is off by $\kappa\,\delta$, and the smallest curvature, $1/\kappa$, changes by as much. With the default tolerance a
+- **The root is the weak part, not the adjoint.** Estimate: if the relation is curved, the error after a solve grows like $\kappa^2$ times
+  the accepted residual $\delta$, since the root is off by $\kappa\,\delta$ and the smallest curvature, $1/\kappa$, changes by as much. The errors agree with it
+  in that they stay below $30(\kappa^2\,\mathtt{tol} + \kappa\varepsilon)$ wherever that is below 0.1; the sweep knows the requested `tol` and records
+  neither the residual nor the distance to a fold. With the default tolerance a
   gradient at $\kappa = 10^4$ can be wrong in the second digit while the solution is `converged` and `stable` (the pullback warns, Q70). For gradients of
   an ill-conditioned relation pass a small `tol`.
 - **What is diagnosed**: unstable roots (every backend and solver), a missing root farther from the fold than the tolerance
