@@ -235,8 +235,9 @@ end; p)
 "The second derivative of -log of the density at `x`."
 function curvature(M, x)
     p = d = dd = 0.0
+    top = maximum(k -> log(k.w) - (x - k.m)^2 / 2k.v, M)          # factored out: far from every component all densities underflow
     for k in M
-        g = k.w * gauss(x, k.m, k.v); u = (k.m - x) / k.v; p += g; d += g * u; dd += g * (u^2 - 1 / k.v)
+        g = exp(log(k.w) - (x - k.m)^2 / 2k.v - top) / sqrt(k.v); u = (k.m - x) / k.v; p += g; d += g * u; dd += g * (u^2 - 1 / k.v)
     end
     return (d / p)^2 - dd / p
 end
@@ -262,6 +263,7 @@ end
 minority(a) = 1e-3 <= a.mass <= 0.2
 function judge(ref, out, B)
     p = density(out.M, ref.xs); h = step(ref.xs); Z = mass(out.M)
+    0 < Z < Inf && all(isfinite, p) && all(isfinite, out.δs) || error("a reduced run without a finite law")
     # what the reduced law has outside the grid counts as error too
     tv = h * sum(abs, p - ref.p) / 2 + max(0.0, 1 - h * sum(p)) / 2; bound = sum(B .* out.δs) / Z
     small = filter(a -> a.mass >= 1e-3, ref.answers); missing_(a) = a.mass - h * sum(@view p[a.r])
