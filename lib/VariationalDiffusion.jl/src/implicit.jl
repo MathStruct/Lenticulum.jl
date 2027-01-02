@@ -657,10 +657,11 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable
             regular = true
             stable = stable && _stable(primal)
             stable || allow_unstable || throw(_unstable_root_error(regular))
-            # the solve in the coordinates that the test looked at, for a right-hand side whose largest entry there is about 1. The scales are powers of two, so scaling does not round
+            # the solve in the coordinates that the test looked at. The scales are powers of two, so scaling does not round.
+            # β is 1, except where the right-hand side b ./ c would overflow, though the adjoint need not
             c = copyto!(similar(b, eltype(s), length(s)), _power_below.(s))
             q = maximum(abs, LenticulumCore.stop_gradient(b) ./ c)
-            β = _power_below(min(q, floatmax(q)), typemax(Int))
+            β = isinf(q) ? _power_below(floatmax(q), typemax(Int)) : one(q)
             return _dense_adjoint_solve(ls, _scaled(Jff, c)', (b ./ β) ./ c) ./ c .* β
         end
     end
