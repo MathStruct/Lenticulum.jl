@@ -117,11 +117,11 @@ TV of the branch shares by quadrature; nats below the law on held-out data in br
 
 | law | one | split | split-0 | joint |
 |---|---|---|---|---|
-| D-curve | 0.015 ± 0.003 (0.01) | 0.019 ± 0.012 (0.10) | 0.015 ± 0.005 (0.06) | 0.031 ± 0.017 (0.12) |
+| D-curve | 0.015 ± 0.003 (0.01) | 0.019 ± 0.012 (0.09) | 0.015 ± 0.005 (0.06) | 0.031 ± 0.017 (0.11) |
 | circles 90/10 | 0.034 ± 0.008 (0.03) | 0.196 ± 0.226 (2.12) | 0.192 ± 0.228 (2.29) | 0.020 ± 0.016 (0.04) |
 | circles 99/1 | 0.035 ± 0.020 (0.02) | 0.072 ± 0.047 (0.36) | 0.062 ± 0.032 (0.27) | 0.032 ± 0.012 (0.07) |
 | lemniscate | 0.039 ± 0.009 (0.07) | 0.037 ± 0.038 (0.35) | 0.030 ± 0.029 (0.26) | 0.043 ± 0.030 (0.39) |
-| pitchfork | 0.056 ± 0.022 (0.10) | 0.092 ± 0.031 (0.52) | 0.070 ± 0.024 (0.44) | 0.155 ± 0.044 (0.47) |
+| pitchfork | 0.056 ± 0.022 (0.10) | 0.092 ± 0.031 (0.52) | 0.070 ± 0.024 (0.43) | 0.155 ± 0.044 (0.47) |
 
 1. **Errors of the geometry become errors of the mass.** With $\rho$ and $\lambda$ frozen, $U$ cannot put mass where $\rho$ misses a branch. The large TVs on the circles 90/10 (0.754, 0.458, 0.172) are in the three seeds with the lowest F1 there.
 2. **Where the geometry is right the shares are as good as those of one energy.** In the 17 runs with an F1 of split of at least 0.95 the difference in TV to *one* lies between −0.040 and +0.011. This selection was made after the run, so it is a hint and not a result.
@@ -140,6 +140,8 @@ TV of the branch shares by quadrature; nats below the law on held-out data in br
 
 ## 3. What this does not say
 
+- **λ ≥ 1 during training, not certainly after it.** The arm *joint* clamps $\log\lambda$ at 0 before each gradient, not after the last step, so the returned $\lambda$ can be just below 1. Whether it happened is not stored.
+- **The gradient check of the stored run** compared the first and the last entry of each parameter array with central differences, 12 entries. The script compares all entries since 2027-01-02; the benchmark was not run again.
 - **One geometry loss, one budget, two step sizes.** Another loss for $\rho$, one with negative points off the relation or several starts with a choice among them, might remove the bad seeds; the criteria say nothing about that. The budget is about half of what the same NCE used in F12, and whether the gap closes with more was not measured.
 - **The plane, codimension 1.** One scalar residual and one constant noise width. A precision that varies along the relation, several equations, and more dimensions were not tried. In the plane a mixture of 8 Gaussians is already near some of these laws.
 - **Fresh data at every step**, so about $3900\times256$ samples for *one*: with 1 % weight that is still ten thousand points on the outer circle. With few data the rare ring is a harder case.
