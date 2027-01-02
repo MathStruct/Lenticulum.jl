@@ -234,7 +234,7 @@ function sequences_family()
                     e isa InterruptException && rethrow()
                     broken[name] = oneline(sprint(showerror, e))
                 end
-                at && last(rows).status in ("error", "refused") && (broken[name] = last(rows).detail)
+                at && rows[end-1].status in ("error", "refused") && (broken[name] = rows[end-1].detail)      # the carried row, before the fresh one
             end
             record("dense", () -> graph_dense(after))
             record("stale", () -> answer(; stale...))

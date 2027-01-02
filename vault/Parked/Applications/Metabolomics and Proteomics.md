@@ -4,16 +4,17 @@
 > posterior therefore says something a point estimate structurally cannot.
 
 > Sources: original to this vault (design and analysis; no single paper).
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 
 ## The relations
 
 At metabolic steady state, the stoichiometric matrix $S$ and the flux vector $v$ satisfy
 
-$$S\,v \;=\; 0$$
+$$
+S\,v \;=\; 0
+$$
 
-— one linear constraint per metabolite, saying what is produced equals what is consumed. That is
-a `LinearConstraintFactor` per metabolite, with the stoichiometric coefficients as the
-$A_i$, and it is exactly the fragment where this project's results are exact.
+One row per balanced internal metabolite gives a linear factor. Exact local Gaussian updates do not imply exact loopy marginals.
 
 Around it sit relations of decreasing certainty: enzyme kinetics (Michaelis–Menten, partly
 known), thermodynamic constraints on directionality (known in form, uncertain in parameters),
@@ -21,20 +22,9 @@ and regulation (largely unknown).
 
 ## Underdetermination is the whole problem, and it is an argument for posteriors
 
-$Sv = 0$ has far more fluxes than metabolites, so the feasible set is a high-dimensional
-polytope, not a point. Flux Balance Analysis handles this by **choosing an objective** —
-maximise growth, typically — and returning one vertex.
+The equality alone gives $\ker S$, of dimension $n-\operatorname{rank} S$ for $n$ fluxes. Linear inequalities give a polyhedron. Finite box bounds on every coordinate make it bounded, hence a polytope when feasible. For $S=(1,-1)$ with box bounds $0\le v_1,v_2\le 1$, the line $(t,t)$ becomes a segment with $0\le t\le 1$.
 
-That is a modelling decision disguised as a computation, and it is where a Bayesian treatment
-earns its place:
-
-> FBA returns one flux vector from an underdetermined system by picking an objective.
-> A posterior returns **the feasible set with weights** — which is what the data actually
-> supports.
-
-Where measurements pin fluxes down, the posterior is narrow; where they do not, it is wide, and
-the width is the honest statement of what is known. Reporting a single FBA solution for an
-unconstrained subnetwork is reporting the objective, not the biology.
+Flux balance analysis optimises a linear functional. A constant objective on the segment leaves all points optimal. A Bayesian analysis additionally needs a prior and observation likelihood that produce a proper posterior. Truncation by bounds generally leaves the Gaussian family. Report sensitivity to the prior along unobserved directions.
 
 ## What is observed
 
@@ -59,10 +49,7 @@ purely learned model that violated mass balance.
 
 ## What a residual means
 
-An unmodelled reaction, a mis-annotated pathway, or a measurement error — and per-factor
-attribution says which metabolite fails to balance. In a curated genome-scale model, a
-persistently violated balance is evidence of a missing edge in the reconstruction, which is a
-publishable result rather than a nuisance.
+A hard balance is zero at every feasible point. Inspect observation innovations, infeasibility or explicitly introduced balance slacks. Several combinations of missing reactions, annotation errors and sensor bias can explain the same discrepancies.
 
 ## One model, several questions
 
