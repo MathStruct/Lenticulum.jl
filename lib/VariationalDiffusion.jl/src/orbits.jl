@@ -9,6 +9,14 @@
 # A field that is equivariant up to rounding passes, one that is so only approximately does not.
 _orbit_tol(m, z, ps) = 10 * sqrt(_arith_eps(m, z, ps))
 
+# The orbits take singular values and eigenvectors, which LinearAlgebra has for Float64 and smaller types only.
+_check_decompositions(::Type) = nothing
+function _check_decompositions(::Type{T}) where {T<:AbstractFloat}
+    T <: Union{Float16,Float32,Float64} || hasmethod(LinearAlgebra.eigen!, Tuple{LinearAlgebra.Hermitian{Complex{T},Matrix{Complex{T}}}}) || throw(ArgumentError(
+        "generators need singular values and eigenvectors, which $T does not have; use Float64, or load GenericLinearAlgebra.jl"))
+    return nothing
+end
+
 """
     orbit_tangents(m, z, z₀, ρ, ps, st, generators) -> Matrix
 
@@ -28,6 +36,7 @@ function orbit_tangents(m::AbstractImplicitRelation, z, z₀, ρ, ps, st, genera
     D = ρ[free] .^ 2
     n, tol = count(free), _orbit_tol(m, z, ps)
     T = float(eltype(z))
+    _check_decompositions(float(promote_type(T, eltype(ρ))))
     r = first(implicit_residual(m, z, z₀, ρ, ps, st))[free]
     J = _free_operators(m, z, ρ, ps, st).J
     probe = randn(Random.Xoshiro(0), T, n)
@@ -63,6 +72,7 @@ _evidence_keeps(A, D, z₀, tol) = norm(_evidence_defect(A, D, z₀, _support(A)
 # A linear map of A that is zero exactly if the evidence keeps A. Precisions are compared pair by pair and the mean on the coordinates `support` only: strong
 # evidence elsewhere says nothing about these. A mean of 100 eps or less is rounding.
 function _evidence_defect(A, D, z₀, support)
+    D = float.(D)                                              # evidence can be given as integers
     differ(a, b) = a == b ? zero(a) : (a - b) / (a + b)
     η = D .* z₀
     size_ = max(norm(η[support]), 10 * sqrt(eps(eltype(η))) * maximum(D[support]; init = zero(eltype(D))))
@@ -109,6 +119,7 @@ end
 function _split_generators(generators::Vector{Matrix{T}}, z₀, ρ) where {T}
     kept, broken = Matrix{T}[], Matrix{T}[]
     isempty(generators) && return (kept, broken)
+    _check_decompositions(T)
     clamped = isinf.(ρ)
     D, z = T.(ifelse.(clamped, zero(eltype(ρ)), ρ) .^ 2), T.(z₀)
     unclamped = any(clamped) ? _where_zero(A -> vec(A[clamped, :]), _separated(generators)) : _separated(generators)
@@ -700,7 +711,9 @@ function _answer_components(m, roots, z₀, ρ, ps, st, coords, linsolve, genera
         J = prior_jacobian(m, r.z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
         tol = _orbit_tol(m, r.z, ps)
         Σ, logmass = _orbit_mass((J .+ J') ./ 2, A, r.z[free])
-        comps, shares = _marginal_gaussians([Matrix{eltype(Σ)}(G[free, free]) for G in generators], r.z[free], Σ, pos, tol)
+        T = promote_type(eltype(Σ), eltype(r.z))               # the evidence can have another type than the answer
+        _check_decompositions(T)
+        comps, shares = _marginal_gaussians([Matrix{T}(G[free, free]) for G in generators], Vector{T}(r.z[free]), Matrix{T}(Σ), pos, T(tol))
         E = _has_energy(m) ? _query_energy(m, r.z, z₀, ρ, ps, st) : zero(logmass)
         # without an energy every answer has the same weight, an orbit too
         return (comps, (_has_energy(m) ? logmass - E : zero(logmass)) .+ shares)
@@ -756,9 +769,10 @@ function _marginal_gaussians(As::Vector{Matrix{T}}, z::Vector{T}, Σ::Matrix{T},
     C === nothing && return ([LenticulumCore.Gaussian(Q[pos, :] * x, Matrix(Symmetric(Q[pos, :] * K * Q[pos, :]')))], [zero(T)])
     return _gaussians_along(C, x, K, Q[pos, :])
 end
-# The average of gSg' over the rotations that keep x: over one generator after the other, until nothing changes.
-function _average_over_kept(As::Vector{Matrix{T}}, x, S, tol) where {T}
-    As = [A ./ norm(A) for A in As if !iszero(A)]
+# The average of gSg' over the rotations that keep x: over one generator after the other, until nothing changes. How fast that converges depends on the angles between
+# the generators, so they are made orthonormal first: of nearly parallel ones 200 rounds are not enough, and the result was that of an unfinished average (LP-134, 3).
+function _average_over_kept(As::Vector{Matrix{T}}, x, S, tol; rounds = 200) where {T}
+    As = _orthonormal(As)
     isempty(As) && return Matrix(S)
     N = LinearAlgebra.svd(_columns([A * x for A in As]); full = true)
     size_ = maximum(norm, As)
@@ -766,15 +780,28 @@ function _average_over_kept(As::Vector{Matrix{T}}, x, S, tol) where {T}
     keep = [k for k in eachindex(As) if !_moves(values[k], norm(_moving_part(As, x)), tol)]
     turns = [LinearAlgebra.eigen(LinearAlgebra.Hermitian(im .* sum(N.V[j, k] .* As[j] for j in eachindex(As)))) for k in keep]
     M = Matrix(S)
-    for _ in 1:200
+    change = zero(T)
+    for _ in 1:rounds
         M₀ = M
         for E in turns
             same = [abs(a - b) <= sqrt(tol) * size_ for a in E.values, b in E.values]
             M = real.(E.vectors * ((E.vectors' * M * E.vectors) .* same) * E.vectors')
         end
-        (length(turns) <= 1 || norm(M .- M₀) <= 10 * eps(T) * norm(M)) && break
+        length(turns) <= 1 && return M
+        change = norm(M .- M₀)
+        change <= 10 * eps(T) * norm(M) && return M
     end
+    # the rounding of a round grows with the size of the matrices
+    change <= 100 * size(M, 1) * eps(T) * norm(M) || throw(ArgumentError(
+        "the average of the covariance over the rotations that keep this answer has not converged, so the width of the answer is unknown; give fewer generators, or coordinates on which they act apart"))
     return M
+end
+# An orthonormal basis of the span of the generators. Of nearly parallel ones a difference below sqrt(eps) is rounding, as in `_separated`.
+function _orthonormal(As::Vector{Matrix{T}}) where {T}
+    units = [A ./ norm(A) for A in As if !iszero(A)]
+    isempty(units) && return units
+    F = LinearAlgebra.svd(_columns(map(vec, units)))
+    return [sum(units[j] .* (F.V[j, k] / F.S[k]) for j in eachindex(units)) for k in eachindex(F.S) if F.S[k] > sqrt(eps(T)) * F.S[1]]
 end
 _orbit_components(J, C, z, pos) = ((Σ, logmass) = _orbit_mass(J, C, z); (comps, logw) = _gaussians_along(C, z, Σ, Matrix{eltype(z)}(I, length(z), length(z))[pos, :]); (comps, logmass, logw))
 _orbit_tol(z) = 10 * sqrt(eps(eltype(z)))

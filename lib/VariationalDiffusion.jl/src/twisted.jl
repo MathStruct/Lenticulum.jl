@@ -49,11 +49,12 @@ function _eps_vjp_columns(m::ProductRelation, X, t, ps, st, V)
     return G
 end
 # At t = 1 a relation is N(0, I), so a product has the precision Σ βᵢ over the relations that see a coordinate
-_start_precision(m::ImplicitDiffusion, d) = ones(d)
-function _start_precision(m::ProductRelation, d)
-    B = zeros(d)
+# In Float64 or the finer type S of the chains, so that weights in BigFloat keep their digits
+_start_precision(::ImplicitDiffusion, d, ::Type{S}) where {S} = ones(promote_type(Float64, S), d)
+function _start_precision(m::ProductRelation, d, ::Type{S}) where {S}
+    B = zeros(promote_type(Float64, S), d)
     for i in eachindex(m.relations)
-        B[m.coords[i]] .+= m.weights[i] .* _start_precision(m.relations[i], length(m.coords[i]))
+        B[m.coords[i]] .+= m.weights[i] .* _start_precision(m.relations[i], length(m.coords[i]), S)
     end
     all(>(0), B) || throw(ArgumentError("twisted = true starts at the noise of the product, whose precision must be positive; the weights of nested products give $B"))
     return B
@@ -66,7 +67,7 @@ function _twist(m, X, t, z₀, D, r², ps, st, f = nothing, C = isinf.(D))
     a, σ = alpha(s, t), sigma(s, t)
     E, excess, st = _eps_and_excess(m, X, t, ps, st)
     T = eltype(X)
-    B = T.(_start_precision(m, size(X, 1)))
+    B = T.(_start_precision(m, size(X, 1), T))
     W = 1 ./ (1 ./ D .+ r²)                                    # 0 on free coordinates (D = 0), 1/r² on hard clamps (D = Inf)
     x̂ = (X .- σ .* E ./ B) ./ a
     δ = z₀ .- x̂
@@ -104,7 +105,7 @@ function _sample_twisted(m, z₀, ρ, ps, st, ::Type{T}; n, steps, start, rng, l
         return (Z, st)
     end
     ts = _logsnr_grid(s, T(start), T(s.tmin), steps)
-    B = T.(_start_precision(m, length(z)))
+    B = T.(_start_precision(m, length(z), T))
     X0 = randn(rng, T, length(z), n) ./ sqrt.(B)
     γ = _churn(m, log(T(alpha(s, ts[end]) / sigma(s, ts[end]))) - log(T(alpha(s, ts[1]) / sigma(s, ts[1]))), steps, B)
     first_ = _twist(m, X0, ts[1], z, D, γ * T(sigma(s, ts[1]))^2, ps, st, likelihood, C)
@@ -192,6 +193,11 @@ function _check_end(m::ProductRelation, Z, X, origin, t, D, B, a, σ, ps, st, rn
     v = average((Z .- average(Z)) .^ 2) ./ (σ / a)^2
     drawn = l ./ (1 .- l ./ B) .^ 2 .+ e                                # the local precision of the draws, and that of the product
     ratio = drawn ./ (k .+ e)
+    # Draws of different chains that are all equal although the product has a width: then ε takes out all of x, and `drawn` is infinite. Not for a point, or for evidence so precise
+    # that its width is lost beside the draws
+    width = (σ / a) ./ sqrt.(max.(k .+ e, floatmin(T)))
+    point = free .& (v .== 0) .& (k .+ e .> 0) .& (width .> 10 * sqrt(eps(T)) .* max.(σ / a, vec(maximum(abs, Z; dims = 2))))
+    states > 1 && any(point) && throw(ArgumentError("twisted = true: the draws have no width in some coordinate although the product has one there. Use a schedule with a smaller tmin"))
     s = min.(1 ./ max.(drawn, floatmin(T)), v)
     if !known
         # The relations are off by the precision drawn - (k + e), whatever the likelihood adds. Times the variance of the draws, which is at least that of their local law, this bounds the
@@ -323,7 +329,7 @@ end
 # (exponential trapezoidal rule), the other half.
 function _proposal(m::ProductRelation, s, c, t, u, H, clamp, γ, ps, rng, most)
     T = eltype(c.X)
-    B = T.(_start_precision(m, size(c.X, 1)))
+    B = T.(_start_precision(m, size(c.X, 1), T))
     a, b = T(alpha(s, t)), T(alpha(s, u))
     r, q = T(sigma(s, t)) / a, T(sigma(s, u)) / b
     Δ, k = log(r / q), (1 + γ) .* B

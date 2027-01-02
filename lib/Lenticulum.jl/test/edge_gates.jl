@@ -177,3 +177,46 @@ end
     @test_throws r"no variable :v" gated_marginals(run(weights = :w, prior = :slab), s, g, ps, st; weights = :w, prior = :slab, variables = :v)
     @test_throws r"Gaussian marginal" run(weights = Symbol("y[1]"), prior = :slab)
 end
+
+# The log odds of the closed gates by the two densities at zero, in 20000 bits: no cancellation matters there.
+function eg_exact_probability(m, S, μ, P, blocks, π)
+    setprecision(BigFloat, 20_000) do
+        m, S, μ, P = big.(m), big.(S), big.(μ), big.(P)
+        logN(x, C) = (F = cholesky(Symmetric(C)); -sum(abs2, F.L \ x) / 2 - logdet(F) / 2)
+        sets = eg_patterns(length(blocks))
+        l = map(sets) do on
+            O = reduce(vcat, [blocks[e] for e in eachindex(blocks) if !on[e]]; init = Int[])
+            (isempty(O) ? big(0.0) : logN(m[O], S[O, O]) - logN(μ[O], P[O, O])) + sum(log.(ifelse.(on, big(π), 1 - big(π))))
+        end
+        w = exp.(l .- maximum(l)); w ./= sum(w)
+        return [Float64(sum(w[i] for i in eachindex(sets) if sets[i][e])) for e in eachindex(blocks)]
+    end
+end
+
+@testset "LP-134, 6 and 7: the bits for any scale and for BigFloat" begin
+    # m = ¾μ, S = 9/16 P: the exponents cancel and the odds are those of the determinants, 3/7
+    one_(T, k, p; kw...) = (u = T(2)^p; edge_gates([3 * T(2)^k / 4], [9u/16;;], [T(2)^k], [u;;]; blocks = [[1]], kw...))
+    for k in (0, 130, 500, 3000), p in (0, -2000, 1000)
+        e = one_(BigFloat, k, p)
+        @test only(e.probability) ≈ big(3) / 7 rtol = 1e-70
+        @test e isa EdgeGates{BigFloat} && precision(only(e.probability)) == precision(only(e.mean)) == precision(e.shift) == precision(BigFloat)
+    end
+    for (k, p) in ((1000, 0), (1000, -500), (1000, -1000), (500, -1000), (-500, -1000), (1000, 1000), (0, 1000)); @test only(one_(Float64, k, p).probability) ≈ 3 / 7; end
+    for (k, p) in ((100, -100), (120, -120), (120, 0)); @test only(one_(Float32, k, p).probability) ≈ 3f0 / 7; end
+    @test only(one_(Float64, 1000, -1000; maxexact = 0, sweeps = 10).probability) ≈ 3 / 7
+    @test edge_gates(big.([0.0]), big.([1.0;;]), big.([0.0]), big.([1.0;;]); blocks = [[1]]).probability == [0.5]
+    # the independence of the slabs is judged in the caller's precision, not in that of the computation
+    P = BigFloat[1 1e-45; 1e-45 1]; @test edge_gates(big.([1, 1]), P, big.([1, 1]), P; blocks = [[1], [2]]).probability ≈ [0.5, 0.5]
+    # a posterior much narrower than the prior and far from the prior's mean: μᵀS⁻¹μ is the largest term, and the other two forms do not show it
+    @test only(edge_gates([1e-3], [1e-8;;], [10.0], [1.0;;]; blocks = [[1]]).probability) ≈
+          only(eg_exact_probability([1e-3], [1e-8;;], [10.0], [1.0;;], [[1]], 0.5)) rtol = 1e-9
+    # random problems whose means and covariances span many orders of magnitude; with S = sPs and m = sμ both forms are equal, so the odds stay moderate
+    for T in (Float32, Float64), seed in 1:20
+        rng = Xoshiro(1340 + seed); blocks = [[1], [2, 3]]; lim = T === Float32 ? 30 : 300
+        scale = exp2(rand(rng, (-lim):lim)); far = exp2(rand(rng, 0:lim))
+        P = T.(scale^2 .* [1 0 0; 0 4 1; 0 1 4]); s = rand(rng, (T(1) / 2, T(3) / 4, T(1) / 4), 3)
+        μ = T.(far * scale .* rand(rng, -3:3, 3)); m = s .* μ .+ T(scale) .* T.(rand(rng, -2:2, 3)) .* (far < 2^10)
+        S = s .* P .* s'
+        @test edge_gates(m, S, μ, P; blocks, probability = 0.3).probability ≈ T.(eg_exact_probability(m, S, μ, P, blocks, 0.3)) atol = 1e-6
+    end
+end

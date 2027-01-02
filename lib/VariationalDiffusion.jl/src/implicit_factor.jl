@@ -319,18 +319,20 @@ function _all_times_evidence(parts, radii, (s, z, ρ), groups, pos)
     return (map(first, out), logw, moves)
 end
 
-# N(μ, Σ) times exp(-½|ρ(x - z)ₛ|²), on the coordinates `pos`, the log of its mass, and by how much the mean moves: ½ d'Σ⁻¹d and dₛ.
+# N(μ, Λ⁻¹) times exp(-½|ρ(x - z)ₛ|²), on the coordinates `pos`, the log of its mass, and by how much the mean moves: ½ d'Λd and dₛ.
+# The covariance is the inverse of Λ + D. As Σ minus what the evidence takes away it is a difference of nearly equal numbers once the evidence is precise (LP-134, 1).
+# Nor does a root of Σ help, C(I + Cₛ'ρ²Cₛ)⁻¹C': for correlated coordinates that matrix is a large one of low rank plus I, and its factorisation loses the I.
 function _times_evidence(b, s, z, ρ, pos)
     μ, Σ = LenticulumCore.belief_mean(b), LenticulumCore.belief_cov(b)
-    W = ρ .* Σ[s, :]
-    F = LinearAlgebra.cholesky(Symmetric(I + W[:, s] .* ρ'))
+    F = LinearAlgebra.cholesky(Symmetric(I + ρ .* Σ[s, s] .* ρ'))
     d = ρ .* (z .- μ[s])
-    a = F.L \ W
     e = F.L \ d
-    mean = μ .+ a' * e
-    cov = Σ .- a' * a
-    return (LenticulumCore.Gaussian(mean[pos], Matrix(Symmetric(cov[pos, pos]))), -(LinearAlgebra.logdet(F) + sum(abs2, e)) / 2,
-            (sum(abs2, e) - sum(abs2, F.L' \ e)) / 2, mean[s] .- μ[s])
+    P = b.Λ .* one(eltype(d))                                    # in the type of the result
+    P[s, s] += Diagonal(ρ .^ 2)
+    cov = inv(LinearAlgebra.cholesky(Symmetric(P)))
+    move = cov[:, s] * (ρ .* d)
+    return (LenticulumCore.Gaussian((μ .+ move)[pos], Matrix(Symmetric(cov[pos, pos]))), -(LinearAlgebra.logdet(F) + sum(abs2, e)) / 2,
+            (sum(abs2, e) - sum(abs2, F.L' \ e)) / 2, move[s])
 end
 
 # --- mixtures as evidence (F47) ---
