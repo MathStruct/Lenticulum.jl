@@ -160,6 +160,13 @@ Modules = [LenticulumCore]
 Pages = ["checks.jl"]
 ```
 
+### Factors in files
+
+```@autodocs
+Modules = [LenticulumCore]
+Pages = ["portable.jl"]
+```
+
 ### Everything else
 
 ```@autodocs
