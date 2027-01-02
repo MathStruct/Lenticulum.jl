@@ -399,6 +399,9 @@ not be the name of a node that reads another key; otherwise this throws.
 function build(b::GraphBuilder)
     _check_ties(b.factors)
     foreach(pl -> _check_plate_weight(b, pl), b.plates)
+    return _freeze_graph(b, _share_factors(b.factors, b.plates))
+end
+function _freeze_graph(b::GraphBuilder, factors)
     eof = [Int[] for _ in b.factors]
     eov = [Int[] for _ in b.variables]
     for (i, e) in enumerate(b.edges)
@@ -406,7 +409,7 @@ function build(b::GraphBuilder)
         push!(eov[e.variable], i)
     end
     return FactorGraph(
-        copy(b.variables), _share_factors(b.factors, b.plates), copy(b.edges), eof, eov,
+        copy(b.variables), factors, copy(b.edges), eof, eov,
         copy(b.variable_index), copy(b.factor_index), copy(b.plates),
     )
 end
