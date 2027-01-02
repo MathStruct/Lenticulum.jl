@@ -69,7 +69,7 @@ solver in the middle**, and everything in [[Lux as a Parametric Lens]] applies v
 including the DAG restriction — because a `solve` has a direction.
 
 For DAEs of index $\ge 2$ there is a genuine subtlety here, and the vault already has it:
-[[Differential Algebra and DAE Factors]] §"The adjoint of a DAE".
+[[Differential Algebra and DAE Factors]] §"Adjoint equations".
 
 ### 2.3 Acausal composition — **not** a lens, and this is the interesting one
 
@@ -184,6 +184,8 @@ Matching is useful when assigning distinct solve targets to scalar equations in 
 ## 6. Direct solves and propagation
 
 Compare a sparse direct solve, a tensor or Gaussian elimination schedule and iterative messages on the same query. Matrix factorisation alone does not output all variances. Gaussian BP can have exact means under suitable convergence and propriety assumptions while variances differ. Some loops never converge. A constraint loop with flat incoming messages may need boundary information or a block solve.
+
+For the resistive divider in §7, the joint Gaussian solve recovers the variances that iterative messages miss even after convergence (see [[constraint]] §4.3). This comparison concerns marginal accuracy on that circuit.
 
 A possible hybrid uses a deterministic solver for a well-posed subgraph and calibrated messages for noisy observations. Specify the boundary likelihood and the derivative of the solve.
 

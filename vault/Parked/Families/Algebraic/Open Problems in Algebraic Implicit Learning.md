@@ -14,7 +14,7 @@ A real-data loss does constrain real samples, but a small training residual alon
 
 ## Which representations predict the same probabilities?
 
-[[Residual Measures and Branch Weights]] separates equivalent supports from equivalent laws. Extend [[RQ-018 Compatible Conditional Measures]] to redundant presentations, mixtures of strata and noisy conditioning (F62). Compare conditional probabilities, not just geometric recall.
+[[Residual Measures and Branch Weights]] separates equivalent supports from equivalent laws. Extend [[RQ-018 Compatible Conditional Measures]] to redundant presentations, mixtures of strata and noisy conditioning (F76). Compare conditional probabilities, not just geometric recall.
 
 ## What happens at a branch change?
 

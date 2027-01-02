@@ -187,7 +187,7 @@ class Examples(unittest.TestCase):
             mv = metric(z)
             return 0.5 * sum(rv[i] * mv[i][j] * rv[j] for i in range(2) for j in range(2))
 
-        # Exact root: pick y0 = 2, y1 = 1, x1 = 1.4 => x0 = 4 + 0.7 = 4.7? Wait: solve for x0, x1:
+        # Fix the target coordinates and solve both residual equations for the evidence.
         # y1 - x1 + 0.2*y0*x0 = 0 => x1 = y1 + 0.2*y0*x0
         # y0^2 - x0 + 0.5*(y1 + 0.2*y0*x0)*y1 = 0 => x0*(1 - 0.1*y0*y1) = y0^2 + 0.5*y1^2
         y0, y1 = 2.0, 1.0
@@ -264,8 +264,12 @@ class Examples(unittest.TestCase):
         rk4_rt = abs(1.0 - (rk4_step(a * h) * rk4_step(-a * h)) ** N)
         self.assertAlmostEqual(rk4_rt, 6.953127e-7, places=11)
         # At ah = -1 Euler step multiplier 1 + ah = 0 collapses the line while e^{ah} > 0.
-        self.assertEqual(1.0 + (-1.0), 0.0)
-        self.assertGreater(math.exp(-1.0), 0.0)
+        collapse_step = -1 / a
+        starts = (-3.0, 0.5, 2.0)
+        euler = {z + collapse_step * (a * z) for z in starts}
+        exact = {math.exp(a * collapse_step) * z for z in starts}
+        self.assertEqual(euler, {0.0})
+        self.assertEqual(len(exact), len(starts))
 
     def test_structure(self):
         for n, d, m in [
@@ -325,9 +329,11 @@ class Examples(unittest.TestCase):
         self.assertEqual(Q(projected.count(0), len(projected)), Q(2, 3))
 
         # Stoichiometry S = (1, -1) with box bounds 0 <= v1, v2 <= 1 gives segment (t, t).
-        for t in (Q(0), Q(1, 3), Q(1)):
-            self.assertEqual(t - t, 0)
-            self.assertTrue(0 <= t <= 1)
+        grid = [Q(i, 3) for i in range(-1, 5)]
+        feasible = {(u, v) for u, v in product(grid, repeat=2)
+                    if 0 <= u <= 1 and 0 <= v <= 1 and u - v == 0}
+        self.assertEqual(feasible, {(0, 0), (Q(1, 3), Q(1, 3)),
+                                    (Q(2, 3), Q(2, 3)), (1, 1)})
 
         # Multivariate elimination degree > d1*d2 counterexample:
         # I1 = <x1 - y1^2 - y2^2, x2 - y1*y2> (d1=2), I2 = <z - y1> (d2=1)
@@ -359,8 +365,13 @@ class Examples(unittest.TestCase):
         # Stationary point (0, 0) of costs (-x^2, y^2) is NOT a local Nash equilibrium:
         # joint gradient is (-2x, 2y) = (0, 0), yet player 1 strictly lowers -x^2 at x != 0.
         u1 = lambda a, b: -(a * a)
-        self.assertEqual((-2 * 0, 2 * 0), (0, 0))
-        self.assertLess(u1(1, 0), u1(0, 0))
+        u2 = lambda a, b: b * b
+        for step in (Q(1, 2), Q(1, 1000)):
+            dx = (u1(step, 0) - u1(-step, 0)) / (2 * step)
+            dy = (u2(0, step) - u2(0, -step)) / (2 * step)
+            self.assertEqual((dx, dy), (0, 0))
+            self.assertLess(u1(step, 0), u1(0, 0))
+            self.assertGreater(u2(0, step), u2(0, 0))
 
         # Alternating signed step errors can cancel over long horizons.
         self.assertEqual(sum((-1) ** i for i in range(100)), 0)

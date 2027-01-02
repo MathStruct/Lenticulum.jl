@@ -124,7 +124,7 @@ singular locus the discriminant ([[Branches and the Discriminant]]). Two of the 
 
 ## 5. From a point to uncertainty
 
-`GaussianBelief` lives in `LenticulumCore`. DEQ and NeuralODE point messages still require a rule to transport uncertainty. For a DEQ see [[Regular Branches Under Approximation]]. For a flow, `flow_logdet` integrates the continuous divergence correction. A discretised map has its own Jacobian. See [[NeuralODE as an Invertible Factor]].
+In October 2026, `GaussianBelief` moved from the top-level `Lenticulum` package to `LenticulumCore`, making the type available to sibling packages without a circular dependency (see [[gaussian_belief]]). DEQ and NeuralODE point messages still require a rule to transport uncertainty. For a DEQ see [[Regular Branches Under Approximation]]. For a flow, `flow_logdet` integrates the continuous divergence correction. A discretised map has its own Jacobian. See [[NeuralODE as an Invertible Factor]].
 
 ## 6. Entropy depends on the reference measure
 

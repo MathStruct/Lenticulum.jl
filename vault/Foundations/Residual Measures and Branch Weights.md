@@ -55,4 +55,4 @@ This follows by expanding the logarithm with $0\log0=0$. Jensen's inequality giv
 
 ## Open question
 
-Can a graph preserve a declared measure under elimination, duplication of constraints and changes of residual basis when strata of different dimensions meet? Start with F62 in [[Backlog F Families]]. Compare actual conditional masses with a specified small-noise process. At a singularity the regular formula is no longer a definition.
+Can a graph preserve a declared measure under elimination, duplication of constraints and changes of residual basis when strata of different dimensions meet? Start with F76 in [[Backlog F Families]]. Compare actual conditional masses with a specified small-noise process. At a singularity the regular formula is no longer a definition.

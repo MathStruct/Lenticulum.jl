@@ -2,7 +2,7 @@
 
 > A smooth embedded relation can be approximated in its original coordinates. Inference also depends on the projections we intend to use.
 
-> Sources: Banecki (2026), *Optimal embedding dimension in the Nash–Tognoli theorem*, [preprint](https://arxiv.org/abs/2605.22928), Theorem 1.3. Lerario and Stecconi (2021), *What is the degree of a smooth hypersurface?*, Theorem 5 and §1.6, [paper](https://doi.org/10.5427/jsing.2021.23l).
+> Sources: Banecki (2026), *Optimal embedding dimension in the Nash–Tognoli theorem*, [preprint](https://arxiv.org/abs/2605.22928), Theorem 1.3. Lerario and Stecconi (2021), *What is the degree of a smooth hypersurface?*, Corollary 7 (§1.6, p. 210) for the degree bound and Theorem 5 for the condition number, [paper](https://doi.org/10.5427/jsing.2021.23l).
 > tests: see the linked derivations and sources. Independent verification remains open under Q62.
 >
 > Bibliography: [[Bibliography#^banecki2026optimal|Banecki 2026]] · [[Bibliography#^lerario2021degree|Lerario & Stecconi 2021]]

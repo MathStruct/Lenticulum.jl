@@ -7,7 +7,7 @@
 
 | Group | Finding and disposition | Remaining check |
 |---|---|---|
-| Algebraic (18) | Keep the local derivations. Correct the claims about singularities, degree bounds, conditioning, structure learning, compositional closure, AVI pseudocode, Grassmann dependent lenses and identifiability. [[Regular Branches Under Approximation]] and [[Residual Measures and Branch Weights]] supply proofs. | Compare the local and homotopy paths with independent roots and finite sums. F62, F70–F73. |
+| Algebraic (18) | Keep the local derivations. Correct the claims about singularities, degree bounds, conditioning, structure learning, compositional closure, AVI pseudocode, Grassmann dependent lenses and identifiability. [[Regular Branches Under Approximation]] and [[Residual Measures and Branch Weights]] supply proofs. | Compare the local and homotopy paths with independent roots and finite sums. F70–F73, F76. |
 | Equilibrium (3) | Keep the two factor notes. Replace obsolete package history in the overview with measure conventions and update AD/SciMLSensitivity status to match `ImplicitLayers`. | Audit discarded solve reports, derivative paths and density transport. F74. |
 | Adversarial (2) | Keep density-ratio estimation separate. Refer game semantics to [[Objectives and Owners in Statistical Games]], update `Mycelium` weight-tying status and retain the counterexamples. | Compare gradients and unilateral gains under G6 and G9. |
 | Comparisons (3) | Keep as comparisons. Separate determinism from direction, matching from message targets, and symmetry from conservation; align `supported_polarities`, `plate!` and `messages` §1 status with current code. | Verify external API claims against pinned versions before promotion. |
@@ -25,3 +25,10 @@ Independent five-group review of PR #309 (`codex/q62-parked-research`); all veri
 - **Tracked for later (outside `vault/Parked/`):** Core notes [[The Table Revisited]] (lines 72–84 on DAE double reduction and Nash–Tognoli diffeomorphism-only framing) and [[Universal Approximation for Implicit Diffusion Learners]] (line 323 on Borel–Haefliger) still carry the pre-Q62 phrasing and should be reconciled in a dedicated core-note review.
 
 No original page needs deletion. Keep existing links. For further review, split by family and record claim-level evidence, including negative results. No promotion or package release follows from these checks.
+
+## Follow-up to Claude's review of the revised branch (2027-01-02)
+
+- The published Lerario–Stecconi paper gives the degree bound in Corollary 7. Theorem 5 bounds the condition number.
+- Restored the Gaussian type history and divider comparison, corrected section references and narrowed the claims about loopy propagation.
+- Replaced constant arithmetic checks with a flow collision, bounded flux enumeration and unilateral finite differences. The Docs workflow runs the examples.
+- F76 owns the change-of-measure experiment independently of #315. At integration with #316, reconcile the generated references and link the V130 note *Geometry and Mass of a Relation* in both directions once both pages exist.
