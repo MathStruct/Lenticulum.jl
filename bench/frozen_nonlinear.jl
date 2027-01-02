@@ -18,10 +18,10 @@
 #
 #   julia -t 4 --project=bench bench/frozen_nonlinear.jl
 # LENTICULUM_SMOKE=true: smaller. SEEDS=101:102: other worlds; the sizes below were chosen on worlds 1, 101 and 102.
-using LinearAlgebra: BLAS, Diagonal, I, Symmetric, cholesky, inv, isposdef, logdet, mul!
+using LinearAlgebra: BLAS, I, Symmetric, inv, logdet
 using LenticulumCore: CategoricalBelief
 using Mycelium
-using Printf: @printf
+using Printf: @printf, @sprintf
 using Random: Xoshiro
 using Statistics: mean, median
 
@@ -368,7 +368,8 @@ function retrain(A::Model, B::Model, bridge::Bridge, X, Y; steps = SMOKE ? 20 : 
     end
     q = max(1, size(X, 2) ÷ 4)
     losses = run(X[:, q+1:end], Y[:, q+1:end], steps, (X[:, 1:q], Y[:, 1:q]))[4]
-    return run(X, Y, 10 * (argmin(losses) - 1), nothing)[1:3]
+    chosen = 10 * (argmin(losses) - 1)
+    return (run(X, Y, chosen, nothing)[1:3]..., chosen)
 end
 
 # ── the experiments ──────────────────────────────────────────────────────────────────────────────
@@ -381,6 +382,8 @@ struct Setting
     alone::NTuple{4,Vector{Float64}}                           # the exact answers that ignore the other view
     best::Vector{Float64}
 end
+"How far an encoder is from the exact posterior of its own model on views of the pairs: mean divergence in bits, whole view and half."
+encoder_error(m, X) = [(E = exact_posterior(m, X, seen); mean(sum(exp.(E) .* (E .- posterior(m, X, seen)); dims = 2)) / log(2)) for seen in ((true, true), (true, false))]
 const LAB = SMOKE ? 2000 : 10_000                              # unpaired views for each model
 "The world, fresh pairs and the exact answers: the same for every population of A."
 function test_set(seed)
@@ -427,14 +430,15 @@ function compose(s::Setting, seed, N; extra = true, joint = true)
         r[name] = gains(s, answers(ga, gb, table(exact), use))
     end
     if joint
-        A2, B2, b2 = retrain(s.A, s.B, exact, x, y)
+        A2, B2, b2, chosen = retrain(s.A, s.B, exact, x, y)
         r["retrained jointly"] = gains(s, answers(exactly(A2, s.X), exactly(B2, s.Y), table(b2), divided))
+        r["steps of retraining"] = fill(chosen, 4)
         # the pairs alone: both models, the bridge and the joint training from them
         A3, v3 = train_decoder(rng, x; steps = SMOKE ? 100 : 1000)
         B3, u3 = train_decoder(rng, y; steps = SMOKE ? 100 : 1000)
         A3, B3 = Model(A3, v3, s.A.encoder, s.A.turn), Model(B3, u3, s.B.encoder, s.B.turn)
         b3 = fit_checked(rng, divided(exact_posterior(A3, x), 0), divided(exact_posterior(B3, y), 0))
-        A3, B3, b3 = retrain(A3, B3, b3, x, y)
+        A3, B3, b3, _ = retrain(A3, B3, b3, x, y)
         r["joint model, pairs alone"] = gains(s, answers(exactly(A3, s.X), exactly(B3, s.Y), table(b3), divided))
     end
     return (r, bridge)
@@ -545,7 +549,7 @@ function job(test, seed, shift, Ns)
     s = setting(test, seed, shift)
     before = hash((s.A.decoder.p, s.A.encoder.p, s.A.noise, s.B.decoder.p, s.B.encoder.p, s.B.noise))
     main = shift === :wide
-    out = Dict{Any,Any}()
+    out = Dict{Any,Any}(:encoders => [encoder_error(s.A, s.X); encoder_error(s.B, s.Y)])
     for N in (main ? Ns : (1000,))
         r, bridge = compose(s, seed, N; joint = main, extra = N == 1000)
         N == 1000 && merge!(r, rotated(s, seed, bridge, N))
@@ -585,10 +589,16 @@ function main()
                 wins(r, "frozen, bridge", "joint model, pairs alone"), "; the naive product: ", wins(r, "frozen, bridge", "naive product"))
         println("     … the recipient alone: ", wins(r, "frozen, bridge", "recipient alone"), "; the sender alone: ", wins(r, "frozen, bridge", "sender alone"))
     end
+    println("   single worlds, frozen, bridge, 1000 pairs: ", join([join([@sprintf("%.2f", g) for g in q["frozen, bridge"]], " ") for q in of(:wide, 1000)], " | "))
+    println("   steps of retraining that were chosen, by the number of pairs: ", join(["$N: " * join([Int(q["steps of retraining"][1]) for q in of(:wide, N)], " ") for N in Ns], "; "))
     println("2. by the population that A was trained on, 1000 pairs")
     for shift in keys(SHIFTS)
         r = of(shift, 1000)
         println("  $shift: centre and spread ", SHIFTS[shift])
+        e = [f[:encoders] for (f, j) in zip(found, jobs) if j[2] == shift]
+        for (k, name) in enumerate(("A, whole view", "A, half", "B, whole view", "B, half"))
+            println("     encoder of ", rpad(name, 14), "bits from the posterior of its model, single worlds: ", join([@sprintf("%.2f", q[k]) for q in e], " "))
+        end
         show_rows(r, ("best possible", "frozen, bridge", "divided by the bridge's prior", "naive product", "naive product, bridge fitted so", "one Gaussian", "shuffled pairs",
                       "frozen, no encoder", "… naive product", "… divided by the bridge's prior"))
         println("     worlds in which the own prior beats that of the bridge: ", wins(r, "frozen, bridge", "divided by the bridge's prior"), "; the naive product: ", wins(r, "frozen, bridge", "naive product"),

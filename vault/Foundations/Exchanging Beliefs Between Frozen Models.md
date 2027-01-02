@@ -4,7 +4,7 @@
 > states. One table answers both directions. A small experiment separates what paired
 > observations identify from what no amount of unpaired data can establish.
 
-> Sources: original to this vault (F18). Independent reference calculation in `tools/frozen_bridge.py`; the experiment of §6 is `bench/frozen_models.jl`. See [[Messages are Inversions]], [[Open Models and Latent Channels]] and [[Open Problems in Implicit Diffusion Learning]] T10.
+> Sources: original to this vault (F18). Independent reference calculation in `tools/frozen_bridge.py`; the experiment of §6 is `bench/frozen_models.jl`, that of §7 `bench/frozen_gaussians.jl`, that of §8 `bench/frozen_nonlinear.jl`. See [[Messages are Inversions]], [[Open Models and Latent Channels]] and [[Open Problems in Implicit Diffusion Learning]] T10.
 >
 > Theory (CT-ML wiki): [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion)
 
@@ -240,7 +240,7 @@ By the number of pairs:
 
 **Checks.** The messages agree with the conditional computed from the joint density of both views under the frozen decoders to $2\cdot10^{-14}$. A rotated private space of B, with the relation fitted again, changes no prediction beyond $10^{-13}$. The closed form lies within two standard errors of the average over fresh pairs in all 12 worlds.
 
-**Not covered.** The direction from $y$ to $x$, states of more than two dimensions, the choice of $K$ from data, models that are wrong about their own view, and states of learned nonlinear models.
+**Not covered.** The direction from $y$ to $x$, states of more than two dimensions, the choice of $K$ from data, and models that are wrong about their own view. Learned nonlinear models are in §8.
 
 ## 8. Frozen nonlinear models (F64)
 
