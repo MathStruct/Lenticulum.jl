@@ -60,7 +60,8 @@ opts into endpoint scoring while preserving the default zero-energy wrapper.
   no custom Enzyme flow rule intercepts differentiation. DEQ and scored LuxFactor
   checks still use plain `AutoEnzyme()`. See [[neuralode]].
   Outer Enzyme closures capturing arrays may be refused, depending on the closure and the Enzyme
-  version; constant contexts or an explicit constant function annotation work; see [[solve]].
+  version; for captured arrays that are only read, constant contexts or an explicit constant
+  function annotation work (`Const` on a closure that writes into one gives zero silently); see [[solve]].
 
 Remaining: forward-mode Enzyme Jacobian NaNs, an upstream Enzyme defect diagnosed on
 2026-10-28 and reported as Enzyme.jl#3884 (section at the end); automatic annotations for arbitrary outer Enzyme closures (some are refused; reproducer and
@@ -529,6 +530,11 @@ returns the closed-form gradient (0.13.242 still refuses). Other closures are st
 (differentiating the observed input, `solve_input`, a captured buffer that is written first).
 In 840 calls on random cells per version no value was wrong. The test now accepts a refusal or
 the right value; the table is in [[solve]].
+
+`function_annotation=Enzyme.Const`, named above as the working annotation, is safe only for a
+closure that reads what it captures. One that writes the differentiated value into a captured
+buffer returns zero without an error (found by a review on 2027-01-02, reproduced on all three
+versions; [[solve]]). Enzyme is not checked here: nothing in this package can refuse it.
 
 The diagonal Mycelium parameter driver is checked with fixed-state affine
 SciML factors on four backends. LP-011 and [[gradient_couplings]] record that this

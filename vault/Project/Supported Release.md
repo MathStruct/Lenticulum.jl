@@ -54,12 +54,13 @@ The device column is JLArrays, which runs on the CPU. No CI job has a GPU; see *
 | `StraightThroughFactor` | experimental [st] | untested | untested | |
 | `ToricFactor`, `PolynomialFactor`, `PluckerFactor` | experimental [alg] | experimental [aelt] | experimental [adev] | |
 | `GeneratorFactor`, `RatioFactor`, `NoiseSource` | experimental [adv] | experimental [advl] | experimental [advl] | |
-| `DEQFactor`, `NeuralODEFactor` | experimental [layers] | untested | untested in CI (the files exist: [ldev]) | |
+| `DEQFactor`, `NeuralODEFactor` | experimental [layers] | untested | experimental (weekly) [ldev] | |
 | `LuxFactor` | experimental [layers] | untested | untested | |
 | `DiffusionFactor` | experimental [vd] | experimental [q54] [q58] | experimental [vdev] | |
 
-`ImplicitLayers`' device tests run in no CI job: its test job leaves `LENTICULUM_DEVICE_TESTS` unset, and the `device`
-and `coverage` jobs do not list the package.
+`ImplicitLayers`' device tests run in the weekly job only (`Weekly.yml`, since Q72): a pull request does not run them.
+They passed locally on 2027-01-02 in a full `Pkg.test()` (Julia 1.13.4, Enzyme 0.13.247, JLArrays 0.5.2: 3458 assertions, about 23 of
+79 min); `LuxFactor` is not in them.
 
 ## Schedules and solvers
 
