@@ -45,6 +45,9 @@ This is an estimate of first order with a guessed constant, **not a bound**.
 - Categorical messages are sums of products of nonnegative numbers and lose nothing. **Any other message is not read, and then the marginals are not reported as exact**, without a warning.
 - The estimate is computed in `Float64`, or in the type of the messages if that is wider.
 
+**Incremental inference** ([[incremental]]) asks the same question of its store after each edit. Messages can be missing there; then only the products that were
+formed are estimated. Its warning belongs to the `IncrementalInference`, not to the graph, which every edit replaces.
+
 ## Measured
 
 `lib/Lenticulum.jl/test/lp130.jl` compares with a 512-bit joint solve. `bench/nearly_noiseless.jl` runs the same generators on more trees. The table is the estimate as corrected after the review of pull request 312,

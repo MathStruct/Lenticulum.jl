@@ -470,6 +470,8 @@ function _demand_report!(inc::IncrementalInference, ids, cleared::Int)
         false, "nonfinite message parameters"
     else
         why = _inexact_reasons(inc.store, inc.graph)
+        rounding = _rounding_reason(inc.store, inc.graph, false; owner = inc)       # as `propagate!` asks (LP-130)
+        rounding === nothing || push!(why, rounding)
         isempty(why) ? (true, "the marginals are exact, as after a full tree sweep") :
             (false, "the messages are those of a full tree sweep, but not exact: " * join(why, "; "))
     end
