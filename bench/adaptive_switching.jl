@@ -8,13 +8,14 @@
 # fewer minority answers than merging by moments as the library does it (Runnalls' cost), and does what it reports show the losses?
 #
 # An ANSWER is a mode of the exact law of the last state with its basin; two modes count as one if the density between them stays above half the lower one.
-# It is a MINORITY answer if its mass is in [0.001, 0.2]. It is LOST if the reduced run gives its basin less than half of its mass, and UNSEEN if in addition the
+# Answers below a mass of 0.001 are not counted; at most 0.2 makes a MINORITY answer. An answer is LOST if the reduced run gives its basin less than half of its mass, and UNSEEN if in addition the
 # report of the run is smaller than the mass that went missing.
 #
 # CRITERION (written before the full run). A rule HOLDS if in every family at the largest depth and for every budget of 2, 4 and 8 per message
-#   (i)   it loses at most as many minority answers as `merge`, and fewer in at least half of the cells in which `merge` loses any;
+#   (i)   it loses at most as many answers as `merge`, and fewer in at least half of the cells in which `merge` loses any;
 #   (ii)  its median error (total variation of the last state) is at most 1.1 times that of `merge`;
 #   (iii) no loss is unseen by the report that it can compute itself.
+# The cases are drawn until the exact law has a minority answer, since most laws after many links have a single mode; no rule is run for that.
 # Run time is reported beside it, against the enumeration. Only for a rule that holds is a change of the library considered.
 #
 # RULES. Fixed: K components after each reduction.
@@ -181,6 +182,7 @@ function run(c::Tree, act; limit = typemax(Int))
 end
 exact(c) = run(c, (M, _) -> (M, 0.0)).M
 
+interpolated(β, R, scale) = x -> (u = clamp((x + R) * scale, 0.0, length(β) - 1.001); i = unsafe_trunc(Int, u); @inbounds β[i+1] + (u - i) * (β[i+2] - β[i+1]))
 "The exact likelihood of the data after each site as a function of the state there, on a grid, by enumeration of the later switches."
 function lookahead(c::Chain)
     T = length(c.links); R = 4 + 3 * sum(l -> maximum(abs, l.b), c.links); xs = range(-R, R; length = 4001)
@@ -200,8 +202,7 @@ function lookahead(c::Chain)
                 x = xs[i]; β[i] += p * exp(-(A * x^2 - 2B * x + C) / 2)
             end
         end
-        h = step(xs)
-        return x -> (u = clamp((x + R) / h, 0.0, 3999.999); i = floor(Int, u); β[i+1] + (u - i) * (β[i+2] - β[i+1]))
+        return interpolated(β, R, 1 / step(xs))
     end
 end
 
@@ -263,19 +264,19 @@ function judge(ref, out, B)
     p = density(out.M, ref.xs); h = step(ref.xs); Z = mass(out.M)
     # what the reduced law has outside the grid counts as error too
     tv = h * sum(abs, p - ref.p) / 2 + max(0.0, 1 - h * sum(p)) / 2; bound = sum(B .* out.δs) / Z
-    small = filter(minority, ref.answers); missing_(a) = a.mass - h * sum(@view p[a.r])
+    small = filter(a -> a.mass >= 1e-3, ref.answers); missing_(a) = a.mass - h * sum(@view p[a.r])
     lost = filter(a -> missing_(a) > a.mass / 2, small)
     # blurred: not lost, but the reduced density has no mode of its own in the basin
     blurred = count(a -> missing_(a) <= a.mass / 2 && !any(i -> p[i] > p[i-1] && p[i] >= p[i+1], max(2, first(a.r)):min(length(p) - 1, last(a.r))), small)
     ratio = [curvature(out.M, a.mode) / a.curvature for a in small if missing_(a) <= a.mass / 2]
-    return (; tv, bound, loc = out.loc, minority = length(small), lost = length(lost), lostmass = sum(missing_, lost; init = 0.0), blurred, ratio, majority = count(a -> a.mass > 0.2 && missing_(a) > a.mass / 2, ref.answers),
+    return (; tv, bound, loc = out.loc, answers = length(small), minority = count(minority, small), lost = length(lost), lostminor = count(minority, lost), lostmass = sum(missing_, lost; init = 0.0), blurred, ratio,
         unseenlocal = count(a -> out.loc < missing_(a), lost), unseenbound = count(a -> bound < missing_(a), lost), logZ = abs(log(Z / ref.Z)), total = sum(out.kept), most = maximum(out.kept))
 end
 
 # --- the cases ---------------------------------------------------------------------------------------------
 
 between(rng, a, b) = a + (b - a) * rand(rng)
-randomlink(rng, rare) = Link((1 - rare, rare), (between(rng, 0.6, 1), between(rng, 0.6, 1)), (1.5randn(rng), 1.5randn(rng)), (between(rng, 0.01, 0.1), between(rng, 0.01, 0.1)))
+randomlink(rng, rare) = Link((1 - rare, rare), (between(rng, 0.7, 1), between(rng, 0.7, 1)), (3randn(rng), 3randn(rng)), (between(rng, 0.01, 0.1), between(rng, 0.01, 0.1)))
 """
 `free`: one link composed with itself T times. `observed`: the same with an observation after every third link, of a state drawn from the model. `late`: the second branch is rare (1–5 %) and the only
 observation, after the last link, comes from a run that took it once. `tree`: 2^T leaves, a link of its own on every edge, and one branch of each fits a common state.
@@ -286,7 +287,7 @@ function case(rng, family, T)
         links = map(1:2L-1) do n
             l = randomlink(rng, between(rng, 0.1, 0.5)); n == 1 && return l
             s = rand(rng, 1:2); fit = x[n÷2] - l.a[s] * x[n] + sqrt(l.q[s]) * randn(rng)
-            Link(l.p, l.a, ntuple(i -> i == s ? fit : fit + 1.5randn(rng), 2), l.q)
+            Link(l.p, l.a, ntuple(i -> i == s ? fit : fit + 3randn(rng), 2), l.q)
         end
         return Tree(links, L, 0.05)
     end
@@ -300,6 +301,14 @@ function case(rng, family, T)
         end
     end
     return Chain(fill(l, T), data, 0.05)
+end
+
+"The first case with a minority answer, its reference and the number of draws."
+function drawn(rng, family, T)
+    for draws in 1:10^4
+        c = case(rng, family, T); ref = reference(c); any(minority, ref.answers) && return c, ref, draws
+    end
+    error("no case with a minority answer")
 end
 
 function selftest()
@@ -322,9 +331,9 @@ end
 
 fmt(x) = x == 0 ? "0" : string(round(x; sigdigits = 2))
 function table(family, T, budgets, instances; seed)
-    results = Dict((r, K) => Any[] for r in RULES, K in budgets); guard = ReentrantLock()
+    results = Dict((r, K) => Any[] for r in RULES, K in budgets); guard = ReentrantLock(); tried = Threads.Atomic{Int}(0)
     Threads.@threads :dynamic for i in 1:instances
-        c = case(Xoshiro(seed + i), family, T); ref = reference(c); B = factors(c); β = c isa Chain ? lookahead(c) : nothing
+        c, ref, draws = drawn(Xoshiro(seed + i), family, T); Threads.atomic_add!(tried, draws); B = factors(c); β = c isa Chain ? lookahead(c) : nothing
         for name in RULES, K in budgets
             name == "ahead+" && β === nothing && continue
             o = judge(ref, budgeted(c, name, K, B, β), B)
@@ -332,13 +341,13 @@ function table(family, T, budgets, instances; seed)
             lock(() -> push!(results[name, K], (; i, o...)), guard)
         end
     end
-    total = sum(o.minority for o in results["merge", budgets[1]])
-    println("\n", family, family == "tree" ? ", $(2^T) leaves" : ", $T links", ", ", instances, " cases, ", total, " minority answers in ", count(o -> o.minority > 0, results["merge", budgets[1]]), " of them")
-    println("K  rule      lost  cases  blurred  majority | error: median  90%     largest | unseen: local  bound | median local  bound   | curvature 10%, median | largest message")
+    sample = results["merge", budgets[1]]
+    println("\n", family, family == "tree" ? ", $(2^T) leaves" : ", $T links", ", ", instances, " cases of ", tried[], " drawn, ", sum(o -> o.answers, sample), " answers, ", sum(o -> o.minority, sample), " of them minority")
+    println("K  rule      lost  minority  cases  blurred | error: median  90%     largest | unseen: local  bound | median local  bound   | curvature 10%, median | largest message")
     for K in budgets, name in RULES
         rs = sort(results[name, K]; by = o -> o.i); isempty(rs) && continue
         tv = [o.tv for o in rs]; q = reduce(vcat, [o.ratio for o in rs]; init = Float64[])
-        @printf("%-2d %-9s %4d  %4d   %4d     %4d     | %-8s %-8s %-8s       | %4d  %4d            | %-8s %-8s       | %-6s %-6s          | %d\n", K, name, sum(o -> o.lost, rs), count(o -> o.lost > 0, rs), sum(o -> o.blurred, rs), sum(o -> o.majority, rs),
+        @printf("%-2d %-9s %4d  %4d      %4d   %4d    | %-8s %-8s %-8s       | %4d  %4d            | %-8s %-8s       | %-6s %-6s          | %d\n", K, name, sum(o -> o.lost, rs), sum(o -> o.lostminor, rs), count(o -> o.lost > 0, rs), sum(o -> o.blurred, rs),
             fmt(median(tv)), fmt(quantile(tv, 0.9)), fmt(maximum(tv)), sum(o -> o.unseenlocal, rs), sum(o -> o.unseenbound, rs), fmt(median(o.loc for o in rs)), fmt(median(o.bound for o in rs)),
             isempty(q) ? "-" : fmt(quantile(q, 0.1)), isempty(q) ? "-" : fmt(median(q)), maximum(o -> o.most, rs))
     end
@@ -385,7 +394,7 @@ function main()
     end
     verdict(tables, budgets)
     println("\nThe same with fewer compositions.")
-    for T in (SMOKE ? (3,) : (4, 8)), family in ("free", "observed", "late")
+    for T in (SMOKE ? (4,) : (4, 8)), family in ("free", "observed", "late")
         table(family, T, (4,), n; seed = 63_000)
     end
     timings()
