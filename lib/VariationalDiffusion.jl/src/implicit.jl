@@ -654,6 +654,10 @@ function _judge_adjoint_change(e)
     return nothing
 end
 
+# a barrier: `factors` is assigned twice where it is made, and the closures would box it
+_check_root(F, m, z, z₀, ρ, b, λ, ps, st, U) =
+    _judge_adjoint_change(_adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, r -> F \ r, q -> F' \ q))
+
 # λ_F from J_FFᵀ λ_F = b
 # (with tangents U of an orbit: lifted along them, `orbits.jl`)
 #
@@ -692,8 +696,7 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable
     end
     stable || allow_unstable || throw(_unstable_root_error(regular))
     λ = _dense_adjoint_solve(ls, Jff', b)
-    factors === nothing ||
-        _judge_adjoint_change(_adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, r -> factors \ r, q -> factors' \ q))
+    factors === nothing || _check_root(factors, m, z, z₀, ρ, b, λ, ps, st, U)
     return λ
 end
 

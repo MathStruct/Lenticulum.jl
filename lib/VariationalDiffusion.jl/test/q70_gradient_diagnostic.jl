@@ -19,7 +19,8 @@ function q70_unchecked(inst, ad, ::Type{T}, ls = DenseSolve(); solve = true, kw.
     catch e
         e isa ArgumentError ? (return nothing) : rethrow()
     end
-    return (; m, ps, ρ, sol, pull, g, error = q68_errors(g, inst))
+    return (; m, ps, ρ, sol, pull, g, error = q68_errors(g, inst),
+            beside_ρ = q68_errors(merge(g, (; ρ = T[inst.exact.ρ; zeros(T, Q68_N - Q68_NF)])), inst))         # the error of the other cotangents
 end
 function q70_verdict(pull)
     logger = Test.TestLogger(min_level = Logging.Warn)
@@ -107,6 +108,14 @@ VariationalDiffusion._params_cotangent(::Q70Circle, z, λ, ps, st) = ps
         @test_broken q70_verdict(() -> pull([1e-9, 1.0, 0.0])) !== :ok
     end
 
+    @testset "known limit: a cotangent of ρ that nearly cancels" begin
+        # ρ̄ = 2ρ(z - z₀)λ also carries the error of z itself, relative to z - z₀. The estimate is of λ alone: λ is right to 3e-3 here, and ρ̄ is off by 9 %.
+        # Counting it would flag every query whose targets agree with its answer, where ρ̄ is rightly near zero.
+        run = q70_unchecked(q68_instance(Xoshiro(108), :energy, exp10(1.5), Float32), AutoZygote(), Float32; tol = 3.0f-3)
+        @test run.error > 5e-2 && run.beside_ρ < 1e-2
+        @test_broken q70_verdict(run.pull) !== :ok
+    end
+
     @testset "across an orbit ($(nameof(typeof(ls))))" for ls in (DenseSolve(), KrylovSolve())
         # at |z_F|² = (1 + x) z₃ the derivative of |z_F|² comes out as 2(1 + x)/(2 + 3x), about 1 - x/2, for 1
         for (x, verdict) in ((1e-6, :ok), (1e-3, :ok), (0.1, :warned), (1.0, :refused)), b in (1.0, 1e-4)
@@ -122,7 +131,8 @@ end
 
 # --- the sweep (slow tier) ---------------------------------------------------------------------------------------------
 # "wrong" is a relative error above 2e-2 and "good" one below 5e-3; between them either verdict passes. `limit` is the condition number up to which the
-# table of Q68 calls the relation well conditioned, after `implicit_infer`.
+# table of Q68 calls the relation well conditioned, after `implicit_infer`. The mode `:loose` (curved relations only) was added after the first run, in
+# which few gradients were wrong: a tolerance a thousand times the default one makes many.
 const Q70_WRONG, Q70_GOOD = 2e-2, 5e-3
 q70_limit(::Type{Float64}, bend, mode) = bend == 0 ? 1e9 : mode === :default ? 1e1 : 1e4
 q70_limit(::Type{Float32}, bend, mode) = bend == 0 ? 1e4 : mode === :default ? 30 : 1e2
@@ -134,20 +144,23 @@ Q68_SLOW && @testset "Q70 sweep" begin
         ad = backend ? q68_backend(kind) : nothing
         κs = bend == 1 ? (T === Float64 ? exp10.(1:7) : exp10.(1:0.5:3)) : (T === Float64 ? exp10.(1:2:15) : exp10.(1:7))
         insts = fetch.([Threads.@spawn(q68_instance(Xoshiro(s), kind, κ, T; bend)) for κ in κs for s in 101:112])
-        for mode in (:default, :tight, :exact)
-            tol = mode === :default ? (T === Float64 ? 1e-9 : 30eps(T)) : (T === Float64 ? 1e-14 : 5eps(T))
+        for mode in (bend == 1 ? (:default, :tight, :exact, :loose) : (:default, :tight, :exact))
+            tol = mode === :loose ? (T === Float64 ? 1e-6 : 3f-3) : mode === :default ? (T === Float64 ? 1e-9 : 30eps(T)) : (T === Float64 ? 1e-14 : 5eps(T))
             rows = map(insts) do inst
                 run = q70_unchecked(inst, ad, T; solve = mode !== :exact, tol)
-                run === nothing ? nothing : (; inst.cond, run.error, verdict = q70_verdict(run.pull), q70_diagnostics(run, inst, T)...)
+                run === nothing ? nothing : (; inst.cond, run.error, run.beside_ρ, verdict = q70_verdict(run.pull), q70_diagnostics(run, inst, T)...)
             end
             rows = [r for r in rows if r !== nothing]
             wrong, good = [r for r in rows if r.error > Q70_WRONG], [r for r in rows if r.error < Q70_GOOD]
             well = [r for r in rows if r.cond < 3q70_limit(T, bend, mode)]
-            if ad !== nothing && mode !== :exact                                    # the criterion
+            if ad !== nothing && mode in (:default, :tight)                                    # the criterion
                 @test all(r -> r.verdict !== :ok, wrong)
                 @test all(r -> r.verdict === :ok, [r for r in well if r.error < Q70_GOOD])
                 @test all(r -> r.error > 0.1, [r for r in rows if r.verdict === :refused])
             end
+            # with a loose tolerance what slips through is the cotangent of ρ alone (the known limit above)
+            mode === :loose && @test all(r -> r.verdict !== :ok, [r for r in rows if r.beside_ρ > Q70_WRONG])
+            mode === :loose && @test all(r -> r.error > 0.1, [r for r in rows if r.verdict === :refused])
             missed = join((count(r -> !(r[n] >= 1e-2), wrong) for n in names), "/")
             false_ = join((count(r -> !(r[n] < 1e-2), good) for n in names), "/")
             flagged = [r for r in rows if r.verdict !== :ok]

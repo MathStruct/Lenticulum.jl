@@ -543,14 +543,14 @@ The sweep's steps are factors of 10 (curved Float64, linear Float32), 100 (linea
   Mooncake and Reactant were not measured.
 - **The root is the weak part, not the adjoint.** The error after a solve is about $\kappa^2$ times the accepted residual if the
   relation is curved: the root is off by $\kappa\,\delta$, and the smallest curvature, $1/\kappa$, changes by as much. With the default tolerance a
-  gradient at $\kappa = 10^4$ can be wrong in the second digit while the solution is `converged` and `stable`. For gradients of
+  gradient at $\kappa = 10^4$ can be wrong in the second digit while the solution is `converged` and `stable` (the pullback warns, Q70). For gradients of
   an ill-conditioned relation pass a small `tol`.
 - **What is diagnosed**: unstable roots (every backend and solver), a missing root farther from the fold than the tolerance
   (not converged), an exactly singular $J_{FF}$ and $\operatorname{cond}_1 J_{FF}\,\varepsilon \ge 10^{-2}$ (dense), and a Krylov solve that stops
   short (a warning). With its default `rtol = 1e-8`, `KrylovSolve` warns on nearly every Float32 query, also where the gradient is good.
-- **What is not** (`@test_broken`): within the tolerance of a fold, `implicit_infer` returns a stable, converged answer whose gradient is wrong by more
+- **What was not, until Q70** (next section): within the tolerance of a fold, `implicit_infer` returns a stable, converged answer whose gradient is wrong by more
   than 10 %, or that is near no root at all ($z^2 = c$ at $c = 10^{-10}$, $0$ and $-10^{-10}$). And without an AD
-  backend the singularity test compares with $\varepsilon$ and not with the error of the differences: at $\kappa = 10^{11}$ no digit is right and nothing is said.
+  backend the singularity test compares with $\varepsilon$ and not with the error of the differences: at $\kappa = 10^{11}$ no digit is right. All three are now refused or warned of.
 - **A change of branch.** Where a branch ends and the answer jumps to another, the gradient is that of the branch returned. It says nothing about the jump.
 
 ## The root behind a gradient (Q70, 2026-12-31)
@@ -564,6 +564,52 @@ $e \ge 1/4$ is refused. With the true relative error known from the 256-bit orac
 3. no gradient with an error below $10^{-1}$ is refused at any condition number of the sweep.
 
 Without a backend, and at the exact root rounded (which no solver returns), the counts are reported.
+
+**What was compared.** At the solution $z$ with residual $r$, Jacobian $J$ and adjoint $\lambda = J^{-\top}b$, let $d = J^{-1}r$ and $z^+ = z - d$.
+
+| diagnostic | estimate | extra cost (dense) |
+|---|---|---|
+| second adjoint | $\lVert J(z^+)^{-\top}b - \lambda\rVert / \lVert\lambda\rVert$ | a residual, a Jacobian |
+| **defect** (the package) | $\lVert J^{-\top}(b - J(z^+)^\top\lambda)\rVert / \lVert\lambda\rVert$ | a residual, a vector-Jacobian product |
+| quotient | $\lvert (b - J(z^+)^\top\lambda)\cdot d\rvert / \lvert b\cdot d\rvert$ | the same, one solve less |
+| contraction | $2\lVert J^{-1}r(z^+)\rVert / \lVert d\rVert$ | two residuals |
+
+**The sweep** (`test/q70_gradient_diagnostic.jl`, slow tier, 12 fresh instances for each condition number of Q68's sweep, $10$ to $10^7$ curved and to $10^{15}$
+linear in Float64, $10$ to $10^3$ and to $10^7$ in Float32). "Wrong" is an error above $2\cdot10^{-2}$, "good" one below $5\cdot10^{-3}$; a flag is an
+estimate of at least $10^{-2}$. Counts in the order second adjoint / defect / quotient / contraction.
+
+| | runs | wrong | missed | good | false alarms |
+|---|---|---|---|---|---|
+| AD backend, default and tight `tol` | 1104 | 8 | 0/0/0/0 | 1069 | 0/0/0/952 |
+| AD backend, a thousand times the default `tol`, curved | 288 | 63 | 7/7/10/8 | 153 | 0/0/11/21 |
+| AD backend, exact root rounded | 552 | 0 | | 552 | 2/2/4/552 |
+| no backend, linear | 240 | 64 | 2/2/2/0 | 157 | 3/3/3/143 |
+| no backend, curved, every `tol` | 336 | 4 | 0/0/0/2 | 310 | 0/0/8/201 |
+
+- **The criterion is met**: nothing wrong is silent, no false alarm at any condition number, and nothing was refused with an AD backend at these tolerances. Only 8
+  of these gradients are wrong, so the loose tolerance was added afterwards to make more. There 8 gradients are refused, the best of them 30 % off. Without a backend the best refused gradient was 4 % off.
+- **The defect is the error.** With four coordinates it was within a factor 3 of the true error wherever that is above $10^{-6}$ (24 instances, fast tier), and it agrees with the
+  second adjoint without a second Jacobian. The quotient was up to 200 times off, to both sides, in a pilot with 20 and 100 coordinates. The contraction compares two
+  residuals, so it is noise once the answer is as good as the arithmetic allows.
+- **Why not refine the root instead.** The gradient at $z^+$ with the second adjoint has about the square of the error ($7\cdot10^{-2}$ becomes $2\cdot10^{-3}$) where the
+  tolerance is the cause. At the rounding floor it stays wrong ($6\cdot10^{-2}$ in Float32), and with differences it is no better, so a refined gradient would need the
+  check again. It would also hide that the answer itself is off. A smaller `tol` repairs both, so the pullback warns and changes no number.
+- **Cost** (one thread, an energy network of two hidden layers of 64, one node, `tol` default): the pullback takes 1.3, 1.13 and 1.03 times as long with `DenseSolve` at 4, 16 and 64
+  coordinates, and 2.2 to 2.3 times with `KrylovSolve`, whose two extra solves go to `rtol` $10^{-4}$. At $10^{-2}$ GMRES stopped before it reached a single soft direction, and the
+  estimate was $10^4$ times too small. `check_root = false` skips it.
+- **Precise evidence** (Q58): $\rho$ from 10 to 3000, in Float32 and Float64, 8 instances each, gave no flag (a run by hand, not a test). In Float32 from $\rho = 300$ on two of the four coordinates
+  the singularity test refuses these regular roots before the check is reached (Q69).
+
+**What it can miss.**
+
+- **One cotangent of several.** The estimate is the change of $\lambda$ as a whole. A seed that is almost blind to the soft direction leaves the cotangents
+  that do depend on it wrong in silence, and $\bar\rho = 2\rho(z - z_0)\lambda$ is off by more than $\lambda$ where $z \approx z_0$: all 7 misses at the loose tolerance are of this
+  kind. Both are `@test_broken`. Counting $\bar\rho$ would flag every query whose targets agree with its answer.
+- **What $z$ and $z^+$ share**: the truncation error of the differences, a residual that rounds to zero off the root, and a feature of the field narrower than the step
+  between them. Without a backend 2 of 64 wrong gradients passed, both at $\kappa \ge 10^{11}$.
+- **Rounding in the solve for $\lambda$** on a linear relation, about $\kappa\varepsilon$: that is the singularity test's part with `DenseSolve`, and the solver's own
+  warning with `KrylovSolve`.
+- **A zero adjoint** (a zero seed) is not checked.
 
 ## Boxed variables in the query drivers (Q25, 2026-11-29)
 
