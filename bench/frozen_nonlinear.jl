@@ -38,6 +38,14 @@ const SHIFTS = (none = (0.0, 1.0), wide = (1.0, 1.5), narrow = (0.0, 0.6))
 
 logsumexp(M) = (m = maximum(M; dims = 2); vec(m .+ log.(sum(exp.(M .- m); dims = 2))))
 normal(p) = p ./ sum(p)
+"Posteriors from unnormalised logarithms, views × nodes, and the logarithm of what was divided by."
+function softmax(L)
+    m = maximum(L; dims = 2)
+    E = exp.(L .- m)
+    z = sum(E; dims = 2)
+    E ./= z
+    return (E, vec(m .+ log.(z)))
+end
 rotation(θ) = [cosd(θ) -sind(θ); sind(θ) cosd(θ)]
 "Nodes of a square grid, 2 × n², and the standard normal on them, normalised."
 function nodes(n, reach)
@@ -45,7 +53,7 @@ function nodes(n, reach)
     Z = reduce(hcat, [[a, b] for b in g for a in g])
     return (Z, normal(exp.(-vec(sum(abs2, Z; dims = 1)) ./ 2)))
 end
-const Z, PRIOR = nodes(SMOKE ? 13 : 17, 3.3)                   # the codes of both models
+const Z, PRIOR = nodes(SMOKE ? 13 : 15, 3.2)                   # the codes of both models
 const LOGPRIOR = log.(PRIOR)
 
 # ── networks with one hidden layer, by hand ──────────────────────────────────────────────────────
@@ -147,7 +155,7 @@ function train_decoder(rng, X; steps = SMOKE ? 300 : 2000, batch = 500)
             H = hidden(f, Z)
             M = f.p[3] * H .+ f.p[4]
             L = gaussians(x, M, v, ALL) .+ LOGPRIOR'
-            D, var = residuals(exp.(L .- logsumexp(L)), x, M, v)
+            D, var = residuals(first(softmax(L)), x, M, v)
             step!(f, o, pullback(f, Z, H, D), 0.01 * (decay ? 0.02^(k / todo) : 1))
             v = 0.95v + 0.05 * max(var, 1e-3)
         end
@@ -175,8 +183,8 @@ function encoder_loss(f, x, k)
     H = hidden(f, x)
     P = f.p[3] * H .+ f.p[4]
     L = natural(P)' * FEATURES .+ LOGPRIOR'
-    z = logsumexp(L)
-    D = (FEATURES * exp.(L .- z)' .- FEATURES[:, k]) ./ length(k)
+    R, z = softmax(L)
+    D = (FEATURES * R' .- FEATURES[:, k]) ./ length(k)
     return (mean(z .- [L[n, k[n]] for n in eachindex(k)]), pullback(f, x, H, natural_pullback(P, D)))
 end
 "The encoder learns from views that its own decoder makes up, with both halves shown or one. It sees no data and no pairs."
@@ -232,9 +240,13 @@ function components(b::Bridge)
         P = inv(Symmetric(S))
         u, v = Z .- μ[1:2], Z .- μ[3:4]
         qu = vec(sum(u .* (P[1:2, 1:2] * u); dims = 1)); qv = vec(sum(v .* (P[3:4, 3:4] * v); dims = 1))
-        w .* exp.(-(qu .+ qv' .+ 2 .* (u' * P[1:2, 3:4] * v)) ./ 2 .- logdet(Symmetric(S)) / 2)
+        E = u' * P[1:2, 3:4] * v
+        c = log(w) - logdet(Symmetric(S)) / 2
+        E .= exp.(c .- (qu .+ qv') ./ 2 .- E)
     end
-    return (parts, sum(parts))
+    total = copy(parts[1])
+    foreach(E -> total .+= E, parts[2:end])
+    return (parts, total)
 end
 table(b::Bridge) = normal(last(components(b)))
 peak(L) = exp.(L .- maximum(L; dims = 2))                      # the scale of an evidence does not matter
@@ -245,14 +257,15 @@ function expected(T, a, b)
     return (T .* (a' * (b ./ z)), mean(log, z), aT, z)
 end
 const PSEUDO = 3.0                                             # pairs of pseudo counts for each component, with covariance I
-function update(b::Bridge, T, a, bb)
-    C, value, _, _ = expected(T, a, bb)
+function update(b::Bridge, a, bb)
     parts, total = components(b)
+    C = first(expected(normal(total), a, bb))
     N, K = sum(C), length(b.w)
     share = C ./ max.(total, 1e-300)
+    R = similar(C)
     w, μ, S = zeros(K), similar(b.μ), similar(b.S)
     for k in 1:K
-        R = share .* parts[k]
+        R .= share .* parts[k]
         r, c = vec(sum(R; dims = 2)), vec(sum(R; dims = 1))
         n = sum(r)
         m = vcat(Z * r, Z * c)
@@ -262,11 +275,11 @@ function update(b::Bridge, T, a, bb)
         μ[k] = m ./ (n + PSEUDO)
         S[k] = Matrix(Symmetric((M2 + PSEUDO * I) ./ (n + PSEUDO) .- μ[k] * μ[k]'))
     end
-    return (Bridge(w, μ, S), value)
+    return Bridge(w, μ, S)
 end
 function climb(b::Bridge, a, bb, steps)
     for _ in 1:steps
-        b = first(update(b, table(b), a, bb))
+        b = update(b, a, bb)
     end
     return (expected(table(b), a, bb)[2], b)
 end
@@ -343,7 +356,7 @@ function retrain(A::Model, B::Model, bridge::Bridge, X, Y; steps = SMOKE ? 20 : 
             aT = la * T
             z = vec(sum(aT .* lb; dims = 2))
             R = (la .* (lb * T') ./ z, aT .* lb ./ z)
-            k % 5 == 0 && (b = first(update(b, T, la, lb)))
+            k % 5 == 0 && (b = update(b, la, lb))
             for (s, data) in enumerate((x, y))
                 D, var = residuals(R[s], data, M[s], v[s])
                 step!(nets[s], o[s], pullback(nets[s], Z, H[s], D), rate)
@@ -547,7 +560,7 @@ function main()
     BLAS.set_num_threads(1)
     gradient, grid = checks()
     @printf("0. gradients against differences: %.1e; log densities of the truth against a finer grid, mean: %.1e\n", gradient, grid)
-    Ns = SMOKE ? (100, 1000) : (30, 100, 300, 1000, 3000)
+    Ns = SMOKE ? (100, 1000) : (30, 100, 300, 1000, 2000)
     jobs = [(s, k) for k in (:wide, :none, :narrow) for s in SEEDS]
     tests = Dict(zip(SEEDS, fetch.([Threads.@spawn test_set(s) for s in SEEDS])))
     found = Vector{Any}(undef, length(jobs))
@@ -555,7 +568,7 @@ function main()
     @sync for _ in 1:Threads.nthreads(), j in (queue,)
         Threads.@spawn for k in j
             t = @elapsed found[k] = job(tests[jobs[k][1]], jobs[k]..., Ns)
-            @printf(stderr, "world %d, %s: %.0f s\n", jobs[k]..., t)
+            (@printf(stderr, "world %d, %s: %.0f s\n", jobs[k]..., t))
         end
     end
     of(shift, N) = [f[N] for (f, j) in zip(found, jobs) if j[2] == shift]
