@@ -291,6 +291,7 @@ function portable_construct(::Type{MessageStore}, d::NamedTuple)
     length(d.to_variable.beliefs) == length(d.to_factor.beliefs) || throw(ArgumentError("a message store holds both directions of each edge"))
     return MessageStore(_messages_from(d.to_variable, rows), _messages_from(d.to_factor, rows), d.iteration, Dict{Int,Any}(d.pins))
 end
+portable_shared(::Type{MessageStore}) = (:pins,)                            # the messages of a pinned variable hold its value
 
 # An accelerated schedule with its memory for the store that is saved with it: the next sweep mixes the last ones.
 # A schedule only so that another one can hold it, until `_attach`.

@@ -246,6 +246,24 @@ replaced(path, pair::Pair) = content(s -> (occursin(pair.first, s) || error("the
         @test m.beliefs[4].Λ === m.beliefs[5].Λ === m.blocks[3].Λ === m.blocks[4].Λ[3] !== m.blocks[4].Λ[2]     # shared precisions stay shared
     end
 
+    @testset "a pinned vector, which its messages hold too" begin
+        b = GraphBuilder()
+        value = [1.0, 2.0]
+        foreach(v -> variable!(b, v, 2), (:x, :y))
+        factor!(b, :data, DataFactor(:x, value)); connect!(b, :data, :x, :x; direction = Emitting())
+        factor!(b, :relay, RelayFactor(:in, :out)); connect!(b, :relay, :in, :x); connect!(b, :relay, :out, :y)
+        g = build(b)
+        store = MessageStore(g)
+        pin!(store, g, :x, value)
+        ps, st = (; data = (;), relay = (;)), (; data = (;), relay = (;))
+        sweep!(store, g, SequentialSchedule(all_tasks(g)), ps, st)
+        @test any(m -> m !== nothing && m.belief isa DiracBelief && m.belief.value === value, store.to_factor)
+        m = reload(g, ps, st; messages = store, value)
+        @test identical(m.messages.to_factor.beliefs, store.to_factor.beliefs) && identical(m.messages.pins, store.pins)
+        @test m.value === m.messages.pins[1] === m.graph.factors[1].factor.value
+        @test all(m_ -> m_ === nothing || !(m_.belief isa DiracBelief) || m_.belief.value === m.value, m.messages.to_factor)
+    end
+
     @testset "what is refused, and why" begin
         g = random_graph(Xoshiro(4))
         ps, st = trees(g)
