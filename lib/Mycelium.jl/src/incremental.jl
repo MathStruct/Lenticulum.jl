@@ -124,7 +124,8 @@ function _set_entries!(t::_KeyedTree, @nospecialize(tree), read)
 end
 
 # `g` with factors of its own: the one held for a node of that name if it is the same, else a copy.
-# The rest of a graph is never written to, so it is shared.
+# The same for a variable whose space is not plain bits. The rest of a graph is never written to, so it
+# is shared.
 function _own_factors(g::FactorGraph, old::Union{Nothing,FactorGraph})
     fs = map(g.factors) do f::FactorNode
         i = old === nothing ? 0 : get(old.factor_index, f.name, 0)
@@ -132,8 +133,22 @@ function _own_factors(g::FactorGraph, old::Union{Nothing,FactorGraph})
         held === f.factor && return f
         FactorNode(f.id, f.name, held !== nothing && _same(held, f.factor) ? held : deepcopy(f.factor), f.freeze, f.rule, f.params)
     end
-    return FactorGraph(g.variables, Vector{FactorNode}(fs), g.edges, g.edges_of_factor, g.edges_of_variable,
+    vs = map(g.variables) do v::VariableNode
+        isbits(v.space) && return v
+        i = old === nothing ? 0 : get(old.variable_index, v.name, 0)
+        held = i == 0 ? nothing : (old::FactorGraph).variables[i].space
+        return VariableNode(v.id, v.name, i != 0 && isequal(held, v.space) ? held : _copy_space(v))
+    end
+    return FactorGraph(Vector{VariableNode}(vs), Vector{FactorNode}(fs), g.edges, g.edges_of_factor, g.edges_of_variable,
                        g.variable_index, g.factor_index, g.plates)
+end
+
+# A variable is recognised by its name and space, so a copy of the space must be equal to it.
+function _copy_space(v::VariableNode)
+    c = deepcopy(v.space)
+    isequal(c, v.space) || throw(ArgumentError("incremental inference: the space of variable :$(v.name) ($(typeof(v.space))) is not \
+        `isequal` to a copy of itself, so an edit could not tell whether the variable is the same"))
+    return c
 end
 
 # Throws if the graph cannot be handled; of the nodes, `fids` are looked at.
@@ -199,10 +214,10 @@ Edit the model and compute the messages the `targets` need, as [`propagate!`](@r
 name, or a collection of names; `()` computes nothing).
 
 The structure and the factors are changed by `f(b)`, which gets the current graph as a
-[`GraphBuilder`](@ref) with copies of the factors, which it may change in place, or by giving the new graph. `ps` and `st` hold the entries that are new or
+[`GraphBuilder`](@ref) with copies of the factors and variables, which it may change in place, or by giving the new graph. `ps` and `st` hold the entries that are new or
 changed, by parameter key; the others stay. A key that no node reads is an error, and so is a node
 without parameters. `pins` observes variables at a point, or releases them:
-`pins = (x3 = [1.0], x4 = nothing)`. A point must have the dimension of its variable; an `Integer` or a label
+`pins = (x3 = [1.0], x4 = nothing)`. A point must consist of finite real numbers and have the dimension of its variable; an `Integer` or a label
 pins a discrete variable to a state.
 
 What changed is found by comparison with the graph and values held, by name. A node counts as
@@ -220,9 +235,10 @@ function edit!(inc::IncrementalInference, g::FactorGraph = inc.graph; ps = nothi
 end
 function edit!(f, inc::IncrementalInference; kwargs...)
     b = GraphBuilder(inc.graph)
-    # `f` may change a factor's arrays in place, and may throw after it: it gets copies. Those it
-    # leaves alone are found equal to the held ones (`_own_factors`).
+    # `f` may change a factor's arrays or a variable's space in place, and may throw after it: it gets
+    # copies. Those it leaves alone are found equal to the held ones (`_own_factors`).
     map!(n -> FactorNode(n.id, n.name, deepcopy(n.factor), n.freeze, n.rule, n.params), b.factors, b.factors)
+    map!(v -> isbits(v.space) ? v : VariableNode(v.id, v.name, _copy_space(v)), b.variables, b.variables)
     f(b)
     return edit!(inc, build(b); kwargs...)
 end
@@ -247,12 +263,15 @@ function _same_ports(old::FactorGraph, olds::Vector{Int}, new::FactorGraph, news
     return true
 end
 
-# A pin must fit its variable: an array is a vector of the variable's dimension, and a number is its
+# A pin must fit its variable. Its numbers are finite and real. An array is a vector of the variable's dimension, and a number is its
 # only coordinate or one of its states. The dimension is the variable's space if that is an integer, else that of a
-# channel on it. Whether a variable is discrete is not declared anywhere, so a state given to a
-# continuous variable passes here and fails in the first message that reads it.
+# channel on it. Whether a variable is discrete is not declared anywhere, so a state or a label given to
+# a continuous variable of several dimensions passes here and fails in the first message that reads it.
 function _check_pin(g::FactorGraph, vid::Int, @nospecialize(value))
     v = g.variables[vid]
+    usable(x) = x isa Real && isfinite(x)
+    (value isa AbstractArray ? all(usable, value) : value isa Number ? usable(value) : value !== missing) ||
+        throw(ArgumentError("edit!: the pin of :$(v.name) must consist of finite real numbers; got $value"))
     n = v.space
     for ei in g.edges_of_variable[vid]
         n isa Integer && break
@@ -263,7 +282,7 @@ function _check_pin(g::FactorGraph, vid::Int, @nospecialize(value))
     end
     n isa Integer || return nothing
     ok = value isa AbstractArray ? value isa AbstractVector && length(value) == n :
-        value isa Number ? n == 1 || (value isa Integer && 1 <= value <= n) : true
+        value isa Number ? n == 1 || (value isa Integer && 1 <= value <= n) : n != 1
     ok || throw(DimensionMismatch("edit!: the pin of :$(v.name) is $(value isa AbstractArray ? "an array of size $(size(value))" : value); the variable has dimension $n"))
     return nothing
 end

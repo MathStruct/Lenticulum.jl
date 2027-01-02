@@ -419,6 +419,21 @@ end
     @test r.computed > 0 && held() == 8 && mean_x() ≈ 4
     # an edit that changes nothing clears nothing, though every factor was copied
     @test edit!(identity, inc).cleared == 0
+    # a mutable space: the same, for the function's graph and for the one given at first
+    b = GraphBuilder(); space = [1]; variable!(b, :x, space); variable!(b, :z, "label")
+    factor!(b, :p, GaussianPrior(:x, [0.0], [1.0;;])); connect!(b, :p, :x, :x)
+    factor!(b, :q, GaussianPrior(:x, [0.0], [1.0;;])); connect!(b, :q, :x, :z)
+    inc = IncrementalInference(build(b), NamedTuple(), NamedTuple()); edit!(inc; pins = (x = [2.0],))
+    held_space() = variable(inc.graph, :x).space
+    respace!(b) = (b.variables[1].space[1] = 7)
+    @test_throws "abort" edit!(b -> (respace!(b); error("abort")), inc)
+    space[1] = 5
+    @test inc.revision == 1 && held_space() == [1] && edit!(identity, inc).cleared == 0 && marginal(inc, :x).value == [2.0]
+    edit!(respace!, inc)                                # another space is another variable: its pin is gone
+    @test held_space() == [7] && belief_mean(marginal(inc, :x)) == [0.0]
+    # a space that no copy equals could not be recognised
+    b = GraphBuilder(); variable!(b, :x, Ref(1)); factor!(b, :p, GaussianPrior(:x, [0.0], [1.0;;])); connect!(b, :p, :x, :x)
+    @test_throws "isequal" IncrementalInference(build(b), NamedTuple(), NamedTuple())
 end
 
 @testset "incremental inference: a pin must fit its variable (I10, review of #311)" begin
@@ -432,6 +447,10 @@ end
         for pin in ((x = [3.0, 4.0],), (z = [1.0],), (z = [1.0 2.0],), (z = 1.5,), (k = 3,), (k = 0,))
             @test_throws DimensionMismatch edit!(inc; pins = pin, targets = first(keys(pin)))
         end
+        for value in ([NaN], [Inf], ["bad"], [1im], [missing], NaN, -Inf, 1im, missing)
+            @test_throws "finite real numbers" edit!(inc; pins = (x = value,), targets = :x)
+        end
+        @test_throws DimensionMismatch edit!(inc; pins = (x = "bad",), targets = :x)
         @test inc.revision == 0 && isempty(inc.store.pins) && propagate!(inc).computed == 0
         edit!(inc; pins = (z = [1.0, 2.0], k = 2))
         @test marginal(inc, :z).value == [1.0, 2.0] && marginal(inc, :k).value == 2

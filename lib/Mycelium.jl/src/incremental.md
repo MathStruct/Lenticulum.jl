@@ -39,10 +39,10 @@ pin or ordered list of edges differ. The order counts because it decides in whic
   The comparison is of bits, not within a tolerance, so nothing is approximated. In a chain that forgets, the effect of an edit
   falls below the last bit after some steps and the computing stops there.
 - **Ownership.** Factors, parameters and pins are copied in. An array changed in place outside is seen when it is given again. The function given to
-  `edit!` gets copies of the factors: it may change their arrays, and if it throws or the edit is refused the held ones are as before. A factor that cannot be
+  `edit!` gets copies of the factors and of the variables' spaces: it may change them, and if it throws or the edit is refused the held ones are as before. A factor that cannot be
   compared (one holding a mutable object other than an array) counts as changed in every such edit.
-- **Pins.** A pin must have the dimension of its variable, from the variable's space or from a channel on it. Whether a variable is discrete is declared
-  nowhere, so an integer within the dimension passes as a state also on a continuous variable. It fails in the first message that reads it, but a report for that
+- **Pins.** A pin must consist of finite real numbers and have the dimension of its variable, from the variable's space or from a channel on it. Whether a variable is discrete is declared
+  nowhere, so an integer within the dimension, or a label, passes as a state also on a continuous variable of several dimensions. It fails in the first message that reads it, but a report for that
   variable alone says exact. `pin!` on a store checks nothing.
 - **Parameters by `Dict`.** The type of a `NamedTuple` tree changes with each structure and its readers are compiled anew ([[passing]],
   "Compilation per structure"). `marginals(inc)` still builds a `NamedTuple` of all variables; `marginal(inc, :x)` does not.
@@ -114,6 +114,8 @@ evidence removed, a tree cut in two and joined again, pins, nothing). After half
 | High: the function given to `edit!` gets the held factors and can change their arrays unseen, also when it throws | yes, reproduced | it gets copies | "a factor changed in place by the edit's function" |
 | Medium: a pin of the wrong size is reported as exact | yes, reproduced | refused before the edit is committed | "a pin must fit its variable" |
 | Low: the remaining time is not only the rebuilding of the graph | yes, by reading | the sentences here | |
+| Second look, medium: a pin of NaN, Inf, strings or complex numbers is reported as exact | yes, reproduced there | refused | the same test |
+| Second look, low: the function can change a mutable space of a variable unseen | yes, reproduced there | variables are copied too; a space that is not `isequal` to its copy is refused | the first test above |
 
 The review also compared 60 more random cases with the dense solve (largest relative difference $2.2\cdot10^{-10}$) and found no stale message.
 
