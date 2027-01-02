@@ -12,8 +12,9 @@ const _ROUNDING_TOL = 1e-2
 const _SWEEP_LOST = Base.ScopedValues.ScopedValue{Union{Nothing,Threads.Atomic{Bool}}}(nothing)
 
 # Why rounding forbids calling the sweep exact, or `nothing`. It also warns, once per graph, when digits are estimated to be
-# lost; not when a message is of a kind the estimate does not read, which only leaves exactness unknown.
-function _rounding_reason(s::MessageStore, g::FactorGraph, lost::Bool, chain = BitSet())
+# lost; not when a message is of a kind the estimate does not read, which only leaves exactness unknown. `owner` is what
+# the one warning belongs to: incremental inference gives itself, since each of its edits makes a new graph.
+function _rounding_reason(s::MessageStore, g::FactorGraph, lost::Bool, chain = BitSet(); owner = g)
     mean, cov, v, unread = _rounding(s, g, chain)
     if mean <= _ROUNDING_TOL && cov <= _ROUNDING_TOL
         lost && return "the parallel chain lost digits to rounding"               # it has given its own warning
@@ -24,7 +25,7 @@ function _rounding_reason(s::MessageStore, g::FactorGraph, lost::Bool, chain = B
          $(round(mean; sigdigits = 2)) standard deviations in a mean, $(round(cov; sigdigits = 2)) relative in a covariance)"
     @warn "$why. Very small noise beside large uncertainty or large values does this, and so do relations that are nearly \
         blind to the same direction; the marginals are not reported as exact. `kalman_smoother` or a wider number type \
-        helps." _id = Symbol(:rounding_, objectid(g)) maxlog = 1
+        helps." _id = Symbol(:rounding_, objectid(owner)) maxlog = 1
     return why
 end
 
@@ -281,7 +282,8 @@ const _ROUNDING_MAXPRODUCTS = 512
 # For a variable it reads the messages themselves (a factor makes one by inverting a covariance, which rounds
 # the same way) and the products the sweep formed of them: the marginal, and the message to each factor that
 # passes it on, so not to a factor with one edge. Of the edges `chain`, which a parallel chain computes its own way,
-# only the marginal: it watches its own digits (`_chain_warn`).
+# only the marginal: it watches its own digits (`_chain_warn`). Incremental inference can leave messages missing: then only
+# the products that were formed are estimated, so the estimate is never above that of the complete store.
 function _rounding(s::MessageStore, g::FactorGraph, chain = BitSet())
     worst, unread = (0.0, 0.0, 0), 0
     for v in 1:nvariables(g)
@@ -305,6 +307,9 @@ _rounding_width(b::GaussianBelief) = (T = promote_type(eltype(b.η), eltype(b.Λ
 _rounding_width(b::LenticulumCore.MixtureBelief) = mapreduce(_rounding_width, promote_type, b.components)
 
 function _rounding_at(s::MessageStore, g::FactorGraph, es, chain, ::Type{W}) where {W}
+    gap = [ei for ei in es if emits(g.edges[ei].direction) && !has_to_variable(s, ei)]
+    # of what is there, all of it: the marginal, or with one message missing the message to that factor
+    whole = isempty(gap) || (length(gap) == 1 && has_to_factor(s, only(gap)))
     parts, from = Vector{_RoundingPart{W}}[], Int[]
     for ei in es
         p = _rounding_parts(_belief(s.to_variable, ei), W)::Union{Missing,Nothing,Vector{_RoundingPart{W}}}
@@ -316,20 +321,20 @@ function _rounding_at(s::MessageStore, g::FactorGraph, es, chain, ::Type{W}) whe
     for (ps, ei) in zip(parts, from), p in ps
         ei in chain || (worst = _nanmax(worst, _rounding_own(p)))
     end
-    used = [length(parts) > 1 && absorbs(g.edges[ei].direction) && length(g.edges_of_factor[g.edges[ei].factor]) > 1 && !(ei in chain) for ei in from]
-    all(ps -> length(ps) == 1, parts) && return _nanmax(worst, _rounding_products(reduce(vcat, parts), used))
+    used = [length(parts) > 1 && isempty(gap) && absorbs(g.edges[ei].direction) && length(g.edges_of_factor[g.edges[ei].factor]) > 1 && !(ei in chain) for ei in from]
+    all(ps -> length(ps) == 1, parts) && return _nanmax(worst, _rounding_products(reduce(vcat, parts), used, whole))
     prod(Float64 ∘ length, parts) <= _ROUNDING_MAXPRODUCTS || return missing
     for combination in Iterators.product(parts...)
         ps = collect(_RoundingPart{W}, combination)
-        worst = _nanmax(worst, _rounding_products(ps, used))
+        worst = _nanmax(worst, _rounding_products(ps, used, whole))
         # the weight of a component is the exponential of its quadratic form
         weight = sum(p -> length(p.η) * p.ε * Float64(abs(LinearAlgebra.dot(p.split ? p.x : p.Λ \ p.η, p.η))), ps)
         worst = _nanmax(worst, (0.0, weight))
     end
     return worst
 end
-function _rounding_products(ps, used)
-    worst = _rounding_product(ps, 0)
+function _rounding_products(ps, used, whole)
+    worst = whole ? _rounding_product(ps, 0) : (0.0, 0.0)
     for k in eachindex(ps)
         used[k] && (worst = _nanmax(worst, _rounding_product(ps, k)))
     end
