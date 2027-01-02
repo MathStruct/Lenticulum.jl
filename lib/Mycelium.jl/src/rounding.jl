@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# How far rounding can have moved the Gaussian beliefs of one tree sweep (LP-129): an estimate read
+# How far rounding can have moved the Gaussian beliefs of one tree sweep (LP-130): an estimate read
 # off the stored messages, which decides whether the report may call the marginals exact.
 # See `rounding.md`.
 # ---------------------------------------------------------------------------

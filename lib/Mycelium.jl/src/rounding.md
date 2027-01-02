@@ -2,9 +2,9 @@
 
 > Whether rounding forbids calling one tree sweep exact. After the sweep an estimate is read off the stored Gaussian messages: how many of its
 > standard deviations a mean can have moved, and by which fraction a covariance. Above 0.01 the report takes back `exact` and warns once per graph.
-> Found by the benchmark of pull request 291: a chain with noise $10^{-12}$ was 4 standard deviations off and reported as exact ([[LP-129 Nearly noiseless Gaussian chains]]).
+> Found by the benchmark of pull request 291: a chain with noise $10^{-12}$ was 4 standard deviations off and reported as exact ([[LP-130 Nearly noiseless Gaussian chains]]).
 
-> Sources: none; standard backward error analysis of the Cholesky solve, constants set by measurement. code: `rounding.jl`, `passing.jl` (`propagate!`), `chain.jl` (`_chain_warn`); tests: `lib/Lenticulum.jl/test/lp129.jl`.
+> Sources: none; standard backward error analysis of the Cholesky solve, constants set by measurement. code: `rounding.jl`, `passing.jl` (`propagate!`), `chain.jl` (`_chain_warn`); tests: `lib/Lenticulum.jl/test/lp130.jl`.
 
 ## Theory
 
@@ -37,7 +37,7 @@ This is an estimate of first order with a guessed constant, **not a bound**.
 
 ## Measured
 
-`lib/Lenticulum.jl/test/lp129.jl` compares with a 512-bit joint solve. `bench/nearly_noiseless.jl` runs the same generators on more trees: random trees of 8 variables,
+`lib/Lenticulum.jl/test/lp130.jl` compares with a 512-bit joint solve. `bench/nearly_noiseless.jl` runs the same generators on more trees: random trees of 8 variables,
 18 settings, `Float64` with noise from $3\cdot10^{-12}$ to $2\cdot10^{-14}$ and `Float32` from $10^{-3}$ to $10^{-5}$ with a sensor on a third of the variables, or a scale of its own for every relation.
 The estimate was developed on seeds 1–750. On 750 other seeds per setting (10001–10750, 2026-12-31; 13,371 trees with a reference and an answer):
 

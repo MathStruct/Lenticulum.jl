@@ -591,13 +591,13 @@ columns separated by the tangent refused and kept parallel accepted, $\log\opera
 against central differences (200 checks). Run against the code before P25 the first testset throws
 (`ArgumentError` of the split, `svd` of duals). The former P21 `@test_broken` is one of its cases.
 
-## Free energy with a mixture input (LP-129, 2026-12-31)
+## Free energy with a mixture input (LP-130, 2026-12-31)
 
 A `GaussianPrior` or a `GaussianFactor` that hears a `MixtureBelief` (from a `RegimeFactor` or a `SwitchingConstraintFactor`)
 has a mixture as its belief, whose entropy has no closed form. Its local free energy, and with it `scalar_free_energy` of the graph,
 threw a `MethodError` from `_canon`. It is now an `ArgumentError` that names the remedy: `cluster` joins the factor
 with the switching factors, and the cluster's free energy enumerates the outcomes. The relations that collapse a mixture to its
-moments do that before `_canon`, as before. Test: `test/lp129.jl`.
+moments do that before `_canon`, as before. Test: `test/lp130.jl`.
 
 ## Free energy with hard inputs (2026-11-11)
 

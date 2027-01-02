@@ -1,4 +1,4 @@
-# LP-129: Gaussian trees with nearly noiseless relations. The marginals against a 512-bit joint solve, in
+# LP-130: Gaussian trees with nearly noiseless relations. The marginals against a 512-bit joint solve, in
 # Float64 and Float32, over a range of noise; what the report claims against what is true; and the free
 # energy of a prior that hears a mixture.
 using Test, Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Random
@@ -8,7 +8,7 @@ using Mycelium: _rounding, _rounding_clear, _ROUNDING_TOL
 
 include(joinpath(@__DIR__, "support", "noiseless_trees.jl"))
 
-@testset "LP-129: nearly noiseless Gaussian trees" begin
+@testset "LP-130: nearly noiseless Gaussian trees" begin
     @testset "the example of the benchmark" begin
         t = noiseless_tree(Float64, [2, 2]); v = 1e-12
         move!(t, 1, 2, [1.0 1.0; 0.0 1.0], zeros(2), v)
@@ -96,7 +96,7 @@ include(joinpath(@__DIR__, "support", "noiseless_trees.jl"))
     end
 end
 
-@testset "LP-129: products and messages of ill-conditioned Gaussians" begin
+@testset "LP-130: products and messages of ill-conditioned Gaussians" begin
     @testset "extended × Gaussian, $T" for T in (Float64, Float32)
         rng = Xoshiro(7); tight = T === Float64 ? 1e12 : 1e4; worst = 0.0
         for _ in 1:50
@@ -126,7 +126,7 @@ end
     end
 end
 
-@testset "LP-129: a prior or a Gaussian factor that hears a mixture has no free energy, and says so" begin
+@testset "LP-130: a prior or a Gaussian factor that hears a mixture has no free energy, and says so" begin
     regime = RegimeFactor((x = 1,), 2, 1; noise = 1.0)
     b = GraphBuilder(); variable!(b, :x, 1); variable!(b, :k, 2)
     factor!(b, :prior, GaussianPrior(:x, [0.0], fill(1.0, 1, 1))); connect!(b, :prior, :x, :x)

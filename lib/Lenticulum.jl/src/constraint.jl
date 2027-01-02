@@ -449,7 +449,7 @@ function _replica_messages(A, f, fs, ::Val{target}, Q, covariances, partss, ps, 
     return Any[GaussianBelief(H[:, i], Λ, improper) for i in axes(H, 2)], st
 end
 
-# The means Λ⁺ηᵢ, one factor of the split at a time as in the single message, not `Σ * H` (LP-129).
+# The means Λ⁺ηᵢ, one factor of the split at a time as in the single message, not `Σ * H` (LP-130).
 _shared_means(Λ, H) = ((V, K, _) = LenticulumCore._psd_split(Λ, "a flat precision");
     first(LenticulumCore._split_moments(V, K, H)))
 

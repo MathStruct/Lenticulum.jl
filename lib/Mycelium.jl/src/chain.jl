@@ -128,7 +128,7 @@ end
 function _chain_warn(how, T)
     how.lost[] || return nothing
     sweep = _SWEEP_LOST[]
-    sweep === nothing || (sweep[] = true)                # the report of the sweep is then not exact (LP-129)
+    sweep === nothing || (sweep[] = true)                # the report of the sweep is then not exact (LP-130)
     @warn "the chain is badly conditioned for $T: relative errors above 1e-4 are possible. Very small noise beside large \
     uncertainty does this; use `kalman_smoother` or a wider number type" maxlog = 1
     return nothing

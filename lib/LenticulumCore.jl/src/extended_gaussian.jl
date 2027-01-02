@@ -161,7 +161,7 @@ end
 # The mean Λ⁺η (of every column, if η is a matrix) and the covariance Λ⁺ of a precision split as Λ = V K Vᵀ. The mean is computed one factor
 # at a time. `_split_pinv(V, K) * η` is the same number, but each entry of that product cancels terms of the size of the largest covariance times
 # the largest information, and what is left over does not know which direction is the tight one: with
-# precisions 10¹² and 1 the mean was off by many of its standard deviations (LP-129). Here the rounding
+# precisions 10¹² and 1 the mean was off by many of its standard deviations (LP-130). Here the rounding
 # of Vᵀη stays in the direction it arises in.
 function _split_moments(V, K, η)
     n = size(V, 1)
@@ -219,7 +219,7 @@ hard_directions(b::ExtendedGaussian) = _support_split(b, "the hard directions of
 # (H, V, K): the hard directions, and the covariance on the Gaussian ones as V K Vᵀ. Split on D⊥, not on all
 # of ℝⁿ: Σ is zero along D only to rounding, and an eigenvector of a small variance beside a large one
 # would lean towards D by that rounding over its variance. The mean it fixes then moved with the flat
-# coordinate (LP-129).
+# coordinate (LP-130).
 function _support_split(b::ExtendedGaussian{T}, what) where {T}
     n = length(b.μ)
     U = _complement(b.D)                       # D⊥
@@ -423,7 +423,7 @@ end
 
 # A proper Gaussian joins in canonical form. As an extended one it would go through its covariance, where
 # a direction 10¹⁴ times tighter than another is below the rank tolerance and counts as hard: the product then
-# ignored what the other side says along it (LP-129).
+# ignored what the other side says along it (LP-130).
 function _conjoin(a::ExtendedGaussian, b::GaussianBelief)
     isproper(b) || return _conjoin(a, extended(b))
     length(a.μ) == dimension(b) || throw(DimensionMismatch("beliefs of dimension $(length(a.μ)) and $(dimension(b))"))

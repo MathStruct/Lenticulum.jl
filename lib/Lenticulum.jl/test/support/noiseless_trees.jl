@@ -1,5 +1,5 @@
 # Random linear-Gaussian trees with small noise, their marginals from a 512-bit joint solve, and the error of a run
-# against them (LP-129). For `lp129.jl` and `bench/nearly_noiseless.jl`.
+# against them (LP-130). For `lp130.jl` and `bench/nearly_noiseless.jl`.
 using Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Random
 using LenticulumCore: ExtendedGaussian
 

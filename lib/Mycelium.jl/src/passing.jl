@@ -1317,7 +1317,7 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
                 PropertyCheck[fp, ex]), st
         end
         why = _inexact_reasons(s, g)
-        rounding = _rounding_reason(s, g, lost[], _chain_edges(sched))         # exact in exact arithmetic is not enough (LP-129)
+        rounding = _rounding_reason(s, g, lost[], _chain_edges(sched))         # exact in exact arithmetic is not enough (LP-130)
         rounding === nothing || push!(why, rounding)
         fp = PropertyCheck(:fixed_point, :verified; method = :tree_sweep, tolerance = 0.0,
             evidence = :graph_structure,

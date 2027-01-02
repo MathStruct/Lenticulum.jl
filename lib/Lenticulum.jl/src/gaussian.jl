@@ -591,7 +591,7 @@ _canon(::Nothing, n, T = Float64) = (zeros(T, n), zeros(T, n, n))
 # and `GaussianBelief(::ExtendedGaussian)` refuses them (the entropy row of the Feature Backlog).
 _canon(b::LenticulumCore.ExtendedGaussian, n, T = Float64) = (_check_dim(b, n); _canon(GaussianBelief(b), n))
 # A mixture has no canonical form, and the belief of a `GaussianPrior` or a `GaussianFactor` that hears
-# one is a mixture, whose entropy has no closed form (LP-129). The relations that do take one collapse
+# one is a mixture, whose entropy has no closed form (LP-130). The relations that do take one collapse
 # it before they come here, as their messages do.
 _canon(::LenticulumCore.MixtureBelief, n, T = Float64) = throw(ArgumentError(
     "the free energy of a GaussianPrior or a GaussianFactor does not take a mixture message: the factor's belief \

@@ -48,7 +48,7 @@ const SHARD_UNITS = [
     (["plate_weights.jl"], 150, 0),                                         # measured in a cloud session
     (["schedule_other_graph.jl"], 75, 0),
     (["lp125.jl"], 10, 0),
-    (["lp129.jl"], 130, 0),
+    (["lp130.jl"], 130, 0),
     (["shared_relations.jl"], 105, 0),
     (["map_noise.jl"], 65, 0),
     (["glue.jl"], 45, 0),

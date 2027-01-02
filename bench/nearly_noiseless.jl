@@ -1,5 +1,5 @@
 # What `tree_schedule` reports as exact on nearly noiseless Gaussian trees, against a 512-bit joint solve, and what
-# the rounding estimate costs (LP-129, `lib/Mycelium.jl/src/rounding.md`).
+# the rounding estimate costs (LP-130, `lib/Mycelium.jl/src/rounding.md`).
 #
 #     julia --project=bench bench/nearly_noiseless.jl [trees per setting = 750] [first seed = 1]
 #

@@ -8,7 +8,7 @@
 
 > Sources: findings 1 and 2 of pull request 291 (T4); code: `lib/LenticulumCore.jl/src/extended_gaussian.jl`, `lib/Mycelium.jl/src/rounding.jl`, `lib/Mycelium.jl/src/gaussian.jl`,
 > `lib/Mycelium.jl/src/passing.jl`, `lib/Mycelium.jl/src/chain.jl`, `lib/Lenticulum.jl/src/constraint.jl`, `lib/Lenticulum.jl/src/gaussian.jl`;
-> tests: `lib/Lenticulum.jl/test/lp129.jl`; measurements: `bench/nearly_noiseless.jl`
+> tests: `lib/Lenticulum.jl/test/lp130.jl`; measurements: `bench/nearly_noiseless.jl`
 
 ## Findings
 
@@ -41,6 +41,8 @@ step, which gave findings 4 and 5 and three corrections of the estimate ([[round
 
 - The estimate is not a bound, and it skips mixtures, `BigFloat`, hard directions and the inside of cluster nodes ([[rounding]], "What it does not do").
 - It is cautious: with noise at or below $10^{-13}$ in `Float64` many accurate answers are no longer called exact. `kalman_smoother` and a wider number type remain.
-- A prior variance of $10^{14}$ times the sensor noise or more loses `exact` although the answers are good (backlog I58). Up to $10^{12}$ times nothing is flagged.
+- A prior variance of $10^{14}$ times the sensor noise or more loses `exact` although the answers are good (backlog I59). Up to $10^{12}$ times nothing is flagged.
 - Some of the hardest graphs are refused with an `ArgumentError` ("not positive definite", "flat along 1 direction"), as before.
 - The report speaks of the marginals. The log evidence is not judged: with motion noise $10^{-12}$ and sensor noise 1 it is off by 0.0016 while the marginals are right and called exact, before and after this change.
+- Backlog Q71 is **not** covered: two `Float32` variances $10^6$ apart still lose a direction to the rank tolerance, and the free energy is 1.42 instead of 0 (`@test_broken` in `test/split.jl`).
+  The sweep now warns there and is not called exact; `scalar_free_energy` itself says nothing.

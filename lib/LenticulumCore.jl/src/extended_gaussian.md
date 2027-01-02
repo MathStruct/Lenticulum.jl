@@ -83,7 +83,7 @@ extended Gaussians is therefore always one, or a contradiction.
   refuses $\Lambda$ with a negative eigenvalue beyond rounding, or $\eta$ along $\operatorname{null}\Lambda$:
   $\exp(\eta^\top x)$ along a flat direction is no limit of Gaussians). `GaussianBelief(::ExtendedGaussian)`
   goes back when there is no hard direction, declaring the result improper when $D \ne \{0\}$.
-- **What a mean and a precision are computed from (LP-129).** With precisions $10^{12}$ and $1$ in one belief, three
+- **What a mean and a precision are computed from (LP-130).** With precisions $10^{12}$ and $1$ in one belief, three
   steps lost the mean in the tight direction, by hundreds of its standard deviations:
   - The mean was $\Lambda^+\eta$ with $\Lambda^+$ formed first. Its entries round at the size of the largest covariance,
     without regard to direction. `_split_moments` takes $\mu=V(K^{-1}(V^\top\eta))$, one factor at a time.
@@ -96,7 +96,7 @@ extended Gaussians is therefore always one, or a contradiction.
 
   One decomposition less per product also makes it faster: sweeps with extended messages took 30 to 40 % less time
   (40 to 400 variables of dimension 2 and 3, single run against the old code, by a script that is not in the repository). What remains is estimated by Mycelium's
-  `rounding.md`. Tests: `lib/Lenticulum.jl/test/lp129.jl`.
+  `rounding.md`. Tests: `lib/Lenticulum.jl/test/lp130.jl`.
 - **One routine for products and preimages.** `_from_potential(C, c, η, Λ)` builds the extended
   Gaussian of $[Cx = c]\cdot\exp(\eta^\top x - \tfrac12 x^\top\Lambda x)$; the product and `preimage` both reduce
   to it. `_independent_join` stacks independent beliefs (means, block-diagonal covariances and
