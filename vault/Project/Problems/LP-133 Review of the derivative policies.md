@@ -20,4 +20,16 @@ Each testset carries the number of its finding. It was written first and run aga
 | 8 | review, low | A constant loss gets a small gradient in Float32, in proportion to what all energies share | yes | The loss and the slopes are taken relative to the heaviest answer before they are multiplied | testset 8 |
 | 9 | review, low | Weights below 10⁻⁴⁵ become zero in Float32 | yes, by calculation | Not changed: it matters only for a loss above 10²⁰. [[derivatives]] §5 says so | none |
 
+## The second look (L-026, 2027-01-02, at `4ec39841f7`)
+
+The nine corrections were confirmed by reading. Five further points, by Codex, checked by "Lenticulum Arch":
+
+| # | finding | right? | what was done | test |
+|---|---|---|---|---|
+| 1 | high, on master already: `implicit_roots` compares all coordinates, so a large clamp makes it drop an answer | see the correction | Not in this pull request: a correction of its own | there |
+| 2 | low: the unrolled policy asks the field at the start before the clamps are put in, where it may not be defined | yes | Asked after the clamps | "second look, 2" |
+| 3 | low: a loss gradient given as a tuple fails at `copy` | yes | Any collection of numbers is taken | "second look, 3 and 4" |
+| 4 | low: losses of opposite sign near the largest number overflow in their difference; losses in unsigned integers wrap round | yes | Losses are made floating point; the overflow still ends in an error, and [[derivatives]] §5 says so | the same |
+| 5 | low: the warning above 1 % is not given where the answers' parts cancel, and very small weights also matter for a very large slope of the loss | yes | [[derivatives]] §3 and §5 | none, wording |
+
 **Limits.** The check of finding 3 compares two steps of one rule; it can miss a change so fast that both steps are wrong alike. Not run with Reactant or on a device.

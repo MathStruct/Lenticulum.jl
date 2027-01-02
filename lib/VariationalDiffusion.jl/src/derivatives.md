@@ -79,7 +79,7 @@ An unrolled gradient is thus no evidence that the answer has one.
 | a relative change of $z_0$, $\rho$ or $\theta$ below `within` (default $10^{-3}$) changes the selected answer | branch with `select` | warns, and returns this distance as `margin` |
 | no energy | expectation, `:lowest_energy` (also with one answer) | refused: the weights that `implicit_mixture` uses then are equal by convention |
 | an answer given twice: closer than `unique_tol` (default $10^{-3}$, relative) on the free coordinates | expectation | refused |
-| halving the step of the determinant's differences changes the gradient by more than 1 % | expectation | warns |
+| halving the step of the determinant's differences changes the gradient by more than 1 %, and by more than the rounding of the answers' parts | expectation | warns. Where these parts cancel, a change above 1 % of the small rest can thus pass |
 | $\ell$ differs at another point of the orbit, or changes along it | observable | refused |
 | the gradient in an input named in `wrt` differs at another point of the orbit | observable | refused, and names the input |
 | the iteration diverges | unrolled | refused |
@@ -106,7 +106,8 @@ The `margin` is $\min_j(h_j-h_k)/\lVert\nabla(h_j-h_k)\rVert$ for the heights $h
 - **The expectation is that of the answers**, not of the density: $\ell$ is not averaged over the Gaussian around each answer, and the weights are Laplace's. Both are exact only for well separated, nearly Gaussian modes. With the default λ of a model the weights are not calibrated (`density_lambda`).
 - **The root check is that of the adjoint** and does not cover the error of the determinant's slope at an inexact root.
 - **The step of the determinant's slope** is a small part of the answer's standard deviation. Two steps find a curvature that changes faster than that, unless both happen to agree.
-- **Very small weights**: in Float32 a relative weight below about $10^{-45}$ is zero, and its answer leaves the gradient. That matters only if its loss is above about $10^{20}$ times the others'.
+- **Very small weights**: in Float32 a relative weight below about $10^{-45}$ is zero, and its answer leaves the gradient. That matters only if its loss, or the slope of its loss, is above about $10^{20}$ times the others'.
+- **Losses near the largest number**: the expectation uses differences of losses. Two of opposite sign near $2\cdot10^{38}$ overflow in Float32, which ends in an error.
 - **Observables**: agreement at three other points is no proof. An input that keeps the symmetry only for some of its changes (the precisions of two rotated coordinates, moved together) is refused as a whole.
 - **Unrolled** means the plain descent above, with the model state fixed. It is not the derivative of the iterates of `implicit_infer`, and it stores the whole path.
 - **Matrix-free** solves have no test for a singular Jacobian, so a fold or an orbit can pass there with `KrylovSolve()`.

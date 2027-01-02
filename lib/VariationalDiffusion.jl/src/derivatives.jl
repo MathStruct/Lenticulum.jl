@@ -151,8 +151,10 @@ _answers(at) = throw(ArgumentError("implicit_gradient: this policy needs solutio
 function _loss_at(loss, z)
     ℓ, z̄ = loss(z)
     length(z̄) == length(z) || throw(DimensionMismatch("the loss returned a gradient of length $(length(z̄)) for a state of length $(length(z))"))
-    return (ℓ, copy(z̄))                                      # the caller may fill one buffer, and the loss is asked for several answers
+    return (float(ℓ), _fresh(z̄))                             # the caller may fill one buffer, and the loss is asked for several answers
 end
+_fresh(z̄::AbstractArray) = float.(z̄)
+_fresh(z̄) = float.(collect(z̄))                                # a tuple
 
 # --- the branch, and its selection ---
 
@@ -220,10 +222,11 @@ function implicit_gradient(policy::UnrolledDerivative, m::AbstractImplicitRelati
     length(at) == length(z₀) || throw(DimensionMismatch("the start has $(length(at)) coordinates, the query $(length(z₀))"))
     free = .!isinf.(ρ)
     # the iteration runs in the widest type of the start, the query and the field
-    probe, = implicit_residual(m, float.(at), z₀, ρ, ps, st)
-    T = float(promote_type(eltype(at), eltype(z₀), _precision_eltype(ρ), eltype(probe)))
-    z = Vector{T}(at)
-    z[.!free] .= z₀[.!free]
+    start = Vector{float(promote_type(eltype(at), eltype(z₀), _precision_eltype(ρ)))}(at)
+    start[.!free] .= z₀[.!free]                               # before the field is asked: it need not be defined at the clamped part of `at`
+    probe, = implicit_residual(m, start, z₀, ρ, ps, st)
+    T = promote_type(eltype(start), eltype(probe))
+    z = Vector{T}(start)
     s = convert(T, policy.step)
     path = [z]                                                # the state is needed at every step of the way back
     for _ in 1:policy.steps

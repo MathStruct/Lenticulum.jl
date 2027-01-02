@@ -89,4 +89,25 @@
             @test abs(g.ps.θ[1]) <= 10 * eps(T)
         end
     end
+
+    # the second look (L-026)
+    @testset "second look, 2: the field is asked only after the clamps are in" begin
+        m, ps = L36Energy((z, θ) -> (z[1] - log(z[2]))^2 / 2), (θ = Float64[],)
+        from(c) = implicit_gradient(UnrolledDerivative(3), m, l36_y, [0.5, c], [0.0, 2.0], [0.0, Inf], ps, (;))
+        @test from(-1.0) == from(2.0)
+        @test from(-1.0).value ≈ log(2) + 0.95^3 * (0.5 - log(2))
+    end
+
+    @testset "second look, 3 and 4: a loss gradient that is a tuple, and losses in integers" begin
+        m, ps, z₀, ρ = L36Energy((z, θ) -> ((z[1] - θ[1] - 2)^2 - 1)^2), (θ = [0.0],), [0.0], [0.0]
+        sols = [l36_sol([1.0]), l36_sol([3.0])]
+        for (policy, at) in ((BranchDerivative(select = :lowest_loss), sols), (ExpectationDerivative(), sols), (UnrolledDerivative(3), [1.2]))
+            @test implicit_gradient(policy, m, z -> (z[1]^2 / 2, (z[1],)), at, z₀, ρ, ps, (;)) == implicit_gradient(policy, m, z -> (z[1]^2 / 2, [z[1]]), at, z₀, ρ, ps, (;))
+            counted(T) = z -> (T(z[1] > 2 ? 1 : 3), [1.0])
+            @test implicit_gradient(policy, m, counted(UInt), at, z₀, ρ, ps, (;)) == implicit_gradient(policy, m, counted(Float64), at, z₀, ρ, ps, (;))
+        end
+        # losses whose difference overflows end in an error, not in a number
+        huge(z) = (z[1] > 2 ? 2f38 : -2f38, ones(Float32, 1))
+        @test_throws ArgumentError implicit_gradient(ExpectationDerivative(), m, huge, [l36_sol(Float32[1]), l36_sol(Float32[3])], Float32[0], Float32[0], (θ = Float32[0],), (;))
+    end
 end
