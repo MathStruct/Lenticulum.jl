@@ -266,6 +266,7 @@ replaced(path, pair::Pair) = content(s -> (occursin(pair.first, s) || error("the
         @test refused(saving(; a = rng, b = rng), "come back as two")
         store = MessageStore(g)
         @test refused(saving(; a = store, b = store), "come back as two")
+        @test refused(saving(; schedule = AndersonSchedule(flooding_schedule(g)), a = store, b = MessageStore(g)), "2 stores of messages")
         @test refused(saving(; graph = 1), "cannot be called graph")
         @test refused(saving(g, (; nothing_ = [1.0])), "ps must have the entries")
         @test refused(saving(1), "needs a FactorGraph")

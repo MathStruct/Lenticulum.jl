@@ -312,8 +312,9 @@ end
 _map_parts(f, @nospecialize(x)) = x isa NamedTuple ? NamedTuple{keys(x)}(Tuple(Any[_map_parts(f, y) for y in values(x)])) :
     x isa Tuple ? Tuple(Any[_map_parts(f, y) for y in x]) : x isa Vector{Any} ? Any[_map_parts(f, y) for y in x] : f(x)
 function _find_store(parts)
-    stores = MessageStore[]
-    _map_parts(x -> (x isa MessageStore && push!(stores, x); x), parts)
+    stores, accelerated = MessageStore[], false
+    _map_parts(x -> (x isa MessageStore && push!(stores, x); accelerated |= x isa Union{AndersonSchedule,_AndersonState}; x), parts)
+    length(stores) > 1 && accelerated && _refuse("an AndersonSchedule keeps a memory for its messages, and there are ", length(stores), " stores of messages; use one file for each")
     return length(stores) == 1 ? only(stores) : nothing
 end
 
