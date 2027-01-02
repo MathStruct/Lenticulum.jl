@@ -567,6 +567,57 @@ trees out of Zygote's signatures (I30)"; at 121 factors Zygote 13.75 → 1.61 s,
 first call. Zygote of `scalar_free_energy` itself (`bench/zygote_scaling.jl`) is unchanged: 2.5,
 7.4, 25.8 s at 121, 241, 481 factors.
 
+## Typed execution plans, measured and not adopted (I2, 2027-01-02)
+
+I2 asked for plans that group the factors by type and rule and compile one kernel per group. `_EmitPlan` (I18) already types the factor, the rule, the polarity
+and the input names of a message; what was left open are the types of the beliefs. `bench/execution_plan.jl` measures what they are worth, with a prototype
+(`bench/typed_plan/plan.jl`): a kernel per message whose type also holds the belief types it last saw, consecutive kernels of one type behind one function barrier,
+in the schedule's order (a flooding sweep groups all of them). Its messages and residuals equal the library's bit for bit. "Arithmetic alone" computes the same
+messages in typed loops with no store, planning or dispatch: no plan with these kernels can be faster.
+
+Microseconds per message, `julia -t 1 --project=bench bench/execution_plan.jl`, Julia 1.13.4, Xeon at 2.1 GHz in a cloud container, the shortest of 15 sweeps. `master` is `b406c69`:
+
+| graph | messages | `master` | now | typed plan | arithmetic alone | the plan saves | compiling its kernels | sweeps to pay that back |
+|---|---|---|---|---|---|---|---|---|
+| chain, d = 1 | 2396 | 1.86 | 1.20 | 1.19 | 0.39 | 1 % | 1.0 s | 55984 |
+| chain, d = 4 | 2396 | 2.44 | 1.99 | 1.80 | 0.89 | 10 % | the kernels above | |
+| tree, d = 1 to 3 | 2396 | 17.96 | 17.28 | 20.43 | 19.12 | −18 % | 1.1 s | never |
+| grid, d = 2, flooding | 3840 | 2.64 | 2.15 | 1.47 | 0.93 | 32 % | 0.7 s | 267 |
+| tree of three factor types, d = 2 | 2662 | 7.84 | 7.71 | 7.37 | 6.07 | 4 % | 4.2 s | 4669 |
+
+The times vary by about 10 % between runs, more in the third row, where most of the time is LAPACK's `dsyevr` and allocation (the typed columns above the sweep there are not explained further).
+
+- **The plan was not added.** On a chain or a tree the order of the messages leaves groups of one or two, so each message keeps a dynamic call, and its result is stored
+  untyped as before. Only the flooding sweep has large groups, and there a third goes. The kernels are compiled once per signature and process, 34 for three factor types, and a tree needs one sweep.
+  A plan for flooding sweeps alone could still be worth it where one process runs hundreds of them; the prototype is the start of it.
+- **What a plan would not have needed.** A fifth of a sweep was spent on tuples of untyped values: `_emit` and `_step!` returned their results as tuples whose
+  type had to be looked up, with a box per entry. They now write into a `_StepResult`, one per sweep. That is the difference between the columns `master` and "now".
+  The messages are those of `master` bit for bit on the five graphs.
+
+**The first call (what was left of I1 here).** The same benchmark timed the first use of a graph with a new structure. `_keypositions`, called by every sweep, was specialised
+on the tree's type and looped over its keys; `propagate!`, `_iterate!`, `infer!` and the constructor of `InferenceProblem` were specialised on it too. They are now compiled
+once. Milliseconds of the first call, compilation in brackets; the factor and belief types had been used before:
+
+| graph | factors | `infer!`, `master` | now | warm | free energy, `master` | now | gradient without AD, `master` | now | warm |
+|---|---|---|---|---|---|---|---|---|---|
+| tree | 49 | 200 (199) | 21 (20) | 0.2 | 30 | 1 | 179 (176) | 42 (37) | 3 |
+| tree | 199 | 434 (431) | 21 (19) | 0.7 | 30 | 1 | 464 (453) | 180 (169) | 10 |
+| tree | 449 | 1409 (1401) | 26 (19) | 2.0 | 36 | 3 | 1238 (1219) | 696 (673) | 23 |
+| grid | 280 | 916 (906) | 29 (19) | 5.0 | 36 | 2 | 893 (873) | 699 (680) | 19 |
+| grid | 645 | 3094 (3068) | 45 (20) | 12.8 | 38 | 5 | 3032 (2987) | 2020 (1977) | 43 |
+
+What is left of the gradient's first call is nearly all the constructor of its result, a `NamedTuple` with a key per factor (`--trace-compile`: 1.0 s of 1.1 s at 599 factors).
+
+**What makes a plan stale.** The plans the graph keeps (`g.emit_plans`) hold the factor, the rule, the polarity, the edge numbers and which inputs were informative.
+They hold no parameters, no state and no beliefs, so new numbers need no new plan, and another set of informative inputs is another key. An edit (`edits.md`) builds a new
+`FactorGraph`, which starts without plans.
+
+Tests (`test/emit_plan.jl`): on 12 random graphs, in place in a random order and flooding, three sweeps equal the messages computed from their definition without `step!`,
+bit for bit, with a factor whose message depends on its parameter, inputs, cavity and a counting state; then the same after a factor was replaced under its old name and channels and another
+removed, and with other parameters. And after sequential, flooding and residual runs no compiled signature of the functions above names a key of the graph.
+
+Not measured: several threads, devices, plates, Julia 1.12.
+
 ## The state tree (2026-11-11)
 
 LP-024 measured the free energy of a Kalman chain at 7.7, 25.8, 102 ms for 601, 1 201, 2 401
