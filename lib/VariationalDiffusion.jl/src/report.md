@@ -65,12 +65,14 @@ but has two structural blind spots identified in [[LP-127 Production readiness a
    the precisions alone makes large (Q69): one Gaussian with $\rho^2=(10^6, 0.49)$ was refused in
    `Float32`. For $J_{FF}=P+\operatorname{diag}\rho^2$ with the relation's Jacobian $P$ it is
    $$\kappa=\bigl\lVert\bigl(J_{ij}/\sqrt{d_i d_j}\bigr)^{-1}\bigr\rVert_1,\qquad d_i=\rho_i^2+\lVert P\rVert_1 ,$$
-   and the answer is refused for $\kappa\,\epsilon\ge 10^{-2}$. This assumes that $\rho^2$ is exact to its own
+   and the answer is refused for $\kappa\,\epsilon\ge 10^{-2}$. The roots of $d$ are rounded to powers of two. If $\rho$ has a coarser
+   type than $P$, its $\rho_i^2$ counts with the larger $\epsilon$ of that type. The adjoint is solved in the same scaled coordinates. This assumes that $\rho^2$ is exact to its own
    relative precision and $P$ to that of its norm. At a fold $P$ and $\rho^2$ cancel along a direction, and
    $\kappa$ is large whatever the precisions of the other coordinates, also with a single free
    coordinate, where $\operatorname{cond}_1=1$ saw only an exact zero. `test/q69_fold_scaling.jl` tests both on random
    Jacobians. Limits: cancellation inside $P$ itself is seen only relative to $\lVert P\rVert_1$, so not for
-   a single coordinate without evidence. With `generators` the size of the lift counts in every coordinate, so there a large
+   a single coordinate without evidence. The test says nothing about underflow: an adjoint entry below the smallest number of
+   the type becomes zero (in `Float32` with $\rho^2=10^{36}$ and a cotangent of $10^{-10}$). With `generators` that move the answer the size of the lift counts in every coordinate, so there a large
    spread is still refused.
 3. **Unset tolerances stay `:unknown`, invalid tolerances throw.** `unique_tol`, `round_trip_tol`
    and `ridge_tol` (when given) must be finite and nonnegative, and `alpha` must lie in `(0, 1)`.

@@ -52,6 +52,15 @@ q69_solve(P, ρ, b) = VariationalDiffusion._adjoint_solve(DenseSolve(), Q69Stub(
     end
     # A coordinate without evidence and with a curvature far below that of the others counts as a fold: P is not known better than that
     @test_throws "singular or nearly so" q69_solve(Float32[1 0; 0 1f-6], zeros(Float32, 2), ones(Float32, 2))
+    # ρ in Float32 beside a Jacobian in Float64 is known to Float32 only: 0.1f0^2 misses the square that P cancels (review of Q69)
+    r = 0.1f0
+    @test_throws "singular or nearly so" q69_solve([-Float64(r)^2 0; 0 1], [r, 1f4], [1.0, 1.0])
+    @test q69_solve([1.0 0.5; 0.5 2.0], [r, 1f4], [1.0, 1.0]) ≈ [1.0 + r^2 0.5; 0.5 2.0 + 1f4^2] \ [1.0, 1.0]
+    # a generator that fixes the answer lifts nothing, so the spread does not count there either
+    λ = VariationalDiffusion._adjoint_solve(DenseSolve(), Q69Stub(Matrix(1f0I, 3, 3)), zeros(Float32, 3), Float32[1000, 0, 0], ones(Float32, 3), (;), (;), zeros(Float32, 3, 0))
+    @test λ ≈ Float32[1 / (1 + 1f6), 1, 1]
+    # Known limit: an adjoint below the smallest Float32 becomes zero, and with it the gradient ρ² λ = 1f-10
+    @test_broken 1f18^2 * q69_solve(Float32[1 1; 0 1], Float32[1f18, 0], Float32[1f-10, 0])[1] ≈ 1f-10
     # Known limit: cancellation inside P itself leaves no trace in a single coordinate without evidence
     tiny = try q69_solve(fill(1f-12, 1, 1), zeros(Float32, 1), ones(Float32, 1)); "accepted" catch e; e isa ArgumentError ? "refused" : rethrow() end
     @test_broken tiny == "refused"

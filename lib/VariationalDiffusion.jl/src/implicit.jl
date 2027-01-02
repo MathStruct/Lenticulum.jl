@@ -630,7 +630,7 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable
     free = .!isinf.(ρ)
     P, D = prior_jacobian(m, z, ps, st; coords = free), ρ[free] .^ 2
     Jff = P .+ Diagonal(D)
-    lifted = U === nothing ? 0 : _lift_size(LinearAlgebra.opnorm(Matrix(Jff), 1))      # its rounding error reaches every coordinate
+    lifted = U === nothing || size(U, 2) == 0 ? 0 : _lift_size(LinearAlgebra.opnorm(Matrix(Jff), 1))      # its rounding error reaches every coordinate
     U === nothing || (Jff = _lift(Jff, U))
     regular = false
     if !isempty(Jff)
@@ -645,12 +645,17 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable
             # At a fold or a branch point J_FF is singular and the implicit function theorem does not
             # apply: refuse rather than return Inf/NaN gradients (review of 2026-11-04).
             strip = float ∘ Array ∘ LenticulumCore.stop_gradient
-            κ = _scaled_condition(primal, strip(P), strip(D), LenticulumCore.stop_gradient(lifted))
+            s = _term_scales(eltype(primal), strip(P), strip(D), LenticulumCore.stop_gradient(lifted))
+            κ = _scaled_condition(primal, s)
             _near_singular(κ, eltype(primal)) && throw(ArgumentError(
                 "implicit_pullback: the free-block Jacobian is singular or nearly so at the solution (condition number $κ, scaled by its terms; " *
                 "a fold or branch point), where the implicit function theorem does not apply"))
             regular = true
             stable = stable && _stable(primal)
+            stable || allow_unstable || throw(_unstable_root_error(regular))
+            # the solve in the coordinates that the test looked at; the scales are powers of two, so the scaling does not round
+            c = copyto!(similar(b, eltype(s), length(s)), s)
+            return _dense_adjoint_solve(ls, (Jff ./ c ./ c')', b ./ c) ./ c
         end
     end
     stable || allow_unstable || throw(_unstable_root_error(regular))

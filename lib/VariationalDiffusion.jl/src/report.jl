@@ -616,11 +616,15 @@ function _query_checks(sol::ImplicitSolution, roots, rank::Int, cnd, ::Type{Tj},
 end
 
 # How far rounding errors are magnified by a solve with J = P + Diagonal(ρ²), the condition number of the pullback's test (Q69). ρ² is known to its own relative precision, and P only
-# to that of its norm, so the entry J_ij carries an error of about eps(T) √(dᵢ dⱼ) or less with d = ρ² + ‖P‖₁. In coordinates scaled by √d all these errors have the size eps(T), and the
-# number is ‖(J_ij / √(dᵢ dⱼ))⁻¹‖₁. A spread of the precisions alone leaves it small, unlike cond₁ J. Where ρ² and P cancel, as at a fold, it is large, also for a single coordinate.
-# `floor` is the size of a term that was added to J in all coordinates (`_lift`).
-function _scaled_condition(J, P, ρ², floor = 0)
-    s = sqrt.(ρ² .+ LinearAlgebra.opnorm(P, 1) .+ floor)
+# to that of its norm. In units of eps(T), T the type of J, the entry J_ij carries an error of the size √(dᵢ dⱼ) or less, with d = ρ² + ‖P‖₁. In coordinates scaled by √d all these errors have the
+# size 1, and the number is ‖(J_ij / √(dᵢ dⱼ))⁻¹‖₁. A spread of the precisions alone leaves it small, unlike cond₁ J. Where ρ² and P cancel, as at a fold, it is large, also for a single coordinate.
+# `_term_scales` gives √d, rounded to powers of two. ρ² in a coarser type than J has the larger error of that type. `floor` is the size of a term that was added to J in all coordinates (`_lift`).
+function _term_scales(::Type{T}, P, ρ², floor = 0) where {T}
+    coarser = max(one(T), T(eps(float(_precision_eltype(ρ²))) / eps(T)))
+    d = T.(ρ²) .* coarser .+ T(LinearAlgebra.opnorm(P, 1)) .+ T(floor)
+    return map(x -> iszero(x) ? one(T) : exp2(round(log2(x) / 2)), d)
+end
+function _scaled_condition(J, s)
     F = LinearAlgebra.lu(J ./ s ./ s'; check = false)
     LinearAlgebra.issuccess(F) || return oftype(float(one(eltype(J))), Inf)
     return LinearAlgebra.opnorm(LinearAlgebra.inv(F), 1)
@@ -653,7 +657,7 @@ function _conditioning(::DenseSolve, m, z, ρ, ps, st)
     Jh = P .+ Diagonal(D)
     all(isfinite, Jh) || return ((cond = float(eltype(Jh))(NaN), scaled = float(eltype(Jh))(NaN), lambda_min = float(eltype(Jh))(NaN)), eltype(Jh))
     # the element type of J_FF is the arithmetic the pullback's test uses (LP-031 F1)
-    return ((cond = float(LinearAlgebra.cond(Jh, 1)), scaled = float(_scaled_condition(Jh, P, D)), lambda_min = float(LinearAlgebra.eigmin(Symmetric((Jh .+ Jh') ./ 2)))),
+    return ((cond = float(LinearAlgebra.cond(Jh, 1)), scaled = float(_scaled_condition(float(Jh), _term_scales(float(eltype(Jh)), float(P), float(D)))), lambda_min = float(LinearAlgebra.eigmin(Symmetric((Jh .+ Jh') ./ 2)))),
             eltype(Jh))
 end
 
