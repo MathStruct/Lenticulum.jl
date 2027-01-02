@@ -20,7 +20,9 @@ instance. The question is not only how large the error is, but whether the metho
 
 ## References
 
-A reference never uses the library, and is computed in more precision or by enumeration.
+A reference never uses the library's inference, and is computed in more precision or by enumeration. For the graph families its equations are read
+off the library's factors (`equations` in `reference.jl`), and the competitor `dense` solves the same equations with the same `joint_solve` in `Float64`: an error
+in reading the factors would be in both.
 
 - `chain`, `singular`, `clamp`: Kalman filter and Rauch–Tung–Striebel smoother in 256-bit arithmetic, and $\log p(y)$ from the
   prediction errors.
@@ -113,3 +115,8 @@ All of 2026-12-31, after two smoke runs and four aborted full runs, before the r
   seeds. There the start, which is not measured, needs more than 5,000 sweeps, and gets up to 10,000. The fourth full run ended in an error at this point.
 - Both sizes are split over processes, one thread each: four for the smoke run, three for the full run (four cores). All methods of a family run in
   the same process, so they compare with each other; the absolute times contain whatever the processes take from each other.
+
+Added 2027-01-02 after a review, without a new run:
+
+- The verdict leaves out `err_logodds`, which is stored. The counts with it are in the note [[Compositional Benchmark]] (`vault/Gaussian Graphs/`).
+- `fixtures`: a case that a library adapter does not support gets no row, against the rule under *Outcomes* (`fixtures_family` in `families.jl`).
