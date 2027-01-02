@@ -46,6 +46,29 @@ Conditioning the volume law of a positive-dimensional graph on $x$ can retain it
 
 [[Geometry and Mass of a Relation]] derives the same weights as the small-noise limit of a learned precision, with the energy on the relation and the crossings where the formula fails.
 
+## The noise sweep: what is expected
+
+Written down and committed before the first run of `tools/conditional_mass.py` (F76). By hand; nothing in this section is measured.
+
+The evidence is fixed, the prior is uniform on $K=[-2,2]$, $q(y)=y^2-1$, and the law is $p_\sigma\propto e^{-\|r\|^2/2\sigma^2}\,h$ on $K$ with $h=1$ or $h=|r'|$. The share is the mass of $[-2,0]$.
+
+| $r$ | $h$ | limit of the share | expected at finite $\sigma$ |
+|---|---|---|---|
+| $q$ | $1$ | $1/2$ | $1/2$ at every $\sigma$ ($y\mapsto-y$) |
+| $q$ | $\lvert r'\rvert$ | $1/2$ | $1/2$ at every $\sigma$ |
+| $2^yq$ | $1$ | $4/5$ | $4/5+0.08\,\sigma^2(k_--k_+)\approx 0.8+0.01905\,\sigma^2$ |
+| $2^yq$ | $\lvert r'\rvert$ | $1/2$ | exactly $A/(A+B)$, exponentially close to $1/2$ |
+
+Here $k=(3r''^2-r'r''')/r'^4$ at a root is the $\sigma^2$ term of Laplace's method for the inverse branch of $r$: $k_-=3(1-3L+3L^2)$ and $k_+=\tfrac3{16}(1+3L+3L^2)$ with $L=\log 2$.
+With $v=r$ as the variable, $A=\Phi(0.75/\sigma)-\Phi(-1/\sigma)$ and $B=\Phi(12/\sigma)+\Phi(-1/\sigma)-2\Phi(m/\sigma)$, where $\Phi$ is the normal distribution function and $m=\min_{[0,2]}2^yq<-1$.
+
+Two cases break the assumption that $Dr$ has full rank, and the formulas above are not claimed for them.
+
+- **Crossing**, $r=xy$ on $[-1,1]^2$, $h=1$: $Dr=0$ at the origin. Expected: $\sigma^{-1}Z=2\sqrt{2\pi}\,F(1/\sigma\sqrt2)$ with $F(a)=\int_0^a\operatorname{erf}(t)/t\,dt\approx\log 2a+\gamma/2$, which has no finite limit, and the share
+  outside the box $[-\varepsilon,\varepsilon]^2$ is $1-F(\varepsilon^2/\sigma\sqrt2)/F(1/\sigma\sqrt2)$, which falls like $\log(1/\varepsilon^2)/\log(1/\sigma)$.
+- **Duplicated constraint**, two equations for one unknown: $\det(Dr\,Dr^\top)=0$ everywhere, so $h=\sqrt{\det(Dr\,Dr^\top)}$ gives the zero measure and no law. With $h=1$ the two equations are one equation $\|r\|=0$: $(q,q)$ is $q$ at the width
+  $\sigma/\sqrt2$, and $(q,2^yq)$ is $q\sqrt{1+4^y}$, whose share is near $2/3$. The mass $\sigma^{-2}Z$ grows like $1/\sigma$.
+
 ## A branch objective
 
 For finitely many (at least one) regular roots with positive unnormalised masses $a_j$ and probability vector $w$, use
