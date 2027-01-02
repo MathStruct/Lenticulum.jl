@@ -618,6 +618,75 @@ function _unstable_root_error(regular::Bool)
         "pass `allow_unstable = true` to request the derivative of that branch explicitly.")
 end
 
+# Is the answer near enough to a root for a gradient (Q70)? The residual accepted by the solver leaves the root off by d = J⁻¹r, and where the relation
+# is curved J_FF changes on the way. One Newton step gives z⁺ = z - d, and λ, which solves J(z)ᵀλ = b, misses the system there by q = b - J(z⁺)ᵀλ. The
+# relative change of the adjoint is then |J⁻ᵀq|/|λ| to first order. It costs a residual, a vector-Jacobian product at z⁺ and two solves with J(z), no
+# second Jacobian. The rounding of r and, without an AD backend, that of the differences in J(z) and J(z⁺) enter in the same way. It cannot see an error
+# that both points share. Measured against the alternatives in `implicit.md` ("The root behind a gradient"). `solve(r, λ)` and `solve_t(q, b)` apply J⁻¹ to r
+# and J⁻ᵀ to q, or return `nothing` where they cannot; then so does this. The second arguments say to an iterative solver what matters (`_newton_step`).
+function _adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, solve, solve_t)
+    # an estimate, not differentiated: duals in the query, the parameters or the seed are stripped
+    z, z₀, ρ, b, λ, ps, U = map(LenticulumCore.stop_gradient, (z, z₀, ρ, b, λ, ps, U))
+    size_λ = norm(λ)
+    iszero(size_λ) && return size_λ
+    free = .!isinf.(ρ)
+    r, = implicit_residual(m, z, z₀, ρ, ps, st)
+    d = solve(r[free], λ)
+    d === nothing && return nothing
+    z⁺ = float.(z)
+    z⁺[free] .-= d
+    z⁺ == z && return zero(size_λ)                   # nothing to compare: what is left of q is the rounding of λ, which is the singularity test's part
+    u = fill!(similar(z⁺, eltype(λ)), 0)
+    u[free] .= λ
+    q = b .- prior_vjp(m, z⁺, u, ps, st)[free] .- ρ[free] .^ 2 .* λ
+    U === nothing || (q = q .- U * (U' * q))
+    change = solve_t(q, b)
+    return change === nothing ? nothing : norm(change) / size_λ
+end
+
+# Above the first the gradient is reported as approximate, above the second it is refused. By Kantorovich's theorem a root near z is certain only while the
+# Jacobian changes by less than half of itself over the Newton step; for z² = c the change is ½(1 - c/z²), which passes ½ exactly where the root is lost.
+const _ADJOINT_CHANGE_WARN = 1e-2
+const _ADJOINT_CHANGE_REFUSE = 0.25
+function _judge_adjoint_change(e)
+    if e === nothing
+        @warn "implicit_pullback: whether the solution is close enough to a root for this gradient could not be decided, since a linear solve of the check " *
+              "stopped short. Give `KrylovSolve` more steps (`maxiters`) or use `DenseSolve`. `check_root = false` skips this check"
+        return nothing
+    end
+    e < _ADJOINT_CHANGE_WARN && return nothing
+    said = "implicit_pullback: one Newton step from the solution changes the adjoint by about $(round(100 * e; sigdigits = 2)) %"
+    advice = "Solve with a smaller `tol`. Without an AD backend the differences in J_FF have an error that an ill-conditioned block amplifies: give the " *
+             "predictor one. `check_root = false` skips this check"
+    e < _ADJOINT_CHANGE_REFUSE || throw(ArgumentError(
+        "$said, so the solution is not close enough to a root for a derivative; there may be none nearby (a fold). $advice."))
+    @warn "$said; the gradient is approximate, with a relative error of about that size. $advice."
+    return nothing
+end
+
+# The largest power of two that is not above x, and by default not above the root of the largest number either, so that a product of two is finite; 1 for 0, Inf and NaN.
+# By `exponent`: `log2` can round up to the next integer.
+function _power_below(x::T, most = exponent(floatmax(T)) ÷ 2) where {T<:AbstractFloat}
+    iszero(x) || !isfinite(x) ? one(T) : ldexp(one(T), min(exponent(x), most))
+end
+# The solution of A x = b from a solver of the scaled system (A ./ (c .* c')) y = b ./ c, where x = y ./ c.
+# β is 1, except where the right-hand side b ./ c would overflow, though the solution need not
+function _solve_scaled(solve, b, scales)
+    c = copyto!(similar(b, eltype(scales), length(scales)), scales)
+    q = maximum(abs, LenticulumCore.stop_gradient(b) ./ c)
+    β = isinf(q) ? _power_below(floatmax(q), typemax(Int)) : one(q)
+    return solve((b ./ β) ./ c) ./ c .* β
+end
+# λ from Jᵀλ = b by way of the scaled J. A barrier too: a closure in the caller, which assigns J twice, would box it
+function _scaled_adjoint(ls::DenseSolve, J, b, scales)
+    A = _scaled(J, copyto!(similar(b, eltype(scales), length(scales)), scales))'
+    return _solve_scaled(v -> _dense_adjoint_solve(ls, A, v), b, scales)
+end
+
+# the check with the factors F of J_FF in the scaled coordinates
+_check_root(F, c, m, z, z₀, ρ, b, λ, ps, st, U) =
+    _judge_adjoint_change(_adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, (r, λ) -> _solve_scaled(v -> F \ v, r, c), (q, b) -> _solve_scaled(v -> F' \ v, q, c)))
+
 # λ_F from J_FFᵀ λ_F = b
 # (with tangents U of an orbit: lifted along them, `orbits.jl`)
 #
@@ -625,10 +694,14 @@ end
 # checks matters: a singular or nearly singular J_FF (a fold or a branch point) is refused as such
 # first, whatever the flag and the request, since the implicit function theorem does not apply
 # there; only a regular J_FF is then refused for being unstable, unless the branch derivative is
-# asked for. The defaults keep direct internal callers as they were.
-function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable::Bool = true, allow_unstable::Bool = false)
+# asked for. With the query's targets as `z₀` the root itself is checked last (Q70). The defaults keep direct
+# internal callers as they were.
+function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable::Bool = true, allow_unstable::Bool = false,
+                         z₀ = nothing)
     free = .!isinf.(ρ)
-    Jff = prior_jacobian(m, z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
+    P, D = prior_jacobian(m, z, ps, st; coords = free), ρ[free] .^ 2
+    Jff = P .+ Diagonal(D)
+    lifted = U === nothing || size(U, 2) == 0 ? 0 : _lift_size(LinearAlgebra.opnorm(Matrix(Jff), 1))      # its rounding error reaches every coordinate
     U === nothing || (Jff = _lift(Jff, U))
     regular = false
     if !isempty(Jff)
@@ -642,29 +715,68 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable
                 "implicit_pullback: the free-block Jacobian has nonfinite entries at the solution"))
             # At a fold or a branch point J_FF is singular and the implicit function theorem does not
             # apply: refuse rather than return Inf/NaN gradients (review of 2026-11-04).
-            κ = LinearAlgebra.cond(primal, 1)
+            s = _term_scales(eltype(primal), float(LenticulumCore.stop_gradient(Matrix(P))), LenticulumCore.stop_gradient(Array(D)), LenticulumCore.stop_gradient(lifted))
+            κ = _scaled_condition(primal, s)
             _near_singular(κ, eltype(primal)) && throw(ArgumentError(
-                "implicit_pullback: the free-block Jacobian is singular or nearly so at the solution (cond₁ = $κ; " *
+                "implicit_pullback: the free-block Jacobian is singular or nearly so at the solution (condition number $κ, scaled by its terms; " *
                 "a fold or branch point), where the implicit function theorem does not apply"))
             regular = true
             stable = stable && _stable(primal)
+            stable || allow_unstable || throw(_unstable_root_error(regular))
+            # the solve in the coordinates that the test looked at. The scales are powers of two, so scaling does not round.
+            c = _power_below.(s)
+            λ = _scaled_adjoint(ls, Jff, b, c)
+            z₀ === nothing || _check_root(LinearAlgebra.lu(_scaled(primal, c)), c, m, z, z₀, ρ, b, λ, ps, st, U)
+            return λ
         end
     end
     stable || allow_unstable || throw(_unstable_root_error(regular))
     return _dense_adjoint_solve(ls, Jff', b)
 end
 
+# The matrix-free solves of the check. An estimate needs few digits, but a small residual does not say that the solution has them: a soft direction can hold
+# a small part of the right-hand side and most of the solution. `nothing` where a solve stops short.
+const _CHECK_RTOL = 1e-4
+function _solve_to(A, v, atol, alg)
+    iszero(norm(v)) && return zero(v)
+    x, report = ImplicitSolvers.linsolve(A, v, alg; tol = ImplicitSolvers.Tolerance(; atol, rtol = 0))
+    return report.converged ? x : nothing
+end
+# d = J⁻¹r. The adjoint weighs what is left: λ·(r - Jd) is the error of b·d, the part of the step that the seed b sees, and λ·r is b·d itself. So the solve goes on with the
+# remainder until that error is a tenth, or the remainder is rounding. Without it a fold beside a larger residual in a stiff coordinate is missed (review of #314).
+function _newton_step(J, r, λ, alg)
+    d, rest = zero(r), r
+    for _ in 1:6
+        δ = _solve_to(J, rest, _CHECK_RTOL * norm(rest), alg)
+        δ === nothing && return nothing
+        d = d .+ δ
+        rest = r .- J(d)
+        seen = abs(dot(λ, rest)) <= abs(dot(λ, r)) / 10
+        (seen || norm(rest) <= 10 * eps(eltype(r)) * norm(r)) && return d
+    end
+    return nothing
+end
+
 # Matrix-free: no singularity test (forming J_FF is what KrylovSolve avoids), so only the
-# solution's flag decides. GMRES, and MINRES on a symmetric block, solve a regular indefinite system.
-function _adjoint_solve(ls::KrylovSolve, m, z, ρ, b, ps, st, U = nothing; stable::Bool = true, allow_unstable::Bool = false)
+# solution's flag decides on stability. GMRES, and MINRES on a symmetric block, solve a regular indefinite system.
+function _adjoint_solve(ls::KrylovSolve, m, z, ρ, b, ps, st, U = nothing; stable::Bool = true, allow_unstable::Bool = false,
+                         z₀ = nothing)
     stable || allow_unstable || throw(_unstable_root_error(false))
     alg = _krylov_solver(ls, m, ρ)
     op = _free_operators(m, z, ρ, ps, st)
-    Jt = U === nothing ? op.Jt : _lift(op.Jt, _probe_size(op.S, op.n, op.T), U)
+    σ = U === nothing ? zero(op.T) : _probe_size(op.S, op.n, op.T)
+    Jt = U === nothing ? op.Jt : _lift(op.Jt, σ, U)
     λ, report = ImplicitSolvers.adjoint_solve(Jt, b, alg; tol = _linear_tolerance(ls))
     if !report.converged
         method, steps = alg isa ImplicitSolvers.MINRES ? ("MINRES", "Lanczos") : ("GMRES", "Arnoldi")
         @warn "implicit_pullback: $method stopped after $(report.iterations) $steps steps without reaching rtol = $(ls.rtol); the gradient is approximate"
+    end
+    if z₀ !== nothing && !isempty(b)
+        # MINRES has a symmetric block, so the same products serve both ways
+        J = alg isa ImplicitSolvers.MINRES ? Jt : U === nothing ? op.J : _lift(op.J, σ, U)
+        products = map(A -> (v -> LenticulumCore.stop_gradient(A(v))), (J, Jt))
+        _judge_adjoint_change(_adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, (r, λ) -> _newton_step(products[1], r, λ, alg),
+                                              (q, b) -> _solve_to(products[2], q, _CHECK_RTOL * min(norm(q), norm(b)), alg)))
     end
     return λ
 end
@@ -685,7 +797,7 @@ _hasparams(a::AbstractArray{<:Number}) = !isempty(a)
 
 """
     implicit_pullback(m, sol, z₀, ρ, z̄, ps, st; linsolve = DenseSolve(), generators = (),
-                      allow_unstable = false) -> (z₀ = z̄₀, ρ = ρ̄, ps = ps̄)
+                      allow_unstable = false, check_root = true) -> (z₀ = z̄₀, ρ = ρ̄, ps = ps̄)
 
 Reverse-mode derivative of ``z^\\star(z_0,\\rho,\\theta)`` by the adjoint method. Given the
 cotangent `z̄` ``= \\partial\\ell/\\partial z^\\star`` of a downstream loss, solve
@@ -719,7 +831,18 @@ the Jacobians are evaluated at ``z^\\star`` afresh.
    maximum of the energy for a gradient field, or a non-dissipative point of a general field): `sol.stable` is false
    or, with the dense solver, ``\\operatorname{sym}J_{FF}`` fails the test at `sol.z` itself. Such a root is not a
    member of the relation. Where ``J_{FF}`` is regular the formula above is still the exact derivative of the branch
-   of roots through it, and `allow_unstable = true` asks for that derivative explicitly.
+   of roots through it, and `allow_unstable = true` asks for that derivative explicitly;
+5. a solution that is **too far from a root for a gradient**: one Newton step from it would change the adjoint
+   ``\\lambda`` by an estimated quarter or more, as within the solver's tolerance of a fold.
+
+**When it warns.** From an estimated change of 1 % (up to the quarter that is refused) the gradient is returned with a
+warning. On a curved relation this happens where ``\\operatorname{cond}(J_{FF})^2`` times the accepted residual is not small, and without an AD
+backend also where ``\\operatorname{cond}(J_{FF})`` amplifies the error of the differences. A smaller `tol` of
+[`implicit_infer`](@ref) removes the first cause. The estimate costs a residual, one vector-Jacobian product and two more linear solves:
+little beside the Jacobian that `DenseSolve` forms, but with `KrylovSolve` two more solves to `rtol` = 1e-4,
+which about doubles the products of the pullback. If one of these stops short, a warning says that the check could not decide.
+`check_root = false` skips it. It sees only what differs between the solution and the Newton point, and measures the change of
+``\\lambda`` as a whole, not of each cotangent (`implicit.md`, "The root behind a gradient").
 
 With `linsolve = KrylovSolve()` the adjoint uses GMRES or MINRES on
 vector-Jacobian products and warns if the solver stops short of its tolerance. It forms no ``J_{FF}``, so it has
@@ -735,7 +858,7 @@ which point of the orbit `sol` is.
 """
 function implicit_pullback(m::AbstractImplicitRelation, sol::ImplicitSolution, z₀, ρ, z̄, ps, st;
                            linsolve::AbstractLinearSolve = DenseSolve(), generators = (),
-                           allow_unstable::Bool = false)
+                           allow_unstable::Bool = false, check_root::Bool = true)
     # first: a non-root is refused even when an unstable branch is asked for
     sol.converged || throw(ArgumentError(
         "implicit_pullback at a non-converged state (residual $(sol.residual)): the implicit " *
@@ -743,8 +866,8 @@ function implicit_pullback(m::AbstractImplicitRelation, sol::ImplicitSolution, z
     z = sol.z
     free = .!isinf.(ρ)
     λF = isempty(generators) ?
-         -_adjoint_solve(linsolve, m, z, ρ, z̄[free], ps, st; stable = sol.stable, allow_unstable) :
-         -_adjoint_across(linsolve, m, sol, z₀, ρ, z̄[free], ps, st, generators; allow_unstable)
+         -_adjoint_solve(linsolve, m, z, ρ, z̄[free], ps, st; stable = sol.stable, allow_unstable, z₀ = check_root ? z₀ : nothing) :
+         -_adjoint_across(linsolve, m, sol, z₀, ρ, z̄[free], ps, st, generators; allow_unstable, check_root)
     return _implicit_cotangents(m, z, z₀, ρ, z̄, λF, free, ps, st)
 end
 

@@ -316,14 +316,14 @@ end
 # adjoint of the problem on the slice, and the derivative is right wherever the inputs move roots to roots.
 # The flag `sol.stable` (across the orbit) and the request `allow_unstable` go on to `_adjoint_solve`, which
 # refuses a singular lifted J_FF first and an unstable orbit after it (L35).
-function _adjoint_across(ls, m, sol, z₀, ρ, b, ps, st, generators; allow_unstable::Bool = false)
+function _adjoint_across(ls, m, sol, z₀, ρ, b, ps, st, generators; allow_unstable::Bool = false, check_root::Bool = true)
     z = sol.z
     U = orbit_tangents(m, z, z₀, ρ, ps, st, generators)
     tol = _orbit_tol(m, z, ps)
     norm(U' * b) <= tol * norm(b) || throw(ArgumentError(
         "implicit_pullback: the readout changes along the orbit of answers, so its derivative depends on which " *
         "of them is chosen. Pass the cotangent of a readout that is invariant under the generators"))
-    λ = _adjoint_solve(ls, m, z, ρ, b, ps, st, U; stable = sol.stable, allow_unstable)
+    λ = _adjoint_solve(ls, m, z, ρ, b, ps, st, U; stable = sol.stable, allow_unstable, z₀ = check_root ? z₀ : nothing)
     return λ .- U * (U' * λ)
 end
 
