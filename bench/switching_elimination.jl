@@ -11,7 +11,7 @@
 # 3. Joint mode against the switch sequence of largest mass, over random instances.
 # 4. A budget: a forward pass that merges components with equal current switch beyond B per switch.
 #   julia bench/switching_elimination.jl   (standard libraries only; LENTICULUM_SMOKE=true: a short chain)
-using LinearAlgebra: Symmetric, cholesky, dot, logdet
+using LinearAlgebra: Symmetric, cholesky, diag, dot, logdet
 using Printf: @printf
 using Random: Xoshiro, randn
 
@@ -54,11 +54,11 @@ function enumerated(c)
         G = Σ * H'; mean = μ + G * (F \ e); post = Σ - G * (F \ G')
         # the density at its peak over the free x
         peak = mass - (isempty(free) ? 0.0 : (logdet(cholesky(Symmetric(post[free, free]))) + length(free) * LOG2π) / 2)
-        (; s, mass, peak, mean)
+        (; s, mass, peak, mean, var = diag(post))
     end
     logZ = lse([o.mass for o in out]); p = [exp(o.mass - logZ) for o in out]
     return (; logZ, switches = [sum(p[k] for k in eachindex(out) if out[k].s[t] == 1) for t in 1:n-1],
-        means = sum(p .* [o.mean for o in out]), mode = maximum(o.peak for o in out),
+        means = sum(p .* [o.mean for o in out]), vars = sum(p .* [o.var .+ abs2.(o.mean) for o in out]) .- abs2.(sum(p .* [o.mean for o in out])), mode = maximum(o.peak for o in out),
         mode_s = out[argmax([o.peak for o in out])].s, mass_s = out[argmax([o.mass for o in out])].s)
 end
 
@@ -269,4 +269,4 @@ function main()
     return nothing
 end
 
-main()
+abspath(PROGRAM_FILE) == (@__FILE__) && main()          # not when `compositional.jl` includes it

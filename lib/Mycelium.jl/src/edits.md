@@ -45,7 +45,7 @@ costs a pass over the graph, which in the search example is negligible against f
 ## What it does not do
 
 - Plates, and edits of a plate's replicas.
-- Choosing which messages to drop: `transfer` keeps every shared edge's messages.
+- Choosing which messages to drop: `transfer` keeps every shared edge's messages. On a tree [[incremental]] does choose.
 - Moves and scores: the search, its moves and the BIC live in the example, not in Mycelium.
 
 ## Review (Gemini via `agy`, 2026-11-03)

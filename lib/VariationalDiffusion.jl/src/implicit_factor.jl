@@ -153,7 +153,8 @@ Returns the cotangents with respect to
 - each channel's precision (`precisions`, for the ``\\rho`` in ``\\tfrac12\\|\\rho(z-z_0)\\|^2``; zero for hard-clamped channels, whose precision is
   infinite and not a differentiable quantity).
 
-Throws if the solve did not converge, as `implicit_pullback` does. For a [`ProxDM`](@ref)
+Throws if the solve did not converge or reached an unstable root, as `implicit_pullback` does
+(for [`ImplicitProx`](@ref)). For a [`ProxDM`](@ref)
 inversion the adjoint is [`prox_pullback`](@ref), and `ps` is `(predictor = 0, prox = ps̄)`: the
 inversion does not read the prior's parameters.
 """
@@ -265,7 +266,7 @@ function _through_orbit(generators, (; pull, shift, orbit), m, roots, ρ, ps, st
 end
 _factor_roots(prox, m, z₀, ρ, ps, st, generators, broken = ()) =
     _implicit_roots(m, z₀, ρ, ps, st, broken; linsolve = prox.linsolve, tol = _resolve_tolerance(prox, m, z₀, ps), maxiters = prox.maxiters,
-                   step = prox.step, nstarts = prox.nstarts, spread = prox.spread, generators)
+                   evidence_ulps = _resolve_ulps(prox), step = prox.step, nstarts = prox.nstarts, spread = prox.spread, generators)
 _some_answer(roots) = isempty(roots) ? throw(ArgumentError(
     "no stable answer found, so the weights of the message are unknown; try more starts or a larger spread")) : roots
 

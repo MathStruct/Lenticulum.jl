@@ -10,6 +10,7 @@
 > fitting and membership checks are recorded in [[fit]]). [[L-SPEC-004 Algebraic Factors Toric and Grassmannian]] is the plan.
 
 > Sources: Sullivant, *Algebraic Statistics*, AMS GSM 194, 2018; Drton, Sturmfels & Sullivant, *Lectures on Algebraic Statistics*, 2009; Sturmfels, *Gröbner Bases and Convex Polytopes*, AMS ULECT 8, 1996; Diaconis & Sturmfels, *Algebraic Algorithms for Sampling from Conditional Distributions*, Ann. Statist. 26(1), 1998; Geiger, Meek & Sturmfels, *On the Toric Algebra of Graphical Models*, Ann. Statist. 34(3), 2006; Lauritzen, *Graphical Models*, 1996; Darroch & Ratcliff, *Generalized Iterative Scaling for Log-Linear Models*, Ann. Math. Statist. 43(5), 1972; Fienberg & Rinaldo, *Maximum Likelihood Estimation in Log-Linear Models*, Ann. Statist. 40(2), 2012; Craciun, Dickenstein, Shiu & Sturmfels, *Toric Dynamical Systems*, J. Symbolic Comput. 44(11), 2009; the factor-level statements are derivations original to this vault; code: `lib/AlgebraicFactors.jl/src/toric.jl`, `fit.jl`; enumeration, tree-BP, closed-form fitting and membership checks in `lib/AlgebraicFactors.jl/test/runtests.jl`.
+> tests: `lib/AlgebraicFactors.jl/test/runtests.jl` (finite models)
 >
 > Bibliography: [[Bibliography#^sullivant2018algebraic|Sullivant 2018]] · [[Bibliography#^drton2009lectures|Drton et al. 2009]] · [[Bibliography#^sturmfels1996grobner|Sturmfels 1996]] · [[Bibliography#^diaconis1998algebraic|Diaconis & Sturmfels 1998]] · [[Bibliography#^geiger2006toric|Geiger et al. 2006]] · [[Bibliography#^lauritzen1996graphical|Lauritzen 1996]] · [[Bibliography#^darroch1972generalized|Darroch & Ratcliff 1972]] · [[Bibliography#^fienberg2012maximum|Fienberg & Rinaldo 2012]] · [[Bibliography#^craciun2009toric|Craciun et al. 2009]]
 >
@@ -74,7 +75,7 @@ Two practical points:
   test (derivation: $\log p_\eta = A^\top\eta - \Lambda(\eta)\mathbf 1$; conversely
   $\log p = A^\top \eta'$ gives $p = p_{\eta'}$, since $p$ sums to one).
 
-## As a factor every slot is exact
+## Exact local sums and statistical fitting
 
 The factor's potential is $\psi_\eta(x) = e^{\langle \eta, a_x\rangle}$ in a graph (the graph's partition
 function normalises), and $p_\eta$ when the factor stands alone as a game. All derivations:
@@ -111,15 +112,15 @@ function normalises), and $p_\eta$ when the factor stands alone as a game. All d
 
 ## Why it is the easy case
 
-Against [[Open Problems in Algebraic Implicit Learning]]:
+Against [[Open Problems in Algebraic Implicit Learning]] and the wider algebraic family:
 
-| problem there | for a toric factor |
+| problem in the algebraic family | for a toric factor |
 |---|---|
-| §1 the real locus may be tiny | the positive part is the image of a parametrisation: nonempty, of dimension $\operatorname{rank}\bar A - 1$ |
-| §2 the $\binom{N+d}{d}$ wall | the support is the columns of $A$, chosen by the model's structure |
-| §4 model selection jumps between manifolds | it is the choice of generators, i.e. classical log-linear model selection; still discrete |
-| §5 approximate vanishing ideals | not needed: the ideal is known |
-| §7 the discriminant | none: $\eta \mapsto p_\eta$ is smooth, and injective modulo the gauge |
+| real locus may collapse ([[Open Problems in Algebraic Implicit Learning]] §"Which real answers survive approximation?") | the positive part is the image of a parametrisation: nonempty, of dimension $\operatorname{rank}\bar A - 1$ |
+| the $\binom{N+d}{d}$ dense-basis wall ([[The Veronese Parametrisation]]) | the support is the columns of $A$, chosen by the model's structure |
+| model selection jumps between manifolds ([[Open Problems in Algebraic Implicit Learning]] §"What should be learned?") | it is the choice of generators, i.e. classical log-linear model selection; still discrete |
+| approximate vanishing ideals ([[Fitting is a Nullspace Problem]]) | not needed: the ideal is known |
+| branch changes and the discriminant ([[Branches and the Discriminant]], [[Open Problems in Algebraic Implicit Learning]] §"What happens at a branch change?") | none: $\eta \mapsto p_\eta$ is smooth, and injective modulo the gauge |
 
 What it does not escape: tables grow exponentially with arity, and Markov bases can be large.
 

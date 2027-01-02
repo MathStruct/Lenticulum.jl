@@ -17,6 +17,9 @@ isdefined(@__MODULE__, :cl_additive) || include(joinpath(@__DIR__, "cluster.jl")
         mg, rep, _, _ = infer!(g, tree_schedule(g), MR_CHAIN_PS, NamedTuple())
         @test rep.converged && rep.sweeps == 1
         @test !rep.exact
+        @test property_status(rep, :fixed_point) === :verified
+        @test property_status(rep, :exact_marginals) === :unknown
+        @test !all_verified(rep) && all_verified(rep, :fixed_point) && !has_violations(rep)
         @test occursin("not exact", rep.reason) && occursin("collapses", rep.reason)
         @test !occursin("does not declare", rep.reason)        # every factor here is declared
         @test chain_err(mg) > 0.005                             # and indeed not the enumerated marginals (0.011)
@@ -27,6 +30,8 @@ isdefined(@__MODULE__, :cl_additive) || include(joinpath(@__DIR__, "cluster.jl")
             g = mr_chain(MixtureReduction(M))
             mg, rep, _, _ = infer!(g, tree_schedule(g), MR_CHAIN_PS, NamedTuple())
             @test !rep.exact && occursin("MixtureReduction", rep.reason)
+            @test property_status(rep, :fixed_point) === :verified
+            @test property_status(rep, :exact_marginals) === :unknown
             # with M = 16 nothing is merged and the marginals are exact: the report is cautious there
             M == 1 && @test chain_err(mg) > 0.1
         end
@@ -38,6 +43,7 @@ isdefined(@__MODULE__, :cl_additive) || include(joinpath(@__DIR__, "cluster.jl")
         psc = cluster_parameters(gc, :all, MR_CHAIN_PS)
         _, rep, _, s = infer!(gc, tree_schedule(gc), psc, NamedTuple())
         @test rep.exact && rep.reason == "tree schedule: one sweep is exact"
+        @test all_verified(rep) && property_status(rep, :exact_marginals) === :verified
         for t in 1:MR_T
             q = moment_match(cluster_marginal(s, gc, :all, Symbol(:x, t), psc))
             @test only(belief_mean(q)) ≈ μe[t] atol = 1e-12
@@ -94,13 +100,16 @@ isdefined(@__MODULE__, :cl_additive) || include(joinpath(@__DIR__, "cluster.jl")
         # the residual checked: the report never claims exactness, nor a one-sweep fixed point
         @test !rep.exact
         @test !(rep.converged && rep.sweeps == 1)
+        @test property_status(rep, :exact_marginals) === :unknown
     end
 
     @testset "iterated schedules never claim exactness" begin
         g = mr_chain(BeliefPropagation())
         _, rep, _, _ = infer!(g, SequentialSchedule(all_tasks(g)), MR_CHAIN_PS, NamedTuple())
         @test !rep.exact
+        @test property_status(rep, :fixed_point) === :verified && property_status(rep, :exact_marginals) === :unknown
         _, rep, _, _ = infer!(g, tree_schedule(g), MR_CHAIN_PS, NamedTuple(); damping = 0.3)
         @test !rep.exact
+        @test property_status(rep, :fixed_point) === :verified && property_status(rep, :exact_marginals) === :unknown
     end
 end

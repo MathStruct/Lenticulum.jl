@@ -40,7 +40,7 @@ $$
 D_v L=\partial_\theta L\,v-p^\top Bv.
 $$
 
-Indeed substitute the adjoint into $\nabla_h L^\top\dot h$. Two adjoints differ by an element of $\ker J^\top$, orthogonal to $Bv$. This calculation assumes a differentiable branch. It cannot prove one exists or that the derivative agrees across distinct representatives. At rank changes even a pseudoinverse may jump.
+Indeed substitute the adjoint into $\nabla_h L^\top\dot h$. Two adjoints differ by an element of $\ker J^\top$, orthogonal to $Bv$. This calculation assumes a differentiable branch. It cannot prove one exists or that the derivative agrees across distinct representatives. At rank changes even a pseudoinverse may jump. [[Observable Derivatives at Constant Rank]] gives existence and agreement of the representatives if the rank is constant.
 
 For a small positive singular value $\sigma_j$ with left and right vectors $u_j,v_j$, the contribution to $CJ^\dagger B$ is $(Cv_j)(u_j^\top B)/\sigma_j$. Track both couplings before rejecting a large state. Scaling and units affect these numbers.
 

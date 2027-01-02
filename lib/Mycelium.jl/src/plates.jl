@@ -152,7 +152,8 @@ function plate!(template, b::GraphBuilder, name::Symbol, n::Integer; weight::Rea
             throw(ArgumentError("replica $(p.index) of plate :$name does not have replica 1's nodes and edges \
                                  (the same names, channels, directions, couplings and shared nodes, in order)"))
     end
-    cols(f) = reshape(reduce(vcat, map(f, reps); init = Int[]), length(f(r)), n)
+    # without `init`, which would copy the whole array once per replica (I32: 40 s for 10⁵ replicas)
+    cols(f) = reshape(reduce(vcat, map(f, reps)), length(f(r)), n)
     pl = Plate(name, n, cols(p -> p.vids), cols(p -> p.fids), cols(p -> p.eids), w)
     push!(b.plates, pl)
     return pl
@@ -406,7 +407,8 @@ function _group_plan(g::FactorGraph, grp::Vector{MessageTask}, index::EdgeMessag
     return _GroupPlan(identity.(factors), first.(l1), edges, target, rows, any(t -> g.edges[t.edge].detach, grp), ep,
                       tied ? nothing : [h.params for h in nodes])
 end
-tasks(s::PlateSchedule) = reduce(vcat, s.groups; init = MessageTask[])
+# without `init`, which would copy the tasks once per group
+tasks(s::PlateSchedule) = isempty(s.groups) ? MessageTask[] : reduce(vcat, s.groups)
 
 """
     plate_schedule(g, replica_tasks; plate = nothing) -> PlateSchedule

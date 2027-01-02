@@ -90,6 +90,15 @@ means. Root convergence is a residual statement and can be reported at an
 unstable point. The Steihaug step searches the Krylov space generated from the
 model gradient, which can miss a negative-curvature direction orthogonal to it.
 
+## Stopping norms (Q58)
+
+One residual norm cannot tell rounding on one coordinate from an error on another. An optional callback `stopping_norms(U, R, cols)` returns the
+norm that decides instead: in the convergence test, in the line search, and in the comparison that replaces the merit ratio near its rounding
+floor. The last two matter as much as the first: where the rounding of one coordinate dominates $\lVert r\rVert$, progress on the others is invisible in it.
+The tolerance and its scale are unchanged, the report holds $\lVert r\rVert$ and can show a converged column above the bound, and a column whose residual
+norm is not finite keeps that norm. Without the callback every decision uses the residual norm, as before. VariationalDiffusion's
+callback is described in [[implicit]] §10. Test: `lib/ImplicitSolvers.jl/test/descent.jl`, "Q58 stopping norms".
+
 ## The cache interface (Q11b)
 
 `init(ColumnRoots(problem, U0), alg; tol, maxiters)` checks the options and keeps the problem;

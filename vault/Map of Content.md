@@ -22,6 +22,9 @@ What a factor is, independent of any family: channels, polarity, energies, inver
 - [[Objectives and Owners in Statistical Games]] — how control of parameter blocks changes the solution concept and solver
 - [[Universal Approximation by Switching Quadratics]] — what convex overlays preserve and why common-curvature switches suffice on compact sets
 - [[Morse-Bott Critical Manifolds]] — a local normal form and residual bounds when a whole manifold is stationary
+- [[Invariant Relations and Equivariant Queries]] — why transforming the evidence transforms the solution set, and when no point selector works
+- [[Regular Branches Under Approximation]] — root and derivative stability on a regular tube
+- [[Residual Measures and Branch Weights]] — when equivalent constraints induce different laws
 - [[Scalar and Multivariate Energy]] — the design decision that is ours, not the paper's: two energies, and the chain rule adapted to the multivariate one
 - [[AutoBayes Examples as Factor Graphs]] — Appendix A, worked through
 - [[AutoBayes to Lenticulum]] — the full naming dictionary paper → Julia
@@ -40,13 +43,16 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[Beliefs]] — what travels on an edge: [[Trivial Belief]], [[Dirac Belief]], [[Gaussian Belief]], [[Sample Belief]], [[Categorical Belief]], [[Mixture Belief]], and how they pool (`combine`)
 - [[Belief Algebra]] — every other operation (addition, mixture, logic, projection, tempering) as a factor whose messages are the operation; what exists, what is missing, what to build first
 - [[Exchanging Beliefs Between Frozen Models]] — learning an interface from paired evidence (F18)
+- [[Gluing Models with a Shared Prior]] — when two models with a shared variable have a joint law, when a posterior supplies a likelihood, and why cycles need more (V125)
 - [[Messages are Inversions]] — a factor → variable message is $c'_\pi$; both exclusion principles
 - [[Polarity Resolution]] — target + available messages → a `Polarity`; the two legality checks
 - [[Schedules]] — the schedule zoo; tree exactness; pruning by edge direction
 - [[The Linear Gaussian Chain]] — the worked example: GTSAM's `OdometryExample`, exact marginals against the joint information matrix, and what this library is *not*
 - [[Bethe Free Energy]] — Theorem 23 generalised to graphs; energies add, entropies get a counting correction
 - [[Loopy Message Passing]] — what breaks off a tree, and the monodromy problem
+- [[Errors of Approximate Elimination]] — separate bounds for cutting loops and for merging messages, and converged beliefs that are wrong
 - [[Implicit Differentiation Modulo Latent Symmetries]] — solve in normal directions and test when the observable gradient is unique
+- [[Observable Derivatives at Constant Rank]] — which derivatives of an observable survive a hidden state that is not unique, and how they fail where the rank changes (V129)
 - [[Latent Variables and Identifiable Answers]] — when singular hidden states still give unique answers and gradients
 - [[Square-Root Factors and Gaussian Branches]] — training coordinates, conditional Gaussian solves and branch evidence
 - [[Curvature of Soft Switches]] — when a small matrix certifies negative and zero curvature
@@ -95,6 +101,8 @@ what the learner can represent, and what does not work yet. Code: `VariationalDi
 - [[ProxDM and Proximal Alternatives]] — [[ImplicitREDDiff]] ends: *"Alternatively use [ProxDM](https://arxiv.org/pdf/2507.08956) to achieve a prox."* This note is what that alternative is, and how the whole family of diffusion-based inverse
 - [[RED-Diff as a Statistical Game]] — Implemented in `lib/VariationalDiffusion.jl/src/reddiff.jl`; see [[reddiff]].
 - [[Energies on Embeddings]] — when an energy on an embedding is a density on the data: the determinant of the encoder, or a reference law
+- [[Geometry and Mass of a Relation]] — zero set, ridge and mass along a relation: what a change of the residual or of the energy leaves alone, the volume correction, and where crossings break it
+- [[Separate Support and Density]] — an experiment: a residual for where the relation is and an energy for its mass, against one energy for both
 - [[Training Energy-Based Models]] — Song & Kingma, Du & Mordatch. Two of the three standard EBM training methods are already implemented here under other names: score matching is `VariationalDiffusion`, NCE is `AdversarialFactors.RatioFactor` — and NCE with a known noise distribution is the `belief_logdensity` [[messages]] §1 has always wanted
 - [[Why Learned Relations Do Not Collapse]] — how each learnable factor family avoids (or does not avoid) learning a relation that holds everywhere: normalisation in the data channels, the `output` option, log partitions, comparison; what is guarded and what is not (the DEQ)
 
@@ -117,6 +125,7 @@ Design notes that cut across the paths.
 
 - [[Backward Signatures]] — the backward pass at solver, factor and graph level: forward arguments + forward result + cotangent; `rrule`s on top (the solver's is built); unrolled vs adjoint message passing
 - [[Composing Stochastic Factors]] — what the experiments of the branch `experiment-qm` showed: wiring, not depth, buys expressivity; the diffusion bound pins switching chains; learning needs exact blocks and mean-field iteration
+- [[Evidence Provenance in Composition]] — what a frozen model declares about its messages, and what comparing the declarations can and cannot show (I56)
 - [[Extending Mycelium]] — the plan: a free energy per message rule, plates, rule-aware schedules, EP and mixture reduction, cluster nodes, structure edits
 - [[Formal Verification in Lean]] — which of the vault's theorems are proved in Lean (`lean/`), how each differs from its note, and why that does not verify the Julia code
 - [[Parallelism and Compilation]] — parallelism, GPUs and XLA/MLIR in a *dynamic* SLAM setting. There is no junction tree and no parallelism today; a sweep is quadratic in the number of factors (measured); and the compile-vs-dynamic tension dissolves if you compile the factor types, not the graph
@@ -137,6 +146,9 @@ Design notes that cut across the paths.
 - [[Specifications]] — `L-SPEC-nnn`: contracts precise enough to test against, starting with [[L-SPEC-001 The Factor Interface]]
 - [[Feature Backlog]] — every feature still to implement, with its source, its motivation and a proposed priority
 - [[Small Adversarial Cases for Relational Models]] — analytic checks for RQ-001 through RQ-009, T1 through T13 and editable models
+- [[Training over Queries]] — joint training against training on sampled queries at equal compute, scored on rare evidence
+- [[Observable Error Under Composition]] — the gain of an observable when every factor is slightly wrong, a sparse estimator, and why the coordinate along a contact has none
+- [[Rare Evidence and Shrinking Neighbourhoods]] — conditioning a joint fit on a small ball: smoothing bias, model error, the best rate, and counterexamples
 - [[Research Questions]] — open mathematical questions (`RQ-nnn`)
 
 ## Implementation notes
@@ -147,36 +159,34 @@ off the three paths, [[ImplicitLayers]], [[AdversarialFactors]], [[AlgebraicFact
 
 ## Parked
 
-Notes on families and applications that are not on the three paths. They were not revised in the
-refactor; the code of the three families (`ImplicitLayers`, `AdversarialFactors`, `AlgebraicFactors`)
-is in `lib/` again and passes its tests; it was reviewed by a model in December 2026 ([[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]]), these notes were not. See [[Refactor 2026-11]].
+These notes lie outside the three paths. See [[LP-129 Review of the parked notes]] for review coverage. The packages are in `lib/`.
 
 **Algebraic**
 
-- [[Algebraic Implicit Learners]] — Entry point for the first of the three families in [[Implicit Learners]]: the approximator is an algebraic variety, inference is root finding, and the backward pass is the implicit function theorem (p
-- [[Algebraic Statistics Bridge]] — The observation that makes this whole family more than a curiosity for Lenticulum: conditional independence is a polynomial constraint, so a Bayesian network *is* an algebraic variety, and marginalisa
+- [[Algebraic Implicit Learners]] — Polynomial representations, fitting and local inference.
+- [[Algebraic Statistics Bridge]] — Conditional independence and the limits of fitting arbitrary equations.
 - [[Algebraic versus Geometric Distance]] — Derivation.
 - [[Backpropagation by the Implicit Function Theorem]] — Derivation.
-- [[Branches and the Discriminant]] — The most satisfying concrete grounding in this note set: for an algebraic factor, the abstract latent space $\llbracket c \rrbracket$ of [Definition 1](https://mathstruct.org/CategoryTheory-ML-Wiki/Op
-- [[Composition is Elimination]] — Composing two algebraic factors into one is a Gröbner basis computation.
-- [[Differential Algebra and DAE Factors]] — Where differential algebra genuinely belongs — and it is not backpropagation.
+- [[Branches and the Discriminant]] — Solution branches, the discriminant locus, monodromy and branch weights.
+- [[Composition is Elimination]] — Closure can break associativity.
+- [[Differential Algebra and DAE Factors]] — Hidden constraints, adjoints and parameter identifiability.
 - [[Fitting is a Nullspace Problem]] — Derivation and implementation.
 - [[Grassmann Mixing and Plücker Coordinates]] — Zhang (2025) replaces self-attention by features of the 2-planes spanned by pairs of token states, written in Plücker coordinates.
 - [[Inference as Root Finding]] — The forward pass of an algebraic factor.
 - [[Open Problems in Algebraic Implicit Learning]] — The honest ledger.
 - [[Symbolic Implicit Learning]] — Learn a relation $r(z) = 0$ as a formula: not a polynomial with fixed monomials, not a network, but a short symbolic expression found by search.
-- [[The Algebraic Factor as a Statistical Game]] — Assembling everything into [AutoBayes Definition 20](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) and [Definition 27](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game#
-- [[The Parameter is a Grassmannian]] — Derivation.
+- [[The Algebraic Factor as a Statistical Game]] — A proposed game with explicit branch measures.
+- [[The Parameter is a Grassmannian]] — **Derivation.** The parameter of an algebraic factor is not a matrix; it is a $k$-plane.
 - [[The Veronese Parametrisation]] — The single structural fact that makes the algebraic family tractable: the residual is linear in the parameter.
 - [[Toric Models as Factors]] — A toric model is a discrete exponential family whose sufficient statistics are integer vectors: $p(x) \propto \theta^{a_x}$, a monomial in the parameters.
-- [[Universal Approximation by Nash-Tognoli]] — the original table ([[The Table Revisited]]) claims the implicit analogue of Weierstraß is "compact smooth manifolds via Nash–Tognoli".
+- [[Universal Approximation by Nash-Tognoli]] — Embedded approximation, hypersurface degree bounds and query stability.
 - [[Varieties Ideals and Real Nullstellensatz]] — The minimum algebra needed, and the three places where working over $\mathbb{R}$ — which we must — breaks the textbook complex picture.
 
 **Equilibrium**
 
 - [[DEQ as a Relation]] — A deep equilibrium model is defined by a relation and shipped as a function.
 - [[NeuralODE as an Invertible Factor]] — A continuous ODE flow is invertible wherever its solution is unique in both directions.
-- [[The Equilibrium Family]] — Entry point for the second of the three [[Implicit Learners]] families, implemented in `lib/ImplicitLayers.jl`.
+- [[The Equilibrium Family]] — Fixed points, flows and uncertainty.
 
 **AdversarialFactors**
 
@@ -186,14 +196,15 @@ is in `lib/` again and passes its tests; it was reviewed by a model in December 
 **Applications**
 
 - [[Climate and Dynamical Systems]] — Data assimilation is factor-graph inference with different vocabulary, an enormous state, and a sixty-year head start.
+- [[Electrical Impedance Tomography]] — A proposed forward, inverse and missing-data benchmark.
 - [[Energy Markets and Power Grids]] — The domain where the physics and the economics are both networks of constraints, and where the standard method is already a factor graph under another name.
-- [[Language Models]] — a product of diffusion experts, not a mixture; why the framing clarifies and the machinery does not
+- [[Language Models]] — Products, mixtures and agreement diagnostics.
 - [[Metabolomics and Proteomics]] — Where the exact relation is stoichiometry, the system is famously underdetermined, and a posterior therefore says something a point estimate structurally cannot.
 - [[Molecular Dynamics]] — The domain where the energy-based reading is not an analogy — a force field already *is* a sum of local energy terms over a graph, which is [[Energy-Based Factor Graphs]] §1 written in chemistry.
 - [[Trading and Financial Markets]] — The domain where the residual is the product.
 
 **Comparisons**
 
-- [[Geometric Deep Learning and Physical Laws]] — equivariance constrains the map, a law constrains the configuration; $\dot x=-x$ is equivariant and conserves nothing. The measured case: direct-force equivariant potentials are unstable in MD (Bigi–Langer–Ceriotti, ICML 2025). And the converse — this project has no equivariance
+- [[Geometric Deep Learning and Physical Laws]] — Geometric deep learning builds the **symmetry** of a physical problem into a network.
 - [[ModelingToolkit as an Acausal Relation]] — the other bridge: MTK is the implicit column of the original table ([[The Table Revisited]]) minus the probability; Willems' behaviors; why MTK's incidence graph *is* a factor graph, and why MTK solves where Mycelium propagates
 - [[Prolog and Logic Programming]] — "the Prolog of machine learning", scored honestly. Modes are polarities exactly; Prolog is the *boolean* semiring of the same framework; and the shortfall is one thing — schemas versus ground instances

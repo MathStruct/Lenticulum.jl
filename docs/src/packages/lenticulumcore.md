@@ -153,6 +153,13 @@ Modules = [LenticulumCore]
 Pages = ["statistical_game.jl"]
 ```
 
+### Report property checks
+
+```@autodocs
+Modules = [LenticulumCore]
+Pages = ["checks.jl"]
+```
+
 ### Everything else
 
 ```@autodocs

@@ -889,7 +889,7 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::ResidualSchedule, @nospe
         end
         _save_residual_memory!(sched, s, g, parameters, result, damping, h, deps)
     end
-    return maxres, result
+    return (h.nans > 0 ? oftype(maxres, NaN) : maxres), result
 end
 
 # The full scan the queue replaced: every task probed before each commit, O(tasks²) evaluations per
@@ -901,8 +901,10 @@ function _residual_sweep_scan!(s::MessageStore, g::FactorGraph, sched::ResidualS
     isempty(ts) && return 0.0, st
     nsteps = min(sched.maxtasks, length(ts))
     maxres = 0.0
+    nans = false            # whether the last scan met a NaN, reported like the queue's `h.nans > 0`
     ps, st = _indexed(ps), _statebuffer(st)
     for _ in 1:nsteps
+        nans = false
         best_idx = 0
         best_res = -1.0
         best_age = typemax(Int)
@@ -912,6 +914,7 @@ function _residual_sweep_scan!(s::MessageStore, g::FactorGraph, sched::ResidualS
             # chosen on the primal value: a dual breaks ties by its partials, and the
             # tangents must not choose the order of the updates (LP-053 F1)
             res = _primal(res)
+            nans |= isnan(res)
             age = _task_age(s, t)
             if res > best_res || (res == best_res && age < best_age)
                 best_idx = i
@@ -925,19 +928,30 @@ function _residual_sweep_scan!(s::MessageStore, g::FactorGraph, sched::ResidualS
         maxres = max(maxres, res)
         best_res == 0.0 && break
     end
-    return maxres, _tree(st)
+    return (nans ? oftype(maxres, NaN) : maxres), _tree(st)
 end
 
 """
-    ConvergenceReport(converged, sweeps, residual, reason, exact = false)
+    ConvergenceReport(converged, sweeps, residual, reason, exact = false, checks = ...)
 
 What [`propagate!`](@ref) reports. `converged == false` is not an error — on a loopy graph it
 is the expected outcome, and callers must decide whether to trust the marginals.
 
 `exact` says that the marginals are the model's exact marginals, not only a fixed point. Only a
-tree schedule's single sweep claims it, and only when nothing on the way approximated (P13,
-[`exact_messages`](@ref)); `reason` then says "one sweep is exact", and otherwise names what
-approximated. An iterated schedule never claims it.
+tree schedule's single sweep on a tree claims it, and only when nothing on the way approximated
+(P13, [`exact_messages`](@ref)); `reason` then says "one sweep is exact", and otherwise names what
+approximated. An iterated schedule never claims it. It allows for rounding by an estimate, not a bound:
+a variance or precision that a message itself has lost, below about `16n·eps` of its largest one, goes
+unnoticed, and so do two relations blind to directions that close (`rounding.md`, "What it does not do").
+
+`checks` (`Vector{PropertyCheck}`, Q63) records what was checked and with which method, tolerance,
+evidence source, assumptions and reason, for `:fixed_point` and `:exact_marginals`. Read them
+with [`property_checks`](@ref), [`property_check`](@ref), [`property_status`](@ref),
+[`all_verified`](@ref), [`has_violations`](@ref) and [`properties_with_status`](@ref). On an
+inexact fixed point (a collapsed mixture, `MixtureReduction`, an undeclared factor, or a
+converged iterated schedule), `:fixed_point` is `:verified` while `:exact_marginals` stays
+`:unknown`. When `residual` is nonfinite (for example no `belief_distance` method) or
+`maxsweeps == 0`, `:fixed_point` stays `:unknown`.
 
 `residual` is a `Float64`. Under ForwardDiff the sweeps' residuals are dual numbers; the report
 holds their primal value, and convergence is decided on it (I23).
@@ -948,14 +962,77 @@ struct ConvergenceReport
     residual::Float64
     reason::String
     exact::Bool
+    checks::Vector{PropertyCheck}
     # The residual is a diagnostic, not a value to differentiate: under ForwardDiff the sweeps'
     # residuals are dual numbers, and the report keeps their primal value (I23).
-    ConvergenceReport(converged, sweeps, residual, reason, exact = false) =
-        new(converged, sweeps, Float64(_primal(residual)), reason, exact)
+    function ConvergenceReport(converged, sweeps, residual, reason, exact = false,
+                               checks::Union{Nothing,Vector{PropertyCheck}} = nothing)
+        conv = Bool(converged)
+        ex = Bool(exact)
+        res = Float64(_primal(residual))
+        rsn = String(reason)
+        cs = checks === nothing ? _default_convergence_checks(conv, res, rsn, ex) : checks
+        return new(conv, Int(sweeps), res, rsn, ex, cs)
+    end
 end
+
+Base.:(==)(a::ConvergenceReport, b::ConvergenceReport) =
+    a.converged == b.converged && a.sweeps == b.sweeps && isequal(a.residual, b.residual) &&
+    a.reason == b.reason && a.exact == b.exact && a.checks == b.checks
+Base.hash(r::ConvergenceReport, h::UInt) =
+    hash(r.checks, hash(r.exact, hash(r.reason, hash(r.residual, hash(r.sweeps,
+        hash(r.converged, hash(:ConvergenceReport, h)))))))
+
+LenticulumCore.property_checks(r::ConvergenceReport) = r.checks
+
+function _default_convergence_checks(converged::Bool, res::Float64, reason::String, exact::Bool)
+    contradictory_res = converged && !isfinite(res)
+    fp_status = contradictory_res ? :unknown : (converged ? :verified : (isfinite(res) ? :violated : :unknown))
+    fp_reason = if contradictory_res
+        "manual report claims converged with nonfinite residual ($res); fixed point is unknown"
+    elseif !isempty(reason)
+        reason
+    elseif converged
+        "manual report marked converged"
+    elseif isfinite(res)
+        "manual report marked not converged (residual = $res)"
+    else
+        "manual report has nonfinite residual ($res); convergence unknown"
+    end
+    ex_status = (exact && converged && isfinite(res)) ? :verified : :unknown
+    ex_reason = if ex_status === :verified
+        "manual report marked exact"
+    elseif exact && !converged
+        "manual report claims exact while not converged; marginal exactness is unknown"
+    elseif exact && !isfinite(res)
+        "manual report claims exact with nonfinite residual ($res); marginal exactness is unknown"
+    else
+        "marginal exactness not verified by manual report"
+    end
+    return PropertyCheck[
+        PropertyCheck(:fixed_point, fp_status; method = :manual_report, tolerance = nothing,
+                      evidence = :caller_report,
+                      assumptions = "status taken from caller-constructed ConvergenceReport",
+                      reason = fp_reason),
+        PropertyCheck(:exact_marginals, ex_status; method = :manual_report, tolerance = nothing,
+                      evidence = :caller_report,
+                      assumptions = "exact flag taken from caller-constructed ConvergenceReport",
+                      reason = ex_reason),
+    ]
+end
+
 Base.show(io::IO, r::ConvergenceReport) = print(io,
     "ConvergenceReport(", r.converged ? "converged" : "NOT converged",
     " after ", r.sweeps, " sweep(s), residual ", r.residual, "; ", r.reason, ")")
+
+function Base.show(io::IO, ::MIME"text/plain", r::ConvergenceReport)
+    show(io, r)
+    for c in r.checks
+        println(io)
+        _show_check_line(io, c)
+    end
+    return nothing
+end
 
 # One tree sweep is a fixed point when every message depends on upstream messages only: belief
 # propagation and MixtureReduction() nodes whose messages do not read the target's cavity.
@@ -1038,15 +1115,25 @@ end
 
 Run the schedule to convergence, or to `maxsweeps`.
 
-For a [`TreeSchedule`](@ref) without damping, on a graph of [`BeliefPropagation`](@ref) and
-[`MixtureReduction`](@ref) nodes whose messages do not read the target's cavity
-([`message_uses_cavity`](@ref)), one sweep is enough: it is the fixed point, and the loop stops
-after one. The report calls it **exact** (`report.exact`) only when nothing approximated: every
-node that sends a message declares [`exact_messages`](@ref), none is a `MixtureReduction` node, and
-no factor received a mixture on one edge and sent on another (it collapses the mixture to its
-moments); otherwise `reason` names each of these. [`ExpectationPropagationRule`](@ref) and
-[`MeanField`](@ref) messages also depend on the target's side, so such graphs are iterated. With damping a tree schedule is iterated and checked like any
-other, since a damped sweep keeps part of each previously stored message. For loopy graphs there is no guarantee: see `Loopy Message Passing.md`.
+For a [`TreeSchedule`](@ref) (or [`ChainSchedule`](@ref) / grouped tree schedule) without
+damping, on an acyclic graph (tree or forest) whose schedule covers every legal task in valid
+dependency order and whose nodes use [`BeliefPropagation`](@ref) or [`MixtureReduction`](@ref)
+without reading the target's cavity ([`message_uses_cavity`](@ref)), one sweep is enough: it is
+the fixed point (provided every stored message is finite), and the loop stops after one. A
+hand-built `TreeSchedule` on a loopy graph, or one that omits tasks or orders them against
+dependencies, is iterated and checked instead. The report calls it **exact** (`report.exact`)
+only when nothing approximated: every node that sends a message declares [`exact_messages`](@ref),
+none is a `MixtureReduction` node, no factor received a mixture on one edge and sent on
+another (it collapses the mixture to its moments), and rounding is estimated to have moved no Gaussian
+mean by more than $(_ROUNDING_TOL) of its standard deviations and no covariance by more than that
+fraction; otherwise `reason` names each of these. A message whose rounding is not estimated (neither
+Gaussian, categorical nor a small mixture) also leaves exactness unknown. Lost digits also give a warning, once per graph. That
+matters when a noise is very small beside other uncertainty or beside the values themselves
+(`rounding.md`); [`kalman_smoother`](@ref) or a wider number type helps there.
+[`ExpectationPropagationRule`](@ref) and [`MeanField`](@ref) messages also depend on the target's
+side, so such graphs are iterated. With damping a tree schedule is iterated and checked like any
+other, since a damped sweep keeps part of each previously stored message. For loopy graphs there
+is no guarantee: see `Loopy Message Passing.md`.
 
 `damping ∈ [0,1)` mixes each new message with the previous one
 (`0` = none, higher = more inertia), the standard remedy for oscillation. Damping only
@@ -1078,13 +1165,132 @@ then the floor for parameters near zero, and `tol = 0` makes the criterion purel
 # The keyword checks of `propagate!`, shared with `init(::InferenceProblem, ...)` (C3: a cache is
 # checked when it is made, not at its first solve).
 function _check_propagate(tol, rtol, damping, criterion)
-    0 <= damping < 1 || throw(ArgumentError("damping must be in [0, 1); got $damping"))
+    d = _primal(damping)
+    isfinite(d) && 0 <= d < 1 || throw(ArgumentError("damping must be in [0, 1); got $damping"))
     criterion in (:messages, :marginals) || throw(ArgumentError("criterion must be :messages or :marginals"))
-    # Checked only for the relative criterion: the absolute one keeps its old behaviour, where
-    # `tol = 0` runs to `maxsweeps` unless a sweep changes nothing (MyceliumLearning's adjoint tests).
-    rtol >= 0 || throw(ArgumentError("rtol must be non-negative; got $rtol"))
-    rtol > 0 && !(tol >= 0) && throw(ArgumentError("with rtol > 0, tol must be non-negative; got $tol"))
+    # Reject NaN / +Inf tolerances and negative rtol. Negative absolute tol with rtol == 0 is
+    # kept for callers forcing a fixed sweep count (e.g. parallel_flooding.jl), and produces
+    # `:fixed_point => :unknown` rather than claiming convergence or a bound violation.
+    t = _primal(tol)
+    rt = _primal(rtol)
+    isfinite(rt) && rt >= 0 || throw(ArgumentError("rtol must be finite and non-negative; got $rtol"))
+    (isnan(t) || t == Inf) && throw(ArgumentError("tol must not be NaN or Inf; got $tol"))
+    rt > 0 && !(isfinite(t) && t >= 0) && throw(ArgumentError("with rtol > 0, tol must be finite and non-negative; got $tol"))
     return nothing
+end
+
+# An undirected bipartite graph is a forest (acyclic) iff |V| + |F| - |E| == number of components.
+function _is_acyclic(g::FactorGraph)
+    nv, nf = nvariables(g), nfactors(g)
+    nv + nf == 0 && return true
+    seen = falses(nv + nf)
+    comps = 0
+    queue = Int[]
+    for start in 1:(nv + nf)
+        seen[start] && continue
+        comps += 1
+        seen[start] = true
+        empty!(queue)
+        push!(queue, start)
+        qi = 1
+        while qi <= length(queue)
+            u = queue[qi]; qi += 1
+            if u <= nv
+                for ei in g.edges_of_variable[u]
+                    w = nv + g.edges[ei].factor
+                    if !seen[w]; seen[w] = true; push!(queue, w); end
+                end
+            else
+                for ei in g.edges_of_factor[u - nv]
+                    w = g.edges[ei].variable
+                    if !seen[w]; seen[w] = true; push!(queue, w); end
+                end
+            end
+        end
+    end
+    return nv + nf - nedges(g) == comps
+end
+
+# Whether `sched` is a valid one-sweep tree schedule on `g`: `g` is acyclic, every task is legal,
+# every task runs only after all other legal incoming messages to its source node, and every legal
+# task of `g` is executed.
+function _valid_tree_schedule(sched::AbstractSchedule, g::FactorGraph)
+    _is_acyclic(g) || return false
+    ne = nedges(g)
+    sent_tv = falses(ne)
+    sent_tf = falses(ne)
+    for t in tasks(sched)
+        (1 <= t.edge <= ne && islegal(g, t)) || return false
+        e = g.edges[t.edge]
+        if t.kind === :to_factor
+            for e2 in g.edges_of_variable[e.variable]
+                e2 == t.edge && continue
+                emits(g.edges[e2].direction) && !sent_tv[e2] && return false
+            end
+            sent_tf[t.edge] = true
+        else
+            for e2 in g.edges_of_factor[e.factor]
+                e2 == t.edge && continue
+                absorbs(g.edges[e2].direction) && !sent_tf[e2] && return false
+            end
+            sent_tv[t.edge] = true
+        end
+    end
+    for ei in 1:ne
+        d = g.edges[ei].direction
+        emits(d) && !sent_tv[ei] && return false
+        absorbs(d) && !sent_tf[ei] && return false
+    end
+    return true
+end
+
+# Whether a schedule updates every message of `g` that something reads. A mean-field node reads marginals, not
+# the messages sent to it (`_dependents!`), so those may be left out, as `hybrid_schedule` does. Every schedule is
+# asked for its `tasks`, whatever its type, since each can be built by hand; one without a method is not known to
+# cover the graph. A ResidualSchedule draws from all tasks (`_max_pending` checks a partial one). This decides
+# what `:fixed_point` can claim, not `converged`: a hand-written sweep may leave out messages that an earlier
+# sweep has set, such as those of the data (L-013).
+_covers_all_tasks(::ResidualSchedule, ::FactorGraph) = true
+function _covers_all_tasks(sched::AbstractSchedule, g::FactorGraph)
+    applicable(tasks, sched) || return false
+    ne = nedges(g)
+    seen_tv = falses(ne)
+    seen_tf = falses(ne)
+    for t in tasks(sched)
+        (1 <= t.edge <= ne && islegal(g, t)) || continue
+        t.kind === :to_variable ? (seen_tv[t.edge] = true) : (seen_tf[t.edge] = true)
+    end
+    for ei in 1:ne
+        d = g.edges[ei].direction
+        emits(d) && !seen_tv[ei] && return false
+        absorbs(d) && !seen_tf[ei] && !(g.factors[g.edges[ei].factor].rule isa MeanField) && return false
+    end
+    return true
+end
+
+# Finite-value sanity check on beliefs stored after a one-sweep tree pass (catches NaN beliefs).
+# Zero-probability categorical entries and zero-weight mixture components legitimately have logp = -Inf,
+# so log-space vectors allow -Inf as long as no entry is NaN/+Inf and at least one entry is finite.
+_valid_logp(v) = !isempty(v) &&
+    all(x -> (p = _primal(x); !isnan(p) && p != Inf), v) &&
+    any(x -> isfinite(_primal(x)), v)
+_belief_finite(::Any) = true
+_belief_finite(b::LenticulumCore.GaussianBelief) =
+    all(x -> isfinite(_primal(x)), b.η) && all(x -> isfinite(_primal(x)), b.Λ)
+_belief_finite(b::LenticulumCore.DiracBelief) = all(x -> isfinite(_primal(x)), b.value)
+_belief_finite(b::LenticulumCore.CategoricalBelief) = _valid_logp(b.logp)
+_belief_finite(b::LenticulumCore.ExtendedGaussian) =
+    all(x -> isfinite(_primal(x)), b.μ) && all(x -> isfinite(_primal(x)), b.Σ) &&
+    all(x -> isfinite(_primal(x)), b.D)
+_belief_finite(b::LenticulumCore.MixtureBelief) =
+    _valid_logp(b.logw) && all(_belief_finite, b.components)
+
+function _all_messages_finite(s::MessageStore, g::FactorGraph)
+    for ei in 1:nedges(g)
+        has_to_variable(s, ei) && !_belief_finite(_belief(s.to_variable, ei)) && return false
+        has_to_factor(s, ei) && !_belief_finite(_belief(s.to_factor, ei)) && return false
+    end
+    return true
 end
 
 function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps, st;
@@ -1092,18 +1298,54 @@ function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps
                     record = nothing, criterion::Symbol = _default_criterion(sched))
     _check_propagate(tol, rtol, damping, criterion)
     _check_parameter_keys(g, ps)
-    # Undamped, one tree sweep is exact when no message reads the target's cavity. Damping keeps
-    # part of each stored message, so from a warm start one sweep is not the fixed point: iterate
-    # and check like any schedule.
-    if _one_sweep(sched) && iszero(damping) && _tree_exact(g)
-        _, st = sweep!(s, g, sched, ps, st; damping)
+    # Undamped, one tree sweep is exact when the graph is acyclic, the schedule covers every legal
+    # task in valid dependency order, and no message reads the target's cavity. Damping keeps part
+    # of each stored message, and an incomplete, misordered or loopy TreeSchedule has no one-sweep
+    # guarantee: iterate and check like any schedule.
+    if _one_sweep(sched) && iszero(damping) && _tree_exact(g) && _valid_tree_schedule(sched, g)
+        lost = Threads.Atomic{Bool}(false)               # set by a sweep that saw its own digits go (`_chain_warn`)
+        _, st = Base.ScopedValues.with(() -> sweep!(s, g, sched, ps, st; damping), _SWEEP_LOST => lost)
+        sname = nameof(typeof(sched))
+        if !_all_messages_finite(s, g)
+            fp = PropertyCheck(:fixed_point, :unknown; method = :tree_sweep, tolerance = 0.0,
+                evidence = :message_store,
+                assumptions = "acyclic tree graph, undamped one-sweep schedule ($sname); stored messages must be finite",
+                reason = "one tree sweep produced nonfinite message parameters; fixed point cannot be verified")
+            ex = PropertyCheck(:exact_marginals, :unknown; method = :exact_messages_audit,
+                tolerance = nothing, evidence = :graph_and_store,
+                assumptions = "tree exactness requires finite messages",
+                reason = "nonfinite message parameters after tree sweep; marginal exactness is unknown")
+            return ConvergenceReport(false, 1, NaN,
+                "tree schedule: nonfinite message parameters after one sweep", false,
+                PropertyCheck[fp, ex]), st
+        end
         why = _inexact_reasons(s, g)
-        isempty(why) && return ConvergenceReport(true, 1, 0.0, "tree schedule: one sweep is exact", true), st
+        # exact in exact arithmetic is not enough (LP-130)
+        rounding = _rounding_reason(s, g, lost[], _chain_edges(sched))
+        rounding === nothing || push!(why, rounding)
+        fp = PropertyCheck(:fixed_point, :verified; method = :tree_sweep, tolerance = 0.0,
+            evidence = :graph_structure,
+            assumptions = "acyclic graph, complete dependency-ordered undamped schedule ($sname), BeliefPropagation/MixtureReduction without cavity-reading messages, finite messages",
+            reason = "one undamped tree sweep reaches the message fixed point")
+        if isempty(why)
+            ex = PropertyCheck(:exact_marginals, :verified; method = :exact_messages_audit,
+                tolerance = _ROUNDING_TOL, evidence = :graph_and_store,
+                assumptions = "acyclic topology, valid one-sweep schedule, undamped BeliefPropagation, all emitting factors declare exact_messages, no collapsed MixtureBelief; assumes declared factors are exact on encountered input beliefs; the tolerance bounds the estimated rounding (a mean in its standard deviations, a covariance relative), which does not see what a message itself has dropped as zero",
+                reason = "tree schedule: one sweep is exact")
+            return ConvergenceReport(true, 1, 0.0, "tree schedule: one sweep is exact", true,
+                PropertyCheck[fp, ex]), st
+        end
+        joined = join(why, "; ")
+        ex = PropertyCheck(:exact_marginals, :unknown; method = rounding === nothing ? :exact_messages_audit : :rounding_estimate,
+            tolerance = rounding === nothing ? nothing : _ROUNDING_TOL, evidence = :graph_and_store,
+            assumptions = "tree exactness requires exact_messages on every emitting factor, no MixtureReduction, no collapsed MixtureBelief, and an estimated rounding below the tolerance",
+            reason = "one sweep is a fixed point, but exact marginals are not verified: " * joined)
         return ConvergenceReport(true, 1, 0.0,
-            "tree schedule: one sweep is the fixed point, not exact: " * join(why, "; "), false), st
+            "tree schedule: one sweep is the fixed point, not exact: " * joined, false,
+            PropertyCheck[fp, ex]), st
     end
     rtol > 0 || return _iterate!(s, g, sched, ps, st, maxsweeps, tol, nothing, damping, record, criterion)
-    t = (Float64(tol), Float64(rtol))
+    t = (Float64(_primal(tol)), Float64(_primal(rtol)))
     return Base.ScopedValues.with(_RELATIVE_TOL => t) do
         _iterate!(s, g, sched, ps, st, maxsweeps, tol, t, damping, record, criterion)
     end
@@ -1115,7 +1357,8 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
     res = Inf
     margs = criterion === :marginals ? _all_marginals(s, g) : nothing
     quiet = 0           # consecutive sweeps whose residual met the bound (I22)
-    bound = rel === nothing ? tol : 1
+    bound = rel === nothing ? _primal(tol) : 1.0
+    sweeps_budget = max(0, maxsweeps)
     # A residual sweep with `maxtasks` below the number of tasks commits only part of the
     # messages, possibly only messages to factors, so quiet marginals say nothing about the rest
     # (I24, LP-052). Under `:marginals` it must also leave every pending message residual within
@@ -1124,7 +1367,7 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
     # The sweep's own updates can raise residuals after that (LP-054 F1), so the stop is checked
     # against the queue's current top or with one scan of every task.
     partial = criterion === :marginals && sched isa ResidualSchedule && sched.maxtasks < length(all_tasks(g))
-    for i in 1:maxsweeps
+    for i in 1:sweeps_budget
         res, st = sched isa ResidualSchedule ?
             sweep!(s, g, sched, ps, st; damping, record) : sweep!(s, g, sched, ps, st; damping)
         pending = _primal(res)
@@ -1136,10 +1379,10 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
             margs = new
         end
         # Convergence is decided on the primal value: a dual's comparisons break ties by its
-        # partials, and the report holds a Float64 (I23).
+        # partials, and the report holds a Float64 (I23). Nonfinite residuals never converge.
         res = _primal(res)
         partial && (res = max(res, pending))
-        quiet = res <= bound ? quiet + 1 : 0
+        quiet = (isfinite(res) && isfinite(bound) && bound >= 0 && res <= bound) ? quiet + 1 : 0
         # A marginal reads only the messages to its variable. A sweep can change messages to
         # factors and leave every marginal as it was (flooding's second sweep from an empty store:
         # the priors have reached the variables, but not yet the factors that pass them on); the
@@ -1149,18 +1392,89 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
             if partial
                 p = _max_pending(s, g, ps, st, damping, sched)
                 res = max(res, p)
-                p <= bound || continue
+                (isfinite(p) && p <= bound) || continue
             end
             what = !partial ? (criterion === :marginals ? "marginals changed, in two sweeps in a row, by less than " : "residual below ") :
                 "marginals changed, in two sweeps in a row, and every pending message residual (partial residual sweeps), by less than "
-            return ConvergenceReport(true, i, res,
-                what * (rel === nothing ? "tol" : "tol + rtol·scale (residual in units of that bound)")), st
+            reason = what * (rel === nothing ? "tol" : "tol + rtol·scale (residual in units of that bound)")
+            checks = _iterated_checks(true, i, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g)
+            return ConvergenceReport(true, i, res, reason, false, checks), st
         end
     end
-    reason = isfinite(res) ? "hit maxsweeps" :
-        "residual is Inf: no `belief_distance` method for these belief types, so convergence \
-         cannot be verified (see messages.md). Ran to maxsweeps rather than claim success."
-    return ConvergenceReport(false, maxsweeps, res, reason), st
+    reason = if sweeps_budget == 0
+        "maxsweeps is $maxsweeps: no sweeps ran, so convergence cannot be verified"
+    elseif rel === nothing && _primal(tol) < 0
+        "negative tolerance ($(Float64(_primal(tol)))) disables the stopping check; ran $sweeps_budget sweep(s)"
+    elseif isfinite(res)
+        (criterion === :marginals && quiet == 1 && res <= bound) ?
+            "hit maxsweeps after 1 quiet marginal sweep; two consecutive quiet sweeps are required" :
+            "hit maxsweeps"
+    else
+        "residual is $res: convergence cannot be verified (no `belief_distance` method or nonfinite belief; see messages.md). Ran to maxsweeps rather than claim success."
+    end
+    checks = _iterated_checks(false, sweeps_budget, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g)
+    return ConvergenceReport(false, sweeps_budget, res, reason, false, checks), st
+end
+
+function _iterated_checks(converged::Bool, sweeps::Int, maxsweeps::Int, res::Real, bound::Real, quiet::Int,
+                          reason::String, sched::AbstractSchedule, tol, rel, damping, criterion::Symbol,
+                          partial::Bool, g::FactorGraph)
+    sname = nameof(typeof(sched))
+    check_tol = rel === nothing ? Float64(_primal(tol)) : (atol = rel[1], rtol = rel[2])
+    fp_method = partial ? :iterated_partial_residual :
+        (criterion === :marginals ? :iterated_marginal_residual : :iterated_message_residual)
+    fp_evidence = partial ? :marginal_and_pending_residual :
+        (criterion === :marginals ? :marginal_diff : :message_residual)
+    bound_desc = rel === nothing ? "absolute tol = $(Float64(_primal(tol)))" :
+        "relative tol = (atol = $(rel[1]), rtol = $(rel[2]))"
+    damp_val = Float64(_primal(damping))
+    damp_desc = iszero(damp_val) ? "undamped" : "damping = $damp_val (undamped step res / (1 - damping) checked)"
+    crit_desc = partial ? "two consecutive quiet marginal sweeps plus pending residual queue check" :
+        (criterion === :marginals ? "two consecutive quiet marginal sweeps" : "message residual per sweep")
+    fp_assumptions = "iterated schedule ($sname, $damp_desc) checked by $crit_desc with $bound_desc"
+    rval = Float64(_primal(res))
+    bval = Float64(_primal(bound))
+    fp = if maxsweeps == 0
+        PropertyCheck(:fixed_point, :unknown; method = :none, tolerance = check_tol,
+                      evidence = :none, assumptions = fp_assumptions, reason = reason)
+    elseif rel === nothing && _primal(tol) < 0
+        PropertyCheck(:fixed_point, :unknown; method = :none, tolerance = check_tol,
+                      evidence = :none, assumptions = fp_assumptions, reason = reason)
+    elseif !isfinite(rval)
+        PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
+                      evidence = fp_evidence, assumptions = fp_assumptions, reason = reason)
+    elseif converged
+        undamped = iszero(damp_val) ? rval : rval / (1.0 - damp_val)
+        if !iszero(damp_val) && !(undamped <= bval)
+            PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
+                          evidence = fp_evidence, assumptions = fp_assumptions,
+                          reason = "damped residual ($rval) met bound, but implied undamped change ($undamped) exceeds bound ($bval) under damping = $damp_val")
+        elseif !_covers_all_tasks(sched, g)
+            PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
+                          evidence = fp_evidence, assumptions = fp_assumptions,
+                          reason = "$reason, but the schedule leaves out messages that others read, and these were not checked")
+        else
+            PropertyCheck(:fixed_point, :verified; method = fp_method, tolerance = check_tol,
+                          evidence = fp_evidence, assumptions = fp_assumptions,
+                          reason = "$reason (sweeps = $sweeps, residual = $rval)")
+        end
+    elseif criterion === :marginals && quiet == 1 && rval <= bval
+        PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
+                      evidence = fp_evidence, assumptions = fp_assumptions,
+                      reason = "hit maxsweeps = $maxsweeps after 1 quiet marginal sweep (residual = $rval <= $bval); two consecutive quiet sweeps are required to verify convergence")
+    else
+        PropertyCheck(:fixed_point, :violated; method = fp_method, tolerance = check_tol,
+                      evidence = fp_evidence, assumptions = fp_assumptions,
+                      reason = "hit maxsweeps = $maxsweeps with residual = $rval above stopping bound ($bval)")
+    end
+    ex_reason = converged ?
+        "iterated schedule ($sname) settled, but marginal exactness is unchecked" :
+        "propagation did not converge; marginal exactness is unchecked"
+    ex = PropertyCheck(:exact_marginals, :unknown; method = :none, tolerance = nothing,
+                       evidence = :none,
+                       assumptions = "iterated schedules check only fixed-point residual, not marginal exactness",
+                       reason = ex_reason)
+    return PropertyCheck[fp, ex]
 end
 
 # The largest residual of a task that could be committed now, without committing it (I24).

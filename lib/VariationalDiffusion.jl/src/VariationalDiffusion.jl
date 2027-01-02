@@ -46,7 +46,8 @@ import ImplicitSolvers
 using LinearAlgebra: LinearAlgebra, I, norm, dot, Diagonal, Symmetric, isposdef, eigen
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
-using LenticulumCore: LenticulumCore
+using LenticulumCore: LenticulumCore, PropertyCheck, property_checks, property_check,
+    property_status, all_verified, has_violations, properties_with_status, _show_check_line
 using Mycelium: Mycelium
 
 include("schedule.jl")
@@ -106,6 +107,7 @@ export categorical_answer, code_posterior, calibrate_temperature, implicit_class
 export pass_costs, root_cost, classifier_cost, break_even_classes
 export CoverageReference, coverage_reference, coverage
 export QueryReport, query_report, trusted
+export PropertyCheck, property_checks, property_check, property_status, all_verified, has_violations, properties_with_status
 export AbstractImplicitRelation, ProductRelation
 export AbstractProximalPredictor, proximal, ProxNetwork, MixtureProx
 export proxdm_sample, prox_infer, proximal_matching_loss

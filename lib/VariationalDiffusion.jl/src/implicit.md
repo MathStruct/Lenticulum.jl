@@ -28,7 +28,7 @@
 - **Polarity as a precision vector**, the same encoding as `precision_vector(f, polarity)`: `Inf` is a hard clamp, imposed by projection, never as a penalty.
 - **The solver trusts Newton only where it should.** A Newton step is taken when the symmetric part of $J_{FF}$ is positive definite, with backtracking on $\lVert r_F\rVert$; otherwise a fixed descent step along the field. Newton is attracted to every root, saddles and maxima included; restricting it to locally convex regions keeps it on stable roots.
 - **Two flags, not one.** `converged` (the residual is small) and `stable` ($\operatorname{sym}J_{FF}\succ0$) are separate, because a converged unstable root is on the zero set but not in the relation one wants.
-- **The pullback refuses non-converged states.** The IFT says nothing about a non-root, and silently returning a gradient there is what made the first prototype diverge.
+- **The pullback refuses non-converged and unstable states by default.** The IFT says nothing about a non-root, and silently returning a gradient there is what made the first prototype diverge. An unstable root ($\operatorname{sym}J_{FF}\not\succ0$, a saddle or maximum for a gradient field) is not a member of the relation, so it is refused by default too; passing `allow_unstable = true` asks explicitly for the derivative of that branch where $J_{FF}$ is regular (L35). On `DenseSolve`, nonfinite entries and singular or nearly singular folds keep their own diagnosis before the stability check.
 - **No AD dependency.** The input Jacobian has a finite-difference fallback (`epsilon_jacobian`); the parameter VJP is an interface method (`epsilon_vjp_params`) that closed-form predictors implement exactly and a Lux network gets from the AD backend in its `ad` field ([[backends]]). A model with no parameters skips it.
 
 ## 3. Implementation difficulties
@@ -324,6 +324,28 @@ Found on MNIST ([[MNIST in Both Directions]] §6; Open Problems I13):
   `Float64` beliefs; 14 cases, max difference $4.6\cdot10^{-6}$) and score `MLP` (`AutoZygote`, 12 single-evidence
   cases, max difference $2.2\cdot10^{-4}$), keeping `Float32` beliefs for `Float32` evidence (`104/104` assertions);
   `GaussianMixtureEps` is a host analytic oracle whose `epsilon` bypasses `DeviceTransfer`.
+- **Precise evidence (Q58).** The state is a floating-point number, so $\rho_i^2(z_i - z_{0,i})$ moves in steps of about
+  $\epsilon\rho_i^2\lvert z_i\rvert$. In Float32 that is above the default tolerance from $\rho_i^2\approx300$, and a query answered to the last
+  digit did not count as converged (LP-124). A looser norm would also accept errors on the other coordinates. With the default tolerance the
+  solver now decides on
+
+  $$
+  e_i = \max\bigl(\lvert r_i\rvert - u\,\epsilon\,\rho_i^2\max(\lvert z_i\rvert, \lvert z_{0,i}\rvert),\ 0\bigr),\qquad
+  \lVert e\rVert \le \mathrm{tol}\,(1 + \lVert z\rVert),
+  $$
+
+  with $u$ = `evidence_ulps` = 2 and $\epsilon$ of the state's type. This is a backward error: changing the target $z_{0,i}$ by $\delta_i$ changes $r_i$ by
+  $-\rho_i^2\delta_i$, so an accepted $z$ meets the old bound for targets moved by at most $u\,\epsilon\max(\lvert z_i\rvert,\lvert z_{0,i}\rvert)$. A coordinate without evidence has no
+  allowance. The line search and the trust region's residual comparison use $\lVert e\rVert$ as well, since progress on a soft coordinate is
+  invisible in $\lVert r\rVert$ beside a large rounding error. The Newton direction $d=-J^{-1}r$ also decreases $\lVert e\rVert$ at first order: with the
+  allowance held fixed, the slope of $\tfrac12\lVert e\rVert^2$ along it is $-\sum_i e_i\lvert r_i\rvert\le-\lVert e\rVert^2$. `residual` stays $\lVert r_F\rVert$ and can be above the bound of
+  a converged answer. An explicit `tol` is met by the whole residual, unless `evidence_ulps` is given too. `implicit_infer_many` and `ImplicitProx`
+  follow the same rule. Test: `test/q58_precise_evidence.jl`, against closed forms.
+
+  Limits. The scale $1+\lVert z\rVert$ is the old one, over all coordinates, so a large coordinate still loosens the test of a small one. An error $\delta$ on
+  a coordinate of curvature $\kappa$ is seen only if $\kappa\delta$ exceeds the bound. The allowance covers the evidence term, not the rounding of a field with a large
+  curvature of its own. The Gauss–Newton model (`:trust_region` without an energy) squares the condition number, so in Float32 it can stall under precise evidence.
+  `ProxDM`, and the extra solve of the flatness check for `generators` ([[orbits]]), keep their tolerances.
 - **Continuation in the noise level.** `implicit_infer(…; continuation = (8, 3))` solves first
   with every node's level multiplied by 8 (capped at 1), then by 3, each from the previous
   answer, then the actual relation. A smoother field has fewer, wider basins. With
@@ -448,7 +470,7 @@ Related: [[analytic]], [[reddiff]], [[factor]], [[energy_network]], [[krylov]], 
 ## Singular Jacobians in the pullback; non-conservative Laplace (2026-11-04, LP-023)
 
 - The dense `implicit_pullback` solve refuses a free-block Jacobian that is singular to working
-  precision ($\mathrm{cond}_1 \cdot \varepsilon \ge 10^{-2}$, on a host copy; skipped for AD number types). At a fold or branch
+  precision ($\mathrm{cond}_1 \cdot \varepsilon \ge 10^{-2}$, on a primal host copy with AD duals stripped). At a fold or branch
   point the implicit function theorem does not apply, and the solve returned Inf/NaN. Tikhonov
   damping, which one review proposed, would return a gradient of a different problem silently.
   The solve uses `ImplicitSolvers.adjoint_solve` after the conditioning check. The Krylov path
@@ -459,6 +481,77 @@ Related: [[analytic]], [[reddiff]], [[factor]], [[energy_network]], [[krylov]], 
   $\lVert J - J^\top \rVert > 2 \cdot 10^{-6} \lVert J \rVert$.
 
 Tests: `test/review_singular.jl` (a stub relation supplies the Jacobian).
+
+## Unstable roots in the pullback (L35, 2026-12-30)
+
+`implicit_pullback` previously refused only non-converged states, not converged unstable roots
+($\operatorname{sym}J_{FF}\not\succ0$, a saddle or maximum), where [[Backpropagation through Implicit Inference]] §6
+says not to backpropagate even though the IFT formula still gives the derivative of that branch
+when $J_{FF}$ is invertible.
+
+`implicit_pullback` now takes `allow_unstable::Bool = false` and checks refusals in strict order:
+
+1. **Non-converged** (`!sol.converged`): always throws `ArgumentError`, even with `allow_unstable = true`.
+2. **Orbit checks** (`!isempty(generators)`): tangent validation and readout invariance along the orbit run before the linear system is formed.
+3. **Nonfinite or singular / nearly singular $J_{FF}$** (`DenseSolve`, including lifted $J_{FF}$ with `generators`):
+   checked on a floating-point primal host copy (`float(LenticulumCore.stop_gradient(Matrix(Jff)))`)
+   **before** stability, so nonfinite entries get a nonfinite diagnosis and a fold or branch point
+   always keeps its `"singular or nearly so … a fold or branch point"` diagnosis regardless of
+   `sol.stable` or `allow_unstable`. Known limits: for a 1×1 free block the condition number is
+   scale-invariant (1 for any nonzero float), so only an exact zero or overflowed reciprocal is
+   caught, not cancellation near zero; `KrylovSolve` forms no $J_{FF}$ and has no dense singularity
+   check.
+4. **Unstable root**: refused by default (`allow_unstable = false`) when `!sol.stable` or, with
+   `DenseSolve`, when `!_stable(primal)` (a saddle or maximum for a gradient field, or a
+   non-dissipative point for a general field). Passing `allow_unstable = true` computes the exact
+   IFT branch derivative of that regular root.
+
+`KrylovSolve` forms no $J_{FF}$, so it has no dense singularity check and relies on `sol.stable`
+alone; with `allow_unstable = true`, MINRES (symmetric energy models) and GMRES both solve regular
+indefinite adjoint systems. The `ChainRulesCore.rrule` of `implicit_infer` calls `implicit_pullback`
+with the default `allow_unstable = false`, so AD through `implicit_infer` refuses unstable roots.
+
+Tests: `test/l35_unstable_pullback.jl` (refusal vs `allow_unstable = true` on the same saddle and
+maximum roots against Newton/closed-form/FD oracles, singular folds keeping the fold diagnosis across
+all flag/opt-in combinations, randomized indefinite `Float64`/`Float32` dense and Krylov systems,
+orbits with `generators`, Zygote `rrule`, ForwardDiff Duals, and all-clamped queries; Krylov fold
+diagnosis recorded as `@test_broken`).
+
+## To which condition number a gradient is valid (Q68, 2026-12-31)
+
+Measured by `test/q68_implicit_gradients.jl` (slow tier) on random relations with four free coordinates and a prescribed
+condition number $\kappa$ of $J_{FF}$, six instances for each $\kappa$, one noise level, against a 256-bit root and a
+derivative written by hand. "Curved" is a linear field plus three $\tanh$ units, "linear" the same without them. An
+entry is the largest $\kappa$ of the sweep up to which every instance is within the target: relative error $10^{-6}$ in Float64,
+$10^{-2}$ in Float32. Not reviewed by a person.
+
+| | Float64, curved | Float64, linear | Float32, curved | Float32, linear |
+|---|---|---|---|---|
+| **adjoint alone**, at the exact root rounded | | | | |
+| AD backend, `DenseSolve` | $10^7$ (end) | $10^9$ | $10^3$ (end) | $10^4$, then refused |
+| AD backend, `KrylovSolve` (GMRES, MINRES) | $10^7$ (end) | $10^9$ | $10^3$ (end) | $10^5$, with a warning |
+| no backend (differences), either solver | $10^4$ | $10^3$ | $10^3$ (end) | $10^3$ |
+| **after `implicit_infer`**, AD backend | | | | |
+| default `tol` | $10$ | $10^9$ | $30$ | $10^4$ |
+| `tol = 1e-14` (Float32: $5\varepsilon$) | $10^4$ | $10^9$ | $100$ | $10^4$ |
+
+"End" is the end of the sweep: beyond it, rounding the inputs of a curved relation moves the root by more than the distance to a fold.
+The sweep's steps are factors of 10 (curved Float64, linear Float32), 100 (linear Float64) and $\sqrt{10}$ (curved Float32).
+
+- **The backends agree.** ForwardDiff, Zygote and Enzyme on a noise predictor, Zygote and ForwardDiff over Zygote on an energy
+  have the same error, about $\kappa\varepsilon$. So have the solvers. Only one backend for each kind of field was swept through `implicit_infer`.
+  Mooncake and Reactant were not measured.
+- **The root is the weak part, not the adjoint.** The error after a solve is about $\kappa^2$ times the accepted residual if the
+  relation is curved: the root is off by $\kappa\,\delta$, and the smallest curvature, $1/\kappa$, changes by as much. With the default tolerance a
+  gradient at $\kappa = 10^4$ can be wrong in the second digit while the solution is `converged` and `stable`. For gradients of
+  an ill-conditioned relation pass a small `tol`.
+- **What is diagnosed**: unstable roots (every backend and solver), a missing root farther from the fold than the tolerance
+  (not converged), an exactly singular $J_{FF}$ and $\operatorname{cond}_1 J_{FF}\,\varepsilon \ge 10^{-2}$ (dense), and a Krylov solve that stops
+  short (a warning). With its default `rtol = 1e-8`, `KrylovSolve` warns on nearly every Float32 query, also where the gradient is good.
+- **What is not** (`@test_broken`): within the tolerance of a fold, `implicit_infer` returns a stable, converged answer whose gradient is wrong by more
+  than 10 %, or that is near no root at all ($z^2 = c$ at $c = 10^{-10}$, $0$ and $-10^{-10}$). And without an AD
+  backend the singularity test compares with $\varepsilon$ and not with the error of the differences: at $\kappa = 10^{11}$ no digit is right and nothing is said.
+- **A change of branch.** Where a branch ends and the answer jumps to another, the gradient is that of the branch returned. It says nothing about the jump.
 
 ## Boxed variables in the query drivers (Q25, 2026-11-29)
 

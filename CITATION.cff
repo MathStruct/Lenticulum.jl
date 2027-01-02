@@ -4266,3 +4266,106 @@ references:
         given-names: "Simo"
     year: 2022
     url: "https://arxiv.org/abs/2207.00426"
+  - type: article
+    title: "Hyper Markov Laws in the Statistical Analysis of Decomposable Graphical Models"
+    authors:
+      - family-names: "Dawid"
+        given-names: "A. P."
+      - family-names: "Lauritzen"
+        given-names: "S. L."
+    year: 1993
+    journal: "The Annals of Statistics"
+    volume: "21"
+    issue: "3"
+    start: "1272"
+    end: "1317"
+    doi: "10.1214/aos/1176349260"
+  - type: article
+    title: "Consistent Families of Measures and Their Extensions"
+    authors:
+      - family-names: "Vorob'ev"
+        given-names: "N. N."
+    year: 1962
+    journal: "Theory of Probability and its Applications"
+    volume: "7"
+    issue: "2"
+    start: "147"
+    end: "163"
+    doi: "10.1137/1107014"
+  - type: conference-paper
+    title: "Distributionally Robust Neural Networks for Group Shifts: On the Importance of Regularization for Worst-Case Generalization"
+    authors:
+      - family-names: "Sagawa"
+        given-names: "Shiori"
+      - family-names: "Koh"
+        given-names: "Pang Wei"
+      - family-names: "Hashimoto"
+        given-names: "Tatsunori B."
+      - family-names: "Liang"
+        given-names: "Percy"
+    year: 2020
+    collection-title: "International Conference on Learning Representations (ICLR)"
+    url: "https://arxiv.org/abs/1911.08731"
+  - type: article
+    title: "Loop Calculus in Statistical Physics and Information Science"
+    authors:
+      - family-names: "Chertkov"
+        given-names: "Michael"
+      - family-names: "Chernyak"
+        given-names: "Vladimir Y."
+    year: 2006
+    journal: "Physical Review E"
+    volume: "73"
+    start: "065102"
+    doi: "10.1103/PhysRevE.73.065102"
+    url: "https://arxiv.org/abs/cond-mat/0601487"
+  - type: conference-paper
+    title: "Tractable Inference for Complex Stochastic Processes"
+    authors:
+      - family-names: "Boyen"
+        given-names: "Xavier"
+      - family-names: "Koller"
+        given-names: "Daphne"
+    year: 1998
+    collection-title: "Uncertainty in Artificial Intelligence (UAI)"
+    start: "33"
+    end: "42"
+    url: "https://arxiv.org/abs/1301.7362"
+  - type: generic
+    title: "Optimal embedding dimension in the Nash–Tognoli theorem"
+    authors:
+      - family-names: "Banecki"
+        given-names: "Juliusz"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.22928"
+  - type: article
+    title: "What is the degree of a smooth hypersurface?"
+    authors:
+      - family-names: "Lerario"
+        given-names: "Antonio"
+      - family-names: "Stecconi"
+        given-names: "Michele"
+    year: 2021
+    journal: "Journal of Singularities"
+    volume: "23"
+    start: "205"
+    end: "235"
+    doi: "10.5427/jsing.2021.23l"
+  - type: article
+    title: "Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution"
+    authors:
+      - family-names: "Cao"
+        given-names: "Yang"
+      - family-names: "Li"
+        given-names: "Shengtai"
+      - family-names: "Petzold"
+        given-names: "Linda"
+      - family-names: "Serban"
+        given-names: "Radu"
+    year: 2003
+    journal: "SIAM Journal on Scientific Computing"
+    volume: "24"
+    issue: "3"
+    start: "1076"
+    end: "1089"
+    doi: "10.1137/S1064827501380630"
