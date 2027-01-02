@@ -1,0 +1,5 @@
+code	seconds
+using ImplicitSolvers	0.006703541
+using ImplicitSolvers, Krylov	0.210396683
+using MyceliumLearning	0.132837299
+using MyceliumLearning, Krylov	0.327902819
