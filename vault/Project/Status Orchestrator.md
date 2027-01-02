@@ -98,7 +98,7 @@ Merged: [[Backlog Done 2027-01]]. Open:
 | #321, the Enzyme test (LO-37); then #302, O2 (LO-19) | B, A | green checks; #302 fails only on that test |
 | #314, Q70, with #313, Q69, inside (LO-28) | A | one line (`L-022-314-third.md`), then green checks. Do not merge #313 by itself |
 | #318, L36, contains #314 (LO-32) | A | the corrections of `L-023-318.md`, a short second look |
-| #320, a skipped update in `ResidualSchedule` (LO-26) | A | a review (L-025) |
+| #320, a skipped update in `ResidualSchedule` (LO-26) | A | `:fixed_point` unknown while an update is skipped (Daniel, 2027-01-02; the thorough part is I60), then a review (L-025) |
 | #323, Q66, contains #302 (LO-34) | A | a review (L-025) |
 | #317, F63 (LO-33); #319, T6 (LO-36) | B | the corrections of `L-023-317.md` and `-319.md` |
 | #322, F64 (LO-35) | B | green checks |
@@ -125,6 +125,5 @@ On `mail/cloud`: L-023 (the standing order for `vibe`), L-025 (reviews of #320, 
 
 - Seven decisions on the supported release, at the end of [[Supported Release]] (Q64). P40: #305 recommends to keep the in-house GMRES and MINRES as the default, with a restart of 60 instead of 30 for the message adjoint.
 - Should an empty schedule count as converged? #288 keeps the answer of `master`: yes, with `:fixed_point => :unknown`.
-- Should `:fixed_point` be `:unknown` when an expectation-propagation update was skipped and the old message is kept? #320 leaves it `:verified`: a sweep changes nothing, but the moments need not match.
 - Is Codex connected to the repository on GitHub, and which other review services are paid for?
 - Start the weekly GPU check on his computer: `bash gpu/check.sh --install-timer` (Q67).
