@@ -9,6 +9,7 @@
 > probability.
 
 > Sources: Willems, *The Behavioral Approach to Open and Interconnected Systems*, IEEE Control Systems Magazine 27(6), 2007; [ModelingToolkit.jl documentation](https://docs.sciml.ai/ModelingToolkit/stable/); Pantelides, *The consistent initialization of differential-algebraic systems*, 1988
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^willems2007behavioral|Willems 2007]] · [[Bibliography#^pantelides1988consistent|Pantelides 1988]]
 >
@@ -29,8 +30,8 @@ it is the deterministic, hard-constraint, hand-written special case of one:
 
 | | approximator | $\approx$ | learned? |
 |---|---|---|---|
-| MTK | symbolic equations you write | **exact** ($=$) | no — parameters are calibrated, not learned |
-| Lenticulum | any residual, incl. neural | soft, $\|r\|^2_{Q^{-1}}$ | yes |
+| MTK | symbolic equations | equality | parameters can be estimated |
+| Lenticulum | explicit or learned residual | hard or soft | optional |
 
 So the interesting question is not "is MTK a lens" — it is not — but *what structure does
 acausal composition have*, and the answer is not a lens either. It is a hypergraph category;
@@ -45,7 +46,9 @@ on which of these you mean.
 
 `getu(sys, x)` reads a variable out of a solution; `setu!(prob, x)` writes one in. That is
 
-$$\mathrm{get} : S \to A, \qquad \mathrm{put} : S \times A \to S$$
+$$
+\mathrm{get} : S \to A, \qquad \mathrm{put} : S \times A \to S
+$$
 
 which is the **classical** (non-bimorphic, non-parametric) lens of [Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Lens) — the functional
 programming one, $A' = A$ and $S' = S$. It is the least interesting of the three and the only
@@ -66,7 +69,7 @@ solver in the middle**, and everything in [[Lux as a Parametric Lens]] applies v
 including the DAG restriction — because a `solve` has a direction.
 
 For DAEs of index $\ge 2$ there is a genuine subtlety here, and the vault already has it:
-[[Differential Algebra and DAE Factors]] §"The adjoint of a DAE".
+[[Differential Algebra and DAE Factors]] §"Adjoint equations".
 
 ### 2.3 Acausal composition — **not** a lens, and this is the interesting one
 
@@ -112,15 +115,7 @@ opposite, for through-variables — which is exactly MTK's `flow` and Kirchhoff'
 factor graph a variable node shared by two factors is precisely that assertion. **`connect`
 and "a variable in a factor graph" are the same operation.**
 
-**Elimination is projection is marginalisation.** Willems' elimination theorem says the latent
-variables of a linear differential system can always be eliminated, at the cost of raising the
-differential order. MTK's `mtkcompile` does exactly this computationally. And in the
-probabilistic setting, projecting a *set* becomes marginalising a *measure* — the same arrow,
-one level up. That is the single cleanest statement of what Lenticulum adds to MTK:
-
-> MTK eliminates latent variables by projection. Lenticulum eliminates them by
-> marginalisation. Set-theoretic projection is the $Q \to 0$ limit of Gaussian
-> marginalisation.
+**Elimination depends on what must survive.** Existential projection records feasibility. Marginalisation also retains mass. For a uniform distribution on $(0,0),(0,1),(1,0)$ both projected values are feasible but their probabilities are $2/3$ and $1/3$. Shrinking observation noise does not turn these probabilities into a set. With a deterministic latent constraint the integration measure can contribute a Jacobian ([[Residual Measures and Branch Weights]]).
 
 ## 4. MTK's incidence graph *is* a factor graph
 
@@ -163,18 +158,7 @@ as factors:
 | alias elimination ($x = -y$) | — |
 | Pantelides index reduction | — ([[Differential Algebra and DAE Factors]]) |
 
-The left column's first four rows are implemented; the last four are not. And the gap is
-informative: **MTK's structural analysis is about finding a good *elimination order*, whereas
-Mycelium's schedules are about finding a good *message order*.** On a tree these coincide
-(see [[The Linear Gaussian Chain]] §6, which flags the same absence for GTSAM). Off a tree they
-do not, and MTK's answer is better — see §6.
-
-> [!note] A polarity is a matching
-> `resolve_polarity` marks exactly one channel `Unobserved()`: "this factor is being solved
-> for this variable". Doing that for every factor at once, consistently, is precisely a
-> **perfect matching** in the incidence graph, which is what MTK computes with
-> Dulmage–Mendelsohn. Mycelium picks the matching one message at a time and never checks that
-> the choices are globally consistent, because on a tree they always are.
+Matching is useful when assigning distinct solve targets to scalar equations in a square system. A directed BP message makes a local target choice. The incidence tree with three unary factors and one variable has no matching covering all factors, yet three positive unary potentials can be multiplied and normalised. Even a perfect structural matching does not imply numerical invertibility. Duplicate equations $x+y=0$ give a counterexample.
 
 ## 5. The dictionary
 
@@ -197,44 +181,22 @@ do not, and MTK's answer is better — see §6.
 | — | **beliefs**: MTK has no distributions |
 | `SciMLSensitivity` adjoint | the gradient half of the statistical game |
 
-The two rows with a dash in them are the whole story: MTK has structural machinery Lenticulum
-lacks, and Lenticulum has probability MTK lacks.
+## 6. Direct solves and propagation
 
-## 6. Why MTK does not propagate, and what that says about `Mycelium`
+Compare a sparse direct solve, a tensor or Gaussian elimination schedule and iterative messages on the same query. Matrix factorisation alone does not output all variances. Gaussian BP can have exact means under suitable convergence and propriety assumptions while variances differ. Some loops never converge. A constraint loop with flat incoming messages may need boundary information or a block solve.
 
-A linear acausal system is **one linear solve**. MTK assembles the whole sparse Jacobian and
-factorises it. Belief propagation instead iterates local messages to a fixed point, and on
-this class of problem that is strictly worse:
+For the resistive divider in §7, the joint Gaussian solve recovers the variances that iterative messages miss even after convergence (see [[constraint]] §4.3). This comparison concerns marginal accuracy on that circuit.
 
-- on a tree, BP is exact and equivalent to elimination — fine, but so is a direct solve;
-- **off a tree, BP gets the means right and the variances wrong** (Weiss–Freeman), whereas a
-  direct solve gets both right;
-- an acausal cycle with no priors **cannot even start**: every message needs every other
-  channel to be informative, so the first sweep produces nothing and so does every sweep
-  after it. `constraint.md` §4.2 records this; the test suite works around it with weak
-  regularising priors, which is what practitioners do and is still a workaround.
-
-Circuits are loopy. Mechanisms are loopy. Chemical networks are loopy. **The acausal models
-people actually build are exactly the ones where belief propagation is the wrong algorithm**,
-and MTK's choice to solve rather than propagate is not a limitation but the correct call.
-
-> [!warning] The honest conclusion for this repository
-> Lenticulum's value over MTK is *not* a better way to solve acausal equations. It is that
-> the equations may be **soft, learned, and noisy** — a factor with $Q > 0$ and parameters
-> fitted from data, which MTK cannot express at all. Where the equations are hard and known,
-> MTK is better, and a Lenticulum graph should be calling a solver rather than passing
-> messages.
->
-> That suggests the right long-term relationship is not "reimplement MTK" but **an
-> `MTKFactor` whose inversion is `solve`** — a subgraph of hard equations collapsed into one
-> factor, exactly as [[Composition is Elimination]] describes. See §8.
+A possible hybrid uses a deterministic solver for a well-posed subgraph and calibrated messages for noisy observations. Specify the boundary likelihood and the derivative of the solve.
 
 ## 7. What was implemented
 
 `LinearConstraintFactor` (`lib/Lenticulum.jl/src/constraint.jl`, note in `constraint.md`): the acausal linear
 equation
 
-$$0 \;=\; \sum_i A_i x_i - c + \varepsilon, \qquad \varepsilon\sim\mathcal{N}(0,Q)$$
+$$
+0 \;=\; \sum_i A_i x_i - c + \varepsilon, \qquad \varepsilon\sim\mathcal{N}(0,Q)
+$$
 
 over any number of channels, none distinguished. It is MTK's `0 ~ ...` softened by a noise
 term, and it is the n-ary generalisation of `GaussianFactor` — the two agree exactly on
@@ -242,8 +204,11 @@ messages, residual and free energy, which the test suite asserts.
 
 What it buys, concretely:
 
-- **`supported_polarities` returns $n$, not 2.** That number *is* acausality: [[README]]'s
-  "no distinguished input/output" row, finally true of a factor in this repository.
+- **Every channel can be solved for.** `LinearConstraintFactor` supports solving for any of
+  its $n$ channels ($n$ all-other-observed directions, and $n \cdot 2^{n-1}$ total polarities
+  in `supported_polarities` once `Latent()` channels are included, capped at 6 channels for
+  enumeration). That is acausality: [[The Table Revisited]]'s "no distinguished input/output"
+  row, finally true of a factor in this repository.
 - **Connector equations become expressible.** Kirchhoff's law at a $d$-way node is one
   `LinearConstraintFactor` with $A_i = I$ and $c = 0$. The test suite reconciles three
   inconsistent flow measurements against one conservation law — a real industrial problem,
@@ -269,18 +234,12 @@ What was deliberately *not* done:
 > [[Time as a Base]] designs the temporal extension that items 1 and 2 of it demand, and
 > argues that problem 1 below is the only arrangement that survives.
 
-
 1. **An `MTKFactor` whose inversion is a solver.** Wrap a hard subsystem, expose its manifest
    variables as channels, implement `invert` by calling `solve`, and charge entropy for solver
    error. This is the [[Factors are Parameterized Statistical Games]] reading of a simulator, and it is the version of
    this work that would actually be worth an MTK dependency. Blocked on nothing but scope.
-2. **A matching step.** §4 notes that a globally consistent assignment of polarities is a
-   perfect matching. Mycelium never computes one. Doing so would catch structurally singular
-   graphs — MTK's most useful error message — before any message is passed.
-3. **Latent-channel marginalisation.** `constraint.md` §4.1: the projection
-   $\Pi = Q^{-1} - Q^{-1}A_j(A_j^\top Q^{-1}A_j)^+A_j^\top Q^{-1}$ is the sharp answer the
-   code currently throws away, and it is exactly Willems' elimination in the linear-Gaussian
-   case.
+2. **Structural diagnostics.** Check matching only for blocks requesting a simultaneous equation solve. Test numerical rank separately.
+3. **Latent-channel marginalisation.** Flat-prior latent projection is implemented in `constraint.jl` ([[constraint]] §4.1); comparing a Schur complement with direct integration for proper Gaussians and reporting normalisers separately remains open.
 4. **Derivatives.** No `D(x)`, hence no DAE and no index. See
    [[Differential Algebra and DAE Factors]] for what that costs and why index $\ge 2$ makes
    the *adjoint* wrong rather than merely slow.

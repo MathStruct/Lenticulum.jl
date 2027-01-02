@@ -65,5 +65,5 @@ The reference then decides everything the encoder forgets. If $\pi$ has the late
 - Noise-contrastive training against a fixed, known reference learns a density relative to that reference, so it has the form of §3. The reference should be stored with the factor.
 - Collapse is visible here: a constant encoder leaves the reference unchanged, and without a reference and on unbounded data it is improper.
 
-Not in Lean: the example with the two branches, which is computed by hand and by a numerical integral, and the remarks of §4. Not treated: encoders to a smaller dimension through the coarea formula, and what a
+Not in Lean: the example with the two branches, which is computed by hand and by a numerical integral, and the remarks of §4. Not treated: nonlinear encoders to a smaller dimension through the coarea formula (the linear case is `linear_coarea`, [[Geometry and Mass of a Relation]] §2), and what a
 stop-gradient or a moving-average target does to the energy.
