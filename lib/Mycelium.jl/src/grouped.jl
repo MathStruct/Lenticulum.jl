@@ -87,6 +87,10 @@ _map_tasks(s::GroupedSchedule, f, g) = grouped_schedule(g, _map_tasks(s.inner, f
 _one_sweep(::AbstractSchedule) = false
 _one_sweep(::Union{TreeSchedule,ChainSchedule}) = true
 _one_sweep(s::GroupedSchedule) = _one_sweep(s.inner)
+# the edges whose messages a parallel chain computes (`rounding.jl`)
+_chain_edges(::AbstractSchedule) = BitSet()
+_chain_edges(s::ChainSchedule) = BitSet(Iterators.flatten(s.edges))
+_chain_edges(s::GroupedSchedule) = _chain_edges(s.inner)
 # A sweep runs `inner` or the levels (`_worth_grouping`), which were made from a copy of its tasks, so what is
 # claimed must hold of both.
 _grouped_tasks(s::GroupedSchedule) = SequentialSchedule(MessageTask[s.tasks[i] for level in s.levels for group in level for i in group.tasks])

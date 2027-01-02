@@ -8,6 +8,7 @@ include(joinpath(@__DIR__, "..", "..", "LenticulumCore.jl", "test", "support", "
 include("conformance.jl")
 include("gradient_couplings.jl")
 include("graph_adjoint.jl")
+include("q68_implicit_gradients.jl")   # its sweep is in the slow tier
 include("m_step_detection.jl")
 include("element_type.jl")
 

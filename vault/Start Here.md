@@ -17,7 +17,7 @@ The library is built around three uses, and the vault is laid out by them.
 `vault/Foundations/` holds what all three share: what a factor is, channels and polarity,
 energies. Everything else that was in the vault before November 2026 (the algebraic,
 equilibrium and adversarial families, application sketches, some comparisons) is under
-`vault/Parked/`: kept, linked, and not revised.
+`vault/Parked/`: off the three paths. [[LP-129 Review of the parked notes]] records the scope of the first corrections.
 
 ## What lives where
 

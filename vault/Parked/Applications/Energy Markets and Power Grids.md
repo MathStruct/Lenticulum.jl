@@ -4,27 +4,25 @@
 > where the standard method is already a factor graph under another name.
 
 > Sources: original to this vault (design and analysis; no single paper).
+> tests: no domain benchmark run. Treat this application as a proposed experiment.
 
 ## The relations
 
 Two layers, both acausal, sharing variables:
 
-**Physical.** Kirchhoff's current law at every bus ($\sum_i i_i = 0$), Kirchhoff's voltage law
-around every loop, line-flow equations relating flows to voltage angles, and the generation–load
+**Physical.** Kirchhoff's current law at every bus ($\sum_k i_k = 0$), Kirchhoff's voltage law
+around every loop, line-flow equations relating flows to voltage magnitudes and angles (angles
+alone in the DC approximation), and the generation–load
 balance. None has an input or an output — a bus does not "cause" its incident currents.
 
 **Economic.** Market clearing, bid stacks, ramp limits, transmission constraints, and the
 locational prices that come out of them. Also relations rather than assignments.
 
-The `LinearConstraintFactor` example in this project is a three-way Kirchhoff node, and the DC
-power-flow approximation is linear — so an entire useful class of grid model lands in the exact
-fragment.
+For a connected DC network with positive (inductive) line susceptances (or any nonsingular reduced Laplacian), grounding one bus removes the common angle shift. Check observability separately. Linear Gaussian measurements admit a direct reference solve. Line limits, dispatch inequalities and market clearing require additional modelling.
 
 ## The standard method is already this
 
-Power-system **state estimation** is weighted least squares over a network of measurement
-residuals, run continuously on every transmission grid in the world. That is a Gaussian factor
-graph with a MAP estimator, built before anyone called it one.
+Under additive Gaussian measurement errors, weighted least squares is a maximum likelihood state estimate. Add a Gaussian prior for a regularised MAP estimate. Nonlinear AC observation equations generally give a non-Gaussian posterior.
 
 Which means the framework does not have to argue its way in — it has to justify what it adds:
 a posterior instead of a point, learned components alongside the physics, and one model
@@ -48,37 +46,28 @@ form: physics you would never want to learn, next to quantities you can only lea
 
 ## What a residual means
 
-**Bad data.** Residual analysis is the standard method for detecting failed sensors, and it is
-the same computation as the graded energy. Per-factor attribution answers "which measurement
-disagrees with the network", which is what an operator acts on.
-
-It also detects **topology errors** — a breaker whose recorded state is wrong makes a whole
-region of the graph inconsistent, and that shows up as a spatially structured pattern of
-residuals rather than a single outlier.
+A large normalised residual can indicate a bad sensor, topology error or unmodelled injection. These causes need not be identifiable. In a three-bus test, simulate each separately and compare detection and false-alarm rates at fixed noise.
 
 ## One model, several questions
 
 - **State estimation**: measurements clamped, state inferred.
 - **Contingency analysis**: hypothesise a line outage, propagate, ask what the state would be.
-- **Observability**: is this set of measurements enough to determine the state? — a structural
-  question about the graph, not a numerical one.
-- **Optimal dispatch**: clamp costs and limits, solve for generation.
+- **Observability**: is this set of measurements enough to determine the state? Topological
+  observability is a necessary graph condition, while algebraic/numerical observability also
+  requires full column rank and adequate conditioning of the measurement Jacobian $H(x)$ (which
+  depends on line parameters and, in AC, the operating point).
+- **Optimal dispatch (OPF)**: goes beyond clamping channels by adding a cost objective and
+  inequality constraints (thermal line limits, generator and voltage bounds — convex LP/QP in
+  DC-OPF, nonconvex in AC-OPF), with locational prices arising as KKT dual multipliers.
 
-Same network, different clamps. [[Channels and Polarity]].
+For the equality/estimation queries, it is the same network with different clamps. [[Channels and Polarity]].
 
 ## What would be hard
 
 - **AC power flow is nonlinear** — the exact results here are linear-Gaussian, so full AC is
   approximate. DC is linear and widely used, which is a real foothold, but it is an
   approximation before you start.
-- **Meshed grids are loopy**, and Kirchhoff's voltage law is a statement *about loops*. So the
-  loopy-message-passing problem is not incidental to this domain, it is intrinsic:
-  exact means, wrong variances ([[Loopy Message Passing]]) — and for a risk-constrained
-  dispatch decision the variance is the point.
-- **Scale**: $10^4$–$10^5$ buses for a transmission network, more with distribution. See
-  [[Parallelism and Compilation]].
-- The bootstrap problem is real here too — a loop of pure constraints with no priors cannot
-  start propagating (`constraint.md` §4.2), and a grid model is exactly such a loop.
+- Compare converged loopy means and variances with a grounded direct solve. Check failures and rank separately. Uninformative initial messages can stall on a pure constraint loop.
 
 Related: [[Motivating Examples]], [[ModelingToolkit as an Acausal Relation]],
 [[Channels and Polarity]], [[Loopy Message Passing]], [[Parallelism and Compilation]]

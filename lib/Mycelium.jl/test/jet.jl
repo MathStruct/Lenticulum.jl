@@ -262,6 +262,14 @@ end
         @test_call target_modules = OWN pin!(s, g, :x, [2.0])
         @test_call target_modules = OWN unpin!(s, g, :x)
         @test_call target_modules = OWN reset!(s)
+        inc = IncrementalInference(g, nt, nt)
+        @test_call target_modules = OWN IncrementalInference(g, nt, nt)
+        @test_call target_modules = OWN edit!(inc; pins = (x = [3.0],))
+        @test_call target_modules = OWN edit!(b -> replace_factor!(b, :data, DataFactor(:x, [1.0])), inc)
+        @test_call target_modules = OWN propagate!(inc; targets = :y)
+        @test_call target_modules = OWN marginal(inc, :y)
+        @test_call target_modules = OWN marginals(inc)
+        @test edit!(b -> replace_factor!(b, :data, DataFactor(:x, [1.0])), inc) isa IncrementalReport
 
         gp = data_plate([2.0])
         @test_opt target_modules = OWN plates(gp)
