@@ -78,6 +78,21 @@ end
 VariationalDiffusion.prior_jacobian(m::Q70Fold, y, ps, st; coords = :) =
     ForwardDiff.jacobian(y -> first(VariationalDiffusion.prior_field(m, y, ps, st)), y)[coords, coords]
 VariationalDiffusion._params_cotangent(::Q70Fold, z, λ, ps, st) = ps
+# a soft coordinate x that the stiff one, y, couples to only away from y = δ: F = (ax + kt²/2, y + kxt + ht²/2), t = y - δ. The Jacobian is symmetric
+struct Q70Coupled{T} <: VariationalDiffusion.AbstractImplicitRelation
+    a::T
+    k::T
+    h::T
+    δ::T
+end
+function VariationalDiffusion.prior_field(m::Q70Coupled, z, ps, st)
+    x, t = z[1], z[2] - m.δ
+    return ([m.a * x + m.k * t^2 / 2, z[2] + m.k * x * t + m.h * t^2 / 2], st)
+end
+VariationalDiffusion.prior_jacobian(m::Q70Coupled, z, ps, st; coords = :) =
+    ForwardDiff.jacobian(z -> first(VariationalDiffusion.prior_field(m, z, ps, st)), z)[coords, coords]
+VariationalDiffusion._params_cotangent(::Q70Coupled, z, λ, ps, st) = ps
+VariationalDiffusion._symmetric_block(::Q70Coupled) = true
 # g(z) = h z
 struct Q70Line{T} <: VariationalDiffusion.AbstractImplicitRelation
     h::T
@@ -160,6 +175,20 @@ VariationalDiffusion._params_cotangent(::Q70Line, z, λ, ps, st) = ps
         sol, _ = implicit_infer(curved, z₀, ρ, (;), (;); z_init = [Q * [1e-8, 5e-10]; 0.0], tol = 1e-9)
         for ls in (DenseSolve(), KrylovSolve())
             @test sol.iters == 0 && q70_verdict(() -> implicit_pullback(curved, sol, z₀, ρ, [Q * [2e-7, 1.0]; 0.0], (;), (;); linsolve = ls)) === :refused
+        end
+    end
+
+    # Third review of #314 (`L-022-314-third.md`): the change q of the system is (4e-7, 5e-3) for a seed of (0, 1). Its soft part is below the rounding
+    # of the seed in Float32 and not below its own, and it makes 40 % of the change of λ
+    @testset "a change of the system that is small beside the seed ($T)" for T in (Float32, Float64)
+        δ = T(1e-4)
+        m, z₀, ρ = Q70Coupled(T(1e-6), T(4e-7) / δ, T(5e-3) / δ, δ), zeros(T, 2), fill(T(1e-6), 2)
+        sol = ImplicitSolution([zero(T), δ], zero(T), 0, true, true)
+        pull(ls) = implicit_pullback(m, sol, z₀, ρ, T[0, 1], (;), (;); linsolve = ls)
+        # in Float32 the dense solver refuses it earlier, for its condition number of 1e6
+        @test_throws (T === Float32 ? "singular or nearly so" : "not close enough to a root") pull(DenseSolve())
+        for method in (:gmres, :minres)
+            @test q70_verdict(() -> pull(KrylovSolve(; rtol = 1e-5, method))) === :refused
         end
     end
 
