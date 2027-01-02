@@ -760,6 +760,7 @@ end
 include("lp018.jl")
 include("lp019.jl")
 include("device_improper.jl")
+include("matrix_stack_blocks.jl")       # I33
 include("state_tree.jl")
 include("emit_plan.jl")
 include("forms_crossing.jl")

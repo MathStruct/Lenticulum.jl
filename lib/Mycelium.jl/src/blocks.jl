@@ -28,10 +28,31 @@ belief, read with [`replica`](@ref). Implemented:
 | `ComponentMixtureBlock(η, Λs, logw, improper)` | as a `MixtureBlock`, but component `k` has its own precision `Λs[k]` and flag `improper[k]`, the same in every replica | `MixtureBelief` of `GaussianBelief(η[:, k, i], Λs[k], improper[k])` |
 | `VectorBlock(beliefs)` | any beliefs, one per replica | `beliefs[i]` |
 
-`Λ` of a `GaussianBlock` is one matrix shared by every replica, or a vector of `n` matrices.
+`Λ` of a `GaussianBlock` is one matrix shared by every replica, or a vector of `n` matrices; on a
+device that vector is a `MatrixStack`, one `d × d × n` array, so that an operation on all of them is
+one call and not `n` (I33).
 Build a block from per-replica beliefs with [`belief_block`](@ref).
 """
 abstract type BeliefBlock end
+
+# A vector of n matrices of one size held as one d × m × n array. Entry i is a copy of slice i, so code written for
+# a vector of matrices stays right; code that should be fast on a device uses `A`.
+struct MatrixStack{M<:AbstractMatrix,A<:AbstractArray} <: AbstractVector{M}
+    A::A
+    MatrixStack(A::AbstractArray{T,3}) where {T} = new{typeof(similar(A, 0, 0)),typeof(A)}(A)
+end
+Base.size(s::MatrixStack) = (size(s.A, 3),)
+Base.getindex(s::MatrixStack, i::Int) = s.A[:, :, i]
+LenticulumCore._device_leaf(s::MatrixStack) = _device_leaf(s.A)
+
+# Precisions, one per replica: a stack where they are equal-sized float matrices on a device, else the vector as it is.
+function _stacked(Λs::AbstractVector)
+    (Λs isa MatrixStack || isempty(Λs)) && return Λs
+    Λ1 = first(Λs)
+    Λ1 isa DenseMatrix && eltype(Λ1) <: AbstractFloat && _device_leaf(Λ1) !== nothing &&
+        all(Λ -> typeof(Λ) === typeof(Λ1) && size(Λ) == size(Λ1), Λs) || return Λs
+    return MatrixStack(_stack_gather(Λs))
+end
 
 struct TrivialBlock <: BeliefBlock
     n::Int
@@ -47,6 +68,10 @@ struct GaussianBlock{E<:AbstractMatrix,L} <: BeliefBlock
         length(improper) == size(η, 2) || throw(DimensionMismatch("$(size(η, 2)) replicas but $(length(improper)) flags"))
         Λ isa AbstractMatrix || length(Λ) == size(η, 2) ||
             throw(DimensionMismatch("$(size(η, 2)) replicas but $(length(Λ)) precisions"))
+        # checked here, since a broadcast over a stack would stretch a 1×1 precision, and a batched factorisation read beyond it
+        S = Λ isa MatrixStack ? Λ.A : Λ
+        S isa AbstractVector || size(S, 1) == size(S, 2) == size(η, 1) ||
+            throw(DimensionMismatch("a precision of size $(size(S, 1))×$(size(S, 2)) for information vectors of length $(size(η, 1))"))
         return new{E,L}(η, Λ, Vector{Bool}(improper))
     end
 end
@@ -142,6 +167,16 @@ replica(b::VectorBlock, i::Int) = b.beliefs[i]
 
 _shared(b::GaussianBlock) = b.Λ isa AbstractMatrix
 _precision(b::GaussianBlock, i) = _shared(b) ? b.Λ : b.Λ[i]
+
+# The precisions of a Gaussian block as one array, d × d × n or d × d × 1 when shared, if it holds a stack or a
+# shared dense matrix (`nothing` otherwise); and whether two blocks can be treated as stacks.
+_precisions(b::GaussianBlock) = b.Λ isa MatrixStack ? b.Λ.A :
+    b.Λ isa DenseMatrix && _device_leaf(b.Λ) !== nothing ? reshape(b.Λ, size(b.Λ)..., 1) : nothing
+_any_stack(a::GaussianBlock, b::GaussianBlock) = (a.Λ isa MatrixStack || b.Λ isa MatrixStack) &&
+    _precisions(a) !== nothing && _precisions(b) !== nothing
+# per replica, whether its precision is zero: one read
+_zero_precisions(b::GaussianBlock) = vec(_host_values(all(iszero, _precisions(b); dims = (1, 2))))
+
 replicas(b::BeliefBlock) = Any[replica(b, i) for i in 1:nreplicas(b)]
 
 """
@@ -160,12 +195,12 @@ function belief_block(bs::AbstractVector)
     if b1 isa LenticulumCore.DiracBelief && b1.value isa AbstractVector{<:Real}
         point_dim = length(b1.value)
         all(b -> b isa LenticulumCore.DiracBelief && b.value isa AbstractVector{<:Real} && length(b.value) == point_dim, bs) &&
-            return PointBlock(reduce(hcat, [b.value for b in bs]))
+            return PointBlock(_gather_vectors([b.value for b in bs]))
     elseif b1 isa GaussianBelief
         gaussian_dim = dimension(b1)
         if all(b -> b isa GaussianBelief && dimension(b) == gaussian_dim, bs)
-            η = reduce(hcat, [b.η for b in bs])
-            Λ = all(b -> b.Λ === b1.Λ, bs) ? b1.Λ : [b.Λ for b in bs]
+            η = _gather_vectors([b.η for b in bs])
+            Λ = all(b -> b.Λ === b1.Λ, bs) ? b1.Λ : _stacked([b.Λ for b in bs])
             return GaussianBlock(η, Λ, [b.improper for b in bs])
         end
     elseif b1 isa LenticulumCore.MixtureBelief && !isempty(b1.components) && first(b1.components) isa GaussianBelief
@@ -213,6 +248,11 @@ function combine_blocks(a::GaussianBlock, b::GaussianBlock)
         # a zero precision matters only beside an improper one (on a device each test is a read, Q26)
         zb, za = any(a.improper) && all(iszero, b.Λ), any(b.improper) && all(iszero, a.Λ)
         improper = [(a.improper[i] && zb) || (b.improper[i] && za) for i in 1:n]
+    elseif _any_stack(a, b)
+        Λ = MatrixStack(_precisions(a) .+ _precisions(b))
+        improper = falses(n)
+        any(a.improper) && (improper = improper .| (a.improper .& _zero_precisions(b)))
+        any(b.improper) && (improper = improper .| (b.improper .& _zero_precisions(a)))
     else
         Λ = [_precision(a, i) + _precision(b, i) for i in 1:n]
         improper = [(a.improper[i] && all(iszero, _precision(b, i))) ||
@@ -286,6 +326,7 @@ function block_distance(a::GaussianBlock, b::GaussianBlock)
     size(a.η) == size(b.η) || return Inf
     dη = _maxabsdiff(a.η, b.η)
     dΛ = _shared(a) && _shared(b) ? _maxabsdiff(a.Λ, b.Λ) :
+         _any_stack(a, b) ? Float64(maximum(abs, _precisions(a) .- _precisions(b); init = zero(eltype(a.η)))) :
          maximum(i -> _maxabsdiff(_precision(a, i), _precision(b, i)), 1:nreplicas(a); init = 0.0)
     return max(dη, dΛ)
 end
@@ -389,8 +430,14 @@ function block_relative_residual(a::GaussianBlock, b::GaussianBlock, atol, rtol)
     sη = Array(vec(max.(maximum(abs, a.η; dims = 1), maximum(abs, b.η; dims = 1))))
     r = maximum(i -> _ratio(dη[i], sη[i], atol, rtol), eachindex(dη); init = 0.0)
     rΛ = _shared(a) && _shared(b) ? _group_ratio(a.Λ, b.Λ, atol, rtol) :
+         _any_stack(a, b) ? _stack_group_ratio(_precisions(a), _precisions(b), atol, rtol) :
          maximum(i -> _group_ratio(_precision(a, i), _precision(b, i), atol, rtol), 1:nreplicas(a); init = 0.0)
     return max(r, rΛ)
+end
+function _stack_group_ratio(x, y, atol, rtol)
+    d = vec(_host_values(maximum(abs, x .- y; dims = (1, 2))))
+    s = vec(_host_values(max.(maximum(abs, x; dims = (1, 2)), maximum(abs, y; dims = (1, 2)))))
+    return maximum(i -> _ratio(d[i], s[i], atol, rtol), eachindex(d); init = 0.0)
 end
 function block_relative_residual(a::PointBlock, b::PointBlock, atol, rtol)
     size(a.X) == size(b.X) || return Inf
@@ -434,6 +481,10 @@ function _deferred_distance!(d, a::GaussianBlock, b::GaussianBlock)
         _device_leaf(a.η) !== nothing && _device_leaf(a.Λ) !== nothing || return _block_residual(a, b)
     return max(_defer!(d, a.η, b.η), a.Λ === b.Λ ? 0.0 : _defer!(d, a.Λ, b.Λ))
 end
+function _deferred_distance!(d, a::GaussianBlock{<:AbstractMatrix,<:MatrixStack}, b::GaussianBlock{<:AbstractMatrix,<:MatrixStack})
+    _RELATIVE_TOL[] === nothing && size(a.η) == size(b.η) && _device_leaf(a.η) !== nothing && _device_leaf(a.Λ) !== nothing || return _block_residual(a, b)
+    return max(_defer!(d, a.η, b.η), a.Λ === b.Λ ? 0.0 : _defer!(d, a.Λ.A, b.Λ.A))
+end
 function _deferred_distance!(d, a::PointBlock, b::PointBlock)
     a.X === b.X && return 0.0
     _RELATIVE_TOL[] === nothing && size(a.X) == size(b.X) && _device_leaf(a.X) !== nothing || return _block_residual(a, b)
@@ -454,6 +505,12 @@ _uninformative(::MixtureBlock) = false
 _uninformative(::ComponentMixtureBlock) = false
 function _uninformative(b::GaussianBlock)       # isuninformative: Λᵢ = 0 and ηᵢ = 0
     _shared(b) && !all(iszero, b.Λ) && return false
+    if b.Λ isa MatrixStack
+        zeros = _zero_precisions(b)
+        any(zeros) || return false
+        zeros = zeros .& vec(_host_values(all(iszero, b.η; dims = 1)))
+        return all(zeros) ? true : any(zeros) ? missing : false
+    end
     flags = [all(iszero, _precision(b, i)) && all(iszero, view(b.η, :, i)) for i in 1:nreplicas(b)]
     return all(flags) ? true : any(flags) ? missing : false
 end
@@ -614,6 +671,9 @@ Adapt.adapt_structure(to, m::EdgeMessages) = EdgeMessages(
     map(x -> Adapt.adapt(to, x), m.beliefs), copy(m.iterations), m.row, m.col, m.rows, map(x -> Adapt.adapt(to, x), m.blocks))
 
 Adapt.adapt_structure(to, b::GaussianBlock) = GaussianBlock(Adapt.adapt(to, b.η),
-    b.Λ isa AbstractMatrix ? Adapt.adapt(to, b.Λ) : map(x -> Adapt.adapt(to, x), b.Λ), b.improper)
+    b.Λ isa AbstractMatrix ? Adapt.adapt(to, b.Λ) :
+    b.Λ isa MatrixStack ? _unstacked(MatrixStack(Adapt.adapt(to, b.Λ.A))) : _stacked([Adapt.adapt(to, x) for x in b.Λ]), b.improper)
+# on the host a vector of matrices, which the host's loops expect
+_unstacked(s::MatrixStack) = _device_leaf(s.A) === nothing ? [s[i] for i in eachindex(s)] : s
 Adapt.adapt_structure(to, b::ComponentMixtureBlock) = ComponentMixtureBlock(
     Adapt.adapt(to, b.η), map(x -> Adapt.adapt(to, x), b.Λs), Adapt.adapt(to, b.logw), b.improper)

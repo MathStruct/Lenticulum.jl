@@ -504,6 +504,9 @@ function _block_messages(fs, names, key::Val{target}, A, polarity, inputs, prior
         # inputs with a precision per replica (EP sites, L-SPEC-006 §8.4): one loop, no belief objects
         out = _linear_block_each(A, _offset_at(ps.c, Q), Q, target, others, inputs, f.dims, n)
         out === nothing || return out, st
+    elseif same && !shared
+        out = _linear_block_stack(A, _offset_at(ps.c, Q), Q, target, others, inputs, f.dims, n, parts)     # on a device (I33)
+        out === nothing || return out, st
     end
     if !same || !shared
         cols = [NamedTuple{keys(inputs)}(map(b -> _block_replica(b, i), values(inputs))) for i in 1:n]
@@ -567,6 +570,66 @@ function _linear_block_each(A, c, Q, target, others, inputs, dims, n)
     D = c .- (isempty(others) ? _zeros_like(c, eltype(c), length(c), n) : reduce(+, [A[ch] * M for (ch, M) in zip(others, means)]))
     gauss = [(Matrix(A[ch]), S) for (ch, S) in zip(others, covs) if S !== nothing]
     return _linear_block_loop(At, Matrix(LinearAlgebra.Symmetric(Matrix(Q))), gauss, D, n)
+end
+
+# The same on a device, where a loop over the replicas costs kernels and reads for each of them: one call per step
+# for all n, whose number does not depend on n (I33). With Λ = L Lᵀ and W = L⁻¹Aₙᵀ, AₙSₙAₙᵀ = WᵀW and Aₙmₙ = WᵀL⁻¹η;
+# with Rᵢ = L Lᵀ and V = L⁻¹Aₜ the message is N⁻¹(VᵀL⁻¹dᵢ, VᵀV), as `grouped_schedule` computes it. `nothing`, and
+# with it the path per replica and its errors, for host arrays, element types other than one float type, flat
+# directions, precisions that are no `MatrixStack`, and a matrix that is not symmetric or not positive definite.
+# `parts`: what `_block_parts` gives for each channel; the moments of a shared precision are taken from there.
+function _linear_block_stack(A, c, Q, target, others, inputs, dims, n, parts)
+    device = _device_leaf(Q)
+    device === nothing && return nothing
+    T = eltype(Q)
+    T <: AbstractFloat || return nothing
+    takes(x) = eltype(x) === T && _device_leaf(x) !== nothing
+    for ch in others
+        b = _get(inputs, ch)
+        (b isa Mycelium.PointBlock && size(b.X, 1) == dims[ch] && takes(b.X)) ||
+            (b isa Mycelium.GaussianBlock && size(b.η, 1) == dims[ch] && !any(b.improper) && takes(b.η) &&
+             (b.Λ isa Mycelium.MatrixStack ? takes(b.Λ.A) && size(b.Λ.A, 1) == size(b.Λ.A, 2) == dims[ch] :
+              b.Λ isa AbstractMatrix && takes(b.Λ))) || return nothing
+    end
+    all(ch -> eltype(A[ch]) === T, (target, others...)) && eltype(c) === T || return nothing
+    _column_deficient(A[target]) && return nothing
+    A = _on_device(device, A)
+    m = size(Q, 1)
+    R, D = reshape(_matrix(Q), m, m, 1), reshape(c, m, 1, 1)
+    for (ch, part) in parts
+        b, An = _get(inputs, ch), _matrix(A[ch])
+        if b isa Mycelium.PointBlock
+            D = D .- reshape(An * b.X, m, 1, n)
+        elseif b.Λ isa AbstractMatrix
+            part === nothing && return nothing
+            M, C, flat = part
+            flat === nothing || return nothing
+            D = D .- reshape(An * M, m, 1, n)
+            R = R .+ reshape(An * C * An', m, m, 1)
+        else
+            S = LenticulumCore._stack_symmetrised(b.Λ.A)
+            S === nothing && return nothing
+            L = LenticulumCore._stack_cholesky(S)
+            L === nothing && return nothing
+            W, r = _stack_solve_both(L, permutedims(An), b.η)
+            R = R .+ LenticulumCore._stack_tmul(W, W)
+            D = D .- LenticulumCore._stack_tmul(W, r)
+        end
+    end
+    size(R, 3) == n || return nothing                # every precision is shared: the path above has one factorisation
+    R = LenticulumCore._stack_symmetrised(R)                                    # Q need not be symmetric to the last bit
+    R === nothing && return nothing
+    L = LenticulumCore._stack_cholesky(R)
+    L === nothing && return nothing
+    V, r = _stack_solve_both(L, _matrix(A[target]), size(D, 3) == n ? reshape(D, m, n) : repeat(reshape(D, m, 1), 1, n))
+    return Mycelium.GaussianBlock(reshape(LenticulumCore._stack_tmul(V, r), :, n),
+                                  Mycelium.MatrixStack(LenticulumCore._stack_tmul(V, V)), fill(false, n))
+end
+# L⁻¹B for one matrix B and every L of the stack, and L⁻¹x for the columns x of X, in one solve.
+function _stack_solve_both(L, B, X)
+    d, k, n = size(B, 1), size(B, 2), size(L, 3)
+    Y = LenticulumCore._stack_solve(L, hcat(LenticulumCore._stack_repeat(B, n), reshape(X, d, 1, n)))
+    return Y[:, 1:k, :], Y[:, (k + 1):(k + 1), :]
 end
 
 _linear_block_parts(::Tuple{}, inputs, dims, n) = ()
@@ -639,7 +702,7 @@ _offset_at(c, Q) = _on_device(_device_leaf(Q), convert.(float(promote_type(eltyp
 # Numeric storage of a plate input, for the same promotion as a single message.
 _block_numbers(b) = b
 _block_numbers(b::Mycelium.PointBlock) = b.X
-_block_numbers(b::Mycelium.GaussianBlock) = (b.η, b.Λ)
+_block_numbers(b::Mycelium.GaussianBlock) = (b.η, b.Λ isa Mycelium.MatrixStack ? b.Λ.A : b.Λ)
 _block_numbers(b::Mycelium.CategoricalBlock) = b.logp
 _block_numbers(b::Mycelium.MixtureBlock) = (b.η, b.Λ, b.logw)
 _block_numbers(b::Mycelium.ComponentMixtureBlock) = (b.η, b.Λs, b.logw)

@@ -187,7 +187,8 @@ end
 _uniform_shape(::Union{Nothing,TrivialBlock}, discrete) = true
 _uniform_shape(b::PointBlock, discrete) = !discrete || _equal_columns(b.X)
 _uniform_shape(b::CategoricalBlock, discrete) = !discrete || _equal_columns(b.logp)
-_uniform_shape(b::GaussianBlock, discrete) = discrete || _shared(b) || all(L -> isequal(L, b.Λ[1]), b.Λ)
+_uniform_shape(b::GaussianBlock, discrete) = discrete || _shared(b) ||
+    (b.Λ isa MatrixStack ? all(isequal.(b.Λ.A, b.Λ.A[:, :, 1:1])) : all(L -> isequal(L, b.Λ[1]), b.Λ))
 _uniform_shape(b, discrete) = false
 _equal_columns(X) = all(i -> _same_array(view(X, :, i), view(X, :, 1), isequal), axes(X, 2))
 

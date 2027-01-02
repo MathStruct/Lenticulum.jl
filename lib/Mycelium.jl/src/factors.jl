@@ -140,7 +140,7 @@ function factor_messages(fs::AbstractVector{<:DataFactor}, ::Symbol, _, ::NamedT
     v1 = first(fs).value
     v1 isa AbstractVector{<:Real} && all(f -> f.value isa AbstractVector{<:Real} && length(f.value) == length(v1), fs) ||
         return belief_block([LenticulumCore.DiracBelief(f.value) for f in fs]), st
-    return PointBlock(reduce(hcat, [f.value for f in fs])), st
+    return PointBlock(_gather_vectors([f.value for f in fs])), st        # on a device one call for all of them (I58)
 end
 
 """

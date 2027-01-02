@@ -817,12 +817,32 @@ function Mycelium.factor_messages(fs::AbstractVector{<:GaussianPrior}, target::S
                                   inputs::NamedTuple, priors::AbstractVector, ps, st)
     f, n = first(fs), length(fs)
     Σ = noise_covariance(f, ps)
-    all(h -> h === f || (isequal(h.μ, f.μ) && isequal(noise_covariance(h, ps), Σ)), fs) ||
+    if !all(h -> h === f || (isequal(h.μ, f.μ) && isequal(noise_covariance(h, ps), Σ)), fs)
+        out = _prior_block_stack(fs, ps)
+        out === nothing || return out, st
         return Mycelium.belief_block([first(Mycelium.factor_message(h, target, polarity, nothing, nothing, ps, st)) for h in fs]), st
+    end
     b = Gaussian(_prior_mean(f, Σ), Σ)
     η = similar(b.η, length(b.η), n)
     η .= b.η
     return Mycelium.GaussianBlock(η, b.Λ, fill(b.improper, n)), st
+end
+# Priors on a device that differ: their covariances as one stack, inverted together (I33). `nothing` (the path per replica, with its errors) for a learned covariance, for
+# host or unequal arrays, and when a covariance is not symmetric or not positive definite.
+function _prior_block_stack(fs, ps)
+    all(f -> f.noise_learning === nothing, fs) || return nothing
+    Σs = Mycelium._stacked([noise_covariance(f, ps) for f in fs])
+    Σs isa Mycelium.MatrixStack || return nothing
+    S, T, d, n = Σs.A, eltype(Σs.A), size(Σs.A, 1), length(fs)
+    all(f -> f.μ isa DenseVector && eltype(f.μ) === T && length(f.μ) == d, fs) || return nothing
+    S = LenticulumCore._stack_symmetrised(S)
+    S === nothing && return nothing
+    L = LenticulumCore._stack_cholesky(S)
+    L === nothing && return nothing
+    M = _on_device(S, LenticulumCore._stack_gather([f.μ for f in fs]))
+    X, r = _stack_solve_both(L, _eye(S, T, d), M)
+    return Mycelium.GaussianBlock(reshape(LenticulumCore._stack_tmul(X, r), d, n),
+                                  Mycelium.MatrixStack(LenticulumCore._stack_tmul(X, X)), fill(false, n))
 end
 function MyceliumLearning._gradient_message(ad, f::GaussianPrior, ::Symbol, _, _, _, ps, st)
     Σ=noise_covariance(f,ps)

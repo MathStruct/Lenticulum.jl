@@ -52,7 +52,8 @@ using LenticulumCore: LenticulumCore, AbstractGradientCoupling, DiagonalCoupling
 using LinearAlgebra: LinearAlgebra, logdet
 
 using LenticulumCore: _first_device, _isimpossible, _device_leaf, _on_device, _matrix, _vector, _entry, _only_entry,
-    _host_spectral, _symmetric_cholesky, _cholesky_pivots, _device_diag, _zeros_like, _host_values
+    _host_spectral, _symmetric_cholesky, _cholesky_pivots, _device_diag, _zeros_like, _host_values,
+    _stack_mul, _stack_tmul, _stack_cholesky, _stack_solve, _stack_gather, _gather_vectors
 
 include("graph.jl")
 include("polarity_resolution.jl")

@@ -30,16 +30,16 @@ const SUITES = [
                            using ImplicitSolvers: init, solve!, solve, DenseSolve, reinit!),   # not re-exported (Q11, C1)
                          ["tolerance_report.jl", "krylov_oracle.jl", "device.jl", "krylovjl.jl"]),
     :LenticulumCore => (:(using LenticulumCore, LinearAlgebra, Test),
-                        ["device_arrays.jl", "cuda_ext.jl"]),
+                        ["device_arrays.jl", "matrix_stacks.jl", "cuda_ext.jl"]),
     :Mycelium => (:(using Mycelium, LenticulumCore, LinearAlgebra, Test;
                     using LenticulumCore: DiracBelief, TrivialBelief, Observed, Unobserved, Latent, Polarity),
-                  ["lp019.jl", "device_improper.jl"]),
+                  ["lp019.jl", "device_improper.jl", "matrix_stack_blocks.jl"]),
     :MyceliumLearning => (:(using MyceliumLearning, Mycelium, LenticulumCore, LinearAlgebra, Test;
                             using LenticulumCore: DiracBelief, TrivialBelief, Observed, Unobserved, Latent, Polarity),
                           ["graph_adjoint.jl", "graph_adjoint_devices.jl"]),
     :Lenticulum => (:(using Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, LuxCore, Random, Test;
                       using LenticulumCore: DiracBelief, TrivialBelief, Observed, Unobserved, Latent),
-                    ["device_arrays.jl", "device_graphs.jl", "device_gradients.jl", "device_inference.jl", "device_paths.jl", "lp092.jl", "device_wide.jl", "device_spectrum.jl"]),
+                    ["device_arrays.jl", "device_graphs.jl", "device_gradients.jl", "device_inference.jl", "device_paths.jl", "lp092.jl", "device_wide.jl", "device_spectrum.jl", "plate_stacks.jl"]),
     :VariationalDiffusion => (nothing, ["device_arrays.jl"]),
     :AlgebraicFactors => (:(using AlgebraicFactors, LenticulumCore, Mycelium, LinearAlgebra, LuxCore, Random, Test),
                           ["device_arrays.jl"]),

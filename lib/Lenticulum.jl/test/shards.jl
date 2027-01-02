@@ -39,6 +39,7 @@ const SHARD_UNITS = [
     (["overlay.jl"], 25, 0),
     (["structure_edits.jl"], 4, 0),
     (["incremental_inference.jl"], 35, 0),                                  # measured in a cloud session
+    (["plate_stacks.jl"], 60, 0),                                           # a guess from a local run
     (["mean_field_free_energy.jl"], 60, 0),
     (["plates.jl"], 275, 0),
     (["input_data.jl"], 300, 0),                                            # measured in a cloud session

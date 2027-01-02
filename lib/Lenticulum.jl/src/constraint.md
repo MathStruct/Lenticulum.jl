@@ -416,6 +416,13 @@ Lenticulum `test/plate_block_duals.jl` — ForwardDiff through the batched call 
 difference, batched against per-replica messages term for term, the shared-precision batched path
 under duals, and Float32 blocks.
 
+**On a device (I33)** `_linear_block_stack` takes the place of that loop: with $\Lambda_i = L_iL_i^\top$ and $W_i = L_i^{-1}A_n^\top$ the input adds
+$W_i^\top W_i$ to the residual covariance $R_i$ and $W_i^\top L_i^{-1}\eta_i$ to the predicted value, and with $R_i = L_iL_i^\top$ and $V_i = L_i^{-1}A_t$ the
+message has the precision $V_i^\top V_i$, each step one call for all replicas. It is taken for inputs that are points or Gaussians without flat
+directions, in one float type. An input precision or a residual covariance that is not symmetric up to rounding or not positive definite, a target whose coefficient has dependent columns, and everything else go
+through the per-replica path, with its results and errors. Priors that differ between replicas are inverted together in the same way
+(`_prior_block_stack`, `gaussian.jl`). Tests: `test/plate_stacks.jl`.
+
 ## Element type (P30)
 
 Messages and energies are in the promoted type of the coefficients, constant, noise and inputs; the

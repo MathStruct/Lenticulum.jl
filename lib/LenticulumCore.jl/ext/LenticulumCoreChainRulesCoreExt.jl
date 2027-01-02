@@ -36,6 +36,13 @@ function ChainRulesCore.rrule(::typeof(LenticulumCore._spd_inv), M, name)
     end
     return P, spd_inv_pullback
 end
+# Gathering arrays into a stack: the cotangent of each is its slice. On CUDA the gathering is a kernel over pointers, which no reverse mode can read (I33).
+function ChainRulesCore.rrule(::typeof(LenticulumCore._stack_gather), xs::AbstractVector{<:AbstractArray})
+    sizes = ntuple(_ -> Colon(), ndims(first(xs)))
+    gather_pullback(Δ) = (S = unthunk(Δ); (NoTangent(), S isa AbstractZero ? S : [S[sizes..., i] for i in eachindex(xs)]))
+    return LenticulumCore._stack_gather(xs), gather_pullback
+end
+
 function ChainRulesCore.rrule(::typeof(LenticulumCore._normalised_logweights), weights)
     y = LenticulumCore._normalised_logweights(weights)
     function back(dy)

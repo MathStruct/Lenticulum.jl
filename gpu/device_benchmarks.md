@@ -232,16 +232,64 @@ A chain with its own precisions is factorised 13 times per sweep, one matrix at 
 
 ### What follows
 
-- **I33 (batched factorisations): needed**, but only for blocks with a precision per replica, and a batched Cholesky alone is not enough. These blocks hold their precisions as a vector of n matrices. The sums in `combine_blocks`, the residuals and the symmetry checks
-  also go through them one by one (`z → lik` starts 2 kernels per replica without any factorisation). So the precisions have to be one d × d × n array first. What this would gain was not measured. Until then such plates belong on the CPU.
+- **I33 (batched factorisations): needed** for blocks with a precision per replica, and a batched Cholesky alone is not enough: the precisions have to be one d × d × n array first, since the sums, the residuals and the symmetry checks go through them one by one too. Done since, see the next section.
 - **I35 (groups outside plates):** for plates the kernel count is already independent of n. What keeps small groups on the CPU is the fixed cost of a message, 0.3 ms with 39 kernels and 25 small copies to the device. Lowering it moves the
   crossing point. `atleast` for untied groups cannot be read off here: their precisions differ, so the third row of the table above is the nearer comparison.
-- **Data on a device:** use `InputFactor`. A `DataFactor` block could gather its points once.
+- **Data on a device:** use `InputFactor`, or a `DataFactor` per replica, whose points are gathered by one kernel since I58 (next section).
 
 **Left out:** chains with 10⁵ replicas (about 20 GB of memory and not done after 9 minutes; the reason was not looked for), more than one Julia thread on the CPU, gradients and free energies of plates on the device, `graph_batch`. The CPU's messages are the reference: over all blocks and all 148 cases the
 device's differ from them by at most 6.5e-7 (Float32) and 1.1e-15 (Float64), relative to the largest entry of each array.
 
 **Found on the way.** `plate!` took quadratic time in the replicas: `reduce(vcat, …; init)` copies the whole array each time. 40 000 replicas of `fa` took 4.6 s and take 0.41 s now.
+
+## Plates with a precision per replica (I33, I58, 2027-01-02)
+
+> The same machine, graphs and data as in the section before (`gpu/plates.jl`), nothing else running; medians of 15 sweeps, each ending in a synchronisation, one run. Smaller changes than about 15 % mean nothing.
+> The precisions of a block are one d × d × n array now, factorised, solved and multiplied by one call for all replicas (`LenticulumCore/src/matrix_stacks.jl`).
+
+**The time of such a message no longer grows in proportion to n.** One sweep, d = 8, Float32, CPU / CUDA, ms; "before" is the table "What a replica has of its own" above:
+
+| | n = 10 | 100 | 1000 | 10⁴ |
+|---|---|---|---|---|
+| fa, precision | 0.0139 / 0.689 | 0.038 / 0.701 | 0.278 / 0.89 | 2.7 / 3.41 |
+| … before, CUDA | 2.32 | 18.4 | 180 | 1840 |
+| chains, precision | 0.121 / 4.65 | 0.628 / 4.65 | 5.65 / 5.52 | – |
+| … before, CUDA | 28.4 | 222 | 2310 | – |
+| fa, data (a `DataFactor` per replica) | 0.0107 / 0.609 | 0.014 / 0.745 | 0.045 / 0.908 | 0.497 / 2.53 |
+| … before, CUDA | 0.643 | 0.818 | 2.46 | 18.6 |
+
+The data row was timed while two other programs ran, which used little of the processor.
+
+**Where the GPU overtakes one CPU thread:** chains near 1000 replicas for d = 8 and between 10 and 100 for d = 32; factor analysis near 10⁴ for d = 8 and between 100 and 1000 for d = 32. For d = 2 the two are level at 10⁴ in the chains, and the CPU is ahead in factor analysis. Precisions of their own, CPU / CUDA, ms:
+
+| model | T | d | n = 10 | 100 | 1000 | 10⁴ |
+|---|---|---|---|---|---|---|
+| fa | Float32 | 2 | 0.0113 / 0.635 | 0.0215 / 0.649 | 0.132 / 0.854 | 1.34 / 3.34 |
+| fa | Float32 | 32 | 0.0477 / 0.719 | 0.23 / 0.744 | 2.08 / 1.07 | – |
+| fa | Float64 | 2 | 0.012 / 0.747 | 0.0221 / 0.753 | 0.164 / 0.957 | 1.65 / 3.6 |
+| fa | Float64 | 8 | 0.0148 / 0.873 | 0.0438 / 0.873 | 0.356 / 1.11 | 4.42 / 3.81 |
+| fa | Float64 | 32 | 0.0593 / 1 | 0.305 / 1.02 | 2.65 / 1.91 | – |
+| chains | Float32 | 2 | 0.0643 / 4.47 | 0.183 / 4.54 | 1.26 / 5.1 | 12.6 / 13.6 |
+| chains | Float32 | 32 | 0.945 / 4.87 | 6.9 / 5.14 | 69.5 / 9.48 | – |
+| chains | Float64 | 2 | 0.0648 / 4.83 | 0.181 / 4.54 | 1.34 / 5.33 | 16 / 14.4 |
+| chains | Float64 | 8 | 0.132 / 5.21 | 0.728 / 5.28 | 8.74 / 6.68 | – |
+| chains | Float64 | 32 | 1.14 / 6.69 | 8.17 / 7.87 | 117 / 20.7 | – |
+
+Kernels / copies to the host / copies to the device of a whole sweep, d = 8, Float32:
+
+| | n = 10 | 100 | 1000 | 10⁴ |
+|---|---|---|---|---|
+| fa, precision | 87 / 9 / 32 | 87 / 9 / 32 | 89 / 9 / 32 | 95 / 9 / 32 |
+| fa, data | 80 / 8 / 34 | 80 / 8 / 34 | 80 / 8 / 34 | 86 / 8 / 34 |
+| chains, precision | 630 / 63 / 230 | 641 / 63 / 230 | 663 / 63 / 230 | – |
+
+Before, the one message `dyn → z` of the chain alone had 81005 kernels at n = 1000.
+
+What still grows at 10⁴ is mostly the work on the host for each replica: the lists of flags and, for the data and the priors, the pointers to n small arrays. This was not profiled.
+
+The device's messages differ from the CPU's by at most 5.7e-7 (Float32) and 1.1e-15 (Float64), relative to the largest entry of each array.
+
+**Left out:** chains with d ≥ 8 and 10⁴ replicas (the script's limit of memory), more than one Julia thread on the CPU, gradients, other GPUs, devices without CUDA. What still goes replica by replica is row I60 of the backlog.
 
 ## Not measured
 

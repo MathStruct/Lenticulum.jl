@@ -31,6 +31,15 @@ shared when every belief holds the same precision object. That sharing is the po
 of tied factors with data as points, every replica's message has the same precision (the prior's,
 or $K A_t$ of a tied linear factor), so the block is one $d \times n$ matrix and one $d \times d$ one.
 
+**Precisions of their own, on a device (I33).** There the vector of $n$ matrices is a `MatrixStack`, one $d \times d \times n$ array: a
+kernel or a read for each replica would cost more than the arithmetic. Entry $i$ is a copy of slice $i$, so code written for a vector of
+matrices stays right; `combine_blocks`, `block_distance`, the relative residual and the test for flat messages use the whole array.
+`belief_block` builds it where the matrices are dense, of one size and type and on a device, and `adapt` to the host gives a vector again.
+The linear algebra is in `LenticulumCore/src/matrix_stacks.jl`: broadcasts whose number grows with $d$ and not with $n$ for any array
+type, and on CUDA cuSOLVER's batched `potrf`, cuBLAS's batched `trsm` and `gemm`. Tests: `test/matrix_stack_blocks.jl`, Lenticulum's
+`test/plate_stacks.jl` (random plates against a dense solve of each replica), LenticulumCore's `test/matrix_stacks.jl` (against LAPACK,
+with matrices that are singular, indefinite or hold a NaN). Times: `gpu/device_benchmarks.md`.
+
 `GaussianBlock` (shared or per-replica precision), `ComponentMixtureBlock`, and `belief_block`
 can be built inside a Zygote gradient. The vector constructors copy the flags and the fallback
 belief list through the array constructor's differentiation rule.
@@ -302,9 +311,10 @@ which now also returns this block (improper components included).
   (and points) in one loop, but inputs with flat directions per replica go one by one.
 - `MixtureReduction(M)` nodes take the per-edge path: their component counts differ between
   replicas.
-- Per-replica precisions (`Λ` as a vector) are combined and compared column by column; no factor
-  method produces or consumes them in batch, so they take the per-replica fallback inside
-  `LinearConstraintFactor`.
+- Per-replica precisions are combined and compared column by column on the host. On a device they are
+  one array (above), which `LinearConstraintFactor` and differing `GaussianPrior`s produce and consume
+  in batch; every other factor takes them one replica at a time.
+- `ComponentMixtureBlock` and damping still go through the precisions one by one on a device too.
 - Improper Gaussian inputs with flat directions other than all of $\mathbb R^d$ take the per-replica path.
 - The AD paths through inference (`adjoint = :implicit`, non-diagonal couplings) replay on stores
   without rows, so they are not batched.

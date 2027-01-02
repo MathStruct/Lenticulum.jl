@@ -446,6 +446,7 @@ include("interop.jl")
 include("ad_matrix.jl")
 include("eltypes.jl")
 include("device_arrays.jl")
+include("matrix_stacks.jl")       # I33
 
 include("lp113.jl")
 include("lp114.jl")

@@ -183,7 +183,7 @@ for, but only for replicas of one template. What remains for a GPU:
 - **grouped kernels outside plates**: the factors of one type and shape anywhere in the graph,
   gathered into blocks by index arrays (I2, then I35; since 2026-12-26 `grouped_schedule` does it for
   linear-Gaussian relations and sums of Gaussian messages, [[grouped]], not timed on a GPU);
-- **batched factorisations** for blocks whose precisions differ per replica (I33);
+- **batched factorisations** for blocks whose precisions differ per replica (done 2027-01-02, I33: [[blocks]]; numbers in `gpu/device_benchmarks.md`);
 - **no host round trips inside a sweep**: `_entry` reads used as control flow, `DenseSolve`'s host
   factorisation, GMRES's host Hessenberg matrix (Q26). They cost little per message (5–15 µs) but
   once messages are batched they are what remains, and they stop Reactant from tracing a sweep (Q16).
@@ -328,7 +328,7 @@ Where each step stands (2026-11-29; rows in the [[Feature Backlog]]):
 | 2. typed message store | partial: plates hold blocks, each factor's emit plan is typed (Q2); the store and the factor list stay erased by decision, at 3 % of a sweep | I2 |
 | 3. threaded flooding sweep | open, after the thread-safety audit | Q9, Q10 |
 | 4. associative scan of the chain | done 2026-12-25 ([[chain]]); not timed on a GPU or on several threads | I34 |
-| 5. index-array topology, batched kernels | inside plates, and for linear-Gaussian relations outside them ([[grouped]]); not timed on a GPU | I32, I33, I35, I36 |
+| 5. index-array topology, batched kernels | inside plates, and for linear-Gaussian relations outside them ([[grouped]]); timed on a GPU (I32, I33, I35) | I35, I36 |
 | 6. Reactant and Enzyme | open; the solvers' IFT rules exist, a traceable sweep does not | Q16, Q26 |
 | 7. junction tree | open | I10 |
 

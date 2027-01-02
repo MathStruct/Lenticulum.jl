@@ -546,9 +546,11 @@ function _stack_beliefs(bs)
     T, leaf = eltype(gs[1].η), _device_leaf(gs[1].η)
     return _GaussianStack(_stack_arrays(T, leaf, [b.η for b in gs]), _stack_arrays(T, leaf, [b.Λ for b in gs]))
 end
-# equal arrays side by side along a new last dimension, in the storage of `leaf`: a copy each
+# equal arrays side by side along a new last dimension, in the storage of `leaf`: a copy each, or one call if they are there
 function _stack_arrays(::Type{T}, leaf, xs) where {T}
     sz = size(xs[1])
+    leaf !== nothing && eltype(xs[1]) === T && xs[1] isa DenseArray && _device_leaf(xs[1]) !== nothing &&
+        all(x -> typeof(x) === typeof(xs[1]) && size(x) == sz, xs) && return _stack_gather(xs)
     out = leaf === nothing ? Array{T}(undef, sz..., length(xs)) : similar(leaf, T, sz..., length(xs))
     for (k, x) in enumerate(xs)
         size(x) == sz || throw(DimensionMismatch("grouped_schedule: arrays of sizes $sz and $(size(x)) in one group"))
@@ -605,47 +607,4 @@ function _stack_ratio(x, y)                    # per message, each array at its 
     d = _host_values(vec(maximum(abs, x .- y; dims = rows)))
     s = _host_values(vec(max.(maximum(abs, x; dims = rows), maximum(abs, y; dims = rows))))
     return maximum(i -> _ratio(d[i], s[i], _RELATIVE_TOL[]...), eachindex(d); init = 0.0)
-end
-
-# --- Linear algebra on stacks: broadcasts over the last dimension, their number independent of its length ------
-
-# A·B and Aᵀ·B, slice by slice
-function _stack_mul(A, B)
-    C = fill!(similar(A, size(A, 1), size(B, 2), size(A, 3)), false)
-    for l in axes(A, 2)
-        C .+= view(A, :, l:l, :) .* view(B, l:l, :, :)
-    end
-    return C
-end
-function _stack_tmul(A, B)
-    C = fill!(similar(A, size(A, 2), size(B, 2), size(A, 3)), false)
-    for l in axes(A, 1)
-        C .+= reshape(A[l:l, :, :], size(A, 2), 1, :) .* view(B, l:l, :, :)
-    end
-    return C
-end
-# The lower Cholesky factors of symmetric matrices (the upper triangles hold rests); `nothing` if one is not positive definite.
-function _stack_cholesky(S)
-    L = copy(S)
-    d, n = size(L, 1), size(L, 3)
-    for j in 1:d
-        col = L[j:d, j:j, :]
-        col ./= sqrt.(max.(col[1:1, :, :], false))     # a pivot that is not positive gives NaN or Inf, found below
-        view(L, j:d, j:j, :) .= col
-        j == d && break
-        low = col[2:end, :, :]
-        view(L, (j + 1):d, (j + 1):d, :) .-= low .* reshape(low, 1, d - j, n)
-    end
-    pivots = view(reshape(L, d * d, n), 1:(d + 1):(d * d), :)
-    return all(p -> isfinite(p) && p > 0, pivots) ? L : nothing
-end
-# X with L X = B
-function _stack_solve(L, B)
-    X = copy(B)
-    for j in axes(L, 1)
-        x = X[j:j, :, :] ./ view(L, j:j, j:j, :)
-        view(X, j:j, :, :) .= x
-        j == size(L, 1) || (view(X, (j + 1):size(X, 1), :, :) .-= view(L, (j + 1):size(L, 1), j:j, :) .* x)
-    end
-    return X
 end
