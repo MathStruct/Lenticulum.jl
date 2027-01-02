@@ -490,6 +490,24 @@ message, and `ResidualSchedule` selected the skipped task (residual Inf) and cou
 `_step!` now also returns whether the update was skipped; flooding leaves such an edge as it is, and
 the residual schedule never selects it. `step!` is unchanged. Test: `test/mixture_rules.jl`.
 
+**What a skipped update reports (LP-132, 2027-01-02).** Not selecting the task also dropped its residual,
+so `ResidualSchedule` alone reported convergence where every other schedule reported `Inf`. Since then all
+schedules report, for a skipped update, the residual of what the edge holds:
+
+| the edge holds | residual | `converged` (`:messages`) | why |
+|---|---|---|---|
+| no message | `Inf` | no | the factor is missing from the marginal; nothing was ever sent |
+| a finite message | 0 | yes | the sweep leaves it as it is, and so would the next one |
+| a message with a NaN | `NaN` | no | its distance to itself is NaN, as for a message that is not skipped |
+| a message without a distance | `Inf` | no | as for a message that is not skipped |
+
+The third and fourth row were 0 in every schedule before. In the second row `:fixed_point` is `:verified`:
+it says that a sweep changes nothing, not that the kept message satisfies the moment conditions of
+expectation propagation on that edge. Under `:marginals` the run can settle without a message, since the
+marginals do not change; `converged` is then true, and `:fixed_point` is `:unknown` because the last
+sweep's message residual is not finite. Test: `lib/Lenticulum.jl/test/skipped_updates.jl`
+([[LP-132 A skipped update counted as converged]]).
+
 ## Compilation per structure (2026-11-04)
 
 `ps` and `st` are graph-wide trees with a key per parameter key, so their type changes with every
@@ -1033,8 +1051,9 @@ the distance of $b$ to itself, computed without calling the factor: 0, but `Inf`
 distance and NaN for one with a NaN (LP-072 F1). Nothing is probed after the budget's last commit. The keys
 are the residuals' primal values as `Float64`, or as `Real` once a residual of another type appears
 (`BigFloat` residuals rounded to `Float64` tied or became 0, LP-072 F2). The heap orders by residual, then the older message, then the position in
-`all_tasks(g)`, which is the order the scan chose by; a skipped update or a NaN residual sorts at
-$-1$ and is never selected (the scan never chose them either). This equivalence assumes that a repeated
+`all_tasks(g)`, which is the order the scan chose by; a skipped update or a NaN residual sorts below
+every other and is never selected (the scan never chose them either). Both are counted, and a sweep that
+ends with one reports `NaN`, or `Inf` for a skipped update of infinite residual (key $-\infty$, LP-132). This equivalence assumes that a repeated
 probe on unchanged inputs produces the same residual. Under that assumption the heap and scan
 **make the same commits in the same order, bit for bit**. The
 scan is kept as `_residual_sweep_scan!`, the reference of `test/residual_queue.jl` (Lenticulum): 40
@@ -1218,7 +1237,8 @@ method, tolerance, evidence source, assumptions and reason:
 - **Iterated schedule (converged)**: `:fixed_point => :verified` (recording the criterion,
   absolute `Float64` tolerance or relative `(atol, rtol)` tuple, and evidence source), unless
   damping is so heavy that the implied undamped change `res / (1 - damping)` still exceeds the
-  bound (`:unknown`). `:exact_marginals` is always `:unknown`.
+  bound, or the last sweep's message residual is not finite, which only `criterion = :marginals` can
+  leave (LP-132) (`:unknown`). `:exact_marginals` is always `:unknown`.
 - **Iterated schedule (not converged)**: `:fixed_point => :violated` when `maxsweeps > 0`, the stopping tolerance is nonnegative, and the final finite
   residual exceeds the bound; `:fixed_point => :unknown` when `maxsweeps <= 0` (clamped to 0
   sweeps), tolerance is negative (`rtol == 0`), residual is nonfinite (`Inf` or `NaN`, including

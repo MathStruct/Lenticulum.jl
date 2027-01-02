@@ -110,6 +110,7 @@ const SHARD_UNITS = [
     (["split.jl"], 67, 0),
     (["scale_shift.jl"], 340, 0),
     (["residual_queue.jl"], 42, 0),
+    (["skipped_updates.jl"], 45, 0),                                       # measured in a cloud session
     (["zygote_keys.jl"], 0, 335),
     (["p34_output_coeff.jl"], 89, 0),
     (["thread_safety.jl"], 1, 0),

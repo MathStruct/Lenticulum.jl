@@ -131,6 +131,7 @@ mutable struct _TaskHeap{R<:Real}
     heap::Vector{Int}
     pos::Vector{Int}
     nans::Int
+    blocked::Int           # skipped updates of infinite residual: the edge has no message (LP-132)
 end
 
 struct _EdgeSnapshot

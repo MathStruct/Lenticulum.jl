@@ -314,8 +314,10 @@ function _step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(p
             # its message (none yet: an uninformative one, not stored).
             @warn "factor :$(fn.name) skipped an expectation-propagation update on :$(e.channel): the cavity \
                    or the tilted belief is not a proper Gaussian; the edge keeps its previous message" maxlog = 1
-            return (old === nothing ? LenticulumCore.TrivialBelief() : old), (old === nothing ? Inf : 0.0),
-                   _writeback(st, fn.params, stf0, stf), true
+            # Its residual is that of the message it keeps: `Inf` without one, and otherwise the
+            # distance of the message to itself, 0 unless it holds a NaN or has no distance (LP-132).
+            old === nothing && return LenticulumCore.TrivialBelief(), Inf, _writeback(st, fn.params, stf0, stf), true
+            return old, _primal(_residual(old, old)), _writeback(st, fn.params, stf0, stf), true
         end
         if old !== nothing && damping > 0
             belief = damp(belief, old, 1 - damping)
@@ -618,14 +620,15 @@ end
 # are then those a full scan would compute, so the commits are the same, at O(degree) evaluations
 # per commit instead of O(tasks).
 
-# An indexed binary max-heap over task indices. A skipped update has key -1 and a NaN sorts with
-# the skipped updates, so neither can be chosen. Retain NaNs for `_max_pending`. The keys are `Float64`,
+# An indexed binary max-heap over task indices. A skipped update has a negative key and a NaN sorts
+# with the skipped updates, so neither can be chosen. Both can still forbid convergence, so the heap
+# counts the NaNs and the skipped updates of infinite residual (`_queue_key`). The keys are `Float64`,
 # or `Real` when a residual of another type appears (a `BigFloat`, say): converting it would merge
 # residuals the scan tells apart, or round one to 0 (LP-072 F2).
 function _TaskHeap(res::AbstractVector, age::Vector{Int})
     n = length(res)
     keys = all(r -> r isa Float64, res) ? Vector{Float64}(res) : Vector{Real}(res)
-    h = _TaskHeap(keys, age, collect(1:n), collect(1:n), count(isnan, keys))
+    h = _TaskHeap(keys, age, collect(1:n), collect(1:n), count(isnan, keys), count(==(-Inf), keys))
     for i in n ÷ 2:-1:1; _sift_down!(h, i); end
     return h
 end
@@ -658,16 +661,27 @@ end
 # Sets task i's key and age; returns the heap, widened to `Real` keys if the key is no `Float64`.
 function _update!(h::_TaskHeap, i::Int, res::Real, age::Int)
     h isa _TaskHeap{Float64} && !(res isa Float64) &&
-        (h = _TaskHeap{Real}(Vector{Real}(h.res), h.age, h.heap, h.pos, h.nans))
+        (h = _TaskHeap{Real}(Vector{Real}(h.res), h.age, h.heap, h.pos, h.nans, h.blocked))
     h.nans += isnan(res) - isnan(h.res[i])
+    h.blocked += (res == -Inf) - (h.res[i] == -Inf)
     h.res[i] = res; h.age[i] = age
     _sift_down!(h, _sift_up!(h, h.pos[i]))
     return h
 end
 
 # The key of a probe: its primal residual (a dual breaks ties by its partials, and the tangents must
-# not choose the order of the updates, LP-053 F1), or -1 for a skipped update.
-_queue_key(res, skip::Bool) = skip ? -1.0 : _primal(res)
+# not choose the order of the updates, LP-053 F1). A skipped update cannot be committed: -1 if the edge
+# keeps a message at residual 0, -Inf if its residual is infinite (the edge has no message), NaN if it is NaN.
+function _queue_key(res, skip::Bool)
+    r = _primal(res)
+    skip || return r
+    return isnan(r) ? NaN : r > 0 ? -Inf : -1.0
+end
+
+# A sweep's residual: the largest committed one, unless a task that cannot be committed has a
+# nonfinite residual, which the other schedules report through their maximum (LP-132).
+_with_uncommitted(maxres, nans::Bool, blocked::Bool) =
+    nans ? oftype(maxres, NaN) : blocked ? oftype(maxres, Inf) : maxres
 
 # Whether a factor's messages may read the target's cavity (the `prior` of `factor_message`): every
 # rule but belief propagation and mixture reduction does, and under those a factor's messages are
@@ -889,7 +903,7 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::ResidualSchedule, @nospe
         end
         _save_residual_memory!(sched, s, g, parameters, result, damping, h, deps)
     end
-    return (h.nans > 0 ? oftype(maxres, NaN) : maxres), result
+    return _with_uncommitted(maxres, h.nans > 0, h.blocked > 0), result
 end
 
 # The full scan the queue replaced: every task probed before each commit, O(tasks²) evaluations per
@@ -901,20 +915,21 @@ function _residual_sweep_scan!(s::MessageStore, g::FactorGraph, sched::ResidualS
     isempty(ts) && return 0.0, st
     nsteps = min(sched.maxtasks, length(ts))
     maxres = 0.0
-    nans = false            # whether the last scan met a NaN, reported like the queue's `h.nans > 0`
+    nans = blocked = false  # whether the last scan met a NaN, or a skipped update of infinite residual (`_queue_key`)
     ps, st = _indexed(ps), _statebuffer(st)
     for _ in 1:nsteps
-        nans = false
+        nans = blocked = false
         best_idx = 0
         best_res = -1.0
         best_age = typemax(Int)
         for (i, t) in enumerate(ts)
             _, res, _, skip = _step!(s, g, t, ps, _readonly(st); damping, commit = false)
-            skip && continue                # cannot be committed: never the best task
             # chosen on the primal value: a dual breaks ties by its partials, and the
             # tangents must not choose the order of the updates (LP-053 F1)
             res = _primal(res)
             nans |= isnan(res)
+            blocked |= skip && res == Inf
+            skip && continue                # cannot be committed: never the best task
             age = _task_age(s, t)
             if res > best_res || (res == best_res && age < best_age)
                 best_idx = i
@@ -928,7 +943,7 @@ function _residual_sweep_scan!(s::MessageStore, g::FactorGraph, sched::ResidualS
         maxres = max(maxres, res)
         best_res == 0.0 && break
     end
-    return (nans ? oftype(maxres, NaN) : maxres), _tree(st)
+    return _with_uncommitted(maxres, nans, blocked), _tree(st)
 end
 
 """
@@ -948,8 +963,9 @@ with [`property_checks`](@ref), [`property_check`](@ref), [`property_status`](@r
 [`all_verified`](@ref), [`has_violations`](@ref) and [`properties_with_status`](@ref). On an
 inexact fixed point (a collapsed mixture, `MixtureReduction`, an undeclared factor, or a
 converged iterated schedule), `:fixed_point` is `:verified` while `:exact_marginals` stays
-`:unknown`. When `residual` is nonfinite (for example no `belief_distance` method) or
-`maxsweeps == 0`, `:fixed_point` stays `:unknown`.
+`:unknown`. When `residual` is nonfinite (for example no `belief_distance` method, or an edge whose
+expectation-propagation update is skipped and that has no message) or `maxsweeps == 0`, `:fixed_point`
+stays `:unknown`; under `criterion = :marginals` also when the last sweep's message residual is nonfinite.
 
 `residual` is a `Float64`. Under ForwardDiff the sweeps' residuals are dual numbers; the report
 holds their primal value, and convergence is decided on it (I23).
@@ -1343,7 +1359,7 @@ end
 # The sweeps of `propagate!` until the residual meets the bound: `tol` (absolute), or 1 when `rel`
 # is `(tol, rtol)` and the sweeps report residuals in units of their bounds (`_RELATIVE_TOL`).
 function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, criterion)
-    res = Inf
+    res = pending = Inf
     margs = criterion === :marginals ? _all_marginals(s, g) : nothing
     quiet = 0           # consecutive sweeps whose residual met the bound (I22)
     bound = rel === nothing ? _primal(tol) : 1.0
@@ -1386,7 +1402,7 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
             what = !partial ? (criterion === :marginals ? "marginals changed, in two sweeps in a row, by less than " : "residual below ") :
                 "marginals changed, in two sweeps in a row, and every pending message residual (partial residual sweeps), by less than "
             reason = what * (rel === nothing ? "tol" : "tol + rtol·scale (residual in units of that bound)")
-            checks = _iterated_checks(true, i, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g)
+            checks = _iterated_checks(true, i, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g, pending)
             return ConvergenceReport(true, i, res, reason, false, checks), st
         end
     end
@@ -1399,15 +1415,15 @@ function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, cr
             "hit maxsweeps after 1 quiet marginal sweep; two consecutive quiet sweeps are required" :
             "hit maxsweeps"
     else
-        "residual is $res: convergence cannot be verified (no `belief_distance` method or nonfinite belief; see messages.md). Ran to maxsweeps rather than claim success."
+        "residual is $res: convergence cannot be verified (no `belief_distance` method, nonfinite belief, or an edge whose update is skipped and that has no message; see messages.md). Ran to maxsweeps rather than claim success."
     end
-    checks = _iterated_checks(false, sweeps_budget, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g)
+    checks = _iterated_checks(false, sweeps_budget, sweeps_budget, res, bound, quiet, reason, sched, tol, rel, damping, criterion, partial, g, pending)
     return ConvergenceReport(false, sweeps_budget, res, reason, false, checks), st
 end
 
 function _iterated_checks(converged::Bool, sweeps::Int, maxsweeps::Int, res::Real, bound::Real, quiet::Int,
                           reason::String, sched::AbstractSchedule, tol, rel, damping, criterion::Symbol,
-                          partial::Bool, g::FactorGraph)
+                          partial::Bool, g::FactorGraph, pending::Real)
     sname = nameof(typeof(sched))
     check_tol = rel === nothing ? Float64(_primal(tol)) : (atol = rel[1], rtol = rel[2])
     fp_method = partial ? :iterated_partial_residual :
@@ -1442,6 +1458,11 @@ function _iterated_checks(converged::Bool, sweeps::Int, maxsweeps::Int, res::Rea
             PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
                           evidence = fp_evidence, assumptions = fp_assumptions,
                           reason = "$reason, but the schedule leaves out messages that others read, and these were not checked")
+        elseif !isfinite(pending)
+            # `:marginals` alone gets here: an edge without a message, or a NaN in a message that no marginal reads.
+            PropertyCheck(:fixed_point, :unknown; method = fp_method, tolerance = check_tol,
+                          evidence = fp_evidence, assumptions = fp_assumptions,
+                          reason = "$reason, but the last sweep's message residual is $pending: a message is missing (a skipped update), new, not finite or without a distance")
         else
             PropertyCheck(:fixed_point, :verified; method = fp_method, tolerance = check_tol,
                           evidence = fp_evidence, assumptions = fp_assumptions,
@@ -1479,7 +1500,7 @@ function _max_pending(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospe
         h = _repair_residual_heap(mem.heap, dirty, s, ts, probe)
         _save_residual_memory!(sched, s, g, ps, st, damping, h, dirty)
         # The old pending scan propagates NaNs even though the queue cannot select them.
-        h.nans == 0 && return max(0.0, h.res[first(h.heap)])
+        h.nans == 0 && return h.blocked > 0 ? Inf : max(0.0, h.res[first(h.heap)])
     end
     return _max_pending(s, g, ps, st, damping)
 end
@@ -1488,8 +1509,8 @@ function _max_pending(s::MessageStore, g::FactorGraph, ps, st, damping)
     m = 0.0
     ps, st = _indexed(ps), _statebuffer(st)
     for t in all_tasks(g)
-        _, res, _, skip = _step!(s, g, t, ps, _readonly(st); damping, commit = false)
-        skip || (m = max(m, _primal(res)))
+        res = _step!(s, g, t, ps, _readonly(st); damping, commit = false)[2]
+        m = max(m, _primal(res))            # a skipped update counts with the residual of what its edge holds
     end
     return m
 end
