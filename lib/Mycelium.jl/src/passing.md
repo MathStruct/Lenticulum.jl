@@ -1204,7 +1204,10 @@ method, tolerance, evidence source, assumptions and reason:
 
 - **Exact tree sweep** (undamped one-sweep schedule on an acyclic tree or forest whose task list
   covers every legal task in valid dependency order, `_tree_exact(g)`, all stored messages finite,
-  and empty `_inexact_reasons`): `:fixed_point => :verified`, `:exact_marginals => :verified`.
+  empty `_inexact_reasons`, and an estimated rounding below 0.01, [[rounding]]): `:fixed_point => :verified`,
+  `:exact_marginals => :verified`, with 0.01 as its tolerance.
+- **A tree sweep that lost digits** (LP-130): `:fixed_point => :verified`, `:exact_marginals => :unknown` with method
+  `:rounding_estimate`, `exact == false`, and one warning per graph.
 - **Inexact tree fixed point** (`!isempty(_inexact_reasons)` — collapsed mixture,
   `MixtureReduction`, or factor without `exact_messages`): `:fixed_point => :verified`,
   `:exact_marginals => :unknown`, with the exact causes from `_inexact_reasons` in `reason`.

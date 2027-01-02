@@ -44,8 +44,8 @@ free coordinates remains.
 
 Where branches meet (the circle at $x = \pm 1$), smoothing merges them and creates saddles; the
 solver lands on them and reports `stable = false`. This is the smoothed form of the
-discriminant ([[Branches and the Discriminant]]; [[Open Problems in Algebraic Implicit Learning]]
-§7). Near a branch point the answer is ill-conditioned for every method, not only this one.
+discriminant ([[Branches and the Discriminant]]; [[Open Problems in Algebraic Implicit Learning]],
+§"What happens at a branch change?"). Near a branch point the answer is ill-conditioned for every method, not only this one.
 Observed: tutorial *Train a small diffusion model* (unstable answers near $x = \pm 0.9$).
 
 ### T4. What a query off the relation should return — **open (semantics)**

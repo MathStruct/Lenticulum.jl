@@ -125,8 +125,14 @@ function _chain_scan(leaf, finish, n::Int, first, d, how)
     return energy
 end
 # Eliminating a variable cancels digits when its own precision is far larger than what is left of it: error ≈ eps / (fraction left).
-_chain_warn(how, T) = how.lost[] && @warn "the chain is badly conditioned for $T: relative errors above 1e-4 are possible. Very small noise beside large \
-    uncertainty does this; use `kalman_smoother`, `tree_schedule` or Float64" maxlog = 1
+function _chain_warn(how, T)
+    how.lost[] || return nothing
+    sweep = _SWEEP_LOST[]
+    sweep === nothing || (sweep[] = true)                # the report of the sweep is then not exact (LP-130)
+    @warn "the chain is badly conditioned for $T: relative errors above 1e-4 are possible. Very small noise beside large \
+    uncertainty does this; use `kalman_smoother` or a wider number type" maxlog = 1
+    return nothing
+end
 _chain_how(::Type{T}, prototype, scheduler) where {T} = (; tol = 16eps(T), loose = 100_000eps(T), lost = Threads.Atomic{Bool}(false), scheduler, block = prototype isa Array ? 64 : typemax(Int))
 
 # precision matrices P (n, m, m) and vectors h (n, m) → means (m, n) and covariances (m, m, n)
@@ -154,7 +160,8 @@ as written; for a likelihood add the constants of the densities. [`chain_potenti
 
 `scheduler` (OhMyThreads) runs blocks of 64 variables on threads; the result does not depend on it. Every transition needs noise in all directions; an
 `ArgumentError` says that a direction is flat, and a warning that digits were lost: in `Float32` that starts at noise about 100 times below the uncertainty
-of the state. [`kalman_smoother`](@ref) and `tree_schedule` are accurate there.
+of the state. [`kalman_smoother`](@ref) works on square roots and is accurate there. [`tree_schedule`](@ref) keeps more digits than this function
+but not all of them: when its report is not `exact` for rounding, its marginals are not to be trusted either (`rounding.md`).
 """
 function smooth_chain(J::AbstractArray{<:Real,3}, h::AbstractMatrix{<:Real}, Λ::AbstractArray{<:Real,3}, η::AbstractMatrix{<:Real};
                       scheduler = SerialScheduler())
