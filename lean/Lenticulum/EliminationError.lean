@@ -129,7 +129,8 @@ theorem truncated_error_le [DecidableEq Ω] {w R T : Ω → ℝ} {τ : ℝ} (hw 
   rw [hWe, mul_add, abs_le]
   constructor <;> nlinarith [mul_nonneg hp0 hwA, mul_nonneg hp0 hwAc, mul_nonneg (sub_nonneg.2 hp1) hwA, mul_nonneg (sub_nonneg.2 hp1) hwAc]
 
-/-- The expansion of `∏ (1 + r f)` over the sets of at most `k` factors: `k = 0` is belief propagation itself. -/
+/-- The expansion of `∏ (1 + r f)` over the sets of at most `k` factors: `k = 0` leaves the cut graph as it is. At a
+fixed point, with the other factors a forest, its marginals of the variables are the beliefs (`varBeliefOf_eq_cut`). -/
 noncomputable def truncated {F : Type*} (C : Finset F) (k : ℕ) (r : F → ℝ) : ℝ := ∑ S ∈ C.powerset with #S ≤ k, ∏ f ∈ S, r f
 
 /-- What the truncation leaves out. -/
@@ -593,10 +594,14 @@ theorem sum_three (φ : Bool → Bool → Bool → ℝ) : ∑ x : Fin 3 → Bool
   simp only [Fintype.sum_prod_type, Fintype.sum_bool]
 
 /-- **Convergence from every start, and a wrong answer.** Three variables in a triangle: flooding converges from every start to one fixed point. The belief of `+1` at the first variable is
-`1 / 92`, its probability is more than `2 / 5`. -/
-theorem triangle_converges_to_wrong : ∃ (J : Fin 3 → Fin 3 → ℝ) (θ : Fin 3 → ℝ) (u : Fin 3 → Fin 3 → ℝ) (c : ℝ), 0 ≤ c ∧ c < 1 ∧ roundTrip J θ u = u ∧
+`1 / 92`, its probability is more than `2 / 5`. The couplings are `½ log 100`, the fields `½ log (91 / 100)`. -/
+theorem triangle_converges_to_wrong :
+    let J : Fin 3 → Fin 3 → ℝ := fun a b => if a = b then 0 else 1 / 2 * Real.log 100
+    let θ : Fin 3 → ℝ := fun _ => 1 / 2 * Real.log (91 / 100)
+    ∃ (u : Fin 3 → Fin 3 → ℝ) (c : ℝ), 0 ≤ c ∧ c < 1 ∧ roundTrip J θ u = u ∧
     (∀ x n, ∑ i, ∑ j, |((flood J θ)^[2 * n] x).1 i j - u i j| ≤ c ^ n * ∑ i, ∑ j, |x.1 i j - u i j|) ∧
     isingBelief θ u 0 = 1 / 92 ∧ 2 / 5 < prob (isingWeight J θ) {x | x 0 = true} := by
+  intro J₀ θ₀
   set j : ℝ := 1 / 2 * Real.log 100 with hj
   set h : ℝ := 1 / 2 * Real.log (91 / 100) with hh
   set w : ℝ := 1 / 2 * Real.log (10 / 91) with hw
@@ -644,7 +649,10 @@ theorem triangle_converges_to_wrong : ∃ (J : Fin 3 → Fin 3 → ℝ) (θ : Fi
     have h4 := (sum_eq_zero_iff_of_nonneg fun a _ => sum_nonneg fun b _ => abs_nonneg _).1 h3 a (mem_univ a)
     have h5 := (sum_eq_zero_iff_of_nonneg fun b _ => abs_nonneg _).1 h4 b (mem_univ b)
     exact (sub_eq_zero.1 (abs_eq_zero.1 h5)).symm
-  refine ⟨J, fun _ => h, u, c, hc0, hc1, hu, huu ▸ hrate, ?_, ?_⟩
+  change ∃ (u : Fin 3 → Fin 3 → ℝ) (c : ℝ), 0 ≤ c ∧ c < 1 ∧ roundTrip J (fun _ => h) u = u ∧
+    (∀ x n, ∑ i, ∑ j, |((flood J fun _ => h)^[2 * n] x).1 i j - u i j| ≤ c ^ n * ∑ i, ∑ j, |x.1 i j - u i j|) ∧
+    isingBelief (fun _ => h) u 0 = 1 / 92 ∧ 2 / 5 < prob (isingWeight J fun _ => h) {x | x 0 = true}
+  refine ⟨u, c, hc0, hc1, hu, huu ▸ hrate, ?_, ?_⟩
   · have hs : h + ∑ k ∈ univ.erase (0 : Fin 3), u k 0 = h + (w + w) := by
       rw [show (univ.erase (0 : Fin 3)) = {1, 2} by decide, sum_pair (by decide)]
       simp [u]

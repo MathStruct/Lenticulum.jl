@@ -58,7 +58,7 @@ point do not limit. And part 1 needs no convergence: after any number of sweeps 
 **Clusters** need no theorem of their own. Multiplying some factors into one gives another factor graph for the same law, and the theorem holds for it. If the clusters leave no loop, $C=\emptyset$ and the error is 0: that is exact elimination.
 
 **Loop corrections.** Write $c_fR_f=1+r_f$ with any $c_f>0$, and let $q$ be the law of the cut graph. The exact weight is $q\prod_{f\in C}(1+r_f)=q\sum_{S\subseteq C}\prod_{f\in S}r_f$. The correction of order $k$ keeps the sets with
-$|S|\le k$. Order 0 is belief propagation, order $|C|$ is exact.
+$|S|\le k$. Order $|C|$ is exact. Order 0 is $q$ itself: its marginals are the current beliefs of belief propagation if the messages are a fixed point and the other factors form a forest (part 2 above), and not in general.
 
 > [!theorem] the error of a truncated correction
 > Let $|r_f|\le\rho_f$ and let $T_k$ be the truncated sum. If $\mathbb E_qT_k>0$, the corrected probability of every event has at most the error
@@ -122,7 +122,7 @@ $\tfrac25$, and divide it by $\pi\pi^\top$. Three such factors, times $\pi\pi^\t
 
 ## 6. Measured
 
-`julia -t auto bench/elimination_error.jl`, 2026-12-31, Julia 1.13.4, fixed seeds. The script compared a bound with the true error 17041 times and found no violation (tolerance $10^{-8}$). Errors are the largest over the variables, in total variation.
+`julia -t auto bench/elimination_error.jl`, 2027-01-02, Julia 1.13.4, fixed seeds. The script compared a bound with the true error 53041 times and found no violation (tolerance $10^{-8}$). For the discrete graphs the error is the largest over all variables, in total variation.
 
 **Loops.** 100 random binary graphs per row, couplings of standard deviation $\beta$, fields of standard deviation $\tfrac12$. Entries: median error / median bound. *Adaptive* absorbs the loop of the cut factor with the largest $D_f$, *random* that of any cut factor, as long as no cluster has more than the given number of variables.
 
@@ -138,36 +138,40 @@ $\tfrac25$, and divide it by $\pi\pi^\top$. Three such factors, times $\pi\pi^\t
 
 - **On these graphs exact elimination is the best method.** Clusters of factors need tables as large as elimination or larger, because they do not use the order. They are no substitute for a junction tree; they show what the bound does as a guide.
 - **The bound is a usable guide, and loose.** Absorbing the largest $D_f$ first has a smaller median error than a random choice in every row for $K_4$ and the grid. But on the ring with $\beta=0.25$ the median bound is 0.024 and the median error $7\cdot10^{-7}$: the true error of one loop contains
-  all its couplings, the bound only the weakest one.
+  all its couplings, the bound only the range $D_f$ of one cut factor. That range depends on the coupling of the factor and, through the messages, on the fields and the other couplings.
 - **Loop corrections can fail badly.** At $\beta=1$ on the grid the median error of order 2 is 0.0036 and the largest 16. The medians leave out the graphs with $\mathbb E_qT_k\le0$, where the correction is not defined: 11 of 100 for order 1 and 1 for order 2 on that row, 43 and 20 at $\beta=2$. The bound is above 1 in the bad cases.
 - **Without convergence.** Within 1000 sweeps with damping 0.3 propagation did not converge on 26 of 100 grids at $\beta=2$. There the script checks part 1 of the theorem, for the cut graph with the messages at hand.
 - **The examples of §4.** The triangle gives 0.01087 against 0.42975, from five random starts; the bound is 0.94. For the three factors at $p=0.001$ the belief is 0.001 and the probability 0.985. Flooding returns to this fixed point from 5% beside it. From uniform messages it goes to another one, with the belief 1.000.
   At $p=0.1$ the two beliefs are 0.10 and 0.92, and the probability is 0.51: both are wrong.
 
-**Merging alone, a cut alone, both.** A ring of 6 variables with 5 values, 200 instances, entries $e^{\beta\xi}$ with standard normal $\xi$. Exact elimination carries 25 numbers, merged to $K$ classes; after the cut a message has 5, merged to $L$ classes. Median error / median bound:
+**Merging alone, a cut alone, both.** A ring of 6 variables with 5 values, 200 instances, entries $e^{\beta\xi}$ with standard normal $\xi$. Exact elimination carries 25 numbers, merged to $K$ classes; after the cut a message has 5, merged to $L$ classes. The marginal of each variable has an elimination of its own. Median error / median bound, each the largest over the variables:
 
 | $\beta$ | $K$, $L$ | merging alone | cut alone | both |
 |---|---|---|---|---|
-| 0.3 | 5, 3 | 0.0019 / 0.12 | 0.0000014 / 0.23 | 0.0008 / 0.29 |
-| 1 | 3, 2 | 0.042 / 0.67 | 0.0010 / 0.70 | 0.025 / 1.2 |
-| 1 | 10, 4 | 0.0074 / 0.17 | 0.0010 / 0.70 | 0.0030 / 0.78 |
+| 0.3 | 5, 3 | 0.0033 / 0.15 | 0.0000021 / 0.23 | 0.0022 / 0.30 |
+| 1 | 3, 2 | 0.081 / 0.77 | 0.0017 / 0.70 | 0.061 / 1.2 |
+| 1 | 10, 4 | 0.014 / 0.21 | 0.0017 / 0.70 | 0.0088 / 0.80 |
 
-Here merging costs more than the loop, although the bound of the loop is the larger one. So the two bounds do not tell which approximation is the worse one.
+In the median merging costs more than the loop here, also in the first and the last row, where the bound of the loop is the larger one. So the two bounds do not tell which approximation is the worse one.
 
-**Gaussian components.** A switching chain of 8 steps (256 components), 100 instances, $K$ components kept per switch, the larger error of $P(s_T=1)$ and $P(x_T>0)$. *Surprising* evidence: the last observation is moved by 5.
+**Gaussian components.** A switching chain of 8 steps (256 components), 100 instances, $K$ components kept per switch, the larger error of $P(s_T=1)$ and $P(x_T>0)$. *Surprising* evidence: the last observation is moved by 5. Equal Gaussians of one switch are joined before the first reduction. The first version of this table did not do that, and pruning lost mass by dropping copies (found by the review of the pull request).
+Bounds above 1 say nothing; they are not clipped.
 
 | evidence | method | $K$ | median error | largest error | median bound | median bound with Pinsker | median of the largest $B_t\hat\mu_t(1)/\hat Z$ | bound below ½ |
 |---|---|---|---|---|---|---|---|---|
 | typical | merge | 1 | 0.000029 | 0.0046 | 0.021 | 0.96 | 7.6 | 99 of 100 |
+| typical | prune | 1 | 0.0053 | 0.10 | 2.5 | 2.5 | 14 | 23 |
 | typical | merge | 4 | 0.000000094 | 0.000020 | 0.000042 | 0.033 | 7.6 | 100 |
-| typical | prune | 4 | 0.0016 | 0.056 | 0.70 | 0.70 | 11 | 44 |
-| surprising | merge | 1 | 0.000022 | 0.0046 | above 1 | above 1 | 9500 | 35 |
-| surprising | merge | 4 | 0.000000048 | 0.000068 | 0.037 | above 1 | 10000 | 65 |
-| surprising | prune | 4 | 0.000067 | 0.034 | above 1 | above 1 | 9100 | 14 |
+| typical | prune | 4 | 0.0010 | 0.056 | 0.42 | 0.42 | 10 | 55 |
+| surprising | merge | 1 | 0.000022 | 0.0046 | 4.3 | 350 | 9500 | 35 |
+| surprising | prune | 1 | 0.00028 | 0.10 | 720 | 720 | 10000 | 8 |
+| surprising | merge | 4 | 0.000000048 | 0.000068 | 0.037 | 35 | 10000 | 65 |
+| surprising | prune | 4 | 0.000049 | 0.031 | 560 | 560 | 9100 | 17 |
 
-- Merging loses far less than pruning at the same number of components, in the error and in the bound.
-- Surprising evidence makes the bound useless through $B/\hat Z$, while the errors hardly change here. Example 4 of §4 shows that they can.
-- $\delta$ is computed by quadrature, so these bounds hold up to its error. For $B_t$ the script adds up the largest density of each sequence of switches, which costs as much as the enumeration.
+- On these chains merging loses less than pruning at the same number of components, in the median and in the largest error and in the median bound, for 1, 2, 4 and 8 components. With the copies joined pruning does better than in the first version (at $K=4$ and typical evidence a median of 0.0010 instead of 0.0016), and the order
+  stays the same. The two reductions are Runnalls' greedy pairs and the heaviest components; other rules and other chains were not tried.
+- Surprising evidence makes the bound useless through $B/\hat Z$ in many cases, while the errors hardly change here. Example 4 of §4 shows that they can.
+- $\delta$ is computed by the trapezoidal rule with steps of a twentieth of the smaller standard deviation, so these bounds hold up to its error, which was not bounded. $P(x_T>0)$ has an error below $10^{-10}$ per component at the point where it is checked. For $B_t$ the script adds up the largest density of each sequence of switches, which costs as much as the enumeration.
 
 ## 7. Expectations and open points
 

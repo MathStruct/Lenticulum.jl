@@ -271,17 +271,41 @@ function lump(M, K)
     mid = (starts .+ ends) ./ 2
     return map(x -> exp(mid[searchsortedlast(starts, log(x))]), M), maximum(ends .- starts) / 2
 end
-"The marginal of the last variable of `ψ_1(x_1,x_2) ⋯ ψ_{n-1}(x_{n-1},x_n) c(x_1,x_n)`; the messages are tables on `(x_1, x_t)`, merged to `K` classes."
-function around(tables, close, K)
-    M = tables[1]; E = 0.0
-    for t in 2:length(tables)
-        K < typemax(Int) && ((M, ε) = lump(M, K); E += ε)
-        M = M * tables[t]; M ./= sum(M)
+"""
+The marginals of all variables of the ring with the tables `ring[t]` on `(x_t, x_{t+1})`, the last one on `(x_n, x_1)`. The marginal of `v` has an elimination of its own, from `v + 1`
+round to `v`, with messages on `(x_{v+1}, x_t)` that are merged to `K` classes. Returns the marginals and the sums of the `ε`.
+"""
+function around(ring, K)
+    n = length(ring)
+    results = map(1:n) do v
+        M = ring[mod1(v + 1, n)]; E = 0.0
+        for t in v+2:v+n-1
+            K < typemax(Int) && ((M, ε) = lump(M, K); E += ε)
+            M = M * ring[mod1(t, n)]; M ./= sum(M)
+        end
+        normal(vec(sum(M .* ring[v]'; dims = 1))), E
     end
-    return normal(vec(sum(M .* close; dims = 1))), E
+    return first.(results), last.(results)
+end
+"""
+The marginals of all variables of the chain `a(x_1) ψ_1(x_1,x_2) ⋯ ψ_{n-1}(x_{n-1},x_n) b(x_n)`, each from the messages of both sides, merged to `L` classes before they are sent on.
+Returns the marginals and the sums of the `ε` that enter each.
+"""
+function along(tables, a, b, L)
+    n = length(tables) + 1
+    function side(start, steps)
+        out = [(start, 0.0)]; v = start; E = 0.0
+        for (i, T) in enumerate(steps)
+            i > 1 && L < typemax(Int) && ((v, ε) = lump(v, L); E += ε)
+            v = vec(v' * T); v ./= sum(v); push!(out, (v, E))
+        end
+        return out
+    end
+    left = side(a, tables); right = reverse(side(b, [permutedims(T) for T in reverse(tables)]))
+    return [normal(left[v][1] .* right[v][1]) for v in 1:n], [left[v][2] + right[v][2] for v in 1:n]
 end
 function messages(instances)
-    println("\n3. A ring of 6 variables with 5 values. Messages of 25 entries (exact) or 5 (ring cut), merged to K classes and L classes; the marginal of one variable.")
+    println("\n3. A ring of 6 variables with 5 values. Messages of 25 entries (exact) or 5 (ring cut), merged to K classes and L classes; the largest error over the variables.")
     println("β     K, L   merging alone: error, bound      loop cut alone: error, bound     both: error, sum of the bounds")
     for β in (0.1, 0.3, 1.0), (K, L) in ((3, 2), (5, 3), (10, 4))
         rng = Xoshiro(7); r = NTuple{6,Float64}[]
@@ -289,17 +313,20 @@ function messages(instances)
             q, n = 5, 6
             tables = [exp.(β .* randn(rng, q, q)) for _ in 1:n]          # (t, t+1), the last one (1, n)
             g = Graph(fill(q, n), [[[t, t + 1] for t in 1:n-1]; [[1, n]]], tables)
-            exact, _ = around(tables[1:n-1], tables[n], typemax(Int))
-            merged, E = around(tables[1:n-1], tables[n], K)
+            ring = [tables[1:n-1]; [permutedims(tables[n])]]
+            exact, _ = around(ring, typemax(Int)); P = joint(g)
+            worst(exact, [marginal(P, v) for v in 1:n]) < 1e-12 || error("the elimination is not exact")
+            merged, E = around(ring, K)
             m, ok = propagate(g); ok || error("not converged")
-            cutbound = tanh(spreadlog(residual(g, m, n)) / 4); u = m[n][1] * m[n][2]'
-            cut, _ = around(tables[1:n-1], u, typemax(Int))
-            # after the cut the message is a vector: the unary factor at x_1 goes first
-            v = m[n][1]; Eb = 0.0
-            for t in 1:n-1; v = vec(v' * tables[t]); v ./= sum(v); t < n - 1 && ((v, ε) = lump(v, L); Eb += ε); end
-            both = normal(v .* m[n][2])
-            push!(r, (tv(exact, merged), tanh(E / 2), tv(exact, cut), cutbound, tv(exact, both), cutbound + tanh(Eb / 2)))
-            check(r[end][1], r[end][2]); check(r[end][3], r[end][4]); check(r[end][5], r[end][6]); check(tv(cut, both), tanh(Eb / 2))
+            cutbound = tanh(spreadlog(residual(g, m, n)) / 4)
+            cut, _ = along(tables[1:n-1], m[n][1], m[n][2], typemax(Int))
+            worst(cut, beliefs(g, m)) < 1e-9 || error("the beliefs are not the marginals of the cut graph")
+            both, Eb = along(tables[1:n-1], m[n][1], m[n][2], L)
+            for v in 1:n
+                check(tv(exact[v], merged[v]), tanh(E[v] / 2)); check(tv(exact[v], cut[v]), cutbound)
+                check(tv(exact[v], both[v]), cutbound + tanh(Eb[v] / 2)); check(tv(cut[v], both[v]), tanh(Eb[v] / 2))
+            end
+            push!(r, (worst(exact, merged), tanh(maximum(E) / 2), worst(exact, cut), cutbound, worst(exact, both), cutbound + tanh(maximum(Eb) / 2)))
         end
         c = [median(getindex.(r, j)) for j in 1:6]
         println(rpad(β, 6), rpad("$K, $L", 7), fmt(c[1]), "  ", fmt(c[2]), "               ", fmt(c[3]), "  ", fmt(c[4]), "               ", fmt(c[5]), "  ", fmt(c[6]))
@@ -321,6 +348,15 @@ function forward(c::Switching, message, t)
     for k in message, s in 1:2
         m = c.a[s] * k.m + c.b[s]; v = c.a[s]^2 * k.v + c.q[s]; S = v + c.r
         push!(out, Component(s, k.w * c.P[k.s, s] * gauss(c.y[t], m, S), m + v / S * (c.y[t] - m), v * c.r / S))
+    end
+    return out
+end
+"Equal Gaussians of the same switch joined into one, which is exact."
+function joined(message)
+    out = Component[]
+    for k in message
+        i = findfirst(j -> j.s == k.s && j.m == k.m && j.v == k.v, out)
+        i === nothing ? push!(out, k) : (out[i] = Component(k.s, out[i].w + k.w, k.m, k.v))
     end
     return out
 end
@@ -377,7 +413,11 @@ mass(message) = sum(k -> k.w, message)
 queries(message) = (Z = mass(message); m = sum(k -> k.w * k.m, message) / Z;
     [sum(k -> k.w, filter(k -> k.s == 1, message); init = 0.0) / Z, sum(k -> k.w * above(k), message) / Z])
 above(k) = (z = -k.m / sqrt(k.v); z < 0 ? 1 - tail(-z) : tail(z))
-tail(z) = (xs = range(0, 10; length = 2001); step(xs) * (sum(x -> exp(-(z + x)^2 / 2), xs) - exp(-z^2 / 2) / 2) / sqrt(2π))   # of the standard normal, z ≥ 0
+function tail(z)                       # of the standard normal, z ≥ 0, by Simpson's rule
+    h = 0.005; f(i) = exp(-(z + i * h)^2 / 2)
+    return h / 3 * (f(0) + f(2000) + 4sum(f, 1:2:1999) + 2sum(f, 2:2:1998)) / sqrt(2π)
+end
+abs(tail(1.0) - 0.15865525393145705) < 1e-10 || error("the normal tail is off")
 
 function components(instances)
     T = SMOKE ? 5 : 8
@@ -393,18 +433,20 @@ function components(instances)
                 s = rand(rng) < P[s, 1] ? 1 : 2; x = a[s] * x + b[s] + sqrt(q[s]) * randn(rng); x + sqrt(r) * randn(rng)
             end
             evidence == :surprising && (y[T] += rand(rng, (-1, 1)) * 5)
-            c = Switching(P, a, b, q, r, y); start = [Component(1, 0.5, 0.0, 1.0), Component(2, 0.5, 0.0, 1.0)]
-            exact = foldl((M, t) -> forward(c, M, t), 1:T; init = start)
+            c = Switching(P, a, b, q, r, y); prior = [Component(1, 0.5, 0.0, 1.0), Component(2, 0.5, 0.0, 1.0)]
+            # the first switch before the data does not matter, so its two values leave equal Gaussians: one component per switch after step 1
+            start = joined(forward(c, prior, 1)); length(start) == 2 || error("the start has duplicates")
+            exact = foldl((M, t) -> forward(c, M, t), 2:T; init = start); length(exact) == 2^T || error("duplicates")
             M = start; Δ = Δp = 0.0; amp = 0.0
             for t in 1:T
-                M = forward(c, M, t)
+                t > 1 && (M = forward(c, M, t))
                 t == T && break
                 M, δ, δp = method(M, K); B = ceiling_(c, t)
                 Δ += B * δ; Δp += B * δp; amp = max(amp, B * mass(M))
             end
             Z = mass(M); e = maximum(abs, queries(exact) .- queries(M))
             check(e, Δ / Z); check(e, Δp / Z)
-            push!(rows, (e, min(1.0, Δ / Z), min(1.0, Δp / Z), amp / Z))
+            push!(rows, (e, Δ / Z, Δp / Z, amp / Z))
         end
         e, b, bp, am = ([x[j] for x in rows] for j in 1:4)
         println(rpad(evidence, 12), rpad(name, 9), rpad(K, 4), fmt(median(e)), "  ", fmt(maximum(e)), "  ", fmt(median(b)), "         ", fmt(maximum(b)), "   ",
