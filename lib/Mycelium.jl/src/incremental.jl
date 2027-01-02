@@ -93,7 +93,7 @@ function IncrementalInference(g::FactorGraph, @nospecialize(ps), @nospecialize(s
     read = Set{Symbol}(f.params for f in g.factors)
     _set_entries!(pst, ps, read); _set_entries!(stt, st, read)
     own = _own_factors(g, nothing)
-    _refuse_incremental(own, pst, stt)
+    _refuse_incremental(own, 1:nfactors(own), pst, stt)
     n = 2nedges(g)
     return IncrementalInference(own, MessageStore(own), pst, stt, 0, Vector{Any}(nothing, n), fill(-1, n), zeros(Int, n),
                                 zeros(Int, nvariables(g)), zeros(Int, nfactors(g)))
@@ -121,22 +121,25 @@ function _set_entries!(t::_KeyedTree, @nospecialize(tree), read)
 end
 
 # `g` with factors of its own: the one held for a node of that name if it is the same, else a copy.
+# The rest of a graph is never written to, so it is shared.
 function _own_factors(g::FactorGraph, old::Union{Nothing,FactorGraph})
-    fs = map(g.factors) do f
+    fs = map(g.factors) do f::FactorNode
         i = old === nothing ? 0 : get(old.factor_index, f.name, 0)
-        held = i != 0 && _same((old::FactorGraph).factors[i].factor, f.factor)
-        FactorNode(f.id, f.name, held ? (old::FactorGraph).factors[i].factor : deepcopy(f.factor), f.freeze, f.rule, f.params)
+        held = i == 0 ? nothing : (old::FactorGraph).factors[i].factor
+        held === f.factor && return f
+        FactorNode(f.id, f.name, held !== nothing && _same(held, f.factor) ? held : deepcopy(f.factor), f.freeze, f.rule, f.params)
     end
-    return FactorGraph(copy(g.variables), Vector{FactorNode}(fs), copy(g.edges), map(copy, g.edges_of_factor), map(copy, g.edges_of_variable),
-                       copy(g.variable_index), copy(g.factor_index), copy(g.plates))
+    return FactorGraph(g.variables, Vector{FactorNode}(fs), g.edges, g.edges_of_factor, g.edges_of_variable,
+                       g.variable_index, g.factor_index, g.plates)
 end
 
-function _refuse_incremental(g::FactorGraph, ps::_KeyedTree, st::_KeyedTree)
+# Throws if the graph cannot be handled; of the nodes, `fids` are looked at.
+function _refuse_incremental(g::FactorGraph, fids, ps::_KeyedTree, st::_KeyedTree)
     refuse(why) = throw(ArgumentError("incremental inference: $why"))
     isempty(g.plates) || refuse("graphs with plates are not supported")
     _is_acyclic(g) || refuse("the graph has a loop, so a message depends on itself and none can be kept as exact. " *
         "For a warm start carry the messages over with `transfer(store, g_old, g_new)` and iterate a schedule")
-    for f in g.factors
+    for f in view(g.factors, fids)
         _reads_cavity(f) && refuse("the messages of :$(f.name) ($(nameof(typeof(f.factor))), $(nameof(typeof(f.rule)))) may depend on " *
             "the target's side (it needs `exact_messages` under BeliefPropagation or MixtureReduction)")
         repeatable_messages(f.factor) || refuse("factor :$(f.name) ($(nameof(typeof(f.factor)))) does not declare `repeatable_messages`")
@@ -223,11 +226,19 @@ function _target_ids(g::FactorGraph, targets)
     return Int[haskey(g.variable_index, v) ? g.variable_index[v] : throw(ArgumentError("no variable :$v")) for v in names]
 end
 
-# A node's edges in order, by name: what its messages are computed from.
-_factor_ports(g::FactorGraph, fid::Int) =
-    [(e.channel, g.variables[e.variable].name, g.variables[e.variable].space, e.direction, e.detach) for e in view(g.edges, g.edges_of_factor[fid])]
-_variable_ports(g::FactorGraph, vid::Int) =
-    [(g.factors[e.factor].name, e.channel, e.direction, e.detach) for e in view(g.edges, g.edges_of_variable[vid])]
+# Whether a node has the same edges in the same order, by name: what its messages are computed from.
+function _same_ports(old::FactorGraph, olds::Vector{Int}, new::FactorGraph, news::Vector{Int})
+    length(olds) == length(news) || return false
+    for k in eachindex(olds, news)
+        a, b = old.edges[olds[k]], new.edges[news[k]]
+        # one `===` for an edge that kept its ids, field by field otherwise
+        (a === b || (a.channel === b.channel && a.direction === b.direction && a.detach === b.detach)) || return false
+        va, vb = old.variables[a.variable], new.variables[b.variable]
+        (va === vb || (va.name === vb.name && isequal(va.space, vb.space))) || return false
+        old.factors[a.factor].name === new.factors[b.factor].name || return false
+    end
+    return true
+end
 
 function _commit_edit!(inc::IncrementalInference, gnew::FactorGraph, @nospecialize(ps), @nospecialize(st), pins)
     old = inc.graph
@@ -241,7 +252,15 @@ function _commit_edit!(inc::IncrementalInference, gnew::FactorGraph, @nospeciali
     changed_keys = union!(_set_entries!(pst, ps, read), _set_entries!(stt, st, read))
     same_graph = gnew === old
     g = same_graph ? old : _own_factors(gnew, old)
-    _refuse_incremental(g, pst, stt)
+    edited_factors = filter(eachindex(g.factors)) do fid
+        f = g.factors[fid]
+        i = same_graph ? fid : get(old.factor_index, f.name, 0)
+        i == 0 && return true
+        o = old.factors[i]
+        return !(o.factor === f.factor && o.rule === f.rule && o.params === f.params && !(f.params in changed_keys) &&
+            (same_graph || _same_ports(old, old.edges_of_factor[i], g, g.edges_of_factor[fid])))
+    end
+    _refuse_incremental(g, edited_factors, pst, stt)
     newpins = Dict{Int,Any}()
     for (vid, value) in inc.store.pins
         i = get(g.variable_index, old.variables[vid].name, 0)
@@ -261,27 +280,25 @@ function _commit_edit!(inc::IncrementalInference, gnew::FactorGraph, @nospeciali
     # the same if its factor, channel, variable, space, direction and detachment are.
     rev = inc.revision += 1
     present = _npresent(inc)
-    if !same_graph
-        _carry_over!(inc, g)
-    end
+    same_graph || _carry_over!(inc, g)
     inc.ps, inc.st = pst, stt
     empty!(inc.store.pins); merge!(inc.store.pins, newpins)
 
     stack = Int[]
-    for f in g.factors
-        i = same_graph ? f.id : get(old.factor_index, f.name, 0)
-        o = i == 0 ? f : old.factors[i]
-        i != 0 && o.factor === f.factor && o.rule === f.rule && o.params === f.params && !(f.params in changed_keys) &&
-            (same_graph || _factor_ports(old, i) == _factor_ports(g, f.id)) && continue
-        inc.factor_edit[f.id] = rev
-        append!(stack, g.edges_of_factor[f.id])                        # its messages to the variables
+    for fid in edited_factors
+        inc.factor_edit[fid] = rev
+        append!(stack, g.edges_of_factor[fid])                         # its messages to the variables
     end
-    for v in g.variables
-        i = same_graph ? v.id : get(old.variable_index, v.name, 0)
-        i != 0 && !(v.id in repinned) && (same_graph || (isequal(v.space, old.variables[i].space) &&
-            _variable_ports(old, i) == _variable_ports(g, v.id))) && continue
-        inc.variable_edit[v.id] = rev
-        append!(stack, (-e for e in g.edges_of_variable[v.id]))        # its messages to the factors
+    for vid in eachindex(g.variables)
+        if !(vid in repinned)
+            same_graph && continue
+            v = g.variables[vid]
+            i = get(old.variable_index, v.name, 0)
+            i != 0 && isequal(v.space, old.variables[i].space) &&
+                _same_ports(old, old.edges_of_variable[i], g, g.edges_of_variable[vid]) && continue
+        end
+        inc.variable_edit[vid] = rev
+        append!(stack, (-e for e in g.edges_of_variable[vid]))         # its messages to the factors
     end
     _clear_downstream!(inc.store, g, stack)
     return present - _npresent(inc)
@@ -289,16 +306,17 @@ end
 
 function _carry_over!(inc::IncrementalInference, g::FactorGraph)
     old, s = inc.graph, inc.store
-    key(h, e) = (h.factors[e.factor].name, e.channel, h.variables[e.variable].name)
-    ids = Dict(key(old, e) => i for (i, e) in enumerate(old.edges))
+    ids = Dict{Tuple{Symbol,Symbol},Int}()                  # a factor's channel has one edge at most
+    for (i, e) in enumerate(old.edges); ids[(old.factors[e.factor].name, e.channel)] = i; end
     n, m = nedges(g), nedges(old)
     t = MessageStore(g)
     last, verified, changed = Vector{Any}(nothing, 2n), fill(-1, 2n), zeros(Int, 2n)
     for (i, e) in enumerate(g.edges)
-        j = get(ids, key(g, e), 0)
+        j = get(ids, (g.factors[e.factor].name, e.channel), 0)
         j == 0 && continue
         o = old.edges[j]
-        isequal(g.variables[e.variable].space, old.variables[o.variable].space) && e.direction === o.direction && e.detach == o.detach || continue
+        v, w = g.variables[e.variable], old.variables[o.variable]
+        v.name === w.name && isequal(v.space, w.space) && e.direction === o.direction && e.detach == o.detach || continue
         has_to_variable(s, j) && _put!(t.to_variable, i, _belief(s.to_variable, j), _iteration(s.to_variable, j))
         has_to_factor(s, j) && _put!(t.to_factor, i, _belief(s.to_factor, j), _iteration(s.to_factor, j))
         for (a, b) in ((i, j), (i + n, j + m))

@@ -343,17 +343,16 @@ end
 
 @testset "incremental inference: refusals leave it as it was (I10)" begin
     g, ps = chain_model(4)
-    inc = IncrementalInference(g, ps, NamedTuple())
+    inc = IncrementalInference(g, ps, NamedTuple()); propagate!(inc)
     before = marginals(inc)
-    unchanged() = inc.revision == 0 && propagate!(inc).computed == 0 && all(v -> marginal(inc, v) === before[v] ||
-        Mycelium._same(marginal(inc, v), before[v]), keys(before))
+    unchanged() = inc.revision == 0 && propagate!(inc).computed == 0 && Mycelium._same(marginals(inc), before)
     loop(b) = (factor!(b, :l, GaussianFactor(1 => 1; noise = [0.5;;], channels = (:a, :b))); connect!(b, :l, :a, :x1); connect!(b, :l, :b, :x4))
     @test_throws "loop" edit!(loop, inc; ps = (l = (A = [1.0;;], b = [0.0]),))
     @test_throws "no parameters for :l" edit!(b -> (loop(b); disconnect!(b, :l, :a)), inc)
     @test_throws "no factor reads" edit!(inc; ps = (h9 = (A = [1.0;;], b = [0.0]),))
     @test_throws "no variable :x9" edit!(inc; pins = (x9 = [1.0],))
     @test_throws "no variable :x9" edit!(new_data(:d1, 1.0), inc; targets = :x9)
-    @test_throws "exact_messages" edit!(b -> replace_factor!(b, :p, NonlinearFactor((:x,), (x, _) -> x, 1; noise = [1.0;;])), inc)
+    @test_throws "exact_messages" edit!(b -> replace_factor!(b, :f2, NonlinearFactor(identity, 1 => 1; channels = (:a, :b))), inc)
     @test_throws "exact_messages" edit!(b -> replace_factor!(b, :f2, b.factors[b.factor_index[:f2]].factor; rule = MeanField()), inc)
     @test_throws "state" edit!(inc; st = (f2 = (n = 1,),))
     @test_throws ErrorException edit!(_ -> error("in the edit"), inc)
@@ -371,7 +370,7 @@ end
 @testset "incremental inference: nothing old is returned silently (I10)" begin
     g, ps = chain_model(3)
     A = ps.f2.A; y = g.factors[g.factor_index[:d3]].factor
-    inc = IncrementalInference(g, ps, NamedTuple())
+    inc = IncrementalInference(g, ps, NamedTuple()); propagate!(inc)
     before = marginals(inc)
     full(gr, p) = first(infer!(gr, tree_schedule(gr), p, NamedTuple()))
     # an array changed in place outside is not read until it is given, and then found

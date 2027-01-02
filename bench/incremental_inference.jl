@@ -12,6 +12,7 @@
 # After it, one of two questions: the marginal at the edit (`one`), or every message (`all`). The fresh solve
 # is `propagate!` with a `tree_schedule` on the edited graph, from an empty store. Its schedule is not
 # timed; its parameters are given keyed by a `Dict`, so that no compilation per structure is in it. The
+# graph is built anew, as every edit's is: a graph keeps its plans of messages (I18), and a new one has none. The
 # edit's time is everything `edit!` does: building the graph, comparing it, clearing, computing, reporting.
 # `edit s` is the same with `targets = ()`: no message is computed.
 # `all, no restore` is the count without the bitwise comparison: every cleared message computed.
@@ -91,7 +92,7 @@ function measure(kind, T, where_, reps)
         push!(t0, @elapsed edit!(f, a; ps = p, targets = ()))
         push!(t1, @elapsed r1 = edit!(f, b; ps = p, targets = target))
         push!(ta, @elapsed ra = edit!(f, c; ps = p))
-        t, s = fresh(c.graph, merge(ps, Dict{Symbol,Any}(pairs(p))))
+        t, s = fresh(build(GraphBuilder(c.graph)), merge(ps, Dict{Symbol,Any}(pairs(p))))
         push!(tf, t)
         @assert same_store(c.store, s, c.graph)
         vid = c.graph.variable_index[target]
@@ -102,12 +103,11 @@ function measure(kind, T, where_, reps)
 end
 
 function main()
-    sizes = SMOKE_I10 ? (5, 10) : (100, 300, 1000, 3000)
-    reps = SMOKE_I10 ? 1 : 7
+    reps = SMOKE_I10 ? 1 : 5
     for k in (:data, :noise, :remove, :append), w in (:root, :middle, :end); measure(k, 6, w, 1); end     # compile
     println("| edit | at | T | messages, fresh | one | all | all, no restore | fresh ms | edit ms | one ms | all ms | fresh/one | fresh/all |")
     println("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
-    for k in (:data, :noise, :remove, :append), w in (:root, :middle, :end), T in sizes
+    for k in (:data, :noise, :remove, :append), w in (:root, :middle, :end), T in (SMOKE_I10 ? (5, 10) : k === :data ? (100, 300, 1000, 3000) : (100, 1000))
         r = measure(k, T, w, reps)
         @printf("| %s | %s | %d | %d | %d | %d | %d | %.2f | %.2f | %.2f | %.2f | %.1f | %.1f |\n", k, w, T, r.total, r.one, r.all, r.cleared,
                 1e3r.tf, 1e3r.t0, 1e3r.t1, 1e3r.ta, r.tf / r.t1, r.tf / r.ta)
