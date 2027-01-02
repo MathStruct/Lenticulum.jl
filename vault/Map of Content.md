@@ -68,7 +68,7 @@ The belief types, one note each:
 
 - [[Trivial Belief]] — `TrivialBelief()` is the belief that carries no information: the unit of [[Beliefs|`combine`]].
 - [[Dirac Belief]] — `DiracBelief(x)` is a point mass $\delta_x$: certainty about a value.
-- [[Gaussian Belief]] — `GaussianBelief(η, Λ)` is a Gaussian in canonical (information) form, $\mathcal N^{-1}(\eta, \Lambda) \propto \exp(-\tfrac12 x^\top\Lambda x + \eta^\top x)$, with precision $\Lambda = \Sigma^{-1}$ and
+- [[Gaussian Belief]] — `GaussianBelief(η, Λ)` is a Gaussian in canonical (information) form, $\mathcal N^{-1}(\eta, \Lambda) \propto \exp(-\tfrac12 x^\top\Lambda x + \eta^\top x)$, with precision $\Lambda = \Sigma^{-1}$ and information vector $\eta = \Lambda\mu$
 - [[Categorical Belief]] — `CategoricalBelief(p)` is a distribution over a finite set of states: a vector of probabilities, stored as log-probabilities.
 - [[Mixture Belief]] — `MixtureBelief(components, weights)` is a weighted sum ``\sum_k w_k\,b_k`` of beliefs of one type.
 - [[Sample Belief]] — `SampleBelief(samples, weights)` represents a distribution by weighted particles: the general-purpose fallback when no closed form is available, and the natural output of a sampler.
@@ -90,7 +90,7 @@ what the learner can represent, and what does not work yet. Code: `VariationalDi
 - [[Universal Approximation for Implicit Diffusion Learners]] — What an implicit diffusion learner can represent.
 - [[The Diffusion Factor]] — Where [[ImplicitREDDiff]]'s selection matrices stop being notation.
 - [[The Implicit Diffusion Factor as a Statistical Game]] — Is an implicit diffusion learner a [parameterized statistical game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game)?
-- [[Composing Diffusion Factors]] — Several learned relations on the same variables can be pooled: add their fields, and the answers of the sum are the configurations that satisfy all of them, e.g.
+- [[Composing Diffusion Factors]] — Several learned relations on the same variables can be pooled: add their fields, and the answers of the sum are the configurations that satisfy all of them
 - [[Open Problems in Implicit Diffusion Learning]] — The honest ledger of the implicit diffusion learner, in two parts.
 - [[MNIST in Both Directions]] — (later) one model of (image, label): classify, draw, and inpaint-and-classify by choosing ρ; the interfaces it needs first
 - [[Energy-Based Factor Graphs]] — LeCun §6 is `Mycelium` without the beliefs. min-sum is the $T\to0$ limit of sum-product, so a `DiracBelief` message is a min-sum message and three packages' "missing entropy" is the Bethe form degenerating correctly
@@ -98,7 +98,7 @@ what the learner can represent, and what does not work yet. Code: `VariationalDi
 - [[ImplicitREDDiff]] — The founding note of the project.
 - [[Kernel Methods for Implicit Learning]] — Can kernel methods learn relations?
 - [[Motivating Examples]] — the overview, and the six properties they share
-- [[ProxDM and Proximal Alternatives]] — [[ImplicitREDDiff]] ends: *"Alternatively use [ProxDM](https://arxiv.org/pdf/2507.08956) to achieve a prox."* This note is what that alternative is, and how the whole family of diffusion-based inverse
+- [[ProxDM and Proximal Alternatives]] — [[ImplicitREDDiff]] ends: *"Alternatively use [ProxDM](https://arxiv.org/pdf/2507.08956) to achieve a prox."* This note is what that alternative is, and how the whole family of diffusion-based inverse solvers sorts itself
 - [[RED-Diff as a Statistical Game]] — Implemented in `lib/VariationalDiffusion.jl/src/reddiff.jl`; see [[reddiff]].
 - [[Energies on Embeddings]] — when an energy on an embedding is a density on the data: the determinant of the encoder, or a reference law
 - [[Geometry and Mass of a Relation]] — zero set, ridge and mass along a relation: what a change of the residual or of the energy leaves alone, the volume correction, and where crossings break it

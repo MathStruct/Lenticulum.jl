@@ -8,8 +8,8 @@
 > Theory (CT-ML wiki): —
 
 The second-order centered stencil balances truncation error of order $h^2$ and
-a roundoff term of order $epsilon/h$. This gives a default relative multiplier
-$epsilon^{1/3}$, scaled per coordinate by $max(1,|u_j|)$. The denominator uses
+a roundoff term of order $\epsilon/h$. This gives a default relative multiplier
+$\epsilon^{1/3}$, scaled per coordinate by $\max(1,|u_j|)$. The denominator uses
 the actual separation of the rounded probes. An explicit step that rounds to
 indistinguishable probes raises an error.
 

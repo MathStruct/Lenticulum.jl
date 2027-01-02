@@ -81,7 +81,7 @@ The loss is that of the precision form, not of the tree: small noise makes large
 
 ## Limits
 
-- `tree_schedule` is no remedy for small noise: it lost digits too, and called the result exact, until LP-130. `kalman_smoother` is ([[kalman]]). When the scan of a `chain_schedule` gives its warning, the report is not `exact` either ([[rounding]]).
+- `tree_schedule` is no remedy for small noise: it lost digits too, and called the result exact, until LP-130. `kalman_smoother` is one ([[kalman]]). When the scan of a `chain_schedule` gives its warning, the report is not `exact` either ([[rounding]]).
 - In `Float32` small noise costs accuracy without a warning, see above: use `Float64` if a transition or an observation has a standard deviation far below that of the state. A tree over covariances (Särkkä and García-Fernández's own form) should not have this limit; not built.
 - One dimension along the chain; exact observations (`DataFactor` on the chain's own variable) and pins are refused.
 - `chain_schedule` computes on the host and refuses messages in device arrays. `smooth_chain` takes device arrays.
