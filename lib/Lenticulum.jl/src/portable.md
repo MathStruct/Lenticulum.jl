@@ -42,4 +42,5 @@ If a default is not recognised after a change of the constructor, the test "roun
 ## What the tests compare
 
 For random instances of every row, in `Float32` and `Float64`, read and mapped: the description, `ps` and `st` bit for bit, every message and the local free energy (for the composites the game's free energy) before and after, equal without a tolerance. One test puts a loaded prior and a loaded relation into a graph.
+One test changes the integers and arrays of every registered type's description and bounds what loading may allocate (LenticulumCore's note, "Loading data that is not trusted"): a covariance or coefficient must be stored as the full matrix, since the constructors would build one from a number.
 A new factor type in the table `_PORTABLE` without an instance fails a test.
