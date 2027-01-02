@@ -133,6 +133,10 @@ All on 2026-12-31, after smoke runs and timing single calls, before the first fu
   false there. Fixed, and `f32_chain` run again alone: no status, claim or verdict changed. The processes were rearranged once more for the time.
   The rows of the first part were compared with `results/full.tsv`: all 3899 have the same status, claim and verdict.
 
+- After a review (L-026-325): #312 (LP-130) had changed `tree_schedule` after the rows were made. Both parts were run again at commit `bfe610f`
+  (20 minutes on four cores). `results/full-second.tsv` is replaced by these rows; `results/full-after312.tsv` holds the families of the first part
+  with `tree_schedule`. A carried run of `sequences` that fails is now noticed also when the fresh one succeeds; none failed.
+
 ## Changes after the first runs
 
 All of 2026-12-31, after two smoke runs and four aborted full runs, before the run whose rows are kept. No threshold was changed, and no case was removed.
