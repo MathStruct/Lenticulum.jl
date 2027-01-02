@@ -199,10 +199,11 @@ Edit the model and compute the messages the `targets` need, as [`propagate!`](@r
 name, or a collection of names; `()` computes nothing).
 
 The structure and the factors are changed by `f(b)`, which gets the current graph as a
-[`GraphBuilder`](@ref), or by giving the new graph. `ps` and `st` hold the entries that are new or
+[`GraphBuilder`](@ref) with copies of the factors, which it may change in place, or by giving the new graph. `ps` and `st` hold the entries that are new or
 changed, by parameter key; the others stay. A key that no node reads is an error, and so is a node
 without parameters. `pins` observes variables at a point, or releases them:
-`pins = (x3 = [1.0], x4 = nothing)`.
+`pins = (x3 = [1.0], x4 = nothing)`. A point must have the dimension of its variable; an `Integer` or a label
+pins a discrete variable to a state.
 
 What changed is found by comparison with the graph and values held, by name. A node counts as
 edited when its factor, rule, parameters, state, pin or ordered list of edges differs, so giving
@@ -219,6 +220,9 @@ function edit!(inc::IncrementalInference, g::FactorGraph = inc.graph; ps = nothi
 end
 function edit!(f, inc::IncrementalInference; kwargs...)
     b = GraphBuilder(inc.graph)
+    # `f` may change a factor's arrays in place, and may throw after it: it gets copies. Those it
+    # leaves alone are found equal to the held ones (`_own_factors`).
+    map!(n -> FactorNode(n.id, n.name, deepcopy(n.factor), n.freeze, n.rule, n.params), b.factors, b.factors)
     f(b)
     return edit!(inc, build(b); kwargs...)
 end
@@ -241,6 +245,27 @@ function _same_ports(old::FactorGraph, olds::Vector{Int}, new::FactorGraph, news
         old.factors[a.factor].name === new.factors[b.factor].name || return false
     end
     return true
+end
+
+# A pin must fit its variable: an array is a vector of the variable's dimension, and a number is its
+# only coordinate or one of its states. The dimension is the variable's space if that is an integer, else that of a
+# channel on it. Whether a variable is discrete is not declared anywhere, so a state given to a
+# continuous variable passes here and fails in the first message that reads it.
+function _check_pin(g::FactorGraph, vid::Int, @nospecialize(value))
+    v = g.variables[vid]
+    n = v.space
+    for ei in g.edges_of_variable[vid]
+        n isa Integer && break
+        e = g.edges[ei]
+        for c in LenticulumCore.channels(g.factors[e.factor].factor)
+            LenticulumCore.channelname(c) === e.channel && (n = LenticulumCore.channelspace(c))
+        end
+    end
+    n isa Integer || return nothing
+    ok = value isa AbstractArray ? value isa AbstractVector && length(value) == n :
+        value isa Number ? n == 1 || (value isa Integer && 1 <= value <= n) : true
+    ok || throw(DimensionMismatch("edit!: the pin of :$(v.name) is $(value isa AbstractArray ? "an array of size $(size(value))" : value); the variable has dimension $n"))
+    return nothing
 end
 
 function _commit_edit!(inc::IncrementalInference, gnew::FactorGraph, @nospecialize(ps), @nospecialize(st), pins)
@@ -278,6 +303,7 @@ function _commit_edit!(inc::IncrementalInference, gnew::FactorGraph, @nospeciali
         value === nothing ? delete!(newpins, vid) : (newpins[vid] = deepcopy(value))
         push!(repinned, vid)
     end
+    for (vid, value) in newpins; _check_pin(g, vid, value); end
 
     # From here nothing throws. Carry what is known of each message over to the new ids; an edge is
     # the same if its factor, channel, variable, space, direction and detachment are.

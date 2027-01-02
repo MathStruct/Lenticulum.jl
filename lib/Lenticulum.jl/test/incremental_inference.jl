@@ -398,6 +398,48 @@ end
     @test Mycelium._same(marginals(inc), good)
 end
 
+@testset "incremental inference: a factor changed in place by the edit's function (I10, review of #311)" begin
+    b = GraphBuilder(); variable!(b, :x, 1); variable!(b, :y, 1)
+    factor!(b, :p, GaussianPrior(:x, [0.0], [1.0;;])); connect!(b, :p, :x, :x)
+    factor!(b, :f, GaussianFactor(1 => 1; noise = [1.0;;], channels = (:a, :b))); connect!(b, :f, :a, :x); connect!(b, :f, :b, :y)
+    factor!(b, :d, DataFactor(:v, [2.0])); connect!(b, :d, :v, :y; direction = Emitting())
+    inc = IncrementalInference(build(b), (f = (A = [1.0;;], b = [0.0]),), NamedTuple()); propagate!(inc)
+    mean_x() = only(belief_mean(marginal(inc, :x)))
+    held() = only(factornode(inc.graph, :d).factor.value)
+    change!(b) = (b.factors[b.factor_index[:d]].factor.value[1] = 8.0)
+    @test mean_x() ≈ 1
+    # the function throws: nothing has changed, in the held factor either
+    @test_throws "abort" edit!(b -> (change!(b); error("abort")), inc)
+    @test inc.revision == 0 && held() == 2 && mean_x() ≈ 1
+    # the edit is refused: the same
+    @test_throws "no factor reads" edit!(change!, inc; ps = (g = NamedTuple(),))
+    @test inc.revision == 0 && held() == 2 && propagate!(inc).computed == 0
+    # it goes through: the change is found
+    r = edit!(change!, inc)
+    @test r.computed > 0 && held() == 8 && mean_x() ≈ 4
+    # an edit that changes nothing clears nothing, though every factor was copied
+    @test edit!(identity, inc).cleared == 0
+end
+
+@testset "incremental inference: a pin must fit its variable (I10, review of #311)" begin
+    for declared in (true, false)                   # the dimension from the variable, or from a channel on it
+        b = GraphBuilder(); variable!(b, :x, declared ? 1 : nothing); variable!(b, :z, declared ? 2 : nothing); variable!(b, :k, declared ? 2 : nothing)
+        factor!(b, :p, GaussianPrior(:x, [0.0], [1.0;;])); connect!(b, :p, :x, :x)
+        factor!(b, :f, GaussianFactor(1 => 2; noise = [1.0 0; 0 1], channels = (:a, :b))); connect!(b, :f, :a, :x); connect!(b, :f, :b, :z)
+        factor!(b, :s, SwitchingConstraintFactor((u = 2,), 2, 2; noise = 1.0)); connect!(b, :s, :u, :z); connect!(b, :s, :k, :k)
+        ps = (f = (A = [1.0; 1.0;;], b = zeros(2)), s = (A = (u = [1.0 0; 0 1],), b = [0.0 1.0; 0.0 1.0], logw = log.([0.5, 0.5])))
+        inc = IncrementalInference(build(b), ps, NamedTuple()); propagate!(inc)
+        for pin in ((x = [3.0, 4.0],), (z = [1.0],), (z = [1.0 2.0],), (z = 1.5,), (k = 3,), (k = 0,))
+            @test_throws DimensionMismatch edit!(inc; pins = pin, targets = first(keys(pin)))
+        end
+        @test inc.revision == 0 && isempty(inc.store.pins) && propagate!(inc).computed == 0
+        edit!(inc; pins = (z = [1.0, 2.0], k = 2))
+        @test marginal(inc, :z).value == [1.0, 2.0] && marginal(inc, :k).value == 2
+        edit!(inc; pins = (x = 3.0, z = nothing))
+        @test only(marginal(inc, :x).value) == 3.0
+    end
+end
+
 @testset "incremental inference: a tree that is not exact says so (I10)" begin
     # a switch sends a mixture through a relation that collapses it: the full sweep's answer, called inexact
     b = GraphBuilder(); foreach(v -> variable!(b, v, 1), (:u, :x)); variable!(b, :k, 2)
