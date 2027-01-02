@@ -97,7 +97,8 @@ BP fixed point, found from empty messages using `schedule`, `maxsweeps` and `tol
 It requires CPU Gaussian/Dirac messages, empty message state and an invertible
 `I-DT`; diagonal/detach rows are constant cuts, and a factor whose edges are all cut is held at
 its fixed belief, as in the diagonal driver (LP-021). Choose `linear_solver=:dense` (default) for
-the assembled Jacobian or `:gmres` for matrix-free GMRES. The `:krylov` alias for `:gmres` is
+the assembled Jacobian or `:gmres` for GMRES, which is matrix-free with Zygote (use it there) and multiplies with the
+assembled Jacobian with ForwardDiff and reference differences, where a product costs as much as the Jacobian. The `:krylov` alias for `:gmres` is
 kept for existing callers. Every solver checks the original adjoint
 residual against `linear_tol * max(1, norm(rhs))`. The iterative solvers use `linear_maxiter`
 as their iteration budget. Reference
