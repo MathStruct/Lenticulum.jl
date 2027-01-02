@@ -28,13 +28,13 @@ struct Law
 end
 name(v) = Symbol(:v, v)
 ch(j) = Symbol(:c, j)
-function graph(l::Law)
+function graph(l::Law, ::Type{T} = Float64) where {T}
     b = GraphBuilder()
     for (v, K) in enumerate(l.card)
         variable!(b, name(v), K)
     end
     for (f, (s, t)) in enumerate(zip(l.scopes, l.logs))
-        factor!(b, Symbol(:f, f), TableFactor(NamedTuple{Tuple(ch.(eachindex(s)))}(size(t)), t))
+        factor!(b, Symbol(:f, f), TableFactor(NamedTuple{Tuple(ch.(eachindex(s)))}(size(t)), T.(t)))
         for (j, v) in enumerate(s)
             connect!(b, Symbol(:f, f), ch(j), name(v))
         end
@@ -44,7 +44,9 @@ function graph(l::Law)
     end
     return build(b)
 end
-function enumerated(l::Law)
+# The reference, always at 512 bits: `T` can be a BigFloat of a lower default precision, where the reference would round too.
+enumerated(l::Law) = setprecision(() -> _enumerated(l), BigFloat, 512)
+function _enumerated(l::Law)
     p = [big(0.0) for _ in CartesianIndices(Tuple(l.card))]
     for I in CartesianIndices(p)
         all(((v, k),) -> I[v] == k, l.observed) || continue
@@ -53,7 +55,7 @@ function enumerated(l::Law)
     Z = sum(p)
     return [vec(sum(p; dims = Tuple(k for k in eachindex(l.card) if k != v))) ./ Z for v in eachindex(l.card)]
 end
-tv(b::CategoricalBelief, p) = (q = exp.(big.(b.logp)); Float64(sum(abs, q ./ sum(q) .- p) / 2))
+tv(b::CategoricalBelief, p) = setprecision(() -> (q = exp.(BigFloat.(b.logp)); Float64(sum(abs, q ./ sum(q) .- p) / 2)), BigFloat, 512)
 tv(b::DiracBelief, p) = Float64(1 - p[b.value])
 
 # A random law: a tree, or a tree with `extra` more factors; β scales the entries. With `zeros` the factors of the
@@ -78,6 +80,13 @@ end
     nt = (;)
     certified(err; kw...) = InferenceBudget(; error = err, certified = true, kw...)
     method(ms, m) = only(x for x in ms if x.method === m)
+
+    # Three variables in a triangle: flooding converges from every start to the belief 1/92, and the
+    # probability is 0.43 (V128, `triangle_converges_to_wrong`).
+    J, θ = log(100) / 2, log(91 / 100) / 2
+    spin = (-1, 1)
+    triangle = Law([2, 2, 2], [[1, 2], [2, 3], [3, 1], [1], [2], [3]],
+        [[[J * s * t for s in spin, t in spin] for _ in 1:3]; [[θ * s for s in spin] for _ in 1:3]], Dict{Int,Int}())
 
     @testset "certified answers equal enumeration within their stated error" begin
         rng = Xoshiro(55)
@@ -107,33 +116,104 @@ end
         @test minimum(slack) >= 1
     end
 
-    @testset "the rounding bound in Float32, and its size" begin
-        rng = Xoshiro(3)
-        for i in 1:20
-            l = random_law(rng, 5; extra = i % 2, β = 2.0)
-            l32 = Law(l.card, l.scopes, [Float64.(Float32.(t)) for t in l.logs], l.observed)
-            b = GraphBuilder()
-            foreach(v -> variable!(b, name(v), l.card[v]), eachindex(l.card))
-            for (f, s) in enumerate(l.scopes)
-                factor!(b, Symbol(:f, f), TableFactor(NamedTuple{Tuple(ch.(eachindex(s)))}(l.card[s]), Float32.(l.logs[f])))
-                foreach(j -> connect!(b, Symbol(:f, f), ch(j), name(s[j])), eachindex(s))
-            end
-            g, p = build(b), enumerated(l32)
-            for m in (:elimination, :tree_messages, :cluster)
-                a = budgeted_infer(g, :v2, nt, nt, certified(1.0); methods = m)
-                isrefused(a) && (@test m === :tree_messages && !istree(g); continue)
-                @test tv(a.marginals.v2, p[2]) <= a.error
-                @test 1e-7 < a.error < 1e-2             # Float32 numbers do not get a Float64 bound
-            end
+    # Pairs of tables whose large entries cancel: what is left is a law of moderate size under the rounding of large sums.
+    function cancelling(rng, l::Law, M, ::Type{T}) where {T}
+        scopes, logs = copy(l.scopes), [Float64.(T.(t)) for t in l.logs]
+        for _ in 1:3
+            f = rand(rng, eachindex(l.scopes))
+            t = Float64.(T.(M .* (1 .+ rand(rng, size(l.logs[f])...))))
+            push!(scopes, l.scopes[f]); push!(logs, t)
+            push!(scopes, l.scopes[f]); push!(logs, -t)
+        end
+        o = randperm(rng, length(scopes))
+        return Law(l.card, scopes[o], logs[o], l.observed)
+    end
+    # every certificate of every method for every variable, against the enumeration; how many there were
+    function check_certificates(g, p; kw...)
+        q = name.(eachindex(p)); n = 0
+        for m in (:elimination, :tree_messages, :cluster, :cut_messages, :messages, :sampling)
+            a = budgeted_infer(g, q, nt, nt, certified(1.0; kw...); methods = m, samples = 10)
+            isrefused(a) && continue
+            @test m in (:elimination, :tree_messages, :cluster, :cut_messages)
+            @test 0 < a.error <= 1 && all_verified(a) && a.operations <= a.cost
+            @test maximum(tv(a.marginals[name(v)], p[v]) for v in eachindex(p)) <= a.error
+            n += 1
+        end
+        return n
+    end
+
+    @testset "certificates in other number types, with large tables that cancel, and with zeros" begin
+        rng, n, refused = Xoshiro(3), 0, 0
+        function both(T, i)
+            l = random_law(rng, rand(rng, 2:4); extra = i % 3, β = rand(rng, (0.1, 1.0, 3.0)), observe = i % 4 == 0, zeros = i % 2 == 0)
+            M = rand(rng, (0.0, 1e2, 5e4, 1e7, 1e12, 1e20))
+            T === Float16 && (M = min(M, 100.0))
+            l = cancelling(rng, l, M, T)
+            k = check_certificates(graph(l, T), enumerated(l))
+            n += k; k == 0 && (refused += 1)
+        end
+        for i in 1:40, T in (Float16, Float32, Float64); both(T, i); end
+        for bits in (24, 2048), i in 1:20          # the unit roundoff of 2048 bits is below the smallest Float64
+            setprecision(() -> both(BigFloat, i), BigFloat, bits)
+        end
+        @test n > 150 && refused > 20              # both happen: a bound, and weights too large for one
+    end
+
+    @testset "the size of the bound" begin
+        l = random_law(Xoshiro(3), 5; β = 2.0)
+        for m in (:elimination, :tree_messages, :cluster)
+            @test budgeted_infer(graph(l), :v2, nt, nt, certified(1.0); methods = m).error < 1e-11
+            @test 1e-7 < budgeted_infer(graph(l, Float32), :v2, nt, nt, certified(1.0); methods = m).error < 1e-2
         end
     end
 
-    # Three variables in a triangle: flooding converges from every start to the belief 1/92, and the
-    # probability is 0.43 (V128, `triangle_converges_to_wrong`).
-    J, θ = log(100) / 2, log(91 / 100) / 2
-    spin = (-1, 1)
-    triangle = Law([2, 2, 2], [[1, 2], [2, 3], [3, 1], [1], [2], [3]],
-        [[[J * s * t for s in spin, t in spin] for _ in 1:3]; [[θ * s for s in spin] for _ in 1:3]], Dict{Int,Int}())
+    @testset "review L-027: no false certificate" begin
+        # 1. three tables on a switch that cancel, beside a Gaussian
+        for T in (Float32, Float64), M in (5e4, 1e7, 1e20)
+            b = GraphBuilder(); variable!(b, :k, 2); variable!(b, :x, 1)
+            for (f, t) in enumerate(([M, M], [1.1, 0.3], [-M, -M]))
+                factor!(b, Symbol(:f, f), TableFactor((c = 2,), T.(t))); connect!(b, Symbol(:f, f), :c, :k)
+            end
+            factor!(b, :p, PriorFactor(:x, GaussianBelief(T[1], T[2;;]), identity)); connect!(b, :p, :x, :x)
+            g = build(b)
+            r = budgeted_infer(g, :k, nt, nt, certified(1.0))
+            @test isrefused(r) && isempty(r.sufficient)
+            a = budgeted_infer(g, :k, nt, nt; methods = :cluster)
+            @test a.error == Inf && property_status(a, :error_bound) === :unknown
+            # the same tables without the Gaussian: a bound that holds, or none
+            l = Law([2], [[1], [1], [1]], [Float64.(T.(t)) for t in ([M, M], [1.1, 0.3], [-M, -M])], Dict{Int,Int}())
+            check_certificates(graph(l, T), enumerated(l))
+        end
+        # 3. an error of Inf does not turn "no bound" into a bound
+        g = graph(triangle)
+        r = budgeted_infer(g, :v1, nt, nt, certified(Inf); methods = :messages)
+        @test isrefused(r) && isempty(r.sufficient)
+        a = budgeted_infer(g, :v1, nt, nt, InferenceBudget(error = Inf); methods = :messages)
+        @test !all_verified(a)
+        # 4. the cut that is taken in the run costs no more than what was predicted
+        rng = Xoshiro(4)
+        for i in 1:40
+            g = graph(random_law(rng, rand(rng, 4:7); extra = rand(rng, 2:5), β = rand(rng, (0.1, 1.0)), triple = isodd(i)))
+            a = budgeted_infer(g, [:v1, :v3], nt, nt; methods = :cut_messages, sweeps = 3)
+            isrefused(a) && continue
+            @test a.operations <= a.cost && a.error <= only(m for m in a.methods if m.method === :cut_messages).error
+        end
+        # 5. ten free binary variables: ten tables, ten marginals, the sums of nine variables and a working array of two numbers
+        l = Law(fill(2, 10), [[v] for v in 1:10], [randn(rng, 2) for _ in 1:10], Dict{Int,Int}())
+        @test method(inference_methods(graph(l), name.(1:10), nt, nt), :elimination).memory == 8 * (20 + 20 + 9 + 2)
+        # and the working arrays are those of the run
+        for i in 1:40
+            l = random_law(rng, 6; extra = rand(rng, 0:5), triple = true)
+            t = Mycelium._budget_problem(graph(l), :v1, nt, nt).tables
+            _, ops, peak = Mycelium._eliminate(t.card, t.scopes, t.logs, 1)
+            @test Mycelium._elimination_order(t.card, t.scopes, 1)[2:3] == (ops, peak)
+        end
+        # 6. a zero in a factor that is kept, and none in one that is cut
+        l = Law([2, 2, 2], [[1, 2], [2, 3], [3, 1], [1]], [[0.0 -Inf; -Inf 0.0], [0.01 0.0; 0.0 0.01], [0.0 0.02; 0.0 0.0], [0.3, 0.0]], Dict{Int,Int}())
+        @test check_certificates(graph(l), enumerated(l); cost = Inf) == 3
+        a = budgeted_infer(graph(l), :v1, nt, nt, certified(0.1); methods = :cut_messages)
+        @test occursin("tilt_sub_le", property_check(a, :error_bound).assumptions)
+    end
 
     @testset "convergence is no certificate" begin
         g, p = graph(triangle), enumerated(triangle)
@@ -246,53 +326,26 @@ end
         return Float64(sqrt(max(big(0.0), dot(m, belief_cov(b) \ m) + tr(R) - 2 - log(det(R)))) / 2)
     end
 
-    @testset "Gaussian loops: the bound comes from the conditioning" begin
-        bounds = Float64[]
-        for i in 1:10, scale in (1.0, 1e6, 1e10)
+    @testset "Gaussian loops: an estimate from the conditioning, and no certificate" begin
+        estimate(a) = parse(Float64, match(r"wrong by (\S+) ", property_check(a, :error_bound).reason)[1])
+        estimates = Float64[]
+        for i in 1:10, scale in (1.0, 1e6, 1e10), switched in (false, true)
             rng = Xoshiro(100 + i)
-            g, ref = gaussian(rng, Float64; scale), gaussian(rng, BigFloat; scale)
-            m = method(inference_methods(g, [:x, :y], nt, nt), :cluster)
-            @test property_status(m, :error_bound) === :unknown && m.error == Inf
-            a = budgeted_infer(g, [:x, :y], nt, nt, certified(1.0))
+            g, ref = gaussian(rng, Float64; scale, switched), gaussian(rng, BigFloat; scale, switched)
+            r = budgeted_infer(g, [:x, :y], nt, nt, certified(1.0))
+            @test isrefused(r) && isempty(r.sufficient) && isempty(r.possible) && property_status(r, :cluster) === :unknown
+            a = budgeted_infer(g, [:x, :y], nt, nt)
             exact = budgeted_infer(ref, [:x, :y], nt, nt; methods = :cluster)
-            isrefused(a) && continue
-            @test a.method === :cluster && property_check(a, :error_bound).method === :conditioning
-            @test max(gauss_tv(a.marginals.x, exact.marginals.x), gauss_tv(a.marginals.y, exact.marginals.y)) <= a.error
-            push!(bounds, a.error)
+            @test a.method === :cluster && a.error == Inf && !all_verified(a)
+            parts(b) = b isa GaussianBelief ? [b] : b.components
+            worst = maximum(gauss_tv(u, v) for q in (:x, :y) for (u, v) in zip(parts(a.marginals[q]), parts(exact.marginals[q])))
+            @test worst < 1e-4
+            switched || (@test worst <= estimate(a); push!(estimates, estimate(a)))
         end
-        @test length(bounds) >= 20
-        g = gaussian(Xoshiro(1), Float64)
-        a = budgeted_infer(g, :x, nt, nt, certified(1e-9))
-        @test all_verified(a)
-        # a tighter error than the conditioning allows: the method ran and was refused
-        r = budgeted_infer(g, :x, nt, nt, certified(a.error / 2))
-        @test isrefused(r) && property_check(r, :cluster).method === :run
-        # too small a budget: it may do, and a budget of its cost decides
-        r = budgeted_infer(g, :x, nt, nt, certified(1e-9; cost = 1))
-        @test isrefused(r) && isempty(r.sufficient) && only(r.possible).method === :cluster
-        m = only(r.possible)
-        @test all_verified(budgeted_infer(g, :x, nt, nt, certified(1e-9; cost = m.cost, memory = m.memory)))
-        # a direction that nothing determines has no bound
+        @test maximum(estimates) > 10 * minimum(estimates)          # it sees the conditioning
         b = GraphBuilder(); variable!(b, :x, 2); variable!(b, :y, 2)
         factor!(b, :f, Linear{Float64}([1.0 0; 0 1], zeros(2, 1), Matrix(1.0I, 2, 2), false)); connect!(b, :f, :x, :x); connect!(b, :f, :y, :y)
-        r = budgeted_infer(build(b), :x, nt, nt, certified(1.0))
-        @test isrefused(r) && property_status(r, :cluster) === :violated
-    end
-
-    @testset "a switch in a Gaussian loop" begin
-        for i in 1:10
-            rng = Xoshiro(200 + i)
-            g, ref = gaussian(rng, Float64; switched = true), gaussian(rng, BigFloat; switched = true)
-            a = budgeted_infer(g, [:k, :x], nt, nt, certified(1e-8))
-            exact = budgeted_infer(ref, [:k, :x], nt, nt; methods = :cluster)
-            @test a.method === :cluster && all_verified(a)
-            pk = exp.(exact.marginals.k.logp)
-            @test tv(a.marginals.k, pk ./ sum(pk)) <= a.error
-            for (u, v) in zip(a.marginals.x.components, exact.marginals.x.components)
-                @test gauss_tv(u, v) <= a.error
-            end
-            @test property_status(method(a.methods, :elimination), :applicable) === :violated
-        end
+        @test estimate(budgeted_infer(build(b), :x, nt, nt)) == Inf   # a direction that nothing determines
     end
 
     @testset "Gaussian tree: exact, without a bound on its rounding" begin
