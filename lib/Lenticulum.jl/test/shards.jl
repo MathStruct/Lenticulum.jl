@@ -58,6 +58,7 @@ const SHARD_UNITS = [
     (["hypergradient.jl"], 200, 0),
     (["trajectory.jl"], 60, 0),
     (["normal_gamma.jl"], 30, 0),
+    (["portable_nodes.jl"], 180, 0),          # measured in a cloud container, not on a runner
     (["collapsed_em.jl"], 150, 0),
     (["edge_diagnostics.jl"], 60, 0),
     (["edge_gates.jl"], 100, 0),

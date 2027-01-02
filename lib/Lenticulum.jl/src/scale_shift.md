@@ -82,9 +82,9 @@ renormalises the result. An invertible diagonal map is exact on all three, in $O
 version went through `HardConstraintFactor`'s pushforward and preimage. Their eigenvalue cuts made
 a Float32 variance of $10^{-6}$ next to 1 hard in one direction and flat in the other (LP-070,
 finding 2). The Bethe term and the mean-field refusal are `HardConstraintFactor`'s. The factor
-holds one, `HardConstraintFactor((x = d, z = d), d)`, builds its parameters $(A, c)$ from
+holds one (its zero noise as a `Diagonal`, since a dense one would cost $d^2$ numbers in every factor), builds its parameters $(A, c)$ from
 $(b, \text{logs})$ on each call (`_scale_shift_relation`, without mutation so that ForwardDiff and
-Zygote go through), and rebuilds it with a zero noise of the parameters' float type for Float32
+Zygote go through), and rebuilds it with a dense zero noise of the parameters' float type
 (the noise sets that factor's element type). `scale_shift_parameters(f, X)` sets $b$ to each group's mean and $s$ to its standard
 deviation (normalised by the count) over the data `X` (`dim × N`). It works in floating point from
 the start, scales the deviations by their largest before squaring, and refuses a group whose

@@ -50,9 +50,12 @@ struct ScaleShiftFactor{H<:HardConstraintFactor} <: LenticulumCore.AbstractLenti
             throw(ArgumentError("groups must be a vector of integers; got $(repr(groups))"))
         length(groups) == dim || throw(DimensionMismatch("groups has length $(length(groups)), dim is $dim"))
         G = maximum(groups)
-        (minimum(groups) >= 1 && Set(groups) == Set(1:G)) ||
+        # G ≤ dim first: a single huge group number would make the set of 1:G huge (review of O2, finding 1)
+        (minimum(groups) >= 1 && G <= dim && Set(groups) == Set(1:G)) ||
             throw(ArgumentError("the groups must be 1:G with none empty; got $(sort(unique(groups)))"))
-        hard = HardConstraintFactor(NamedTuple{(x, z)}((Int(dim), Int(dim))), Int(dim))
+        # the zero noise as a diagonal, O(dim); `_scale_shift_hard` makes it dense where it is used
+        small = HardConstraintFactor(NamedTuple{(x, z)}((1, 1)), 1)
+        hard = HardConstraintFactor(NamedTuple{(x, z)}((Int(dim), Int(dim))), Int(dim), Diagonal(zeros(Int(dim))), small.init_coeff, small.init_constant)
         return new{typeof(hard)}(x, z, Int(dim), collect(Int, groups), G, hard)
     end
 end
@@ -125,13 +128,14 @@ function _scale_shift_message(f::ScaleShiftFactor, target::Symbol, inputs, ps)
     return LenticulumCore.ExtendedGaussian(μ, (Σ + Σ') / 2, D)
 end
 
-# The relation in the parameters' float type: HardConstraintFactor takes its element type from its
-# (zero) noise, stored as Float64 in `f.hard`, which would widen Float32 messages (P30). A dual
-# number is not an AbstractFloat and keeps `f.hard`.
+# The relation with its zero noise as a dense matrix, in the parameters' float type: HardConstraintFactor
+# takes its element type from the noise, and Float64 would widen Float32 messages (P30). A dual
+# number is not an AbstractFloat and takes Float64.
 function _scale_shift_hard(f::ScaleShiftFactor, ::Type{T}, prototype = f.hard.Q) where {T}
     hard = f.hard
-    T <: AbstractFloat && T !== Float64 || return hard
-    Q = _on_device(_first_device((prototype, hard.Q)), _at_eltype(T, hard.Q))
+    V = T <: AbstractFloat ? T : Float64
+    device = _first_device((prototype, hard.Q))
+    Q = device === nothing ? zeros(V, hard.m, hard.m) : _zeros_like(device, V, hard.m, hard.m)
     return HardConstraintFactor(hard.dims, hard.m, Q, hard.init_coeff, hard.init_constant)
 end
 
@@ -207,7 +211,7 @@ function Mycelium.belief_free_energy(f::ScaleShiftFactor, b::ScaleShiftBelief, p
 end
 
 Mycelium.mean_field_message(f::ScaleShiftFactor, target::Symbol, polarity, beliefs, ps, st) =
-    Mycelium.mean_field_message(f.hard, target, polarity, beliefs, _scale_shift_relation(f, ps, beliefs), st)
+    Mycelium.mean_field_message(_scale_shift_hard(f, Float64), target, polarity, beliefs, _scale_shift_relation(f, ps, beliefs), st)
 
 """
     scale_shift_parameters(f::ScaleShiftFactor, X::AbstractMatrix) -> (b, logs)
