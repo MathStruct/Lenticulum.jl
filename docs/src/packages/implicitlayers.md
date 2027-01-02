@@ -56,8 +56,9 @@ All four backends are checked against the linear exact solution, including a
 `deq_sensitivity` stays dense. The native Enzyme/Mooncake rules keep their existing
 inner ForwardDiff path in dense mode; in Krylov reverse mode each uses its own
 reverse backend. Hardware GPU execution remains untested; see the JLArrays subset below. Dedicated dense second-order products are described below. Enzyme outer
-closures capturing arrays need DI constant contexts or
-`AutoEnzyme(function_annotation=Enzyme.Const)`; see `solve.md` for a reproducer.
+closures capturing arrays may need DI constant contexts or
+`AutoEnzyme(function_annotation=Enzyme.Const)`, both only for arrays that are read (`Const`
+on a closure that writes into a captured array gives zero silently); see `solve.md`.
 
 Core's `energy_jacobian(...; wrt=:ps, ad)`, `energy_gradient` and
 `free_energy_gradient` apply to DEQ, NeuralODE and scored Lux factors. Built-in
@@ -215,8 +216,9 @@ throws; use the other backends for Jacobians). Enzyme forward fails in OrdinaryD
 stack and gets a configuration error at factor/graph entry points.
 `examples/lp002_enzyme_limits.jl` reproduces this and the outer-closure annotation
 boundary (an outer closure over arrays may raise `EnzymeMutabilityException`, depending on
-the closure and the Enzyme version; `function_annotation=Enzyme.Const` or DI constant
-contexts work). No Enzyme support is claimed for other solver/sensealg combinations.
+the closure and the Enzyme version; for captured arrays that are only read,
+`function_annotation=Enzyme.Const` or DI constant contexts work. `Const` on a closure that
+writes into a captured array gives zero silently). No Enzyme support is claimed for other solver/sensealg combinations.
 Arbitrary outer DI calls must enforce these restrictions themselves.
 
 Sensitivity selection leaves inversion labels and reversal semantics unchanged.
@@ -304,8 +306,9 @@ Solved-state IFT AD accepts `AutoForwardDiff()`, `AutoZygote()`, `AutoEnzyme()` 
 `AutoMooncake()`. Load DI, the backend and (for Enzyme/Mooncake) ForwardDiff; missing
 extensions and other solve backends are rejected before solving. Pass the backend to
 `solve_state` and the outer derivative. Enzyme outer closures that capture arrays
-need DI constant contexts or `function_annotation=Enzyme.Const`; see the implementation note `solve.md` for
-the limitation and reproducer. Hardware GPU execution remains untested; see the JLArrays subset below. Second order is limited to the dedicated dense adjoint above.
+may need DI constant contexts or `function_annotation=Enzyme.Const`, both only for arrays that
+are read: `Const` on a closure that writes into a captured array gives zero silently. See the
+implementation note `solve.md` for the limitation and reproducer. Hardware GPU execution remains untested; see the JLArrays subset below. Second order is limited to the dedicated dense adjoint above.
 
 
 ## Device arrays (LP-002 batch B)

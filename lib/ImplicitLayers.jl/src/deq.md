@@ -190,8 +190,9 @@ activity; the built-in ODE stage fold requires an explicit runtime-activity mode
 (see [[neuralode]]). Load DI, the backend and (for Enzyme/Mooncake) ForwardDiff; missing
 extensions and other solve backends are rejected before solving. Pass the backend to
 `solve_state` and the outer derivative. Enzyme outer closures that capture arrays
-need DI constant contexts or `function_annotation=Enzyme.Const`; see [[solve]] for
-the limitation and reproducer. Hardware GPU execution remains untested; the JLArrays subset is described below. Second order uses the dedicated dense `deq_hvp` API below.
+may need DI constant contexts or `function_annotation=Enzyme.Const`, both only for arrays that
+are read: `Const` on a closure that writes into a captured array gives zero silently. See [[solve]]
+for the limitation and reproducer. Hardware GPU execution remains untested; the JLArrays subset is described below. Second order uses the dedicated dense `deq_hvp` API below.
 
 
 ## Solver numerics and the other polarity (2026-10-27)
