@@ -528,15 +528,14 @@ function grid_error((w, X, Y, _))
     gain(t) = [mean(e .- a) / log(2) for (e, a) in zip(t.exact, t.alone)]
     return maximum(abs, gain(truth(w, x, y)) .- gain(truth(w, x, y; n = SMOKE ? 61 : 81, reach = 5.0)))
 end
-"The gains of the single worlds, one line for each question."
+"The gains of the single worlds in bits, one line for each answer; a question that it does not answer is left empty."
 function write_rows(io, found, jobs, Ns)
-    println(io, "population,world,pairs,answer,question,gain_bits")
+    println(io, "population,world,pairs,answer,y_from_x,x_from_y,y2_from_x_y1,x2_from_y_x1")
     for (f, (seed, shift)) in zip(found, jobs), N in Ns
         haskey(f, N) || continue
-        for name in sort!(collect(keys(f[N]))), q in 1:4
-            name in ("components", "steps of retraining") && q > 1 && continue
-            v = f[N][name][q]
-            isnan(v) || @printf(io, "%s,%d,%d,\"%s\",%d,%.5f\n", shift, seed, N, name, q, v)
+        for name in sort!(collect(keys(f[N])))
+            v = name in ("components", "steps of retraining") ? [string(Int(f[N][name][1])), "", "", ""] : [isnan(g) ? "" : @sprintf("%.5f", g) for g in f[N][name]]
+            println(io, join([shift; seed; N; "\"$name\""; v], ","))
         end
     end
 end
