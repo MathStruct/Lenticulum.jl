@@ -470,7 +470,7 @@ Related: [[analytic]], [[reddiff]], [[factor]], [[energy_network]], [[krylov]], 
 ## Singular Jacobians in the pullback; non-conservative Laplace (2026-11-04, LP-023)
 
 - The dense `implicit_pullback` solve refuses a free-block Jacobian that is singular to working
-  precision ($\mathrm{cond}_1 \cdot \varepsilon \ge 10^{-2}$, on a primal host copy with AD duals stripped). At a fold or branch
+  precision ($\kappa \cdot \varepsilon \ge 10^{-2}$, on a primal host copy with AD duals stripped; $\kappa$ was $\mathrm{cond}_1$ and is since Q69 the scaled condition number of [[report]] §3). At a fold or branch
   point the implicit function theorem does not apply, and the solve returned Inf/NaN. Tikhonov
   damping, which one review proposed, would return a gradient of a different problem silently.
   The solve uses `ImplicitSolvers.adjoint_solve` after the conditioning check. The Krylov path
@@ -497,9 +497,9 @@ when $J_{FF}$ is invertible.
    checked on a floating-point primal host copy (`float(LenticulumCore.stop_gradient(Matrix(Jff)))`)
    **before** stability, so nonfinite entries get a nonfinite diagnosis and a fold or branch point
    always keeps its `"singular or nearly so … a fold or branch point"` diagnosis regardless of
-   `sol.stable` or `allow_unstable`. Known limits: for a 1×1 free block the condition number is
-   scale-invariant (1 for any nonzero float), so only an exact zero or overflowed reciprocal is
-   caught, not cancellation near zero; `KrylovSolve` forms no $J_{FF}$ and has no dense singularity
+   `sol.stable` or `allow_unstable`. Since Q69 the condition number is scaled by the terms of $J_{FF}$
+   ([[report]] §3), so cancellation near zero is caught in a 1×1 free block too. Known limits: cancellation inside
+   the relation's own Jacobian is not seen there; `KrylovSolve` forms no $J_{FF}$ and has no dense singularity
    check.
 4. **Unstable root**: refused by default (`allow_unstable = false`) when `!sol.stable` or, with
    `DenseSolve`, when `!_stable(primal)` (a saddle or maximum for a gradient field, or a
@@ -523,7 +523,8 @@ Measured by `test/q68_implicit_gradients.jl` (slow tier) on random relations wit
 condition number $\kappa$ of $J_{FF}$, six instances for each $\kappa$, one noise level, against a 256-bit root and a
 derivative written by hand. "Curved" is a linear field plus three $\tanh$ units, "linear" the same without them. An
 entry is the largest $\kappa$ of the sweep up to which every instance is within the target: relative error $10^{-6}$ in Float64,
-$10^{-2}$ in Float32. Not reviewed by a person.
+$10^{-2}$ in Float32. All six gave a gradient in every cell up to these limits; the sweep prints how many did. A relation without an AD backend
+has no parameter gradient, so its row covers targets, clamps and precisions only. Read by another model (#304), not by a person.
 
 | | Float64, curved | Float64, linear | Float32, curved | Float32, linear |
 |---|---|---|---|---|
@@ -535,23 +536,94 @@ $10^{-2}$ in Float32. Not reviewed by a person.
 | default `tol` | $10$ | $10^9$ | $30$ | $10^4$ |
 | `tol = 1e-14` (Float32: $5\varepsilon$) | $10^4$ | $10^9$ | $100$ | $10^4$ |
 
-"End" is the end of the sweep: beyond it, rounding the inputs of a curved relation moves the root by more than the distance to a fold.
+"End" is the end of the sweep. It was put there because, by the estimate below, rounding the inputs of a curved relation then moves the root by about the
+distance to a fold; that distance was not measured.
 The sweep's steps are factors of 10 (curved Float64, linear Float32), 100 (linear Float64) and $\sqrt{10}$ (curved Float32).
 
 - **The backends agree.** ForwardDiff, Zygote and Enzyme on a noise predictor, Zygote and ForwardDiff over Zygote on an energy
   have the same error, about $\kappa\varepsilon$. So have the solvers. Only one backend for each kind of field was swept through `implicit_infer`.
   Mooncake and Reactant were not measured.
-- **The root is the weak part, not the adjoint.** The error after a solve is about $\kappa^2$ times the accepted residual if the
-  relation is curved: the root is off by $\kappa\,\delta$, and the smallest curvature, $1/\kappa$, changes by as much. With the default tolerance a
-  gradient at $\kappa = 10^4$ can be wrong in the second digit while the solution is `converged` and `stable`. For gradients of
+- **The root is the weak part, not the adjoint.** Estimate: if the relation is curved, the error after a solve grows like $\kappa^2$ times
+  the accepted residual $\delta$, since the root is off by $\kappa\,\delta$ and the smallest curvature, $1/\kappa$, changes by as much. The errors agree with it
+  in that they stay below $30(\kappa^2\,\mathtt{tol} + \kappa\varepsilon)$ wherever that is below 0.1; the sweep knows the requested `tol` and records
+  neither the residual nor the distance to a fold. With the default tolerance a
+  gradient at $\kappa = 10^4$ can be wrong in the second digit while the solution is `converged` and `stable` (the pullback warns, Q70). For gradients of
   an ill-conditioned relation pass a small `tol`.
 - **What is diagnosed**: unstable roots (every backend and solver), a missing root farther from the fold than the tolerance
   (not converged), an exactly singular $J_{FF}$ and $\operatorname{cond}_1 J_{FF}\,\varepsilon \ge 10^{-2}$ (dense), and a Krylov solve that stops
   short (a warning). With its default `rtol = 1e-8`, `KrylovSolve` warns on nearly every Float32 query, also where the gradient is good.
-- **What is not** (`@test_broken`): within the tolerance of a fold, `implicit_infer` returns a stable, converged answer whose gradient is wrong by more
+- **What was not, until Q70** (next section): within the tolerance of a fold, `implicit_infer` returns a stable, converged answer whose gradient is wrong by more
   than 10 %, or that is near no root at all ($z^2 = c$ at $c = 10^{-10}$, $0$ and $-10^{-10}$). And without an AD
-  backend the singularity test compares with $\varepsilon$ and not with the error of the differences: at $\kappa = 10^{11}$ no digit is right and nothing is said.
+  backend the singularity test compares with $\varepsilon$ and not with the error of the differences: at $\kappa = 10^{11}$ no digit is right. All three are now refused or warned of.
 - **A change of branch.** Where a branch ends and the answer jumps to another, the gradient is that of the branch returned. It says nothing about the jump.
+
+## The root behind a gradient (Q70, 2026-12-31)
+
+**The criterion, written before the sweep** (after a pilot on instances 1 to 4 of Q68's sweep). The estimate $e$ is the relative change of the
+adjoint state under one Newton step. A gradient with $e < 10^{-2}$ is returned as it is, one with $10^{-2} \le e < 1/4$ with a warning, and one with
+$e \ge 1/4$ is refused. With the true relative error known from the 256-bit oracle, the diagnostic is accepted if on fresh instances, with an AD backend and after `implicit_infer`,
+
+1. no gradient with an error above $2\cdot10^{-2}$ comes back without a warning;
+2. nothing with an error below $5\cdot10^{-3}$ is flagged at a condition number up to the limits of the table above, in Float64 and Float32;
+3. no gradient with an error below $10^{-1}$ is refused at any condition number of the sweep.
+
+Without a backend, and at the exact root rounded (which no solver returns), the counts are reported.
+
+**What was compared.** At the solution $z$ with residual $r$, Jacobian $J$ and adjoint $\lambda = J^{-\top}b$, let $d = J^{-1}r$ and $z^+ = z - d$.
+
+| diagnostic | estimate | extra cost (dense) |
+|---|---|---|
+| second adjoint | $\lVert J(z^+)^{-\top}b - \lambda\rVert / \lVert\lambda\rVert$ | a residual, a Jacobian |
+| **defect** (the package) | $\lVert J^{-\top}(b - J(z^+)^\top\lambda)\rVert / \lVert\lambda\rVert$ | a residual, a vector-Jacobian product |
+| quotient | $\lvert (b - J(z^+)^\top\lambda)\cdot d\rvert / \lvert b\cdot d\rvert$ | the same, one solve less |
+| contraction | $2\lVert J^{-1}r(z^+)\rVert / \lVert d\rVert$ | two residuals |
+
+**The sweep** (`test/q70_gradient_diagnostic.jl`, slow tier, 12 fresh instances for each condition number of Q68's sweep, $10$ to $10^7$ curved and to $10^{15}$
+linear in Float64, $10$ to $10^3$ and to $10^7$ in Float32). "Wrong" is an error above $2\cdot10^{-2}$, "good" one below $5\cdot10^{-3}$; a flag is an
+estimate of at least $10^{-2}$. Counts in the order second adjoint / defect / quotient / contraction.
+
+| | runs | wrong | missed | good | false alarms |
+|---|---|---|---|---|---|
+| AD backend, default and tight `tol` | 1104 | 8 | 0/0/0/0 | 1069 | 0/0/0/952 |
+| AD backend, `tol` 1000 times the default in Float64 and 839 times in Float32, curved | 288 | 63 | 7/7/10/8 | 153 | 0/0/11/21 |
+| AD backend, exact root rounded | 552 | 0 | | 552 | 2/2/4/552 |
+| no backend, linear | 240 | 64 | 2/2/2/0 | 157 | 3/3/3/143 |
+| no backend, curved, every `tol` | 336 | 4 | 0/0/0/2 | 310 | 0/0/8/201 |
+
+- **The criterion is met**: nothing wrong is silent, no false alarm at any condition number, and nothing was refused with an AD backend at these tolerances. Only 8
+  of these gradients are wrong, so the loose tolerance was added afterwards to make more. There 8 gradients are refused, the best of them 30 % off. Without a backend the best refused gradient was 4 % off.
+- **The defect is the error.** With four coordinates it was within a factor 3 of the true error wherever that is above $10^{-6}$ (24 instances, fast tier), and it agrees with the
+  second adjoint without a second Jacobian. The quotient was up to 200 times off, to both sides, in a pilot with 20 and 100 coordinates. The contraction compares two
+  residuals, so it is noise once the answer is as good as the arithmetic allows.
+- **Why not refine the root instead.** The gradient at $z^+$ with the second adjoint has about the square of the error ($7\cdot10^{-2}$ becomes $2\cdot10^{-3}$) where the
+  tolerance is the cause. At the rounding floor it stays wrong ($6\cdot10^{-2}$ in Float32), and with differences it is no better, so a refined gradient would need the
+  check again. It would also hide that the answer itself is off. A smaller `tol` repairs both, so the pullback warns and changes no number.
+- **Cost** (one thread, an energy network of two hidden layers of 64, one node, `tol` default, two runs): the pullback takes 1.2 to 1.3 times as long with `DenseSolve` at 4 and 16
+  coordinates, with no difference beyond the noise at 64, and 4.5 to 6.2 times with `KrylovSolve` (the third review of #314 measured 4 to 9 on random relations of 2 to 40 coordinates). `check_root = false` skips it.
+- **The matrix-free solves** of the check are repeated on what is left of the right-hand side, each to `rtol` $10^{-4}$, until the remainder is rounding: below $10\varepsilon$ of the
+  right-hand side, or no longer halved by a round. Nothing less was enough. At $10^{-2}$ GMRES stopped before it reached a single soft direction, and the
+  estimate was $10^4$ times too small. At $10^{-4}$, beside a residual of $5\cdot10^{-10}$ in a stiff coordinate, it does not see the $10^{-14}$ that belongs to a fold (first review of #314). A rule
+  that went on only until the seed saw no more of the remainder missed a fold whose part of $b\cdot d$ is 9 % (second review), and the solve for the change had the same gap where the stiff
+  coordinate is curved. Measuring that solve's rounding against $b$ and not against $q$ itself lost a soft part of $4\cdot10^{-7}$ in Float32, 40 % of the change (third review). A solve that stops short gives a warning that the check could not decide.
+  The second part of the rule matters on ordinary gradients. On the sweep's instances at the default tolerance and up to $\kappa = 10^9$ (Float32: $10^4$), with an AD backend, demanding $10\varepsilon$
+  alone, in up to 12 rounds, left 284 of 504 undecided. With it `KrylovSolve()` and `DenseSolve()` gave the same verdict on 500 and `KrylovSolve` could not decide on 4, all linear in Float32 at
+  $\kappa = 10^4$. Without a backend (144 instances) 14 were undecided and one was warned about that the dense check passes (runs by hand).
+- **A Newton step of zero** counts as no change. What is left of $q$ is then the rounding of $\lambda$, which is the singularity test's part.
+- **Precise evidence** (Q58): $\rho$ from 10 to 3000 on all or on two of the four coordinates, in Float32 and Float64, 8 instances each, gave no flag, with the scaled singularity test of Q69 (a run by hand, not a test).
+
+**What it can miss.**
+
+- **One cotangent of several.** The estimate is the change of $\lambda$ as a whole. A seed that is almost blind to the soft direction leaves the cotangents
+  that do depend on it wrong in silence, and $\bar\rho = 2\rho(z - z_0)\lambda$ is off by more than $\lambda$ where $z \approx z_0$: all 7 misses at the loose tolerance are of this
+  kind. Both are `@test_broken`. Counting $\bar\rho$ would flag every query whose targets agree with its answer.
+- **What $z$ and $z^+$ share**: the truncation error of the differences, a residual that rounds to zero off the root, and a feature of the field narrower than the step
+  between them. Without a backend 2 of 64 wrong gradients passed, both at $\kappa \ge 10^{11}$.
+- **Rounding in the solve for $\lambda$** on a linear relation, about $\kappa\varepsilon$: that is the singularity test's part with `DenseSolve`, and the solver's own
+  warning with `KrylovSolve`, which has no test for a cancellation between $\rho^2$ and the field.
+- **A zero adjoint** (a zero seed) is not checked.
+- **Matrix-free, a fold below the rounding of the residual.** With $10^{-13}$ in the soft coordinate of $z_1^2 = z_3$ and $5\cdot10^{-10}$ in a stiff one, the fold's part of the residual is
+  $10^{-26}$. `KrylovSolve` takes that for rounding and returns $5\cdot10^{12}$ in silence; `DenseSolve` refuses it (`@test_broken` for `KrylovSolve`). Near a fold
+  use `DenseSolve`.
 
 ## Boxed variables in the query drivers (Q25, 2026-11-29)
 

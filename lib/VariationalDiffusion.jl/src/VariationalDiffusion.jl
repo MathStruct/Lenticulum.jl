@@ -65,6 +65,7 @@ include("coverage.jl")
 include("many.jl")
 include("cost.jl")
 include("product.jl")
+include("derivatives.jl")
 include("twisted.jl")
 include("report.jl")
 include("proxdm.jl")
@@ -98,6 +99,7 @@ export FieldNodes, field_nodes, noisefree_nodes, ImplicitDiffusion, ImplicitSolu
 export prior_field, prior_jacobian, prior_vjp, prior_jvp, implicit_residual, implicit_infer, implicit_pullback, default_tolerance
 export AbstractLinearSolve, DenseSolve, KrylovSolve
 export orbit_tangents
+export implicit_gradient, DerivativePolicy, BranchDerivative, UnrolledDerivative, ExpectationDerivative, ObservableDerivative
 export ImplicitProx, implicit_solution, implicit_factor_pullback
 
 # --- Proximal diffusion models (ProxDM) ----------------------------------------

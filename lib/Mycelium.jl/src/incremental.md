@@ -2,8 +2,8 @@
 
 > Incremental inference on trees (I10): after an edit, `IncrementalInference` reuses every message the edit cannot have
 > altered and computes the others when they are asked for. Every message equals the one of a fresh solve bit for bit. In a
-> chain of 1000 steps one marginal after an edit takes 0 to 5 messages instead of 9000, and 5 to 17 times less time; the rest of
-> the time goes into work on the whole graph. All messages take 1.4 to 10 times less time.
+> chain of 1000 steps one marginal after an edit takes 0 to 5 messages instead of 9000, and 3 to 6 times less time; the rest of
+> the time goes into work on the whole graph. All messages take 1.1 to 4.8 times less time.
 
 > Sources: original to this repository. code: `incremental.jl`, `../../../bench/incremental_inference.jl`; tests: Lenticulum `test/incremental_inference.jl`
 
@@ -54,8 +54,13 @@ pin or ordered list of edges differ. The order counts because it decides in whic
 a key that no node reads) leaves the object as it was.
 
 The report counts messages: `total == kept + restored + computed + missing`. Its `exact` means what it means for a tree sweep and uses the
-same rule (`_inexact_reasons`): a tree on which a mixture is collapsed gives the full sweep's answer and says that it is not exact. As for a tree
-sweep, `exact` is about the algorithm and not about rounding: the loss with nearly noiseless relations ([[Compositional Benchmark]], item 1) is the same here.
+same rules: a tree on which a mixture is collapsed (`_inexact_reasons`), or on which rounding may have cost digits (`_rounding_reason`, [[rounding]]), gives
+the full sweep's answer and says that it is not exact. With every message there, the answer and its reasons are the full sweep's. With messages missing it is
+about those that are there: only the products that were formed are estimated, so a report for one variable can say exact where a full sweep
+does not, because of a loss elsewhere in the tree, never the other way round. The warning about lost digits comes once for each `IncrementalInference`.
+
+The estimate computes no message, but it goes through the whole store each time: about 12 ms at $T=1000$ in the benchmark below (8 ms with the messages of one
+marginal only). It could be kept per variable and redone only where a message has changed; that is not done.
 
 A graph with a loop is refused and not warm-started: there a message depends on itself, so each is out of date after any edit. `transfer` with an
 iterated schedule is the warm start, and it saved few or no sweeps when a sensor was added or removed ([[Compositional Benchmark]], item 7).
@@ -64,36 +69,36 @@ iterated schedule is the warm start, and it saved few or no sweeps when a sensor
 
 `bench/incremental_inference.jl`, 2027-01-02, a cloud container (Xeon at 2.1 GHz, one thread, Julia 1.13.4), medians of 5. A chain of 2-dimensional states
 with a measurement at each step. *One* asks for the marginal at the edit, *all* for every message. *Cleared* is what *all* would compute without
-restoring. The fresh solve is a tree sweep on a new graph, without its schedule and without the building of the graph, which the edit's times contain.
+restoring. Run again when the estimate of rounding was added; before it one marginal took 5 to 17 times less time, all messages 1.4 to 10 times, on another container. The fresh solve is a tree sweep on a new graph, without its schedule and without the building of the graph, which the edit's times contain.
 
 | edit | at | T | fresh: messages | one | all | cleared | fresh ms | one ms | all ms |
 |---|---|---|---|---|---|---|---|---|---|
-| data | root | 100 | 898 | 3 | 289 | 400 | 14.0 | 2.1 | 7.2 |
-| data | root | 1000 | 8998 | 3 | 310 | 4000 | 194 | 19.0 | 26.5 |
-| data | root | 3000 | 26998 | 3 | 305 | 12000 | 578 | 65.5 | 69.3 |
-| data | middle | 100 | 898 | 3 | 400 | 400 | 15.1 | 2.1 | 9.8 |
-| data | middle | 1000 | 8998 | 3 | 621 | 4000 | 141 | 18.7 | 31.3 |
-| data | middle | 3000 | 26998 | 3 | 628 | 12000 | 595 | 58.1 | 139 |
-| data | end | 1000 | 8998 | 3 | 280 | 4000 | 177 | 30.6 | 25.6 |
-| noise | root | 1000 | 8998 | 1 | 3999 | 3999 | 199 | 18.6 | 136 |
-| noise | middle | 1000 | 8998 | 1 | 539 | 3999 | 147 | 18.9 | 30.4 |
-| noise | end | 1000 | 8998 | 1 | 297 | 3999 | 216 | 19.2 | 26.4 |
-| remove | root | 1000 | 8993 | 0 | 3997 | 3997 | 145 | 27.7 | 101 |
-| remove | middle | 1000 | 8993 | 0 | 2253 | 3997 | 148 | 27.6 | 72.0 |
-| remove | end | 1000 | 8993 | 0 | 261 | 3997 | 145 | 27.4 | 34.6 |
-| append | root | 1000 | 9003 | 3 | 4004 | 4004 | 245 | 14.1 | 93.3 |
-| append | middle | 1000 | 9003 | 3 | 557 | 4004 | 156 | 14.9 | 32.9 |
-| append | end | 1000 | 9007 | 5 | 276 | 4008 | 212 | 13.8 | 20.7 |
+| data | root | 100 | 898 | 3 | 301 | 400 | 10.3 | 2.8 | 6.6 |
+| data | root | 1000 | 8998 | 3 | 273 | 4000 | 160 | 26.5 | 33.4 |
+| data | root | 3000 | 26998 | 3 | 314 | 12000 | 732 | 127 | 159 |
+| data | middle | 100 | 898 | 3 | 400 | 400 | 9.6 | 2.6 | 7.3 |
+| data | middle | 1000 | 8998 | 3 | 538 | 4000 | 114 | 24.1 | 34.7 |
+| data | middle | 3000 | 26998 | 3 | 537 | 12000 | 484 | 146 | 108 |
+| data | end | 1000 | 8998 | 3 | 277 | 4000 | 136 | 30.5 | 35.0 |
+| noise | root | 1000 | 8998 | 1 | 261 | 3999 | 141 | 37.5 | 49.2 |
+| noise | middle | 1000 | 8998 | 1 | 2255 | 3999 | 208 | 37.3 | 84.2 |
+| noise | end | 1000 | 8998 | 1 | 3999 | 3999 | 227 | 38.9 | 113 |
+| remove | root | 1000 | 8993 | 0 | 270 | 3997 | 146 | 49.9 | 59.1 |
+| remove | middle | 1000 | 8993 | 0 | 522 | 3997 | 208 | 50.7 | 64.4 |
+| remove | end | 1000 | 8993 | 0 | 3997 | 3997 | 141 | 48.2 | 123 |
+| append | root | 1000 | 9003 | 3 | 266 | 4004 | 140 | 29.2 | 38.2 |
+| append | middle | 1000 | 9003 | 3 | 2272 | 4004 | 151 | 29.5 | 69.7 |
+| append | end | 1000 | 9007 | 5 | 4008 | 4008 | 156 | 30.3 | 111 |
 
 - The messages for one marginal at the edit do not grow with the chain. The time does: with `targets = ()`, no message computed, an edit takes
-  14 to 28 µs per step of the chain at $T=1000$, by its kind. That is work on the whole graph: copying the factors for the function that edits them, rebuilding the graph
-  and comparing it, the test for loops, counting the messages and checking the report. An edit of parameters or pins alone needs no new graph, but the rest is linear in the
-  graph too (not timed). The copies cost about 3 µs per step: without them it was 11 to 26 µs.
+  24 to 121 µs per step of the chain at $T=1000$, mostly 24 to 58. That is work on the whole graph: copying the factors for the function that edits them, rebuilding the graph
+  and comparing it, the test for loops, counting the messages and checking the report. The estimate of rounding in the report is about 12 µs per step of it. An edit of parameters or pins alone
+  needs no new graph, but the rest is linear in the graph too (not timed).
 - New data leave the precisions as they are, and the change in the information vectors dies out within about 300 messages on each side.
-- A changed precision need not die out. After a new noise, or a sensor added or removed at the root, every cleared message was computed: the
+- A changed precision need not die out. After a new noise, or a sensor added or removed at the end, every cleared message was computed: the
   precisions settle in other last bits than before. Whether the computing stops early is then a matter of rounding. A tolerance would
   stop it, and the result would no longer be the fresh solve's.
-- The times are of one run and differ by up to half between runs of the same fresh solve (141 to 245 ms at $T=1000$), and the ratios with them. Short chains gain little when all is asked for.
+- The times are of one run and differ by up to half between runs of the same fresh solve (114 to 227 ms at $T=1000$), and the ratios with them. Short chains gain little when all is asked for.
 
 ## Tests
 
@@ -101,9 +106,12 @@ Lenticulum `test/incremental_inference.jl`, for Float64 and Float32, 20 random t
 evidence removed, a tree cut in two and joined again, pins, nothing). After half of them only one marginal is asked for, so messages stay missing over several edits.
 
 - All messages equal a fresh tree sweep's bit for bit.
-- The marginals equal the dense joint solve: the largest difference, relative to one plus the largest mean and variance, is $2.7\cdot10^{-14}$ (Float64) and $4\cdot10^{-5}$ (Float32).
+- The marginals equal the dense joint solve: the largest difference, relative to one plus the largest mean and variance, is $2.7\cdot10^{-14}$ (Float64) and $9.2\cdot10^{-4}$ (Float32; $4\cdot10^{-5}$ before the
+  messages of LP-130, on the same trees).
 - The number of messages touched equals a count by search from each message for an edited node behind it. Over the 150 edits after which everything was
   asked for, 1301 of 3632 messages were computed.
+- The report says exact where the fresh solve's does, with the same reasons where it does not (4 of the 300 random edits in Float32, none in Float64); also on
+  a tree with nearly noiseless relations, where an edit mends it and another brings the loss back.
 - Also: the only evidence removed, with and without a prior; contradictory clamps; arrays changed in place; a variable put back with another dimension; the refusals; an inexact tree.
 - With either of the two conditions for restoring a message taken out, 380 to 402 of the 1840 Float64 checks fail (a manual check, not in the suite).
 

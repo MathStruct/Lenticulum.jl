@@ -9,6 +9,8 @@ using Random
         @test Mycelium.block_relative_residual(t, t, 1e-3, 1e-2) ==
               maximum(p -> relative_residual(p..., 1e-3, 1e-2), pairs)
     end
+    # Known limit: trivial blocks of different lengths are at distance 0, where other blocks give Inf.
+    @test_broken Mycelium.block_distance(TrivialBlock(1), TrivialBlock(4)) == Inf
 end
 
 # The device paths, each against the host computation on the same numbers.
@@ -37,6 +39,7 @@ if get(ENV, "LENTICULUM_DEVICE_TESTS", "false") == "true"
     payload(b::MixtureBlock) = (b.η, b.Λ, b.logw)
     payload(b::ComponentMixtureBlock) = (b.η, b.Λs, b.logw)
     payload(b::VectorBlock) = ([x.value for x in b.beliefs],)
+    scalar(x::AbstractArray) = eltype(x) <: AbstractArray ? scalar(first(x)) : eltype(x)
     ondevice(x) = x isa AbstractArray && eltype(x) <: AbstractArray ? all(ondevice, x) : x isa DeviceArray
     to_device(b) = Mycelium.Adapt.adapt(DeviceArray, b)
 
@@ -50,6 +53,7 @@ if get(ENV, "LENTICULUM_DEVICE_TESTS", "false") == "true"
                 @test typeof(db).name === typeof(b).name
                 @test nreplicas(db) == nreplicas(b)
                 @test all(ondevice, payload(db))
+                @test map(scalar, payload(db)) == map(scalar, payload(b))
                 @test map(host, payload(db)) == map(host, payload(b))
             end
             @test to_device(blocks.cat).labels == blocks.cat.labels
@@ -65,6 +69,11 @@ if get(ENV, "LENTICULUM_DEVICE_TESTS", "false") == "true"
             @test dm.beliefs[5].value isa DeviceArray
             @test Array(dm.blocks[1].belief.η) == blocks.shared.η
             @test Array(dm.beliefs[5].value) == msgs[5].belief.value
+            for e in 1:4       # the columns of the adapted store, read as messages
+                @test Array(dm[e].belief.η) == msgs[e].belief.η
+                @test Array(dm[e].belief.Λ) == msgs[e].belief.Λ
+                @test dm[e].belief.improper == msgs[e].belief.improper
+            end
             @test [Mycelium._iteration(dm, e) for e in 1:5] == [7, 7, 7, 7, 2]
         end
     end

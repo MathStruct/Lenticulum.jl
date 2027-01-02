@@ -111,6 +111,12 @@ struct LinearProx <: LuxCore.AbstractLuxLayer end
         # types carry into the pullback's signed and masked broadcasts
         # (ImplicitSolvers/linsolve.jl:223, implicit.jl:609–618).
         @test length(JET.get_reports((@report_opt target_modules = OWN implicit_pullback(m, sol, x, ρ, dx, ps, st; linsolve=k)))) <= 9
+        # L36. Each adjoint solve starts an abstract linear cache (ImplicitSolvers/linsolve.jl, `_init_linear`), as in the dense pullback below the policies.
+        quadratic(z) = (z[2]^2 / 2, T[0, z[2]])
+        for (policy, at, budget) in ((BranchDerivative(), sol, 1), (BranchDerivative(select = :lowest_loss), [sol], 1), (UnrolledDerivative(3), x, 0),
+                                     (ExpectationDerivative(), [sol], 1), (ObservableDerivative((zeros(T, 2, 2),)), sol, 1))
+            @test length(JET.get_reports((@report_opt target_modules = OWN implicit_gradient(policy, m, quadratic, at, x, ρ, ps, st)))) <= budget
+        end
         @test_opt target_modules = OWN implicit_laplace(m, sol, ρ, ps, st)
         @test_opt target_modules = OWN laplace_belief(m, sol, ρ, ps, st)
         @test_opt target_modules = OWN ridge_residual(m, x, ps, st; codim=1)

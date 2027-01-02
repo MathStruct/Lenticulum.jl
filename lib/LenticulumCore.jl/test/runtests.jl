@@ -451,6 +451,7 @@ include("lp113.jl")
 include("lp114.jl")
 include("lp125.jl")
 include("checks.jl")      # Q63: what a report checked
+include("portable.jl")    # O2, Q66: a node in a file
 include("aqua.jl")
 include("jet.jl")
 include("explicit_imports.jl")   # ExplicitImports beside Aqua (Q3)

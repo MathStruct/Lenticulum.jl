@@ -137,7 +137,7 @@ jobs:
           LENTICULUM_SLOW_TESTS: 'only'
         run: |
           julia --project=lib/VariationalDiffusion.jl -e 'using Pkg; Pkg.instantiate(update_registry = false)'
-          julia --project=lib/VariationalDiffusion.jl/test lib/VariationalDiffusion.jl/test/q68_implicit_gradients.jl
+          julia --project=lib/VariationalDiffusion.jl/test lib/VariationalDiffusion.jl/test/q70_gradient_diagnostic.jl   # includes Q68's file
   # The jobs above that a pull request runs have passed: the same code is not tested again (.github/actions/tested)
   record:
     needs: [slow, ad-matrix]

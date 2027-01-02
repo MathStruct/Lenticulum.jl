@@ -71,6 +71,7 @@ include("train.jl")
 include("hypergradient.jl")
 include("energy_discrepancy.jl")
 include("energy_level.jl")
+include("portable.jl")
 
 export laplace_evidence, LaplaceEvidence, predictive_free_energy
 export edge_gates, EdgeGates, fit_edge_gates, GateFit, gated_marginals

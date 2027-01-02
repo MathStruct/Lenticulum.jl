@@ -53,7 +53,8 @@ errors are the worst of the three. The builders are checked at small size agains
 
 **References.** Dense `RowQR` up to $n=2100$; its `readout` and `readout_adjoint` for rank loss; a dense QR in
 `BigFloat` up to $n=130$. The larger problems have no dense reference: there a Float64
-solution corrected with residuals in 128-bit `BigFloat` stands in, and the rows say so. (The plan said a block QR in
+solution corrected with residuals in 128-bit `BigFloat` stands in, and the rows say so. That solution starts from the benchmark's block QR, one of
+the methods under test; the correction was compared with a dense `BigFloat` solve on small graphs (`check_refined`). (The plan said a block QR in
 `BigFloat`; the first run was stopped at the 128 × 128 grid, where that took minutes, and started again with this.)
 
 **Recorded per row**: entries stored (the factor, or the Krylov basis and the preconditioner), bytes and
@@ -157,10 +158,12 @@ Julia's copies of the input); the count is not exact.
 
 - **The sparse Cholesky is the fastest or close to it everywhere.** Its reused time is at most 3.0 times that of the fastest admissible
   method (on the smallest chain), 1.2 times on average. The Schur elimination is level with it when reused and slower when fresh.
-- **Krylov does not win here.** At 128 × 128 the reused Cholesky is ten times faster than MINRES, at a fill of 36 entries per
+- **Krylov does not win for reused full-rank solves.** At 128 × 128 the reused Cholesky is ten times faster than MINRES, at a fill of 36 entries per
   coordinate. Block Jacobi hardly lowers the iterations on grids and chains. The restarted GMRES stagnates where the prior is
-  weak (prior variance 10 000: 8000 iterations, not converged; MINRES 440). For one *fresh* solve of a large plate MINRES is
-  the fastest, 10 against 13 ms, and it needs 15 times fewer bytes.
+  weak (prior variance 10 000: 8000 iterations, not converged; MINRES 440). For one *fresh* solve a Krylov method is
+  the fastest on five full-rank problems: the plates with 10 to 10 000 replicas (0.0069 against 0.027 ms, 0.069 against 0.125, 0.66 against 0.90, 10.3
+  against 12.6, the best Krylov against the best direct method) and the 16 × 64 grid with prior variance 1 (0.79 against 0.86). On the large plate
+  KrylovJL's MINRES takes 10.3 ms with 14 times fewer bytes than the Cholesky, the in-house one 10.9 ms with 15 times fewer.
 - **Rank loss.** Block QR and SPQR drop the free direction, report the rank and still give the determined readouts and their
   gradients to rounding. The sparse Cholesky refused all four singular systems. The dense one accepted the singular grid,
   and the Schur elimination both singular chains; their readouts were right, but nothing said that the rank was lost.
@@ -169,7 +172,7 @@ Julia's copies of the input); the count is not exact.
   elimination and the *corrected* block QR return a wrong $x$ and claim success. The plain block QR is right on this one graph;
   that may be luck of its elimination order, since the residual of the rows is large there and the least-squares problem is then ill
   conditioned like the square of the condition number of $R$. A condition estimate, as in `RowQR`, is needed to notice it. None of the methods here has one.
-- **One corrected solve** brings the Cholesky gradient on the large plate from 2e-8 to 4e-13. Over all full-rank problems it costs a third more time.
+- **One corrected solve** brings the Cholesky gradient on the large plate from 2e-8 to 4e-13. Over all full-rank problems it costs a third more time when reused, and 14 % more when fresh.
 - **SPQR gains little from a kept order** (1.2 times). The other direct methods gain 2.7 (Cholesky) to 7.4 (Schur) times.
 - **Every reused answer equals the fresh one bit for bit**, on all problems and seeds where the method gives one.
 
@@ -180,6 +183,9 @@ Julia's copies of the input); the count is not exact.
 | MINRES | 22 | 0.95 | 0.83 to 1.50 | equal |
 | GMRES + BJ | 22 | 0.91 | 0.67 to 50 | equal |
 | GMRES + BJ without the plate that `KrylovJL` does not solve | 21 | 0.75 | 0.67 to 0.97 | equal |
+
+These means count every pair, also the four of GMRES in which neither backend or only the in-house one converged. Over the pairs where both converged,
+GMRES + BJ has 0.76 (18 pairs) and both methods together 0.86 (40 pairs; 0.93 over all 44).
 
 The iterates and errors agree otherwise. The exception is the plate without priors, where the block of the shared variable is
 singular and the preconditioner is therefore meaningless: the in-house GMRES converges in 25 iterations, `KrylovJL` runs
@@ -199,14 +205,15 @@ The lengths 12, 20 and 24 were added after the first run.
 | 24 | 1116 | 60 | 52 | 2745 / 2833 | 2376 / 2413 | 536 | 464 |
 | 32 | 1484 | 72 | 69 | 2349 / 2670 | 2198 / 2374 | 861 | 818 |
 
-The remark of pull request 290 holds: at 16 steps the restart costs 60 iterations instead of 36, and 37 % less time without it.
+The remark of pull request 290 holds: at 16 steps restart 30 takes 60 iterations and 948 ms, restart 60 takes 36 iterations and 598 ms, 37 % less.
 The gain is largest just after the longest path exceeds the restart. At 32 steps the tolerance is met before the path ends,
 and a restart as long as the budget still needs 66. A longer basis costs only vectors of length $N$, small beside a Zygote product.
 The two backends take the same iterations everywhere.
 
 On trees $D$ is nilpotent, so GMRES ends after the longest path. The planned loopy grids turned out to test nothing: `grid_graph` has the
 default couplings, which cut every message, so $D=0$ and one iteration suffices (their rows in `adjoint.tsv` and `restart.tsv` say
-only that). The same grids with exact couplings were added (`loops.tsv`; minimum of seven rounds):
+only that). The same grids with exact couplings were added (`loops.tsv`; minimum of seven rounds). The grid rows of `restart.tsv` were written by an earlier version of the
+script, which no longer writes them, and the spectral radii below were printed to stderr and are in no stored file.
 
 | grid | prior variance | N | spectral radius of $D$ | iterations, restart 30 | 60 | budget | ms, 30 | 60 | budget |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -218,11 +225,11 @@ With loops and weak priors a restart of 60 still costs iterations, and the whole
 
 ## Verdicts by the criteria
 
-- **A: keep the in-house solvers as the default.** Condition 1 fails on the plate without priors. Condition 2 fails: the mean over all pairs is
-  0.93, and one pair is above 1.25. Condition 3 holds. `KrylovJL` GMRES is a quarter faster where it converges, so naming
+- **A: keep the in-house solvers as the default.** Condition 1 fails on the plate without priors. Condition 2 fails: the mean is 0.86 over the
+  pairs where both converge, above 0.8 (0.93 over all pairs; the one pair above 1.25 with an in-house time above 0.1 ms is one where `KrylovJL` did not converge). Condition 3 holds. `KrylovJL` GMRES is a quarter faster where it converges, so naming
   it for long GMRES runs is justified; MINRES is level.
 - **B: the sparse Cholesky.** It is never silently wrong and has the smallest worst ratio of the admissible methods (3.0; block QR 58). It refuses rank
-  loss, and there the block QR is the one to use: no silent error on any problem or seed. Krylov is not the fastest on every member of any family.
+  loss, and there the block QR is the one to use: no silent error on any problem or seed. Reused, Krylov is not the fastest on every member of any family.
 - **C: worth it, but no code now.** Reuse saves 62 % of the Cholesky's time with identical answers. Nothing in `lib/` solves such a sparse
   system (no file under `lib/*/src` or `lib/*/ext` uses SparseArrays), so there is no caller. The dense and Krylov solves have `LinearCache` already.
 - **D: not met as written.** Of the planned lengths only 16 steps gains 20 %. With the rows added later, 20 steps and the loopy grid with weak priors do too, and the

@@ -26,8 +26,9 @@ file.
 module LenticulumCore
 
 import Adapt
+using Mmap: Mmap
 
-using Random: Random, AbstractRNG
+using Random: Random, AbstractRNG, MersenneTwister, RandomDevice, TaskLocalRNG, Xoshiro
 using LuxCore: LuxCore
 using LinearAlgebra: LinearAlgebra, Diagonal, Hermitian, Symmetric, cholesky, cholesky!, dot, eigen, eigvals, I, isposdef, issuccess, logdet, norm, svd
 
@@ -47,6 +48,7 @@ include("interop.jl")
 include("lens.jl")
 include("statistical_game.jl")
 include("checks.jl")
+include("portable.jl")
 
 # --- Types -----------------------------------------------------------------
 export AbstractLenticulumFactor,
@@ -98,5 +100,9 @@ export DiagonalCoupling, PathwiseCoupling, ScoreFunctionCoupling, ExactCoupling
 
 # --- What a report checked (Q63) --------------------------------------------
 export PropertyCheck, property_checks, property_check, property_status, all_verified, has_violations, properties_with_status
+
+# Portable nodes: a factor, its parameters and its state in one file
+export save_node, load_node, PortableError, register_portable!
+export portable_description, portable_construct, portable_shapes, portable_migrate, portable_members, portable_shared, portable_refusal
 
 end # module

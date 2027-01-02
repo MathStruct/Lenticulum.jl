@@ -883,6 +883,7 @@ include("plates_coverage.jl")   # Q60
 include("inference_cache.jl")   # Q11c review regression tests
 include("report_checks.jl")     # Q63: ConvergenceReport property checks
 include("provenance.jl")        # I56: declarations of composed messages against exact joints
+include("portable.jl")          # Q66: whole models in files
 
 include("ad_matrix.jl")
 include("thread_safety.jl")

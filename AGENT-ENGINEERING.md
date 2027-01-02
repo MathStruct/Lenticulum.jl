@@ -38,7 +38,7 @@ Each package has its own `Project.toml` and `test/`. Dependencies go one way:
 - Indexing a device array with an index vector inside AD scalar-indexes; use broadcasting.
 - Device code is tested with JLArrays and `JLArrays.allowscalar(false)`. The device tests of
   Mycelium, MyceliumLearning and ImplicitLayers run only with `LENTICULUM_DEVICE_TESTS=true`;
-  run them before committing device-facing changes. On a machine with an NVIDIA GPU, also run
+  run them before committing device-facing changes (CI runs those of ImplicitLayers weekly only). On a machine with an NVIDIA GPU, also run
   them on CUDA: `julia --project=gpu gpu/runtests.jl [Package ...]` (instantiate `gpu/` once; its
   Manifest is not tracked). The test environments require JLArrays 0.5 (ImplicitLayers admits 0.4
   until LinearSolve allows KernelAbstractions 0.10), which refuses BLAS on a device array, and each

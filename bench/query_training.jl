@@ -347,7 +347,7 @@ end
 cell(args...; kw...) = fetch.([Threads.@spawn run_seed(args..., seed; kw...) for seed in SEEDS])
 label(world, m, K, kind) = "$world, m = 1/$(round(Int, 1 / m)), $K classes, held out: $kind"
 
-function write_tables(dir, cells)
+function write_tables(dir, cells, sensitivity)
     mkpath(dir)
     number(x) = isnan(x) ? "" : @sprintf("%.4f", x)
     open(joinpath(dir, "cells.tsv"), "w") do io                # mean and half width of the 95 % interval
@@ -364,6 +364,14 @@ function write_tables(dir, cells)
             K == 4 || continue
             v = [mean(r.out[arm].bins[i, k, h] for r in runs) for i in 1:4]
             all(isnan, v) || println(io, join([world, round(Int, 1 / m), kind, arm, low, ("trained", "held out")[h], number.(v)...], '\t'))
+        end
+    end
+    open(joinpath(dir, "sensitivity.tsv"), "w") do io          # the main cell with another rate or more steps
+        println(io, join(["change", "arm", (string(c, s) for c in COLUMNS for s in ("", "_pm"))..., "failed_seeds"], '\t'))
+        for (change, runs) in sensitivity, arm in NAMES
+            (haskey(runs[1].out, arm) && arm != :exact) || continue
+            v = [interval(values_of(runs, arm, c)) for c in COLUMNS]
+            println(io, join([change, arm, (number(y) for (a, _, h) in v for y in (a, h - a))..., count(>=(0.25), values_of(runs, arm, :rare))], '\t'))
         end
     end
     open(joinpath(dir, "seeds.tsv"), "w") do io                # the main cell, every seed
@@ -407,11 +415,14 @@ function main()
     end
     println("\nGradients of a log marginal per run and seconds (mean): ",
             join([(c = [r.cost[arm] for (_, runs) in cells for r in runs]; @sprintf("%s %d, %.2f s", arm, c[1][1], mean(last.(c)))) for arm in ARMS], "; "))
+    sensitivity = Pair[]
     for (change, kw) in (SMOKE ? (("rate 0.1", (; rate = 0.1)),) :
                          (("rate 0.01", (; rate = 0.01)), ("rate 0.1", (; rate = 0.1)), ("four times the steps", (; steps = 4STEPS))))
-        show_cell(string("sensitivity, ", change, ": ", label(MAIN...)), cell(MAIN...; kw...))
+        runs = cell(MAIN...; kw...)
+        push!(sensitivity, change => runs)
+        show_cell(string("sensitivity, ", change, ": ", label(MAIN...)), runs)
     end
-    haskey(ENV, "OUT") && write_tables(ENV["OUT"], cells)
+    haskey(ENV, "OUT") && write_tables(ENV["OUT"], cells, sensitivity)
     # the controls that must succeed
     for (key, runs) in cells
         world, m, K, kind = key

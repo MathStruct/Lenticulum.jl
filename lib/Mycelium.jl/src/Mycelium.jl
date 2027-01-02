@@ -42,7 +42,7 @@ import Adapt
 
 import CommonSolve: init, solve, solve!, step!
 
-using OhMyThreads: DynamicScheduler, Scheduler, SerialScheduler, tforeach
+using OhMyThreads: DynamicScheduler, Scheduler, SerialScheduler, StaticScheduler, tforeach
 using Random: Random, AbstractRNG
 using LuxCore: LuxCore
 using LenticulumCore: LenticulumCore, AbstractGradientCoupling, DiagonalCoupling,
@@ -80,6 +80,7 @@ include("kalman.jl")
 include("trajectory.jl")
 include("grouped.jl")
 include("provenance.jl")
+include("portable.jl")
 
 # --- Graph -----------------------------------------------------------------
 export FactorGraph, GraphBuilder, VariableNode, FactorNode, Edge
@@ -142,5 +143,8 @@ export DataFactor, InputFactor, with_data, PriorFactor, LossFactor, RelayFactor,
 export ExposedFactor, expose, supports_parameter_polarity, parameter_message, parameter_free_energy
 export AbstractUpdateRule, GradientDescent, Momentum, Nesterov
 export rule_get, rule_put, optimiser_step
+
+# --- Files ------------------------------------------------------------------
+export save_model, load_model
 
 end # module

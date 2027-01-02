@@ -23,6 +23,8 @@ RUNNERS = {"ubuntu-latest"}
 JULIA_VERSIONS = {"'1'", "'1.12'"}
 OLDEST = ["ImplicitSolvers", "LenticulumCore", "Mycelium", "MyceliumLearning", "Lenticulum", "VariationalDiffusion"]
 DEVICE_JOB = ["ImplicitSolvers", "Mycelium", "MyceliumLearning"]
+# The factors that an AD matrix checks in a loop, with "$name" in the row name.
+LOOPED = ["ClusterFactor", "OverlayFactor"]
 
 
 def types(pattern):
@@ -33,33 +35,72 @@ def types(pattern):
 
 
 def ad_rows(path):
-    """{factor: {backend: failing operations}} of one AD matrix file."""
+    """{factor: {operation: {backend: state}}} of one AD matrix file.
+
+    A state is "passes", "fails", "not run" or "mutates".
+    """
     text = path.read_text()
+    operations = "(energy|factor_message|local_free_energy)"
     rows = {}
-    for name in re.findall(r'(?:check_gradient|gradient_row)\("((?:energy|factor_message|local_free_energy)/\w+)"', text):
-        rows.setdefault(name.split("/")[1], {})
-    block = re.search(r"const BROKEN = Dict\{String,Tuple\}\((.*?)\n\)", text, re.S)
-    broken = block.group(1) if block else ""
-    for operation, factor, backends in re.findall(r'"(energy|factor_message|local_free_energy)/(\w+)" => \(([^)]*)\)', broken):
+
+    def row(operation, factor):
+        return rows.setdefault(factor, {}).setdefault(operation, dict.fromkeys(BACKENDS, "passes"))
+
+    def skip(operation, factor):
+        row(operation, factor).update(dict.fromkeys(BACKENDS, "not run"))
+
+    def entries(name):
+        block = re.search(rf"const {name} = Dict\{{String,Tuple\}}\((.*?)\n\)", text, re.S)
+        for operation, factor, backends in re.findall(rf'"{operations}/(\w+)" => \(([^)]*)\)', block.group(1) if block else ""):
+            yield operation, factor, re.findall(r'"([\w.]+)"', backends)
+
+    for operation, factor in re.findall(rf'(?:check_gradient|gradient_row)\("{operations}/(\w+)"', text):
+        row(operation, factor)
+    for operation, factor in re.findall(rf'skip_row\("{operations}/(\w+)"', text):
+        skip(operation, factor)
+    # Interpolated row names. A form that is not read here must not vanish from the table.
+    for operation, variable in re.findall(rf'"{operations}/\$(\(nameof\(T\)\)|\w+)', text):
+        if variable == "name":
+            for factor in LOOPED:
+                row(operation, factor)
+        elif variable == "(nameof(T))":
+            for factor in re.findall(r"\w+", re.search(r"for T in \(([^)]*)\)", text).group(1)):
+                skip(operation, factor)
+        else:
+            raise ValueError(f"{path}: a row name with ${variable} is not read")
+    for operation, factor, backends in entries("BROKEN"):
+        for backend in backends:
+            row(operation, factor)[backend] = "fails"
+    for operation, factor, backends in entries("MUTATES"):
+        for backend in backends:
+            row(operation, factor)[backend] = "mutates"
+    for operation, factor, backends in re.findall(rf'skipped = row == "{operations}/(\w+)" \? \(([^)]*)\)', text):
         for backend in re.findall(r'"([\w.]+)"', backends):
-            rows.setdefault(factor, {}).setdefault(backend, []).append(operation)
+            row(operation, factor)[backend] = "not run"
     return rows
 
 
-def derivative_table():
+def cell(operations, backend):
+    """What the matrix records for one factor and backend, operation by operation: nothing hides anything else."""
     words = {"energy": "energy", "factor_message": "message", "local_free_energy": "free energy"}
+    labels = (("fails", "fails"), ("not run", "not run"), ("passes", "passes"),
+              ("mutates", "passes but changes captured data"))
+    parts = []
+    for state, label in labels:
+        names = [word for operation, word in words.items() if operations.get(operation, {}).get(backend) == state]
+        if names:
+            parts.append(f"{label}: {', '.join(names)}")
+    return "; ".join(parts)
+
+
+def derivative_table():
     out = ["| factor | " + " | ".join(BACKENDS) + " | file |", "|---" * (len(BACKENDS) + 2) + "|"]
     for package in ("Lenticulum", "Mycelium"):
         file = f"lib/{package}.jl/test/ad_matrix.jl"
-        for factor, broken in sorted(ad_rows(ROOT / file).items()):
+        for factor, operations in sorted(ad_rows(ROOT / file).items()):
             if factor.startswith("P36"):        # a fixture of the test, not a factor of the package
                 continue
-            cells = ["fails: " + ", ".join(words[o] for o in broken[b]) if b in broken else "passes" for b in BACKENDS]
-            if factor == "ScaleShiftFactor":
-                cells[2] = "message not run"
-            if factor == "ExposedFactor":
-                cells[2] = "passes, but changes captured data"
-            out.append(f"| `{factor}` | " + " | ".join(cells) + f" | `{file}` |")
+            out.append(f"| `{factor}` | " + " | ".join(cell(operations, b) for b in BACKENDS) + f" | `{file}` |")
     return "\n".join(out)
 
 
@@ -74,7 +115,7 @@ def check(text):
     factors = types(r"^(?:mutable )?struct (\w+)[^\n]*<:\s*(?:LenticulumCore\.)?AbstractLenticulum\w*Factor") | \
         types(r"^(?:mutable )?struct (\w+)[^\n]*<:\s*\n\s*(?:LenticulumCore\.)?AbstractLenticulum\w*Factor")
     schedules = types(r"^(?:mutable )?struct (\w+)[^\n]*<: AbstractSchedule")
-    for name in sorted(factors | schedules):
+    for name in sorted(n for n in factors | schedules if not n.startswith("_")):        # `_Name` is internal
         if f"`{name}`" not in text:
             problems.append(f"{name} is not in the note")
     keys = dict(re.findall(r"^- \[(\w+)\] `([^`]+)`", text, re.M))

@@ -172,6 +172,13 @@ function VariationalDiffusion._energy_mixed(ad::ADTypes.AbstractADType, pred::No
     return _unflatten(hv[(length(xv) + 1):end], ps)
 end
 
+# ∇_θ E at fixed x, for the weights of an expectation over answers (L36)
+function VariationalDiffusion._energy_params(ad::ADTypes.AbstractADType, pred::NoisePredictor{<:EnergyNetwork}, x, t, ps, st)
+    g = DI.gradient(_energy_theta, _first_order(ad), _flatten(ps), DI.Constant(pred), DI.Constant(float.(x)), DI.Constant(t),
+                    DI.Constant(ps), DI.Constant(offset_tree(ps)), DI.Constant(st))
+    return _unflatten(g, ps)
+end
+
 # --- ProxDM: the network's residual ε̂(v; t, λ), for the adjoint of `prox_infer` ------------
 _prox_eps(v, p, t, λ, ps, st) = vec(first(LuxCore.apply(p.model, p.input(v, t, λ), ps, st)))
 _prox_eps_params(θ, p, v, t, λ, like, offs, st) = _prox_eps(v, p, t, λ, _unflatten(θ, offs, like), st)
