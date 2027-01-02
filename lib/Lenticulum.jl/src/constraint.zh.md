@@ -21,7 +21,7 @@
 原始表格（[[The Table Revisited]]）承诺*"对称性处理：对称，且不区分输入/输出"*。`GaussianFactor` 没有兑现。它同时具有 `in_channel` 和 `out_channel`，写作
 $y = Ax + b$，而且无论怎样构造，都只允许恰好两个极性。它是*双向的*，这是比*非因果*更弱的性质：它可以反向运行，但仍知道哪边是正向。
 
-这个因子兑现了这一承诺。共有 $n$ 个通道，方程对所有通道求和；给定其余通道时，每个通道都可以是要求解的对象：共有 $n$ 个极性，每通道一个，因子本身不偏好其中任何一个。数目就是关键：**"非因果"意味着方向数等于通道数**，而不是由因子的构造器固定为二。（自 2026-11-01 起，`supported_polarities` 列出
+这个因子兑现了这一承诺。共有 $n$ 个通道，方程对所有通道求和；给定其余通道时，每个通道都可以是要求解的对象：共有 $n$ 个极性，每通道一个，其中没有一个是因子本身特有的。数目就是关键：**"非因果"意味着方向数等于通道数**，而不是由因子的构造器固定为二。（自 2026-11-01 起，`supported_polarities` 列出
 $n \cdot 2^{n-1}$ 个：每个其他通道也都可以是隐变量，且列表必须匹配
 `supports_polarity`，见 L-SPEC-001。）
 
@@ -95,15 +95,14 @@ $$
 
 除非 $G$ 满行秩，否则结果不是零。例如，取两个方程和一个只出现在其中一个方程中的自由变量，另一个方程仍会保留。随 $\tau$ 发散的归一化因子不依赖 $x_t$，因此该极限能够对消息作出有意义的陈述。
 
-代码通过一个分解计算 $\Pi$：`_residual_metric` 返回
+代码通过一个因子计算 $\Pi$：`_residual_metric` 返回
 $T = U_\perp^\top L^{-1}$，其中 $R = LL^\top$，而 $U_\perp$ 是
 $\operatorname{range}(L^{-1}G)$ 的补空间的一组标准正交基，因此
 $T^\top T = \Pi$。当 $G$ 满行秩时，$T$ 没有行，消息仍为 `TrivialBelief()`。
 `_projected_rank` 判断 $A_t$ 是否仍有剩余成分：投影中的舍入会留下
 $\epsilon \lVert L^{-1}A_t \rVert$ 阶的奇异值，这些值按零处理。没有平通道时代码不变。平均场消息按照同一规则读取其他通道的均值。多个平通道一起投影掉，因此它们的顺序无关紧要。
 
-测试（`test/switching_constraint.jl`，"flat inputs are integrated
-out"）把平坦消息与方差为 $10^7$ 的正常输入所对应的消息进行比较，误差在 $10^{-5}$ 以内。同一辅助函数也用于切换因子（`switching.md` §5）。
+测试（`test/switching_constraint.jl`，"flat inputs are integrated out"）把平坦消息与方差为 $10^7$ 的正常输入所对应的消息进行比较，误差在 $10^{-5}$ 以内。同一辅助函数也用于切换因子（`switching.md` §5）。
 
 这里实现了知识库中一直推迟的"边缘化隐通道"操作（[[Open Models and Latent Channels]] §"marginalisation is the expensive one"），并特化为线性
 Gaussian 情形；此时该操作是伪逆，而不是积分。
@@ -111,7 +110,7 @@ Gaussian 情形；此时该操作是伪逆，而不是积分。
 **部分非正常输入（2026-11-02）。**具有奇异 $\Lambda_i$ 的 Gaussian 输入
 $\mathcal N^{-1}(\eta_i, \Lambda_i)$ 只在某些方向上对应同一个极限。
 `_split_moments`（`gaussian.jl`）按 $\Lambda_i$ 的特征分解拆分：在其值域上，正常部分的均值为 $\Lambda_i^{+}\eta_i$，协方差为 $\Lambda_i^{+}$，仍按之前方式进入 $d$ 和 $R$；沿其零空间 $N_i$ 则是平坦部分，其系数 $A_i N_i$ 并入
-$G$。低于 $16 n \epsilon\, \lambda_{\max}$ 的特征值按零处理，这也能捕捉声明为非正常的位置所产生的舍入。两种输入会被拒绝，因为它们都不是 Gaussians 的极限：精度矩阵具有超出该容差的负特征值，以及沿 $N_i$ 的分量超出相对阈值 $\sqrt\epsilon$ 的 $\eta_i$
+$G$。低于 $16 n \epsilon\, \lambda_{\max}$ 的特征值按零处理，这也能捕捉声明为非正常的位置所产生的舍入。两种输入会被拒绝，因为它们都不是高斯分布的极限：精度矩阵具有超出该容差的负特征值，以及沿 $N_i$ 的分量超出相对阈值 $\sqrt\epsilon$ 的 $\eta_i$
 （平坦方向上的 $\exp(\eta^\top x)$）。平均场消息读取正常部分的均值，并同样处理 $N_i$。测试（"a partially improper input is split"）在轴对齐和旋转后的基中，与沿 $N_i$ 方差为 $10^7$ 的正常输入比较。
 
 （投影后）$A_t$ 秩亏的消息会被声明为非正常（`GaussianBelief(η, Λ, true)`），无论是否存在平坦方向；秩根据值计算（`stop_gradient`），因此消息的导数不变。存在平坦方向时，投影需要 SVD，
@@ -122,18 +121,17 @@ $G$。低于 $16 n \epsilon\, \lambda_{\max}$ 的特征值按零处理，这也�
 每条消息都需要其他每个通道提供信息。在没有先验的环上，第一轮会在所有位置产生
 `TrivialBelief`，之后每一轮也一样。图因此死锁——并不是报错，而是停在一个看似已收敛，但实际不携带任何信息的不动点。
 
-测试套件采用实践者常用的变通办法：给每个变量加一个弱正则化先验，既足以启动迭代，联合参考解也使用同一先验，以保持比较公平。但这终究是变通办法，而且暴露了与 ModelingToolkit 的真正区别：**MTK 从不传播消息，而是组装整个系统并求解。**线性非因果系统只需一次线性求解；信念传播则是不动点迭代，在这类问题上严格更差。见
-[[ModelingToolkit as an Acausal Relation]] §6。
+测试套件采用实践者常用的变通办法：给每个变量加一个弱正则化先验，既足以启动迭代，联合参考解也使用同一先验，以保持比较公平。当一个适定线性系统允许直接求解时，该直接求解可以避开初始化问题。下面的分压器还展示了边际方差的差异。见 [[ModelingToolkit as an Acausal Relation]] §6–7。
 
 ### 4.3 环上即使均值精确方差也是错的
 
-测试套件在电阻分压器上断言：Gaussian 环状 BP 能以机器精度复现精确均值，但每个方差都错同一个公共因子（弱先验下方差约为精确值的 $5\times$）。这是 Weiss &
+测试套件在电阻分压器上断言：Gaussian 环状 BP 能以机器精度复现精确均值，但每个方差都按同一个公共因子出错（弱先验下方差约为精确值的 $5\times$）。这是 Weiss &
 Freeman 定理，误差方向取决于模型——负环增益会放大方差，而不是缩小方差。
 
 对非因果库而言，实际后果很严重，值得明确说明：
 
-> [!warning] 点估计能穿过环保留下来，不确定性则不能
-> 若用这个因子构建电路并读取电流，数值是正确的。若读取误差条，则数值是错误的，而 API 不会告诉你这一点。`ConvergenceReport` 报告的是*消息*停止了变化，这与边际分布正确是不同的论断。
+> [!warning] 点估计穿过环后仍然有效，不确定性则无效
+> 若用这个因子构建电路并读取电流，数值是正确的。若读取误差条，误差条就是错误的，而 API 不会告诉你这一点。`ConvergenceReport` 报告的是*消息*停止了变化，这与边际分布正确是不同的论断。
 
 见 [[Loopy Message Passing]]。
 
@@ -141,7 +139,7 @@ Freeman 定理，误差方向取决于模型——负环增益会放大方差，
 
 `residual_statistics` 将被钳制的通道移入常数 $c \mapsto c - A_j v_j$，并从联合中移除。这样既能保持联合精度为有限值（Dirac 为 $\Lambda = \infty$），也能让全钳制情形自然由同一段代码处理，无需单独分支——`gaussian.jl` 却对这里本可统一为一个循环的情形写了三个手工分支。代价是代码路径依赖每条输入消息的*运行时类型*，因此在不同信念类型之间不是类型稳定的。
 
-在某个方向上平坦的因子信念（输入留下一个自由坐标，而 $A$ 无法触及该坐标）没有自由能，因此 `residual_statistics` 会抛出异常。它根据信念精度上的相对容差 `_eig_tol` 判定平坦，`HardConstraintFactor` 也如此（2026-11-17，[[LP-047 Findings of the review of P5]]）：以前它依赖 `GaussianBelief`，后者会把 $10^{-16}$ 的特征值（舍入后秩亏的精度）当作正常精度，熵于是变成由舍入凑出的有限数；在两个无信息输入时，这种情况在 400 次随机抽取中发生了 25 次（`test/hard_free_energy.jl`，“Review of P5, F1”）。检查函数是
+在某个方向上平坦的因子信念（输入留下一个自由坐标，而 $A$ 无法触及该坐标）自由能无定义，因此 `residual_statistics` 会抛出异常。它根据信念精度上的相对容差 `_eig_tol` 判定平坦，`HardConstraintFactor` 也如此（2026-11-17，[[LP-047 Findings of the review of P5]]）：以前它依赖 `GaussianBelief`，后者会把 $10^{-16}$ 的特征值（舍入后秩亏的精度）当作正常精度，熵于是变成由舍入凑出的有限数；在两个无信息输入时，这种情况在 400 次随机抽取中发生了 25 次（`test/hard_free_energy.jl`，“Review of P5, F1”）。检查函数是
 `_check_not_flat`；自 LP-113（LT-H8）起，切换因子的 `switch_statistics`、其块 `factor_beliefs` 以及 `gaussian.jl` 的冻结信念也使用它：
 `switch_statistics` 曾在 3000 次随机抽取中的 148 次对秩亏精度返回约 40 的熵（`test/lp113.jl`）。容差是相对的（$16\,n\,\varepsilon\,\lambda_{\max}$），所以在 Float32 中，条件数超过约 $2.6\cdot10^5$（$n = 2$）的正常精度也会被判为平坦：噪声为 $10^{-7}$，输入为单位输入时，`switch_statistics` 在 Float32 中抛出异常，
 在 Float64 中通过（Q31 的评审，通过探针发现；保留该行为，因为这是线性关系的规则）。
@@ -198,7 +196,7 @@ $-c$ 实现（`gaussian.md`，“The factor belief, held fixed”）。固定信
 
 ## 平均场能量（2026-11-02）
 
-`MeanField()` 节点在图自由能（[[L-SPEC-005 The Hybrid Free Energy]]）中的项是 `Mycelium.mean_field_energy`：在边际乘积处计算因子自由能，但略去熵。`_product_belief` 将该乘积构建为 `FrozenGaussianBelief`（替换点，堆叠均值，协方差取块对角，熵为零），因此再次使用 `belief_free_energy` 方法，固定边际处的梯度也复用 LP-020 的代码。Gaussian 混合边际通过其矩进入计算，这对二次能量是精确的。没有平坦方向的扩展 Gaussian，即紧邻精确消息且带硬方向的边际，通过其均值和协方差进入计算，并在硬方向上奇异（I28）：能量读取 $A\Sigma A^\top$，从不求逆 $\Sigma$，正如 `_affine_gaussian_belief` 的冻结因子信念已经保存该协方差那样。非正常、平凡或平坦的边际会被拒绝，因为平坦方向上没有均值。测试：`test/hard_overlap.jl`，
+`MeanField()` 节点在图自由能（[[L-SPEC-005 The Hybrid Free Energy]]）中的项是 `Mycelium.mean_field_energy`：在边际乘积处计算因子自由能，但略去熵。`_product_belief` 将该乘积构建为 `FrozenGaussianBelief`（替换点，堆叠均值，协方差取块对角，熵为零），因此再次使用 `belief_free_energy` 方法，固定边际处的梯度也复用 LP-020 的代码。Gaussian 混合边际通过其矩进入计算，这对二次能量是精确的。没有平坦方向的扩展 Gaussian，即紧邻精确消息且带硬方向的边际，通过其均值和协方差进入计算，并在硬方向上奇异（I28）：能量读取 $A\Sigma A^\top$，从不求逆 $\Sigma$，正如 `_affine_gaussian_belief` 的冻结因子信念已经保存该协方差那样。非正常、平凡或平坦的边际会被拒绝，因为平坦方向上的均值无定义。测试：`test/hard_overlap.jl`，
 "I27, I28: review of I26"（紧邻两个精确投影的一元平均场似然在每个后端下都给出稠密的 $-\log Z$ 及其梯度）。另外在 `test/mean_field_free_energy.jl` 中对照 Monte Carlo 和闭式朴素平均场进行了检查。
 
 ## 盘子的批消息（2026-11-02）
@@ -215,8 +213,8 @@ Gaussian 块时，走下面的共享路径。公共精度和
 计算绑定副本的消息（`lib/Mycelium.jl/src/plates.md`）。当所有副本具有相同的噪声协方差和维数，且每个副本的输入具有相同的协方差和平坦方向时，度量 $R$、其分解或残差度量 $T$ 以及秩测试都只依赖参数，因此只计算一次；副本 $i$ 的消息于是使用共享的 $K$ 和精度，为 $K(c - \sum_n A_n m_{n,i})$。这是数据（点）和共享先验的情形。所有副本的输入均值被堆叠，因此消息来自一个乘积
 $K(c\,\mathbf 1^\top - \sum_n A_n M_n)$，并共享一个精度矩阵（消息从不原地修改）。否则，每个副本都走 `_linear_message`。`test/plates.jl` 对照
 `factor_message` 检查了两条路径。非正常消息（观测无法固定的目标）在两条路径上都属于 `ExtendedGaussian`；共享路径只拆分一次精度（得到其伪逆和零空间），并据此检查每个副本的信息向量（LP-113，LT-H9：共享路径曾返回声明为非正常的
-`GaussianBelief`；`test/lp113.jl`）。"一个关系"指噪声协方差、通道、固定输出通道和系数都相同（`_same_relation`）：盘模板每个副本调用一次，因此副本的 `output_coeff` 可以不同，同时仍共享参数。每个批方法（用于信念向量、块或 `factor_beliefs`）在使用第一个副本的系数前都会检查这一点；逐副本回退则合并每个副本自己的固定系数（`_coeffs(fs[i], ps)`）。切换因子的 `_same_switching` 也包含同一检查。以前，每条批路径都把第一个副本的系数给所有副本，得到错误值却不报错（LP-114，
-LT-M10，Q39；`test/lp114.jl` 用随机系数对照单副本方法）。噪声和系数先按类型再按值比较（`_same_value`）：在 Float32 和 Float64 中相等的值舍入后可能不同，而宿主数组与设备数组的 `isequal` 会索引设备数组。`belief_free_energies` 在传入的行不属于同一个关系时抛出异常，因为其冻结信念是为一个关系构建的。若一行中只有一个系数不同，整行会逐副本处理；尚未实现将一致的副本分组（这是性能代价，不是错误值）。
+`GaussianBelief`；`test/lp113.jl`）。"一个关系"要求噪声协方差、通道、固定输出通道和系数都相同（`_same_relation`）：盘模板每个副本调用一次，因此副本的 `output_coeff` 可以不同，同时仍共享参数。每个批方法（用于信念向量、块或 `factor_beliefs`）在使用第一个副本的系数前都会检查这一点；逐副本回退则合并每个副本自己的固定系数（`_coeffs(fs[i], ps)`）。切换因子的 `_same_switching` 也包含同一检查。以前，每条批路径都把第一个副本的系数给所有副本，得到错误值却不报错（LP-114，
+LT-M10，Q39；`test/lp114.jl` 用随机系数对照单副本方法）。噪声和系数先按类型再按值比较（`_same_value`）：Float32 与 Float64 中相等的值会按不同方式舍入，而宿主数组与设备数组的 `isequal` 会索引设备数组。`belief_free_energies` 在传入的行不属于同一个关系时抛出异常，因为其冻结信念是为一个关系构建的。若一行中只有一个系数不同，整行会逐副本处理；尚未实现将一致的副本分组（这是性能代价，不是错误值）。
 
 ## 混合输入（2026-11-03）
 
@@ -227,10 +225,10 @@ LT-M10，Q39；`test/lp114.jl` 用随机系数对照单副本方法）。噪声�
 
 ## 输出通道（2026-11-04，LP-022）
 
-该因子是其残差上的 Gaussian，在 $r \in \mathbb R^m$ 上归一化，而不是任何通道的密度。每个系数都可学习时，数据上的自由能会在 $A = 0$ 且 $c = 0$（关系上的每个点）处最小化；而切换或 regime 因子中的噪声也可学习时，自由能下无界（一起缩放 $A$ 和噪声）。[[LP-022 Constraint factors are normalised in their residual, not their channels]] 测量了这两种情形。`output = :y` 将 `y` 的系数（`dims[:y] == m`）固定为 `output_coeff`（默认为恒等），并从参数中移除。此时，因子是给定其他通道时 `y` 的归一化条件密度，最多相差 $|\det A_y|$ 这个因子。
+该因子是其残差上的 Gaussian，在 $r \in \mathbb R^m$ 上归一化，而不是任何通道的密度。每个系数都可学习时，数据上的自由能会在 $A = 0$ 且 $c = 0$（关系上的每个点）处最小化；而切换或体制因子中的噪声也可学习时，自由能无下界（一起缩放 $A$ 和噪声）。[[LP-022 Constraint factors are normalised in their residual, not their channels]] 测量了这两种情形。`output = :y` 将 `y` 的系数（`dims[:y] == m`）固定为 `output_coeff`（默认为恒等），并从参数中移除。此时，因子是给定其他通道时 `y` 的归一化条件密度，相差一个 $|\det A_y|$ 的乘性因子。
 GaussianFactor 就是 $A_y = I$ 的情形（§2）。
 
-实现方式是一个访问器 `_coeffs(f, ps)`，它返回并入固定系数后的 `ps.A`；三个约束因子的每个方法都通过它读取系数（消息、盘块、平均场和混合消息、信念与自由能、聚类形式、`switch_overlaps`、`partial_sums`）。`ps.A` 中持有输出系数会触发
+实现使用一个访问器 `_coeffs(f, ps)`，它返回并入固定系数后的 `ps.A`；三个约束因子的每个方法都通过它读取系数（消息、盘块、平均场和混合消息、信念与自由能、聚类形式、`switch_overlaps`、`partial_sums`）。`ps.A` 中持有输出系数会触发
 `ArgumentError`，而不是被静默覆盖。合并会重排 `NamedTuple` 的键；没有任何代码按位置读取 `A`。测试：`test/lp022.jl`。
 
 `free_energy_gradient` 在没有 `output` 的此类因子于数据上学习其系数时发出一次警告（`Mycelium.learns_unnormalised`，LP-022）。
@@ -285,21 +283,21 @@ Float64 结果逐位不变（转换后的恒等矩阵就是构造器以前存储
 
 计算遵循所读取的参数、噪声、输入消息和数据之间的 Julia 类型提升；不会转换数据或参数来强行指定结果类型。常数和数值超参数在使用时转换。
 
-声明输出的辅助器现在总是接收显式标量类型；切换和 regime 构造器采用与
+声明输出的辅助器现在总是接收显式标量类型；切换和体制构造器采用与
 `LinearConstraintFactor` 相同的选择规则。会选择 Float64 的旧辅助器已移除。
 
 检查：`lib/Lenticulum.jl/test/p31_element_type.jl`。本实现并不声称覆盖所有混合精度、导数或设备配置。
 
 ## 元素类型（Q4）
 
-对于单条消息、共享消息与逐副本消息以及自由能求值，固定噪声都会转换为提升后的输入类型。残差缓冲以当前协方差或残差作为数组锚。Boolean 零数组表示空坐标或缺失块。默认常数初始化器在任何数值输入存在之前构造 Float64 参数。BigFloat 适用于标量秩路径，而完整平坦度量 SVD 和联合精度秩测试在矩阵测试夹具中仍需要 LAPACK。
+对于单条消息、共享消息与逐副本消息以及自由能求值，固定噪声都会转换为提升后的输入类型。残差缓冲以当前协方差或残差为数组基准。Boolean 零数组表示空坐标或缺失块。默认常数初始化器在任何数值输入存在之前构造 Float64 参数。BigFloat 适用于标量秩路径，而完整平坦度量 SVD 和联合精度秩测试在矩阵测试夹具中仍需要 LAPACK。
 
 ## 设备数组（Q7）
 
 残差协方差和累积贡献使用输入后端。平坦残差度量通过核心主机谱辅助器计算完整
 SVD，所得基和奇异值则在设备上使用。联合精度检查对其特征值使用同一传输边界。
 
-只要通用完整 SVD 可用，平坦残差度量就接受 BigFloat 矩阵，并适用相同的秩阈值和值域补计算。`test/eltypes.jl` 中的 BigFloat 消息测试夹具会加载
+只要通用完整 SVD 可用，平坦残差度量就接受 BigFloat 矩阵，并适用相同的秩阈值和值域补空间计算。`test/eltypes.jl` 中的 BigFloat 消息测试夹具会加载
 GenericLinearAlgebra。
 
 ## LP-094 第 2 部分（2026-11-27，Q19 评审中的元素类型）
@@ -342,15 +340,14 @@ CUDA 上发现（LP-095）：平均场乘积信念（`_product_belief`）过去�
 `bench/gibbs_profile.jl` 切换链上的 Gibbs 扫描（I38）把大部分时间花在
 `LinearConstraintFactor` 和 `SwitchingConstraintFactor` 每条消息的两项开销上，但两者都并不构成实际工作：
 
-- **输入部分**过去是按运行时的 `target` 过滤 `names` 后得到的推导式。Julia 将其收集到向量中，并在运行时加宽元素类型（`grow_to!`，内部的静态参数也在运行时计算）：$T = 200$ 的增量扫描样本的 31.5 %。
+- **输入部分**过去是按运行时的 `target` 过滤 `names` 后得到的推导式。Julia 将其收集到向量中，并在运行时加宽元素类型（`grow_to!`，内部的静态参数也在运行时计算）：占 $T = 200$ 时增量扫描样本的 31.5 %。
   `_input_parts(split, Val(names), target, inputs, dims, T)` 改为在所有通道上构建元组，目标项为 `(target, nothing)`，由 `_accumulate` 跳过；两个因子的 BP 和平均场规则都使用它（`_split_moments`、`_mf_split`）。第一版在
   `_other_channels(Val(names), Val(target))` 上取元组：其长度依赖
   `target`，因此需要动态调用；JET 在类型化输入上计入了这一调用（`test/jet.jl`，“linear-constraint message” 中预算为 2，却有 4 个报告），
   并使 Gibbs 扫描耗时 5.02 ms，而另一版本为 4.54 ms。
 - **秩检查**——在没有平坦输入时，每条消息都会对系数执行
   `_projected_rank(At, At)`——需要对参数做两次 SVD。`_column_deficient(At)`
-  作出相同判断：$A_t$ 行少于列时直接判为列亏，无需 SVD；对于普通主机 `Float32` 或 `Float64` 矩阵，则使用 `_rank_deficient` 的逐数组缓存（`gaussian.md`，“What the checks
-  cost”，I18），其阈值对这种矩阵相同。对偶和设备数组仍使用
+  作出相同判断：$A_t$ 行少于列时直接判为列亏，无需 SVD；对于普通主机 `Float32` 或 `Float64` 矩阵，则使用 `_rank_deficient` 的逐数组缓存（`gaussian.md`，“What the checks cost”，I18），其阈值对这种矩阵相同。对偶和设备数组仍使用
   `_projected_rank(At, At)`：Float32 对偶的阈值取提升类型的机器精度，而不是
   Float32 的机器精度；修改它会改变判定。`_projected_rank(Ta, LiAt)` 在
   `LiAt === Ta` 时复用那一次 SVD；没有平坦方向时，切换因子的四个调用点会传入它（`T === Li`）。
@@ -358,8 +355,7 @@ CUDA 上发现（LP-095）：平均场乘积信念（`_product_belief`）过去�
 两者都不改变逐位结果：本次会话的探针（随评审保存在仓库外，见 [[LP-108 Findings of the review of Q27|LP-108]] 及其文件夹中的
 `session/bitwise.jl`）比较了前后的 3052 条记录，覆盖每个目标、BP 和平均场规则；比较对象是
 1 到 3 通道的 300 个随机因子，其输入包括点、正常 Gaussian、非正常 Gaussian、混合 Gaussian、平凡输入和缺失输入，系数为秩一。此外，还比较了两种更新模式下 $T = 5$ 和 30 时的 Gibbs 链抽取；
-`lib/Lenticulum.jl/test/q27_message_costs.jl` 则对照旧形式检查秩判定和输入部分。对扫描的影响见 `lib/Mycelium.jl/src/sampling.md`，“Where a Gibbs sweep
-spends its time”；在 `bench/sweep_profile.jl` 的 Kalman 链（`GaussianFactor`，不走这些路径）上，扫描耗时保持在 7.6–7.8 ms。
+`lib/Lenticulum.jl/test/q27_message_costs.jl` 则对照旧形式检查秩判定和输入部分。对扫描的影响见 `lib/Mycelium.jl/src/sampling.md`，“Where a Gibbs sweep spends its time”；在 `bench/sweep_profile.jl` 的 Kalman 链（`GaussianFactor`，不走这些路径）上，扫描耗时保持在 7.6–7.8 ms。
 
 LP-114 LT-L3 按协方差自身的尺度分解协方差，并把维数乘 `log(2π)` 加到其对数行列式上。即使按 `2π` 缩放协方差会溢出，归一化因子仍保持有限。
 

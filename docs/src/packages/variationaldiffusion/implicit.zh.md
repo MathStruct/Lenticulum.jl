@@ -33,11 +33,10 @@ Jacobian 块，也只计算这些块。使用 `ImplicitDiffusion(pred, nodes; ba
 
 ## 多个查询，与分类
 
-`implicit_infer_many(m, Z₀, ρ, ps, st)` 将 `Z₀` 的各列作为具有相同极性的独立查询求解，并在每次网络调用中一并求值：场在每个噪声水平调用一次，自由坐标块再调用一次。答案与 `implicit_infer`
-逐查询一致。`implicit_classify(m, z₀, ρ, ps, st; label, classes)` 释放标签坐标，从每个类别码出发，并返回 `CategoricalBelief`。远离所有类别码的根的质量报告为 `unassigned`，同时保留读取该信念所用的高斯混合。给定查询矩阵时，它会一次全部求解。在闭式模型的三个类别上，类概率与精确后验之差不超过 0.04。
+`implicit_infer_many(m, Z₀, ρ, ps, st)` 将 `Z₀` 的各列作为具有相同极性的独立查询求解，并在每次网络调用中一并求值：场每个噪声水平调用网络一次，自由坐标块再调用一次。逐查询来看，答案与 `implicit_infer` 的结果一致。`implicit_classify(m, z₀, ρ, ps, st; label, classes)` 释放标签坐标，从每个类别码出发，并返回 `CategoricalBelief`。远离所有类别码的根的质量报告为 `unassigned`，同时保留读取该信念所用的高斯混合。给定查询矩阵时，它会一次全部求解。在闭式模型的三个类别上，类概率与精确后验之差不超过 0.04。
 
 对于带噪声块的预测器，`ImplicitDiffusion(pred, nodes; levels = conditional_levels(pred, ρ))` 会在每个节点保持被钳制块干净，因此自由坐标上的场是平滑后的条件得分。在单位圆上，这把答案半径从 0.978 移到 0.993（场水平最高至 0.05）。单根查询时，
-`categorical_answer(…; temperature, cov_scale)` 根据根的位置和协方差读出类概率，两者均由 `calibrate_temperature` 在留出答案上拟合（MNIST 校准误差 0.009）。求解器默认容差跟随算术精度（`default_tolerance`）。对于有能量的关系，
+`categorical_answer(…; temperature, cov_scale)` 根据根的位置和协方差读出类概率，两者均由 `calibrate_temperature` 在留出答案上拟合（MNIST 校准误差 0.009）。求解器的默认容差随算术精度而定（`default_tolerance`）。对于有能量的关系，
 `implicit_infer` 在查询能量上使用信赖域方法（`method = :auto`；
 [nocedal2006numopt](@cite), [steihaug1983cg](@cite)）：在圆上，160 个起点全部收敛，而 Newton 或下降方法只有 122 个起点收敛；在 MNIST 的 784 个自由像素上，20 个模式中找到 19 个，每个模式约耗时 6 秒，而 Newton 或下降方法一个也未找到。
 `implicit_infer_many` 用相同方法一次处理多个查询。`pass_costs`、`root_cost` 和
@@ -50,10 +49,16 @@ Jacobian 块，也只计算这些块。使用 `ImplicitDiffusion(pred, nodes; ba
 
 ## 答案能信多远
 
-`query_report(m, z₀, ρ, ps, st)` 回答查询，并将下列检查汇总到
-`QueryReport`：求解是否收敛到稳定根；从随机起点到达的其他稳定根及答案在其中的位置；自由坐标 Jacobian 的条件数（`implicit_pullback` 所做的检验和最小曲率）；往返；脊距离（使用稠密求解器）；以及
-`reference = coverage_reference(...)` 时的覆盖 p 值。`r.flags` 列出失败检查（`:not_converged`、`:unstable`、`:other_roots`、`:not_lowest`、`:ill_conditioned`、
-`:round_trip`、`:off_ridge`、`:atypical`）；`trusted(r)` 在该列表为空时为真。找不到稳定点的往返和为 `Inf` 的脊距离总会被标记；有限距离只与调用者提供的、以数据单位为准的 `round_trip_tol` 或 `ridge_tol` 对照。
+`query_report(m, z₀, ρ, ps, st; require_unique = false, ...)` 回答查询，并针对每项属性（`:converged`、`:stable`、`:unique`、`:lowest_energy`、`:conditioning`、`:round_trip`、`:ridge`、`:coverage`）在 `r.checks` 中记录一条 [`PropertyCheck`](@ref)，附上其状态（`:verified`、`:violated`、`:unknown` 或 `:inapplicable`）、方法、容差、证据来源、假设和原因：
+
+- 没有 `reference` 时，`:coverage` 保持 `:unknown`。
+- 未提供 `round_trip_tol` 或 `ridge_tol` 时，有限距离保持 `:unknown`（非有限距离——不存在稳定的反向根，或法向曲率非正——始终判为 `:violated`）。
+- 使用 `KrylovSolve()` 时，`:conditioning` 和 `:ridge` 保持 `:unknown`，因为既不计算 ``\operatorname{cond}_1 J_{FF}``，也不计算完整的 Jacobian。
+- 多个有效根时，`:unique` 默认保持 `:inapplicable`，只有调用者传入 `require_unique = true` 才会违反 `:unique`。
+
+用 [`property_checks`](@ref)、[`property_check`](@ref)、[`property_status`](@ref)、[`all_verified`](@ref)、[`has_violations`](@ref) 和 [`properties_with_status`](@ref) 读取这些检查。
+
+**从 `trusted` 迁移。** 旧版 `r.flags` 向量（`:not_converged`、`:unstable`、`:other_roots`、`:not_lowest`、`:ill_conditioned`、`:round_trip`、`:off_ridge`、`:atypical`）和 `trusted(r) = isempty(r.flags)` 仍保留以兼容旧代码，但旧版机制在检查被跳过时可能让 `flags` 为空（前提是没有其他旧版标志触发），并可能在有效的多值查询上标记 `:other_roots`。应把 `trusted(r)` 替换为 `all_verified(r)`（严格模式：不存在状态为 `:violated` 或 `:unknown` 的检查——注意，以下情形下它都不可能为 `true`：缺少 `reference`；在有自由坐标时使用 `KrylovSolve`；或在适用处未设置 `round_trip_tol`/`ridge_tol`）；对于选定的属性集，使用 `all_verified(r, props)`；检查缺口时，使用 `has_violations(r)` 或 `properties_with_status(r, :unknown)`。
 
 ## 样本，不只是众数
 
@@ -65,19 +70,18 @@ Jacobian 块，也只计算这些块。使用 `ImplicitDiffusion(pred, nodes; ba
 
 ## 穿过推断求微分
 
-加载 ChainRulesCore 后（Zygote 会加载它），`implicit_infer` 具有 `rrule`，其 pullback 为 `implicit_pullback`：`Zygote.gradient(ps -> loss(first(implicit_infer(m, z₀, ρ, ps, st)).z), ps)`
-无需展开求解器即可工作，还给出 `z₀` 和 `ρ` 的梯度。
+加载 ChainRulesCore 后（Zygote 会加载它），`implicit_infer` 具有 `rrule`，其 pullback 为 `implicit_pullback`：`Zygote.gradient(ps -> loss(first(implicit_infer(m, z₀, ρ, ps, st)).z), ps)` 无需展开求解器即可工作，还给出 `z₀` 和 `ρ` 的梯度。`implicit_pullback` 默认拒绝未收敛状态和不稳定根（在稠密路径上，轨道检查之后会先诊断非有限的 Jacobian 和奇异折点，再检查稳定性；`KrylovSolve` 只检查 `sol.stable`）；给 `implicit_pullback` 传入 `allow_unstable = true`，可以显式地对正则的不稳定分支求导。
 
 ## 关系的乘积
 
 `ProductRelation(m₁, m₂; weights)` 池化同一组变量上的关系：其场为加权和，稳定根是所有关系同时成立的位置，例如学得圆与学得直线的交点。每个查询函数和伴随都接受它。
 
-不同变量上的关系通过 `relation => coordinates` 对组合，**分隔符**则是共享坐标上权重为 ``-1`` 的关系：
+不同变量上的关系通过 `relation => coordinates` 对来组合，**分隔符**则是共享坐标上权重为 ``-1`` 的关系：
 `ProductRelation(mA => [1, 2], mB => [2, 3], mS => [2]; weights = [1, 1, -1])` 即
 ``p_A(x, y)\,p_B(y, z)/p_S(y)``。没有分隔符时，共享边际会被计算两次：在两个模式权重分别为 0.8 和 0.2 的链上，Laplace 混合带分隔符时权重为
 0.80 / 0.20，不带时为 0.94 / 0.06。
 
-更长的链在每个内部变量上都需要分隔符。在 `examples/chain.jl` 中，沿三到五个链节传递的比特（外部关系不共享变量）会按比特的每条路径给出精确概率。穿过三到五条曲线链的伴随与求解的有限差分一致，平滑偏差沿链累加。
+更长的链在每个内部变量上都需要分隔符。在 `examples/chain.jl` 中，沿三到五个链节传递的比特（外部关系不共享变量）会返回比特的每条路径及其精确概率。穿过由三到五条曲线组成的链的伴随与求解的有限差分一致，平滑偏差沿链累加。
 
 ## API
 

@@ -1,6 +1,6 @@
 #implementation
 
-> 可选启用的一阶参数伴随，作用于收敛的 BP 消息不动点。稠密参考求解与免矩阵 GMRES 使用相同的消息方程、切断和不动点检查。
+> 可选启用的一阶参数伴随，作用于收敛的 BP 消息不动点。稠密参考求解与 GMRES 使用相同的消息方程、切断和不动点检查。
 
 > 来源：从消息不动点方程做的原创推导；代码：
 > `graph_adjoint.jl`、`gradient_couplings.jl`、
@@ -33,7 +33,7 @@ $$
 
 ## 边界与表示
 
-支持 Exact 与 Pathwise 耦合；Pathwise 仍要求 Gaussian、Dirac 或无信息消息。对角或分离的附件将其每条合法有向更新行替换为常量参考坐标。于是 $\delta m_{\mathrm{cut}}=0$：穿过这些行的路径从线性方程组中消失。下游列仍可读取固定的边界值。冻结或本质上不可学习的参数坐标会被钉住，但穿过其因子的输入消息导数仍保留。混合方程组对应于切断重放的不动点。当被微分的重放收敛时，混合方程组与其极限梯度一致；仅可逆性不足以保证该极限。它不一定是原始目标在无切断且收敛时的通常导数。
+支持 Exact 与 Pathwise 耦合；Pathwise 仍要求 Gaussian、Dirac 或无信息消息。对角或分离的附件将其每条合法有向更新行替换为常量参考坐标。于是 $\delta m_{\mathrm{cut}}=0$：穿过这些行的路径从线性方程组中消失。下游列仍可读取固定的边界值。冻结或本质上不可学习的参数坐标会被钉住，但穿过其因子的输入消息导数仍保留。混合方程组对应于切断重放的不动点。被微分的重放收敛时，混合方程组的梯度与该重放的极限梯度一致；仅可逆性不足以保证该极限。该梯度不一定是无切断时收敛原始目标的通常导数。
 
 坐标适配器支持 CPU 上实浮点数的 Gaussian 典范参数（`Vector` 信息向量、稠密 `Matrix` 或由向量支持的 `Diagonal` 精度）、数值标量或 CPU 数组的 Dirac，以及无坐标的 Trivial 消息。稠密精度使用全部矩阵条目；对角精度只使用其对角线。消息族、形状、极性选择与支集必须局部稳定。不提供设备坐标适配器、隐式得分估计器、状态导数、高阶规则或任意外层 AD 规则，也不对图结构求微分。
 
@@ -45,16 +45,74 @@ $$
 参考循环验证收敛，然后在施加导数切断之前检查每个普通的同步 BP 行。这样就不必信任带阻尼或手工组装调度的普通单次扫掠 TreeSchedule 报告。
 
 - `:dense`（默认）构建一个消息 Jacobian，把矩阵 $I-(D_mT)^\top$ 交给 ImplicitSolvers 的稠密 LU 求解器。图级诊断会将奇异方程组或非有限值报告为 `ArgumentError`。
-- `:gmres` 调用 ImplicitSolvers 的免矩阵 `fixed_point_adjoint`，并传入转置的消息 Jacobian 作用。它使用重启长度 `min(N, 30)`（$N$ 为消息坐标数），并执行至多 `linear_maxiter` 步 Arnoldi。求解失败时，会在 `ArgumentError` 中报告共享求解器的原因。
+- `:gmres` 调用 ImplicitSolvers 的 `fixed_point_adjoint`，并传入转置的消息 Jacobian：Zygote 使用其免矩阵作用，ForwardDiff 和参考差分使用组装好的矩阵（见下文“使用哪个线性求解器（Q59）”）。它使用重启长度 `min(N, 30)`（$N$ 为消息坐标数），并执行至多 `linear_maxiter` 步 Arnoldi。求解失败时，会在 `ArgumentError` 中报告共享求解器的原因。
 - `:krylov` 是为既有调用者保留的 `:gmres` 别名。`test/graph_adjoint.jl` 检查两种拼写的梯度逐位相等。
 
 共享求解器收到 `Tolerance(atol=linear_tol/2, rtol=linear_tol/2)`。对 $s = \lVert\mathrm{rhs}\rVert$ 与 $\tau = \texttt{linear\_tol}$，共享界 $\tau(1+s)/2$ 至多为 $\tau\max(1,s)$。每个返回的解仍要经过图的原始残差检查 `norm(A*λ - rhs) <= linear_tol * max(1,norm(rhs))`，使用转置的 Jacobian 作用。该检查也决定分解成功后，有限值的稠密解是否接受。过紧的有限差分线性求解容差可能因相消而失败。
 
-对 $N$ 个消息坐标，稠密组装存储 $O(N^2)$ 个条目，稠密 LU 的花费为 $O(N^3)$。GMRES 存储 $O(\min(N,30)N)$ 个 Krylov 向量，并通过后端梯度施加 $v\mapsto v-(D_mT)^\top v$；ForwardDiff 用前向种子得到该梯度，因此选择它并不会获得反向模式的开销。参考推断和 AD 工作区的开销另计。自 I17 起，一次映射求值和一次穿过它的反向传播（一次 GMRES 乘积、右端项）的开销随图规模线性增长：`_coordinate_store` 一次遍历构建存储，其 `rrule` 将每条消息的余切打包进相应坐标（`Diagonal` 精度按其对角线），`_graph_update` 每个任务把该存储作为局部存储读取一次（`_task_reads`），并读取一次参数（`_subtrees`）。此前它每个任务都拷贝与边规模相同的向量，且 Zygote 的读取操作的余切与存储及 `ps` 一样宽：O(任务 × 边)。测量见 [[gradient_couplings]] 的 "Reverse mode by message versions (I17)"。其微分内存不随参考扫掠数增长。
+对 $N$ 个消息坐标，稠密组装存储 $O(N^2)$ 个条目，稠密 LU 的花费为 $O(N^3)$。GMRES 存储 $O(\min(N,30)N)$ 个 Krylov 向量。使用 Zygote 时，它以一次反向传播施加 $v\mapsto v-(D_mT)^\top v$；使用 ForwardDiff 和参考差分时，还会存储 Jacobian 的 $O(N^2)$ 个条目。参考推断和 AD 工作区的开销另计。自 I17 起，一次映射求值和一次穿过它的反向传播（一次 GMRES 乘积、右端项）的开销随图规模线性增长：`_coordinate_store` 一次遍历构建存储，其 `rrule` 将每条消息的余切打包进相应坐标（`Diagonal` 精度按其对角线），`_graph_update` 每个任务把该存储作为局部存储读取一次（`_task_reads`），并读取一次参数（`_subtrees`）。此前它每个任务都拷贝与边规模相同的向量，且 Zygote 的读取操作的余切与存储及 `ps` 一样宽：O(任务 × 边)。测量见 [[gradient_couplings]] 的 "Reverse mode by message versions (I17)"。其微分内存不随参考扫掠数增长。
+
+### 使用哪个线性求解器（Q59，2026-12-31）
+
+ForwardDiff 没有廉价的转置乘积：$(D_mT)^\top v$ 是 $v^\top T$ 的梯度，前向模式以 $\lceil N/12\rceil$ 次映射求值（分块 12）计算它，次数与计算整个 Jacobian 相同。参考差分需要 $2N+1$ 次，也相同。Q59 之前，`:gmres` 每次乘积都付出这一成本。
+
+在树上且无阻尼时，消息 Jacobian 是幂零的（一条消息依赖于它之前的消息；受阻尼的消息还保留其旧值的 `damping` 倍，这一项位于对角线上），所以没有重启时，GMRES 所需迭代数至多等于最长路径的消息数。在链上，该长度、$N$ 和一次求值的成本都随步数增长，因此旧算法的工作量随步数呈三次增长。计数来自 `benchmark/kalman.jl` 的链，并在映射中设计数器：
+
+| steps | $N$ | GMRES iterations | evaluations, `:dense` | `:gmres` before | `:gmres` now |
+|---|---|---|---|---|---|
+| 1 | 58 | 6 | 11 | 46 | 11 |
+| 3 | 150 | 10 | 29 | 172 | 29 |
+| 8 | 380 | 20 | 72 | 744 | 72 |
+| 16 | 748 | 60 (36 without restarts) | 142 | 4048 | 142 |
+
+（计数包括右端项和最终残差检查，不包括参考扫掠或参数梯度。）
+
+现在，针对 ForwardDiff 和参考差分这两种后端，`_graph_linear_solve` 通过 `_columnwise` 只组装一次 Jacobian，GMRES 改用矩阵相乘。`test/graph_adjoint.jl` 的 "Q59" 断言 `:gmres` 求值映射的次数与 `:dense` 相同，并把梯度与 `:dense`、差分和联合 Gaussian 对照。代价是内存：原来乘积不需要矩阵，现在矩阵有 $N^2$ 个条目。放不下该矩阵的图需要使用 Zygote；用 ForwardDiff 时，每次乘积都会需要 $\lceil N/12\rceil$ 次求值。
+
+`bench/graph_adjoint_solvers.jl`（Julia 1.13.4，单线程，云容器；单位 ms，五次运行的最小值）：
+
+| steps | ForwardDiff `:dense` | ForwardDiff `:gmres` | Zygote `:dense` | Zygote `:gmres` |
+|---|---|---|---|---|
+| 1 | 4.5 | 3.3 | 43 | 34 |
+| 3 | 12 | 11 | 212 | 60 |
+| 8 | 51 | 47 | 858 | 174 |
+| 16 | 186 | 177 | 3292 | 894 |
+| 32 | 854 | 840 | 14885 | 2327 |
+
+此前，在同一容器中用独立计时循环测量，ForwardDiff 配 `:gmres` 在 1、3、8、16 步时分别耗时 7.0、38、383 和 3856 ms，`:dense` 为 2.6、10、55 和 230 ms。
+
+- **ForwardDiff**（及差分）：两种求解器都可以；在求解本身之前成本相同，而这里的求解成本很小。`:dense` 还会把奇异的 $I-D_mT$ 明确报告为奇异。
+- **Zygote**：`:gmres`。一次乘积是一次反向传播，而 `:dense` 对每个消息坐标各需要一次反向传播。
+- 在这些链上，ForwardDiff 在每个测量规模下都是更快的后端。组装其 Jacobian 随步数二次增长，并在这里占主导。最终，两种求解器的求解复杂度都为三次：LU 为 $O(N^3)$，GMRES 的矩阵乘积每次迭代执行一次，单次复杂度为 $O(N^2)$，而迭代次数随路径增长。只要迭代次数随路径增长，Zygote 配 `:gmres` 就是二次的。两种后端的交叉点未测量。
+
+Jacobian 按消息与右端项的提升类型组装。消息为 Float32 时，ForwardDiff 和差分得到 Float64 右端项（目标的常数）；而 Float32 下以 `ε = 1e-6` 作差分，结果主要由舍入误差构成：`:dense` 在 `ad = nothing` 时因此被拒绝（线性残差 0.01），第一版组装矩阵的 `:gmres` 也如此（第 290 号 PR 的评审）。测试："Q59: Float32 messages with an assembled Jacobian"。使用 Zygote 时，右端项保持 Float32，低于其舍入精度的 `linear_tol`（例如 1e-8）下，求解可能被拒绝。
+
+重启长度仍为 30，未改变。使用 Zygote 时，最长路径超过该长度的链需要付出重启成本（16 步时为 60 次迭代，而不是 36 次）。默认求解器仍为 `:dense`（P40 是维护者的决定）。
 
 最终图残差通过将免矩阵算子作用于返回的伴随向量来计算。GMRES 向量采用伴随 RHS 的类型，包括由 CPU 标量目标常数引起的类型提升。
 
-Gaussian 夹具是相互独立的非归一化一元/二元势，包括一个具有相关二维稠密精度的树 oracle。在树上，Bethe 值和梯度与稠密全局 Gaussian 的 $-\log Z$ 以及收敛的精确重放一致。在有环图上，参考计算在每个参数扰动下都使 BP 重新收敛；测试测量展开梯度是否收敛到该伴随。测试还覆盖切断、冻结、阻尼、参数步、Dirac 与失败路径。设备重放使用对角 Gaussian 夹具并禁用标量索引。设备套件检查全部三个隐式求解器的 CPU 坐标要求，并在设备重放的同时练习其 CPU 路径。运行测量与验证结果见 LP-002 中带日期的批次 C 部分。
+Gaussian 夹具是相互独立的非归一化一元/二元势，包括一个带相关二维稠密精度矩阵的树 oracle。在树上，Bethe 值和梯度与稠密全局 Gaussian 的 $-\log Z$ 以及收敛的精确重放一致。在有环图上，参考计算在每个参数扰动下都使 BP 重新收敛；测试测量展开梯度是否收敛到该伴随。测试还覆盖切断、冻结、阻尼、参数步、Dirac 与失败路径。设备重放使用对角 Gaussian 夹具并禁用标量索引。设备套件检查全部三个隐式求解器的 CPU 坐标要求，并在设备重放的同时练习其 CPU 路径。运行测量与验证结果见 LP-002 中带日期的批次 C 部分。
+
+## 梯度在何种条件数下有效（Q68，2026-12-31）
+
+由 `test/q68_implicit_gradients.jl`（慢层）测量，对象是三个变量的随机 Gaussian 环，每列三个实例，对照测试中以 256 位算术编写的信念传播。弱一元势把 $D_mT$ 的谱半径推向 1。表中各项是按范数计的整个梯度的最大相对误差，因此某个小分量可能更差。未经人工评审。
+
+| condition of $I - D_mT$ (radius) | 15 (0.68) | 150 (0.88) | 9600 (0.96) | $9.9\cdot10^5$ (0.988) |
+|---|---|---|---|---|
+| Float64, ForwardDiff or Zygote, `:dense` or `:gmres` | 4e-11 | 6e-11 | 3e-11 | 5e-12 |
+| Float64, differences, `linear_tol = 1e-6` | 1e-9 | 3e-10 | 2e-10 | 2e-10 |
+| Float32, ForwardDiff or Zygote, `:dense` | 3e-6 | 6e-6 | 3e-6 | not run |
+| Float32, ForwardDiff or Zygote, `:gmres` | 1e-4 | 6e-6 | 2e-6 | not run |
+| Float32, differences, `:dense` | 3e-6 | 6e-6 | 3e-6 | not run |
+| Float32, differences, `:gmres` | 1e-2 | 6e-4 | 4e-3 | not run |
+
+测量使用 Q59 的组装 Jacobian 和 OpenBLAS 的 AVX2 核。Float64 使用 `tol = 1e-10`、`linear_tol = 1e-10`；Float32 使用 `tol = 1e-5`、`linear_tol = 1e-4`（差分为 `1e-2`）。`tol = 1e-13` 时最后一列被拒绝，因为参考推断在 $10^5$ 次扫掠内不收敛。
+
+会作出诊断：`:dense` 下奇异的 $I - D_mT$，以及未收敛的推断。`:gmres` 下，无解的奇异方程组**不能可靠地拒绝**：对于右端项 $r$，大小约为 $|r|/\varepsilon$ 或更大的 $\lambda$ 可以把残差隐藏在舍入误差中。在环 $x = \tanh(wx + b)$ 的叉式分岔点 $w = 1$、$b = 0$ 处，同一调用使用 OpenBLAS 的 AVX-512 核时会被拒绝，使用 AVX2 核时返回 $4\cdot10^{16}$；在 81 种损失缩放中，分别有 35 和 9 种被接受。在那里，被接受的数值至少为 $|r|/(10\varepsilon)$，这一性质有测试覆盖。若把 $\varepsilon\,\|\lambda\|$ 与容差比较，就会拒绝它；驱动器没有这一检查。以下情况不作诊断（`@test_broken`，同一环上）：
+
+- 折叠：一旦 `maxsweeps` 足够大，使逐渐变慢的扫掠能在到达根之前满足 `tol`；
+- 不稳定不动点：从恰好位于其上的起点到达。该数值是该分支的导数，而 VariationalDiffusion 的 `implicit_pullback` 默认会拒绝这种情况（L35）；
+- 使用 `:gmres` 时，右端项为零的奇异方程组：$\lambda = 0$ 会被接受，梯度为零。
 
 ## 固定信念处被完全切断的因子（LP-021，2026-11-02）
 

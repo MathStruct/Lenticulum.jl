@@ -32,9 +32,15 @@ $\mathbb R^n$ 上的扩展高斯 $\mathcal{N}(\mu, \Sigma) + D$ 是 $\mu + \vare
 
 ## 实现
 
-- **归一化代表。**构造器将 $D$ 正交化（一次 SVD，丢弃相关列），并把 $\mu$ 和 $\Sigma$ 投影到 $D^\perp$，因为 $D$ 上的任何内容都不可观测。同一分布的两个代表随后只在 $D$ 的基选择上不同；测试比较 $P_D$。内部构造器 `ExtendedGaussian(Val(:normalised), μ, Σ, D)` 存储已归一化的部分而不检查它们：Lenticulum 的 `HardConstraintFactor` 盘子方法（P6）使用副本 1 的 $\Sigma$ 和 $D$，以及一个自行投影到 $D^\perp$ 的均值，构建每个副本的消息（`hard_constraint.md` 的“盘子”）。没有其他使用者。
-- **容差。**低于 $16\,n\,\epsilon\,\lambda_{\max}$ 的特征值或奇异值算作零，即 `_split_moments` 从前的规则。于是方差低于最大方差约 $10^{-14}$ 的方向为硬方向：这是一个刻意的选择，那么小的协方差实际上就是约束，只是名称不同，将其视为高斯正是 LP-024 中秩亏消息出错的原因。矛盾约束是指最小二乘残差超过 $\sqrt\epsilon$ 乘以均值的尺度的那些约束。
+- **归一化代表。**构造器将 $D$ 正交归一化（一次 SVD，丢弃相关列），并把 $\mu$ 和 $\Sigma$ 投影到 $D^\perp$，因为 $D$ 上的任何内容都不可观测。同一分布的两个代表随后只在 $D$ 的基选择上不同；测试比较 $P_D$。内部构造器 `ExtendedGaussian(Val(:normalised), μ, Σ, D)` 存储已归一化的部分而不检查它们：Lenticulum 的 `HardConstraintFactor` 盘子方法（P6）使用副本 1 的 $\Sigma$ 和 $D$，以及一个自行投影到 $D^\perp$ 的均值，构建每个副本的消息（`hard_constraint.md` 的“盘子”）。没有其他使用者。
+- **容差。**低于 $16\,n\,\epsilon\,\lambda_{\max}$ 的特征值或奇异值算作零，即 `_split_moments` 从前的规则。于是，方差与最大方差之比低于约 $10^{-14}$ 的方向为硬方向：这是一个刻意的选择，那么小的协方差实际上就是约束，只是名称不同，将其视为高斯正是 LP-024 中秩亏消息出错的原因。矛盾约束是最小二乘残差与均值尺度之比超过 $\sqrt\epsilon$ 的约束。
 - **转换。**`extended(::GaussianBelief)` 根据 $\Lambda$ 的特征分解拆分（并拒绝具有超出舍入误差的负特征值的 $\Lambda$，或 $\eta$ 沿 $\operatorname{null}\Lambda$ 有分量：平坦方向上的 $\exp(\eta^\top x)$ 不是高斯的极限）。`GaussianBelief(::ExtendedGaussian)` 仅在没有硬方向时转换回去，$D \ne \{0\}$ 时声明结果反常。
+- **均值与精度由什么计算而来（LP-130）。**一个信念中的精度分别为 $10^{12}$ 和 $1$ 时，三个步骤在紧方向上丢失了均值，偏差达数百个该方向的标准差：
+  - 均值曾先构造 $\Lambda^+$，再计算为 $\Lambda^+\eta$。$\Lambda^+$ 的条目的舍入误差按最大协方差的尺度出现，与方向无关。`_split_moments` 每次只取一个因子，计算 $\mu=V(K^{-1}(V^\top\eta))$。
+  - 曾在整个 $\mathbb R^n$ 上拆分 $\Sigma^+$。但 $\Sigma$ 沿 $D$ 只在舍入意义下消失；方差为 $\lambda$ 的特征向量偏向 $D$ 的程度约为 $\epsilon\lambda_{\max}/\lambda$，因此由它确定的均值曾随平坦坐标移动。`_support_split` 在 $U=D^\perp$ 上拆分 $U^\top\Sigma U$，同时处理硬方向和典范部分。
+  - 一个 `GaussianBelief` 曾通过其协方差进入乘积；上述秩容差会把紧性为另一方向的 $10^{14}$ 倍的方向判为硬方向。乘积随后忽略了另一侧沿该方向所表达的信息。现在，正常高斯改为以典范形式加入乘积（`_conjoin(::ExtendedGaussian, ::GaussianBelief)`）。
+
+  每次乘积少一次分解也使其更快：使用扩展消息的扫描耗时减少 30–40%（变量数为 40 到 400、维数为 2 和 3；与旧代码单次运行对比；所用脚本不在仓库中）。剩余部分由 Mycelium 的 `rounding.md` 估计。测试：`lib/Lenticulum.jl/test/lp130.jl`。
 - **乘积与原像共用一个例程。**`_from_potential(C, c, η, Λ)` 构建 $[Cx = c]\cdot\exp(\eta^\top x - \tfrac12 x^\top\Lambda x)$ 的扩展高斯；乘积与 `preimage` 都归结为它。`_independent_join` 堆叠独立信念（均值、块对角协方差与平坦方向）。
 - **阻尼**（Mycelium 的 `damp`）是几何混合 $a^\alpha b^{1-\alpha}$，即 `GaussianBelief` 的典范阻尼所遵循的规则：带权的 `_conjoin`，精度按比例缩放。两侧在同一方向上的硬约束在那里不构成矛盾：`strict = false` 时，其值是加权最小二乘拟合，即精度为 $\alpha/\varepsilon$ 和 $(1-\alpha)/\varepsilon$ 的极限，因此硬值像其他值一样按阻尼权重移动。
 - **矩。**信念没有任何平坦方向时（硬方向方差为零），`belief_mean` 与 `belief_cov` 返回 $\mu$ 和 $\Sigma$；沿平坦方向没有均值。
@@ -59,7 +65,7 @@ $$
 
 - **乘积对正常高斯的极限**，135 个随机对（维数 2–5，两者合计有 0 到 $n-1$ 个平坦方向、至多 $n-1$ 个硬方向，采用随机基）。参考是协方差为 $\Sigma + \varepsilon I + \tau P_D$（$\varepsilon = 10^{-20}$，$\tau = 10^{20}$）的高斯的乘积，使用 512 位算术。在乘积的平坦方向之外，均值与协方差一致到 $10^{-9}$；沿这些方向，参考方差超过 $10^{15}$。
 - **律**：交换律、结合律、平坦信念作单位元、推前的复合（`pushforward(pushforward(b, M₁), M₂) = pushforward(b, M₂M₁)`）、`marginalise` 作为推前。
-- **`support_entropy` 与极限对照**，60 个随机信念（维数 1–5，0 到 $n$ 个硬方向）：$\mathcal{N}(\mu, \Sigma + \varepsilon I)$ 的熵减去 $\tfrac h2\log(2\pi e\varepsilon)$，在 $\varepsilon = 10^{-20}$、512 位算术下，$\Sigma = GWG^\top$ 由生成器的因子在该处构造（秩恰为 $n - h$），一致到 $10^{-9}$。**`_hard_reduction`**，40 个带平坦与硬方向的随机信念：$U$ 正交且垂直于硬方向，$x_0$ 是沿它们的固定点，精度 $U^\top\Sigma^+U$，沿平坦方向为零。
+- **`support_entropy` 与极限对照**，60 个随机信念（维数 1–5，0 到 $n$ 个硬方向）：$\mathcal{N}(\mu, \Sigma + \varepsilon I)$ 的熵减去 $\tfrac h2\log(2\pi e\varepsilon)$，在 $\varepsilon = 10^{-20}$、512 位算术下，$\Sigma = GWG^\top$ 由生成器的因子在该处构造（秩恰为 $n - h$），一致到 $10^{-9}$。**`_hard_reduction`**，40 个带平坦与硬方向的随机信念：$U$ 标准正交且与硬方向正交，$x_0$ 是沿它们的固定点，精度 $U^\top\Sigma^+U$，沿平坦方向为零。
 - **转换与拒绝**：与 `GaussianBelief` 的往返、钳制、矛盾的约束、$\operatorname{range}\Lambda$ 之外的 $\eta$、非半正定的协方差。
 
 ## 导数（P4，2026-11-16）
@@ -77,13 +83,13 @@ $$
 
 **拒绝。**满足 $L^\top\Delta R \ne 0$ 的切量（$L$、$R$ 为值处的左右零空间）会在一阶改变秩：值在那里跳变，没有导数。`_check_constant_rank`（`LenticulumCoreForwardDiffExt`）在 ForwardDiff 下拒绝它，每个偏导的容差为 $\sqrt\epsilon\,\|\Delta_k\|_\infty$——相对于切量自身的大小及其元素类型的精度，而非原始值的最大特征值（LP-114，LC-M1：谱尺度曾使 Float32 下 $\operatorname{diag}(5000, t)$ 切量的真实秩变化通过检查；同尺度的常秩切量仍被接受）。Zygote 余切无法看到切量，因此在 Zygote 下不加检查就返回常秩导数。
 
-**用在哪里。**Mycelium 的 `combine`、`damp` 与对偶 `GaussianBelief` 和带硬方向的扩展高斯之间的 `belief_distance`，现在采用对偶一侧的扩展形式（之前是 `ArgumentError`，因为没有典范形式）。对于软的扩展高斯，它们保持典范形式；典范形式不需要分解，并接受秩在一阶变化的精度（P25 的极限），而扩展形式拒绝这种精度。`HardConstraintFactor` 的自由能按同一规则取 $\tfrac12\log\det GG^\top = \sum\log\sigma_i + \operatorname{tr}(G^+\Delta)$ 与 $G$ 的零空间（`hard_constraint.md`）。
+**用在哪里。**Mycelium 的 `combine`、`damp`，以及对偶 `GaussianBelief` 与带硬方向的扩展高斯之间的 `belief_distance`，现在都采用对偶一侧的扩展形式（之前是 `ArgumentError`，因为没有典范形式）。对于软的扩展高斯，它们保持典范形式；典范形式不需要分解，并接受秩在一阶变化的精度（P25 的极限），而扩展形式拒绝这种精度。`HardConstraintFactor` 的自由能按同一规则取 $\tfrac12\log\det GG^\top = \sum\log\sigma_i + \operatorname{tr}(G^+\Delta)$ 与 $G$ 的零空间（`hard_constraint.md`）。
 
 **实测。**`test/extended_gaussian_ad.jl`：信念 $b(t) = \operatorname{pushforward}(b_0, I + tK)$，其平坦、硬与高斯方向随 $t$ 以恒定数目转动（30 次随机抽取，维数 2–4）；推前、原像、硬方向投影子、典范部分、乘积、乘积的支撑熵，以及零空间转动的反常高斯的 `extended`，分别通过无基输出（$\mu$、$\Sigma$、$DD^\top$）检查：ForwardDiff 与 Zygote 的结果与中心差分对照，绝对误差为 $10^{-6}$，相对误差为 $10^{-5}$（305 项检查）。基固定时（`_psd_split` 的移动项乘以零），其中 182 项失败。拒绝情形：精度和协方差在一阶获得秩，以及嵌套对偶；仅零空间转动的精度则被接受。Lenticulum `test/hard_gradient.jl`：在 12 棵带硬关系的随机树（有些把 $u$ 和 $v$ 全部固定）上进行耦合重放，并与稠密 $-\log Z$ 的 ForwardDiff 梯度对照。没有高斯方向（只有硬或平坦方向）的信念单独测试：上面的循环至少抽到一个这样的信念，评审（LP-043）发现 Zygote 在那里失败。
 
 ## 元素类型（P30，2026-11-18）
 
-代数保留其信念的元素类型：`_conjoin` 在 `sqrt` 前把 Int 权重（默认 1）转换为信念的浮点类型，`preimage` 转换其 Int 偏移（默认 0），`marginalise` 以信念的类型构建其选择矩阵，`_logsum` 和 `_scale` 从谱类型的零值出发。之前它们都会把 Float64 放入 Float32 消息。`extended(::TrivialBelief, n, T = Float64)` 和 `extended(nothing, n, T)` 接受不携带信息的信念的类型——这种信念本身没有类型。浮点权重（阻尼）不作转换：Float32 信念上的 Float64 阻尼权重按提升加宽乘积。测试：Lenticulum 的 `test/p30_element_type.jl`。
+代数保留其信念的元素类型：`_conjoin` 在 `sqrt` 前把 Int 权重（默认 1）转换为信念的浮点类型，`preimage` 转换其 Int 偏移（默认 0），`marginalise` 以信念的类型构建其选择矩阵，`_logsum` 和 `_scale` 从谱类型的零值出发。之前它们都会把 Float64 放入 Float32 消息。`extended(::TrivialBelief, n, T = Float64)` 和 `extended(nothing, n, T)` 接受不携带信息的信念的类型——这种信念本身没有类型。浮点权重（阻尼）不作转换：Float32 信念上的 Float64 阻尼权重会通过类型提升扩大乘积的类型。测试：Lenticulum 的 `test/p30_element_type.jl`。
 
 ## 它做不到什么
 

@@ -17,7 +17,7 @@ SciML 的隐式层——**深度平衡网络（DEQ）**与**神经 ODE**——�
 | `DEQFactor` | **单元** ``g_\theta(z,x)`` | 2，当残差为方阵时 |
 | `NeuralODEFactor` | **动力学** ``f_\theta(z,t)`` | 2，总是 |
 
-`LuxFactor` 目前可用于 SciML 生态中的任何对象，且不向对象提出额外要求。它提供图成员资格、参数管理和自由能记账——以及一个方向，因为 Lux 层早已选定哪一侧是输入。
+`LuxFactor` 目前支持 SciML 生态中的任意对象，且不向它提出要求。它提供图成员资格、参数管理和自由能记账——以及一个方向，因为 Lux 层早已选定哪一侧是输入。
 
 另外两个包装器保留*关系*，而不是已经求解出的函数，因此支持两个方向：
 
@@ -59,8 +59,8 @@ LuxFactor 路径。ODE 的活动性检查不要求 ForwardDiff，但 DEQ IFT 要
 
 `KrylovIFT(precond=M)` 使用左算子。工厂
 `precond=ctx -> (; left=M, right=N)` 可根据当前问题构造任意一侧；
-`ctx.transposed` 用于区分反向求解。省略的一侧视为恒等算子。默认 `ldiv=false` 通过近似逆应用 `mul!`；`ldiv=true`
-应用 `ldiv!`。工厂也可以只返回单个左算子。`JacobiIFT()` 通过 n 次算子探测和 O(n) 存储构造逆对角；对角元过小或非有限时抛出异常。`on_solve=r -> ...` 会针对每个右端项分别收到一个包含 `iterations`、
+`ctx.transposed` 用于区分反向求解。省略的一侧视为恒等算子。默认 `ldiv=false` 时，通过 `mul!` 应用近似逆；`ldiv=true`
+应用 `ldiv!`。工厂也可以只返回单个左算子。`JacobiIFT()` 用 n 次算子探测和 O(n) 存储提供对角逆；对角元过小或非有限时抛出异常。`on_solve=r -> ...` 会针对每个右端项分别收到一个包含 `iterations`、
 `residual` 和 `solved` 的命名元组。即使使用预条件，也会检查最终原始残差。内建逆要求 `ldiv=false`。
 
 `BroydenIFT()` 将实际的 `LimitedBroydenSolver` 前向逆历史复用作左预条件子，并在伴随求解时取转置。选择
@@ -84,7 +84,7 @@ hv = deq_hvp(z -> sum(abs2,z)/2, f, x, ps, st, v;
 
 ## 神经 ODE 的端点积分
 
-只要解在两个方向上唯一存在，连续流就有逆。数值上的反向积分近似这个逆；Euler/RK4 并不反转其离散前向映射，即使在精确算术下也是如此。两个端点极性都受支持：
+只要解在两个方向上唯一存在，连续流就有逆。数值反向积分近似这个逆；Euler/RK4 并不反转其离散前向映射，即使在精确算术下也是如此。两个端点极性都受支持：
 
 ```julia
 f = NeuralODEFactor(my_net, 4; tspan=(0.0,1.0), integrator=RK4Integrator())
@@ -94,7 +94,7 @@ flow_logdet(f, z₀, ps, st)
 ```
 
 `RK4Integrator(steps=50)` 仍是默认。Euler 的往返误差是 ``O(h)``。
-RK4 的前向误差为四阶，对光滑动力学有 ``O(h^4)`` 的往返界；标量线性情形的往返界更紧，为 ``O(h^5)``。步长减半时，往返误差比为 32，前向误差比为 16。`lib/ImplicitLayers.jl/examples/flow_roundtrip.jl` 复现了实现笔记中的表：在 ``a=-5,T=1,N=50`` 时，Euler 的残差是 0.394994，起点误差
+RK4 的前向误差为四阶，对光滑动力学有 ``O(h^4)`` 的往返界；标量线性情形的往返界更紧，为 ``O(h^5)``。标量线性情形下，步长减半时，往返误差比为 32；前向误差比为 16。`lib/ImplicitLayers.jl/examples/flow_roundtrip.jl` 复现了实现笔记中的表：在 ``a=-5,T=1,N=50`` 时，Euler 的残差是 0.394994，起点误差
 20.9%；RK4 的是 ``6.953127\times10^{-7}``。在 ``N=1`` 时 RK4 的是 895.18。单独反演压缩流会将绝对端点扰动放大
 ``e^{|a|T}``；更好的积分器无法消除这一条件数问题。
 
@@ -110,12 +110,12 @@ fixed = SciMLIntegrator(ImplicitMidpoint(); adaptive=false, dt=0.02,
 f = NeuralODEFactor(my_net, 4; integrator=fixed)
 ```
 
-Core/SciMLBase 提供 solve 接口；Tsit5 与 SDIRK 提供所选算法。它们是弱依赖，因此无需安装完整的 OrdinaryDiffEq 总包或其他求解器。测试环境解析的版本为 Core 4.19.0、Tsit5 2.1.5 和 SDIRK 2.9.8。
+Core/SciMLBase 提供求解接口；Tsit5 与 SDIRK 提供所选算法。它们是弱依赖，因此无需安装完整的 OrdinaryDiffEq 总包或其他求解器。测试环境解析的版本为 Core 4.19.0、Tsit5 2.1.5 和 SDIRK 2.9.8。
 
-该扩展求解任一时间方向上的非就地 `ODEProblem`，只返回最终状态。正的 `dt` 表示步长大小，符号随时间方向自动确定；扩展会禁用中间存储，并拒绝失败或不完整的求解。CNF 的散度是有限差分迹，作为增广状态积分；内建求积方式不变。每次 RHS 求值都会传递 Lux 状态，包括被拒绝的阶段和散度探测。
+该扩展求解任一时间方向上的非原地 `ODEProblem`，只返回最终状态。扩展会自动给正的 `dt` 配上相应时间方向的符号，禁用中间存储，并拒绝失败或不完整的求解。CNF 的散度是有限差分迹，作为增广状态积分；内建求积方式不变。每次 RHS 求值都会传递 Lux 状态，包括被拒绝的阶段和散度探测。
 
-`inversion_kind` 对 Euler/RK4 和自适应 Tsit5 返回 `SolverInversion(integrator)`。中点法和梯形法是对称方法（[Hairer–Lubich–Wanner II.3](https://doi.org/10.1007/3-540-30666-8)）；当 `adaptive=false`，网格匹配（`dt` 整除区间），使用默认步长限制器，且只设置 `dt`、`adaptive`、`abstol`、`reltol`、`maxiters` 这些选项时，该 trait 允许使用 `ExactInversion`，精度达到非线性求解容差和舍入误差。`assemble` 还要求空的
-Lux 状态。这里说的是离散逆，并不表示相对连续 ODE 精确。测试用 `abstol=reltol=1e-12` 并检查相对往返残差低于 ``10^{-10}``。
+`inversion_kind` 对 Euler/RK4 和自适应 Tsit5 返回 `SolverInversion(integrator)`。中点法和梯形法是对称方法（[Hairer–Lubich–Wanner II.3](https://doi.org/10.1007/3-540-30666-8)）；当 `adaptive=false`，网格匹配（`dt` 整除区间），使用默认步长限制器，且只设置 `dt`、`adaptive`、`abstol`、`reltol`、`maxiters` 这些选项时，该类型特征允许使用 `ExactInversion`，精度达到非线性求解容差和舍入误差。`assemble` 还要求空的
+Lux 状态。这里指离散逆，并不表示对连续 ODE 的精确性。测试用 `abstol=reltol=1e-12` 并检查相对往返残差低于 ``10^{-10}``。
 
 加载 SciMLSensitivity 以启用 SciML 端点参数 AD：
 
@@ -131,7 +131,7 @@ J = energy_jacobian(f, z0, nothing, y, ps, st; wrt=:ps, ad=AutoZygote())
 
 参数量较小时，默认的 `sensealg=nothing` 会解析为 `ForwardDiffSensitivity()`，与 [SciMLSensitivity 手册](https://docs.sciml.ai/SciMLSensitivity/stable/manual/differential_equation_sensitivities/#Choosing-a-Sensitivity-Algorithm) 的建议一致。展平后的 Lux 参数通过 `ODEProblem.p` 传入，RHS 中另带一个零值形状模板。在默认的 `state_policy=:threaded` 下，敏感度路径要求传入和返回的 Lux 状态递归为空。非空状态的原始求值和参考差分保留原有的状态传递方式；因子/图 AD 在追踪前拒绝这一组合。
 
-启用 `NeuralODEFactor(...; state_policy=:fixed)` 可获得函数式的非空状态。所有 RHS 求值都将传入状态视为常量；积分成功后，在最终端点/时间再求值一次以产生返回状态。
+启用 `NeuralODEFactor(...; state_policy=:fixed)` 可对非空状态作函数式处理。所有 RHS 求值都将传入状态视为常量；积分成功后，在最终端点/时间再求值一次以产生返回状态。
 Euler/RK4 也实现这一可选策略，但默认仍在各阶段之间传递状态。状态本身不求微分。就地状态变更和固定状态下的
 `flow_logdet` 不受支持。
 
@@ -144,7 +144,7 @@ KenCarp4 或直接的 AutoForwardDiff。原始求值仍可用；
 `examples/lp002_sciml_adjoint_limit.jl` 直接展示失败的梯度。还在默认 Tsit5 敏感度下测试了具有运行时活动性的 Enzyme 反向标量损失梯度：
 `AutoEnzyme(mode=Enzyme.set_runtime_activity(Enzyme.Reverse))`。不支持返回向量的 Enzyme split-reverse Jacobian（`energy_jacobian`
 抛出异常；计算 Jacobian 请改用其他后端）。Enzyme 前向模式在测试栈的 OrdinaryDiffEq 回调初始化中会失败，并在因子/图入口报告配置错误。
-`examples/lp002_enzyme_limits.jl` 复现这一失败及外层闭包注解的边界。不对其他求解器/sensealg 组合声称支持 Enzyme。任意外层 DI 调用必须自行执行这些限制。
+`examples/lp002_enzyme_limits.jl` 复现这一失败及外层闭包注解的边界（捕获数组的外层闭包可能抛出 `EnzymeMutabilityException`，具体取决于该闭包和 Enzyme 版本；`function_annotation=Enzyme.Const` 或 DI 常量上下文可行）。不声称支持其他求解器/sensealg 组合下的 Enzyme。任意外层 DI 调用必须自行执行这些限制。
 
 敏感度选择不改变求逆标签和反向语义。
 CNF/散度 AD、回调、GPU 和更高阶流导数均未测试。连续伴随内部可能保留中间轨迹。Backsolve
@@ -194,12 +194,12 @@ Modules = [ImplicitLayers]
   Dirac 先验代价为无穷；正常高斯先验的代价是相对于其均值的
   ``\tfrac12(u^*-\mu)^\top\Lambda(u^*-\mu)``，不含归一化常数。求逆仍只将先验用作热启动（DEQ），或忽略先验（ODE）。软观测、奇异的高斯锚和其他先验族会抛出异常。通道精度不会软化 Dirac 先验。
 
-透镜博弈取定义 20 中的期望，并在点求逆下计算，点信念熵为零。两种博弈都在 `ScalarEnergySpace()` 中返回 `(F, st)`；
+透镜博弈是在点求逆下取定义 20 中的期望，点信念熵为零。两种博弈都在 `ScalarEnergySpace()` 中返回 `(F, st)`；
 `scalar_free_energy` 也接受这些透镜和标量化覆盖 `σ`。对任意点评分应使用 `energy`/`scalar_energy`（L-ADR-0003），而不是 `free_energy`
 关键字。
 
 若残差关于未知量仿射，且在解出的点处为零，则传入能量等于解出的残差能量，再加一个高斯锚，其精度为 ``J_u^\top J_u``，中心为传入未知量。`energy_jacobian` 提供这个度量。测试在 `x=1,z=3` 的两个方向上对 `g(z,x)=z/2+x` 推导出
-`1/8`，并在端点 `1,3` 的两个方向上对零 ODE 动力学推导出 `2`。一个非线性二次 DEQ 检查一阶 Gauss–Newton 近似的三阶绝对能量误差。公共因子检查器现在覆盖两个因子的完整点博弈，没有 LP-009 豁免。
+`1/8`，并在端点 `1,3` 的两个方向上对零 ODE 动力学推导出 `2`。一个非线性二次 DEQ 检查一阶 Gauss–Newton 近似的三阶绝对能量误差。通用因子检查器现在覆盖两个因子的完整点博弈，没有 LP-009 豁免。
 
 已解出状态的 IFT AD 接受 `AutoForwardDiff()`、`AutoZygote()`、`AutoEnzyme()` 和
 `AutoMooncake()`。加载 DI、后端以及（Enzyme/Mooncake 所需的）ForwardDiff；缺失的扩展和其他求解后端会在求解前被拒绝。将后端传给
@@ -217,7 +217,7 @@ Euler/RK4 的正/反向端点、输入/参数导数以及参数能量/自由能/
 
 Core 的 ForwardDiff 设备适配器使用 DI 方向推前；原生
 ForwardDiff 向量种子仍会进行标量索引。代价随活动参数数量增长。硬件 GPU 执行、SciML 设备、散度、设备 HVP 和
-Enzyme/Mooncake 设备规则不属于本次测试覆盖范围。后述规则和设备参考差分会明确报告不支持的组合。
+Enzyme/Mooncake 设备规则不属于本次测试覆盖范围。这些 Enzyme/Mooncake 规则和设备参考差分会明确报告不支持的组合。
 
 
 ## 散度敏感度边界（LP-002 批次 C）

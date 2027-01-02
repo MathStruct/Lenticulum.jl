@@ -1,6 +1,6 @@
 #implementation
 
-> 结构编辑：将建好的图作为构建器打开（`GraphBuilder(g)`），按名称修改（`variable!`、`factor!`、`connect!`、`remove_factor!`、`remove_variable!`、`disconnect!`、`replace_factor!`）后重新构建；`transfer` 迁移两个图共享边的消息。以图的精确自由能为评分标准，通过这种方式对开关接线进行贪心搜索，可以找到生成结构（`examples/structure_edits.md`）。
+> 结构编辑：把已构建的图打开为构建器（`GraphBuilder(g)`），按名称修改（`variable!`、`factor!`、`connect!`、`remove_factor!`、`remove_variable!`、`disconnect!`、`replace_factor!`）后重新构建；`transfer` 迁移两个图共享边的消息。以图的精确自由能为评分标准，通过这种方式对开关接线进行贪心搜索，可以找到生成结构（`examples/structure_edits.md`）。
 
 > 来源：本仓库原创。代码：`edits.jl`；测试：`../test/edits.jl`、Lenticulum `test/structure_edits.jl`；示例：Lenticulum `examples/structure_edits.jl`
 >
@@ -24,13 +24,13 @@
 ## 它做不到什么
 
 - 盘子，以及盘子副本的编辑。
-- 选择要丢弃哪些消息：`transfer` 保留每条共享边的消息。
+- 选择要丢弃哪些消息：`transfer` 保留每条共享边的消息。在树上，[[incremental]] 会做这种选择。
 - 移动和评分：搜索、移动和 BIC 都在示例中，不在 Mycelium 中。
 
 ## 评审（Gemini 经 `agy`、2026-11-03）
 
 该问题属实，现已修复：`transfer` 过去只按名称匹配边，因此，如果一个变量被删除后以相同名称但不同维数重新添加，会收到旧消息和旧的固定取值；现在变量的空间也已加入键中（已测试）。并非缺陷：`replace_factor!` 的默认值（节点的 `freeze`、`rule` 和 `params` 从不为 `nothing`），以及共享的消息对象（消息不会原地修改）。
 
-LP-113 ML-H6。当编辑把一条边改为单向时，transfer 可能会把旧消息复制到禁止的方向。现在，新的极性会独立限制每次复制，因此该槽会保留新存储区中的值。`LP-113 ML-H6` 在每次极性更改后比较两个方向。
+LP-113 ML-H6。当编辑把一条边改为单向时，`transfer` 可能会把旧消息复制到禁止的方向。现在，新的极性会独立限制每次复制，因此该槽会保留全新存储区原有的值。`LP-113 ML-H6` 在每次极性更改后比较两个方向。
 
-替换因子时，会先验证 freeze 语法，再编辑节点或移除边。
+替换因子时，会先验证 `freeze` 语法，再编辑节点或移除边。

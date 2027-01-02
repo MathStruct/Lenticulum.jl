@@ -4,7 +4,7 @@
 CurrentModule = Mycelium
 ```
 
-本页覆盖调度、调度的执行（`step!`、`sweep!`、`propagate!`、`infer!`）、消息规则的钩子（期望传播、混合归约、平均场）、聚类节点和结构编辑。规则类型本身与图一起列在 [Mycelium API](@ref mycelium-api)页。
+本页覆盖调度、调度的执行（`step!`、`sweep!`、`propagate!`、`infer!`）、消息规则的钩子（期望传播、混合归约、平均场）、聚类节点和结构编辑。规则类型本身与图一起列在 [Mycelium API](@ref mycelium-api) 页。
 
 动词 `init`、`solve`、`solve!` 与 `step!` 属于 [CommonSolve.jl](https://github.com/SciML/CommonSolve.jl)；只有 `step!` 被导出，其余请以 `using CommonSolve: init, solve!` 调用：`init(InferenceProblem(g, ps, st), sched; kw...)` 构建缓存（包含全新的
 `MessageStore` 和关键字），`solve!(cache)` 在缓存的存储上运行 `propagate!`，
@@ -24,7 +24,7 @@ Modules = [Mycelium]
 Pages = ["chain.jl", "kalman.jl", "trajectory.jl"]
 ```
 
-## 同构的许多图，与一次扫掠的谱
+## 同一结构的多个图，以及一次扫掠的谱
 
 ```@autodocs
 Modules = [Mycelium]
@@ -57,4 +57,13 @@ Pages = ["cluster.jl", "cluster_batch.jl", "overlay.jl"]
 ```@autodocs
 Modules = [Mycelium]
 Pages = ["edits.jl"]
+```
+
+## 模型组合时消息的含义
+
+冻结模型会声明其消息的含义，`check_composition` 在图运行前比较这些声明（功能 I56）。
+
+```@autodocs
+Modules = [Mycelium]
+Pages = ["provenance.jl"]
 ```

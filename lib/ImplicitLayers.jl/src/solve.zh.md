@@ -28,7 +28,7 @@ u_1 = u_0 - I\cdot F(u_0) = u_0 - (u_0 - g(u_0)) = g(u_0)
 $$
 
 **恰好是一个 Picard 步**，之后的一切都是 Picard 从不进行的修正。
-`init_scale=1` 时，测试会断言这一点；其他尺度给出阻尼 Picard。该等式不保证后续收敛。
+`init_scale=1` 时，测试会断言这一点；其他尺度给出阻尼 Picard。该等式对后续收敛没有任何说明。
 
 三个根算法都不需要导数，因此推断没有硬性 AD 依赖。对解出状态求可选的 AD 是另一套独立的
 IFT 计算。`DeepEquilibriumNetworks.jl` 也采用这些算法——Broyden 和有限内存
@@ -74,10 +74,10 @@ $$
 
 ChainRulesCore 弱扩展为内部解出状态原语提供 `rrule`。余切 $v$ 经
 $(D_z r)^\top\lambda=v$ 给出 $\lambda$，再经后端 VJP 得
-$\bar u=-(D_u r)^\top\lambda$。ForwardDiff 弱扩展在根求解前去除对偶，沿其播种方向得到残差 JVP，并求解同一线性系统以重建根的对偶。各规则在解出点处对残差求导。输入和参数都是活动的。初始猜测、求解报告与返回的 Lux 状态仅作簿记，不参与求导。
+$\bar u=-(D_u r)^\top\lambda$。ForwardDiff 弱扩展在根求解前去除对偶，沿其种子方向得到残差 JVP，并求解同一线性系统以重建根的对偶。各规则在解出点处对残差求导。输入和参数都是活动的。初始猜测、求解报告与返回的 Lux 状态仅作簿记，不参与求导。
 
 CPU 上，`DenseIFT` 把残差 Jacobian 或其转置包进 `DenseIFTSystem`：其第一次求解会创建一个 `ImplicitSolvers` 的 `DenseSolve` 缓存（一次分解）；之后每个右端都在锁下对它执行 `reinit!(cache; b)` 和 `solve!`，并返回副本；元素类型不同的右端会获得新缓存。于是 ForwardDiff Jacobian 每个偏导块分解一次而非每偏导一次，反向模式的 Jacobian 总共只分解一次，而非每行一次；每次求解的结果与新调用的
-`adjoint_solve` 逐位相同（Q11d，`test/ift_cache.jl`；`bench/deq_ift.md`：从 $n = 32$ 起快 10–30%）。状态极性下残差已含恒等项。输入极性直接用输入残差 Jacobian。专用的 HVP 在一个 `DenseIFTSystem` 上解其两个伴随系统，且只沿方向求导两次（L19，见下文“不形成 Hessian”）。参考 API
+`adjoint_solve` 逐位相同（Q11d，`test/ift_cache.jl`；`bench/deq_ift.md`：从 $n = 32$ 起，速度提高 10–30%）。状态极性下残差已含恒等项。输入极性直接用输入残差 Jacobian。专用的 HVP 在一个 `DenseIFTSystem` 上解其两个伴随系统，且只沿方向求导两次（L19，见下文“不形成 Hessian”）。参考 API
 `ift_sensitivity` 与 `deq_sensitivity` 使用一次分解求解矩阵右端。
 
 AD 要求收敛的根与非奇异的残差 Jacobian。奇异 Jacobian 意味着 IFT 不给出局部逆；它**不**证明非唯一性（例如 $r(z)=z^3$ 有唯一的根且导数在那里为零）。默认的 `DenseIFT()` 求解是稠密的：ChainRules 规则里的反向后端 VJP 可以避免参数 Jacobian 存储，但 Enzyme/Mooncake 规则用稠密 ForwardDiff VJP。状态
@@ -93,7 +93,7 @@ IFT 线性化使用 `AutoForwardDiff()`，因此活动参数中出现 ForwardDif
 只有联合向量是活动的。`_solve_metadata` 将后端、模型、参数模板、状态与初始猜测视为 Enzyme 中的常数。模板提供形状而非参数值。`_joint_vector` 分别拷贝输入与展平参数：对 `vcat(constant_input, active_parameters)` 进行追踪会在 Julia
 的拷贝循环中合并二者的活动性，导致 Enzyme 的静态活动分析失败。ChainRules 为该打包辅助器提供相应的切片拉回。数组参数叶在打包前实体化以避免数组/视图联合类型。即便只有初始猜测活动，ForwardDiff 也会从初始猜测去除对偶。
 
-`test/parameter_ad.jl` 将全部四个后端与线性 cell 闭式和中心差分对照检查，包括活动热启动、仅关于热启动时为零的 Jacobian，以及非零的下游标量损失。非线性标量参数、非空 Lux 状态、终点梯度与图参数步有单独检查。
+`test/parameter_ad.jl` 将全部四个后端与线性 cell 闭式和中心差分对照检查，包括活动热启动、仅对热启动求导时为零的 Jacobian，以及非零的下游标量损失。非线性标量参数、非空 Lux 状态、终点梯度与图参数步有单独检查。
 
 ### 4.2 稠密与有限内存 Broyden
 
@@ -139,9 +139,7 @@ DEQ 规则；内置的 ODE 阶段折叠要求显式 runtime-activity 模式（�
 [[neuralode]]）。其他求解后端会被显式拒绝。缺失的 Enzyme/Mooncake 扩展也会在求解前报错；请加载 DI、后端和 ForwardDiff。将后端连同外层导数一起传给
 `solve_state`。
 
-对捕获数组的 Enzyme 外层函数，请使用 DI 常数上下文（测试就这样做），或显式设置
-`AutoEnzyme(function_annotation=Enzyme.Const)`。自动闭包活动性分析在该栈上可能抛出 `EnzymeMutabilityException`；这一行为在求解规则之外。可使用
-`test/runtests.jl` 中的线性 cell 测试用例复现：
+对捕获数组的 Enzyme 外层函数，请使用 DI 常数上下文（测试就这样做），或显式设置 `AutoEnzyme(function_annotation=Enzyme.Const)`。未添加注记时，Enzyme 可能抛出 `EnzymeMutabilityException`；哪些闭包会被拒绝取决于 Enzyme 版本（见下文*外层 Enzyme 闭包边界*）。这种拒绝在求解规则之外。使用 `test/runtests.jl` 中的线性 cell 测试用例：
 
 ```julia
 using Enzyme, ADTypes, DifferentiationInterface, ForwardDiff
@@ -150,7 +148,7 @@ function closure_probe(f, x, ps, st)
     ad = AutoEnzyme()
     loss = θ -> first(solve_state(f, x,
         LenticulumCore._unflatten(θ, off, ps), st; ad))
-    DifferentiationInterface.jacobian(loss, ad, θ) # EnzymeMutabilityException
+    DifferentiationInterface.jacobian(loss, ad, θ) # Enzyme ≤ 0.13.242: EnzymeMutabilityException
 end
 # f = DEQFactor(CELL, (x=2,z=2)); ps, st = LuxCore.setup(Xoshiro(3), f)
 # closure_probe(f, [0.7, -0.3], ps, st)
@@ -190,13 +188,11 @@ $D_z r\,\delta z=-D_u r\,\delta u$。反向规则用残差 VJP 解
 $(D_z r)^\top v=\bar z$ 并返回 $-(D_u r)^\top v$。ChainRules 使用提供的反向后端；原生 Enzyme 与 Mooncake 规则在 Krylov 模式下使用各自的反向后端。
 Enzyme 的内层 VJP 启用 runtime activity 与常数函数注记以处理混合常数/活动的 cell 输入；用户仍可为外层 DEQ 规则选普通 `AutoEnzyme()`。Enzyme 前向规则的内层 JVP 后端仍是 ForwardDiff。稠密模式为原生 Enzyme/Mooncake 规则保留既有 ForwardDiff 线性化。
 
-DifferentiationInterface 扩展准备无矩阵乘积，并传给
-`ImplicitSolvers.adjoint_solve` 和 `GMRES`。这覆盖实数、复数与预条件线性系统。`memory` 是重启长度，`itmax` 为零时选择线性系统维数的两倍。`on_solve`
+DifferentiationInterface 扩展准备无矩阵乘积，并连同 `GMRES` 一起传给 `ImplicitSolvers.adjoint_solve`。这覆盖实数、复数与预条件线性系统。`memory` 是重启长度，`itmax` 为零时选择线性系统维数的两倍。`on_solve`
 会收到迭代次数、真残差和收敛标志。求解失败时抛出 `ArgumentError`。
 
 `test/lp002_followups.jl` 在二维线性 oracle 上检查全部四个既有后端以及显式的
-Enzyme 前向/反向模式，包括强制的非收敛。一个 200 维随机收缩 cell 将标量梯度与 $(I-W)^{-\top}z^*$ 对照，并重写 `_root_jacobian`，使其被调用时抛出异常。这会独立于
-AD 块大小保护状态 Jacobian 的入口。`deq_sensitivity` 与
+Enzyme 前向/反向模式，包括强制的非收敛。一个 200 维随机收缩 cell 将标量梯度与 $(I-W)^{-\top}z^*$ 对照，并重写 `_root_jacobian`，使其被调用时抛出异常。这会独立于 AD 块大小检查状态 Jacobian 的入口。`deq_sensitivity` 与
 `ift_sensitivity` 仍是稠密参考 API；在因子上选择 Krylov 会改变可微分的
 `solve_state`，但不改那些 API。如需不含稠密逆的原始计算，请选择 Picard 或
 LimitedBroydenSolver。硬件 GPU 与复参数未测试。专用二阶规则的范围见下。
@@ -221,7 +217,7 @@ GMRES 在每个循环后检查原始残差；如果估计值提前达到该循�
 ### 反向输入一阶 IFT
 
 LP-002 的历史与 [[deq]] 描述为“固定的是另一个变量”。我们把“反向输入求解
-规则”解读为对带观测 $z$ 的 `solve_input` 求导，而不是 `solve_state` 的输入余切（后者已测过）。对方形且非奇异的 $r_x$，考虑 $r(x,z,\theta)=0$：
+规则”解读为对带观测 $z$ 的 `solve_input` 求导，而不是 `solve_state` 的输入余切（后者已测过）。考虑 $r(x,z,\theta)=0$，其中 $r_x$ 为方形且非奇异：
 
 $$
 \delta x=-r_x^{-1}(r_z\delta z+r_\theta\delta\theta),\qquad
@@ -231,11 +227,11 @@ $$
 
 一个内部的问题适配器交换既有原语所求解的残差坐标。因此 ForwardDiff、
 ChainRules/Zygote、原生 Enzyme 前向/反向与 Mooncake 使用同一套规则，无论稠密或
-Krylov 模式。没有重复的 AD 规则会追踪根迭代。初始猜测导数为零，包括活动热启动。非收敛的根与奇异残差 Jacobian 如在 `solve_state` 中一样失败。仅具有方形形状并不足以保证局部可逆。
+Krylov 模式。没有重复的 AD 规则会追踪根迭代。初始猜测导数为零，包括活动热启动。非收敛的根与奇异残差 Jacobian 如在 `solve_state` 中一样失败。仅是方形并不保证局部可逆。
 
 ### 专用二阶伴随
 
-`deq_hvp(loss, f, x, ps, st, direction; wrt=:ps, ad=AutoForwardDiff())` 返回 `loss(zstar)` 的展平后 Hessian-向量乘积。`:x` 选择输入块；`:joint` 先选择输入，再选择展平参数，并包含混合块。损失没有直接的输入/参数依赖。要求使用 `DenseIFT()` 和
+`deq_hvp(loss, f, x, ps, st, direction; wrt=:ps, ad=AutoForwardDiff())` 返回 `loss(zstar)` 的展平后 Hessian-向量乘积。`:x` 选择输入块；`:joint` 选择输入后接展平参数所组成的块，并包含混合块。损失没有直接的输入/参数依赖。要求使用 `DenseIFT()` 和
 CPU 实浮点数组。其他后端选择会以 `ArgumentError` 拒绝。这是显式的二阶 API，不是求解原语的任意嵌套导数规则。
 
 写 $u=(x,\theta)$、$J=r_z$、$B=r_u$、$Jt=-Bv$ 与 $J^\top\lambda=L_z$。在固定的 $\lambda$ 处计算
@@ -246,7 +242,7 @@ J^\top\dot\lambda=L_{zz}t-c_z,\qquad
 \nabla_u^2 L(z^*(u))v=-B^\top\dot\lambda-c_u.
 $$
 
-不形成 Hessian（L19）。ForwardDiff 把 $J$ 与 $Bv$ 作为一个方向导数构建。曲率 $c$ 是 $\partial_\epsilon\,\lambda^\top r(z+\epsilon t,u+\epsilon v)$
+不形成 Hessian（L19）。ForwardDiff 构建 $J$，并把 $Bv$ 作为一个方向导数构建。曲率 $c$ 是 $\partial_\epsilon\,\lambda^\top r(z+\epsilon t,u+\epsilon v)$
 在 $\epsilon=0$ 处的梯度，最后一行则只是在所选 $u$ 坐标上计算的一个梯度。因此，输入方向大约需要 $2n$ 个坐标的嵌套对偶，参数方向所需数量等于参数个数，每块最多包含 12 个。只有残差和损失会被求导两次；根查找器从不被追踪。稠密状态 Jacobian 及其分解仍保留，且穿过大参数树时仍使用前向模式：其代价为参数数除以 12 后的残差求值次数。状态与热启动固定，且不带切向量。HVP API 本身没有更高阶规则。
 
 方向可以是任意实向量：整数基向量在赋值时转换到原始浮点类型（IL-M4-integer-direction）；ForwardDiff 对偶或非实方向会被拒绝。解出状态重建中的零偏导 ForwardDiff 对偶使用类型化的空偏导元组显式处理（IL-M4-zero-partials）。每个活动输入——输入向量、参数树、方向与初始状态——都会在展平与求解前接受设备检查，因此设备参数会得到只能在 CPU 上使用的 HVP 错误，而不是在更深处失败（IL-M4-device-checks）。
@@ -262,8 +258,7 @@ ChainRules 拉回也有显式的嵌套反向守卫。请使用专用伴随，而
 `KrylovIFT(precond=BroydenIFT())` 选择实际前向 `LimitedBroydenSolver` 的逆历史。每次求解都有自己的修正向量，没有全局缓存，也不重复求解。一个私有报告携带历史穿过 AD 原语；公开返回仍是 `SolveReport`。每个后端都把该历史传入线性求解的准备阶段。重复的拉回只读取它。
 
 对 `H = scale*I + sum(aᵢ*bᵢ')`，左逆预条件子在前向求解中施加 H，在转置求解中施加 H'（交换两个向量列表）。这也处理反向极性：历史近似实际所求解坐标（含其符号）的残差 Jacobian 的逆。它要求使用 `LimitedBroydenSolver` 且
-`ldiv=false`；不支持的选择会抛出异常。根热启动可能不产生割线，此时只剩初始的缩放恒等矩阵。淘汰或劣质的割线信息可能降低质量；不保证加速。收敛由原始残差决定。若重启的
-GMRES 停滞，`BroydenIFT` 可以从真残差进行至多两次额外修正求解。它们共享线性迭代预算，`on_solve.iterations` 包含修正。若修正求解得到非有限值，则在接受前拒绝该修正：保留有限的迭代及其自身残差，并报告非有限（IL-M5-nonfinite）。精化后仍失败则抛出异常。
+`ldiv=false`；不支持的选择会抛出异常。根热启动可能不产生割线，此时只剩初始的缩放恒等矩阵。淘汰或劣质的割线信息可能降低质量；不保证加速。收敛由原始残差决定。若带重启的 GMRES 停滞，`BroydenIFT` 可以从真残差进行至多两次额外修正求解。它们共享线性迭代预算，`on_solve.iterations` 包含修正。若修正求解得到非有限值，则在接受前拒绝该修正：保留有限的迭代及其自身残差，并报告非有限（IL-M5-nonfinite）。精化后仍失败则抛出异常。
 
 `test/lp002_batch_a.jl` 在一个旋转后、非对称且病态的线性问题上测量
 GMRES 计数：无预条件、Jacobi 与保留 Broyden。它在四个后端上将梯度与
@@ -272,22 +267,28 @@ Jacobi 初始化；这些计数不能证明墙钟时间加速。
 
 ### 外层 Enzyme 闭包边界
 
-`examples/lp002_enzyme_limits.jl` 复现捕获数组的 DI 外层闭包的
-`EnzymeMutabilityException`，随后改用
-`AutoEnzyme(function_annotation=Enzyme.Const)` 后成功。隐式规则只在 Enzyme
-选定外层函数的活动性之后运行。它无法追溯为该闭包添加注记。自动修改任意 DI
-调用需要拦截 DI/Enzyme 拥有的方法，而且把每个捕获数组视为常数可能丢弃有意保持活动的闭包数据。没有安装这样的全局规则。库自身的导数已经将其可调用对象和上下文放入 `DI.Constant`；任意外层 DI 函数的调用方必须自行选择注解或显式常数上下文。这仍是上游/API 边界，可行的显式注解已在 `test/lp002_batch_a.jl` 中测试。
+Enzyme 在隐式规则运行前决定外层函数的活动性，因此捕获数组的外层闭包可能因 `EnzymeMutabilityException` 而被拒绝。该规则无法为这个闭包添加注记。修改任意 DI 调用意味着拦截 DI 和 Enzyme 拥有的方法，而把每个捕获数组都视为常数可能丢弃有意保持活动的闭包数据，所以没有安装全局规则。库自有的导数将其可调用对象和上下文放入 `DI.Constant`。
+
+哪些闭包会被拒绝取决于 Enzyme 版本（测量于 2027-01-02，Julia 1.13.4，CPU，DI 0.7.22，ForwardDiff 1.5.1；维数 1 到 5 的随机 `tanh` 和线性 cell，12 个种子，普通、Reverse、Forward 和 runtime-activity 的 `AutoEnzyme()`，每个值都与 ForwardDiff 比较，线性 cell 还与手工计算的梯度比较）：
+
+| the closure captures the arrays and differentiates | 0.13.242 | 0.13.244, 0.13.247 |
+|---|---|---|
+| the parameters through `solve_state` (gradient, Jacobian) | refused | right |
+| the observed input through `solve_state` | refused | refused |
+| the parameters through `solve_input` | refused | refused |
+| through a captured buffer that the closure writes first | refused | refused |
+
+三个版本中没有任何调用返回错误值，且 `function_annotation=Enzyme.Duplicated` 在所有情况下都得到正确结果。因此仍可能被拒绝，应继续使用 `AutoEnzyme(function_annotation=Enzyme.Const)` 或 DI 常数上下文来编写可在所有版本上工作的外层闭包（仅适用于不携带导数的捕获数据）。`test/lp002_batch_a.jl` 接受拒绝或正确值；`examples/lp002_enzyme_limits.jl` 打印已安装版本会给出哪一种。
 
 ## 设备数组：LP-002 batch B（2026-10-27）
 
-共享求解器把原始向量、稠密 Broyden 的逆与有限内存 Broyden 的割线向量保持在输入后端上。其系数使用问题的精度。GPUArraysCore 扩展使用 `similar(observed, n)` 分配缺失的设备初始猜测。缺失的 CPU 初始猜测使用观测参数的浮点类型。
+共享求解器把原始向量、稠密 Broyden 的逆与有限内存 Broyden 的割线向量保持在输入后端上。其系数使用问题的精度。GPUArraysCore 扩展使用 `similar(observed, n)` 分配缺失的设备初始猜测。缺失的 CPU 初始猜测使用观测实参的浮点类型。
 
 Jacobi 初始化使用广播构造基向量，并读取对角切片而不做宿主标量索引。GMRES 容差转换到其 RHS 实元素类型：之前的 Float64 关键字在 Float32 RHS 上引发类型错误。用户提供的左/右逆算子、左侧 `ldiv=true`、Jacobi 和保留 Broyden 预条件均在非对称二维残差上检查。原始残差检查和收敛失败处理仍然有效。非常严格的默认容差在 Float32
 下需要放宽；API 不会静默改变用户的收敛判据。
 
 `test/device_arrays.jl` 使用具有 `allowscalar(false)` 的 JLArrays、Float32/Float64、闭式线性根与 IFT 乘积。两个求解极性都覆盖 Zygote 和 ForwardDiff。
-ForwardDiff 对偶重建按整列广播，而不是逐根分量进行标量索引。核心的设备 ForwardDiff
-入口组装方向 DI 推前，避免对原生向量进行种子初始化。这需要每个活动坐标使用一个方向，是面向小问题的参考实现，并不主张可扩展的前向参数求导。
+ForwardDiff 对偶重建按整列广播，而不是对每个根分量进行标量索引。核心的设备 ForwardDiff 入口组装方向性 DI 推前，避免对原生向量进行种子初始化。这需要每个活动坐标使用一个方向，是面向小问题的参考实现，并不主张可扩展的前向参数求导。
 
 被测栈上的 JLArrays 没有设备 LU。DenseIFT 尝试后端分解，并在失败时报告指向
 KrylovIFT 的 ArgumentError；它从不将 Jacobian 复制到 CPU。DenseIFT 在硬件

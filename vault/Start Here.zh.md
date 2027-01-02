@@ -22,7 +22,7 @@ aliases:
 | **B. 关系学习器** | 把扩散模型当作关系：通过求根沿任意方向查询，并用隐函数定理求导 | `vault/Relation Learners/` | `VariationalDiffusion` |
 | **C. 结构与体制** | 切换与体制因子、层级模型、期望最大化、结构搜索 | `vault/Structure and Regimes/` | `Lenticulum`, `Mycelium`, `MyceliumLearning` |
 
-`vault/Foundations/` 收录三条路径共有的内容：因子的定义、通道与极性、能量。2026 年 11 月之前位于知识库中的其他内容（代数、平衡和对抗族、应用草图、部分比较）都放在 `vault/Parked/` 下：保留并维持链接，但不再修订。
+`vault/Foundations/` 收录三条路径共有的内容：因子的定义、通道与极性、能量。2026 年 11 月之前位于知识库中的其他内容（代数、平衡和对抗族、应用草图、部分比较）都放在 `vault/Parked/` 下：不在三条路径上。[[LP-129 Review of the parked notes]] 记录了首轮修正的范围。
 
 ## 什么放在哪里
 

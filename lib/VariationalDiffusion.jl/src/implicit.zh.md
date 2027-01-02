@@ -25,10 +25,10 @@
 - **极性作为精度向量**，与 `precision_vector(f, polarity)` 采用同一编码：
   `Inf` 是硬钳，通过投影施加，绝不使用惩罚。
 - **求解器只在应信 Newton 处信它。**$J_{FF}$ 的对称部分正定时取 Newton
-  步，并沿 $\lVert r_F\rVert$ 回溯；否则沿场取固定下降步。Newton 会被每个根吸引，包括鞍点和最大值；将它限制在局部凸区域可使其停在稳定根上。
+  步，并对 $\lVert r_F\rVert$ 作回溯线搜索；否则沿场取固定下降步。Newton 会被每个根吸引，包括鞍点和最大值；将它限制在局部凸区域可使其停在稳定根上。
 - **两个标志，而不是一个。**`converged`（残差小）与 `stable`
   （$\operatorname{sym}J_{FF}\succ0$）分开，因为收敛的不稳定根在零集上，但不在目标关系上。
-- **拉回拒绝未收敛状态。**IFT 对非根不提供任何结论，而在那里静默返回梯度正是第一个原型发散的原因。
+- **默认拒绝拉回中的未收敛及不稳定状态。**IFT 对非根不提供任何结论，而在那里静默返回梯度正是第一个原型发散的原因。不稳定根（$\operatorname{sym}J_{FF}\not\succ0$，梯度场中的鞍点或最大值）不属于目标关系，因此默认也拒绝；显式传入 `allow_unstable = true` 才要求计算该分支在 $J_{FF}$ 正则处的导数（L35）。`DenseSolve` 下，非有限项以及奇异或接近奇异的折叠会在稳定性检查之前保留各自的诊断。
 - **无 AD 依赖。**输入 Jacobian 有有限差分回退（`epsilon_jacobian`）；参数
   VJP 是接口方法（`epsilon_vjp_params`），闭式预测器精确实现，Lux 网络从其
   `ad` 字段的 AD 后端获得（[[backends]]）。无参数的模型跳过它。
@@ -36,7 +36,7 @@
 ## 3. 实现困难
 
 1. **容差下限。**窄混合在小 $t$ 处的场具有约 $10^{-11}$ 的浮点噪声底（按
-   $1/\sigma_t$ 缩放）。绝对容差 $10^{-11}$ 使三分之一的求解被判为"失败"；容差应为相对容差，即 `tol * (1 + ‖z‖)`。
+   $1/\sigma_t$ 缩放）。绝对容差 $10^{-11}$ 使三分之一的求解被判为"失败"；容差采用相对形式，即 `tol * (1 + ‖z‖)`。
 2. **原型的求解器。**一种在非凸区使用固定下降步并加能量线搜索的版本，在训练中丢失约
    60% 的求解，训练停在 RMSE 0.15。包的求解器（凸处 Newton、残差回溯）没有丢失任何求解，并达到 0.012。
 3. **平滑水平。**使用 RED-Diff 的噪声水平训练范围时，圆的确定性场唯一的根在中心。默认 `levels` 停在 $t = 0.05$；这一权衡在 [[Implicit Diffusion Learners]] §5 中测量。
@@ -46,15 +46,15 @@
 ## 4. 怎么测试
 
 `test/runtests.jl`，对照 [[analytic]] 的闭式混合与 Gaussian oracle：
-- 场等于 $\nabla\Phi$、其 Jacobian 对称；
+- 场等于 $\nabla\Phi$，其 Jacobian 对称；
 - 圆的两个分支都被找到，且在分支点附近合并；
-- 平滑偏置对水平单调、匹配 $R - (s^2+\sigma^2/\alpha^2)/(2R)$；
+- 平滑偏置对水平单调，并匹配 $R - (s^2+\sigma^2/\alpha^2)/(2R)$；
 - 无噪声的根是 Tweedie 不动点；
 - 多个水平上的无噪声节点给出平滑一次的势的梯度；在环上，其径向偏置约为同一水平下每水平 200 对
   `field_nodes` 的一半（比率 0.4–0.6；校准基准的 8 对下，P10 的评审者在 $t \le 0.1$ 测得 0.38）；
 - Gaussian 根及其导数匹配闭式；
 - 每个伴随余切匹配完整求解的有限差分；
-- 穿过推断的训练把损失降 50× 以上；
+- 穿过推断的训练使损失降低 50 倍以上；
 - Krylov 求解器、伴随、Laplace 边际和混合与稠密结果一致，`prior_jvp` 在每个后端等于 $Jv$；
 - 穿过 `implicit_infer` 的 Zygote（其 `rrule`）等于 `implicit_pullback`
   与有限差分；
@@ -92,7 +92,7 @@ $E_\theta = -\log p_t$（`implicit_roots` 的排序也使用它）。在上半�
 回到关系上。径向对称密度下，两个切片的模式位于同一模式圆上，因此闭式环上关系内答案的距离在场的离散精度范围内为零，从 $x = 1.3$ 出发时为 $1.3 - R'$，
 $R' \approx 0.99$ 是被平滑环的模式半径（测试 "round trip: …"）。不能收敛到稳定根的反向求解返回 `Inf`。
 
-它每个答案多花一次求解，且不需要数据与参考集，与 `coverage` 不同。它无法发现以下情况：错分支上的答案位于关系上并通过检查（T1）；平滑偏置大于容差时，关系上的答案失败。它也会使关系与被钳坐标平行的答案失败（"给定 $x$ 的 $y$" 的圆顶）：反查询在那里病态，且不会回到钳制，因此该检查既检验成员资格，也检验反方向的局部可逆性。它在校准基准上的效果见 `examples/calibration.md`。
+每个答案需要多求解一次，也不需要数据或参考集，这一点与 `coverage` 不同。它的局限是：错分支上的答案位于关系上，会通过检查（T1）；平滑偏置大于容差时，关系上的答案反而会失败。关系与被钳坐标平行的答案也会失败（"给定 $x$ 的 $y$" 的圆顶）：反查询在那里病态，不会回到钳制，因此该检查同时要求成员资格和反方向的局部可逆性。它在校准基准上的效果见 `examples/calibration.md`。
 
 **`ridge_residual`**（F3）只从答案处的场检验成员资格，无需进一步求解。关系是被平滑密度的脊（Genovese et al. 2014；Ozertem & Erdogmus 2011）：在关系的横向上，场会拉回；在纵向上，场仍可能在密度沿关系变化处漂移。取 $S$ 为完整 Jacobian
 $\partial g/\partial z$（含被钳坐标）的对称部分，$V$ 为其最大 $k$ 个特征值
@@ -103,10 +103,10 @@ $$
 \delta = V\Lambda^{-1}V^\top g(z)
 $$
 
-是到脊的一步一阶位移，$\lVert\delta\rVert$ 就是以数据为单位的距离。$g$ 的切向部分被丢弃，这就是与完整得分范数的差别。Gaussian 的场是仿射的，并带与协方差共享特征向量的对称 Jacobian，因此该步精确：到穿过根的主轴（余维 1）或根本身（余维 2）的距离达到 $10^{-8}$；权 λ 同样缩放 $g$ 与 $S$，且相消（测试 "ridge
+是到脊的一步一阶位移，$\lVert\delta\rVert$ 就是以数据为单位的距离。$g$ 的切向部分被丢弃，这就是与完整得分范数的差别。Gaussian 的场是仿射的，并带与协方差共享特征向量的对称 Jacobian，因此该步精确：到穿过根的主轴（余维 1）或根本身（余维 2）的距离可精确到 $10^{-8}$；权 λ 同样缩放 $g$ 与 $S$，且相消（测试 "ridge
 residual: …"）。闭式环上，$x = 0$ 与 $x = 0.6$ 的答案在径向法向下距脊
-$2\cdot10^{-3}$ 内，从 $x = 1.3$ 的投影与 $1.3 - R'$ 相差在 $0.01$ 内；而在 $x = 0$
-的顶点，往返会把钳移动约 0.2，但脊残差仍通过。法曲率非正时，场不横向拉回，且距离为 `Inf`（环心）。结果还带法向与切向曲率之间的特征值间隙：间隙小处（两分支的交叉、各向同性 blob），法向因此距离——都无法被良好确定。
+$2\cdot10^{-3}$ 内；从 $x = 1.3$ 投影到脊的距离为 $1.3 - R'$，误差在 $0.01$ 内。而在 $x = 0$
+的顶点，往返会把钳移动约 0.2，但脊残差仍通过。法曲率非正时，场不横向拉回，且距离为 `Inf`（环心）。结果还包含法向与切向曲率之间的特征值间隙：间隙较小处（两分支的交叉、各向同性 blob），法向方向及由此得到的距离都无法良好确定。
 
 其局限是：需要完整形成 Jacobian，且每个坐标、每个水平各需一次导数遍，因此 MNIST 大小的状态没有无矩阵版（`query_report` 在 `KrylovSolve` 下跳过它）；余维必须已知或假设；非保守场（训练的 ε 网络）按其 Jacobian 的对称部分判断；且与往返一样，错分支上的答案会通过。它在校准基准上的效果见
 `examples/calibration.md`。
@@ -123,7 +123,7 @@ Laplace 协方差需要 $J_{FF}$，伴随需要 $J_{FF}$ 与 $J_{FC}^\top\lambda
 |---|---|---|
 | 无（有限差分） | 沿自由坐标 $2\lvert F\rvert$ 次前向 | 从逐节点 Jacobian（慢；仅小 $n$） |
 | `GaussianMixtureEps` | 闭式、受限 | 闭式 |
-| DifferentiationInterface | $u \mapsto (\sum_b w_b\,\varepsilon(x_b + Pu))_F$、一个 $\mathbb R^{\lvert F\rvert}\to\mathbb R^{\lvert F\rvert}$ 映射的 Jacobian：$\lvert F\rvert$ 次 JVP 或 VJP | 一次输入 VJP |
+| DifferentiationInterface | $u \mapsto (\sum_b w_b\,\varepsilon(x_b + Pu))_F$，即一个 $\mathbb R^{\lvert F\rvert}\to\mathbb R^{\lvert F\rvert}$ 映射的 Jacobian：$\lvert F\rvert$ 次 JVP 或 VJP | 一次输入 VJP |
 | 能量网络 | $\sum_b w_b E(x_b + Pu)$ 的 Hessian：$\lvert F\rvert$ 次 Hessian-向量乘积 | 一次 HVP |
 | Reactant | $\lvert F\rvert$ 次编译的输入 VJP | 一次编译 VJP |
 
@@ -161,7 +161,7 @@ residual"）。
 ## 8. 分类：类别答案
 
 `implicit_classify(m, z₀, ρ, ps, st; label, classes)` 释放标签坐标，从每个类别码（`classes` 的列，如 one-hot 向量）启动求解器，并用
-`categorical_answer` 将标签坐标上的 `implicit_mixture` 读作类别。每个根归入最近的码，一个类的各根的 Laplace 质量相加。到每个码的距离都至少为两码之间最小距离一半的根会被报告为 `unassigned` 质量，既不丢弃，也不重新归一化。答案保留读取时所在的混合。查询是矩阵时，`implicit_classify` 在一次 `implicit_infer_many` 中从所有码求解所有查询，还会批处理根的 Jacobian 块与能量。
+`categorical_answer` 将标签坐标上的 `implicit_mixture` 读作类别。每个根归入最近的码，一个类的各根的 Laplace 质量相加。到每个码的距离都至少为两码之间最小距离一半的根会被报告为 `unassigned` 质量，既不丢弃，也不通过重新归一化将其消除。答案保留其所依据的混合。查询是矩阵时，`implicit_classify` 在一次 `implicit_infer_many` 中从所有码求解所有查询，还会批处理根的 Jacobian 块与能量。
 
 **实测**，平面上三个类配 one-hot 标签（闭式混合、宽 0.15、
 `density_lambda`），对照数据的精确后验 $p(\text{class}\mid x)$：
@@ -174,7 +174,7 @@ residual"）。
 | 外 0.04 | 0.860 / 0.140 | 0.895 / 0.105 |
 | 外 0.06 | 0.939 / 0.061 | 0.961 / 0.039 |
 
-所有位置的误差都在 0.04 内，且比数据略不自信。这是平滑所致：答案是场的噪声水平上平滑的密度的后验，比数据分布更宽。远离每个类的查询（$x = (3, 3)$）仍会被确定地回答（第 3 类，最近的类）。分类继承外推问题，`coverage` 是其标志（[[coverage]]）。
+所有位置的误差都在 0.04 内，置信度也比数据的后验略低。这是平滑所致：答案是场的噪声水平上平滑的密度的后验，比数据分布更宽。远离每个类的查询（$x = (3, 3)$）仍会给出确定的答案（第 3 类，最近的类）。分类继承外推问题，`coverage` 是其标志（[[coverage]]）。
 
 ## 9. 条件场：块水平
 
@@ -193,7 +193,7 @@ $$
 $\lambda_i\alpha_j$；VJP 在网络前用 $\lambda$ 缩放余切，在网络后用
 $\alpha$。没有 `levels` 时，每个公式都退化为标量版，测试检查所有块都退火的块预测器是否给出无块关系。
 
-**它改变什么：对条件化的偏置（T2）。**单位圆（48 个窄分量）上，查询
+**它改变什么：条件查询的偏置（T2）。**单位圆（48 个窄分量）上，查询
 给定 $x$ 的 $y$，取 $[-0.9, 0.9]$ 中的 19 个 $x$ 值，稳定答案的半径如下（精确：1）：
 
 | field levels | joint field（x 也被平滑） | x held clean |
@@ -226,7 +226,7 @@ JLArrays 上的 Lux 能量网络。
   $3.6\cdot10^{-6}$），CPU 上取参数与状态的提升类型（Float32 权重搭配 Float64 状态时在 Float64 中计算，因此为 $10^{-9}$）。Float32 场的舍入底是相对 10 到 15
   个 $\epsilon$，10 个与 784 个自由坐标都一样（§11）；第一版的 $10\,\epsilon$
   正好位于该底数上，求解恰好停在其上方。比场更粗糙的状态会决定容差（Q54）。
-  `ImplicitProx`、`ProxDM` 与 `prox_infer` 使用同一默认值；在 Q54 之前，它们使用固定的 $10^{-9}$，Float32 下没有求解能达到该容差。测试：`test/q54_float32.jl`。在
+  `ImplicitProx`、`ProxDM` 与 `prox_infer` 使用同一默认值；在 Q54 之前，它们使用固定的 $10^{-9}$，Float32 下没有一次求解能达到该容差。测试：`test/q54_float32.jl`。在
   CUDA 的 `Float32` 上检查过（2026-12-28，`54fee5d603`，RTX 3080，CUDA.jl
   6.6.0，CUDA 运行时 13.5.0，Julia 1.13.1）：带 `ImplicitProx` 与默认容差（`tol = nothing`）的 `DiffusionFactor` 消息对带参考的
   `EnergyNetwork`（`:polarity` 与 `:belief`、`:point` / `:gaussian` /
@@ -234,16 +234,26 @@ JLArrays 上的 Lux 能量网络。
   $4.6\cdot10^{-6}$）与得分 `MLP`（`AutoZygote`、12 个单证据例，最大差
   $2.2\cdot10^{-4}$）匹配 CPU `Float64`，并为 `Float32` 证据保持
   `Float32` 信念（`104/104` 断言）；`GaussianMixtureEps` 是宿主解析 oracle，其 `epsilon` 会绕过 `DeviceTransfer`。
+- **精确证据（Q58）。**状态是浮点数，因此 $\rho_i^2(z_i - z_{0,i})$ 以约 $\epsilon\rho_i^2\lvert z_i\rvert$ 为步长变化。Float32 下，当 $\rho_i^2\approx300$ 时，这一步长已高于默认容差，即使查询已精确到最后一位也不算收敛（LP-124）。放宽范数也会接受其他坐标上的误差。现在，默认容差下求解器改为依据
+
+  $$
+  e_i = \max\bigl(\lvert r_i\rvert - u\,\epsilon\,\rho_i^2\max(\lvert z_i\rvert, \lvert z_{0,i}\rvert),\ 0\bigr),\qquad
+  \lVert e\rVert \le \mathrm{tol}\,(1 + \lVert z\rVert),
+  $$
+
+  作出判断，其中 $u$ = `evidence_ulps` = 2，$\epsilon$ 是状态类型的机器精度。这是向后误差：把目标 $z_{0,i}$ 改变 $\delta_i$ 会使 $r_i$ 改变 $-\rho_i^2\delta_i$，因此被接受的 $z$ 对于最多移动 $u\,\epsilon\max(\lvert z_i\rvert,\lvert z_{0,i}\rvert)$ 的目标仍满足旧界。没有证据的坐标没有这一余量。线性搜索和信赖域的残差比较也使用 $\lVert e\rVert$，因为在巨大的舍入误差面前，软坐标上的进展在 $\lVert r\rVert$ 中无法看出。Newton 方向 $d=-J^{-1}r$ 也会一阶减小 $\lVert e\rVert$：保持余量不变时，$\tfrac12\lVert e\rVert^2$ 沿该方向的斜率为 $-\sum_i e_i\lvert r_i\rvert\le-\lVert e\rVert^2$。`residual` 仍为 $\lVert r_F\rVert$，可能高于已收敛答案的界。显式给定 `tol` 时，仍要求整个残差满足该容差，除非同时给定 `evidence_ulps`。`implicit_infer_many` 与 `ImplicitProx` 遵循同一规则。测试：`test/q58_precise_evidence.jl`，对照闭式。
+
+  限制：尺度 $1+\lVert z\rVert$ 沿用旧定义，对所有坐标计算，因此大坐标仍会放宽对小坐标的检验。曲率 $\kappa$ 的坐标上的误差 $\delta$ 只有在 $\kappa\delta$ 超过该界时才会被发现。余量只覆盖证据项，不覆盖本身曲率很大的场的舍入误差。Gauss–Newton 模型（无能量的 `:trust_region`）会使条件数平方，因此 Float32 下的精确证据情形可能停滞。`ProxDM` 以及 `generators` 平坦性检查的额外求解（[[orbits]]）保持各自的容差。
 - **噪声水平中的延拓。**`implicit_infer(…; continuation = (8, 3))` 先将每个节点的水平乘以 8（封顶为 1）求解，再乘以 3，每一步都从上一个答案出发，最后求解真正的关系。更平滑的场具有更少、更宽的吸引盆。Newton-or-descent 下，它不是通用解法：圆上高水平把两分支平滑成中心在原点的一个 blob，延拓停在它们之间的对称点（从 $x = 0.6$、$y = 3$ 出发，朴素求解经 5 次迭代找到分支 $y = 0.78$；延拓止于 $y = 0.06$，不稳定）。使用信赖域（§11）时，它会走出该点并到达分支上。它适用于远离每个吸引盆且只有一个可信答案的起点，例如被钳标签搭配空白图像：在有 784 个自由像素的 MNIST 上
   10 个模式中有 3–4 个随它收敛，不用它则一个也不收敛，成本是不使用延拓时的五到九倍（[[MNIST in Both Directions]] §7）。
 
 ## 11. 信赖域求解器
 
-Newton-or-descent 在 $\operatorname{sym}J_{FF}$ 正定时取 Newton 步，其余处沿残差取固定下降步。远离吸引盆且处于非凸区时，下降步太短，又不采取 Newton 步，因此迭代停滞。`implicit_infer(…; method = :trust_region)` 是效益函数上的信赖域法（Nocedal & Wright 2006，第 4 章）：
+Newton-or-descent 在 $\operatorname{sym}J_{FF}$ 正定时取 Newton 步，其余处沿残差取固定下降步。远离吸引盆或处于非凸区域时，下降步都太短，又不采取 Newton 步，因此迭代停滞。`implicit_infer(…; method = :trust_region)` 是效益函数上的信赖域法（Nocedal & Wright 2006，第 4 章）：
 
 - **有能量时**，查询能量
   $Q(z) = U(z) + \tfrac12\lVert\rho_F(z_F - z_{0,F})\rVert^2$，其梯度为残差，Hessian 为 $\operatorname{sym}J_{FF}$。不定的模型可以沿负曲率移动。如果起点已满足根容差，求解器会返回该点并报告其稳定性。
-- **无能量时**，$\tfrac12\lVert r_F\rVert^2$ 采用 Gauss–Newton 模型（Levenberg–Marquardt），可能停在并非根的残差最小值处；`converged` 会如实报告。
+- **无能量时**，$\tfrac12\lVert r_F\rVert^2$ 采用 Gauss–Newton 模型（Levenberg–Marquardt），可能停在并非根的残差最小值处；`converged` 会报告这一情况。
 
 迭代和二次步位于 ImplicitSolvers（[[descent]]）。VariationalDiffusion 提供效益选择、`DenseSolve` 的对称自由坐标模型或 `KrylovSolve` 的 Hessian-向量乘积，以及稳定性检查。驱动器根据实际下降与预测下降的比值，将半径缩小到步长范数的四分之一或扩大一倍。它使用 `_arith_eps` 提供的相应算术类型的机器精度，在效益舍入主导时切换到残差比较，并在半径落到精度底以下时停止。
 
@@ -288,7 +298,7 @@ $c_E$ 与 $c_d$；`root_cost`、`classifier_cost` 与 `break_even_classes` 计�
 
 **在 MNIST 上实测**（块模型、图像保持干净、水平 0.05–0.2、16 个节点、
 1000 张调优图、RTX 3080）：每列 $c_\varepsilon$ = 2.9 µs、$c_E$ = 1.1 µs、
-$c_d$ = 15.1 µs（一次 Hessian-向量乘积，forward over reverse、约五次 ε 求值）。
+$c_d$ = 15.1 µs（一次 Hessian-向量乘积，前向模式套反向模式，约五次 ε 求值）。
 
 | | measured | predicted | accuracy |
 |---|---|---|---|
@@ -313,7 +323,7 @@ $c_d$ = 15.1 µs（一次 Hessian-向量乘积，forward over reverse、约五�
 ## 拉回中的奇异 Jacobian；非保守的 Laplace（2026-11-04，LP-023）
 
 - 稠密 `implicit_pullback` 求解拒绝在工作精度下奇异的自由块 Jacobian
-  （$\mathrm{cond}_1 \cdot \varepsilon \ge 10^{-2}$，在宿主拷贝上；跳过 AD 数值类型）。折叠或分支点处隐函数定理不适用，求解曾返回 Inf/NaN。某次评审提出的 Tikhonov 阻尼会静默返回另一个问题的梯度。求解在条件数检查之后使用
+  （$\mathrm{cond}_1 \cdot \varepsilon \ge 10^{-2}$，在去除 AD 对偶数的原始宿主拷贝上检查）。折叠或分支点处隐函数定理不适用，求解曾返回 Inf/NaN。某次评审提出的 Tikhonov 阻尼会静默返回另一个问题的梯度。求解在条件数检查之后使用
   `ImplicitSolvers.adjoint_solve`。Krylov 路径把转置 Jacobian 作用传给共享
   GMRES 或 MINRES，并在提前停止时发出警告。
 - 非梯度场（不是能量网络的噪声预测器）的 `implicit_laplace` 返回
@@ -322,9 +332,46 @@ $c_d$ = 15.1 µs（一次 Hessian-向量乘积，forward over reverse、约五�
 
 测试：`test/review_singular.jl`（一个桩关系提供 Jacobian）。
 
+## 拉回中的不稳定根（L35，2026-12-30）
+
+`implicit_pullback` 此前只拒绝未收敛状态，不拒绝收敛的不稳定根（$\operatorname{sym}J_{FF}\not\succ0$，鞍点或最大值）；而 [[Backpropagation through Implicit Inference]] §6 明确不应在这些根处反向传播，即便 $J_{FF}$ 可逆时 IFT 公式仍能给出该分支的导数。
+
+`implicit_pullback` 现在接受 `allow_unstable::Bool = false`，并严格按以下顺序检查拒绝条件：
+
+1. **未收敛**（`!sol.converged`）：始终抛出 `ArgumentError`，即使 `allow_unstable = true` 也如此。
+2. **轨道检查**（`!isempty(generators)`）：切向量验证和沿轨道的读出不变性检查在线性系统形成之前运行。
+3. **非有限或奇异／接近奇异的 $J_{FF}$**（`DenseSolve`，包括带 `generators` 时提升后的 $J_{FF}$）：在浮点原始宿主拷贝（`float(LenticulumCore.stop_gradient(Matrix(Jff)))`）上检查，且在稳定性检查**之前**，因此非有限项会得到非有限诊断，折叠或分支点也始终保留其 `"singular or nearly so … a fold or branch point"` 诊断，不论 `sol.stable` 或 `allow_unstable` 如何。已知限制：对于 1×1 自由块，条件数具有尺度不变性（任何非零浮点数都为 1），因此只能捕获精确零或倒数溢出，不能捕获接近零处的相消；`KrylovSolve` 不形成 $J_{FF}$，没有稠密奇异性检查。
+4. **不稳定根**：当 `!sol.stable`，或使用 `DenseSolve` 时 `!_stable(primal)` 成立时，默认拒绝（`allow_unstable = false`）（梯度场中的鞍点或最大值，或一般场中的非耗散点）。传入 `allow_unstable = true` 会计算该正则根精确的 IFT 分支导数。
+
+`KrylovSolve` 不形成 $J_{FF}$，因此没有稠密奇异性检查，只依赖 `sol.stable`；`allow_unstable = true` 时，MINRES（对称能量模型）和 GMRES 都能求解正则的不定伴随系统。`implicit_infer` 的 `ChainRulesCore.rrule` 以默认值 `allow_unstable = false` 调用 `implicit_pullback`，所以穿过 `implicit_infer` 的 AD 会拒绝不稳定根。
+
+测试：`test/l35_unstable_pullback.jl`（验证默认拒绝，并将 `allow_unstable = true` 所得导数与同一鞍点、最大值根上的 Newton／闭式／FD oracle 对照；奇异折叠在所有标志／显式启用组合下保持折叠诊断；随机不定的 `Float64`／`Float32` 稠密和 Krylov 系统；带 `generators` 的轨道；Zygote `rrule`；ForwardDiff Duals；以及全钳查询；Krylov 折叠诊断记录为 `@test_broken`）。
+
+## 梯度在何种条件数下有效（Q68，2026-12-31）
+
+由 `test/q68_implicit_gradients.jl`（慢层）在具有四个自由坐标和给定条件数 $\kappa$ 的 $J_{FF}$ 的随机关系上测量，每个 $\kappa$ 取六个实例、一个噪声水平，对照 256 位根和手写导数。“弯曲”指线性场加三个 $\tanh$ 单元，“线性”指没有这些单元的同一场。表中每项是扫描中能使所有实例都达到目标的最大 $\kappa$：Float64 的相对误差为 $10^{-6}$，Float32 为 $10^{-2}$。未经人工评审。
+
+| | Float64, curved | Float64, linear | Float32, curved | Float32, linear |
+|---|---|---|---|---|
+| **adjoint alone**, at the exact root rounded | | | | |
+| AD backend, `DenseSolve` | $10^7$ (end) | $10^9$ | $10^3$ (end) | $10^4$, then refused |
+| AD backend, `KrylovSolve` (GMRES, MINRES) | $10^7$ (end) | $10^9$ | $10^3$ (end) | $10^5$, with a warning |
+| no backend (differences), either solver | $10^4$ | $10^3$ | $10^3$ (end) | $10^3$ |
+| **after `implicit_infer`**, AD backend | | | | |
+| default `tol` | $10$ | $10^9$ | $30$ | $10^4$ |
+| `tol = 1e-14` (Float32: $5\varepsilon$) | $10^4$ | $10^9$ | $100$ | $10^4$ |
+
+“End”指扫描的末端：超过该处后，舍入弯曲关系的输入会使根移动的距离超过到折叠的距离。扫描中相邻点的倍数分别为 10（弯曲 Float64、线性 Float32）、100（线性 Float64）和 $\sqrt{10}$（弯曲 Float32）。
+
+- **各后端一致。**ForwardDiff、Zygote 和 Enzyme 用于噪声预测器时，Zygote 以及 Zygote 之上的 ForwardDiff 用于能量网络时，误差都相同，约为 $\kappa\varepsilon$。各求解器之间也一致。穿过 `implicit_infer` 的扫描中，每种场只使用了一个后端。Mooncake 和 Reactant 未测量。
+- **薄弱环节是根，不是伴随。**若关系弯曲，求解后的误差约为所接受残差的 $\kappa^2$ 倍：根的偏差为 $\kappa\,\delta$，最小曲率 $1/\kappa$ 也有同样幅度的变化。默认容差下，$\kappa = 10^4$ 时的梯度可能从第二位数字起就错误，而解仍显示 `converged` 和 `stable`。对病态关系的梯度应传入较小的 `tol`。
+- **会作出诊断的情况**：不稳定根（每个后端和求解器）、离折叠的距离超过容差却找不到根（判为未收敛）、精确奇异的 $J_{FF}$ 和 $\operatorname{cond}_1 J_{FF}\,\varepsilon \ge 10^{-2}$（稠密情形），以及提前停止的 Krylov 求解（警告）。默认 `rtol = 1e-8` 下，`KrylovSolve` 对几乎每个 Float32 查询都会警告，包括梯度良好的查询。
+- **不会诊断的情况**（`@test_broken`）：在折叠的容差范围内，`implicit_infer` 返回稳定、收敛的答案，但梯度错误超过 10%，或答案根本不接近任何根（$z^2 = c$，其中 $c = 10^{-10}$、$0$ 和 $-10^{-10}$）。没有 AD 后端时，奇异性检验与 $\varepsilon$ 比较，而不是与差分的误差比较：$\kappa = 10^{11}$ 时没有一位数字正确，却没有任何提示。
+- **分支改变。**分支终止、答案跳到另一分支之处，梯度属于返回的那个分支，不说明这次跳变。
+
 ## 查询驱动器中的装箱变量（Q25，2026-11-29）
 
-捕获被多次赋值的变量的闭包会将其装入 `Core.Box`：每次读取都涉及动态派发和分配，JET 在此处停止类型推断。`implicit_infer` 有三个：`st`（被延拓循环和
+若闭包捕获的变量被多次赋值，Julia 会将其装入 `Core.Box`：每次读取都会触发动态派发和分配，JET 也会在此停止类型推断。`implicit_infer` 有三个：`st`（被延拓循环和
 Newton 残差重新赋值）、`z`（在延拓分支中赋值，并在其下方再次赋值）以及经它们的列驱动器返回的一切。现在 `implicit_infer` 只检查参数并运行延拓；每个阶段是
 `_implicit_solve`，其中每个被捕获变量只赋一次。Newton 残差更新状态，因此状态存放在 `Ref`（`_state_cell`）中：当
 `Base.promote_op(implicit_residual, …)` 表明残差以该类型返回时使用状态类型，否则使用 `Ref{Any}`，它像箱子一样保存关系返回的任何状态。仅使用带类型的 `Ref` 是错误的：调用之间改变状态类型的关系（Float64 之后的 Float32 缓存）会被转换状态或得到 `InexactError`（Mistral 的评审，LP-109；`test/q25_state_type.jl`）。同类箱子也从 `implicit_roots` 与 `implicit_mixture`
@@ -356,6 +403,6 @@ JET 报告（`test/jet.jl`，Julia 1.13.1 与 1.12.7）：`default_tolerance`
 
 伴随缓冲使用解与种子的提升类型，包括所有坐标都被硬钳时。
 
-ChainRules 拉回对目标、有限精度和模型参数求解的导数。关系、模型状态和求解器选项固定。
+ChainRules 拉回计算解对目标、有限精度和模型参数的导数。关系、模型状态和求解器选项保持固定。
 
 伴随缓冲使用求解所得余切、解、目标、精度和输入种子的提升类型。更宽的精度算术和 ForwardDiff 精度切量因此能够穿过求解和写回。

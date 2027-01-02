@@ -65,12 +65,12 @@ $Q^{-1}=LL^\top$，在执行下限截断前 $\log\det Q=-2\sum_i\log L_{ii}$。
 `learn_noise=:isotropic` 则所有维度共用一个项（L8、[[m_steps]]）。`noise` 提供初始协方差，设置时会精确重建该协方差；对角模式下，带非对角项的完整协方差会被拒绝。
 `GaussianPrior(:x, μ, Σ; learn_noise=...)` 对 `Σ` 使用相同选项，并保持 `μ` 固定。`noise_covariance(f, ps)` 读取当前协方差；结构体字段仍是初始值。默认参数和固定噪声计算仍遵守原有契约。
 
-`GaussianFactor.energy` 仍是残差。其默认逐点标量化依赖参数，并局部化为当前精度的 `SquaredNorm`。`scalar_energy` 仍略去归一化因子。**用自由能训练噪声**：只看拟合项时，它会随协方差增大而下降，因此不能作为噪声似然的合法目标函数。
+`GaussianFactor.energy` 仍是残差。其默认逐点标量化依赖参数，并归结为当前精度的 `SquaredNorm`。`scalar_energy` 仍略去归一化因子。**用自由能训练噪声**：只看拟合项时，它会随协方差增大而下降，因此不能作为噪声似然的合法目标函数。
 `local_free_energy` 与 `free_energy` 把 $\tfrac12\log\det(2\pi Q)$ 放进
 `complexity`。`GaussianPrior.energy` 已包含其归一化因子，对固定和学得的协方差都继续如此。噪声超先验只进入自由能。这维持了
 [[L-ADR-0003 Pointwise energy and free energy are separate levels]] 所述的区分。
 
-无噪声先验时，`eigenvalue_floor`（默认 `1e-6`）将精度特征值截断到该参数的倒数，等价于为协方差特征值设置下限。对角模式则截断对数精度。初始协方差必须满足下限。这种截断是硬性的，且有折点：饱和特征值的导数为零，优化可能停在那里。完整精度上的
+无噪声先验时，`eigenvalue_floor`（默认 `1e-6`）以该参数的倒数为界截断精度特征值，等价于为协方差特征值设置下限。对角模式则截断对数精度。初始协方差必须满足下限。这种截断是硬性的，且有折点：饱和特征值的导数为零，优化可能停在那里。完整精度上的
 Wishart 先验（`WishartPrecisionPrior(df, scale)`）或对角方差上的独立对数正态先验（`LogNormalVariancePrior(logmean, logstd)`）替代下限。它们的归一化负对数密度进入 `complexity`。密度坐标、数据集重数、公式和 AD 规则见
 [[noise]]。
 
@@ -125,13 +125,13 @@ ImplicitLayers AD 测试用 ForwardDiff 和 Zygote 对照 `-(x' ⊗ I)`、`-I` �
 ## LP-002 批 B 重放上下文（2026-10-27）
 
 私有梯度消息钩子现在以选定的 AD 后端作为第一个参数。
-GaussianFactor、GaussianPrior 与 GaussianComposite 保持其现有函数式消息公式，并转发该常量上下文。首次完整运行顶层测试时发现，保留旧签名会绕过这些方法，并使普通 Cholesky 求逆消息在 Zygote 下被追踪进 LAPACK。更新这三个特化后，恢复了既定的矩阵逆重放路径，且不改变普通推断的算术。`test/gradient_couplings.jl`
+GaussianFactor、GaussianPrior 与 GaussianComposite 保持其现有函数式消息公式，并转发该常量上下文。首次完整运行顶层测试套件时发现，保留旧签名会绕过这些方法，并使普通 Cholesky 求逆消息在 Zygote 下被追踪进 LAPACK。更新这三个特化后，恢复了既定的矩阵逆重放路径，且不改变普通推断的算术。`test/gradient_couplings.jl`
 与闭式结果对照，检查 Gaussian 边际似然梯度，并测试坍缩复合；未添加稠密 Gaussian 的设备端分解。
 
 ## 混合输入（2026-10-31）
 
 输入为由 Gaussian 组成的 `MixtureBelief` 的消息过去会因 `MethodError` 失败：
-`_moments` 没有对应的方法。现在会在运行 Gaussian 公式前，将混合**坍缩，只保留其总体均值和协方差**（`moment_match`）。这覆盖 `GaussianFactor`、
+`_moments` 没有对应的方法。现在会在运行 Gaussian 公式前，将混合**坍缩为总体均值和协方差**（`moment_match`）。这覆盖 `GaussianFactor`、
 `LinearConstraintFactor` 和线性化因子，因为它们都经 `_moments` 读取输入。这是假设密度滤波，不是精确消息传递。线性因子在具有 $K$ 个分量的输入下，其精确消息本身也是具有 $K$ 个分量的混合；有多个混合输入时，分量数会相乘。坍缩后的消息仅对坍缩后的输入精确。近似带来的开销在实验 E6 中测量（[[Composing Stochastic Factors]]；分支 `experiment-qm` 上的
 [`examples/factorial_inference.md`](https://github.com/MathStruct/Lenticulum.jl/blob/experiment-qm/examples/factorial_inference.md)）。第一次使用场景是切换因子（二元结果）向求和节点供消息，此时精确消息会有 $2^{L-1}$ 个分量。
 
@@ -181,7 +181,7 @@ Gaussian 走与 `_moments` 相同的路径；`isproper` 不可微，所以正常
 （对称性测试和对输入精度的一次 Cholesky 分解）：维数 2 时为 0.19 μs，维数 6 时为
 0.41 μs；前向消息则分别为 1.6 和 3.8 μs。`_rank_deficient` 在每条反向消息上对
 `A` 做一次 SVD：分别为 0.71 和 2.6 μs；整条消息则为 2.4 和 6.6 μs。它最初调用
-`_projected_rank(A, A)`；该调用会计算两次奇异值，而此检查的耗时则是反向消息的一半（`bench/gaussian_message_cost.jl`，2026-11-10，五次运行、每轮 20 000 次调用，取耗时最短的运行，同一台机器）。`A` 是参数，因此可以按参数树缓存秩。
+`_projected_rank(A, A)`；该调用会计算两次奇异值，该检查的耗时是反向消息的一半（`bench/gaussian_message_cost.jl`，2026-11-10，五次运行、每轮 20 000 次调用，取耗时最短的运行，同一台机器）。`A` 是参数，因此可以按参数树缓存秩。
 
 自 2026-11-12（I18）起，它按数组缓存。
 `_rank_deficient(A::Matrix{Float64})` 把答案存进以 `objectid(A)` 为键的
@@ -226,7 +226,7 @@ Gaussian 走与 `_moments` 相同的路径；`isproper` 不可微，所以正常
   `ExpectationPropagationRule` 下腔的 EP 投影）在 Mycelium 的混合乘积中与扩展消息相遇，而该乘积对扩展分量没有规则（`ArgumentError: no product rule for mixture components`），盘中和单图中都会如此。P27（2026-11-17）已完成：见 Mycelium `gaussian.md` 的 "Mixtures meeting
   extended Gaussians"；`test/mixture_extended.jl` 与结果枚举对照检查；
 - 在 ForwardDiff 和 Zygote 下，穿过 `HardConstraintFactor` 的耦合重放（带 `schedule` 的 `free_energy_gradient`、`ExactCoupling` 边）：硬因子的输入带对偶数（上游 $A$ 的导数），而 `ExtendedGaussian` 只能持有
-  `AbstractFloat`；在 Zygote 下，`_independent_join` 会收到元组。参考差异与稠密模型的 $-\log Z$ 相比，误差不超过 $10^{-9}$（5 棵随机树、临时探针，不是测试）。这是 P4 中 AD 部分的限制，仍未解决。
+  `AbstractFloat`；在 Zygote 下，`_independent_join` 会收到元组。参考差分与稠密模型的 $-\log Z$ 相比，误差不超过 $10^{-9}$（5 棵随机树、临时探针，不是测试）。这是 P4 中 AD 部分的限制，仍未解决。
 
 未检查：`NonlinearFactor` 在部分平坦腔下的扩展输入；`_expansion` 会经 `_moments` 拒绝这类输入。
 
@@ -256,7 +256,7 @@ $$
   $x$ 为目标——仍不支持：其消息是 `TrivialBelief()`，而 Mycelium 反正也会发送这条消息。
 
 **测量**（`test/p3_no_input.jl`）：80 个随机因子，
-$n_{\text{in}}, n_{\text{out}} \in 1{:}4$ 且秩随机（包括秩亏情形），空输入有七种形式（其中两种是混合，评审前会在 `moment_match` 中抛出，[[LP-048 Findings of the review of P3]]），分别测试 `factor_message` 和 `_gradient_message`：共 1 120 条消息，全部等于上述闭式（通过扩展消息的 `GaussianBelief` 转换），相对误差不超过 $10^{-8}$；$U$ 为空时精确返回 `TrivialBelief()`。对于 $x$ 上没有其他因子、且包含一个
+$n_{\text{in}}, n_{\text{out}} \in 1{:}4$ 且秩随机（包括秩亏情形），空输入有七种形式（其中两种是混合，评审前会在 `moment_match` 中抛出，[[LP-048 Findings of the review of P3]]），分别测试 `factor_message` 和 `_gradient_message`：共 1 120 条消息，全部等于上述闭式（通过扩展消息的 `GaussianBelief` 转换），相对误差不超过 $10^{-8}$；$U$ 为空时精确返回 `TrivialBelief()`。对于 $x$ 上没有其他因子，且包含一个
 `GaussianFactor` 和 $y$ 上先验的图（20 个实例、$n_{\text{in}} < n_{\text{out}}$），树调度 `infer!` 下 $y$ 的边际匹配 `BigFloat` 中 $x \sim \mathcal N(0, \tau I)$、$\tau = 10^{30}$ 的稠密后验，相对误差不超过 $10^{-8}$。改动前，这 20 个边际全都只是先验。
 
 **对现有调度的改变。**在调度的第一轮中，输入尚无消息的 `GaussianFactor`
@@ -390,6 +390,10 @@ P23）。高阶导数会被拒绝。
 $\Lambda(\varepsilon)N(\varepsilon) = 0$ 一阶成立；嵌套对偶被拒（拆分中和
 `_range_complement` 中）；被切向分开的两个相等的列所组成的 $B$ 被拒，保持平行的被接受；$\log\operatorname{pdet}$ 与中心差分比较（200 项检查）。在 P25 之前的代码上运行时，第一个测试集会抛出（拆分的 `ArgumentError`、对偶的 `svd`）。原来的 P21
 `@test_broken` 是其中一个案例。
+
+## 混合输入下的自由能（LP-130、2026-12-31）
+
+`GaussianPrior` 或 `GaussianFactor` 收到 `MixtureBelief`（来自 `RegimeFactor` 或 `SwitchingConstraintFactor`）时，其信念是混合，而混合的熵没有闭式。其局部自由能以及图的 `scalar_free_energy` 曾从 `_canon` 抛出 `MethodError`。现在改为抛出指明解决办法的 `ArgumentError`：`cluster` 将该因子与切换因子连入同一个聚类，聚类的自由能会枚举结果。关系因子若会把混合坍缩到其矩，仍会像以前一样在 `_canon` 前完成。测试：`test/lp130.jl`。
 
 ## 带硬输入的自由能（2026-11-11）
 
@@ -533,7 +537,7 @@ Q23 使用相同的 T3 输入测量当前入口。Gaussian 和点块入口的报
 
 硬约束的消息从 8 个报告降到 1 个，即目标屏障。它在其他通道组成的元组上执行映射。最后的系数拼接在元素类型不同时使用向量归约，一起提升所有列。Gaussian 先验和数据块回退保持类型化信念向量，块分类器在每个分支使用单独的维度绑定。两个块入口的报告数都从 16 降到零。
 
-标量线性约束消息保留来自运行时输出键及其内核调用的两个报告。线性残差统计跨一个系数屏障约简并求值关系。关系归约按通道顺序折叠通道元组。具有具体系数的统计内核在 Julia 1.13.1 独立探针中没有报告。独立运行中的入口计数从
+标量线性约束消息保留来自运行时输出键及其内核调用的两个报告。线性残差统计通过一个系数屏障对关系作归约并求值。关系归约按通道顺序遍历通道元组。具有具体系数的统计内核在 Julia 1.13.1 独立探针中没有报告。独立运行中的入口计数从
 3 降到 2。带 JET 0.12.3 的 Julia 1.13.1 套件从 4 降到 3，包括 JET 在抽象 GPU
 精度上能够分析到的正常性检查。
 
@@ -542,7 +546,7 @@ Q23 使用相同的 T3 输入测量当前入口。Gaussian 和点块入口的报
 7.67–7.87 μs。这些范围来自三轮运行；每轮都绑定到同一个 CPU，并只使用一个 BLAS 线程。每轮在
 2 000 次调用规模的 30 批中取最小值。
 
-未检查：设备数组、Float32 和对偶数（分析只在主机 Float64 上运行）；切换、非线性、regime 和聚类因子；`moment_statistics`（MyceliumLearning），其参数按设计为 `@nospecialize`。
+未检查：设备数组、Float32 和对偶数（分析只在主机 Float64 上运行）；切换、非线性、regime 和聚类因子；`moment_statistics`（MyceliumLearning），其参数按设计标有 `@nospecialize`。
 
 LP-114 LT-L3 按其自身尺度分解协方差，并把维数乘 `log(2π)` 加到其对数行列式。当按 `2π` 缩放协方差会溢出时，归一化因子仍保持有限。
 
@@ -550,5 +554,4 @@ LP-114 LT-M9 在工作协方差类型中构建硬先验的单位矩阵。梯度�
 
 LP-114 LT-L2 检查固定 Gaussian 先验协方差与其均值是否具有相同维数，并像学习路径一样抛出 DimensionMismatch。
 
-LP-114 LT-L1b 使用 isequal 比较缓存快照，因此 NaN 未变时会在秩测试绕过 SVD
-的形状上复用结果。LP-114 LT-L1a 评审未测量全局秩缓存锁的吞吐开销，该锁仍保留。
+LP-114 LT-L1b 使用 isequal 比较缓存快照，因此对于秩测试绕过 SVD 的形状，NaN 未变时会复用结果。LP-114 LT-L1a 评审未测量全局秩缓存锁的吞吐开销，该锁仍保留。

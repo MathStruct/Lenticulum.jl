@@ -26,6 +26,9 @@ aliases:
 - [[Objectives and Owners in Statistical Games]] —— 参数块的控制方式如何改变解概念与求解器
 - [[Universal Approximation by Switching Quadratics]] —— 凸叠加保留哪些性质，以及为何在紧集上具有共同曲率的切换就足够
 - [[Morse-Bott Critical Manifolds]] —— 当整个流形都是驻点时的局部标准形与残差界限
+- [[Invariant Relations and Equivariant Queries]] —— 证据的变换如何改变解集，以及何时不存在可用的点选择子
+- [[Regular Branches Under Approximation]] —— 正则管上的根与导数稳定性
+- [[Residual Measures and Branch Weights]] —— 等价约束何时诱导不同的分布
 - [[Scalar and Multivariate Energy]] —— 属于我们而非论文的设计决定：两种能量，以及为多变量能量改写的链式法则
 - [[AutoBayes Examples as Factor Graphs]] —— 附录 A，完整推演
 - [[AutoBayes to Lenticulum]] —— 完整的论文 → Julia 命名词典
@@ -43,23 +46,26 @@ aliases:
 - [[Beliefs]] —— 在一条边上流动的是什么：[[Trivial Belief]]、[[Dirac Belief]]、[[Gaussian Belief]]、[[Sample Belief]]、[[Categorical Belief]]、[[Mixture Belief]]，以及它们如何合并（`combine`）
 - [[Belief Algebra]] —— 其余每种运算（加法、混合、逻辑、投影、回火）都表示为一个因子，其消息就是该运算；哪些已经存在，哪些缺失，应先构建哪个
 - [[Exchanging Beliefs Between Frozen Models]] —— 从成对证据学习接口（F18）
+- [[Gluing Models with a Shared Prior]] —— 两个具有共享变量的模型何时具有联合律，后验何时提供似然，以及为何环需要更多条件（V125）
 - [[Messages are Inversions]] —— 因子 → 变量的消息是 $c'_\pi$；两条排除原理
 - [[Polarity Resolution]] —— 目标 + 可用消息 → 一个 `Polarity`；两次合法性检查
 - [[Schedules]] —— 各种调度；树上的精确性；按边方向剪枝
 - [[The Linear Gaussian Chain]] —— 完整示例：GTSAM 的 `OdometryExample`，精确边缘分布对照联合信息矩阵，以及本库*不*做什么
 - [[Bethe Free Energy]] —— 定理 23 推广到图；能量相加，熵得到一个计数修正
 - [[Loopy Message Passing]] —— 离开树后什么会失效，以及单径（monodromy）问题
+- [[Errors of Approximate Elimination]] —— 分别说明切断环路与合并消息的误差界限，以及收敛但错误的信念
 - [[Implicit Differentiation Modulo Latent Symmetries]] —— 沿法向求解，并检验可观测梯度何时唯一
+- [[Observable Derivatives at Constant Rank]] —— 在隐藏状态不唯一的情况下，可观测量的哪些导数仍然存在，以及它们在秩变化处如何失效（V129）
 - [[Latent Variables and Identifiable Answers]] —— 奇异隐藏状态何时仍给出唯一答案与梯度
 - [[Square-Root Factors and Gaussian Branches]] —— 训练坐标、条件高斯求解与分支证据
 - [[Curvature of Soft Switches]] —— 一个小矩阵何时能证明负曲率与零曲率
-- [[Compositional Inference and Optimisation]] —— 从接线推导求解器、检查其保证，并在冻结图中训练新因子（RQ-010 至 RQ-012）
+- [[Compositional Inference and Optimisation]] —— 从接线推导求解器，检查其保证，并在冻结图中训练新因子（RQ-010 至 RQ-012）
 - [[Composing Optimisers]] —— 阻尼、动量、Anderson、SQUAREM 与镜像映射都作为映射的修正子：不动点可以复合，收敛性不能，而线性化扫掠的谱能说明哪个修正子有用
 - [[SLAM and Sensor Fusion]] —— 因子图的典型应用，也是本项目已有完整示例的一个（[[The Linear Gaussian Chain]]）。
 - [[Acausal Composition is a Hypergraph Category]] —— 接线任意图（而非 DAG）需要多少结构；变量节点是 Frobenius 蜘蛛（spider），而反常（improper）高斯信念正是使其可行的原因
 - [[Dynamic Graphs]] —— 图运行时增删因子（SLAM）；以 Bethe 自由能为判据；扩散因子的边即噪声水平
 - [[Factor Graphs and Schemes]] —— 奇异证据、对偶数切向量与线性层（sheaf）一致性
-- [[Unusual Wirings]] —— 输出接进权重、能量接进输入、权重与能量上的信念；风险度量作为标量化
+- [[Unusual Wirings]] —— 输出接进权重，能量接进输入，权重与能量上的信念；风险度量作为标量化
 
 信念类型，每条一个笔记：
 
@@ -86,7 +92,7 @@ aliases:
 - [[Universal Approximation for Implicit Diffusion Learners]] —— 隐式扩散学习器能表达什么。
 - [[The Diffusion Factor]] —— [[ImplicitREDDiff]] 的选择矩阵何时不再只是记号。
 - [[The Implicit Diffusion Factor as a Statistical Game]] —— 隐式扩散学习器是不是一个[参数化统计博弈](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game)？
-- [[Composing Diffusion Factors]] —— 同一组变量上的多个学习得到的关系可以合并：将它们的场相加，相加后的答案就是同时满足所有这些关系的构型，例如
+- [[Composing Diffusion Factors]] —— 在同一组变量上学习得到的多个关系可以合并：将它们的场相加，相加后的答案就是同时满足所有这些关系的构型，例如
 - [[Open Problems in Implicit Diffusion Learning]] —— 如实记录隐式扩散学习器问题的清单，分为两部分。
 - [[MNIST in Both Directions]] —— （后续工作）（图像，标签）的一个模型：通过选择 ρ 实现分类、生成、补全并分类；它首先需要哪些接口
 - [[Energy-Based Factor Graphs]] —— LeCun §6 就是没有信念的 `Mycelium`。min-sum 是 sum-product 的 $T\to0$ 极限，所以 `DiracBelief` 消息就是 min-sum 消息，而三个软件包"缺失的熵"正是 Bethe 形式的正确退化形式
@@ -97,6 +103,8 @@ aliases:
 - [[ProxDM and Proximal Alternatives]] —— [[ImplicitREDDiff]] 结尾说：*"或者用 [ProxDM](https://arxiv.org/pdf/2507.08956) 得到一个近端算子。"* 本笔记就是这个替代方案是什么，以及整个基于扩散的逆问题族如何
 - [[RED-Diff as a Statistical Game]] —— 实现于 `lib/VariationalDiffusion.jl/src/reddiff.jl`；见 [[reddiff]]。
 - [[Energies on Embeddings]] —— 嵌入上的能量何时是数据上的密度：编码器的行列式，或参考分布
+- [[Geometry and Mass of a Relation]] —— 关系上的零集、脊与质量：残差或能量改变时哪些性质保持不变，体积修正是什么，以及交叉处何时破坏这些性质
+- [[Separate Support and Density]] —— 一个实验：残差用于表示关系所在，能量用于表示其质量；与同时用一个能量表示两者的方案相对照。
 - [[Training Energy-Based Models]] —— Song & Kingma、Du & Mordatch。三种标准 EBM 训练方法中的两种已在这里以其他名称实现：得分匹配是 `VariationalDiffusion`，NCE 是 `AdversarialFactors.RatioFactor` —— 而噪声分布已知的 NCE 正是 [[messages]] §1 一直想要的 `belief_logdensity`
 - [[Why Learned Relations Do Not Collapse]] —— 每个可学习因子族如何避免（或没能避免）学出一个处处成立的关系：数据通道中的归一化、`output` 选项、对数配分、比较；哪些已被防范，哪些没有（DEQ）
 
@@ -117,8 +125,9 @@ aliases:
 
 - [[Backward Signatures]] —— 求解器、因子与图三个层面的反向传播：前向参数 + 前向结果 + 余切；在其上叠加 `rrule`（求解器已内置）；展开式与伴随式消息传递的对比
 - [[Composing Stochastic Factors]] —— `experiment-qm` 分支上的实验表明：带来表达力的是接线，不是深度；扩散界限约束了切换链；学习需要精确块与平均场迭代
+- [[Evidence Provenance in Composition]] —— 冻结模型会声明其消息的含义；比较这些声明能揭示哪些结论，哪些结论则无法揭示（I56）
 - [[Extending Mycelium]] —— 计划：每条消息规则对应一个自由能、盘子、规则感知的调度、EP 与混合归约、聚类节点、结构编辑
-- [[Formal Verification in Lean]] —— vault 中哪些定理已在 Lean 中证明（`lean/`）、每项与对应笔记有何不同，以及这为何不能验证 Julia 代码
+- [[Formal Verification in Lean]] —— vault 中哪些定理已在 Lean 中证明（`lean/`），每项与对应笔记有何不同，以及这为何不能验证 Julia 代码
 - [[Parallelism and Compilation]] —— *动态* SLAM 场景中的并行、GPU 与 XLA/MLIR。今天没有联合树也没有并行；一次扫掠的复杂度随因子数二次增长（已测量）；而"编译与动态"的张力在编译因子类型而非图之后自行消解
 - [[Probabilistic Types]] —— "概率类型"指三种不同的东西。信念不是概率单子（合并运算并不具有单子运算的性质），但 $r_\theta \approx 0$ 是一个以能量为分级的类型判断——而分级所在的半环就是温度
 - [[Related Julia Projects]] —— 本项目在 Julia 生态中的位置，以及何时改用别的东西。最接近的项目是 `RxInfer.jl`；`IncrementalInference.jl` 已用核密度 BP 解决了 `combine` 的缺口；Catlab 的 `oapply` 就是 vault 记录为缺失的"子图作为因子"操作
@@ -137,6 +146,9 @@ aliases:
 - [[Specifications]] —— `L-SPEC-nnn`：精确到可测试的契约，从 [[L-SPEC-001 The Factor Interface]] 开始
 - [[Feature Backlog]] —— 每个待实现的功能，附其来源、动机与建议优先级
 - [[Small Adversarial Cases for Relational Models]] —— RQ-001 至 RQ-009、T1 至 T13 的解析检查与可编辑模型
+- [[Training over Queries]] —— 比较相同计算量下的联合训练与采样查询训练，并按罕见证据上的表现评分
+- [[Observable Error Under Composition]] —— 分析每个因子略有误差时可观测量的增益，给出一种稀疏估计器，并解释接触方向上的坐标为何没有增益
+- [[Rare Evidence and Shrinking Neighbourhoods]] —— 以小球邻域为条件作联合拟合：平滑偏差、模型误差、最佳速率与反例
 - [[Research Questions]] —— 开放的数学问题（`RQ-nnn`）
 
 ## 实现笔记
@@ -147,34 +159,34 @@ aliases:
 
 ## Parked（停放）
 
-不在三条路径上的族与应用笔记。它们在重构中未经修订；三个族（`ImplicitLayers`、`AdversarialFactors`、`AlgebraicFactors`）的代码已回到 `lib/` 并通过测试；代码于 2026 年 12 月经模型评审（[[LP-113 Findings of the Gemini Neon review of 2026-12-04|LP-113]]），这些笔记则没有评审。见 [[Refactor 2026-11]]。
+这些笔记位于三条路径之外。评审覆盖情况见 [[LP-129 Review of the parked notes]]。软件包位于 `lib/`。
 
 **代数族**
 
-- [[Algebraic Implicit Learners]] —— [[Implicit Learners]] 三个族中第一族的入口：逼近器是代数簇，推断是求根，反向传播是隐函数定理
-- [[Algebraic Statistics Bridge]] —— 使这一族对 Lenticulum 不再只是好奇之物的关键观察：条件独立是多项式约束，所以贝叶斯网络*就是*代数簇，而边缘化
+- [[Algebraic Implicit Learners]] —— 多项式表示、拟合与局部推断。
+- [[Algebraic Statistics Bridge]] —— 条件独立性与拟合任意方程的局限。
 - [[Algebraic versus Geometric Distance]] —— 推导。
 - [[Backpropagation by the Implicit Function Theorem]] —— 推导。
-- [[Branches and the Discriminant]] —— 本笔记集中最令人满足的具体奠基：对代数因子，抽象潜空间 $\llbracket c \rrbracket$
-- [[Composition is Elimination]] —— 把两个代数因子复合成一个是一次 Gröbner 基计算。
-- [[Differential Algebra and DAE Factors]] —— 微分代数真正属于哪里——而且不在反向传播里。
+- [[Branches and the Discriminant]] —— 解分支、判别式轨迹、单径与分支权重。
+- [[Composition is Elimination]] —— 封闭性可能破坏结合律。
+- [[Differential Algebra and DAE Factors]] —— 隐藏约束、伴随与参数可辨识性。
 - [[Fitting is a Nullspace Problem]] —— 推导与实现。
 - [[Grassmann Mixing and Plücker Coordinates]] —— Zhang（2025）用成对的词元状态张成的 2 维平面的特征（以 Plücker 坐标写出）取代自注意力。
 - [[Inference as Root Finding]] —— 代数因子的前向传播。
 - [[Open Problems in Algebraic Implicit Learning]] —— 如实记录问题的清单。
 - [[Symbolic Implicit Learning]] —— 把关系 $r(z) = 0$ 学成一个公式：不是固定单项式的多项式，不是网络，而是搜索得到的短符号表达式。
-- [[The Algebraic Factor as a Statistical Game]] —— 把一切装配成 [AutoBayes 定义 20](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) 与 [定义 27](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game)
-- [[The Parameter is a Grassmannian]] —— 推导。
+- [[The Algebraic Factor as a Statistical Game]] —— 一个具有显式分支测度的拟议博弈。
+- [[The Parameter is a Grassmannian]] —— **推导。** 代数因子的参数不是矩阵，而是一个 $k$ 维平面。
 - [[The Veronese Parametrisation]] —— 让代数族可处理的唯一结构性事实：残差对参数是线性的。
 - [[Toric Models as Factors]] —— 环面模型是充分统计量为整数向量的离散指数族：$p(x) \propto \theta^{a_x}$，参数中的单项式。
-- [[Universal Approximation by Nash-Tognoli]] —— 最初的表（[[The Table Revisited]]）声称 Weierstraß 的隐式对应物是"经 Nash–Tognoli 的紧光滑流形"。
+- [[Universal Approximation by Nash-Tognoli]] —— 嵌入逼近、超曲面次数界限与查询稳定性。
 - [[Varieties Ideals and Real Nullstellensatz]] —— 所需的最少代数知识，以及在 $\mathbb{R}$ 上工作（我们必须如此）而破坏教科书复数图景的三处。
 
 **平衡族**
 
 - [[DEQ as a Relation]] —— 深度平衡模型由一个关系定义，却以函数的形式交付。
 - [[NeuralODE as an Invertible Factor]] —— 连续 ODE 流在其解于两个方向都唯一之处可逆。
-- [[The Equilibrium Family]] —— [[Implicit Learners]] 三个族中第二族的入口，实现于 `lib/ImplicitLayers.jl`。
+- [[The Equilibrium Family]] —— 不动点、流与不确定性。
 
 **AdversarialFactors（对抗族）**
 
@@ -184,14 +196,15 @@ aliases:
 **应用**
 
 - [[Climate and Dynamical Systems]] —— 数据同化就是换了词汇的因子图推断：状态空间极大，且有六十年的领先优势。
+- [[Electrical Impedance Tomography]] —— 一个拟议的前向、反向与缺失数据基准。
 - [[Energy Markets and Power Grids]] —— 物理与经济都是约束网络的领域，其标准方法本来就是换了名字的因子图。
-- [[Language Models]] —— 扩散专家的乘积而非混合；为什么这种框架能澄清问题，而机制本身不能
+- [[Language Models]] —— 乘积、混合与一致性诊断。
 - [[Metabolomics and Proteomics]] —— 精确关系即化学计量，系统出了名欠定，因此后验能说出点估计在结构上无法说明的内容的领域。
 - [[Molecular Dynamics]] —— 基于能量的解读不是类比的领域——力场本来*就是*图上局部能量项之和，即用化学语言写的 [[Energy-Based Factor Graphs]] §1。
 - [[Trading and Financial Markets]] —— 残差即产品的领域。
 
 **比较**
 
-- [[Geometric Deep Learning and Physical Laws]] —— 等变性约束映射，定律约束构型；$\dot x=-x$ 是等变的却什么都不守恒。实测情形：直接力的等变势在 MD 中不稳定（Bigi–Langer–Ceriotti，ICML 2025）。反过来——本项目没有等变性
+- [[Geometric Deep Learning and Physical Laws]] —— 几何深度学习将物理问题的**对称性**内置于网络。
 - [[ModelingToolkit as an Acausal Relation]] —— 另一座桥：MTK 是最初的表（[[README]]）去掉概率后的隐式列；Willems 的行为；为什么 MTK 的关联图*就是*因子图，以及为什么 MTK 在求解而 Mycelium 在传播
 - [[Prolog and Logic Programming]] —— "机器学习界的 Prolog"，如实评价。模式（mode）恰好就是极性；Prolog 是同一框架的*布尔*半环；差距只有一项——模式（schema）与基实例

@@ -6,7 +6,7 @@ CurrentModule = Mycelium
 
 因子**图**与**消息传递**——因子如何接线，以及按什么顺序交换消息。这是 Lux 中没有对应概念的一层，因为 Lux 中的接线是 DAG，顺序由它蕴含。
 
-所有导出名称的 docstring 见 [Mycelium API](@ref mycelium-api)页。
+所有导出名称的文档字符串见 [Mycelium API](@ref mycelium-api) 页。
 
 ## 构建一张图
 
@@ -68,7 +68,7 @@ Lenticulum 的线性与切换约束因子实现），再经 Runnalls 合并将�
 [`TableFactor`](@ref) 是跨若干离散变量的固定因子；其 `-Inf` 条目把它们绑在一起（一个开关的结果到一个聚类标签），聚类节点在其高斯部分之前丢弃被它们排除的指派。在盘子上，`cluster(g, plate, name, factors)` 为每个副本建一个绑定的节点并保留盘子，绑定的聚类节点随后共享其消息与自由能的工作；[`as_plate`](@ref) 恢复编辑后图的盘子。一个因子的系数与噪声可以依赖其结果（每类指派一个精度，如
 Lenticulum 的 `RegimeFactor`），而 [`as_cluster`](@ref) 把单个因子变成自己的聚类节点。
 
-建好的图可以作为 builder 打开来编辑：`GraphBuilder(g)`，然后按名字 `variable!`、
+建好的图可以作为构建器打开来编辑：`GraphBuilder(g)`，然后按名字 `variable!`、
 `factor!`、`connect!`、[`remove_factor!`](@ref)、[`remove_variable!`](@ref)、[`disconnect!`](@ref) 与
 [`replace_factor!`](@ref)，最后 `build`。[`transfer`](@ref) 把两图共享的边的消息搬进新图的存储，作为热启动。`lib/Lenticulum.jl/examples/structure_edits.jl`
 以此方式在开关接线上跑一个贪婪结构搜索，以精确自由能评分。
@@ -135,7 +135,7 @@ grad = LenticulumCore.free_energy_gradient(store, g, ps, st;
     ad=AutoZygote(), schedule=flooding_schedule(g), adjoint=:implicit,
     maxsweeps=1000, tol=1e-10, damping=0.0,
     linear_solver=:dense, linear_tol=1e-10, linear_maxiter=1000)
-# linear_solver=:gmres 选择免矩阵 GMRES。:krylov 别名仍可用。
+# linear_solver=:gmres 选择 GMRES；与 Zygote 配合时免矩阵，且此时更快。:krylov 别名仍可用。
 # parameter_step 转发同样的关键字。
 ```
 
@@ -146,7 +146,7 @@ grad = LenticulumCore.free_energy_gradient(store, g, ps, st;
 对角/detach 边将合法的有向更新行保持为常量：其消息变差在线性方程组中为零。被冻结的参数坐标保持钉住，而穿过因子的消息导数保留。混合切断时，它与切断重放在导数收敛时的极限一致。仅限 Exact/Pathwise，使用 CPU 实数值的
 Dirac 或高斯消息（稠密或对角精度）和递归为空的消息状态。已测试参考差分、ForwardDiff 和 Zygote。原生 Enzyme/Mooncake、隐式得分采样、设备坐标、演化的消息状态和高阶图伴随不受支持。
 
-稠密求解存储规模为二次的消息 Jacobian，分解代价为立方。GMRES 避开该矩阵，至多保留 30 个 Krylov 向量，每个转置乘积使用一次后端梯度。使用 ForwardDiff 时，该梯度仍随消息维数增长。两种方法都还需付出参考推断和函数式存储拷贝的代价；都不对参考迭代求微分。有限重放保留随扫掠增长的 tape/拷贝代价。
+稠密求解存储规模为二次的消息 Jacobian，分解代价为立方。GMRES 避开该矩阵，至多保留 30 个 Krylov 向量，每个转置乘积使用一次后端梯度。使用 ForwardDiff 时，该梯度仍随消息维数增长。两种方法都还需付出参考推断和函数式存储拷贝的代价；都不对参考迭代求微分。有限重放仍保留随扫掠增长的 tape 和拷贝代价。
 
 `lib/MyceliumLearning.jl/test/graph_adjoint.jl` 提供稠密高斯树 oracle、重收敛的带环 Bethe 差分与未展开的收敛测量。
 `graph_adjoint_devices.jl` 在 Float32/Float64、禁用标量索引下测试新的重放，配对角高斯 JLArrays；隐式设备调用拒绝两种线性求解器，因为坐标适配器仅限 CPU。不声称任何硬件
@@ -174,16 +174,14 @@ _, st = propagate!(MessageStore(g), g, sched, ps, st)
 盘子外也可以绑定任何节点，用 `factor!(b, name, f; params = key)`。绑定的节点需要相同的因子类型与 `freeze`。`plate_schedule(g, replica_tasks)` 把为副本 1 手写的调度提升；含平均场节点的模板默认获得其 [`hybrid_schedule`](@ref)。盘子调度的一次扫掠产生与逐个运行相同任务所得相同的消息。存储把每个模板边的消息保存为一个 [`BeliefBlock`](@ref)（高斯信息向量作为 ``d \times N`` 矩阵配共享精度，点作为矩阵）；读 `store.to_variable[e]` 仍返回该边的消息。因子通过 [`factor_messages`](@ref) 在块上计算一组消息，通过 [`local_free_energies`](@ref)、[`factor_beliefs`](@ref)
 与 [`belief_free_energies`](@ref) 计算盘子的自由能与梯度；`LinearConstraintFactor` 与 `GaussianPrior` 实现了它们，
 `SwitchingConstraintFactor` 也实现了，其发送到结果的消息作为一个
-[`CategoricalBlock`](@ref)（1000 个点上的高斯混合 E 步：约为闭式解的 2.3 倍），其混合消息作为一个 [`MixtureBlock`](@ref)；期望传播节点的盘子把其 site 作为一个块发送（[`ep_block`](@ref)）。
+[`CategoricalBlock`](@ref)（1000 个点上的高斯混合 E 步耗时约为闭式 E 步的 2.3 倍），其混合消息作为一个 [`MixtureBlock`](@ref)；期望传播节点的盘子将 site 作为一个块发送（[`ep_block`](@ref)）。
 
 ## 已知缺口
 
 - `combine` 是部分的：粒子可被一个密度或
   `AbstractPotentialBelief` 重加权。`LogPotentialBelief` 包装一个可调用的对数密度；两个势以对数密度相加合并。两个粒子云仍无法直接池化。高斯、分类与混合和任意势的乘积会抛出异常而非重采样；结构化的信念对保留其显式规则。
 - 势的距离比较可调用对象的同一性（否则为 `Inf`）；对势做阻尼是一个可通过 `can_damp` 检查的空操作。
-- 盘子对高斯、点、分类与混合消息做批处理（因子分析：在 ``N = 1000`` 时约为手写
-  E 步的 9 倍；高斯混合的 E 步约 2.3 倍；
-  `blocks.md`），块上的期望传播节点同样。精度各异的混合、其他信念与 `MixtureReduction` 节点逐副本运行。
+- 盘子对高斯、点、分类与混合消息做批处理（因子分析在 ``N = 1000`` 时耗时约为手写 E 步的 9 倍；高斯混合的 E 步耗时约为闭式 E 步的 2.3 倍；`blocks.md`），块上的期望传播节点同样。精度各异的混合、其他信念与 `MixtureReduction` 节点逐副本运行。
 - 边际为高斯混合的信念传播图没有自由能（没有闭式混合熵），除非这些变量位于聚类节点内；`MixtureReduction` 节点也没有。聚类节点枚举其离散状态（至多 ``2^{16}``）且只接受条件线性高斯的因子。
 - 在耦合驱动器中（`adjoint = :implicit`、非对角耦合），所有边都被切断的因子被固定在其信念上，如同默认驱动器（LP-021）；对既有切断边也有未切断边的因子，在其消息处求微分，切断边为常量。
 - `free_energy_gradient` 与 `parameter_step` 把每个因子的信念固定（包络梯度，在信念传播不动点处精确），仅对实现了
@@ -227,7 +225,7 @@ Pathwise 支持 Dirac 与解析的高斯矩传播；其他有信息的族抛出�
 ## 设备图梯度
 
 JLArrays 测试覆盖 Float32/Float64 下 Dirac 与对角高斯消息的
-ForwardDiff/Zygote 静态重放：exact/pathwise/diagonal 耦合、detach、子集/全部 freeze、原始静态推断 AD 与 `parameter_step`。活动坐标辅助器使用设备 gather 与广播掩码。GradientDescent/Momentum/Nesterov
+ForwardDiff/Zygote 静态重放：exact/pathwise/diagonal 耦合、detach、子集/全部 freeze、原始静态推断 AD 与 `parameter_step`。活动坐标辅助器使用设备端 gather 和广播掩码。GradientDescent/Momentum/Nesterov
 把配置系数转换为设备参数精度；CPU 规则不变。终端对角高斯的得分估计与标准误在共同宿主 RNG 抽样批量拷贝到设备后与 CPU 一致。稠密高斯设备、分类得分设备、其他调度后端与硬件 GPU 仍未测试。
 
 

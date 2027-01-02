@@ -1,66 +1,63 @@
 #implementation
 
-> 每个查询返回一个根，而仅凭根本身无法判断它在多大程度上可信。`query_report` 回答查询，并对答案运行包中已有的检查：求解器自己的标志、从其他起点到达的根、自由坐标 Jacobian 的条件情况、往返、脊残差，以及有数据时的覆盖率。失败项会列在标志中。功能 P11。
+> 每个查询都返回一个根，而仅凭根本身无法知道对它检查了什么。`query_report` 回答查询、运行包的诊断，并把每项属性记录在 `checks::Vector{PropertyCheck}` 中，状态为 `:verified`、`:violated`、`:unknown` 或 `:inapplicable`，同时记录其方法、容差、证据来源、假设和原因。功能 P11 和 Q63。
 
-> 来源：代码：`report.jl`、`answers.jl`（`implicit_roots`、`round_trip`、`ridge_residual`）、`coverage.jl`、`implicit.jl`（`_adjoint_solve` 的奇异性测试）、`krylov.jl`（`_lambda_min`）；测试：`test/runtests.jl`、测试集 "query report: what an answer can be trusted for (P11)"
+> 来源：代码：`lib/LenticulumCore.jl/src/checks.jl`、`report.jl`、`answers.jl`（`implicit_roots`、`round_trip`、`ridge_residual`）、`coverage.jl`、`implicit.jl`（`_adjoint_solve` 的奇异性测试）、`krylov.jl`（`_lambda_min`）；测试：`test/runtests.jl`（"query report: what an answer can be trusted for (P11)"）、`test/q63_report_checks.jl`
 >
-> 理论：[[Open Problems in Implicit Diffusion Learning]]（T1、T4、T5）· [[implicit]] §5 · [[coverage]] · [calibration](https://github.com/MathStruct/Lenticulum.jl/blob/master/lib/VariationalDiffusion.jl/examples/calibration.md) "Remedies"
+> 理论：[[Open Problems in Implicit Diffusion Learning]]（T1、T4、T5）· [[LP-127 Production readiness and compositional learning]] #4 · [[implicit]] §5 · [[coverage]] · [calibration](https://github.com/MathStruct/Lenticulum.jl/blob/master/lib/VariationalDiffusion.jl/examples/calibration.md) "Remedies"
 
 ## 1. 报告什么
 
-| 检查 | 方式 | 标志 |
-|---|---|---|
-| 求解 | `ImplicitSolution.converged`、`.stable` | `:not_converged`、`:unstable` |
-| 其他起点 | `implicit_roots`，带 `z₀` 周围（含 `z₀` 本身）的 `nstarts` 个随机起点；`rank` 是答案在互异稳定根中的序号，答案缺席时为 0 | 找到多于一个根时标记 `:other_roots`；关系有能量，且某个找到的根的查询能量低于答案的查询能量，相对差值超过 $\sqrt\epsilon$ 时，标记 `:not_lowest` |
-| 条件数 | 稠密：$\operatorname{cond}_1 J_{FF}$ 与 $\lambda_{\min}(\operatorname{sym}J_{FF})$；`KrylovSolve`：用 Lanczos 计算 $\lambda_{\min}$，不计算条件数 | $\operatorname{cond}_1 J_{FF}\,\epsilon \ge 10^{-2}$ 时 `:ill_conditioned`，ε 取 $J_{FF}$ 元素类型对应的值 |
-| 在关系上 | `round_trip`，仅对收敛且稳定的答案 | 反查询找不到稳定点，或距离超过 `round_trip_tol`（默认无）时 `:round_trip` |
-| 在脊上 | `ridge_residual`，余维为自由坐标数，仅用于收敛且稳定的答案，且仅限 `DenseSolve`（它形成完整 Jacobian） | 距离为 `Inf`（某法曲率非正）或超过 `ridge_tol`（默认无）时 `:off_ridge` |
-| 覆盖率 | 传入 `CoverageReference` 时 `coverage(reference, sol; alpha)` | `coverage` 标记时 `:atypical` |
+每个 `QueryReport` 都在 `r.checks` 中记录八个 `PropertyCheck`（通过 `property_checks`、`property_check`、`property_status`、`all_verified`、`has_violations`、`properties_with_status` 读取），并保留旧版 `r.flags` 向量：
 
-`trusted(r)` 即 `isempty(r.flags)`。
+| 属性 | 旧版标志 | 已验证 | 已违反 | 未知 | 不适用 |
+|---|---|---|---|---|---|
+| `:converged` | `:not_converged` | `sol.converged` 且状态/残差有限（若为调用方提供的 `solution`，还要求计算出的自由残差满足 `<= tol * (1 + ||z||)`） | `!sol.converged`，或调用方 `solution` 不满足残差界 | 状态/残差非有限 | — |
+| `:stable` | `:unstable` | `sol.stable` 且 `λ_min(sym J_FF) > 0`（稠密情形，或 `KrylovSolve` 且 `nfree <= lanczos`，或求解器在提供 `generators` 时进行跨轨道检查） | `!sol.stable`，或计算得到的 `λ_min <= 0` | 非有限 `λ_min`、`KrylovSolve` 且 `nfree > lanczos`，或调用方 `solution` 提供 `generators` | — |
+| `:unique` | `:other_roots` | `require_unique` 且全部坐标被钳制，或找到单个根且有 ≥ 2 个互异收敛起点（无 `generators`） | `require_unique` 且找到多个互异稳定根/轨道 | `require_unique` 但互异收敛起点 < 2 个、`generators` 下轨道 ≤ 1 个，或答案不匹配/未收敛 | `!require_unique`（默认） |
+| `:lowest_energy` | `:not_lowest` | 有能量、有自由坐标、答案收敛且稳定、能量有限、≥ 2 个互异收敛起点、没有更低的根 | 另一个找到的根的查询能量比答案低，相对差值 > √ε | 能量非有限、答案不是根、没有根或互异收敛起点 < 2 个 | 无能量或无自由坐标 |
+| `:conditioning` | `:ill_conditioned` | 稠密 `cond₁(J_FF) * eps(T) < 1e-2`（无 `generators`） | 稠密 `cond₁(J_FF) * eps(T) >= 1e-2` 或非有限 | `KrylovSolve`（无法估计 `cond₁`）或给定 `generators` | 无自由坐标 |
+| `:round_trip` | `:round_trip` | 有限距离 `<= round_trip_tol` | 非有限距离，或 `> round_trip_tol` | 求解未收敛/不稳定，或有限距离且 `round_trip_tol === nothing` | 无硬钳制 |
+| `:ridge` | `:off_ridge` | 稠密有限距离 `<= ridge_tol`（无 `generators`） | 非有限距离，或 `> ridge_tol` | 求解未收敛/不稳定、`KrylovSolve`、给定 `generators`，或有限距离且 `ridge_tol === nothing` | 无自由坐标 |
+| `:coverage` | `:atypical` | 给定 `reference`、`!cov.flagged`、`p` 有限，且 `n_scores / (1 + ncal) < alpha` | 给定 `reference` 且 `cov.flagged` | `reference === nothing`、`p` 非有限，或校准集太小，无法在 `alpha` 下拒绝 | — |
 
-## 2. 设计决策
+## 2. 从 `trusted` 迁移
 
-1. **一条记录，没有新检查。**每个检查都已存在；缺少的是将它们一起运行并说明哪一项失败的机制。报告不添加自己的启发式。
-2. **奇异性测试与拉回使用相同规则。**`:ill_conditioned` 使用 `implicit_pullback` 拒绝答案时的同一规则（`_near_singular`，现在两者共享），因此没有该标志的报告意味着穿过答案的梯度在数值上存在。
-3. **有限的往返距离只按调用方给定的容差判断。**返回途中没有稳定点时，总会触发标志。距离以数据为单位；校准基准表明，往返检查在关系平行于被钳制坐标的真根上也会失败（`calibration.md` "Remedies"，第 3 点）。默认容差相当于对数据尺度作出断言，而库不能作出这一断言。脊距离也按同样方式判断，原因相同。
-4. **`:not_lowest` 按能量，且只在有能量时。**比较的是答案与各根的查询能量，不是排名：答案可能不在根集合中，并列的根无特定次序（LP-031）。没有能量时，`implicit_roots` 按发现的次序排根，无法判断哪个根更合理。
-5. **`:other_roots` 是标志，不是答案的失败。**多值关系（给定 $x$ 查 $y$ 的圆）有多个正确答案；标志表示答案只是其中之一，需要单值的调用方必须知道这一点（T1）。`implicit_mixture` 返回全部根。
+`trusted(r)`（`isempty(r.flags)`）作为旧版谓词保留，以兼容旧代码，但存在 [[LP-127 Production readiness and compositional learning]] #4 指出的两个结构性盲点：
 
-## 3. 它做不到什么
+1. **未检查的属性可能看起来已通过。**在缺少 `reference`、`round_trip_tol` 或 `ridge_tol` 中的任何一项时，或在 `KrylovSolve` 下（没有 `cond₁` 或脊检查），只要没有其他旧版标志触发，`r.flags` 就可能保持为空，使 `trusted(r)` 返回 `true`。在 Q63 下，这些属性为 `:unknown`，而 `all_verified(r)` 返回 `false`。注意，没有 `reference` 时，或在 `KrylovSolve` 下只要还有任意坐标是自由的，或在适用这些检查却未设置 `round_trip_tol`/`ridge_tol` 时，`all_verified(r)` 都不可能为 `true`。
+2. **多个有效根过去看起来像失败。**多值关系（如圆环）会把 `:other_roots` 放入 `r.flags`，即使每个分支都有效，也会使 `trusted(r)` 返回 `false`。Q63 下，除非调用方传入 `require_unique = true`，`:unique` 为 `:inapplicable`。
 
-- 它不会找出每个根：`implicit_roots` 不能保证找出所有根，因此 `:other_roots` 的缺席不是唯一性的证明。
-- `KrylovSolve` 下没有脊残差：它需要完整 Jacobian。
+| 旧写法 | Q63 替代写法 |
+|---|---|
+| `trusted(r)`（严格，无未检查空隙） | `all_verified(r)` |
+| 针对所选检查子集使用 `trusted(r)` | `all_verified(r, (:converged, :stable, :conditioning))` |
+| 检查是否有任何检查失败 | `has_violations(r)` / `properties_with_status(r, :violated)` |
+| 找出未检查的项目 | `properties_with_status(r, :unknown)` |
+| 检查单个属性及其证据/假设 | `property_status(r, prop)` / `property_check(r, prop)` |
+| 要求根唯一 | `query_report(...; require_unique = true)`，然后使用 `property_status(r, :unique)` 或 `all_verified(r)` |
+
+## 3. 设计决策
+
+1. **一条记录，明确假设。**每项检查都记录 `method`、`tolerance`、`evidence`、`assumptions` 和 `reason`。有限多起点搜索（`:unique`、`:lowest_energy`）会跟踪互异的收敛起点（因此重复起点、`spread = 0` 或未收敛的尝试会保持 `:unknown`），并在 `assumptions` 中记录：有限多起点搜索不能证明全局唯一性或全局最优性。
+2. **奇异性测试与拉回相同。**`:conditioning` 使用 `_near_singular`，它与 `implicit_pullback` 共享，因此 `:conditioning => :verified` 表示稠密拉回不会因条件数而拒绝该答案。
+3. **未设置的容差保持 `:unknown`，无效容差会抛出异常。**`unique_tol`、`round_trip_tol` 和 `ridge_tol`（若给定）必须有限且非负，`alpha` 必须位于 `(0, 1)`。若调用方未提供 `round_trip_tol` 或 `ridge_tol`，有限距离保持 `:unknown`，而非有限距离（反向没有稳定根，或法曲率非正）为 `:violated`。
+4. **检查调用方提供的解，而不是盲目信任。**`query_report(...; solution)` 会计算自由残差和 `λ_min(sym J_FF)`，因此矛盾的标志（例如把非根或鞍点声称收敛/稳定）会报告为 `:violated` 或 `:unknown`。
+5. **`:unique` 需要调用方的明确意图。**多值关系是一等公民；只有 `require_unique = true` 时，多个有效根才违反 `:unique`。
+
+## 4. 它做不到什么
+
+- 它不证明全局唯一性或全局最优性：`implicit_roots` 只搜索有限多个起点。
+- `KrylovSolve` 下没有脊残差或条件数（两者都保持 `:unknown`；当 Lanczos 步数少于自由维数时，`:stable` 也保持 `:unknown`）。
+- 提供 `generators` 时不做跨轨道条件数或脊检查（`:conditioning`、`:ridge` 和单轨道 `:unique` 保持 `:unknown`）。
 - 没有能量阈值，没有退火。
-- 无矩阵方式下不计算条件数。
 
-## 4. 困难
+## 5. 困难
 
-Mistral 的评审发现四个标志的含义与文档字符串所述不符（[[LP-031 Findings of the review of the query report]]）：ε 取自状态而非 $J_{FF}$（因此 Float32 状态搭配
-Float64 精度时，在拉回能够工作的地方仍被标记）、rank 被用于能量（两次），以及在没有容差时，`Inf` 往返不会被标记。需要了解的成本如下：约 `nstarts + 3` 次求解（答案、各起点、往返），另加一个 Jacobian 块；`DenseSolve` 下再加用于脊残差的完整
-Jacobian，以及覆盖率得分。
+Mistral 对 P11 的评审发现四个标志的含义与文档字符串不符（[[LP-031 Findings of the review of the query report]]）：ε 取自状态而非 $J_{FF}$，rank 被用于能量（两次），以及没有容差时 `Inf` 往返不会被标记。Codex 和 Claude 对 Q63 的评审（[[LP-128 Findings of the reviews of Q63]]）发现了矛盾的调用方解、重复/不收敛的起点、样本量不足的共形校准集、高维鞍点上不完整的 Krylov Lanczos 界、`generators` 的交互作用、`NaN` 能量和容差，以及迭代器/对偶输入回归。Q63 将检查构造器保留在 `_query_checks` 背后，使 `query_report` 仍处于现有 JET 预算（`<= 20`）内，并新增零个类型审计例外。
 
-## 5. 怎么测试
+## 6. 怎么测试
 
-在有闭式解的情形使用闭式（`test/runtests.jl`，上述测试集）：
-
-- 单个 Gaussian：一个根，$J_{FF} = \kappa + \rho^2$，因此
-  $\operatorname{cond}_1 = 1$，且 $\lambda_{\min} = \kappa + 4$ 到 $10^{-10}$；
-  Lanczos 值一致到 $10^{-8}$；往返将钳制 $x = 0.3$ 映射到切片模式
-  $x = 0$，标志随容差变化；
-- 圆环：给定 $x$ 查 $y$ 有两个根，标记为 `:other_roots`，没有其他标志；查询
-  $x = 1.3$ 标记为 `:round_trip`，在提供覆盖率参考时还标记为 `:atypical`，而环上的答案没有这一标志；查询 $x = 1.3$ 的脊距离超过 0.25，仅在提供 `ridge_tol` 时标记为
-  `:off_ridge`；在顶部（$x = 0$），往返会标记一个真根，而脊残差不会；
-- 权重为 0.8 和 0.2 的两个分量：从较轻分量附近的起点出发，答案的 rank 为 2 并带
-  `:not_lowest`；从较重分量出发则 rank 为 1；答案不在根中（rank 0）时仍为
-  `:not_lowest`；等权且答案第二个被找到时则没有这一标志；
-- Float32 状态搭配 Float64 精度，$\operatorname{cond}_1 \approx 6\cdot10^7$：没有 `:ill_conditioned`，拉回可以运行；反查询没有稳定点：即使没有容差也有
-  `:round_trip`；
-- 给定一个未收敛、不稳定的解：两个标志，没有往返；无法达到的容差会给出
-  `:not_converged`。
-
-未测试：真实折叠上的 `:ill_conditioned`（只有共享规则在数值上被测试）、非保守网络，以及 Float32 网络下 `:not_lowest` 的 $\sqrt\epsilon$ 裕度。
-
-Krylov 报告会以其算术的原始类型探测自由块。
-
-任何非有限距离都会触发往返与脊标志，无论是否提供有限距离容差。
+- `test/runtests.jl` 中的闭式 P11 检查（"query report: what an answer can be trusted for (P11)"）。
+- `test/q63_report_checks.jl` 中的 Q63 属性状态测试：缺少 `reference`、校准集样本量不足、未设置 `round_trip_tol`/`ridge_tol`、无效容差（`NaN`、`Inf`、`< 0`、`alpha` 超出 `(0, 1)`）、`KrylovSolve` 没有 `cond₁`/脊检查以及在高维鞍点上（`nfree > lanczos`）、`require_unique = false` 与 `true` 下的多个有效根、`nstarts = 0`、`spread = 0`、重复 `starts`、不收敛的起点、过滤后的迭代器 `starts`、`ForwardDiff.Dual` 容差、`rank == 0` 的自定义起点、对称性 `generators`、`NaN` 能量、全钳制和纯软查询、非能量预测器、矛盾的调用方解，以及与 `trusted` 的显式迁移对比。
+- 未测试：真实折叠上的 `:ill_conditioned`（只有共享的 `_near_singular` 规则在数值上经过测试）、非保守训练网络，以及 Float32 网络下 `:lowest_energy` 的 $\sqrt\epsilon$ 裕度。
