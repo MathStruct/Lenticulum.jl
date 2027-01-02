@@ -23,6 +23,29 @@ LC.portable_shapes(f::Versioned) = (; ps = (; A = (f.dim, f.dim), b = (f.dim,)),
 LC.portable_migrate(::Type{Versioned}, ::Val{1}, d, ps, st) =
     ((; dim = d.width), ps === nothing ? nothing : (; A = ps.W[:, 1:(end - 1)], b = ps.W[:, end]), st)
 
+# keeps the array `kept`, and copies `own`
+struct Keeping <: AbstractLenticulumFactor
+    kept::Vector{Float64}
+    own::Vector{Float64}
+end
+LC.portable_description(f::Keeping) = (; f.kept, f.own)
+LC.portable_construct(::Type{Keeping}, d::NamedTuple) = Keeping(d.kept, copy(d.own))
+LC.portable_shared(::Type{Keeping}) = (:kept,)
+struct Copying <: AbstractLenticulumFactor                # says that it keeps its array, and does not
+    x::Vector{Float64}
+end
+LC.portable_description(f::Copying) = (; f.x)
+LC.portable_construct(::Type{Copying}, d::NamedTuple) = Copying(copy(d.x))
+LC.portable_shared(::Type{Copying}) = (:x,)
+# members with the names of their parts of the trees
+struct Fan <: AbstractLenticulumFactor
+    members::Vector{Any}
+    places::Vector{Any}
+end
+LC.portable_description(f::Fan) = (; f.members, f.places)
+LC.portable_construct(::Type{Fan}, d::NamedTuple) = Fan(d.members, d.places)
+LC.portable_members(::Type{Fan}, d) = [(:members, i) => (name,) for (i, name) in d.places]
+
 struct Unregistered <: AbstractLenticulumFactor end
 mutable struct Rounding <: AbstractLenticulumFactor      # its constructor does not keep its argument
     x::Float64
@@ -70,6 +93,9 @@ register_portable!("Test.Outer", Outer; version = 2)
 register_portable!("Test.Stateful", Stateful)
 register_portable!("Test.Migrating", Migrating; version = 2)
 register_portable!("Test.Tied", Tied; version = 2)
+register_portable!("Test.Keeping", Keeping)
+register_portable!("Test.Copying", Copying)
+register_portable!("Test.Fan", Fan)
 
 same(a, b) = LC._same_plain(a, b)
 bits(x::Array{Bool}) = x
@@ -196,7 +222,9 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
         end
         @test no("ps/f is a function", Holder(1), (; f = sin))
         @test no("only an Array", Holder(1), (; A = 1:3))
-        @test no("only an Array", Holder(1), (; A = view([1.0, 2.0], 1:1)))
+        for A in (view([1.0, 2.0, 3.0], 1:2:3), view(rand(3, 3), 1:2, :), rand(2, 2)', view([1.0, 2.0], [1, 2]))     # views with gaps, or no views of memory
+            @test no("without gaps", Holder(1), (; A))
+        end
         @test no("only an Array", Holder(1), (; A = [1.0im]))
         @test no("only an Array", Holder(1), (; A = Real[1.0]))
         @test no("no registered type tag", Holder(1), (; A = 1.0im))
@@ -294,6 +322,91 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
         @test load_node(path).factor.data == (x, x)
     end
 
+    # `train!` returns parameters that are views of one flat vector (Q66)
+    @testset "views without gaps" begin
+        θ = collect(1.0:12.0)
+        A, b, c = reshape(view(θ, 1:6), 2, 3), view(θ, 7:8), view(θ, 9:8)
+        M, one_ = view(reshape(collect(1.0f0:12.0f0), 3, 4), :, 2:3), view(rand(3, 3), 2:2, 2:2)
+        ps = (; A, b, c, M, one_, same = (; A, D = Diagonal(b)), h = Holder(view(copy(θ), 2:3)))
+        save_node(path, Holder(view(copy(θ), 1:2)), ps, (; b))
+        for mmap in (false, true)
+            n = load_node(path; mmap)
+            @test n.ps.A isa Matrix{Float64} && n.ps.A == A && n.ps.b == b && n.ps.c == c && n.ps.M == M && n.ps.one_ == one_
+            @test n.ps.A === n.ps.same.A && n.ps.b === n.st.b === n.ps.same.D.diag && n.ps.h.data == [2.0, 3.0] && n.factor.data == [1.0, 2.0]
+        end
+        for ps in ((; A, θ), (; A, B = view(θ, 2:3)), (; b, B = reshape(b, 1, 2)), (; h = Holder(view(θ, 2:3)), A))
+            @test refused(() -> save_node(path, Holder(1), ps), "use the same memory")
+        end
+    end
+
+    @testset "lists" begin
+        list = Any[1, Any[], (; x = [1.0]), Holder(Any[:a, nothing]), [Any[2.5], 3]...]
+        x = [1.0, 2.0]
+        save_node(path, Holder(list), (; l = Any[x, (; y = x)]))
+        n = load_node(path)
+        @test n.factor.data isa Vector{Any} && same(n.factor, Holder(list)) && n.ps.l isa Vector{Any} && n.ps.l[1] === n.ps.l[2].y
+        save_node(path, Holder(Any[i for i in 1:10_000]))                    # long, and no type of its own
+        @test load_node(path).factor.data == 1:10_000
+        @test refused(() -> save_node(path, Holder(Any[1, sin])), "factor/data/2 is a function")
+    end
+
+    @testset "objects that keep their arrays (`portable_shared`)" begin
+        x, y = [1.0, 2.0], [3.0]
+        k = Keeping(x, y)
+        save_node(path, Keeping(x, copy(y)), (; x, k, l = Any[Keeping(x, [3.0])]), (; x))
+        n = load_node(path)
+        @test n.factor.kept === n.ps.x === n.ps.k.kept === n.ps.l[1].kept === n.st.x == x && n.ps.k.own == y
+        @test refused(() -> save_node(path, Holder(1), (; k, y)), "part of a registered object")
+        @test refused(() -> save_node(path, Holder(1), (; k, x = view(x, 1:1))), "use the same memory")
+        save_node(path, Holder(x), (; x))                                     # an argument that is not kept: a constant of its own
+        @test load_node(path).factor.data !== load_node(path).ps.x
+        @test refused(() -> save_node(path, Holder(1), (; c = Copying(x))), "does not keep the arrays of its argument x")
+    end
+
+    # Found by the second review of pull request 302: two empty arrays came back
+    @testset "an empty array in several places" begin
+        e, f = Float64[], zeros(0, 3)
+        save_node(path, Holder(1), (; e, f, D = Diagonal(e), other = Float64[]), (; e, f))
+        n = load_node(path)
+        @test n.ps.e === n.st.e === n.ps.D.diag && n.ps.f === n.st.f && size(n.ps.f) == (0, 3) && n.ps.other !== n.ps.e
+        for ps in ((; h = Holder(e), e), (; e, h = Holder(e)), (; a = Holder(e), b = Holder(e)))
+            @test refused(() -> save_node(path, Holder(1), ps), "part of a registered object")
+        end
+    end
+
+    @testset "random generators" begin
+        rng = Xoshiro(17)
+        rand(rng, 5)
+        save_node(path, Holder(1), (; rng))
+        n = load_node(path)
+        @test n.ps.rng isa Xoshiro && n.ps.rng == rng && rand(n.ps.rng, 10) == rand(copy(rng), 10) && randn(n.ps.rng) == (c = copy(rng); rand(c, 10); randn(c))
+        @test refused(() -> save_node(path, Holder(1), (; a = rng, b = (rng,))), "ps/b/1 is the same Random.Xoshiro as ps/a")
+        save_node(path, Holder(1), (; a = rng, b = copy(rng)))
+        @test load_node(path).ps.a == load_node(path).ps.b
+        for (bad, why) in ((Random.default_rng(), "copy(rng)"), (MersenneTwister(1), "does not document"), (RandomDevice(), "has no state"))
+            @test refused(() -> save_node(path, Holder(1), (; bad)), why)
+        end
+        save_node(path, Holder(1), (; r = Holder((; state = zeros(UInt64, 5)))))
+        zero_ = rewrite((h, d) -> (put(h, "__metadata__", put(at(h, "__metadata__"), "content", replace(at(at(h, "__metadata__"), "content"),
+            "{\"object\":\"Test.Holder\",\"version\":1,\"data\":{\"named\":{\"data\":{\"named\":{\"state\"" => "{\"object\":\"Random.Xoshiro\",\"version\":1,\"data\":{\"named\":{\"state\"",
+            "[5]}}}}}}" => "[5]}}}}"))), d), path)
+        @test refused(() -> load_node(zero_), "must not be zero")
+    end
+
+    # one object at several places of the trees, and several objects at one (Mycelium's tied nodes and replicas)
+    @testset "the migration of members that share a place" begin
+        v1 = """{"object":"Test.Versioned","version":1,"data":{"named":{"width":2}}}"""
+        fans(places, members) = """{"object":"Test.Fan","version":1,"data":{"named":{"members":{"list":[$(join(fill(v1, members), ","))]},"places":{"list":[$places]}}}}"""
+        file(f, ps) = (save_node(path, Holder(1), ps); rewrite(content(c -> put(c, "factor", LC._parse_json(f, ""))), path))
+        at_(i, name) = """{"tuple":[$i,{"symbol":"$name"}]}"""
+        W = [1.0 2.0 5.0; 3.0 4.0 6.0]
+        new(k) = (; A = k * W[:, 1:2], b = k * W[:, 3])
+        n = load_node(file(fans(at_(1, "a") * "," * at_(1, "b"), 1), (a = (; W), b = (; W = 2W))))          # one object, two parts
+        @test n.factor.members == [Versioned(2)] && n.ps == (a = new(1), b = new(2))
+        n = load_node(file(fans(at_(1, "a") * "," * at_(2, "a"), 2), (; a = (; W))))                        # two objects, one part
+        @test n.factor.members == [Versioned(2), Versioned(2)] && n.ps == (; a = new(1))
+    end
+
     @testset "a state that was left out" begin
         v, c = Versioned(1), ComposedFactor(Versioned(1), Versioned(1))
         p = (A = [1.0;;], b = [1.0])
@@ -370,6 +483,23 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
             save_node(path, Holder(1), ps)
             n = load_node(path)
             @test n.ps.u.data == x && n.ps.v == x && keys(n.ps) == keys(ps)
+        end
+    end
+
+    @testset "beliefs" begin
+        Λ = [2.0 0.5; 0.5 1.0]
+        g(η) = LC.GaussianBelief(η, Λ)
+        beliefs = Any[LC.TrivialBelief(), LC.DiracBelief([1.0]), LC.DiracBelief(0.5f0), LC.DiracBelief(Diagonal([1.0])), g([1.0, 2.0]), g([0.0, 0.0]), LC.GaussianBelief(Float32[1], Diagonal(Float32[2])),
+                      LC.GaussianBelief([1.0], [0.0;;], true), LC.CategoricalBelief([0.5, 0.5]; labels = ["a", "b"]), LC.CategoricalBelief([0.5, 0.5]; labels = [3, 4]), LC.MixtureBelief([g([1.0, 2.0]), g([0.0, 1.0])], [0.5, 0.5]),
+                      LC.SampleBelief([[1.0], [2.0]], [0.5, 0.5]), pushforward(LC.ExtendedGaussian([0.0, 1.0], Λ), [1.0 0.0; 0.0 0.0])]
+        save_node(path, Holder(1), (; beliefs))
+        new = load_node(path).ps.beliefs
+        @test all(map((a, b) -> typeof(a) === typeof(b) && same(a, b), new, beliefs))
+        @test new[5].Λ === new[6].Λ === new[11].components[2].Λ               # one precision for all
+        @test refused(() -> save_node(path, Holder(1), (; b = LC.LogPotentialBelief(sum))), "holds the function")
+        for (bad, why) in (("\"improper\":false" => "\"improper\":3", "refuses"), ("\"labels\":{\"list\":[\"a\",\"b\"]}" => "\"labels\":{\"list\":[\"a\"]}", "one label per state"))
+            damaged = rewrite((h, d) -> (put(h, "__metadata__", put(at(h, "__metadata__"), "content", replace(at(at(h, "__metadata__"), "content"), bad; count = 1))), d), path)
+            @test refused(() -> load_node(damaged), why)
         end
     end
 

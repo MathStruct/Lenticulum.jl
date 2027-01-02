@@ -62,3 +62,10 @@ Pages = ["cluster.jl", "cluster_batch.jl", "overlay.jl"]
 Modules = [Mycelium]
 Pages = ["edits.jl"]
 ```
+
+## Models in files
+
+```@autodocs
+Modules = [Mycelium]
+Pages = ["portable.jl"]
+```

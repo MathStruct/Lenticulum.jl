@@ -217,7 +217,7 @@ portable_description(s::AndersonSchedule) = (; s.inner, s.m, s.ridge)
 portable_construct(::Type{AndersonSchedule}, d::NamedTuple) = AndersonSchedule(d.inner; d.m, d.ridge)
 
 portable_description(s::PlateSchedule) =
-    (; tasks = _task_data(tasks(s)), lengths = Int[length(grp) for grp in s.groups], s.hybrid, planned = any(!isnothing, s.plans))
+    (; tasks = _task_data(tasks(s)), lengths = Int[length(grp) for grp in s.groups], s.hybrid, planned = !isempty(s.groups) && (s.graph !== nothing || any(!isnothing, s.plans)))
 function portable_construct(::Type{PlateSchedule}, d::NamedTuple)
     ts = _tasks_from(d.tasks)
     d.lengths isa Vector{Int} && all(l -> 1 <= l <= length(ts), d.lengths) && sum(widen, d.lengths; init = widen(0)) == length(ts) || throw(ArgumentError("the groups do not divide the tasks"))
@@ -237,21 +237,21 @@ portable_construct(::Type{ChainSchedule}, d::NamedTuple) =
 # --- Messages ------------------------------------------------------------------------
 #
 # Beliefs are LenticulumCore's. Messages share arrays (the replicas of a plate one precision), and the batched rules ask
-# by identity whether they do, so the arrays stay shared.
+# by identity whether they do, so the arrays stay shared. Flags and labels are copied: one block may stand on both sides of a variable.
 
 portable_description(b::TrivialBlock) = (; b.n)
 portable_construct(::Type{TrivialBlock}, d::NamedTuple) = TrivialBlock(d.n)
 portable_description(b::PointBlock) = (; b.X)
 portable_construct(::Type{PointBlock}, d::NamedTuple) = PointBlock(d.X)
 portable_shared(::Type{PointBlock}) = (:X,)
-portable_description(b::GaussianBlock) = (; b.η, Λ = _shared(b) ? b.Λ : Any[Λ for Λ in b.Λ], b.improper)
+portable_description(b::GaussianBlock) = (; b.η, Λ = _shared(b) ? b.Λ : Any[Λ for Λ in b.Λ], improper = copy(b.improper))
 function portable_construct(::Type{GaussianBlock}, d::NamedTuple)
     n = size(d.η, 1)
     _require(all(Λ -> size(Λ) == (n, n), d.Λ isa AbstractMatrix ? (d.Λ,) : d.Λ), "each precision must be $n × $n")
     return GaussianBlock(d.η, d.Λ isa AbstractMatrix ? d.Λ : identity.(d.Λ), d.improper)
 end
 portable_shared(::Type{GaussianBlock}) = (:η, :Λ)
-portable_description(b::CategoricalBlock) = (; b.logp, labels = LenticulumCore._plain_list(b.labels))
+portable_description(b::CategoricalBlock) = (; b.logp, labels = LenticulumCore._plain_list(b.labels, copy))
 function portable_construct(::Type{CategoricalBlock}, d::NamedTuple)
     d.labels === nothing || d.labels isa Vector && length(d.labels) == size(d.logp, 1) || throw(ArgumentError("need one label per state"))
     return CategoricalBlock(d.logp, LenticulumCore._from_list(d.labels))
@@ -260,7 +260,7 @@ portable_shared(::Type{CategoricalBlock}) = (:logp,)
 portable_description(b::MixtureBlock) = (; b.η, b.Λ, b.logw, b.improper)
 portable_construct(::Type{MixtureBlock}, d::NamedTuple) = MixtureBlock(d.η, d.Λ, d.logw, d.improper)
 portable_shared(::Type{MixtureBlock}) = (:η, :Λ, :logw)
-portable_description(b::ComponentMixtureBlock) = (; b.η, Λs = Any[Λ for Λ in b.Λs], b.logw, b.improper)
+portable_description(b::ComponentMixtureBlock) = (; b.η, Λs = Any[Λ for Λ in b.Λs], b.logw, improper = copy(b.improper))
 portable_construct(::Type{ComponentMixtureBlock}, d::NamedTuple) = ComponentMixtureBlock(d.η, identity.(d.Λs), d.logw, d.improper)
 portable_shared(::Type{ComponentMixtureBlock}) = (:η, :Λs, :logw)
 portable_description(b::VectorBlock) = (; beliefs = copy(b.beliefs))
@@ -300,7 +300,7 @@ portable_description(s::_AndersonState) =
     (; s.schedule, layout = Any[l for l in s.memory.layout], w = copy(s.memory.w), X = Any[copy(x) for x in s.memory.X], G = Any[copy(x) for x in s.memory.G], s.memory.restarts)
 function portable_construct(::Type{_AndersonState}, d::NamedTuple)
     layout = Tuple{Symbol,Int,Int}[l for l in d.layout]
-    n = sum(((_, _, k),) -> widen(k) * (k + 3) ÷ 2, layout; init = widen(0))
+    n = sum(((_, _, k),) -> widen(k) * (widen(k) + 3) ÷ 2, layout; init = widen(0))
     _require(all(l -> l[1] in (:to_factor, :to_variable) && l[3] >= 0, layout) && length(d.w) == n && length(d.X) == length(d.G) && all(x -> length(x) == n, d.X) &&
              all(x -> length(x) == n, d.G), "the memory of an AndersonSchedule does not fit its messages")
     return _AndersonState(d.schedule, _AndersonMemory{Float64}(layout, copy(d.w), Vector{Float64}[copy(x) for x in d.X], Vector{Float64}[copy(x) for x in d.G], d.restarts))
@@ -367,7 +367,9 @@ function _fit_model(g, ps, st, parts)
     g isa FactorGraph || _refuse("a model needs a FactorGraph; got a ", typeof(g))
     ps isa NamedTuple && st isa NamedTuple && parts isa NamedTuple || _refuse("ps and st must be named tuples; got ", typeof(ps), " and ", typeof(st))
     isdisjoint(keys(parts), (:graph, :ps, :st)) || _refuse("a part of a model cannot be called graph, ps or st")
-    ps, st = _fit_trees(g, ps, st)
+    # a state may name only some nodes (`with_data` on an empty one names the inputs): the others get an empty one
+    empty_ = filter(k -> !haskey(st, k), parameter_keys(g))
+    ps, st = _fit_trees(g, ps, merge(st, NamedTuple{empty_}(map(_ -> (;), empty_))))
     for f in g.factors
         paths = LenticulumCore._freeze_paths(f.freeze)
         paths === :all || all(p -> _has_path(ps[f.params], p), paths) || _refuse("a frozen path of :", f.name, " is not in its parameters")

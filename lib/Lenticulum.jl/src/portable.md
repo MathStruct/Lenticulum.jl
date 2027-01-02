@@ -30,7 +30,7 @@ n = load_node("encoder.safetensors")          # (; factor, ps, st); mmap = true 
 
 - `NonlinearFactor` and `FunctionFactor` hold the function of the model (and a Jacobian). Build them in code; a table of named functions that a file could refer to would be possible, and is not planned.
 - A `LikelihoodFactor` with a likelihood of your own, until its type is registered; it is a type and not a closure, so that is three methods.
-- Factors of Mycelium: `DataFactor`, `InputFactor`, `RelayFactor`, `TableFactor`, `ClusterFactor`, `OverlayFactor`, `ExposedFactor` and `OptimiserFactor` with one of Mycelium's rules hold data or other factors and only lack a registration, which is left to Q66 (whole graphs). `PriorFactor` and `LossFactor` hold a function.
+- Factors of Mycelium: `PriorFactor` and `LossFactor` hold a function. The others (`DataFactor`, `ClusterFactor`, …) are registered there since Q66, which also stores whole graphs and trainings of these factors: `save_model`, `lib/Mycelium.jl/src/portable.md`.
 
 ## Initialisers
 

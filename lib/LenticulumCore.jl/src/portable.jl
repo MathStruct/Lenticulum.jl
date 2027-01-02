@@ -1,8 +1,9 @@
 # ---------------------------------------------------------------------------
 # Portable nodes (backlog O2): a factor, its parameters and its state in one file, as a description
-# plus arrays. Mycelium stores whole graphs and trainings in the same way (Q66). A safetensors file; its metadata holds a type tag, the constructor's arguments as
+# plus arrays. A safetensors file; its metadata holds a type tag, the constructor's arguments as
 # plain data and the trees `ps` and `st`, whose arrays are the file's tensors. Nothing in a file is
-# code, and nothing in it is evaluated: a tag is looked up in a registry. See `portable.md`.
+# code, and nothing in it is evaluated: a tag is looked up in a registry. Mycelium stores whole graphs
+# and trainings in the same way (Q66). See `portable.md`.
 # ---------------------------------------------------------------------------
 
 """
@@ -53,8 +54,8 @@ end
 """
     portable_description(x) -> NamedTuple
 
-The arguments that rebuild `x`, as plain data: `nothing`, `Bool`, `Int`, `Float16/32/64`, `Rational{Int}`, `String`, `Symbol`, tuples and named tuples, `Array`s of
-numbers, `Diagonal` and `Symmetric` of one, and values of other registered types. [`portable_construct`](@ref) is its inverse.
+The arguments that rebuild `x`, as plain data: `nothing`, `Bool`, `Int`, `Float16/32/64`, `Rational{Int}`, `String`, `Symbol`, tuples and named tuples, `Vector{Any}`, `Array`s of
+numbers (or views of one without gaps, which come back as an `Array`), `Diagonal` and `Symmetric` of one, and values of other registered types. [`portable_construct`](@ref) is its inverse.
 """
 function portable_description end
 
@@ -268,6 +269,7 @@ _tensor_name(T::Type) = only(name for (S, name) in _TENSOR_TYPES if S === T)
 
 struct _PortableWriter
     arrays::Dict{String,Array}
+    views::Dict{String,AbstractArray}   # of those in `arrays` that are copies of a view: the view
     shared::IdDict{Any,String}      # the arrays that may be shared, and their names: one that occurs twice is written once
     trees::Set{String}              # the names of those that occur outside the factor: in `ps`, `st`, …
     owned::Set{String}              # the names of the arrays there that an object keeps for itself
@@ -275,8 +277,8 @@ struct _PortableWriter
     tree::Bool                      # whether this is outside the factor
     share::Bool                     # whether arrays may be shared here: in the trees, and in the arguments that `portable_shared` names
 end
-_PortableWriter() = _PortableWriter(Dict{String,Array}(), IdDict{Any,String}(), Set{String}(), Set{String}(), IdDict{Any,String}(), false, false)
-_writer(w::_PortableWriter, tree::Bool, share::Bool) = _PortableWriter(w.arrays, w.shared, w.trees, w.owned, w.objects, tree, share)
+_PortableWriter() = _PortableWriter(Dict{String,Array}(), Dict{String,AbstractArray}(), IdDict{Any,String}(), Set{String}(), Set{String}(), IdDict{Any,String}(), false, false)
+_writer(w::_PortableWriter, tree::Bool, share::Bool) = _PortableWriter(w.arrays, w.views, w.shared, w.trees, w.owned, w.objects, tree, share)
 
 _tagged(pairs::Pair...) = _JObject(collect(Pair{String,Any}, pairs))
 
@@ -303,7 +305,9 @@ function _encode(w, @nospecialize(x::NamedTuple), at)
     end
     return _tagged("named" => out)
 end
-function _encode(w, x::Array{T}, at) where {T<:_TensorElement}
+_encode(w, x::Array{<:_TensorElement}, at) = _encode_array(w, x, at)
+function _encode_array(w, @nospecialize(x::AbstractArray), at)
+    T = eltype(x)
     isconcretetype(T) || _refuse(at, " is an array of the abstract element type ", T)
     name = w.share ? get(w.shared, x, nothing) : nothing
     if name === nothing
@@ -311,11 +315,27 @@ function _encode(w, x::Array{T}, at) where {T<:_TensorElement}
         while haskey(w.arrays, name)           # ("a/b",) and ("a", "b") have the same path
             name = "$at#$(i += 1)"
         end
-        w.arrays[name] = x
+        w.arrays[name] = x isa Array ? x : Array(x)
+        x isa Array || (w.views[name] = x)
         w.share && (w.shared[x] = name)
     end
     w.tree && push!(w.share ? w.trees : w.owned, name)
     return _tagged("array" => name, "eltype" => _tensor_name(T), "size" => collect(Any, size(x)))
+end
+# A view or a reshape of an ordinary array, without gaps: `train!` returns parameters that are views of one flat vector. It comes back as an Array.
+function _dense_view(@nospecialize(x))
+    x isa StridedArray && eltype(x) <: _TensorElement || return false
+    root = x
+    while !(root isa Array)
+        root === parent(root) && return false
+        root = parent(root)
+    end
+    step = 1
+    for d in 1:ndims(x)
+        size(x, d) == 1 || isempty(x) || stride(x, d) == step || return false
+        step *= size(x, d)
+    end
+    return true
 end
 _encode(w, x::Diagonal, at) = _tagged("diagonal" => _encode(w, x.diag, at))
 _encode(w, x::Symmetric, at) = _tagged("symmetric" => _encode(w, parent(x), at), "uplo" => string(x.uplo))
@@ -326,8 +346,9 @@ function _encode(w, @nospecialize(x), at)
         why === nothing || _refuse(at, ": a ", nameof(typeof(x)), " cannot be stored: ", why)
         x isa Function && _refuse(at, " is a function; functions and closures are not stored")
         if x isa AbstractArray
+            _dense_view(x) && return _encode_array(w, x, at)
             _device_leaf(x) === nothing || _refuse(at, " is on a device; move it to the CPU first")
-            _refuse(at, " is a ", typeof(x), "; only an Array of ", join(first.(_TENSOR_TYPES), ", "), ", and a Diagonal or Symmetric of one, can be stored")
+            _refuse(at, " is a ", typeof(x), "; only an Array of ", join(first.(_TENSOR_TYPES), ", "), " or a view of one without gaps, and a Diagonal or Symmetric of one, can be stored")
         end
         _refuse(at, " is a ", typeof(x), ", which has no registered type tag (`register_portable!`)")
     end
@@ -785,13 +806,14 @@ function _check_memory(w::_PortableWriter)
         _refuse(a, " and ", b, " use the same memory, and one is part of a registered object; the sharing would be lost. Copy one") :
         _refuse(a, " and ", b, " use the same memory without being the same array; the sharing would be lost. Copy one, or use one array for both")
     empty_ = IdDict{Any,String}()                       # an empty array has no memory to compare, but it is an object
-    for name in w.trees
-        x = w.arrays[name]
-        sizeof(x) > 0 ? push!(at, (UInt(pointer(x)), sizeof(x), name)) : (empty_[x] = name)
-    end
-    for name in w.owned
-        x = w.arrays[name]
-        sizeof(x) > 0 ? push!(at, (UInt(pointer(x)), sizeof(x), name)) : haskey(empty_, x) ? lost(empty_[x], name) : (empty_[x] = name)
+    for names in (w.trees, w.owned), name in names
+        x, bytes = get(w.views, name, w.arrays[name]), sizeof(w.arrays[name])
+        if bytes > 0
+            push!(at, (UInt(pointer(x)), bytes, name))
+        else
+            names === w.owned && haskey(empty_, x) && lost(empty_[x], name)
+            empty_[x] = name
+        end
     end
     sort!(at)
     for i in 2:length(at)
@@ -880,9 +902,9 @@ portable_shapes(f::TensorFactor) = (; ps = map(p -> portable_shapes(p).ps, f.par
 # batched rules recognise by identity (Mycelium's `belief_block`). So the arrays are shared in a file, too.
 
 # labels and samples: an array of numbers, or a list of anything else, which gets its element type back
-_plain_list(x::Union{Nothing,Array{<:_TensorElement}}) = x
-_plain_list(x::AbstractVector) = Any[y for y in x]
-_plain_list(x) = x
+_plain_list(x, array = identity) = x
+_plain_list(x::Array{<:_TensorElement}, array = identity) = array(x)
+_plain_list(x::AbstractVector, array = identity) = Any[y for y in x]
 _from_list(x::Vector{Any}) = identity.(x)
 _from_list(x) = x
 
@@ -901,7 +923,7 @@ function portable_construct(::Type{ExtendedGaussian}, d::NamedTuple)
     return ExtendedGaussian(Val(:normalised), d.μ, d.Σ, d.D)
 end
 portable_shared(::Type{ExtendedGaussian}) = (:μ, :Σ, :D)
-portable_description(b::CategoricalBelief) = (; b.logp, labels = _plain_list(b.labels))
+portable_description(b::CategoricalBelief) = (; b.logp, labels = _plain_list(b.labels, copy))          # one message may stand in several places
 function portable_construct(::Type{CategoricalBelief}, d::NamedTuple)
     d.labels === nothing || d.labels isa Vector && length(d.labels) == length(d.logp) || throw(ArgumentError("need one label per state"))
     return CategoricalBelief(Val(:log), d.logp, _from_list(d.labels))

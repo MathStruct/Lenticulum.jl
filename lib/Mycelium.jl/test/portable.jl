@@ -37,6 +37,17 @@ parts(s::ResidualSchedule) = (; s.maxtasks, s.reuse)
 parts(s::AndersonSchedule) = (; inner = parts(s.inner), s.m, s.ridge)
 same_graph(a, b) = identical(parts(a), parts(b))
 
+# A factor type whose version 1 had one matrix `W` for `A` and `b`, and `width` for `dim`. Its file: support/make_portable_fixture.jl
+struct Affine <: LC.AbstractLenticulumFactor
+    dim::Int
+end
+LC.channels(f::Affine) = (LC.Channel(:x, f.dim), LC.Channel(:y, f.dim))
+LC.portable_description(f::Affine) = (; f.dim)
+LC.portable_construct(::Type{Affine}, d::NamedTuple) = Affine(d.dim)
+LC.portable_shapes(f::Affine) = (; ps = (; A = (f.dim, f.dim), b = (f.dim,)), st = (;))
+LC.portable_migrate(::Type{Affine}, ::Val{1}, d, ps, st) = ((; dim = d.width), ps === nothing ? nothing : (; A = ps.W[:, 1:(end - 1)], b = ps.W[:, end]), st)
+register_portable!("Test.Affine", Affine; version = 2)
+
 message(f) = try f(); "" catch e; e isa PortableError ? sprint(showerror, e) : rethrow() end
 refused(f, part) = (m = message(f); occursin(part, m) || (@info "the message was" m; false))
 
@@ -271,6 +282,24 @@ replaced(path, pair::Pair) = content(s -> (occursin(pair.first, s) || error("the
         @test refused(() -> load_node(path), "model")
     end
 
+    # written by support/make_portable_fixture.jl, when `Affine` had version 1
+    @testset "a file with an older factor type" begin
+        m = load_model(joinpath(@__DIR__, "fixtures", "model_affine1.safetensors"))
+        g = m.graph
+        f(name) = g.factors[g.factor_index[name]].factor
+        W(k) = [k 2k 5k; 3k 4k 6k] .* 1.0
+        new(k) = (; A = W(k)[:, 1:2], b = W(k)[:, 3])
+        @test f(:one) === f(:two) === Affine(2)
+        @test keys(m.ps) == parameter_keys(g) == (:tied, :own, Symbol("p[1]"), Symbol("p[2]"), :c)
+        @test m.ps.tied == new(1) && m.ps.own == new(2)                    # two nodes with one key: migrated once
+        @test m.ps[Symbol("p[1]")] == new(3) && m.ps[Symbol("p[2]")] == new(4)      # one factor object, a key for each replica
+        @test m.ps.c == (; u = new(5), v = new(6))                         # members of an overlay
+        @test m.step == 12 && same_graph(reload(g, m.ps, m.st).graph, g)
+        # a frozen path stands in the graph, where the migration of a factor does not reach: refused, not dropped
+        frozen = replaced(joinpath(@__DIR__, "fixtures", "model_affine1.safetensors"), "{\"symbol\":\"own\"},{\"tuple\":[]}" => "{\"symbol\":\"own\"},{\"tuple\":[{\"symbol\":\"W\"}]}")
+        @test refused(() -> load_model(frozen), "a frozen path of :own is not in its parameters")
+    end
+
     @testset "damaged and hostile files" begin
         g = random_graph(Xoshiro(8); n = 3, loops = 1)
         b = GraphBuilder()
@@ -299,7 +328,7 @@ replaced(path, pair::Pair) = content(s -> (occursin(pair.first, s) || error("the
         text = at(at(header_of(path), "__metadata__"), "content")
         numbers = findall(r"(?<=[\[,:])\d+(?=[\],}])", text)
         @test length(numbers) > 50
-        for r in numbers, n in (typemax(Int) ÷ 2, -1, 0)
+        for r in numbers, n in (typemax(Int) ÷ 2, 3000, -1, 0)
             damaged = content(_ -> text[1:(first(r) - 1)] * string(n) * text[(last(r) + 1):end], path)
             bytes = @allocated ok = try
                 load_model(damaged); true
