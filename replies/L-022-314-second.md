@@ -14,6 +14,6 @@ updated: 2027-01-02T05:06:27Z
    **A remedy that worked in my probe:** drop the test along the seed (`seen`), go on until `norm(rest) <= 10eps * norm(r)`, and allow 12 rounds. It refuses this case, the same with 1e-11, and the earlier ones. I did not try it on ordinary gradients: there it may cost more, or warn that it could not decide where rounding keeps the remainder above the limit. The sweep would show both.
 2. **Codex: high; for me a limit to be stated** (line 755). `z_init = [1e-13, 5e-10, 0]`, seed `[1, 0, 0]`: returns 5e12 silently, since what is left (1e-26) counts as rounding beside 5e-10. The remedy above does not change this. The stiffnesses differ by a factor of 5e12 there. A sentence in `implicit.md` and a `@test_broken` are enough, with the advice to use `DenseSolve` near a fold.
 
-**Running:** the whole VariationalDiffusion suite on this commit, which the author did not run. I add the result here.
+**The whole VariationalDiffusion suite** passes on `66dde67210`, with the tests of Q68, Q69 and Q70 together, Aqua, JET and ExplicitImports (Julia 1.13.1, fast tier). It ran before the correction asked for above.
 
 **Not read or run:** the sweep, ForwardDiff duals, devices, MINRES by me (Codex reports the same two misses for it), Julia 1.12.
