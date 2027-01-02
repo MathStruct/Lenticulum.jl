@@ -50,7 +50,7 @@ that was the gap Q2 measured. The store stays erased (an edge's message changes 
 its barrier at the factor's kernel and its cost measured in `lib/Mycelium.jl/src/blocks.md` ("The erased
 message store": 9 % of a sweep's bytes, about 3 % of its time in dispatch); Q22 removed those boxes (the sweep's
 bytes fell 13.8 %, "Beliefs without their `Message`"),
-and I2 (typed execution plans) is the form the barrier takes beyond that.
+and I2 measured typed execution plans, the form the barrier could take beyond that, and did not adopt them (`lib/Mycelium.jl/src/passing.md`).
 
 **Off-path packages.** ImplicitLayers, AdversarialFactors and AlgebraicFactors (not yet reviewed, tested
 weekly) are held to C1–C3 for code they share with the core and to nothing more until they are

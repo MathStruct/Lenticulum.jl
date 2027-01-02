@@ -138,7 +138,7 @@ variable side (reading and combining the messages) and the residual between the 
 Times of the first run, 2026-12-27, Julia 1.13.4, one thread, Xeon at 2.1 GHz. The bytes are the same in both forms.
 
 **This is not a bound for the whole sweep** (an earlier version of this note said so; LP-124, 57). Not measured: the reads of the factor side (`messages_into`, the inputs of a message), which a typed store
-would also type, and what a known input type would save in the calls behind them. There the dispatch on the factor and its plan stays until the loop over the factors is typed (I2), so I37 is put off until then;
+would also type, and what a known input type would save in the calls behind them. The dispatch on the factor and its plan stays there; I2 measured what typing that loop saves and did not adopt it (`passing.md`), so I37 is put off;
 that is a judgement about the order, not a measured result. Also not measured: a Gibbs run with pins, and a mixture of belief types.
 
 ## Sweeps on blocks

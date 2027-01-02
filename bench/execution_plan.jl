@@ -13,7 +13,7 @@
 @isdefined(provenance) || include(joinpath(@__DIR__, "provenance.jl"))
 abspath(PROGRAM_FILE) == (@__FILE__) && provenance()
 const SMOKE_EP = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
-using Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Random, Printf, LuxCore
+using Lenticulum, LenticulumCore, Mycelium, MyceliumLearning, LinearAlgebra, Random, Printf, LuxCore
 include(joinpath(@__DIR__, "typed_plan", "plan.jl"))
 using .TypedPlans: TypedPlan, typed_sweep!
 
@@ -116,8 +116,9 @@ function sweep_row(name, (g, ps), schedule)
     groups = typed_groups(g, sched, ps, s); run_groups(groups)
     n = length(tasks(sched))
     plain, planned, alone = (best(f, 15) for f in (() -> sweep!(s, g, sched, ps, st), () -> typed_sweep!(c, g, p, ps, st), () -> run_groups(groups)))
-    @printf("| %s | %d | %.2f | %.2f | %.2f | %.0f %% | %d | %.1f | %.0f |\n", name, n, 1e6plain / n, 1e6planned / n, 1e6alone / n,
-            100 * (1 - planned / plain), length(unique(map(typeof, p.kernels))), compiling / 1e3, compiling / (1e3 * (plain - planned)))
+    @printf("| %s | %d | %.2f | %.2f | %.2f | %.0f %% | %d | %.1f | %s |\n", name, n, 1e6plain / n, 1e6planned / n, 1e6alone / n,
+            100 * (1 - planned / plain), length(unique(map(typeof, p.kernels))), compiling / 1e3,
+            planned < plain ? string(round(Int, compiling / (1e3 * (plain - planned)))) : "never")
 end
 
 # --- the first use of a new structure ------------------------------------------------------------------------------------------------
@@ -129,17 +130,16 @@ function timed(f)
     Base.cumulative_compile_timing(false)
     return r, t / 1e6, c / 1e6
 end
-function first_row(name, make, schedule; print = true)
-    g, ps = make()
-    sched, tc, cc = timed(() -> schedule(g))
-    s = MessageStore(g)
-    P = Ref{Any}(ps)                    # a closure over `ps` would itself be compiled for every structure
-    sw = () -> sweep!(s, g, sched, P[], (;))
-    _, t1, c1 = timed(sw); _, t2, c2 = timed(sw)
-    warm = 1e3best(sw, 5)
-    F = () -> scalar_free_energy(s, g, P[], (;))
-    _, tf, cf = timed(F)
-    print && @printf("| %s | %d | %.0f (%.0f) | %.0f (%.0f) | %.0f (%.0f) | %.1f | %.0f (%.0f) | %.1f |\n", name, length(g.factors), tc, cc, t1, c1, t2, c2, warm, tf, cf, 1e3best(F, 5))
+function first_row(name, (g, ps0), sched; print = true)
+    ps, st = Ref{Any}(ps0), Ref{Any}(map(_ -> (;), ps0))        # closures over the trees would themselves be compiled for every structure
+    s = Ref{Any}()
+    calls = (() -> (s[] = last(infer!(g, sched, ps[], st[]; maxsweeps = 5))), () -> scalar_free_energy(s[], g, ps[], st[]),
+             () -> free_energy_gradient(s[], g, ps[], st[]))
+    cells = map(calls) do f
+        _, t, c = timed(f)
+        @sprintf("%.0f (%.0f) | %.1f", t, c, 1e3best(f, 3))
+    end
+    print && println("| ", name, " | ", length(g.factors), " | ", join(cells, " | "), " |")
 end
 
 if abspath(PROGRAM_FILE) == (@__FILE__)
@@ -147,11 +147,11 @@ if abspath(PROGRAM_FILE) == (@__FILE__)
     println("| graph | messages | sweep, μs per message | typed plan | arithmetic alone | plan saves | kernels | compiling them, s | sweeps to pay that back |\n|---|---|---|---|---|---|---|---|---|")
     for (name, (gp, schedule)) in shapes(Xoshiro(1), m); Base.invokelatest(sweep_row, name, gp, schedule); end
     println("\nFirst use of a new structure, ms (of it compiling); the same factor and belief types were used before.\n")
-    println("| graph | factors | schedule | first sweep | second sweep | warm sweep | first free energy | warm |\n|---|---|---|---|---|---|---|---|")
+    println("| graph | factors | `infer!` | warm | free energy | warm | gradient | warm |\n|---|---|---|---|---|---|---|---|")
     r = Xoshiro(2)
-    for (name, mk, schedule) in (("tree, one type", n -> links_graph(r, n, tree_links(r, n), _ -> 2), tree_schedule),
-                                 ("grid", n -> links_graph(r, isqrt(n)^2, grid_links(isqrt(n)), _ -> 2), flooding_schedule))
-        foreach(n -> first_row(name, () -> mk(n), schedule; print = false), (9, 9, 16))
-        for n in (SMOKE_EP ? (25,) : (25, 100, 225)); first_row(name, () -> mk(n), schedule); end
+    for (name, links, schedule) in (("tree", n -> tree_links(r, n), tree_schedule), ("grid", n -> grid_links(isqrt(n)), flooding_schedule)),
+        n in (SMOKE_EP ? (9, 16) : (9, 16, 25, 100, 225))       # the two smallest compile what every structure shares
+        gp = links_graph(r, n, links(n), _ -> 2)
+        first_row(name, gp, schedule(first(gp)); print = SMOKE_EP || n > 16)
     end
 end

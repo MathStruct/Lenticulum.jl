@@ -97,7 +97,7 @@ was a tuple of names, `check_legal` ran (a dispatch on the polarity's type, a lo
 edge and which inputs are informative. `_step!` now keeps, in `g.emit_plans` and behind the same lock,
 an `_EmitPlan` per (edge, bit mask of the factor's edges with an informative input): the factor, the
 rule, the checked polarity and the input names in its type, and the input edges. A message computes
-the mask (no allocation), looks the plan up, and `_emit` calls the rule with everything but the
+the mask (no allocation), looks the plan up, and `_emit!` calls the rule with everything but the
 beliefs known to the compiler. A plan of `nothing` is the `TrivialBelief()` case; an illegal key is
 not stored and throws on every call; a factor with more than 64 edges plans each message afresh.
 Mean-field nodes keep the old path. This is not the type-level fix above: the beliefs in the store
