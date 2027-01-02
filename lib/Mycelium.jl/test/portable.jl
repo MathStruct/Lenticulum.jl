@@ -285,6 +285,8 @@ replaced(path, pair::Pair) = content(s -> (occursin(pair.first, s) || error("the
         list = Any[1]; push!(list, (; list))
         @test refused(saving(; list), "a list contains itself")
         @test refused(with(DataFactor(:x, list)), "a list contains itself")
+        twice = foldl((x, _) -> Any[x, x], 1:60; init = Any[1])              # 2^60 elements in the file (L-027-323)
+        @test refused(saving(; twice), "lists that occur in several places")
         store = MessageStore(g)
         @test refused(saving(; a = store, b = store), "come back as two")
         @test refused(saving(; schedule = AndersonSchedule(flooding_schedule(g)), a = store, b = MessageStore(g)), "2 stores of messages")

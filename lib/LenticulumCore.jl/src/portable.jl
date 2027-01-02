@@ -114,6 +114,7 @@ portable_refusal(x) = nothing
 const _JObject = Vector{Pair{String,Any}}
 const _JSON_DEPTH = 200
 const _LIST_DEPTH = _JSON_DEPTH ÷ 2          # a list takes two levels of JSON
+const _MAX_REPEATED = 5_000_000              # elements of lists that are written again because the list, or what holds it, occurs again
 
 _write_json(io::IO, ::Nothing) = print(io, "null")
 _write_json(io::IO, x::Union{Bool,Int}) = print(io, x)
@@ -277,10 +278,19 @@ struct _PortableWriter
     objects::IdDict{Any,String}     # the mutable objects written so far, and where
     tree::Bool                      # whether this is outside the factor
     lists::Int                      # how many lists this is inside of
+    seen::IdDict{Any,Nothing}       # the lists and objects written so far
+    repeated::Vector{Int}           # one number: how many elements of lists were written again: lists of shared lists double with each level
+    again::Bool                     # whether this is inside one that is written again
     share::Bool                     # whether arrays may be shared here: in the trees, and in the arguments that `portable_shared` names
 end
-_PortableWriter() = _PortableWriter(Dict{String,Array}(), Dict{String,AbstractArray}(), IdDict{Any,String}(), Set{String}(), Set{String}(), IdDict{Any,String}(), false, 0, false)
-_writer(w::_PortableWriter, tree::Bool, share::Bool, lists = w.lists) = _PortableWriter(w.arrays, w.views, w.shared, w.trees, w.owned, w.objects, tree, lists, share)
+_PortableWriter() = _PortableWriter(Dict{String,Array}(), Dict{String,AbstractArray}(), IdDict{Any,String}(), Set{String}(), Set{String}(), IdDict{Any,String}(), false, 0, IdDict{Any,Nothing}(), [0], false, false)
+_writer(w::_PortableWriter, tree::Bool, share::Bool; lists = w.lists, again = w.again) = _PortableWriter(w.arrays, w.views, w.shared, w.trees, w.owned, w.objects, tree, lists, w.seen, w.repeated, again, share)
+# whether `x` is written again, by itself or as a part
+function _again!(w, @nospecialize(x))
+    again = w.again || haskey(w.seen, x)
+    again || (w.seen[x] = nothing)
+    return again
+end
 
 _tagged(pairs::Pair...) = _JObject(collect(Pair{String,Any}, pairs))
 
@@ -301,7 +311,10 @@ end
 # a list of unlike things; its elements are not part of any type, so it may be long
 function _encode(w, x::Vector{Any}, at)
     w.lists < _LIST_DEPTH || _refuse(first(at, 40), "… is nested too deeply, or a list contains itself")
-    inner = _writer(w, w.tree, w.share, w.lists + 1)
+    again = _again!(w, x)
+    again && (w.repeated[1] += length(x)) > _MAX_REPEATED &&
+        _refuse(first(at, 40), "… : lists that occur in several places are written once for each, which would be more than ", _MAX_REPEATED, " elements here")
+    inner = _writer(w, w.tree, w.share; lists = w.lists + 1, again)
     return _tagged("list" => Any[_encode(inner, y, "$at/$i") for (i, y) in enumerate(x)])
 end
 function _encode(w, @nospecialize(x::NamedTuple), at)
@@ -362,9 +375,9 @@ function _encode(w, @nospecialize(x), at)
         haskey(w.objects, x) && _refuse(at, " is the same ", e.tag, " as ", w.objects[x], "; it would come back as two. Store it once")
         w.objects[x] = at
     end
-    data, kept = _JObject(), portable_shared(e.type)
+    data, kept, again = _JObject(), portable_shared(e.type), _again!(w, x)
     for (k, y) in pairs(portable_description(x)::NamedTuple)
-        push!(data, String(k) => _encode(_writer(w, w.tree, k in kept), y, "$at/$k"))
+        push!(data, String(k) => _encode(_writer(w, w.tree, k in kept; again), y, "$at/$k"))
     end
     return _tagged("object" => e.tag, "version" => e.version, "data" => _tagged("named" => data))
 end

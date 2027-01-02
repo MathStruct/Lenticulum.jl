@@ -37,6 +37,13 @@ end
 LC.portable_description(f::Copying) = (; f.x)
 LC.portable_construct(::Type{Copying}, d::NamedTuple) = Copying(copy(d.x))
 LC.portable_shared(::Type{Copying}) = (:x,)
+# its description makes a new list each time
+struct Listing <: AbstractLenticulumFactor
+    data::Vector{Any}
+end
+LC.portable_description(f::Listing) = (; data = copy(f.data))
+LC.portable_construct(::Type{Listing}, d::NamedTuple) = Listing(d.data)
+register_portable!("Test.Listing", Listing)
 # members with the names of their parts of the trees
 struct Fan <: AbstractLenticulumFactor
     members::Vector{Any}
@@ -354,6 +361,14 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
             @test refused(() -> save_node(path, Holder(l)), "nested too deeply, or a list contains itself")
             @test refused(() -> save_node(path, Holder(1), (; l)), "nested too deeply, or a list contains itself")
         end
+        twice(x) = Any[x, x]                                                 # small in memory, 2^60 elements in the file (L-027-323)
+        for l in (foldl((x, _) -> twice(x), 1:60; init = Any[1]), foldl((x, _) -> Holder(twice(x)), 1:40; init = Any[1]), foldl((x, _) -> Listing(twice(x)), 1:40; init = Any[1]))
+            t = @elapsed @test refused(() -> save_node(path, Holder(l)), "lists that occur in several places")
+            @test t < 60
+        end
+        l = foldl((x, _) -> twice(x), 1:10; init = Any[1.5])                 # a few are written as often as they occur
+        save_node(path, Holder(l))
+        @test same(load_node(path).factor, Holder(l))
         nested = foldl((l, _) -> Any[l], 1:60; init = Any[1.5])
         save_node(path, Holder(nested))
         @test same(load_node(path).factor, Holder(nested))

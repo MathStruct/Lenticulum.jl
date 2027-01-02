@@ -13,6 +13,7 @@
 "_PortableType.type" = "the registry of portable files names types; read once per stored object, never in inference (O2, portable.md)"
 "_PortableWriter.arrays" = "the arrays of one file, of any element type and number of dimensions; each is written once"
 "_PortableWriter.objects" = "the mutable objects of one file by identity; only looked up (Q66)"
+"_PortableWriter.seen" = "the lists and objects of one file by identity; only looked up (Q66)"
 "_PortableWriter.views" = "the views among the arrays of one file; only their addresses are read (Q66)"
 "_PortableReader.shared" = "arrays of one file by identity, of any element type and number of dimensions; only looked up"
 "_PortableReader.source" = "the file, or the arrays in memory when `save_node` asks the reader; one branch per array"
