@@ -20,6 +20,9 @@ In Lean (`lean/Lenticulum/OrbitCollapse.lean`) for the energy $\frac14(\lVert h\
 (`readout_eq`), the slopes $1$ and $0$ on the two sides (`readout_right`, `readout_left`), and that no derivative exists at the collapse (`readout_not_differentiable`). The pseudoinverse of the zero Hessian returns
 $0$ there, so it matches the side without an orbit and misses the other one.
 
+On a branch of constant rank the gradient is settled: [[Observable Derivatives at Constant Rank]] says which perturbations it covers. Two limits follow. A perturbation that breaks the symmetry can change the rank, and its linearised gradient can then depend on the representative even for an invariant readout (`tilted_circle`).
+At a change of rank all linear tests can pass at every solution although there is no derivative (`quartic_fold`). For one parameter, equal limits of the gradient from both sides are sufficient; a condition at the transition itself is open.
+
 ## What would count as an answer
 
 Give sufficient hypotheses on the mixed derivative and readout couplings to the vanishing modes, with branch agreement at the transition. When differentiability fails, specify a one-sided report or abstention test.
