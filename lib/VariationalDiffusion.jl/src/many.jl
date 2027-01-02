@@ -268,7 +268,7 @@ function implicit_classify(m::ImplicitDiffusion, Z₀::AbstractMatrix, ρ, ps, s
             c = (k - 1) * B + b
             sol = sols[c]
             (sol.converged && sol.stable) || continue
-            any(j -> norm(sols[j].z .- sol.z) ≤ unique_tol * (1 + norm(sol.z)), keep) && continue
+            _known_answer(DenseSolve(), m, view(sols, keep), sol.z, Z₀[:, b], ρ, ps, st, (), unique_tol) == 0 || continue
             push!(keep, c)
         end
         isempty(keep) && throw(ArgumentError("query $b: no stable answer found"))

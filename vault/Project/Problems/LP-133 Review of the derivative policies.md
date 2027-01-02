@@ -26,7 +26,7 @@ The nine corrections were confirmed by reading. Five further points, by Codex, c
 
 | # | finding | right? | what was done | test |
 |---|---|---|---|---|
-| 1 | high, on master already: `implicit_roots` compares all coordinates, so a large clamp makes it drop an answer | see the correction | Not in this pull request: a correction of its own | there |
+| 1 | high, on master already: `implicit_roots` compares all coordinates, so a large clamp makes it drop an answer | yes | A correction of its own, [[LP-134 Large clamps hid different answers]] | `lp134.jl` |
 | 2 | low: the unrolled policy asks the field at the start before the clamps are put in, where it may not be defined | yes | Asked after the clamps | "second look, 2" |
 | 3 | low: a loss gradient given as a tuple fails at `copy` | yes | Any collection of numbers is taken | "second look, 3 and 4" |
 | 4 | low: losses of opposite sign near the largest number overflow in their difference; losses in unsigned integers wrap round | yes | Losses are made floating point; the overflow still ends in an error, and [[derivatives]] §5 says so | the same |

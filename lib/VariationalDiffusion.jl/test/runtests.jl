@@ -2345,6 +2345,7 @@ include("lp113.jl")
 include("lp114.jl")
 include("lp125.jl")
 include("q69_fold_scaling.jl")
+include("lp134.jl")
 include("aqua.jl")
 # Not under coverage (`tools/coverage.jl`): JET then counts more dispatch than the budgets allow (18 for 3, 39
 # for 21, 2026-12-22), while the same Julia passes them without it. CI and Weekly's Julia 1.12 job run the file.

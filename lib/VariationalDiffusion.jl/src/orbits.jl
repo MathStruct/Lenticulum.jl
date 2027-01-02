@@ -681,12 +681,6 @@ function _climb_angle(S, x::Vector{T}, y) where {T}
     return E.vectors * map((a, λ) -> λ > small ? a / λ : zero(T), g, E.values)
 end
 
-function _on_known_orbit(roots, z, free, generators, unique_tol, tol)
-    C = _orbit_of(z, free, generators, tol)
-    C === nothing && return false
-    return any(r -> _orbit_distance(C, z[free], r.z[free]) <= unique_tol * (1 + norm(z)), roots)
-end
-
 # The Gaussians of all answers and their log masses, not normalised. An orbit gives several Gaussians.
 function _answer_components(m, roots, z₀, ρ, ps, st, coords, linsolve, generators)
     isempty(generators) && return _laplace_components(m, roots, z₀, ρ, ps, st, coords, linsolve)

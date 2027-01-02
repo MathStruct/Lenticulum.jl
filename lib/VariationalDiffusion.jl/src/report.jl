@@ -169,7 +169,7 @@ function query_report(m::AbstractImplicitRelation, z₀, ρ, ps, st; solution = 
     roots, st, n_attempted, n_distinct_starts, n_conv_distinct = _implicit_roots_stats(
         m, z₀, ρ, ps, solved_state; nstarts, spread, starts = collected_starts, rng,
         unique_tol = utol, linsolve, kwargs...)
-    rank = _match_root_rank(m, sol, roots, free, gens, utol, ps)
+    rank = _match_root_rank(linsolve, m, sol, roots, z₀, ρ, ps, st, gens, utol)
     cnd, Tj = _conditioning(linsolve, m, sol.z, ρ, ps, st)
 
     # For a caller-supplied solution, verify both free residual (when `prior_field` is defined)
@@ -243,17 +243,12 @@ function _caller_clamp_check(sol_z, z₀, free, tol_val::Float64)
     return (true, worst)
 end
 
-function _match_root_rank(m, sol, roots, free, gens, utol, ps)
+function _match_root_rank(linsolve, m, sol, roots, z₀, ρ, ps, st, gens, utol)
     isempty(roots) && return 0
-    for (i, r) in enumerate(roots)
-        if norm(r.z .- sol.z) ≤ utol * (1 + norm(sol.z))
-            return i
-        end
-        if !isempty(gens) && _on_known_orbit([r], sol.z, free, gens, utol, _orbit_tol(m, sol.z, ps))
-            return i
-        end
-    end
-    return 0
+    # the roots meet the clamps; a solution of the caller's may not
+    all(j -> !isinf(ρ[j]) || abs(z₀[j] - sol.z[j]) ≤ utol * (1 + abs(z₀[j])), eachindex(ρ)) || return 0
+    T = promote_type(eltype(first(roots).z), eltype(sol.z))       # a solution of the caller's may have another type
+    return _known_answer(linsolve, m, roots, Vector{T}(sol.z), z₀, ρ, ps, st, gens, utol)
 end
 
 # Barrier building the eight per-property checks for QueryReport so `query_report` keeps its

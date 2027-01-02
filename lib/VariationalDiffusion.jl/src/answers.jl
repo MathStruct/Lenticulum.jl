@@ -20,7 +20,8 @@ All distinct **stable** answers to a query that a set of starting points reaches
 `z₀` itself and `nstarts` perturbations of it on the free coordinates (normal, standard
 deviation `spread`), or the vectors in `starts`; hard-clamped coordinates stay fixed. Each start
 is solved with [`implicit_infer`](@ref) (`kwargs` are passed on); converged, stable solutions
-are kept, and two are the same answer if they differ by less than `unique_tol` (relative).
+are kept, and two are the same answer if they differ by less than `unique_tol` on the
+free coordinates, relative to one plus their norm.
 
 The answers are ordered by the query's energy ``U(z) + \\tfrac12\\lVert P(z - z_0)\\rVert^2`` when the
 predictor has an energy, i.e. is an [`EnergyNetwork`](@ref) or a closed-form
@@ -59,13 +60,59 @@ function _distinct_roots(m, z₀, ρ, ps, st, inits, unique_tol, generators, loo
         sol, st = implicit_infer(m, z₀, ρ, ps, st; z_init, generators, linsolve, kwargs...)
         sol.converged && !isempty(generators) && _check_flat(linsolve, m, sol, z₀, ρ, ps, st, generators, loose)
         (sol.converged && sol.stable) || continue
-        _near_any(roots, sol.z, unique_tol) && continue
-        isempty(generators) || (_on_known_orbit(roots, sol.z, .!isinf.(ρ), generators, unique_tol, _orbit_tol(m, sol.z, ps)) && continue)
+        _known_answer(linsolve, m, roots, sol.z, z₀, ρ, ps, st, generators, unique_tol) == 0 || continue
         push!(roots, sol)
     end
     return (roots, st)
 end
-_near_any(roots, z, unique_tol) = any(r -> norm(r.z .- z) ≤ unique_tol * (1 + norm(z)), roots)
+# Which of these answers is z: its index, or 0. Compared are the free coordinates: a hard clamp is the same in all answers, and a large one would hide how far
+# apart they are (LP-134). But the solver stops at a residual relative to the whole state, so beside a large clamp two runs to one answer can end further apart
+# than `unique_tol`. The pairs that only the scale of the whole state would join are therefore compared once more, each after one Newton step.
+function _known_answer(linsolve, m, roots, z, z₀, ρ, ps, st, generators, unique_tol)
+    free = .!isinf.(ρ)
+    y = z[free]
+    k = _nearest_answer(m, roots, z, free, ps, generators, unique_tol * (1 + norm(y)))
+    k == 0 || return k
+    all(free) && return 0
+    wide = unique_tol * (1 + norm(z))
+    _nearest_answer(m, roots, z, free, ps, generators, wide) == 0 && return 0
+    better(x) = _newton_corrected(linsolve, m, x, z₀, ρ, ps, st, generators, wide)
+    states = typeof(z)[r.z for r in roots]                       # of one type, since all answer one query
+    z′ = better(z)
+    return _nearest_answer(m, map(better, states), z′, free, ps, generators, unique_tol * (1 + norm(z′[free])))
+end
+_state(r::ImplicitSolution) = r.z
+_state(z::AbstractVector) = z
+# the first answer, given as a solution or as its state, within `tol` of z or of its orbit
+# The values alone are compared: with derivatives the norm of a zero difference is NaN, and one answer counted twice.
+function _nearest_answer(m, roots, z_, free, ps, generators, tol)
+    z = LenticulumCore.stop_gradient(z_)
+    y = z[free]
+    k = findfirst(r -> norm(LenticulumCore.stop_gradient(_state(r)[free]) .- y) <= tol, roots)
+    k === nothing || return k
+    isempty(generators) && return 0
+    C = _orbit_of(z, free, generators, _orbit_tol(m, z, ps))
+    C === nothing && return 0
+    k = findfirst(r -> _orbit_distance(C, y, LenticulumCore.stop_gradient(_state(r)[free])) <= tol, roots)
+    return k === nothing ? 0 : k
+end
+# z after one Newton step, across its orbit; unchanged where the step is no small correction
+function _newton_corrected(linsolve, m, z, z₀, ρ, ps, st, generators, limit)
+    free = .!isinf.(ρ)
+    r, = implicit_residual(m, z, z₀, ρ, ps, st)
+    δ = if isempty(generators)
+        _newton_system(linsolve, m, z, ρ, ps, st).solve(r[free])
+    elseif linsolve isa DenseSolve
+        J = prior_jacobian(m, z, ps, st; coords = free) .+ Diagonal(ρ[free] .^ 2)
+        _lift(J, orbit_tangents(m, z, z₀, ρ, ps, st, generators)) \ r[free]
+    else
+        zero(r[free])                                            # matrix-free there is no step across an orbit
+    end
+    norm(LenticulumCore.stop_gradient(δ)) <= limit || return z
+    better = copy(z)
+    better[free] .-= δ
+    return better
+end
 _root_energies(m, roots, z₀, ρ, ps, st) = [_query_energy(m, r.z, z₀, ρ, ps, st) for r in roots]
 
 # Same multistart search as `_implicit_roots`, also returning `(n_attempted, n_distinct_starts,
@@ -109,8 +156,7 @@ function _distinct_roots_stats(m, z₀, ρ, ps, st, inits, free, unique_tol, gen
         sol.converged && !isempty(generators) && _check_flat(linsolve, m, sol, z₀, ρ, ps, st, generators, ())
         (sol.converged && sol.stable) || continue
         is_new_start && (n_conv_distinct += 1)
-        _near_any(roots, sol.z, unique_tol) && continue
-        isempty(generators) || (_on_known_orbit(roots, sol.z, free, generators, unique_tol, _orbit_tol(m, sol.z, ps)) && continue)
+        _known_answer(linsolve, m, roots, sol.z, z₀, ρ, ps, st, generators, unique_tol) == 0 || continue
         push!(roots, sol)
     end
     return (roots, st, n_distinct, n_conv_distinct)
