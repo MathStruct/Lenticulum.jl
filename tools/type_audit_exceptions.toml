@@ -82,6 +82,9 @@
 "closure _identical.x [2]" = "as `[1]`"
 "closure _identical.y [1]" = "as `x [1]`"
 "closure _identical.y [2]" = "as `x [1]`"
+"_Declared.provenance" = "a declaration holds coordinates, a prior and evidence of any type the caller names them by; read by `check_composition` before inference, never in a message (I56)"
+"_FactorEvidence.ids" = "the identities of a factor's observations, of any type the caller chose; compared once per `check_composition` (I56)"
+"_FactorEvidence.twice" = "as `_FactorEvidence.ids`"
 
 [MyceliumLearning]
 "StructureSearch.path" = "the names of the moves are values of the caller, of any type; written once per round of a structure search and never read by it"

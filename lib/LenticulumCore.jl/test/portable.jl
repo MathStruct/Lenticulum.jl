@@ -348,6 +348,15 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
         save_node(path, Holder(Any[i for i in 1:10_000]))                    # long, and no type of its own
         @test load_node(path).factor.data == 1:10_000
         @test refused(() -> save_node(path, Holder(Any[1, sin])), "factor/data/2 is a function")
+        inside = Any[]; push!(inside, 1, (; inside), inside)                 # a list in itself, and one too deep for the reader (L-025-323)
+        deep = foldl((l, _) -> Any[l], 1:20_000; init = Any[])
+        for l in (inside, deep)
+            @test refused(() -> save_node(path, Holder(l)), "nested too deeply, or a list contains itself")
+            @test refused(() -> save_node(path, Holder(1), (; l)), "nested too deeply, or a list contains itself")
+        end
+        nested = foldl((l, _) -> Any[l], 1:60; init = Any[1.5])
+        save_node(path, Holder(nested))
+        @test same(load_node(path).factor, Holder(nested))
     end
 
     @testset "objects that keep their arrays (`portable_shared`)" begin

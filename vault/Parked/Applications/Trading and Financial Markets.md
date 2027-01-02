@@ -1,25 +1,26 @@
 #application
 
 > The domain where **the residual is the product**. Everywhere else a nonzero energy is a
-> diagnostic; here it is the trade signal.
+> diagnostic; here it is a candidate trade signal once transaction costs and uncertainty are accounted for.
 
 > Sources: original to this vault (design and analysis; no single paper).
+> tests: no domain benchmark run. Treat this application as a proposed experiment.
 
 ## The relations
 
-No-arbitrage conditions are exact relations among observable prices, with no input and no
-output:
+Assume synchronous frictionless prices; put–call parity, index–constituents and cash-and-carry are written in one numeraire, while triangular FX and cross-listing relate prices across currencies. Put–call parity below assumes European options on a non-dividend-paying underlying with deterministic risk-free rate $r$; cash-and-carry includes continuous dividend/convenience yield $q$ (with forward price $F$). Index weights absorb any divisor, and the listing example assumes a one-to-one conversion ratio.
 
 | relation | form |
 |---|---|
 | put–call parity | $C - P = S - K e^{-rT}$ |
-| triangular FX | $r_{A\to B}\, r_{B\to C}\, r_{C\to A} = 1$ (log-linear) |
+| triangular FX | $e_{A\to B}\, e_{B\to C}\, e_{C\to A} = 1$ (log-linear) |
 | index vs constituents | $I = \sum_i w_i S_i$ |
 | cash-and-carry | $F = S e^{(r-q)T}$ |
 | cross-listing / ADR | $P_{\text{local}} = P_{\text{foreign}} \times \mathrm{FX}$ |
 
-Several are **linear** — or linear in logs — which puts them squarely in the fragment where
-`LinearConstraintFactor` is exact. None designates an output: parity does not say which of the
+Individually, several are **linear** — or linear in logs — which puts them in the fragment where
+`LinearConstraintFactor` is exact (combining level-linear and log-linear constraints on the
+*same* underlying price requires a nonlinear $\exp/\log$ link). None designates an output: parity does not say which of the
 four legs is "the answer", and in practice you infer whichever one you cannot observe cleanly.
 
 ## What is observed
@@ -43,14 +44,7 @@ trust constrain the components you fitted.
 
 ## What a residual means
 
-**A mispricing.** The graded energy of [[Scalar and Multivariate Energy]] gives per-relation
-attribution: not "something is off by 3 basis points" but *which* parity is violated and by how
-much, with the uncertainty of the estimate attached.
-
-And the uncertainty is the operationally important half. A deviation of two basis points means
-nothing if the posterior width is five; the same deviation is a trade if the width is a quarter.
-Point-estimate arbitrage screens cannot make that distinction and are famous for firing on
-noise.
+A discrepancy can reflect stale quotes, costs, uncertain inputs or misspecification. Compare against bid and ask feasibility and a fitted uncertainty model before interpreting an apparent parity violation. A small posterior variance alone establishes no executable opportunity.
 
 ## One model, several questions
 
@@ -63,19 +57,18 @@ Same relations, different clamps.
 
 ## What would be hard
 
-- **Returns are heavy-tailed.** The Gaussian fragment is where every exactness result in this
-  project lives, and financial innovations are decidedly not Gaussian. This is
-  [[messages]] §1's gap in its most commercially painful form: you want particle or
-  heavy-tailed beliefs and `combine` does not support them.
+- Heavy tails call for a suitable observation likelihood. Compare a robust likelihood against the Gaussian baseline using held-out coverage and simulated outliers.
 - **The relations hold only approximately.** Transaction costs, borrow costs, settlement and
-  short constraints all widen parity into a band. That is expressible — a band is a soft
-  constraint with a suitable noise model — but it means the "exact relation" framing is already
-  an idealisation.
+  short constraints all widen parity into a no-arbitrage inequality band (zero penalty inside
+  the bid–ask/cost bounds, arbitrage outside). Approximating a flat band by a Gaussian soft
+  constraint penalises deviations quadratically even inside the band, and shows that the
+  "exact relation" framing is already an idealisation.
 - **Regime change.** The learned components are non-stationary, and nothing in the framework
   tracks that a fitted factor has gone stale.
 - **Latency.** If the residual is the signal, the inference has to run at market speed. See
-  [[Parallelism and Compilation]] — the current implementation is measured at quadratic in the
-  number of factors.
+  [[Parallelism and Compilation]]: after the I5 fix a sweep scales linearly in the number of
+  factors, but per-message allocations, GC pauses and the lack of compiled execution plans
+  still keep latency well above market-microstructure budgets.
 
 Related: [[Motivating Examples]], [[Scalar and Multivariate Energy]], [[Time as a Base]],
 [[messages]], [[Parallelism and Compilation]]

@@ -3,7 +3,7 @@
 module PortableGraphTests
 
 using Mycelium, LenticulumCore, LinearAlgebra, LuxCore, Random, Test
-using Mycelium: DynamicScheduler
+using Mycelium: DynamicScheduler, StaticScheduler
 using LenticulumCore: DiracBelief, CategoricalBelief, TrivialBelief, GaussianBelief, MixtureBelief, SampleBelief
 const LC = LenticulumCore
 const MY = Mycelium
@@ -195,7 +195,7 @@ replaced(path, pair::Pair) = content(s -> (occursin(pair.first, s) || error("the
     @testset "schedules, seed $seed" for seed in 1:12
         g = random_graph(Xoshiro(seed); loops = seed % 3)
         ps, st = trees(g)
-        schedules = Any[SequentialSchedule(all_tasks(g)), SequentialSchedule(MessageTask[]), FloodingSchedule(all_tasks(g); scheduler = DynamicScheduler()), flooding_schedule(g),
+        schedules = Any[SequentialSchedule(all_tasks(g)), SequentialSchedule(MessageTask[]), FloodingSchedule(all_tasks(g); scheduler = DynamicScheduler()), FloodingSchedule(all_tasks(g); scheduler = StaticScheduler()), flooding_schedule(g),
                         HybridSchedule(all_tasks(g)), ResidualSchedule(5), ResidualSchedule(7; reuse = false), grouped_schedule(g, flooding_schedule(g); atleast = 2), 
                         grouped_schedule(g, SequentialSchedule(all_tasks(g)); reuse = false, stacked = false), spanning_tree_schedule(g; ntrees = 2),
                         AndersonSchedule(flooding_schedule(g); m = 3, ridge = 1e-9)]
@@ -261,9 +261,12 @@ replaced(path, pair::Pair) = content(s -> (occursin(pair.first, s) || error("the
         @test refused(saving(; rule = sin), "parts/rule is a function")
         @test refused(saving(; rng = Random.default_rng()), "copy(rng)")
         @test refused(saving(; rng = MersenneTwister(1)), "does not document its state")
-        @test refused(saving(; schedule = FloodingSchedule(all_tasks(g); scheduler = DynamicScheduler(; nchunks = 3))), "belong to a machine")
+        @test refused(saving(; schedule = FloodingSchedule(all_tasks(g); scheduler = DynamicScheduler(; nchunks = Threads.nthreads() + 3))), "belong to a machine")
         rng = Xoshiro(1)
         @test refused(saving(; a = rng, b = rng), "come back as two")
+        list = Any[1]; push!(list, (; list))
+        @test refused(saving(; list), "a list contains itself")
+        @test refused(with(DataFactor(:x, list)), "a list contains itself")
         store = MessageStore(g)
         @test refused(saving(; a = store, b = store), "come back as two")
         @test refused(saving(; schedule = AndersonSchedule(flooding_schedule(g)), a = store, b = MessageStore(g)), "2 stores of messages")

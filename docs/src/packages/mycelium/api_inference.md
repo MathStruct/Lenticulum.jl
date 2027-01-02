@@ -69,3 +69,13 @@ Pages = ["edits.jl"]
 Modules = [Mycelium]
 Pages = ["portable.jl"]
 ```
+
+## What messages mean when models are composed
+
+Frozen models declare what their messages mean, and `check_composition` compares the declarations before a graph is
+run (feature I56).
+
+```@autodocs
+Modules = [Mycelium]
+Pages = ["provenance.jl"]
+```

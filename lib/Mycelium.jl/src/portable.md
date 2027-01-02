@@ -21,11 +21,11 @@ The model alone is `save_model(path, g, ps, st)`. Everything after `st` is a **p
 | graph | the variables with their spaces; the nodes with factor, parameter key, freeze and message rule; the edges with direction, coupling and detach; the plates with their tables and weights | the adjacency, the indices by name, the polarities, the checks of the energies. The caches fill as in a new graph |
 | schedule | the order of the tasks and the settings | the plans of a `PlateSchedule`, the levels of a `GroupedSchedule`, the spine's tables of a `ChainSchedule` |
 | messages | the beliefs of both directions, the blocks of plate rows, the number of the sweep that made each, the pins | |
-| `AndersonSchedule` | its memory for the one store in the same file (without a store, no memory; with two stores the schedule is refused) | |
+| `AndersonSchedule` | its memory for the one store in the same file (without a store, no memory; with two stores the schedule is refused). One AndersonSchedule within another has a memory for each | |
 
 - **Through the builder.** A graph is put together by `GraphBuilder`, so names, ports, ties and weights are checked as for a graph made in code. A `Plate` is stored as its tables, and they are checked: each row is the same template node or edge in every replica.
 - **Shared objects.** Every factor object is stored once, and the nodes point to it: replicas that share a factor share it again, which the batched messages test by identity. The same holds for rules and couplings. Tied nodes have one entry in `ps`, as in memory.
-- **Shared arrays** are one array again: in `ps`, `st`, the parts and the messages, and the values of `DataFactor`s and `TableFactor`s. Other constants of factors (a covariance) come back as arrays of their own.
+- **Shared arrays** are one array again: in `ps`, `st`, the parts and the messages, and the values of `DataFactor`s and `TableFactor`s. Other constants of factors (a covariance) come back as arrays of their own. A `Vector{Any}` in two places comes back as two lists; the arrays of numbers in them stay shared. One that contains itself is refused.
 - **The factors inside** a `ClusterFactor`, `OverlayFactor` or `ExposedFactor` are objects of the file with their own versions, and a migration of one finds its parameters under the cluster's key.
 - **Views.** `train!` returns parameters that are views of one flat vector. They are stored as arrays and come back as `Array`s.
 - `st` may name only some nodes, as `with_data` on an empty state makes it; the others come back with an empty entry.

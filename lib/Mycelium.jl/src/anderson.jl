@@ -168,7 +168,7 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::AndersonSchedule, @nospe
     after = _anderson_state(s)
     mem = get(sched.memory, s, nothing)
     if before === nothing || after === nothing || before[2] != after[2]
-        mem === nothing || (empty!(mem.X); empty!(mem.G); mem.layout = Tuple{Symbol,Int,Int}[])
+        mem === nothing || (empty!(mem.X); empty!(mem.G); empty!(mem.w); mem.layout = Tuple{Symbol,Int,Int}[])
         return res, st
     end
     x, layout = before; gx = after[1]

@@ -194,9 +194,10 @@ function _tasks_from(d)
     return MessageTask[f ? to_factor_task(e) : to_variable_task(e) for (e, f) in zip(d.edges, d.to_factor)]
 end
 
-const _SCHEDULERS = (serial = SerialScheduler(), dynamic = DynamicScheduler(), static = StaticScheduler())
+# made when asked for: their defaults hold the number of threads of the running process
+_schedulers() = (serial = SerialScheduler(), dynamic = DynamicScheduler(), static = StaticScheduler())
 function _scheduler_name(s::Scheduler)
-    name = findfirst(==(s), _SCHEDULERS)
+    name = findfirst(==(s), _schedulers())
     name === nothing && _refuse("a schedule with a ", s, " cannot be stored: only `SerialScheduler()`, `DynamicScheduler()` and `StaticScheduler()` without settings, which belong to a machine")
     return name
 end
@@ -206,7 +207,7 @@ for T in (SequentialSchedule, HybridSchedule)
     @eval portable_construct(::Type{$T}, d::NamedTuple) = $T(_tasks_from(d.tasks))
 end
 portable_description(s::FloodingSchedule) = (; tasks = _task_data(s.tasks), scheduler = _scheduler_name(s.scheduler))
-portable_construct(::Type{FloodingSchedule}, d::NamedTuple) = FloodingSchedule(_tasks_from(d.tasks); scheduler = _SCHEDULERS[d.scheduler])
+portable_construct(::Type{FloodingSchedule}, d::NamedTuple) = FloodingSchedule(_tasks_from(d.tasks); scheduler = _schedulers()[d.scheduler])
 portable_description(s::TreeSchedule) = (; inward = _task_data(s.inward), outward = _task_data(s.outward), s.pruned)
 portable_construct(::Type{TreeSchedule}, d::NamedTuple) = TreeSchedule(_tasks_from(d.inward), _tasks_from(d.outward), d.pruned)
 portable_description(s::ForwardBackwardSchedule) = (; forward = _task_data(s.forward), backward = _task_data(s.backward))
@@ -232,7 +233,7 @@ portable_construct(::Type{GroupedSchedule}, d::NamedTuple) =
     GroupedSchedule(d.inner, MessageTask[], Vector{_TaskGroup}[], d.atleast, d.stacked, d.reuse, WeakKeyDict{MessageStore,_GroupedMemory}())
 portable_description(s::ChainSchedule) = (; s.spine, scheduler = _scheduler_name(s.scheduler))
 portable_construct(::Type{ChainSchedule}, d::NamedTuple) =
-    ChainSchedule(copy(d.spine), Int[], NTuple{2,Int}[], MessageTask[], MessageTask[], _SCHEDULERS[d.scheduler])
+    ChainSchedule(copy(d.spine), Int[], NTuple{2,Int}[], MessageTask[], MessageTask[], _schedulers()[d.scheduler])
 
 # --- Messages ------------------------------------------------------------------------
 #
@@ -292,7 +293,8 @@ function portable_construct(::Type{MessageStore}, d::NamedTuple)
 end
 
 # An accelerated schedule with its memory for the store that is saved with it: the next sweep mixes the last ones.
-struct _AndersonState{S<:AndersonSchedule}
+# A schedule only so that another one can hold it, until `_attach`.
+struct _AndersonState{S<:AndersonSchedule} <: AbstractSchedule
     schedule::S
     memory::_AndersonMemory{Float64}
 end
@@ -309,8 +311,11 @@ end
 # --- What belongs to the graph ---------------------------------------------------------
 
 # `f(x)` for every schedule and store in a tree of plain data
-_map_parts(f, @nospecialize(x)) = x isa NamedTuple ? NamedTuple{keys(x)}(Tuple(Any[_map_parts(f, y) for y in values(x)])) :
-    x isa Tuple ? Tuple(Any[_map_parts(f, y) for y in x]) : x isa Vector{Any} ? Any[_map_parts(f, y) for y in x] : f(x)
+function _map_parts(f, @nospecialize(x), depth = 0)
+    depth <= LenticulumCore._LIST_DEPTH || _refuse("a part is nested too deeply, or a list contains itself")
+    map_(ys) = Any[_map_parts(f, y, depth + 1) for y in ys]
+    return x isa NamedTuple ? NamedTuple{keys(x)}(Tuple(map_(values(x)))) : x isa Tuple ? Tuple(map_(x)) : x isa Vector{Any} ? map_(x) : f(x)
+end
 function _find_store(parts)
     stores, accelerated = MessageStore[], false
     _map_parts(x -> (x isa MessageStore && push!(stores, x); accelerated |= x isa Union{AndersonSchedule,_AndersonState}; x), parts)
@@ -320,11 +325,14 @@ end
 
 _detach(x, store) = x
 function _detach(s::AndersonSchedule, store)
+    inner = _detach(s.inner, store)                         # which may have a memory, too
     mem = store === nothing ? nothing : get(s.memory, store, nothing)
+    inner === s.inner || (s = AndersonSchedule(inner; s.m, s.ridge))
     mem === nothing && return s
     mem isa _AndersonMemory{Float64} || _refuse("the AndersonSchedule's memory holds ", eltype(eltype(mem.G)), " numbers; call `empty!(schedule.memory)` before saving")
     return _AndersonState(s, mem)
 end
+
 
 _attach(x, g, store) = x
 _attach(s::AbstractSchedule, g, store) = (_check_tasks(s, tasks(s), g); s)
@@ -402,7 +410,7 @@ train!(m.messages, m.graph, m.ps, m.st; m.schedule, m.rule, m.optimiser_state, s
 
 A part is plain data (numbers, symbols, strings, arrays, tuples, named tuples, `Vector{Any}`), a schedule, a `MessageStore`, an update rule, a belief, a `Xoshiro`, or a value of another registered type
 ([`register_portable!`](@ref LenticulumCore.register_portable!)). Anything else throws a [`PortableError`](@ref LenticulumCore.PortableError) that says why, and no file is written. What is made from the graph, such as the plans of a schedule,
-is not stored and made again. An array that occurs in several places comes back as one array. The AD backend and the data loader are not stored: see `portable.md`.
+is not stored and made again. An array of numbers that occurs in several places comes back as one array; a `Vector{Any}` comes back as a list of its own in each place. The AD backend and the data loader are not stored: see `portable.md`.
 """
 function save_model(path::AbstractString, g, ps, st = (;); parts...)
     named = NamedTuple(parts)

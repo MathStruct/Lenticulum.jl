@@ -9,6 +9,7 @@
 > ([[L-SPEC-004 Algebraic Factors Toric and Grassmannian]]).
 
 > Sources: Zhang, *Attention Is Not What You Need*, arXiv:2512.19428v1, 2025 (§3.2 for the layer, §6.4 for the limitations); Edelman, Arias & Smith, *The Geometry of Algorithms with Orthogonality Constraints*, SIAM J. Matrix Anal. Appl. 20(2), 1998; the facts about $\Lambda^2$ and the Plücker relations are standard multilinear algebra, derived below; the comparison with attention and the uses in Lenticulum are original to this vault; code: `lib/AlgebraicFactors.jl/src/plucker.jl`, `lib/AlgebraicFactors.jl/src/polyfit.jl`, `veronese.jl`, `lib/AlgebraicFactors.jl/test/runtests.jl`, `test/polynomial.jl` (forward map, moments, quadrics and real Klein nullspace fits).
+> tests: see the linked derivations and sources. Independent verification remains open under Q62.
 >
 > Bibliography: [[Bibliography#^zhang2025attention|Zhang 2025]] · [[Bibliography#^edelman1998geometry|Edelman et al. 1998]]
 >
@@ -41,8 +42,7 @@ Write $p = z \wedge w \in \Lambda^2\mathbb R^r$, with coordinates $p_{ij}$ for $
 2. **Only the plane matters.** $(az + bw)\wedge(cz + dw) = (ad - bc)\, z\wedge w$. So $p$ depends on the
    pair only through the plane it spans and its oriented area. For $p \ne 0$, $p/\lVert p\rVert$ depends
    only on the **oriented** plane ($\pm$ are its two orientations); the paper's
-   $p/\max(\lVert p\rVert, \varepsilon)$ has this reading only when $\lVert p\rVert \ge \varepsilon$. This is the $GL_2$ gauge of
-   [[The Parameter is a Grassmannian]], with $k = 2$.
+   $p/\max(\lVert p\rVert,\varepsilon)$ has this reading only above the floor. A negative determinant reverses orientation. Only after identifying signs as well do we recover the unoriented plane of [[The Parameter is a Grassmannian]].
 3. **Linear maps.** $(Az)\wedge(Aw) = (\Lambda^2 A)(z\wedge w)$. A change of basis in the reduced space
    acts linearly on $p$. Away from the $\varepsilon$ floor, a conformal $A = cQ$ ($c > 0$, $Q$ orthogonal)
    gives $\hat p \mapsto (\Lambda^2 Q)\hat p$, which $W_{\text{plü}}$ can absorb; a general $A$ adds a direction-dependent

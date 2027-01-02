@@ -37,6 +37,35 @@ end
         end
         push!(paths, path); push!(expected, whole)
     end
+    @testset "the memories of an AndersonSchedule" begin            # L-025-323
+        g = PortableTrainings.gaussian_graph(Xoshiro(4), Float64, 5; loops = 3, dims = fill(2, 5))
+        ps, st = LuxCore.initialparameters(Xoshiro(1), g), LuxCore.initialstates(Xoshiro(1), g)
+        sweeps(store, g, s, n) = foreach(_ -> Mycelium.sweep!(store, g, s, ps, st), 1:n)
+        data(mem) = (mem.layout, mem.w, mem.X, mem.G, mem.restarts)
+        means(store) = [(m.belief.η, m.belief.Λ) for m in store.to_factor if m !== nothing]
+        again(s, store) = (save_model(joinpath(dir, "memory"), g, ps, st; schedule = s, messages = store); load_model(joinpath(dir, "memory")))
+        # one within another: both have a memory, and both go on
+        s, store = AndersonSchedule(AndersonSchedule(flooding_schedule(g); m = 3); m = 2), MessageStore(g)
+        sweeps(store, g, s, 8)
+        m = again(s, store)
+        for (new, old) in ((m.schedule, s), (m.schedule.inner, s.inner))
+            @test !isempty(old.memory[store].X) && isequal(data(new.memory[m.messages]), data(old.memory[store]))
+        end
+        forgets = AndersonSchedule(AndersonSchedule(flooding_schedule(g); m = 3); m = 2)     # the same with an empty inner memory
+        store2 = again(s, store).messages
+        forgets.memory[store2] = deepcopy(s.memory[store])
+        sweeps(store, g, s, 3); sweeps(m.messages, m.graph, m.schedule, 3); sweeps(store2, g, forgets, 3)
+        @test isequal(means(m.messages), means(store)) && !isequal(means(store2), means(store))
+        # a message that cannot be mixed empties the memory, and the state can still be stored
+        s, store = AndersonSchedule(flooding_schedule(g); m = 2), MessageStore(g)
+        sweeps(store, g, s, 8)
+        @test !isempty(s.memory[store].X)
+        pin!(store, g, first(g.variables).name, [0.5, 0.5])
+        sweeps(store, g, s, 2)
+        @test isempty(s.memory[store].layout) && isempty(s.memory[store].w)
+        m = again(s, store)
+        @test isequal(data(m.schedule.memory[m.messages]), data(s.memory[store]))
+    end
     @testset "refused, with the reason" begin
         function saving(f; parts...)
             b = GraphBuilder(); variable!(b, :x, 1); factor!(b, :f, f); connect!(b, :f, :in, :x)

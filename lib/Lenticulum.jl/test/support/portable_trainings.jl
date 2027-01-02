@@ -173,7 +173,7 @@ bits(x::Union{Tuple,NamedTuple}) = (keys(x), map(bits, values(x))...)
 bits(x) = x
 function outcome(m, steps)
     m, Fs = go_on(m, steps)
-    return (; ps = bits(m.ps), st = bits(m.st), optimiser_state = bits(m.optimiser_state), Fs = bits(Tuple(Fs)), rng = haskey(m, :rng) ? (m.rng.s0, m.rng.s1, m.rng.s2, m.rng.s3) : nothing)
+    return (; ps = bits(m.ps), st = bits(m.st), optimiser_state = bits(m.optimiser_state), Fs = bits(Tuple(Fs)), rng = haskey(m, :rng) ? (m.rng.s0, m.rng.s1, m.rng.s2, m.rng.s3, m.rng.s4) : nothing)
 end
 
 # The file `fixtures/training2.safetensors`, a training in format 2 with what its next steps gave. Write it once per format, not to make a test pass:

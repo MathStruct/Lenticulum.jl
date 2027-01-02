@@ -113,6 +113,7 @@ portable_refusal(x) = nothing
 
 const _JObject = Vector{Pair{String,Any}}
 const _JSON_DEPTH = 200
+const _LIST_DEPTH = _JSON_DEPTH ÷ 2          # a list takes two levels of JSON
 
 _write_json(io::IO, ::Nothing) = print(io, "null")
 _write_json(io::IO, x::Union{Bool,Int}) = print(io, x)
@@ -275,10 +276,11 @@ struct _PortableWriter
     owned::Set{String}              # the names of the arrays there that an object keeps for itself
     objects::IdDict{Any,String}     # the mutable objects written so far, and where
     tree::Bool                      # whether this is outside the factor
+    lists::Int                      # how many lists this is inside of
     share::Bool                     # whether arrays may be shared here: in the trees, and in the arguments that `portable_shared` names
 end
-_PortableWriter() = _PortableWriter(Dict{String,Array}(), Dict{String,AbstractArray}(), IdDict{Any,String}(), Set{String}(), Set{String}(), IdDict{Any,String}(), false, false)
-_writer(w::_PortableWriter, tree::Bool, share::Bool) = _PortableWriter(w.arrays, w.views, w.shared, w.trees, w.owned, w.objects, tree, share)
+_PortableWriter() = _PortableWriter(Dict{String,Array}(), Dict{String,AbstractArray}(), IdDict{Any,String}(), Set{String}(), Set{String}(), IdDict{Any,String}(), false, 0, false)
+_writer(w::_PortableWriter, tree::Bool, share::Bool, lists = w.lists) = _PortableWriter(w.arrays, w.views, w.shared, w.trees, w.owned, w.objects, tree, lists, share)
 
 _tagged(pairs::Pair...) = _JObject(collect(Pair{String,Any}, pairs))
 
@@ -297,7 +299,11 @@ function _encode(w, @nospecialize(x::Tuple), at)
     return _tagged("tuple" => out)
 end
 # a list of unlike things; its elements are not part of any type, so it may be long
-_encode(w, x::Vector{Any}, at) = _tagged("list" => Any[_encode(w, y, "$at/$i") for (i, y) in enumerate(x)])
+function _encode(w, x::Vector{Any}, at)
+    w.lists < _LIST_DEPTH || _refuse(first(at, 40), "… is nested too deeply, or a list contains itself")
+    inner = _writer(w, w.tree, w.share, w.lists + 1)
+    return _tagged("list" => Any[_encode(inner, y, "$at/$i") for (i, y) in enumerate(x)])
+end
 function _encode(w, @nospecialize(x::NamedTuple), at)
     out = _JObject()
     for k in keys(x)
