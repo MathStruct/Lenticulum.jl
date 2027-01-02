@@ -27,6 +27,7 @@ Concept notes: [[Factor Graphs]], [[Everything is a Factor]], [[Messages are Inv
 | `free_energy.jl` | [[free_energy]] | counting numbers, Bethe, the graded energy |
 | `factors.jl` | [[factors]] | data, priors, losses, optimisers, relays |
 | `gaussian.jl` | [[lib/Mycelium.jl/src/gaussian|gaussian]] | the Gaussian rules: pooling by addition, densities, entropy, damping, products |
+| `portable.jl` | `portable.md` | graphs, schedules and messages in files: `save_model`, `load_model` |
 
 ## Dependencies
 
