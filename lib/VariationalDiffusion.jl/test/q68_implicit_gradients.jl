@@ -137,7 +137,8 @@ function q68_errors(g, inst)
          q68_error(reduce(vcat, [vec(g.ps[k]) for k in leaves]), reduce(vcat, [vec(e[k]) for k in leaves]))
     return max(q68_error(g.z₀, e.z₀), q68_error(g.ρ[1:Q68_NF], e.ρ), ps)
 end
-# `(error, outcome)`: outcome is :ok, :warned, or why there is no gradient (:notconverged, :unstable, :singular).
+# `(error, outcome)`: outcome is :ok, :warned, or why there is no gradient (:notconverged, :unstable, :singular, or
+# :far, a root too far off for a gradient, Q70).
 # With `solve` the answer comes from `implicit_infer`, else it is the exact root rounded, which isolates the adjoint.
 function q68_run(inst, ad, ls, ::Type{T}; solve::Bool, kw...) where {T}
     m, ps = q68_relation(inst.kind, ad, inst.q[(:S, :c, :V, :b, :W)], T)
@@ -150,7 +151,8 @@ function q68_run(inst, ad, ls, ::Type{T}; solve::Bool, kw...) where {T}
         with_logger(() -> implicit_pullback(m, sol, inst.q.z₀, ρ, inst.z̄, ps, NamedTuple(); linsolve = ls), logger)
     catch e
         e isa ArgumentError || rethrow()
-        return (Inf, occursin("singular or nearly so", e.msg) ? :singular : occursin("unstable root", e.msg) ? :unstable : rethrow())
+        return (Inf, occursin("singular or nearly so", e.msg) ? :singular : occursin("unstable root", e.msg) ? :unstable :
+                     occursin("not close enough to a root", e.msg) ? :far : rethrow())
     end
     @assert eltype(g.z₀) === T
     return (q68_errors(g, inst), isempty(logger.logs) ? :ok : :warned)
@@ -199,7 +201,8 @@ function q68_clamp_derivative(layer, c; start, linsolve = DenseSolve(), kw...)
         return (isempty(logger.logs) ? :ok : :warned, sol.z[1], g.z₀[3])
     catch e
         e isa ArgumentError || rethrow()
-        for (key, outcome) in ("singular or nearly so" => :singular, "unstable root" => :unstable, "non-converged" => :notconverged)
+        for (key, outcome) in ("singular or nearly so" => :singular, "unstable root" => :unstable, "non-converged" => :notconverged,
+                               "not close enough to a root" => :far)
             occursin(key, e.msg) && return (outcome, sol.z[1], NaN)
         end
         rethrow()
@@ -294,14 +297,14 @@ end
         end
         @test first(derivative(-1e-2)) === :notconverged                      # no root
         solver == "dense" && @test first(derivative(0.0; start = 0.0)) === :singular       # exactly at the fold
-        # Known limit. Within the residual tolerance of the fold a converged, stable answer need not be near a root, and
-        # nothing says so: at c = 1e-10 the derivative is wrong by more than 10 %, at c = 0 it is infinite, and at c = -1e-10
-        # there is no root at all. Each returns a number without a warning. A tighter `tol` moves the limit.
-        sound((outcome, _, dz), exact) = outcome !== :ok || isapprox(dz, exact; rtol = 1e-1)
-        @test_broken sound(derivative(1e-10), 1 / (2sqrt(1e-10)))
-        @test_broken sound(derivative(0.0), Inf)
-        @test_broken sound(derivative(-1e-10), NaN)
-        @test sound(derivative(1e-10; tol = 1e-15), 1 / (2sqrt(1e-10)))
+        # Within the residual tolerance of the fold a converged, stable answer need not be near a root: at c = 1e-10 the derivative is wrong by more
+        # than 10 %, at c = 0 it is infinite, and at c = -1e-10 there is no root at all. The solution says nothing of it; the pullback refuses (Q70).
+        for c in (1e-10, 0.0, -1e-10)
+            @test first(derivative(c)) === :far
+        end
+        outcome, _, dz = derivative(1e-10; tol = 1e-15)
+        @test outcome === :ok
+        @test dz ≈ 1 / (2sqrt(1e-10)) rtol = 1e-1
         @test first(derivative(-1e-10; tol = 1e-15)) === :notconverged
     end
 
@@ -317,17 +320,19 @@ end
         @test (z₊ - z₋) / 0.2 > 5max(d₊, d₋)
     end
 
-    @testset "known limits of the diagnostics" begin
+    @testset "wrong gradients are not returned silently (Q70)" begin
         # Without a backend J_FF carries the error of the differences, but the singularity test compares cond₁ with the
-        # machine epsilon: at κ = 1e11 the gradient has no correct digit and is returned without a warning.
+        # machine epsilon: at κ = 1e11 the gradient has no correct digit. The differences at the Newton point show it.
         if Q68_SLOW
             runs = [q68_run(q68_instance(Xoshiro(s), :field, 1e11, Float64; bend = 0), nothing, DenseSolve(), Float64; solve = false) for s in 1:6]
-            @test_broken all(((e, outcome),) -> outcome !== :ok || e < 0.1, runs)
+            @test all(((e, outcome),) -> outcome !== :ok || e < 0.1, runs)
         end
-        # A curved relation at κ = 1e4, solved to the default tolerance: converged, stable, no warning, and wrong in the
-        # second digit. The same with tol = 1e-14 is right to 1e-5.
+        # A curved relation at κ = 1e4, solved to the default tolerance: converged, stable, and wrong in the
+        # second digit, with a warning. The same with tol = 1e-14 is right to 1e-5.
         inst = [q68_instance(Xoshiro(s), :energy, 1e4, Float64) for s in 1:6]
-        @test_broken all(i -> (r = q68_run(i, AutoZygote(), DenseSolve(), Float64; solve = true); r[2] !== :ok || r[1] < 1e-2), inst)
+        runs = [q68_run(i, AutoZygote(), DenseSolve(), Float64; solve = true) for i in inst]
+        @test all(((e, outcome),) -> outcome !== :ok || e < 1e-2, runs)
+        @test any(((e, outcome),) -> outcome === :warned && e > 1e-2, runs)
         @test all(i -> q68_run(i, AutoZygote(), DenseSolve(), Float64; solve = true, tol = 1e-14)[1] < 1e-5, inst)
     end
 end
@@ -354,9 +359,9 @@ Q68_SLOW && @testset "Q68 sweep: $T, $kind, $(bend == 1 ? "curved" : "linear")" 
             bound = mode === :adjoint ? q68_adjoint_bound(ad, κ, T) : q68_solve_bound(ad, κ, T, tol, bend)
             bound < 0.1 && mode !== :tight && @test length(solved) == length(is)
             bound < 0.1 && @test all(<(bound), solved)
-            # at κ ε ≥ 1e-1 the dense solver refuses and a Krylov solver warns, if J_FF is as good as the arithmetic
+            # at κ ε ≥ 1e-1 the dense solver refuses and a Krylov solver warns or finds the root too far off, if J_FF is as good as the arithmetic
             κ * eps(T) >= 1e-1 && ad !== nothing &&
-                @test all(r -> r[2] === (ls isa DenseSolve ? :singular : :warned), runs)
+                @test all(r -> ls isa DenseSolve ? r[2] === :singular : r[2] in (:warned, :far), runs)
         end
         push!(lines, string(rpad("$name, $solver, $mode", 58), join(rpad.(cells, 10))))
     end

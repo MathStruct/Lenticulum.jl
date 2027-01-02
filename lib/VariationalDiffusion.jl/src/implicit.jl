@@ -624,17 +624,17 @@ end
 # second Jacobian. The rounding of r and, without an AD backend, that of the differences in J(z) and J(z⁺) enter in the same way. It cannot see an error
 # that both points share. Measured against the alternatives in `implicit.md` ("The root behind a gradient"). `solve` and `solve_t` apply J⁻¹ and J⁻ᵀ.
 function _adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, solve, solve_t)
-    primal = LenticulumCore.stop_gradient
-    λ, b = primal(λ), primal(b)
+    # an estimate, not differentiated: duals in the query, the parameters or the seed are stripped
+    z, z₀, ρ, b, λ, ps, U = map(LenticulumCore.stop_gradient, (z, z₀, ρ, b, λ, ps, U))
     size_λ = norm(λ)
     iszero(size_λ) && return size_λ
     free = .!isinf.(ρ)
-    r = primal(first(implicit_residual(m, z, z₀, ρ, ps, st)))[free]
-    z⁺ = float.(primal(z))
-    z⁺[free] .-= solve(r)
+    r, = implicit_residual(m, z, z₀, ρ, ps, st)
+    z⁺ = float.(z)
+    z⁺[free] .-= solve(r[free])
     u = fill!(similar(z⁺, eltype(λ)), 0)
     u[free] .= λ
-    q = b .- primal(prior_vjp(m, z⁺, u, ps, st))[free] .- primal(ρ[free]) .^ 2 .* λ
+    q = b .- prior_vjp(m, z⁺, u, ps, st)[free] .- ρ[free] .^ 2 .* λ
     U === nothing || (q = q .- U * (U' * q))
     return norm(solve_t(q)) / size_λ
 end
