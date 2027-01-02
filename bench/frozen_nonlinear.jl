@@ -17,7 +17,7 @@
 # THE CRITERIA were written before the runs: "Exchanging Beliefs Between Frozen Models" §8.
 #
 #   julia -t 4 --project=bench bench/frozen_nonlinear.jl
-# LENTICULUM_SMOKE=true: smaller. SEEDS=101:102: other worlds; the sizes below were chosen on worlds 101 and up.
+# LENTICULUM_SMOKE=true: smaller. SEEDS=101:102: other worlds; the sizes below were chosen on worlds 1, 101 and 102.
 using LinearAlgebra: BLAS, Diagonal, I, Symmetric, cholesky, inv, isposdef, logdet, mul!
 using LenticulumCore: CategoricalBelief
 using Mycelium
@@ -26,13 +26,13 @@ using Random: Xoshiro
 using Statistics: mean, median
 
 const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
-const SEEDS = haskey(ENV, "SEEDS") ? (:)(parse.(Int, split(ENV["SEEDS"], ":"))...) : (SMOKE ? (1:1) : (1:8))
+const SEEDS = haskey(ENV, "SEEDS") ? (:)(parse.(Int, split(ENV["SEEDS"], ":"))...) : (SMOKE ? (1:1) : (11:18))
 const VIEW = 6
 const HALVES = (1:3, 4:6)
 const ALL = 1:VIEW
 const CORR, SWIRL, NOISE = 0.95, 60.0, 0.6                     # c, ω in degrees per unit of |s|, noise of the views
 const TEST = SMOKE ? 500 : 4000
-const KS = SMOKE ? (1, 4) : (1, 2, 4, 8, 16)
+const KS = SMOKE ? (1, 4) : (1, 2, 4, 8)
 # mean and spread of s for the entities of A; the pairs have (0, 1)
 const SHIFTS = (none = (0.0, 1.0), wide = (1.0, 1.5), narrow = (0.0, 0.6))
 
@@ -106,7 +106,7 @@ function gaussians(X, M, v, dims)
     return -D ./ 2v .- length(dims) * log(2π * v) / 2
 end
 "Exact log densities for pairs of views, by a grid over (s, t): the four conditionals, and the marginals they are compared with."
-function truth(w, X, Y; n = SMOKE ? 31 : 41, reach = 4.2)
+function truth(w, X, Y; n = SMOKE ? 41 : 61, reach = SMOKE ? 4.2 : 5.0)
     G, p = nodes(n, reach)
     J = exp.(gaussians(swirl(G), G, 1 - CORR^2, 1:2))          # s × t
     J .= p .* J ./ sum(J; dims = 2)
@@ -139,7 +139,7 @@ function residuals(R, X, M, v)
     return (D, var)
 end
 "Maximum likelihood for the decoder, with the code summed over the nodes. Of three short starts the best goes on."
-function train_decoder(rng, X; steps = SMOKE ? 300 : 3000, batch = 500)
+function train_decoder(rng, X; steps = SMOKE ? 300 : 2000, batch = 500)
     N = size(X, 2)
     function climb(f, o, v, todo, decay)
         for k in 1:todo
@@ -214,8 +214,11 @@ end
 divided(L, bridge) = L .- LOGPRIOR'
 undivided(L, bridge) = L
 by_bridge(L, bridge) = L .- log.(bridge)'
-"Without the encoder: the exact evidence under the decoder."
-exact_evidence(m, X, seen = (true, true)) = decode(m, X, reduce(vcat, [collect(h) for (h, s) in zip(HALVES, seen) if s]))
+"Without the encoder: the exact posterior under the decoder and the prior of the model."
+function exact_posterior(m, X, seen = (true, true))
+    L = decode(m, X, reduce(vcat, [collect(h) for (h, s) in zip(HALVES, seen) if s])) .+ LOGPRIOR'
+    return L .- logsumexp(L)
+end
 
 # ── the bridge ───────────────────────────────────────────────────────────────────────────────────
 struct Bridge
@@ -366,12 +369,15 @@ struct Setting
     best::Vector{Float64}
 end
 const LAB = SMOKE ? 2000 : 10_000                              # unpaired views for each model
-function setting(seed, shift)
+"The world, fresh pairs and the exact answers: the same for every population of A."
+function test_set(seed)
     w = world(seed)
+    X, Y = pairs_of(w, Xoshiro(50_000 + seed), TEST)
+    return (w, X, Y, truth(w, X, Y))
+end
+function setting((w, X, Y, t), seed, shift)
     A = train(Xoshiro(10_000 + seed), view_x(w, Xoshiro(20_000 + seed), LAB, SHIFTS[shift]))
     B = train(Xoshiro(30_000 + seed), view_y(w, Xoshiro(40_000 + seed), LAB))
-    X, Y = pairs_of(w, Xoshiro(50_000 + seed), TEST)
-    t = truth(w, X, Y)
     return Setting(w, A, B, X, Y, t.alone, [mean(e .- a) / log(2) for (e, a) in zip(t.exact, t.alone)])
 end
 "Gain in bits over the exact answer that ignores the other view; `of` are the questions that were answered."
@@ -400,20 +406,23 @@ function compose(s::Setting, seed, N; extra = true, joint = true)
         # the mistake made from the start: the bridge is fitted with the posteriors as well
         r["naive product, bridge fitted so"] = gains(s, answers(a, b, table(fit_checked(rng, pa, pb)), undivided))
     end
+    # the same without the encoders, which shows the mistakes with a prior apart from the errors of the encoders
+    exactly(m, v) = side(m, v; inference = exact_posterior)
+    ga, gb = exactly(s.A, s.X), exactly(s.B, s.Y)
+    exact = fit_checked(rng, divided(exact_posterior(s.A, x), 0), divided(exact_posterior(s.B, y), 0))
+    for (name, use) in (("frozen, no encoder", divided), ("… naive product", undivided), ("… divided by the bridge's prior", by_bridge))
+        r[name] = gains(s, answers(ga, gb, table(exact), use))
+    end
     if joint
-        ga, gb = side(s.A, s.X; inference = exact_evidence), side(s.B, s.Y; inference = exact_evidence)
-        same(L, _) = L
-        exact = fit_checked(rng, exact_evidence(s.A, x), exact_evidence(s.B, y))
-        r["frozen, no encoder"] = gains(s, answers(ga, gb, table(exact), same))
         A2, B2, b2 = retrain(s.A, s.B, exact, x, y)
-        r["retrained jointly"] = gains(s, answers(side(A2, s.X; inference = exact_evidence), side(B2, s.Y; inference = exact_evidence), table(b2), same))
+        r["retrained jointly"] = gains(s, answers(exactly(A2, s.X), exactly(B2, s.Y), table(b2), divided))
         # the pairs alone: both models, the bridge and the joint training from them
         A3, v3 = train_decoder(rng, x; steps = SMOKE ? 100 : 1000)
         B3, u3 = train_decoder(rng, y; steps = SMOKE ? 100 : 1000)
         A3, B3 = Model(A3, v3, s.A.encoder, s.A.turn), Model(B3, u3, s.B.encoder, s.B.turn)
-        b3 = fit_checked(rng, exact_evidence(A3, x), exact_evidence(B3, y))
+        b3 = fit_checked(rng, divided(exact_posterior(A3, x), 0), divided(exact_posterior(B3, y), 0))
         A3, B3, b3 = retrain(A3, B3, b3, x, y)
-        r["joint model, pairs alone"] = gains(s, answers(side(A3, s.X; inference = exact_evidence), side(B3, s.Y; inference = exact_evidence), table(b3), same))
+        r["joint model, pairs alone"] = gains(s, answers(exactly(A3, s.X), exactly(B3, s.Y), table(b3), divided))
     end
     return (r, bridge)
 end
@@ -437,19 +446,19 @@ declarations; `infer!` gives the belief of v, which must be the one of `answers`
 function declared(s::Setting, bridge)
     T = table(bridge)
     π, ρ = vec(sum(T; dims = 2)), vec(sum(T; dims = 1))
-    category(p) = CategoricalBelief(log.(p))
-    a, π_, ρ_ = category(PRIOR), category(π), category(ρ)
+    a, π_, ρ_ = CategoricalBelief(PRIOR), CategoricalBelief(π), CategoricalBelief(ρ)
     pa, pb = posterior(s.A, s.X[:, 1:1]), posterior(s.B, s.Y[:, 1:1], (true, false))
     say(meaning, code, prior, evidence) = Provenance(meaning; coordinates = code, reference = :counting, prior, evidence)
     targets = (u = say(:posterior, :A, π_, nothing), v = say(:posterior, :B, ρ_, nothing))
     joint = (u = say(:posterior, :A, π_, ()), v = say(:posterior, :B, ρ_, ()))
     shows(m, code, e) = (code = say(m, code, a, (e,)),)
+    hides(code, e) = (code = Provenance(:posterior; coordinates = code, reference = :counting, evidence = (e,)),)
     off = 0.0
     function report(use, A, link, B; targets = targets, coupling = log.(T))
         g = GraphBuilder()
         variable!(g, :u); variable!(g, :v)
         for (name, var, L) in ((:A, :u, use(pa, π)), (:B, :v, use(pb, ρ)))
-            factor!(g, name, PriorFactor(:code, CategoricalBelief(vec(L)), _ -> 0.0))
+            factor!(g, name, PriorFactor(:code, CategoricalBelief(vec(peak(L))), _ -> 0.0))
             connect!(g, name, :code, var; direction = Emitting())
         end
         factor!(g, :bridge, TableFactor((u = length(π), v = length(ρ)), coupling))
@@ -471,11 +480,11 @@ function declared(s::Setting, bridge)
     reports = ["divided by the own prior" => report(divided, right...),
                "naive product" => report(undivided, naive...),
                "naive product, no target" => report(undivided, naive...; targets = (;)),
-               "naive product, prior not declared" => report(undivided, (code = Provenance(:posterior; coordinates = :A, reference = :counting, evidence = (:x,)),), joint, naive[3]),
+               "naive product, prior not declared" => report(undivided, hides(:A, :x), joint, hides(:B, :y1)),
                "divided by the bridge's prior" => report(by_bridge, naive[1], conditional, naive[3]),
                "the same, declared as a likelihood" => report(by_bridge, false_name...),
                "code of A turned, old bridge" => report(divided, other_code...)]
-    return (reports, off, maximum(abs, log.(π ./ PRIOR) .- mean(log.(π ./ PRIOR))))
+    return (reports, off)
 end
 const PROPERTIES = (:message_meaning, :coordinates, :reference_measure, :priors_agree, :prior_counted_once, :prior_support, :stable_conditionals, :evidence_distinct,
                     :conditional_independence, :acyclic_interfaces)
@@ -499,8 +508,8 @@ function checks()
     end
     w = world(1)
     X, Y = pairs_of(w, rng, 200)
-    t, fine = truth(w, X, Y), truth(w, X, Y; n = 61, reach = 5.0)
-    grid = maximum(maximum(abs, p .- q) for (p, q) in zip((t.exact..., t.alone...), (fine.exact..., fine.alone...)))
+    t, fine = truth(w, X, Y), truth(w, X, Y; n = SMOKE ? 61 : 81, reach = 5.0)
+    grid = maximum(mean(abs, p .- q) for (p, q) in zip((t.exact..., t.alone...), (fine.exact..., fine.alone...)))
     @assert worst < 1e-6
     return (worst, grid)
 end
@@ -517,10 +526,10 @@ function show_rows(runs, names)
     end
 end
 "In how many worlds the first is better than the second, for the four questions."
-wins(runs, a, b) = join([count(r -> r[a][q] > r[b][q], runs) for q in 1:4], ", ")
+wins(runs, a, b) = join([any(r -> isnan(r[b][q]), runs) ? "–" : string(count(r -> r[a][q] > r[b][q], runs)) for q in 1:4], ", ")
 
-function job(seed, shift, Ns)
-    s = setting(seed, shift)
+function job(test, seed, shift, Ns)
+    s = setting(test, seed, shift)
     before = hash((s.A.decoder.p, s.A.encoder.p, s.A.noise, s.B.decoder.p, s.B.encoder.p, s.B.noise))
     main = shift === :wide
     out = Dict{Any,Any}()
@@ -537,14 +546,15 @@ end
 function main()
     BLAS.set_num_threads(1)
     gradient, grid = checks()
-    @printf("0. gradients against differences: %.1e; log densities of the truth against a finer grid: %.1e\n", gradient, grid)
+    @printf("0. gradients against differences: %.1e; log densities of the truth against a finer grid, mean: %.1e\n", gradient, grid)
     Ns = SMOKE ? (100, 1000) : (30, 100, 300, 1000, 3000)
     jobs = [(s, k) for k in (:wide, :none, :narrow) for s in SEEDS]
+    tests = Dict(zip(SEEDS, fetch.([Threads.@spawn test_set(s) for s in SEEDS])))
     found = Vector{Any}(undef, length(jobs))
     queue = Channel{Int}(length(jobs)); foreach(j -> put!(queue, j), eachindex(jobs)); close(queue)
     @sync for _ in 1:Threads.nthreads(), j in (queue,)
         Threads.@spawn for k in j
-            t = @elapsed found[k] = job(jobs[k]..., Ns)
+            t = @elapsed found[k] = job(tests[jobs[k][1]], jobs[k]..., Ns)
             @printf(stderr, "world %d, %s: %.0f s\n", jobs[k]..., t)
         end
     end
@@ -552,7 +562,7 @@ function main()
     println("Gain in bits over the exact answer that ignores the other view: median (smallest and largest) over $(length(SEEDS)) worlds")
     println("   ", rpad("", 34), join(rpad.("  " .* QUERIES, 26)))
     println("1. the entities of A spread wider and off centre, by the number of pairs")
-    everywhere = ("frozen, bridge", "frozen, no encoder", "retrained jointly", "joint model, pairs alone", "shuffled pairs", "recipient alone", "sender alone", "naive product",
+    everywhere = ("frozen, bridge", "frozen, no encoder", "… naive product", "… divided by the bridge's prior", "retrained jointly", "joint model, pairs alone", "shuffled pairs", "recipient alone", "sender alone", "naive product",
                   "divided by the bridge's prior")
     for N in Ns
         r = of(:wide, N)
@@ -566,9 +576,11 @@ function main()
     for shift in keys(SHIFTS)
         r = of(shift, 1000)
         println("  $shift: centre and spread ", SHIFTS[shift])
-        show_rows(r, ("best possible", "frozen, bridge", "divided by the bridge's prior", "naive product", "naive product, bridge fitted so", "one Gaussian", "shuffled pairs"))
+        show_rows(r, ("best possible", "frozen, bridge", "divided by the bridge's prior", "naive product", "naive product, bridge fitted so", "one Gaussian", "shuffled pairs",
+                      "frozen, no encoder", "… naive product", "… divided by the bridge's prior"))
         println("     worlds in which the own prior beats that of the bridge: ", wins(r, "frozen, bridge", "divided by the bridge's prior"), "; the naive product: ", wins(r, "frozen, bridge", "naive product"),
                 "; the naive product with a bridge fitted so: ", wins(r, "frozen, bridge", "naive product, bridge fitted so"))
+        println("     … without the encoders, the own prior beats that of the bridge: ", wins(r, "frozen, no encoder", "… divided by the bridge's prior"), "; the naive product: ", wins(r, "frozen, no encoder", "… naive product"))
     end
     println("3. private codes turned by 70° and -35°, 1000 pairs, all populations")
     r = reduce(vcat, [of(k, 1000) for k in keys(SHIFTS)])
@@ -578,14 +590,14 @@ function main()
         d = [maximum(abs, q[name] .- q["frozen, bridge"]) for q in r]
         @printf("     %s: a gain changes by %.4f (median of the largest of the four), at most %.4f\n", name, median(d), maximum(d))
     end
-    println("4. check_composition; worlds of ", length(found), " with this answer: violated / unknown / verified or inapplicable")
+    println("4. check_composition on the ", length(found), " compositions with 1000 pairs; a number: only in that many of them; all other properties are verified or inapplicable")
     for k in eachindex(found[1][:declared][1])
         name = found[1][:declared][1][k][1]
         reports = [f[:declared][1][k][2] for f in found]
         println("   ", name)
-        for p in PROPERTIES
-            status = [property_status(q, p) for q in reports]
-            @printf("     %-26s %2d / %2d / %2d\n", p, count(==(:violated), status), count(==(:unknown), status), count(in((:verified, :inapplicable)), status))
+        for status in (:violated, :unknown)
+            n = [p => count(q -> property_status(q, p) === status, reports) for p in PROPERTIES]
+            println("     ", rpad(status, 9), join([c == length(reports) ? "$p" : "$p ($c)" for (p, c) in n if c > 0], ", "))
         end
     end
     off = maximum(f[:declared][2] for f in found)

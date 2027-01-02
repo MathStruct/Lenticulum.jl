@@ -242,4 +242,24 @@ By the number of pairs:
 
 **Not covered.** The direction from $y$ to $x$, states of more than two dimensions, the choice of $K$ from data, models that are wrong about their own view, and states of learned nonlinear models.
 
+## 8. Frozen nonlinear models (F64)
+
+Sections 6 and 7 used models that fit their own view exactly and, in §7, linear ones. Here both views are nonlinear, the models are networks with encoders, and the relation is not Gaussian. Does evidence pass from one frozen model to the other, in both directions, and does it pay beside evidence that the recipient has itself?
+
+**The world.** States $s,t\in\mathbb R^2$ with $s\sim\mathcal N(0,I)$ and $t=cR(\omega|s|)s+\sqrt{1-c^2}\,e$, $c=0.95$, $\omega=60°$ per unit: a swirl. It keeps $t$ standard normal, because a rotation by an angle that depends on $|s|$ only preserves the normal law. So neither view alone shows it. View $x\in\mathbb R^6$ is a random network with eight tanh units of $s$ plus noise, $y$ one of $t$. The exact answers are integrals over a grid of $s$ and $t$.
+
+**The models.** Each has a code in $\mathbb R^2$ with the prior $a=\mathcal N(0,I)$ on a grid of nodes, a decoder network fitted by maximum likelihood to 10000 views of its own, and an encoder network that shows a Gaussian posterior from the whole view or half of it. They see no pairs. The entities of A come from the population of the pairs ("none"), from a wider one off centre ("wide", the main case), or from a narrower one ("narrow"). Then both are frozen. The bridge is a mixture of up to 8 Gaussians over both codes, fitted by EM on $N$ pairs.
+
+**The questions.** $y$ from $x$, $x$ from $y$; and with held-out evidence the second half of $y$ from $x$ and the first half, and the reverse. The gain is in bits over the exact answer that ignores the other view. The best possible gain minus the gain is, up to the sampling error of 4000 fresh pairs, the Kullback-Leibler divergence from the exact answer.
+
+**Criteria, written before the runs** on eight new worlds (11 to 18). The sizes were chosen on other worlds. "Mostly" means in at least 7 of 8 worlds, for each of the questions concerned.
+
+1. *Transfer.* With 1000 pairs the frozen composition has at least half of the best possible gain in both directions, in the median, and a positive one mostly.
+2. *Held-out evidence.* With 1000 pairs the fused answer is mostly better than the recipient alone and than the sender alone.
+3. *The prior.* The own prior divided out is mostly better than the naive product. With the shift it is mostly better than dividing by the prior of the bridge, and without a shift the two differ by less than 0.02 bits in the median.
+4. *Shuffled pairs* leave no gain: at most 0.02 bits in the median.
+5. *Rotation.* After turned codes and a new fit, no gain changes by more than it does from another start of EM alone, in the median, and the old bridge loses its gain.
+6. *Joint retraining.* No prediction. To be reported: for which number of pairs it is better.
+7. *`check_composition`* reports the naive product as violated in every world, and nothing as violated in the right composition.
+
 Related: [[Gluing Models with a Shared Prior]], [[Small Adversarial Cases for Relational Models]], [[Backlog F Families]]
