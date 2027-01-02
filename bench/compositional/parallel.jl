@@ -5,7 +5,7 @@ const PARTS = SMOKE ? (["chain", "singular", "clamp", "f32_chain"], ["width", "w
 let out = output_folder(ARGS), script = joinpath(dirname(@__DIR__), "compositional.jl"), project = dirname(Base.active_project()), size_ = SMOKE ? "smoke" : "full"
     runs = map(PARTS) do part
         log = joinpath(out, join(part, "-") * ".log")
-        cmd = ignorestatus(`$(Base.julia_cmd()) -t 1 --project=$project $script $part --out=$out`)
+        cmd = ignorestatus(`$(Base.julia_cmd()) $(SMOKE ? ["-O1"] : String[]) -t 1 --project=$project $script $part --out=$out`)      # smoke: less compiling
         (; part, log, process = run(pipeline(cmd; stdout = log, stderr = log); wait = false))
     end
     foreach(r -> wait(r.process), runs)

@@ -123,6 +123,9 @@ All on 2026-12-31, after smoke runs and timing single calls, before the first fu
 - `discrete`: `cluster` at $n=4$ runs for two seeds (about ten seconds a run), `columns` at $n=6$ for one (about 45 s a run); the other seeds are
   rows with the status `skipped`.
 
+- Before the same run: the smoke run took 145 s, above its two minutes, mostly compiling. Its processes now run with `-O1` (104 s). The full run
+  is as before, but in four processes instead of three, so no core stays free.
+
 ## Changes after the first runs
 
 All of 2026-12-31, after two smoke runs and four aborted full runs, before the run whose rows are kept. No threshold was changed, and no case was removed.
