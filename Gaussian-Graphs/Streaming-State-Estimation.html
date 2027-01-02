@@ -1,0 +1,409 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Streaming State Estimation · Lenticulum</title><meta name="description" content="benchmark comparison A tracking model that grows by one time step per observation, with sensor dropouts, late readings and a few latent regime switches, answered after every step by a fresh solve, a warm start and edit! of IncrementalInference (T6)."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="Streaming State Estimation · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="benchmark comparison A tracking model that grows by one time step per observation, with sensor dropouts, late readings and a few latent regime switches, answered after every step by a fresh solve, a warm start and edit! of IncrementalInference (T6)."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/Gaussian-Graphs/Streaming-State-Estimation"><link rel="canonical" href="https://mathstruct.org/Lenticulum.jl/Gaussian-Graphs/Streaming-State-Estimation"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/code.BaJq1O0e.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/katex.min.wetRN__o.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/math.CE7yVzOR.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="Gaussian-Graphs/Streaming-State-Estimation"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/Beliefs/">Beliefs</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Acausal-Composition-is-a-Hypergraph-Category">Acausal Composition is a Hypergraph Category</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Belief-Algebra">Belief Algebra</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Benchmark-against-RxInfer">Benchmark against RxInfer</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Bethe-Free-Energy">Bethe Free Energy</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Composing-Optimisers">Composing Optimisers</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Compositional-Benchmark">Compositional Benchmark</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Dynamic-Graphs">Dynamic Graphs</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Errors-of-Approximate-Elimination">Errors of Approximate Elimination</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Everything-is-a-Factor">Everything is a Factor</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Factor-Graphs">Factor Graphs</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Factor-Graphs-and-Schemes">Factor Graphs and Schemes</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Loopy-Message-Passing">Loopy Message Passing</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Messages-are-Inversions">Messages are Inversions</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Polarity-Resolution">Polarity Resolution</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Schedules">Schedules</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/SLAM-and-Sensor-Fusion">SLAM and Sensor Fusion</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Streaming-State-Estimation" aria-current="page">Streaming State Estimation</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/The-Linear-Gaussian-Chain">The Linear Gaussian Chain</a></li><li><a href="/Lenticulum.jl/Gaussian-Graphs/Unusual-Wirings">Unusual Wirings</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><nav class="language-switch" aria-label="Language"><a href="/Lenticulum.jl/Gaussian-Graphs/Streaming-State-Estimation" lang="en" hreflang="en" aria-current="true">English</a><a href="/Lenticulum.jl/Gaussian-Graphs/Streaming-State-Estimation" lang="de" class="missing" title="Diese Seite gibt es noch nicht auf Deutsch.">Deutsch</a><a href="/Lenticulum.jl/Gaussian-Graphs/Streaming-State-Estimation" lang="zh" class="missing" title="本页尚无中文版。">中文</a><small role="status"></small></nav><script type="module" src="/Lenticulum.jl/static/build/LanguageSwitch.astro_astro_type_script_index_0_lang.BNFO0Lx8.js"></script><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a><span aria-current="page">Streaming State Estimation</span></nav><h1 class="article-title">Streaming State Estimation</h1><p class="content-meta"><time datetime="2027-01-02">02 Jan 2027</time>, 8 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/benchmark">benchmark</a></li><li><a class="tag-link" href="/Lenticulum.jl/tags/comparison">comparison</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/benchmark" class="tag-link internal alias" data-slug="tags/benchmark">benchmark</a> <a href="/Lenticulum.jl/tags/comparison" class="tag-link internal alias" data-slug="tags/comparison">comparison</a></p>
+<blockquote>
+<p>A tracking model that grows by one time step per observation, with sensor dropouts, late readings and a few latent
+regime switches, answered after every step by a fresh solve, a warm start and <a href="/Lenticulum.jl/code/Mycelium/edit!" class="internal" data-slug="code/Mycelium/edit!"><code>edit!</code></a> of <a href="/Lenticulum.jl/code/Mycelium/IncrementalInference" class="internal" data-slug="code/Mycelium/IncrementalInference"><code>IncrementalInference</code></a> (T6).
+All agree with an independent Kalman smoother (with regimes: over all assignments). On a 600-step chain, asked for the
+newest state alone, an edit is 8 times faster than a fresh solve; asked for every state, 1.5 times; the warm start is 3
+times slower. With partial sensors and exact mixtures, the regime graphs can almost never be solved (1 of 52 steps);
+with belief propagation, 47 of 52.</p>
+</blockquote>
+<blockquote>
+<p>Sources: original to this repository. code: <code>bench/streaming_state_space.jl</code>; the library’s incremental inference is <code>lib/Mycelium.jl/src/incremental.md</code>.</p>
+</blockquote>
+<h2 id="setup">Setup<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#setup" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<figure data-rehype-pretty-code-figure=""><pre tabindex="0" data-language="sh" data-theme="github-light github-dark"><code data-language="sh" data-theme="github-light github-dark" style="display: grid;"><span data-line=""><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">julia</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --project=bench</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> bench/streaming_state_space.jl</span><span style="--shiki-light:#616A74;--shiki-dark:#7D8590">                          # 6 to 8 min, one thread</span></span>
+<span data-line=""><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LENTICULUM_SMOKE</span><span style="--shiki-light:#C9303F;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">true</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> julia</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --project=bench</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> bench/streaming_state_space.jl</span><span style="--shiki-light:#616A74;--shiki-dark:#7D8590">     # under 1 min</span></span></code></pre></figure>
+<ul>
+<li><strong>Model.</strong> Position and velocity in the plane (4 numbers per step), a position sensor, a velocity sensor every 7th step.
+The position sensor drops out in bursts; some readings arrive up to 20 steps late. 600 steps: 343 plain, 206 in a dropout,
+18 at which the sensor returns, 33 with a late reading.</li>
+<li><strong>Regime variant.</strong> 60 steps, a latent kick of the velocity at steps 10, 20, 30, 40, 50 (up to 32 assignments), and <strong>one
+sensor of the whole state</strong> in place of the two (why: the last section). Solved with exact mixtures
+(<a href="/Lenticulum.jl/code/Lenticulum/LinearConstraintFactor" class="internal" data-slug="code/Lenticulum/LinearConstraintFactor"><code>LinearConstraintFactor</code></a> under <a href="/Lenticulum.jl/code/Mycelium/MixtureReduction" class="internal" data-slug="code/Mycelium/MixtureReduction"><code>MixtureReduction(1024)</code></a>) and with belief propagation (<code>BP</code>), which collapses mixtures.</li>
+<li><strong>Methods.</strong> <em>fresh</em>: empty store, one tree sweep, then the marginals of all states. <em>fresh one</em>: the same sweep, then the
+marginal of the newest state only. <em>warm</em>: <a href="/Lenticulum.jl/code/Mycelium/transfer" class="internal" data-slug="code/Mycelium/transfer"><code>transfer</code></a> of the previous step’s messages, then
+<a href="/Lenticulum.jl/code/Mycelium/ResidualSchedule" class="internal" data-slug="code/Mycelium/ResidualSchedule"><code>ResidualSchedule</code></a> (every 10th step; every 2nd with regimes). <em>edit all</em> and <em>edit one</em>: <a href="/Lenticulum.jl/code/Mycelium/edit!" class="internal" data-slug="code/Mycelium/edit!"><code>edit!</code></a>, asking for every
+state or for the newest one. Each timed call includes building the edited graph. Parameters are tied by key
+(<code>params = :move</code>), so no step compiles anew because of the structure.</li>
+<li><strong>Criterion, written into the script before the first measured run.</strong> Correct: every marginal within <span class="katex" data-tex="10^{-8}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">8</span></span></span></span></span></span></span></span></span></span></span></span> of the
+reference, in posterior standard deviations, and no <code>exact = true</code> with a larger error. Faster: median and 99th percentile
+over the last sixth of the stream at most half of <em>fresh</em>’s, in each of three repetitions.</li>
+<li><strong>Changed after the first results</strong> (review of pull request #319): <em>edit one</em> was compared with <em>fresh</em>, which computes
+the marginals of all states. <em>fresh one</em> was added and <em>edit one</em> is judged against it. The regime tables had judged
+the last third of the stream instead of the last sixth.</li>
+<li><strong>Measured</strong> 2027-01-02, a cloud container (4 cores, Xeon at 2.3 GHz, Julia 1.13.4, one thread). The methods take turns
+on the same stream, in a rotating order. One row per timed call is in <code>bench/results/streaming_state_space.tsv</code>.</li>
+</ul>
+<h2 id="correctness">Correctness<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#correctness" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Marginals are checked after every step in the first repetition; <em>warm</em> at the steps it runs.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>variant</th>
+<th>largest error, all methods</th>
+<th>said <code>exact</code></th>
+<th>said <code>exact</code> and above <span class="katex" data-tex="10^{-8}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">8</span></span></span></span></span></span></span></span></span></span></span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no regimes (592 steps)</td>
+<td><span class="katex" data-tex="6.5\cdot10^{-13}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">13</span></span></span></span></span></span></span></span></span></span></span></span></td>
+<td><em>fresh</em>, <em>fresh one</em> and both edits at every step, <em>warm</em> never</td>
+<td>none</td>
+</tr>
+<tr>
+<td>regimes, exact mixtures (52 steps)</td>
+<td><span class="katex" data-tex="8.8\cdot10^{-14}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">14</span></span></span></span></span></span></span></span></span></span></span></span></td>
+<td>no method, at any step</td>
+<td>none</td>
+</tr>
+<tr>
+<td>regimes, BP (52 steps)</td>
+<td>0.69</td>
+<td>1 or 2 steps (error <span class="katex" data-tex="\le 2\cdot10^{-14}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">14</span></span></span></span></span></span></span></span></span></span></span></span>)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The messages of <em>edit all</em> equal those of <em>fresh</em> bit for bit at every step of all three variants.</li>
+<li>What <em>edit one</em> leaves uncomputed over a stream, asked for at 7 points of the stream (3 with regimes), agrees too.</li>
+<li><strong>Exact but not reported so</strong> (cautious, by rule): <em>warm</em> always, because its schedule is iterated; every method under
+<a href="/Lenticulum.jl/code/Mycelium/MixtureReduction" class="internal" data-slug="code/Mycelium/MixtureReduction"><code>MixtureReduction</code></a>, whatever the component budget.</li>
+<li>BP’s error of 0.69 is on a state or on a regime’s probability; it is reported as not exact.</li>
+<li>The log evidence is not checked.</li>
+</ul>
+<h2 id="latency">Latency<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#latency" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Milliseconds per step, no regimes, three repetitions pooled. Latency grows with the stream, so it is given by window.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>steps</th>
+<th>method</th>
+<th>median</th>
+<th>p95</th>
+<th>p99</th>
+<th>MB allocated (median)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>101–200</td>
+<td>fresh</td>
+<td>22.5</td>
+<td>30.9</td>
+<td>33.2</td>
+<td>23</td>
+</tr>
+<tr>
+<td>101–200</td>
+<td>fresh one</td>
+<td>18.3</td>
+<td>25.0</td>
+<td>26.5</td>
+<td>18</td>
+</tr>
+<tr>
+<td>101–200</td>
+<td>warm</td>
+<td>54</td>
+<td>78</td>
+<td>85</td>
+<td>57</td>
+</tr>
+<tr>
+<td>101–200</td>
+<td>edit all</td>
+<td>14.2</td>
+<td>21.5</td>
+<td>23.3</td>
+<td>13</td>
+</tr>
+<tr>
+<td>101–200</td>
+<td>edit one</td>
+<td>2.5</td>
+<td>3.3</td>
+<td>3.7</td>
+<td>1.4</td>
+</tr>
+<tr>
+<td>501–600</td>
+<td>fresh</td>
+<td>87.6</td>
+<td>95.9</td>
+<td>103</td>
+<td>89</td>
+</tr>
+<tr>
+<td>501–600</td>
+<td>fresh one</td>
+<td>71.1</td>
+<td>78.8</td>
+<td>90.9</td>
+<td>68</td>
+</tr>
+<tr>
+<td>501–600</td>
+<td>warm</td>
+<td>270</td>
+<td>287</td>
+<td>304</td>
+<td>247</td>
+</tr>
+<tr>
+<td>501–600</td>
+<td>edit all</td>
+<td>58.2</td>
+<td>67.4</td>
+<td>72.7</td>
+<td>56</td>
+</tr>
+<tr>
+<td>501–600</td>
+<td>edit one</td>
+<td>8.9</td>
+<td>10.2</td>
+<td>14.0</td>
+<td>4.8</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Criterion, steps 501–600.</strong> <em>edit one</em> against <em>fresh one</em>: met (median 7.95 to 8.14 times, p99 7.4 to 9.8).
+<em>edit all</em> against <em>fresh</em>: not met (1.28 to 1.55). <em>warm</em> against <em>fresh</em>: not met (0.31 to 0.38, that is, slower).</li>
+<li><strong>The ratios depend on the run and the machine.</strong> An earlier run of the same script without <em>fresh one</em>, on a container at
+2.1 GHz, had <em>fresh</em> at 172 ms and <em>edit one</em> at 10.0 ms, 17 times apart; in this run the two are 10 times apart. <em>edit all</em>
+(1.35, here 1.5) and <em>warm</em> (0.30, here 0.33) moved less. A reviewer’s run on a desktop computer had <em>fresh</em> at 121 ms and
+<em>fresh one</em> at 79 ms.</li>
+<li><em>warm</em> computes every message at least once before it can stop, so it cannot be cheaper than a sweep. 5 to 8 of its 30
+samples per window include compilation (1 to 11% of its time; cause not looked into).</li>
+<li><em>edit one</em> computes a median of 5 messages or fewer at every length, and still goes from 1.0 to 8.9 ms: the rest is work
+on the whole graph, as <a href="/Lenticulum.jl/lib/Mycelium.jl/incremental" class="internal" data-slug="lib/Mycelium.jl/incremental">incremental</a> says.</li>
+</ul>
+<p>Median ms by what happened, steps 501–600:</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>method</th>
+<th>plain</th>
+<th>dropout</th>
+<th>return</th>
+<th>late</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fresh</td>
+<td>86.8</td>
+<td>88.2</td>
+<td>90.6</td>
+<td>85.2</td>
+</tr>
+<tr>
+<td>fresh one</td>
+<td>70.2</td>
+<td>71.9</td>
+<td>73.6</td>
+<td>68.5</td>
+</tr>
+<tr>
+<td>edit all</td>
+<td>59.9</td>
+<td>28.8</td>
+<td>62.4</td>
+<td>58.8</td>
+</tr>
+<tr>
+<td>edit one</td>
+<td>8.9</td>
+<td>8.8</td>
+<td>9.4</td>
+<td>8.6</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why <em>edit all</em> gains so little.</strong> A reading changes the backward messages of the whole chain, by less and less, but in
+this model never by nothing. When step 599 is appended, the message from the transition into step <span class="katex" data-tex="t"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> to <span class="katex" data-tex="x_{t-1}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span> changes by:</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>steps back</th>
+<th>1</th>
+<th>3</th>
+<th>10</th>
+<th>30</th>
+<th>100</th>
+<th>200</th>
+<th>589</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>relative change of the precision</td>
+<td>1.3</td>
+<td>0.16</td>
+<td><span class="katex" data-tex="1.5\cdot10^{-3}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span></span></td>
+<td><span class="katex" data-tex="1.4\cdot10^{-9}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">9</span></span></span></span></span></span></span></span></span></span></span></span></td>
+<td><span class="katex" data-tex="4\cdot10^{-16}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span></td>
+<td><span class="katex" data-tex="4\cdot10^{-16}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span></td>
+<td><span class="katex" data-tex="3\cdot10^{-16}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>From about 100 steps back the change is rounding, but the bits differ, so no message is restored and the messages
+towards the past are computed (1876 of the 4338 that a fresh solve computes, median of steps 501–600). A step without a reading changes nothing behind it, and there the restoring works. The 2-dimensional chain
+of <a href="/Lenticulum.jl/lib/Mycelium.jl/incremental" class="internal" data-slug="lib/Mycelium.jl/incremental">incremental</a> stopped after about 300 messages for new data; this one does not.</p>
+<h2 id="with-regimes">With regimes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#with-regimes" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>steps</th>
+<th>method</th>
+<th>median ms, exact mixtures</th>
+<th>p99</th>
+<th>median ms, BP</th>
+<th>p99</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9–20</td>
+<td>fresh</td>
+<td>2.7</td>
+<td>6.2</td>
+<td>1.22</td>
+<td>1.74</td>
+</tr>
+<tr>
+<td>9–20</td>
+<td>fresh one</td>
+<td>2.4</td>
+<td>5.6</td>
+<td>1.13</td>
+<td>1.63</td>
+</tr>
+<tr>
+<td>9–20</td>
+<td>edit all</td>
+<td>2.1</td>
+<td>4.8</td>
+<td>0.97</td>
+<td>1.31</td>
+</tr>
+<tr>
+<td>9–20</td>
+<td>edit one</td>
+<td>0.73</td>
+<td>0.97</td>
+<td>0.50</td>
+<td>0.67</td>
+</tr>
+<tr>
+<td>51–60</td>
+<td>fresh</td>
+<td>20.9</td>
+<td>24.2</td>
+<td>3.03</td>
+<td>3.92</td>
+</tr>
+<tr>
+<td>51–60</td>
+<td>fresh one</td>
+<td>18.5</td>
+<td>23.7</td>
+<td>2.87</td>
+<td>4.04</td>
+</tr>
+<tr>
+<td>51–60</td>
+<td>warm</td>
+<td>30.2</td>
+<td>32.6</td>
+<td>4.18</td>
+<td>4.40</td>
+</tr>
+<tr>
+<td>51–60</td>
+<td>edit all</td>
+<td>4.6</td>
+<td>5.7</td>
+<td>1.04</td>
+<td>1.33</td>
+</tr>
+<tr>
+<td>51–60</td>
+<td>edit one</td>
+<td>1.54</td>
+<td>2.11</td>
+<td>0.82</td>
+<td>1.11</td>
+</tr>
+</tbody>
+</table></div>
+<p>By the criterion both edits are faster over steps 51–60, in both variants (<em>edit one</em> against <em>fresh one</em>: 10 to 12 times
+with exact mixtures, 3.5 with BP). <strong>For <em>edit all</em> this says little:</strong> those 10 steps are all in one dropout, so each
+appends a state without a reading. Where readings arrive (the plain steps, 9–20 and 37–40), <em>edit all</em> takes 2.4 ms and
+<em>fresh</em> 3.0 ms with exact mixtures. The stream’s seed was not chosen for this and was not changed after seeing it.</p>
+<h2 id="memory">Memory<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#memory" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Held objects (<code>Base.summarysize</code>), no regimes: at 600 steps (2594 edges) 2.8 MB for the graph and store of <em>fresh</em>, 2.2 MB
+for <em>edit all</em>, 1.7 MB for <em>edit one</em>; all grow linearly. With exact mixtures at 60 steps: 0.78, 0.71 and 0.33 MB. What a
+step allocates is in the latency tables; the process’s peak memory was not measured.</p>
+<h2 id="what-cannot-be-solved-regimes-with-partial-sensors">What cannot be solved: regimes with partial sensors<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-cannot-be-solved-regimes-with-partial-sensors" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>With the position and velocity sensors of the first variant, one fresh tree sweep per step. This is <strong>another stream</strong> than
+the measured regime stream: the same seed and switching steps, but two partial sensors, which also draw other random numbers,
+so its dropouts and readings are not those above.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>variant</th>
+<th>solved</th>
+<th>message of the refusal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exact mixtures</td>
+<td>1 of 52</td>
+<td>“a MixtureReduction() node expands mixture inputs into proper Gaussian components; …”</td>
+</tr>
+<tr>
+<td>BP</td>
+<td>47 of 52</td>
+<td>“belief_mean: the extended Gaussian is flat along 2 direction(s)” (or: “declared improper”)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A state seen by a position sensor alone sends a likelihood that is flat in two directions. Behind a switching factor it is
+a mixture of such likelihoods, which the next factor neither expands (<a href="/Lenticulum.jl/code/Mycelium/mixture_message" class="internal" data-slug="code/Mycelium/mixture_message"><code>mixture_message</code></a> needs proper components, as its
+docstring says) nor collapses (an improper mixture has no moments). The library refuses; it does not answer wrongly. The
+full-state sensor of the variant above avoids this: then every message is proper or says nothing.</p>
+<h2 id="not-measured">Not measured<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#not-measured" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>A warm start by flooding (a prototype needed about 150 sweeps on a 300-step chain, and it is not in the script), a fresh
+solve with a reused schedule, more than one thread, GPUs, Float32, longer than 600 steps, regime streams longer than 60
+steps or more than five switches, other seeds, and any model learned from data.</p></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="page">This page</button><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
+    if (localStorage.graph) document.currentScript.previousElementSibling.open = true
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#setup">Setup</a></li><li><a href="#correctness">Correctness</a></li><li><a href="#latency">Latency</a></li><li><a href="#with-regimes">With regimes</a></li><li><a href="#memory">Memory</a></li><li><a href="#what-cannot-be-solved-regimes-with-partial-sensors">What cannot be solved: regimes with partial sensors</a></li><li><a href="#not-measured">Not measured</a></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-button"><button type="button" class="copy" aria-label="Copy the code" title="Copy the code"></button></template><script type="module" src="/Lenticulum.jl/static/build/CopyButtons.astro_astro_type_script_index_0_lang.BE2DIq2_.js"></script><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/static/build/CopySource.astro_astro_type_script_index_0_lang.D1wNZ7cC.js"></script></body></html>
