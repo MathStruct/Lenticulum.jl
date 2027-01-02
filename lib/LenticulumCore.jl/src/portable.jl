@@ -114,7 +114,7 @@ portable_refusal(x) = nothing
 const _JObject = Vector{Pair{String,Any}}
 const _JSON_DEPTH = 200
 const _LIST_DEPTH = _JSON_DEPTH ÷ 2          # a list takes two levels of JSON
-const _MAX_REPEATED = 5_000_000              # elements of lists that are written again because the list, or what holds it, occurs again
+const _MAX_REPEATED = 1_000_000              # elements of lists that are written again because the list, or what holds it, occurs again
 
 _write_json(io::IO, ::Nothing) = print(io, "null")
 _write_json(io::IO, x::Union{Bool,Int}) = print(io, x)

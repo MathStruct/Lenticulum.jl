@@ -44,7 +44,7 @@ Element types: `Bool`, `Int8` to `Int64`, `UInt8` to `UInt64`, `Float16`, `Float
 | `nothing`, `Bool`, `Int`, `String` | `null`, `true`, `3`, `"text"` |
 | `Symbol`, `Float16/32/64`, `Rational{Int}` | `{"symbol": "x"}`, `{"float32": "0.1"}`, `{"rational": [1, 3]}` |
 | `Tuple`, `NamedTuple` | `{"tuple": […]}`, `{"named": {"A": …}}` |
-| `Vector{Any}`: a list of unlike things, which may be long | `{"list": […]}` (format 2) |
+| `Vector{Any}`: a list of unlike things, which may be long. One in several places is written once for each, up to a million elements in all | `{"list": […]}` (format 2) |
 | `Array` | `{"array": "ps/A", "eltype": "F32", "size": [2, 3]}`, the name of a tensor of the file, with the element type and size it must have |
 | a view or a reshape of an `Array` without gaps | the same; it comes back as an `Array` |
 | `Diagonal`, `Symmetric` of an `Array` | `{"diagonal": …}`, `{"symmetric": …, "uplo": "U"}` |

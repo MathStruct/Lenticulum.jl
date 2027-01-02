@@ -315,7 +315,7 @@ end
 function _map_parts(f, @nospecialize(x), depth = 0, seen = IdDict{Any,Any}())          # each list once, also if it occurs again
     depth <= LenticulumCore._LIST_DEPTH || _refuse("a part is nested too deeply, or a list contains itself")
     map_(ys) = Any[_map_parts(f, y, depth + 1, seen) for y in ys]
-    return x isa NamedTuple ? NamedTuple{keys(x)}(Tuple(map_(values(x)))) : x isa Tuple ? Tuple(map_(x)) : x isa Vector{Any} ? get!(() -> map_(x), seen, x) : f(x)
+    return x isa NamedTuple ? NamedTuple{keys(x)}(Tuple(map_(values(x)))) : x isa Tuple ? Tuple(map_(x)) : x isa Vector{Any} ? (haskey(seen, x) ? seen[x] : (seen[x] = map_(x))) : f(x)
 end
 function _find_store(parts)
     stores, accelerated = MessageStore[], false
