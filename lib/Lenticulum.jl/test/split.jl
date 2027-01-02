@@ -443,12 +443,12 @@ end # module SplitReviewProbes
     end
     conv, F, _ = two_priors(1.0f4)
     @test conv && abs(F) < 1e-4             # two normalised priors: Z = 1
-    # A known limit of LenticulumCore, not of the factor: a Float32 extended Gaussian takes a
-    # variance below 32·eps(Float32) ≈ 3.8e-6 of the largest for a hard direction, so the entropy of
-    # q = diag(1, 1e6) drops the unit direction and F is (1 + log 2π)/2 instead of 0.
-    conv, F, _ = two_priors(1.0f6)
-    @test conv
-    @test_broken abs(F) < 1e-4
+    # A Float32 extended Gaussian took a variance below 32·eps(Float32) ≈ 3.8e-6 of the largest for a hard
+    # direction, and F was (1 + log 2π)/2 instead of 0. Uncoupled coordinates are split on their own now (Q71).
+    for v in (1.0f6, 1.0f8, 1.0f-7)
+        conv, F, _ = two_priors(v)
+        @test conv && abs(F) < 1e-4
+    end
 
     # F5: a channel named by the empty symbol takes part in the free energy
     for f5 in (SplitFactor(Symbol(""), (x = [1],)), SplitFactor(:z, (var"" = [1],)))

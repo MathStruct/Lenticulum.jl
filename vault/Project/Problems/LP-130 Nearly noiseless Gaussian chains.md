@@ -62,5 +62,5 @@ step, which gave findings 4 and 5 and three corrections of the estimate ([[round
 - A prior variance of $10^{14}$ times the sensor noise or more loses `exact` although the answers are good (backlog I59). Up to $10^{12}$ times nothing is flagged.
 - Some of the hardest graphs are refused with an `ArgumentError` ("not positive definite", "flat along 1 direction"), as before.
 - The report speaks of the marginals. The log evidence is not judged: with motion noise $10^{-12}$ and sensor noise 1 it is off by 0.0016 while the marginals are right and called exact, before and after this change.
-- Backlog Q71 is **not** covered: two `Float32` variances $10^6$ apart still lose a direction to the rank tolerance, and the free energy is 1.42 instead of 0 (`@test_broken` in `test/split.jl`).
-  The sweep now warns there and is not called exact; `scalar_free_energy` itself says nothing.
+- Two `Float32` variances $10^6$ apart (backlog Q71, LP-069 F8) kept losing a direction to the rank tolerance. Corrected for uncoupled coordinates in a pull request of its own ([[extended_gaussian]], "Tolerances");
+  coupled ones, such as the trees above with exact relations, keep the limit. The sweep still warns on the case of Q71, now without need.

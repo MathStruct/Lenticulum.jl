@@ -182,3 +182,41 @@ end
         @test ηs ≈ Λs * (U' * b.μ) atol = 1e-8
     end
 end
+
+# Q71: independent pieces may have any units. One rank tolerance for the whole covariance took a variance below
+# 16 n eps of the largest for none, and the free energy lost that direction.
+import ForwardDiff, Zygote
+@testset "uncoupled pieces of very different scale, $T" for T in (Float64, Float32)
+    rng = Xoshiro(71); lc = LenticulumCore
+    spread = T === Float64 ? 12 : 5
+    for trial in 1:60
+        dims = rand(rng, 1:2, rand(rng, 2:3)); n = sum(dims); hard = rand(rng, Bool)
+        blocks = map(dims) do d
+            M = randn(rng, d, d)
+            Matrix{T}(10.0^(2spread * rand(rng) - spread) * Symmetric(M * M' + I))
+        end
+        hard && (blocks[1] .= 0)                               # the control: a piece without variance stays hard
+        p = randperm(rng, n); Σ = Matrix{T}(cat(blocks...; dims = (1, 2)))[p, p]
+        b = ExtendedGaussian(T.(randn(rng, n)), Σ)
+        @test size(hard_directions(b), 2) == (hard ? dims[1] : 0)
+        soft = hard ? blocks[2:end] : blocks
+        H = sum(B -> (size(B, 1) * (1 + log(2big(π))) + logdet(big.(B))) / 2, soft)
+        @test support_entropy(b) ≈ H atol = 1e3 * eps(T) * (1 + abs(H))
+        if !hard
+            g = GaussianBelief(b)
+            @test g.Λ ≈ inv(big.(Σ)) rtol = 1e3 * eps(T)
+            @test maximum(abs, (g.Λ * Σ - I)[diagind(Σ)]) < 1e3 * eps(T)
+        end
+    end
+    # coupled coordinates share one tolerance, as before: a rank-deficient covariance stays rank-deficient
+    u = T[3, 1, 2] / 7
+    @test size(hard_directions(ExtendedGaussian(zeros(T, 3), u * u')), 2) == 2
+    # and a precision does too: what rounding leaves in an uncoupled coordinate is no information
+    Λ = Matrix{T}(Diagonal([1, 4eps(T)]))
+    @test size(lc.extended(GaussianBelief(T[1, 0], Λ, true)).D, 2) == 1
+    # the derivative: ∂H/∂Σ = Σ⁻¹/2
+    small = T === Float64 ? 1e-15 : 1f-7
+    f(s) = support_entropy(ExtendedGaussian(zeros(eltype(s), 2), Matrix(Diagonal([one(T), small])) .* s[1]))
+    @test ForwardDiff.gradient(f, [one(T)])[1] ≈ 1
+    @test Zygote.gradient(f, [one(T)])[1][1] ≈ 1
+end

@@ -77,6 +77,11 @@ extended Gaussians is therefore always one, or a contradiction.
   rule `_split_moments` used before. So a direction with variance below about $10^{-14}$ of the
   largest is hard: a deliberate choice, since a covariance that small is a constraint in all but
   name, and treating it as Gaussian is what made the rank-deficient messages of LP-024 wrong.
+  **Of a covariance, coordinates without any coupling are split on their own** (Q71), each block against its own
+  largest eigenvalue. Independent pieces may have any units: variances $1$ and $10^6$ in `Float32` are $8\epsilon$ apart, and the
+  $1$ was taken for hard, so that the free energy of two priors was $1.42$ instead of $0$. Uncoupled means exact zeros; one
+  nonzero entry between two blocks joins them. A *precision* keeps the one tolerance: it is often a difference, and what rounding
+  leaves in an uncoupled coordinate came back as a variance of $10^{18}$ (one of 300 random trees with sparse coefficients).
   Contradictory constraints are those whose least-squares residual exceeds $\sqrt\epsilon$ times the
   scale of the means.
 - **Conversion.** `extended(::GaussianBelief)` splits by the eigendecomposition of $\Lambda$ (and

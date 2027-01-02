@@ -129,6 +129,14 @@ include(joinpath(@__DIR__, "support", "noiseless_trees.jl"))
             v == 1e-5 ? (@test any(o -> !o[1] && o[2] > 0.01, os)) : (@test count(first, os) >= 24)
         end
     end
+    # Sparse coefficients leave coordinates uncoupled, which a covariance is split by (Q71): what rounding leaves there must
+    # not become a variance, and a small variance there must not become an exact direction.
+    @testset "exact directions with sparse coefficients, $T" for (T, los) in ((Float64, (-2, -12)), (Float32, (-1, -3)))
+        found = [(size(b isa ExtendedGaussian ? hard_directions(b) : zeros(0, 0), 2), size(exact_directions(C)[1], 2))
+                 for lo in los for seed in 1:25 for t in (sparse_tree(T, Xoshiro(seed), 6, lo),)
+                 for (b, (_, C)) in zip(values(Base.CoreLogging.with_logger(() -> tree_run(finish(t)...)[1], Base.CoreLogging.NullLogger())), reference(t))]
+        @test all(((h, H),) -> h == H, found) && any(((h, H),) -> H > 0, found)
+    end
     @testset "a known limit: a variance cut to zero inside a message" begin
         # 1.3e-6 of the largest variance, below the rank tolerance of Float32: the exact relation sends it on as zero
         @test_broken !outcome(hard_tree(Float32, Xoshiro(166), 6, 1e-5))[1]

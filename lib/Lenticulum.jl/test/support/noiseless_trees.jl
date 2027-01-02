@@ -161,3 +161,18 @@ function outcome(t, sched = tree_schedule)
     end
     return rep.exact, e, rep
 end
+# `hard_tree` with sparse coefficients, many of them exact zeros and ones, and noise of any scale from 10^lo to 1: covariances
+# with uncoupled coordinates, where a difference that should be zero may be left alone as rounding (Q71).
+function sparse_tree(::Type{T}, rng, n, lo) where {T}
+    d = rand(rng, 2:3, n); t = noiseless_tree(T, d); x = [randn(rng, d[1])]
+    noise() = rand(rng) < 1 / 3 ? 0.0 : 10.0^(lo * rand(rng)); coefficients(m, k) = T.(rand(rng, (0, 0, 0, 1, -1, 0.3), m, k))
+    for i in 2:n
+        p = rand(rng, 1:i-1); A, c, w = coefficients(d[i], d[p]), T.(randn(rng, d[i])), noise()
+        push!(x, A * x[p] + c + sqrt(w) * randn(rng, d[i])); move!(t, p, i, A, c, w)
+    end
+    for i in 1:n
+        rand(rng) < 0.3 || continue
+        w = noise(); H = coefficients(1, d[i]); iszero(H) && continue; sense!(t, i, H, T.(H * x[i] + sqrt(w) * randn(rng, 1)), w)
+    end
+    return t
+end
