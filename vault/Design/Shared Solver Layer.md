@@ -160,7 +160,7 @@ Each one is a branch, reviewed by a model that did not write it.
    by the prox adjoints without an AD backend) kept its `1e-6` step. Newly refused: a negative or
    NaN `tol`, a negative `maxiters`, a nonfinite dense adjoint system (LP-079).
 4. **W4, MyceliumLearning's graph adjoint onto D6.** *Done 2026-11-23* (Codex).
-   The dense reference solve and the new matrix-free `:gmres` use ImplicitSolvers.
+   The dense reference solve and the new `:gmres` (matrix-free with Zygote only, since Q59) use ImplicitSolvers.
    The graph retains its original residual check for all three solvers, including
    the Krylov.jl extension. Across the 18 graph-adjoint cases in `scratch/w4/compare.jl`,
    all 52 dense and 27 Krylov gradients are bitwise equal to their baselines.

@@ -1313,6 +1313,7 @@ fast_include("precompile_workload.jl")
 fast_include("overlay.jl")
 
 fast_include("structure_edits.jl")
+fast_include("incremental_inference.jl")   # I10
 
 fast_include("mean_field_free_energy.jl")
 

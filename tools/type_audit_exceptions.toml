@@ -65,6 +65,8 @@
 "_IndexedTree.tree" = "the parameter tree, erased on purpose: specialising on it compiled a sweep for 6.93 s against 1.14 s (passing.md, `@nospecialize`)"
 "_StateBuffer.tree" = "the state tree, as `_IndexedTree.tree`"
 "_StateBuffer.vals" = "the state's values, one per key, of different types"
+"_KeyedTree.entries" = "parameters or state by key, erased on purpose as `_IndexedTree.tree`: a `Dict` keeps its type over edits (incremental.md)"
+"IncrementalInference.last" = "one belief per directed message, of different types, as `EdgeMessages.beliefs`"
 "closure _batch_forms.ps" = "captures a `@nospecialize` parameter tree (passing.md); the factor's own methods specialise on its subtree"
 "closure _cluster_joint.ps" = "as `_batch_forms.ps`"
 "closure _subtrees.ps" = "as `_batch_forms.ps`"

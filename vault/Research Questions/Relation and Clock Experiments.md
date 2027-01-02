@@ -343,7 +343,7 @@ are typically $(1/2,1/2)$, off by 0.4.
 
 ### Not covered
 
-Two branches and finite tables. The three fits are closed-form or counts; no network was trained. Conditioning on a continuous variable, the open part of RQ-018, is not touched.
+Two branches and finite tables. The three fits are closed-form or counts; no network was trained. Conditioning on a continuous variable is treated in [[Rare Evidence and Shrinking Neighbourhoods]].
 
 ## 5. Two experts with different noise schedules (F24)
 
