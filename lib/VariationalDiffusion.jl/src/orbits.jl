@@ -36,7 +36,7 @@ function orbit_tangents(m::AbstractImplicitRelation, z, z₀, ρ, ps, st, genera
     D = ρ[free] .^ 2
     n, tol = count(free), _orbit_tol(m, z, ps)
     T = float(eltype(z))
-    _check_decompositions(T)
+    _check_decompositions(float(promote_type(T, eltype(ρ))))
     r = first(implicit_residual(m, z, z₀, ρ, ps, st))[free]
     J = _free_operators(m, z, ρ, ps, st).J
     probe = randn(Random.Xoshiro(0), T, n)

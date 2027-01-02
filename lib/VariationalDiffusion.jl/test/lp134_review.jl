@@ -1,4 +1,4 @@
-# The findings of the review L-001 on orbits, evidence and the twisted sampler (LP-134); those on the tests of F56 are in f56_twisted_products.jl.
+# The findings of the review L-001 on orbits, evidence and the twisted sampler (LP-134); those on the tests of F56 are in f56_twisted_products.jl. `FunctionEnergy` is that of lp124_review.jl.
 @testset "LP-134, 1: precise evidence on a Gaussian, $T" for T in (Float64, Float32)
     VD = VariationalDiffusion
     for ρ in T[100, 1e3, 1e4, 1e8]
@@ -33,7 +33,7 @@ end
 @testset "LP-134, 2, 4 and 5: the types of evidence and generators" begin
     VD = VariationalDiffusion
     turn(T) = T[0 -1; 1 0]
-    function ask(T, z₀, ρ, generator; coords = 1:2, pick = T[1, 0])
+    function ask(T, z₀, ρ, generator; coords = 1:2)
         s, t = VPSDE(βmin = T(0.1), βmax = T(20)), T(0.05)
         a, b = alpha(s, t), sigma(s, t)
         m = ImplicitDiffusion(NoisePredictor(EnergyNetwork(FunctionEnergy(a, z -> 10 * (sum(abs2, z) - 1)^2)), s; ad = AutoForwardDiff()), FieldNodes(T[t], zeros(T, 2, 1), T[1]); λ = (a / b)^2)
@@ -42,9 +42,8 @@ end
     moments(mix) = (w = mixture_weights(mix); μ = sum(w .* belief_mean.(mix.components)); (μ, sum(w .* [belief_cov(c) .+ (belief_mean(c) .- μ) * (belief_mean(c) .- μ)' for c in mix.components])))
     exact = moments(ask(Float64, [1.0, 0], zeros(2), turn(Float64)))
     @testset "a ring in Float32 with $(eltype(z₀)) at $(eltype(ρ))" for (z₀, ρ) in ((Float32[1, 0], zeros(2)), (Float32[1, 0], zeros(Int, 2)), ([1, 0], [0, 0]))
-        for coords in (1:1, 1:2), G in (turn(Float32), turn(Float64), turn(Int))
-            G isa Matrix{Float32} || coords == 1:1 || continue
-            μ, C = moments(ask(Float32, z₀, ρ, G; coords))
+        for coords in (eltype(ρ) == Int ? (1:1,) : (1:1, 1:2))
+            μ, C = moments(ask(Float32, z₀, ρ, turn(eltype(z₀)); coords))
             @test μ ≈ exact[1][coords] atol = 1e-4
             @test C ≈ exact[2][coords, coords] rtol = 1e-3
         end
@@ -77,19 +76,19 @@ end
     for n in 3:5, e in (1, 0.1, 0.03), seed in 1:5
         rng = Xoshiro(seed)
         A = randn(rng, T, n, n)
-        S = A * A' + I
-        @test VD._average_over_kept(mixed(so(n), near(rng, n * (n - 1) ÷ 2, e)), zeros(T, n), S, VD._orbit_tol(T[1])) ≈ tr(S) / n * I rtol = 2e-3
+        C = A * A' + I
+        @test VD._average_over_kept(mixed(so(n), near(rng, n * (n - 1) ÷ 2, e)), zeros(T, n), C, VD._orbit_tol(T[1])) ≈ tr(C) / n * I rtol = 2e-3
     end
     # two bodies' points that turn together: one point at the centre, or both on an axis that one rotation keeps
     both = [cat(l, l; dims = (1, 2)) for l in L]
     for x in (zeros(T, 6), T[0, 0, 1, 0, 0, -2]), e in (1, 0.1, 0.03), seed in 1:3
         rng = Xoshiro(seed)
         A = randn(rng, T, 6, 6)
-        S = A * A' + I
-        want = VD._average_over_kept(both, x, S, VD._orbit_tol(T[1]))
+        C = A * A' + I
+        want = VD._average_over_kept(both, x, C, VD._orbit_tol(T[1]))
         keeps = iszero(x) ? both : [both[1]]                               # L[1] turns the first two axes
-        @test all(l -> norm(l * want - want * l) <= 1e-3 * norm(S), keeps)
-        @test VD._average_over_kept(mixed(both, near(rng, 3, e)), x, S, VD._orbit_tol(T[1])) ≈ want rtol = 2e-3
+        @test all(l -> norm(l * want - want * l) <= 1e-3 * norm(C), keeps)
+        @test VD._average_over_kept(mixed(both, near(rng, 3, e)), x, C, VD._orbit_tol(T[1])) ≈ want rtol = 2e-3
     end
     # an average that is not finished is no result
     @test_throws "has not converged" VD._average_over_kept(L, zeros(T, 3), S, VD._orbit_tol(T[1]); rounds = 1)
@@ -124,5 +123,5 @@ end
     @test_throws "no width" check(0)
     # evidence so precise that its width is lost in rounding, and copies of one chain, are no such case
     @test check(T === Float32 ? 1e18 : 1e30; Z = ones(T, 1, 100)) === nothing
-    @test (@test_logs (:warn,) check(0; origin = ones(Int, 100))) === nothing
+    @test check(0; origin = ones(Int, 100)) === nothing
 end

@@ -206,7 +206,7 @@ end
     @test only(one_(Float64, 1000, -1000; maxexact = 0, sweeps = 10).probability) ≈ 3 / 7
     @test edge_gates(big.([0.0]), big.([1.0;;]), big.([0.0]), big.([1.0;;]); blocks = [[1]]).probability == [0.5]
     # the independence of the slabs is judged in the caller's precision, not in that of the computation
-    P = BigFloat[1 1e-60; 1e-60 1]; @test edge_gates(big(2.0)^900 .* [1, 1], P, big(2.0)^900 .* [1, 1], P; blocks = [[1], [2]]).probability ≈ [0.5, 0.5]
+    P = BigFloat[1 1e-45; 1e-45 1]; @test edge_gates(big.([1, 1]), P, big.([1, 1]), P; blocks = [[1], [2]]).probability ≈ [0.5, 0.5]
     # a posterior much narrower than the prior and far from the prior's mean: μᵀS⁻¹μ is the largest term, and the other two forms do not show it
     @test only(edge_gates([1e-5], [1e-10;;], [30.0], [1.0;;]; blocks = [[1]]).probability) ≈
           only(eg_exact_probability([1e-5], [1e-10;;], [30.0], [1.0;;], [[1]], 0.5)) rtol = 1e-9

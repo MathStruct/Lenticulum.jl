@@ -372,7 +372,7 @@ end
 
 @testset "LP-134, 8 to 10: a weak tilt, BigFloat, the limit on a slope" begin
     graph(F) = λ -> (b = GraphBuilder(); foreach(i -> variable!(b, Symbol(:x, i), 1), 1:2); foreach(i -> (factor!(b, Symbol(:d, i), DataFactor(:x, [λ[i]])); connect!(b, Symbol(:d, i), :x, Symbol(:x, i); direction = Emitting())), 1:2);
-        foreach(i -> (factor!(b, Symbol(:q, i), HyFree(F[i]); params = :q); connect!(b, Symbol(:q, i), :x, Symbol(:x, i); direction = Absorbing())), 1:2); build(b))
+        foreach(i -> (factor!(b, Symbol(:q, i), HyFree((t, x) -> F[i](t, x)); params = :q); connect!(b, Symbol(:q, i), :x, Symbol(:x, i); direction = Absorbing())), 1:2); build(b))
     fd = AutoForwardDiff()
     go(F1, F2; λ = [0.0, 0.0], t = [0.0, 0.0], ad = fd, kw...) = (g = graph((F1, F2))(λ); hypergradient(graph((F1, F2)), hy_only((; q = (; t)), g), λ; outer = (ps, λ) -> ps.q.t[1], schedule = hy_schedule(g), ad, kw...))
     none(t, x) = 0 * t[1] * x; strong(t, x) = 1e6 * (t[1] - x)^2 / 2; tilt(t, x) = 1e-6 * x * t[2]
