@@ -26,14 +26,14 @@
 # one (bisection, whole runs) that keeps no more components in total than the fixed rules. So a message where merging is expensive is split further and others less.
 #   merge+    Runnalls' cost / mass of the message       nearest+  as above
 #   bound+    B δ, the term of the bound of V128, with the cheap B below
-#   ahead+    the change weighted with the exact likelihood of the later evidence, by enumeration: no usable method, it shows what knowing the evidence would give
+#   ahead+    the change weighted with the likelihood of the later evidence, by enumeration on a grid (not valid outside it): no usable method, it shows what knowing the evidence would give
 #
 # CURVATURE is the second derivative of the energy -log p at the modes that are not lost, divided by the exact one. EVIDENCE KEPT is Ẑ / Z: below 1 if mass was dropped.
 #
 # REPORTS. `local`: the sum of δ / mass of the message, known at once. `bound`: Σ B_t δ_t / Ẑ. Here B_t is the product over the later observations of
 # Σ_s p_s (2π(q_s + r))^(-1/2): given the switches and the earlier data an observation is Gaussian with a variance of at least q_s + r. No enumeration is needed.
 #
-#   julia -t auto bench/adaptive_switching.jl [seed]     (about 3.5 min with 4 threads; standard libraries only; LENTICULUM_SMOKE=true: a few small cases)
+#   julia -t auto bench/adaptive_switching.jl [seed]     (about 3 min with 4 threads; standard libraries only; LENTICULUM_SMOKE=true: a few small cases)
 using Printf: @printf
 using Random: Xoshiro
 using Statistics: median, quantile
@@ -385,7 +385,7 @@ function verdict(tables, budgets)
 end
 
 function timings()
-    println("\nRun time in milliseconds, one thread, the smallest of ", SMOKE ? 2 : 5, " runs, reports of merges not computed. `free`, one case.")
+    println("\nRun time in milliseconds, one thread, the smallest of ", SMOKE ? 2 : 5, " runs, reports of merges not computed, and B of bound+ not timed. `free`, one case.")
     budgets = (4, 8); depths = SMOKE ? (4, 8) : (8, 12, 16, 20)
     @printf("%-6s %12s", "links", "enumeration"); foreach(K -> foreach(r -> r == "ahead+" || @printf(" %10s", "$r $K"), RULES), budgets); println()
     best(f) = minimum(@elapsed(f()) for _ in 1:(SMOKE ? 2 : 5)) * 1e3
