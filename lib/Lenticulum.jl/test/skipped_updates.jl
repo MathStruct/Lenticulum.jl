@@ -5,7 +5,7 @@
 # not (residual `NaN`).
 # The expected report follows from how the graph is built, not from a schedule.
 using Test, Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Random
-using LenticulumCore: DiracBelief, GaussianBelief, MixtureBelief, SampleBelief
+using LenticulumCore: DiracBelief, GaussianBelief, MixtureBelief, SampleBelief, TrivialBelief
 
 su_flat() = GaussianBelief([0.0], zeros(1, 1), true)
 # A Gaussian bump and a flat component: the projection fails unless the cavity is informative.
@@ -161,7 +161,9 @@ end
         return build(b)
     end
     gauss(x) = GaussianBelief([x], ones(1, 1))
-    for (m, residual) in ((DiracBelief([Inf]), NaN), (SampleBelief([[NaN]]), NaN), (SampleBelief([[Inf]]), NaN),
+    weights = [0.5, 0.5]; spoiled = SampleBelief([[1.0], [2.0]], weights); weights[1] = NaN      # after the constructor's check
+    for (m, residual) in ((DiracBelief((Inf,)), NaN), (DiracBelief((a = [1.0], b = (Inf,))), NaN), (SampleBelief([(Inf,)]), NaN), (spoiled, NaN),
+                          (DiracBelief([Inf]), NaN), (SampleBelief([[NaN]]), NaN), (SampleBelief([[Inf]]), NaN),
                           (gauss(NaN), NaN), (gauss(Inf), NaN), (MixtureBelief([gauss(0.0), gauss(NaN)], [0.5, 0.5]), NaN), (nothing, Inf))
         g = unary(m)
         for sched in (su_schedules(g)..., tree_schedule(g)), rtol in (0.0, 0.01)
@@ -184,13 +186,73 @@ end
         @test property_status(r, :fixed_point) === :unknown && occursin("1 update is skipped", property_check(r, :fixed_point).reason)
     end
     # Finite messages are verified as before, a label among them.
-    for m in (DiracBelief([1.0]), DiracBelief(:cat), SampleBelief([[1.0], [2.0]]), gauss(1.0))
+    for m in (DiracBelief([1.0]), DiracBelief((1.0, (a = :cat,))), DiracBelief(:cat), SampleBelief([[1.0], [2.0]]), gauss(1.0))
         g = unary(m)
         for sched in su_schedules(g)
             @test property_status(propagate!(MessageStore(g), g, sched, (;), (;); maxsweeps = 5)[1], :fixed_point) === :verified
         end
         @test property_status(propagate!(MessageStore(g), g, tree_schedule(g), (;), (;))[1], :fixed_point) === :verified
     end
+end
+
+# A belief of somebody's own, and a factor whose first message is missing while its state changes.
+struct SUMine <: LenticulumCore.AbstractBelief; x::Float64; end
+struct SUMineNear <: LenticulumCore.AbstractBelief; x::Float64; end
+Mycelium.belief_distance(a::SUMineNear, b::SUMineNear) = abs(a.x - b.x)
+struct SULate <: AbstractLenticulumFactor end
+LenticulumCore.channels(::SULate) = (LenticulumCore.Channel(:x, 1),)
+LenticulumCore.supported_polarities(::SULate) = (LenticulumCore.Polarity(x = LenticulumCore.Unobserved()),)
+LenticulumCore.supports_polarity(::SULate, p::LenticulumCore.Polarity) = p[:x] isa LenticulumCore.Unobserved
+Mycelium.factor_message(::SULate, ::Symbol, _, _, _, ps, st) =
+    st.ready ? (GaussianBelief([7.0], ones(1, 1)), st) : (nothing, (ready = true,))
+
+@testset "LP-132 second look: what is not known to be settled is unknown" begin
+    function unary(f; kw...)
+        b = GraphBuilder(); variable!(b, :x, 1); factor!(b, :p, f); connect!(b, :p, :x, :x; kw...)
+        return build(b)
+    end
+    # The kept message is N(1, 1); the next update would give N(7, 1).
+    g = unary(SULate(); direction = Emitting()); st = (p = (ready = false,),)
+    old = [1 => GaussianBelief([1.0], ones(1, 1))]
+    for sched in (su_schedules(g)..., tree_schedule(g))
+        s = su_store(g, old)
+        r, _ = su_quiet(() -> propagate!(s, g, sched, (;), st; maxsweeps = 1))
+        fp = property_check(r, :fixed_point)
+        if sched isa TreeSchedule && length(Mycelium.tasks(sched)) > 1     # updates the edge twice, so the sweep itself finds the message
+            @test only(belief_mean(marginal(s, g, 1))) == 7
+        else
+            @test only(belief_mean(marginal(s, g, 1))) == 1
+            @test fp.status === :unknown && !r.exact && property_status(r, :exact_marginals) === :unknown
+        end
+        # run on, the iterated schedules find it
+        r, _ = su_quiet(() -> propagate!(s, g, FloodingSchedule(all_tasks(g)), (;), (p = (ready = true,),)))
+        @test property_status(r, :fixed_point) === :verified && only(belief_mean(marginal(s, g, 1))) == 7
+    end
+    # A type without a method: nobody knows whether its numbers are finite.
+    struct_label = Ref(1.0)
+    for m in (SUMine(1.0), SUMine(NaN), SUMineNear(1.0), SUMineNear(NaN), LenticulumCore.LogPotentialBelief(x -> -x[1]^2), DiracBelief(struct_label),
+              MixtureBelief([SUMineNear(1.0), SUMineNear(2.0)], [0.5, 0.5]))
+        g = unary(PriorFactor(:x, m, x -> 0.0))
+        for sched in (su_schedules(g)..., tree_schedule(g))
+            r, _ = su_quiet(() -> propagate!(MessageStore(g), g, sched, (;), (;); maxsweeps = 5))
+            @test property_status(r, :fixed_point) === :unknown && property_status(r, :exact_marginals) === :unknown && !r.exact
+        end
+        r, _ = propagate!(MessageStore(g), g, tree_schedule(g), (;), (;))
+        @test r.converged && occursin("not known to be finite", property_check(r, :fixed_point).reason)
+    end
+    # Incremental inference asks the same.
+    weights = [0.5, 0.5]; spoiled = SampleBelief([[1.0], [2.0]], weights); weights[1] = NaN
+    for (m, exact) in ((DiracBelief([1.0]), true), (DiracBelief((Inf,)), false), (SUMine(NaN), false), (spoiled, false), (SampleBelief([[NaN]]), false))
+        g = unary(PriorFactor(:x, m, x -> 0.0))
+        @test su_quiet(() -> propagate!(IncrementalInference(g, (;), (;)))).exact == exact == propagate!(MessageStore(g), g, tree_schedule(g), (;), (;))[1].exact
+    end
+    # What the library's own types say.
+    finite = Mycelium._belief_finite
+    ng(m) = Lenticulum.NormalGammaBelief([m], [1.0], [2.0], [1.0])
+    @test finite(ng(0.0)) === true && finite(ng(NaN)) === false
+    @test finite(LenticulumCore.CategoricalBelief([1.0, 0.0])) === true && finite(TrivialBelief()) === true
+    @test finite(DiracBelief((a = 1, b = ["u", 'v', :w]))) === true
+    @test finite(DiracBelief((struct_label, NaN))) === false && ismissing(finite(DiracBelief((struct_label, 1.0))))
 end
 
 struct SUThrows <: AbstractLenticulumFactor; calls::Base.RefValue{Int}; end

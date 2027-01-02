@@ -509,14 +509,21 @@ its factor would send. `_skipped_updates` asks this once, when a run has settled
 many updates are skipped and one of the edges. No schedule's interface changed for it: it probes, without
 a commit, the edges under `ExpectationPropagationRule`, and those the last sweep did not commit, which is
 how a factor of another rule that returned `nothing` shows. A kept residual queue knows its skipped tasks by
-their keys, so only these and its out-of-date ones are probed. A probe that throws gives `:unknown` too.
+their keys, so only these and its out-of-date ones are probed. A probe that throws gives `:unknown` too, and so
+does one that now gives a message where the last sweep left the update out, if the message is further than the
+tolerance from the stored one (after one tree sweep: if it differs at all). A factor does that when its state has changed since.
 
 Before that, `_message_defect` asks whether every required message is there and finite: every legal one, but
 for those to a mean-field node. One tree sweep and the iterated runs both use it. A defect after one tree
 sweep is not converged, with residual `Inf` (missing) or `NaN` (not finite). In an iterated run it is
 left mostly under `:marginals`, where the marginals settle without a message: `converged` stays true and
-`:fixed_point` is `:unknown`. Two equal point or sample messages with an infinite entry had distance 0 and
-so counted as settled; their distance is now NaN, as for a Gaussian.
+`:fixed_point` is `:unknown`. Two equal point or sample messages with an infinite entry have distance 0, unlike
+Gaussians. Under `:messages` a run that has settled on one is therefore not taken as converged: its residual is `NaN` and it goes on to `maxsweeps`.
+
+The question is "known to be finite", not "not seen to be infinite": `_belief_finite` answers `missing` for a belief type
+without a method, and for a value inside a point or a sample that is neither a number, a label, nor an array, tuple or named tuple of these.
+Then `converged` stays as it is and `:fixed_point` is `:unknown`. So a type of your own is verified only
+after it has a method `Mycelium._belief_finite(b) -> Bool`; `NormalGammaBelief` has one. Incremental inference asks the same of its store.
 
 On 1000 variables the two questions took 0.15 ms of a run of 8 ms without expectation propagation; with 1000
 such nodes 13 ms of 108 ms under flooding, 0.7 ms of 56 ms under the residual schedule (one container, the
@@ -1255,7 +1262,7 @@ method, tolerance, evidence source, assumptions and reason:
 - **Iterated schedule (converged)**: `:fixed_point => :verified` (recording the criterion,
   absolute `Float64` tolerance or relative `(atol, rtol)` tuple, and evidence source), unless
   damping is so heavy that the implied undamped change `res / (1 - damping)` still exceeds the
-  bound, or a message is missing or not finite, or an update is skipped and its edge keeps an old message
+  bound, or a message is missing or not known to be finite, or an update is skipped and its edge keeps an old message
   (LP-132) (`:unknown`). `:exact_marginals` is always `:unknown`.
 - **Iterated schedule (not converged)**: `:fixed_point => :violated` when `maxsweeps > 0`, the stopping tolerance is nonnegative, and the final finite
   residual exceeds the bound; `:fixed_point => :unknown` when `maxsweeps <= 0` (clamped to 0

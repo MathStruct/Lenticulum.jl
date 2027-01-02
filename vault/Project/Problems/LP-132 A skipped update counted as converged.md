@@ -1,6 +1,6 @@
 #problem
 
-> **Status: fixed (2027-01-02); reviewed once (L-025-320), its findings are corrected below and not read again.** `ResidualSchedule` reported convergence although an
+> **Status: fixed (2027-01-02); reviewed twice (L-025-320, L-027-320); the corrections after the second review are not read again.** `ResidualSchedule` reported convergence although an
 > expectation-propagation edge had no message. Found in the review of pull request 288 (Mistral 5 Flash, read-only; reproduced on
 > "Lenticulum Arch", reply L-023-288, point 1), reproduced again before the fix.
 > Related: [[passing]], [[LP-023 Findings of the external reviews of 2026-11-04]], [[LP-072 Findings of the review of I4]], [[LP-128 Findings of the reviews of Q63]].
@@ -57,12 +57,28 @@ inference makes its own report and refuses a skipped update; it now also sees sa
 | 9 | Two references in the test are not independent | yes, no gap by itself | None. What each graph must report follows from its construction | |
 | 10 | A factor of any rule that returns `nothing` over an old message: verified, after one tree sweep also as exact | yes, found here while correcting 8 | Counted as a skipped update | "review" |
 
+## The second look (L-027-320, Codex `gpt-6.3-astra`, checked on "Lenticulum Arch")
+
+The pattern behind 11 to 14: the question was whether something not finite had been seen. It is now whether the message is **known** to be finite, and anything else gives `:unknown`.
+This replaces what was done for 6 and 7.
+
+| # | finding | right? | what was done | test |
+|---|---|---|---|---|
+| 11 | A factor returns `nothing` and a new state; the probe at the end uses that state, gets a message, and its difference from the stored one is thrown away: verified, after a tree sweep as exact | yes, reproduced under one sweep of the tree, flooding, sequential, Anderson and grouped schedules | An update that the last sweep left out and that now gives a message further than the tolerance from the stored one gives `:unknown` | "second look" |
+| 12 | Infinite points in a tuple, in a point or a sample, are verified | yes | Tuples and named tuples are looked into, a value of another kind is not known | "review", "second look" |
+| 13 | Weights of a sample that became NaN after the constructor's check are verified | yes | The weights are checked too | "review" |
+| 14 | A belief type of a user without a distance is verified by the tree sweep, with a NaN as well | yes | `_belief_finite` of a type without a method is `missing`: `:unknown`. That also holds for finite numbers and for a type with a distance, until it has a method | "second look" |
+| 15 | The distance of two equal points asks for finite entries: one more reduction per message and sweep | yes, measured: 1 transfer before, 2 with it on JLArrays; on the CPU 0.22 µs and 0.40 µs for 300 entries, 2.7 ms and 4.8 ms for 3 million | The distance does not ask any more. The report asks once, when a run has settled | |
+
+With an exact report from incremental inference, 12 to 14 are in the test "second look" too.
+
 ## Checks
 
 - Random forests (16 seeds, damping 0 and 0.2, eight schedules: flooding, sequential, tree, Anderson, grouped, and residual with a kept, a fresh and a partial queue). The expected
   report follows from the construction of the graph: a tree without a prior has a flat cavity for ever. Where the run converges, the means agree to $10^{-6}$.
 - Mutations, before the review, 695 assertions in all: with the old `_queue_key` 168 fail; with the count of blocked tasks ignored 124 fail.
 - Mutations, after the review, 1109 assertions in all: without `_skipped_updates` 186 fail, without `_message_defect` 52, with every array taken as finite 96.
+- Mutations, after the second review, 1367 assertions in all: a message that the last sweep left out not compared 5 fail; a type without a method taken as finite 39; a value of an unknown kind taken as finite 11; without the check of the weights 36.
 - **Found on the way, cause not looked into:** in a tree without a prior that has two such nodes, after a message had been written to one of them from outside,
   `_check_psd` threw on a precision of $-5.9 \cdot 10^{-67}$. The random tests leave such writes out, and also sites of clearly negative precision, which a
   linear factor refuses.

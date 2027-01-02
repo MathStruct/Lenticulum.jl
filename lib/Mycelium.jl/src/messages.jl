@@ -355,13 +355,9 @@ belief_distance(::LenticulumCore.TrivialBelief, ::LenticulumCore.TrivialBelief) 
 belief_distance(a::LenticulumCore.LogPotentialBelief, b::LenticulumCore.LogPotentialBelief) =
     a.logφ === b.logφ ? 0.0 : Inf
 function belief_distance(a::LenticulumCore.DiracBelief, b::LenticulumCore.DiracBelief)
-    # equal infinite values are no settled message: their difference is NaN, as for a Gaussian (LP-132)
-    return a.value == b.value && _finite_entries(a.value) ? 0.0 : _numeric_distance(a.value, b.value)
+    # 0 also for equal infinite values; the report asks once whether the messages are finite (`_message_defect`)
+    return a.value == b.value ? 0.0 : _numeric_distance(a.value, b.value)
 end
-# Whether every number in a value is finite; what is not a number (a label) counts as finite.
-_finite_entries(x::Number) = isfinite(_primal(x))
-_finite_entries(x::AbstractArray) = all(_finite_entries, x)
-_finite_entries(_) = true
 belief_distance(a::LenticulumCore.CategoricalBelief, b::LenticulumCore.CategoricalBelief) =
     _same_support(a, b) ? sum(abs, exp.(a.logp) .- exp.(b.logp)) / 2 : Inf   # total variation
 function belief_distance(a::LenticulumCore.MixtureBelief, b::LenticulumCore.MixtureBelief)
@@ -387,7 +383,7 @@ function belief_distance(a::LenticulumCore.SampleBelief, b::LenticulumCore.Sampl
     length(pa) == length(pb) || return Inf
     wa, wb = _sample_weights(a), _sample_weights(b)
     wdist = sum(abs, wa .- wb) / 2
-    a.samples == b.samples && _finite_entries(a.samples) && return wdist
+    a.samples == b.samples && return wdist
     pdist = maximum(i -> _numeric_distance(pa[i], pb[i]), eachindex(pa); init = false)
     return max(wdist, pdist)
 end
@@ -420,7 +416,7 @@ A zero change is 0 whatever the bound; a positive change against a zero bound is
 """
 relative_residual(a, b, atol, rtol) = _ratio(belief_distance(a, b), 1, atol, rtol)
 function relative_residual(a::LenticulumCore.DiracBelief, b::LenticulumCore.DiracBelief, atol, rtol)
-    a.value == b.value && _finite_entries(a.value) && return 0.0
+    a.value == b.value && return 0.0
     return _ratio(_numeric_distance(a.value, b.value),
                   max(_numeric_scale(a.value), _numeric_scale(b.value)), atol, rtol)
 end
