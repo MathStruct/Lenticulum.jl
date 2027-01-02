@@ -21,7 +21,7 @@ $$
 e_k\le L^k e_0+\epsilon\sum_{j=0}^{k-1}L^j.
 $$
 
-Thus matched starts and exact updates suffice at any common step count. For an equivariant $C$-Lipschitz readout the output defect is at most $Ce_k$. If the transformed run stops later, add its intervening step lengths before multiplying by $C$, by the triangle inequality. These bounds can be useless around neutral orbit directions. A coordinate-dependent tie break can even return opposite points from two identical solution sets.
+Thus matched starts and exact updates suffice at any common step count. For an equivariant $C$-Lipschitz readout the output defect is at most $Ce_k$. If either run stops later, add that run's intervening step lengths after the common step count before multiplying by $C$, by isometry and the triangle inequality. These bounds can be useless around neutral orbit directions, where $L\ge 1$ makes $\sum_{j=0}^{k-1}L^j$ grow at least linearly in $k$. A coordinate-dependent tie break can even return opposite points from two identical solution sets.
 
 ## What would count as an answer
 

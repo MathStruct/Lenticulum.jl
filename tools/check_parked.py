@@ -373,8 +373,145 @@ class Examples(unittest.TestCase):
             self.assertLess(u1(step, 0), u1(0, 0))
             self.assertGreater(u2(0, step), u2(0, 0))
 
-        # Alternating signed step errors can cancel over long horizons.
-        self.assertEqual(sum((-1) ** i for i in range(100)), 0)
+        # Alternating signed step errors cancel over long horizons despite triangle-inequality bound n*eps.
+        step_eps = Q(1, 10)
+        step_errs = [step_eps * ((-1) ** i) for i in range(100)]
+        self.assertEqual(sum(step_errs), 0)
+        self.assertEqual(sum(abs(e) for e in step_errs), 100 * step_eps)
+
+    def test_invariant_relations_and_equivariance(self):
+        # 1. F = m*a under planar rotation Q: transforming (F, a) rotates predicted a and leaves m fixed.
+        th = 0.73
+        c, s = math.cos(th), math.sin(th)
+        Q2 = [[c, -s], [s, c]]
+        m_true = 2.5
+        a_vec = [1.2, -0.8]
+        F_vec = [m_true * v for v in a_vec]
+        F_rot = _mat_vec(Q2, F_vec)
+        a_rot = _mat_vec(Q2, a_vec)
+        a_from_F_rot = [v / m_true for v in F_rot]
+        for u, v in zip(a_from_F_rot, a_rot):
+            self.assertAlmostEqual(u, v, places=12)
+        m_from_rot = (F_rot[0] * a_rot[0] + F_rot[1] * a_rot[1]) / (a_rot[0] ** 2 + a_rot[1] ** 2)
+        self.assertAlmostEqual(m_from_rot, m_true, places=12)
+
+        # 2. Sign-flip relation xy >= 0 on [-1, 1] x {-1, 1}: delta-tube fibre at x = delta/2 has error 2.
+        def dist_to_sign_rel(x, y):
+            if x * y >= 0:
+                return 0.0
+            # Nearest point in R = ([0,1]x{1}) U ([-1,0]x{-1}) is either (0, y) at distance |x|
+            # or (x, -y) at distance 2.
+            return min(abs(x), 2.0)
+
+        for delta in (0.5, 0.1, 0.01):
+            x_probe = delta / 2.0
+            exact_fibre = [y for y in (-1, 1) if x_probe * y >= 0]
+            tube_fibre = [y for y in (-1, 1) if dist_to_sign_rel(x_probe, y) <= delta]
+            self.assertEqual(exact_fibre, [1])
+            self.assertEqual(tube_fibre, [-1, 1])
+            hausdorff = max(min(abs(y - y0) for y0 in exact_fibre) for y in tube_fibre)
+            self.assertEqual(hausdorff, 2)
+
+        # 3. Stiefel vertical velocity Omega * Theta satisfies H*Theta^T + Theta*H^T = 0,
+        # yet Grassmann horizontal projection H - (H*Theta^T)*Theta kills it identically.
+        Theta = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
+        Omega = [[0.0, -0.6], [0.6, 0.0]]
+        H = _mat_mul(Omega, Theta)
+        Theta_T = _mat_transpose(Theta)
+        sym_check = _mat_mul(H, Theta_T)
+        H_T = _mat_transpose(H)
+        sym_sum = [[sym_check[i][j] + _mat_mul(Theta, H_T)[i][j] for j in range(2)] for i in range(2)]
+        for row in sym_sum:
+            for val in row:
+                self.assertAlmostEqual(val, 0.0, places=12)
+        proj_H = [[H[i][j] - _mat_mul(sym_check, Theta)[i][j] for j in range(3)] for i in range(2)]
+        for row in proj_H:
+            for val in row:
+                self.assertAlmostEqual(val, 0.0, places=12)
+
+        # 4. SE(3) registration invariance E(b h a^-1, a X, b Y) == E(h, X, Y) and collinear SO(2) stabilizer.
+        def rot_z(ang):
+            ca, sa = math.cos(ang), math.sin(ang)
+            return [[ca, -sa, 0.0], [sa, ca, 0.0], [0.0, 0.0, 1.0]]
+
+        def rot_x(ang):
+            ca, sa = math.cos(ang), math.sin(ang)
+            return [[1.0, 0.0, 0.0], [0.0, ca, -sa], [0.0, sa, ca]]
+
+        def se3_apply(R, t, x):
+            Rx = _mat_vec(R, x)
+            return [Rx[i] + t[i] for i in range(3)]
+
+        def se3_compose(R1, t1, R2, t2):
+            R = _mat_mul(R1, R2)
+            R1t2 = _mat_vec(R1, t2)
+            return R, [R1t2[i] + t1[i] for i in range(3)]
+
+        def se3_inv(R, t):
+            RT = _mat_transpose(R)
+            RTt = _mat_vec(RT, t)
+            return RT, [-v for v in RTt]
+
+        def reg_energy(R, t, X, Y):
+            return sum(
+                sum((se3_apply(R, t, x)[i] - y[i]) ** 2 for i in range(3))
+                for x, y in zip(X, Y)
+            )
+
+        X_pts = [[0.0, 0.0, 0.0], [1.0, 0.2, -0.3], [-0.4, 1.1, 0.5]]
+        Y_pts = [[0.3, -0.2, 0.8], [1.1, 0.9, 0.4], [-0.1, 1.3, 1.2]]
+        Rh, th_v = rot_z(0.4), [0.2, -0.5, 0.7]
+        Ra, ta = rot_x(0.9), [-1.0, 0.3, 0.6]
+        Rb, tb = rot_z(-0.7), [0.4, 1.2, -0.8]
+        Ra_inv, ta_inv = se3_inv(Ra, ta)
+        R_bh, t_bh = se3_compose(Rb, tb, Rh, th_v)
+        R_conj, t_conj = se3_compose(R_bh, t_bh, Ra_inv, ta_inv)
+        aX = [se3_apply(Ra, ta, x) for x in X_pts]
+        bY = [se3_apply(Rb, tb, y) for y in Y_pts]
+        self.assertAlmostEqual(reg_energy(R_conj, t_conj, aX, bY), reg_energy(Rh, th_v, X_pts, Y_pts), places=11)
+
+        # Collinear points along the x-axis remain fixed under any x-axis rotation.
+        X_col = [[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]]
+        for ang in (0.0, 0.7, 2.3):
+            self.assertAlmostEqual(reg_energy(rot_x(ang), [0.0, 0.0, 0.0], X_col, X_col), 0.0, places=12)
+
+        # 5. RQ-031 step-defect recurrence e_k <= L^k e_0 + eps * sum_{j<k} L^j with staggered stopping.
+        L, eps_step, e0 = 0.7, 0.02, 0.05
+        # Scalar contractions T_x(m) = L*m + x and slightly perturbed T_{gx}(m) = L*m + gx + eps_step
+        # with isometry g(m) = -m.
+        x_val = 1.0
+        m_orig = [0.3]
+        m_trans = [-0.3 + e0]
+        for _ in range(8):
+            m_orig.append(L * m_orig[-1] + x_val)
+            m_trans.append(L * m_trans[-1] - x_val + eps_step)
+        for k in range(len(m_orig)):
+            ek = abs(m_trans[k] - (-m_orig[k]))
+            bound = (L ** k) * e0 + eps_step * sum(L ** j for j in range(k))
+            self.assertLessEqual(ek, bound + 1e-12)
+        # Staggered stopping: original stops at k=5, transformed stops at k'=7 (and vice versa).
+        k_stop, kp_stop = 5, 7
+        intervening_trans = sum(abs(m_trans[j + 1] - m_trans[j]) for j in range(k_stop, kp_stop))
+        self.assertLessEqual(abs(m_trans[kp_stop] - (-m_orig[k_stop])), abs(m_trans[k_stop] - (-m_orig[k_stop])) + intervening_trans + 1e-12)
+        intervening_orig = sum(abs(m_orig[j + 1] - m_orig[j]) for j in range(k_stop, kp_stop))
+        self.assertLessEqual(abs(m_trans[k_stop] - (-m_orig[kp_stop])), abs(m_trans[k_stop] - (-m_orig[k_stop])) + intervening_orig + 1e-12)
+
+        # 6. F84 frequency-1 vs frequency-3 planar rotations: identical on half turns, O(2)-conjugate
+        # on quarter turns via reflection J = diag(1, -1), and separated by trace at eighth turn pi/4.
+        rot2 = lambda ang: [[math.cos(ang), -math.sin(ang)], [math.sin(ang), math.cos(ang)]]
+        J_refl = [[1.0, 0.0], [0.0, -1.0]]
+        for ang in (0.0, math.pi / 2, math.pi, 3 * math.pi / 2):
+            R1 = rot2(ang)
+            R3 = rot2(3 * ang)
+            conj = _mat_mul(_mat_mul(J_refl, R1), J_refl)
+            for i in range(2):
+                for j in range(2):
+                    self.assertAlmostEqual(R3[i][j], conj[i][j], places=12)
+        R1_eighth, R3_eighth = rot2(math.pi / 4), rot2(3 * math.pi / 4)
+        tr1 = R1_eighth[0][0] + R1_eighth[1][1]
+        tr3 = R3_eighth[0][0] + R3_eighth[1][1]
+        self.assertAlmostEqual(tr1, math.sqrt(2), places=12)
+        self.assertAlmostEqual(tr3, -math.sqrt(2), places=12)
 
     def test_dae_and_eit(self):
         # DAE identifiability: x' = theta^2, x(0) = 0 => x(t) = theta^2 * t has two opposite
