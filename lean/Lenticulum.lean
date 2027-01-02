@@ -134,6 +134,7 @@ import Lenticulum.Scalarisation
 import Lenticulum.ScheduledPropagation
 import Lenticulum.SeveralLoops
 import Lenticulum.SharedCurvature
+import Lenticulum.SharedPriors
 import Lenticulum.ShiftDeconvolution
 import Lenticulum.ShiftInversion
 import Lenticulum.ShiftSymbol
