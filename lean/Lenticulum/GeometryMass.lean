@@ -20,7 +20,7 @@ This file has as many equations as unknowns (a query whose free part is determin
   determinant is the same at all roots, and any positive weights can be reached.
 * `energy_gauge`, `energy_precision`: a factor of the residual and one of the precision are the same freedom.
 * `hasFDerivAt_energy`, `stationary_across_iff`, `ridge_shift`: on the zero set the slope of the energy is that of `U`, so a slope across the relation moves the ridge.
-* `mass_reparam`, `weight_reparam`, `mode_moves`: other coordinates of the state change no mass, but they move a mode.
+* `mass_reparam`, `weight_reparam`, `mode_moves`: other coordinates of the state change no mass, but they can move a mode.
 
 `GeometryMassFibres.lean` has relations of positive dimension, `GeometryMassSingular.lean` singular roots and crossings.
 -/
