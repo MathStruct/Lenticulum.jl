@@ -163,11 +163,9 @@ deadlocks — not with an error, but with a converged-looking fixed point of no 
 
 The test suite works around this the way practitioners do: a weak regularising prior on every
 variable, which is enough to bootstrap and which the joint oracle also carries so the
-comparison stays honest. But it is a workaround, and it points at the real difference from
-ModelingToolkit: **MTK never propagates. It assembles the whole system and solves it.** A
-linear acausal system is one linear solve; belief propagation is a fixed-point iteration
-that, on this class of problem, is strictly worse. See
-[[ModelingToolkit as an Acausal Relation]] §6.
+comparison stays honest. When a well-posed linear system admits a direct solve, that solve
+can avoid the initialisation problem. The divider below also illustrates a discrepancy in
+marginal variances. See [[ModelingToolkit as an Acausal Relation]] §6–7.
 
 ### 4.3 On a cycle the variances are wrong even when the means are exact
 

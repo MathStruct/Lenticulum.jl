@@ -4,9 +4,10 @@
 > closed-form global optimum: the bottom-$k$ eigenspace of the Veronese second-moment
 > matrix. Sampson fitting uses a different, non-convex objective and an iterative solver.
 
-> Sources: original analysis; Chojnacki, Brooks, van den Hengel & Gawley (2000), *On the fitting of surfaces to data with covariances*, §4.1–§4.2, Fig. 1; Absil, Mahony & Sepulchre (2008), *Optimization Algorithms on Matrix Manifolds*, Chapter 7, Algorithms 10–11; code: `lib/AlgebraicFactors.jl/src/polyfit.jl`, `veronese.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl`.
+> Sources: original analysis; Chojnacki, Brooks, van den Hengel & Gawley (2000), *On the fitting of surfaces to data with covariances*, §4.1–§4.2, Fig. 1; Absil, Mahony & Sepulchre (2008), *Optimization Algorithms on Matrix Manifolds*, Chapter 7, Algorithms 10–11; Livni et al. (2013), *Vanishing Component Analysis*; code: `lib/AlgebraicFactors.jl/src/polyfit.jl`, `veronese.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl`.
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
-> Bibliography: [[Bibliography#^chojnacki2000fitting|Chojnacki et al. 2000]] · [[Bibliography#^absil2008optimization|Absil et al. 2008]]
+> Bibliography: [[Bibliography#^chojnacki2000fitting|Chojnacki et al. 2000]] · [[Bibliography#^absil2008optimization|Absil et al. 2008]] · [[Bibliography#^livni2013vca|Livni et al. 2013]]
 >
 > Theory (CT-ML wiki): [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion) · [Cospan](https://mathstruct.org/CategoryTheory-ML-Wiki/Cospan)
 
@@ -16,7 +17,9 @@ Given data $x^{(1)},\ldots,x^{(M)} \in \mathbb{R}^N$ believed to lie on the rela
 parametrisation $r_\Theta = \Theta v_d(x)$ of [[The Veronese Parametrisation]], the
 **algebraic-distance** objective is
 
-$$f(\Theta) \;=\; \tfrac12 \sum_{i=1}^M \bigl\|\Theta\, v_d(x^{(i)})\bigr\|_2^2$$
+$$
+f(\Theta) \;=\; \tfrac12 \sum_{i=1}^M \bigl\|\Theta\, v_d(x^{(i)})\bigr\|_2^2
+$$
 
 This is $\sum_i \sigma(\mathbf{l}^c(x^{(i)}))$ with $\mathbf{l}^c = r_\Theta$ the
 [[Scalar and Multivariate Energy|vector energy]] and $\sigma = \tfrac12\|\cdot\|^2$.
@@ -38,7 +41,9 @@ $$
 
 where
 
-$$\boxed{\;S \;=\; \sum_{i=1}^M v_d(x^{(i)})\, v_d(x^{(i)})^\top \;=\; V^\top V \;\in\; \mathbb{R}^{m\times m}\;}$$
+$$
+\boxed{\;S \;=\; \sum_{i=1}^M v_d(x^{(i)})\, v_d(x^{(i)})^\top \;=\; V^\top V \;\in\; \mathbb{R}^{m\times m}\;}
+$$
 
 is the **uncentred second-moment matrix of the Veronese-embedded data**: symmetric, positive
 semidefinite.
@@ -51,13 +56,17 @@ Now minimise $\operatorname{tr}(\Theta S\Theta^\top)$ over $\Theta\Theta^\top = 
 **Ky Fan** variational principle (equivalently Courant–Fischer applied $k$ times), with
 eigenvalues $\lambda_1 \ge \cdots \ge \lambda_m \ge 0$ of $S$:
 
-$$\min_{\Theta\Theta^\top = I_k} \operatorname{tr}\bigl(\Theta S \Theta^\top\bigr) \;=\; \sum_{j=0}^{k-1}\lambda_{m-j}$$
+$$
+\min_{\Theta\Theta^\top = I_k} \operatorname{tr}\bigl(\Theta S \Theta^\top\bigr) \;=\; \sum_{j=0}^{k-1}\lambda_{m-j}
+$$
 
 attained when the rows of $\Theta$ span the eigenspace of the $k$ **smallest** eigenvalues of
 $S$. Equivalently: $\Theta^\top$ = the $k$ right-singular vectors of $V$ with smallest
 singular values.
 
-$$\boxed{\;\Theta^\star \;=\; \text{bottom-}k\text{ eigenvectors of } S = V^\top V\;}$$
+$$
+\boxed{\;\Theta^\star \;=\; \text{bottom-}k\text{ eigenvectors of } S = V^\top V\;}
+$$
 
 **A global algebraic-distance optimum, in closed form.** This statement applies
 to this fixed complete-data objective, not all learning in the family. The
@@ -66,9 +75,7 @@ globally. Sampson fitting and [[Inference as Root Finding|inference]] remain non
 
 ## Choosing $k$ is a rank decision
 
-$k = m - \operatorname{rank}(S)$ in exact arithmetic. With noise, $S$ has no exact null
-space, and $k$ becomes a **numerical rank** decision from the eigenvalue spectrum — a gap
-you hope to see, and often do not.
+The full sample kernel has dimension $m-\operatorname{rank}(S)$, which can exceed the desired number $k$ of equations. Noise can lift small singular values, but if $M<m$ then even noisy data leave nullity at least $m-M$. Use a full right basis for a wide matrix. A thin SVD may omit the very directions sought.
 
 Two things make this harder than a normal PCA rank choice:
 
@@ -90,38 +97,42 @@ Heldt–Kreuzer–Pokutta–Poulisse's AVI algorithm, and the closely related
 subspace-arrangement case. The shape of the correct algorithm:
 
 ```
+initialise non-vanishing quotient basis O = {1} and vanishing generators G = ∅
 for degree δ = 1, 2, ..., d:
-    build the candidate set: monomials of degree δ, MINUS the span of
-        {x_j · f : f already found at degree δ-1}          ← quotient out the known ideal
-    orthogonalise the candidates against the already-found polynomials
-    evaluate on the data, take the SVD, keep singular vectors below tolerance τ
-    add the new polynomials to the basis
+    build the border candidate set B_δ from {x_j · t : t ∈ O_{δ-1}}
+    evaluate B_δ on the data and project out the span of O in evaluation space
+        (keeping the linear combination coefficients on O)
+    take the SVD of the projected candidates:
+        singular values ≤ τ give new vanishing generators (added to G)
+        singular values > τ give new non-vanishing basis elements (added to O_δ)
 ```
 
 Two things this buys you:
 
 - the output is a **border basis** rather than an arbitrary generating set, which is the
   numerically stable analogue of a Gröbner basis (Kehrein–Kreuzer, Mourrain) — see
-  [[Composition is Elimination]] §"Why not Gröbner" for why this distinction is essential;
+  [[Composition is Elimination]] §"Conditioning of elimination" for why this distinction is essential;
 - the spurious staircase is removed by construction.
 
 The price is a **tolerance parameter $\tau$**, and the output is discontinuous in it. There
-is no principled way to set $\tau$ from data; it is a numerical rank choice; this implementation reports the threshold and spectrum
-instead of hiding that choice.
+is no principled way to set $\tau$ from data; it is a numerical rank choice. The
+implementation here (`fit_nullspace`) performs fixed-degree SVD rather than AVI/border-basis
+quotienting, and reports its threshold and full spectrum instead of hiding that choice.
 
-## What happens with missing channels — and why it is EM
+## Missing channels and hard completion
 
 The closed form above assumes **every channel is observed** for every data point. That is
 the training-on-complete-data case. If some channels are unobserved (which is the
 interesting case — that is what makes it a relation and not a dataset), the objective
 becomes
 
-$$f(\Theta) = \sum_i \min_{x_u^{(i)}} \tfrac12\bigl\|\Theta\, v_d(x_o^{(i)}, x_u^{(i)})\bigr\|^2$$
+$$
+f(\Theta) = \sum_i \inf_{x_u^{(i)}} \tfrac12\bigl\|\Theta\, v_d(x_o^{(i)}, x_u^{(i)})\bigr\|^2
+$$
 
 and the natural algorithm alternates:
-
-- **E-step**: for fixed $\Theta$, infer $x_u^{(i)}$ by [[Inference as Root Finding|root finding]];
-- **M-step**: for fixed $\{x_u^{(i)}\}$, update $\Theta$ by the eigenproblem above.
+- **Completion**: if attained, minimise over missing coordinates for fixed coefficients. A root is one possible minimiser.
+- **Refit**: update the coefficients by the eigenproblem at fixed completions.
 
 This suggests a hard-completion alternating procedure related to
 [[AutoBayes Examples as Factor Graphs|Example 2 of AutoBayes]]. Minimising missing
@@ -135,7 +146,7 @@ convergence claim is made.
 | step | cost |
 |---|---|
 | build $S = V^\top V$ | $O(M m^2)$, one pass, parallel |
-| bottom-$k$ eigenspace | $O(m^3)$ dense, or $O(m^2 k)$ per iteration with Lanczos on $S$ |
+| bottom-$k$ eigenspace | $O(m^3)$ dense, or $O(m^2 k)$ per iteration with block Lanczos / subspace iteration on $S$ (iterations depend on spectral gap) |
 | memory | $O(m^2)$ for $S$ |
 
 The table describes the scatter-matrix approach. The implemented direct SVD
