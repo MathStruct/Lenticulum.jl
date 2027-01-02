@@ -35,10 +35,10 @@ combine(::GaussianBelief, b::LenticulumCore.DiracBelief) = b
 const _EG = LenticulumCore.ExtendedGaussian
 combine(a::_EG, b::_EG) = LenticulumCore._conjoin(a, b)
 combine(a::_EG, b::GaussianBelief) = _extendable(b) || !_soft(a) ?
-    (_indefinite(b) ? _potential_conjoin(b, a) : LenticulumCore._conjoin(a, LenticulumCore.extended(b))) :
+    (_indefinite(b) ? _potential_conjoin(b, a) : LenticulumCore._conjoin(a, b)) :
     combine(GaussianBelief(a), b)
 combine(a::GaussianBelief, b::_EG) = _extendable(a) || !_soft(b) ?
-    (_indefinite(a) ? _potential_conjoin(a, b) : LenticulumCore._conjoin(LenticulumCore.extended(a), b)) :
+    (_indefinite(a) ? _potential_conjoin(a, b) : LenticulumCore._conjoin(b, a)) :
     combine(a, GaussianBelief(b))
 
 # A Gaussian with a negative direction (an expectation-propagation site, P27) has no extended form,

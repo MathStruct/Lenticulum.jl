@@ -166,10 +166,9 @@ everything in §4 and §5. Particle beliefs over trajectories are particle smoot
 grows with the horizon — the vault's general `combine` gap ([[messages]] §1) in its most
 painful form.
 
-**Loops.** A temporal chain is a tree, so message passing is exact. A physical model with
-algebraic loops — which is most of them, per
-[[ModelingToolkit as an Acausal Relation]] §6 — is not, and everything in
-[[Loopy Message Passing]] applies with the extra cost that each variable is now a whole
+**Loops.** A temporal chain permits exact sum-product with exact local updates.
+Algebraic couplings can introduce cycles ([[ModelingToolkit as an Acausal Relation]] §6).
+Then [[Loopy Message Passing]] applies with the extra cost that each variable is now a whole
 trajectory.
 
 ## 8. The catch: this needs the symbolic layer

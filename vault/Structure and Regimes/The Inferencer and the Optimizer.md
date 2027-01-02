@@ -92,9 +92,9 @@ Belief propagation's update rule is *fixed*: pool the other messages, invert the
 That rule is exact on a tree and has no guarantees off one — and this project keeps running
 into exactly that:
 
-- loopy Gaussian BP gets exact means and wrong variances, by a stable factor of five in the
-  divider test ([[ModelingToolkit as an Acausal Relation]] §6);
-- a loopy acausal graph cannot even bootstrap without weak priors (`constraint.md` §4.2);
+- on the resistive divider, Gaussian BP recovers means but overestimates variances by
+  about a factor of five ([[ModelingToolkit as an Acausal Relation]] §7, [[constraint]] §4.3).
+- a constraint loop can stall with flat initial messages ([[constraint]] §4.2).
 - schedules are hand-picked, and `report.converged` means the messages stopped moving, not
   that the answer is right.
 

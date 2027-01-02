@@ -449,12 +449,16 @@ function _replica_messages(A, f, fs, ::Val{target}, Q, covariances, partss, ps, 
     return Any[GaussianBelief(H[:, i], Λ, improper) for i in axes(H, 2)], st
 end
 
+# The means Λ⁺ηᵢ, one factor of the split at a time as in the single message, not `Σ * H` (LP-130).
+_shared_means(Λ, H) = ((V, K, _) = LenticulumCore._psd_split(Λ, "a flat precision");
+    first(LenticulumCore._split_moments(V, K, H)))
+
 # The improper messages of replicas that share Λ, each the `_likelihood_message` that
 # `factor_message` returns (an `ExtendedGaussian` for floats; a `GaussianBelief` declared improper
 # was returned here before, LP-113, LT-H9). Λ is split once (Σ = Λ⁺, N its null space), with a zero
 # information vector: every ηᵢ = K dᵢ lies in the range of Λ = K Aₜ by construction, and checking it
 # again per replica refused rounding of the stacked product that the single message does not make
-# (review of Q31). Replica i's mean is Σηᵢ, projected off N.
+# (review of Q31). Replica i's mean is Λ⁺ηᵢ, projected off N.
 function _shared_improper_messages(H, Λ)
     T = eltype(H)
     T <: AbstractFloat && eltype(Λ) <: AbstractFloat ||
@@ -462,8 +466,9 @@ function _shared_improper_messages(H, Λ)
     split = LenticulumCore.extended(GaussianBelief(_zeros_like(H, T, size(H, 1)), Λ, true))
     S, N = split.Σ, split.D
     eltype(S) === T || return [_likelihood_message(H[:, i], Λ, true) for i in axes(H, 2)]
-    return [(μ = S * H[:, i]; LenticulumCore.ExtendedGaussian(Val(:normalised), μ .- N * (N' * μ), S, N))
-            for i in axes(H, 2)]
+    M = _shared_means(Λ, H)
+    M = M .- N * (N' * M)
+    return [LenticulumCore.ExtendedGaussian(Val(:normalised), M[:, i], S, N) for i in axes(H, 2)]
 end
 
 """

@@ -590,6 +590,13 @@ _canon(::Nothing, n, T = Float64) = (zeros(T, n), zeros(T, n, n))
 # Flat directions are zero precision (an improper Gaussian); hard ones have no canonical form,
 # and `GaussianBelief(::ExtendedGaussian)` refuses them (the entropy row of the Feature Backlog).
 _canon(b::LenticulumCore.ExtendedGaussian, n, T = Float64) = (_check_dim(b, n); _canon(GaussianBelief(b), n))
+# A mixture has no canonical form, and the belief of a `GaussianPrior` or a `GaussianFactor` that hears
+# one is a mixture, whose entropy has no closed form (LP-130). The relations that do take one collapse
+# it before they come here, as their messages do.
+_canon(::LenticulumCore.MixtureBelief, n, T = Float64) = throw(ArgumentError(
+    "the free energy of a GaussianPrior or a GaussianFactor does not take a mixture message: the factor's belief \
+     is then a mixture, whose entropy has no closed form. Join the factor and the switching factors that send \
+     the mixture in one cluster node (`cluster`), whose free energy enumerates the outcomes"))
 
 function _blockdiag(A1, A2)
     n1, n2 = size(A1, 1), size(A2, 1)
