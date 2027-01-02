@@ -2,9 +2,10 @@
 
 > Two frozen models can share evidence through a learned joint table over their private
 > states. One table answers both directions. A small experiment separates what paired
-> observations identify from what no amount of unpaired data can establish.
+> observations identify from what no amount of unpaired data can establish. Learned nonlinear models
+> keep about 70 % of the possible gain, and the errors of their encoders cost more than a prior that is counted twice (§8).
 
-> Sources: original to this vault (F18). Independent reference calculation in `tools/frozen_bridge.py`; the experiment of §6 is `bench/frozen_models.jl`. See [[Messages are Inversions]], [[Open Models and Latent Channels]] and [[Open Problems in Implicit Diffusion Learning]] T10.
+> Sources: original to this vault (F18). Independent reference calculation in `tools/frozen_bridge.py`; the experiment of §6 is `bench/frozen_models.jl`, that of §7 `bench/frozen_gaussians.jl`, that of §8 `bench/frozen_nonlinear.jl`. See [[Messages are Inversions]], [[Open Models and Latent Channels]] and [[Open Problems in Implicit Diffusion Learning]] T10.
 >
 > Theory (CT-ML wiki): [Bayesian Inversion](https://mathstruct.org/CategoryTheory-ML-Wiki/Bayesian-Inversion)
 
@@ -240,6 +241,89 @@ By the number of pairs:
 
 **Checks.** The messages agree with the conditional computed from the joint density of both views under the frozen decoders to $2\cdot10^{-14}$. A rotated private space of B, with the relation fitted again, changes no prediction beyond $10^{-13}$. The closed form lies within two standard errors of the average over fresh pairs in all 12 worlds.
 
-**Not covered.** The direction from $y$ to $x$, states of more than two dimensions, the choice of $K$ from data, models that are wrong about their own view, and states of learned nonlinear models.
+**Not covered.** The direction from $y$ to $x$, states of more than two dimensions, the choice of $K$ from data, and models that are wrong about their own view. Learned nonlinear models are in §8.
+
+## 8. Frozen nonlinear models (F64)
+
+Sections 6 and 7 used models that fit their own view exactly and, in §7, linear ones. Here both views are nonlinear, the models are networks with encoders, and the relation is not Gaussian. Does evidence pass from one frozen model to the other, in both directions, and does it pay beside evidence that the recipient has itself?
+
+**The world.** States $s,t\in\mathbb R^2$ with $s\sim\mathcal N(0,I)$ and $t=cR(\omega|s|)s+\sqrt{1-c^2}\,e$, $c=0.95$, $\omega=60°$ per unit: a swirl. It keeps $t$ standard normal, because a rotation by an angle that depends on $|s|$ only preserves the normal law. So neither view alone shows it. View $x\in\mathbb R^6$ is a random network with eight tanh units of $s$ plus noise, $y$ one of $t$. The exact answers are integrals over a grid of $s$ and $t$; on a finer grid no best possible gain below changes by more than $5\cdot10^{-5}$ bits (1000 pairs of each world).
+
+**The models.** Each has a code in $\mathbb R^2$ with the prior $a=\mathcal N(0,I)$ on a grid of nodes, a decoder network fitted by maximum likelihood to 10000 views of its own, and an encoder network that shows a Gaussian posterior from the whole view or half of it. They see no pairs. The entities of A come from the population of the pairs ("none"), from a wider one off centre ("wide", the main case), or from a narrower one ("narrow"). Then both are frozen. The bridge is a mixture of up to 8 Gaussians over both codes, fitted by EM on $N$ pairs.
+
+**The questions.** $y$ from $x$, $x$ from $y$; and with held-out evidence the second half of $y$ from $x$ and the first half, and the reverse. The gain is in bits over the exact answer that ignores the other view. The best possible gain minus the gain is, up to the sampling error of 4000 fresh pairs, the Kullback-Leibler divergence from the exact answer.
+
+**Criteria, written before the runs** on eight new worlds (11 to 18). The sizes were chosen on other worlds. "Mostly" means in at least 7 of 8 worlds, for each of the questions concerned.
+
+1. *Transfer.* With 1000 pairs the frozen composition has at least half of the best possible gain in both directions, in the median, and a positive one mostly.
+2. *Held-out evidence.* With 1000 pairs the fused answer is mostly better than the recipient alone and than the sender alone.
+3. *The prior.* The own prior divided out is mostly better than the naive product. With the shift it is mostly better than dividing by the prior of the bridge, and without a shift the two differ by less than 0.02 bits in the median.
+4. *Shuffled pairs* leave no gain: at most 0.02 bits in the median.
+5. *Rotation.* After turned codes and a new fit, no gain changes by more than it does from another start of EM alone, in the median, and the old bridge loses its gain.
+6. *Joint retraining.* No prediction. To be reported: for which number of pairs it is better.
+7. *`check_composition`* reports the naive product as violated in every world, and nothing as violated in the right composition.
+
+**Measured** (`bench/frozen_nonlinear.jl`, 2027-01-02, Julia 1.13.4, 12 to 15 minutes on 4 threads; the single worlds are in `bench/data/frozen_nonlinear/runs.csv`). Gain in bits, medians over the eight worlds; A was trained on the wide population. "Without encoders" uses the exact posterior under the frozen decoder in place of the encoder's Gaussian one, so it shows what the exchange loses apart from the encoders. It has a bridge of its own, fitted with these posteriors.
+
+| 1000 pairs | $y$ from $x$ | $x$ from $y$ | $y_2$ from $x,y_1$ | $x_2$ from $y,x_1$ |
+|---|---|---|---|---|
+| known joint (the best possible) | 1.102 | 1.102 | 0.362 | 0.279 |
+| **frozen, bridge** | 0.773 | 0.806 | 0.127 | 0.055 |
+| naive product | 0.719 | 0.743 | −0.022 | 0.015 |
+| divided by the prior of the bridge | 0.796 | 0.807 | 0.180 | 0.005 |
+| bridge of one Gaussian | 0.624 | 0.613 | 0.078 | 0.023 |
+| shuffled pairs | −0.045 | −0.114 | −0.083 | −0.158 |
+| recipient alone | – | – | −0.060 | −0.222 |
+| sender alone | – | – | −0.589 | −0.518 |
+| **frozen, without encoders** | 0.918 | 0.884 | 0.249 | 0.179 |
+| naive product, without encoders | 0.865 | 0.827 | 0.139 | 0.133 |
+| divided by the prior of the bridge, without encoders | 0.923 | 0.880 | 0.250 | 0.121 |
+| retrained jointly (no encoders) | 0.920 | 0.897 | 0.254 | 0.175 |
+| joint model from the pairs alone (no encoders) | 0.882 | 0.875 | 0.227 | 0.154 |
+
+$y$ from $x$ by the number of pairs (the best possible is 1.102):
+
+| pairs | frozen | frozen, without encoders | retrained jointly | the pairs alone |
+|---|---|---|---|---|
+| 30 | 0.394 | 0.477 | 0.477 | far below 0 |
+| 100 | 0.611 | 0.723 | 0.695 | −5.501 |
+| 300 | 0.675 | 0.815 | 0.815 | 0.204 |
+| 1000 | 0.773 | 0.918 | 0.920 | 0.882 |
+| 2000 | 0.807 | 0.959 | 0.987 | 0.960 |
+
+**The criteria.**
+
+1. *Transfer: met.* 70 % and 73 % of the best possible gain. It is positive in 8 and 7 of 8 worlds. In the exception (−0.03) the encoder of A is the one with the largest error of all.
+2. *Held-out evidence: met.* Better than the recipient alone in 7 and 7 worlds, than the sender alone in 8 and 8. But of what was possible only 35 % and 20 % is reached, without encoders 69 % and 64 %.
+3. *The prior: met in part.*
+   - The naive product loses in all 8 worlds, for every question and population, if the posteriors are exact. With encoders it does too for the populations "none" and "narrow". For "wide" it loses in 7, 8, 8 and 5, so the criterion fails for the fourth question.
+   - Own prior against that of the bridge, with the shift: **not met.** With encoders the own prior is better in only 1, 1, 0 and 6 worlds. With exact posteriors it is in 4, 8, 5 and 8. The one large effect is where theory puts it, in the fourth question, where the shifted model A uses half of its own view: 0.179 against 0.121, and for "narrow" 0.135 against 0.053. With the whole view of A, $y$ from $x$, the difference is 0.005 for "wide", in favour of the wrong prior, and 0.042 for "narrow". A whole view gives sharper evidence, on which a prior has less influence.
+   - Without a shift the two differ by at most 0.005 bits with exact posteriors. With encoders by 0.034 and 0.024 for held-out evidence, in favour of the wrong prior, so not met there.
+4. *Shuffled pairs: met.* They even cost something against ignoring the other view.
+5. *Rotation: not met as written.* The largest change of the four gains is 0.027 bits in the median after turning and fitting again, and 0.017 from another start of EM alone; at most 0.14 and 0.53. So the two are of one size, and the rotation is not invisible. The old bridge with turned codes loses most of the gain (medians 0.198 and −0.392), not all in every world.
+6. *Joint retraining.* Against the frozen models *without* encoders, where it starts, it never helps up to 300 pairs, and hurts in 2 worlds with 30 and in 1 with 100. With 1000 pairs it is mixed. With 2000 it is better in 7, 7, 4 and 7 worlds, by 0.01 to 0.05 bits. A joint model from the pairs alone is useless up to 100 pairs, still behind with 1000, and equal to the frozen one with 2000. It is not regularised, so its numbers for few pairs say little. Against the composition *with* encoders both are ahead with 1000 pairs, joint retraining by 0.15, 0.09, 0.13 and 0.12 bits in the median. That compares exact posteriors with encoders as well, so it is mostly the cost of the encoders.
+7. *`check_composition`: met.* See below.
+
+- **The encoders cost about as much as everything else together for held-out evidence,** and less than that with a whole view. Their Gaussian posteriors are 0.1 to 0.7 bits from the posteriors of their own models. That costs 0.08 to 0.15 bits here, for fitting the bridge and answering with them together, and with a whole view more than the naive product does (0.05 and 0.06, without encoders).
+- **Dividing by the wrong prior can help** if the posterior is wrong already. That it compensates errors of the encoders is a conjecture; nothing here tests it.
+- **The mistake cannot be learned away.** If the bridge is fitted with the undivided posteriors too, the naive product gets worse for $y$ from $x$, 0.544, and is not better than the right composition for any question in the median.
+
+**What the check finds.** The composition as a graph has two stored messages and a table, and `infer!` gives the same beliefs as the script (total variation below $10^{-15}$). On the 24 compositions with 1000 pairs, all with the same answer:
+
+| composition | `violated` |
+|---|---|
+| divided by the own prior | nothing |
+| naive product | `prior_counted_once` |
+| naive product, no target given | `priors_agree` |
+| naive product, the prior of the posteriors not declared | nothing; `prior_counted_once` is `unknown` |
+| divided by the prior of the bridge, declared as it is | `prior_counted_once` |
+| the same, declared as a likelihood | nothing, and `stable_conditionals` is `inapplicable` |
+| codes of A turned, old bridge, with another name for the coordinates | `coordinates` |
+
+So it finds the naive product whenever the meaning and the priors are declared, before anything is run. It does not see a false declaration, and the last but one row then looks better than the right composition, whose `stable_conditionals` stays `unknown`. It does not say how much a violation costs either: without a shift, dividing by the prior of the bridge is a violation that costs 0.005 bits. It says nothing about the errors of the encoders, which cost more than that. In every composition `conditional_independence` is `unknown`.
+
+**A correction on the way.** In the first two full runs, retraining chose its number of steps on pairs that its starting bridge had been fitted on, and so stopped at once in nearly every world. The third run, reported here, fits that bridge without them. A fourth, with more checks, gave the same numbers. Those of the frozen compositions were the same in all four runs. The errors of the encoders and the single worlds were added to the output after the first run.
+
+**Not covered.** Real data, codes of more than two dimensions, encoders that show more than a Gaussian, a bridge that is not a mixture, a shift of B, and a shift to a population that the training never reached. Retraining of the encoders: the jointly trained models were used with exact posteriors only. One training run for each world, so the spread includes the luck of the training.
 
 Related: [[Gluing Models with a Shared Prior]], [[Small Adversarial Cases for Relational Models]], [[Backlog F Families]]
