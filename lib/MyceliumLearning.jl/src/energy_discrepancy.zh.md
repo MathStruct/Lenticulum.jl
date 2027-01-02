@@ -1,6 +1,6 @@
 #implementation #derivation
 
-> 用于学得能量的损失，该能量并不是其数据的归一化密度（[[LP-022 Constraint factors are normalised in their residual, not their channels|LP-022]]）：非归一化的环面因子、状态被观测的 DEQ、你自己的能量。它比较每个数据点与少量扰动点的能量。不对模型采样，也不关于数据求导。它学到的能量只确定到一个加性常数。
+> 一种针对学习得到的能量的损失，该能量并非其数据的归一化密度（[[LP-022 Constraint factors are normalised in their residual, not their channels|LP-022]]）：非归一化的环面因子、状态被观测的 DEQ、你自己的能量。它比较每个数据点与少量扰动点的能量。不对模型采样，也不关于数据求导。它只能把能量学习到相差一个加性常数的程度。
 
 > 来源：Schröder, Ou, Lim, Li, Vollmer & Duncan, *Energy Discrepancies: A Score-Independent Loss for Energy-Based Models*, NeurIPS 2023（[arXiv:2307.06431](https://arxiv.org/abs/2307.06431)），§3（定理 2：短扰动是得分匹配，长扰动是极大似然）、§4（带 $w$ 的估计器，定理 3）、附录 B.1（偏差）、附录 D.3（二值数据）。§1 与 §2 的推导在此写出；$w=1$ 对每个 $M$ 都有正确的最小化子，这是此处推导得到且未见于该论文的结论。代码：`energy_discrepancy.jl`；测试：`lib/MyceliumLearning.jl/test/energy_discrepancy.jl`、`lib/AlgebraicFactors.jl/test/energy_discrepancy.jl`、`lib/ImplicitLayers.jl/test/energy_discrepancy.jl`；此前的测量：`lib/VariationalDiffusion.jl/examples/clean_energy.md`（F12）
 >
@@ -8,7 +8,7 @@
 
 ## 1. 损失
 
-设 $p$ 为数据的律、$q(y\mid x)$ 为扰动一个点的核、$E$ 为能量。**能量差异**是
+设 $p$ 为数据的律，$q(y\mid x)$ 为扰动一个点的核，$E$ 为能量。**能量差异**是
 
 $$
 \mathrm{ED}(E) = \mathbb E_{p(x)}[E(x)] - \mathbb E_{p(x)q(y\mid x)}\bigl[E_q(y)\bigr], \qquad E_q(y) = -\log\int q(y\mid x')\,e^{-E(x')}\,dx' .
@@ -36,13 +36,13 @@ $$
 
 即论文中带 $w$ 稳定化的对比形式。点由外部传给损失，因此求微分时它们保持固定。
 
-**值的偏倚是 $O(1/M)$。**以 $v = \mathbb E[e^{E(x)-E(x')}\mid x,y]$，在领头阶下
+**值的偏倚是 $O(1/M)$。**以 $v = \mathbb E[e^{E(x)-E(x')}\mid x,y]$，在主导阶下
 
 $$
 \mathbb E[L_{M,w}] - \mathrm{ED} \approx \mathbb E\Bigl[\frac{w}{M v} - \frac{\operatorname{Var}(e^{E(x)-E(x')}\mid x,y)}{2Mv^2}\Bigr] .
 $$
 
-第二部分由 Jensen 不等式给出，使损失偏低。优化器可以利用它：$w=0$ 时，若能量在某个数据点的全部 $M$ 个扰动点上都很高，损失会被无界地压低，尽管 $\mathrm{ED}$ 有界。测试 "the value, its closed form and its bias" 给出了高斯情形的闭式。
+第二部分来自 Jensen 不等式，使损失偏低。优化器可以利用它：$w=0$ 时，若能量在某个数据点的全部 $M$ 个扰动点上都很高，损失会被无界地压低，尽管 $\mathrm{ED}$ 有界。测试 "the value, its closed form and its bias" 给出了高斯情形的闭式。
 
 **$w=1$ 时每个 $M$——包括 $M=1$——的最小化子都是对的。**此时
 
@@ -50,22 +50,22 @@ $$
 L_{M,1} = -\frac1N\sum_i \log\frac{e^{-E(x_i)}}{e^{-E(x_i)}+\sum_j e^{-E(x'_{ij})}} - \log M ,
 $$
 
-即一个要在 $M+1$ 个点中找出数据点的分类器的交叉熵。给定 $y$ 和无序点 $u_0,\dots,u_M$ 时，数据点为 $u_k$ 的概率正比于 $p(u_k\mid y)\prod_{l\ne k}q(u_l\mid y)$。由 $p(u\mid y)\propto p(u)q(y\mid u)$ 以及 $q$ 的对称性，该概率正比于 $p(u_k)$。当分类器取这些概率时，交叉熵最小，即 $e^{-E}\propto p$。因此，对于任意核宽，期望损失都在 $E=-\log p$ 处取得最小值；$M$ 与宽度只改变采样误差的大小。这是噪声对比估计的一种形式，其中噪声由数据点生成。
-F12 使用了这个值，它也是默认值。
+即一个要在 $M+1$ 个点中找出数据点的分类器的交叉熵。给定 $y$ 和无序点 $u_0,\dots,u_M$ 时，数据点为 $u_k$ 的概率正比于 $p(u_k\mid y)\prod_{l\ne k}q(u_l\mid y)$。由 $p(u\mid y)\propto p(u)q(y\mid u)$ 以及 $q$ 的对称性，该概率正比于 $p(u_k)$。当分类器取这些概率时，交叉熵最小，即 $e^{-E}\propto p$。因此，无论核的宽度如何，期望损失都在 $E=-\log p$ 处取得最小值；$M$ 与宽度只改变采样误差的大小。这是噪声对比估计的一种形式，其中噪声由数据点生成。
+F12 使用了这个值，该值也是默认值。
 
-其他 $w$ 下，最小化子的误差会随 $M\to\infty$ 消失：$w>1$ 时过平，$w<1$ 时过陡。测试 "w = 1 has the right minimiser" 在不采样的情况下对四状态律的全部构形求和：在真能量处，$w=1$ 且 $M=1,2,3$ 时的梯度低于 $10^{-14}$；$w=4$ 时梯度指向更平的能量，$w=1/4$ 时指向更陡的能量。
+取其他 $w$ 值时，最小化子的误差会随 $M\to\infty$ 消失：$w>1$ 时过平，$w<1$ 时过陡。测试 "w = 1 has the right minimiser" 对四个状态上的律的所有构形求和，全程不采样：在真实能量处，$w=1$ 且 $M=1,2,3$ 时的梯度低于 $10^{-14}$；$w=4$ 时梯度指向更平的能量，$w=1/4$ 时指向更陡的能量。
 
-**什么是精确的，什么不是。**精确：$w=1$ 时期望损失的最小化子；给定点时损失的导数。近似：将值作为 $\mathrm{ED}$ 的估计（偏倚 $O(1/M)$），以及从 $N$ 个数据点及其抽取的点做的任何拟合（采样误差比极大似然的大）。
+**什么是精确的，什么不是。**精确：$w=1$ 时期望损失的最小化子；给定点时损失的导数。近似：将值作为 $\mathrm{ED}$ 的估计（偏倚 $O(1/M)$），以及从 $N$ 个数据点及其抽取的点做的任何拟合（采样误差大于极大似然的采样误差）。
 
 ## 3. 实现
 
-- `energy_discrepancy(e, E)` 接受能量：数据点的 `N` 个能量值和扰动点的 `M × N` 个能量值。能够一次评估一个批的网络使用此形式。
-- `energy_discrepancy(f, points, perturbed, ps, st)` 按**全部**通道逐点评估一个因子，使用它在图自由能中的对应项。没有值的通道会被拒绝，因为因子会将它积分掉。
-- `perturbed_points(rng, points, kernels; M)` 用于抽取扰动点。`GaussianPerturbation(σ)` 或 `GaussianPerturbation(lo, hi)`，每个数据点一个宽度；`LabelPerturbation(labels; probability)`，将标签替换为均匀分布的标签。全部通道取 `probability = 1` 时，$y$ 不提供关于 $x$ 的任何信息，$\mathrm{ED}$ 与负对数似然本身只相差一个加性常数。
+- `energy_discrepancy(e, E)` 接受能量：数据点的 `N` 个能量值和扰动点的 `M × N` 个能量值。能够一次评估整个批次的网络使用此形式。
+- `energy_discrepancy(f, points, perturbed, ps, st)` 在**全部**通道上逐点评估该因子，使用它在图自由能中对应的项。缺少取值的通道会被拒绝，因为因子会将它积分掉。
+- `perturbed_points(rng, points, kernels; M)` 用于抽取扰动点。`GaussianPerturbation(σ)` 或 `GaussianPerturbation(lo, hi)`，每个数据点一个宽度；`LabelPerturbation(labels; probability)`，以均匀随机标签替换原标签。全部通道取 `probability = 1` 时，$y$ 不提供关于 $x$ 的任何信息，$\mathrm{ED}$ 与负对数似然本身只相差一个加性常数。
 
-对和取对数前先减去 $\max(\max_j(E(x)-E(x'_j)),\log w)$，该项在导数中保持常数（其导数相消）。只要差 $E(x)-E(x'_j)$ 属于能量类型的数值，结果既不溢出也不会变成 $\log 0$。对该类型而言过大的差会被拒绝，远低于零的差计为 $-\infty$（$w=0$ 时，若某数据点的每个差都如此，则拒绝）。
+对求和结果取对数前，先减去 $\max(\max_j(E(x)-E(x'_j)),\log w)$，该项在求导时视为常数（其导数相消）。只要这些差值 $E(x)-E(x'_j)$ 都能以能量的数值类型表示，结果既不溢出也不会变成 $\log 0$。对该类型而言过大的差值会被拒绝，远低于零的差值则计为 $-\infty$（$w=0$ 时，若某数据点的每个差都如此，则拒绝）。
 
-能量为 $+\infty$ 的扰动点是支集之外的点。它对和及其导数都无贡献，无论其能量的导数如何。只要参数移动时该点始终位于支集外，这就是精确的。在参数即将把该点纳入支集时则不精确：对于 $t=0$ 处的 $E(x')=-\log t$，该项为 $t\,e^{E(x)}$，斜率非零，但 $E$ 的导数无穷，而损失取 0。
+能量为 $+\infty$ 的扰动点是支集之外的点。它对和及其导数都无贡献，无论其能量的导数如何。只要参数变化时该点始终位于支集外，上述结论就精确；当参数即将接纳该点时则不然：对于 $t=0$ 处的 $E(x')=-\log t$，该项为 $t\,e^{E(x)}$，斜率非零，但 $E$ 的导数无穷，而损失取 0。
 
 任意规则或优化器下的一步训练：
 
