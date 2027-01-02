@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>incremental · Lenticulum</title><meta name="description" content="implementation Incremental inference on trees (I10): after an edit, IncrementalInference reuses every message the edit cannot have altered and computes the others when they are asked for."><meta property="og:site_name" content="Lenticulum — theory vault"><meta property="og:title" content="incremental · Lenticulum"><meta property="og:type" content="website"><meta property="og:description" content="implementation Incremental inference on trees (I10): after an edit, IncrementalInference reuses every message the edit cannot have altered and computes the others when they are asked for."><meta property="og:url" content="https://mathstruct.org/Lenticulum.jl/lib/Mycelium.jl/incremental"><link rel="canonical" href="https://mathstruct.org/Lenticulum.jl/lib/Mycelium.jl/incremental"><meta property="og:image" content="https://mathstruct.org/Lenticulum.jl/static/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="generator" content="icosahedrite"><link rel="icon" href="/Lenticulum.jl/static/icon.png"><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-latin-wght-normal.B-_oQOMI.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/Lenticulum.jl/static/build/inter-tight-latin-wght-normal.DX-nOvPD.woff2" crossorigin><link rel="stylesheet" href="/Lenticulum.jl/static/build/katex.min.BFAshCW4.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/math.CE7yVzOR.css"><link rel="stylesheet" href="/Lenticulum.jl/static/build/panes.C70wQmpn.css"><script>
+      // as in src/client/choices.ts, before the first paint
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script><script>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/Lenticulum.jl/*"},{"not":{"selector_matches":"[href$='.pdf'], [href$='.zip'], [href$='.mp4']"}}]},"eagerness":"moderate"}]}</script><script type="module" src="/Lenticulum.jl/static/build/Page.astro_astro_type_script_index_0_lang.BEquu5PJ.js"></script><link rel="stylesheet" href="/Lenticulum.jl/static/build/Page.Dyc7AID5.css"></head><body data-slug="lib/Mycelium.jl/incremental"><div class="page"><div class="left sidebar"><button type="button" class="fold-bar" data-action="left" aria-expanded="true" aria-label="Left sidebar" title="Left sidebar"></button><div class="page-title"><a class="wordmark" href="https://mathstruct.org/" aria-label="MathStruct"></a><a class="site-title" href="/Lenticulum.jl/">Lenticulum — theory vault</a></div><div class="controls"><button type="button" class="search-button" data-action="search" aria-label="Search" aria-keyshortcuts="Control+K"><i></i><span>Search</span></button><button type="button" class="theme" data-action="theme" aria-label="Light or dark" title="Light or dark"><i></i></button><button type="button" class="beside" data-action="beside" aria-label="Beside this page" title="Beside this page"><i></i></button></div><nav class="explorer" aria-label="Explorer" data-base="/Lenticulum.jl/"><button type="button" class="menu" popovertarget="explorer" aria-label="Menu"></button><div id="explorer" class="panel" popover><button type="button" class="menu close" popovertarget="explorer" popovertargetaction="hide" aria-label="Close"></button><details open><summary class="panel-title">Explorer</summary></details><ul class="scroll-list"><li><details><summary><a href="/Lenticulum.jl/api/">api</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Design/">Design</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Foundations/">Foundations</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Gaussian-Graphs/">Gaussian Graphs</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/lib/">lib</a></summary><ul><li><details><summary><a href="/Lenticulum.jl/lib/AdversarialFactors.jl/">AdversarialFactors.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/AlgebraicFactors.jl/">AlgebraicFactors.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/ImplicitLayers.jl/">ImplicitLayers.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/ImplicitSolvers.jl/">ImplicitSolvers.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/Lenticulum.jl/">Lenticulum.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/LenticulumCore.jl/">LenticulumCore.jl</a></summary><ul></ul></details></li><li><details open><summary><a href="/Lenticulum.jl/lib/Mycelium.jl/">Mycelium.jl</a></summary><ul><li><a href="/Lenticulum.jl/lib/Mycelium.jl/anderson">anderson</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/blocks">blocks</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/chain">chain</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/cluster">cluster</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/cluster_batch">cluster_batch</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/edits">edits</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/exposure">exposure</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/factors">factors</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/free_energy">free_energy</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/gaussian">gaussian</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/graph">graph</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/graph_batch">graph_batch</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/grouped">grouped</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/incremental" aria-current="page">incremental</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/kalman">kalman</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/messages">messages</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/Mycelium">Mycelium</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/overlay">overlay</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/passing">passing</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/plates">plates</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/polarity_resolution">polarity_resolution</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/sampling">sampling</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/schedules">schedules</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/spectrum">spectrum</a></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/trajectory">trajectory</a></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/MyceliumLearning.jl/">MyceliumLearning.jl</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/lib/VariationalDiffusion.jl/">VariationalDiffusion.jl</a></summary><ul></ul></details></li></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Parked/">Parked</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Project/">Project</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Relation-Learners/">Relation Learners</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Research-Questions/">Research Questions</a></summary><ul></ul></details></li><li><details><summary><a href="/Lenticulum.jl/Structure-and-Regimes/">Structure and Regimes</a></summary><ul></ul></details></li><li><a href="/Lenticulum.jl/Bibliography">Bibliography</a></li><li><a href="/Lenticulum.jl/code/">code</a></li><li><a href="/Lenticulum.jl/Map-of-Content">Map of Content</a></li><li><a href="/Lenticulum.jl/README">README</a></li><li><a href="/Lenticulum.jl/Start-Here">Start Here</a></li></ul></div><script>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script></nav><script type="module" src="/Lenticulum.jl/static/build/Explorer.astro_astro_type_script_index_0_lang.DWPQsU1c.js"></script><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="left" data-side="left" data-range="14 30"></div></div><main class="center"><header class="popover-hint"><nav class="language-switch" aria-label="Language"><a href="/Lenticulum.jl/lib/Mycelium.jl/incremental" lang="en" hreflang="en" aria-current="true">English</a><a href="/Lenticulum.jl/lib/Mycelium.jl/incremental" lang="de" class="missing" title="Diese Seite gibt es noch nicht auf Deutsch.">Deutsch</a><a href="/Lenticulum.jl/lib/Mycelium.jl/incremental" lang="zh" class="missing" title="本页尚无中文版。">中文</a><small role="status"></small></nav><script type="module" src="/Lenticulum.jl/static/build/LanguageSwitch.astro_astro_type_script_index_0_lang.BNFO0Lx8.js"></script><nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="/Lenticulum.jl/">Home</a><a href="/Lenticulum.jl/lib/">lib</a><a href="/Lenticulum.jl/lib/Mycelium.jl/">Mycelium.jl</a><span aria-current="page">incremental</span></nav><h1 class="article-title">incremental</h1><p class="content-meta"><time datetime="2027-01-02">02 Jan 2027</time>, 10 min read</p><ul class="tags"><li><a class="tag-link" href="/Lenticulum.jl/tags/implementation">implementation</a></li></ul></header><article class="popover-hint"><p><a href="/Lenticulum.jl/tags/implementation" class="tag-link internal alias" data-slug="tags/implementation">implementation</a></p>
+<blockquote>
+<p>Incremental inference on trees (I10): after an edit, <a href="/Lenticulum.jl/code/Mycelium/IncrementalInference" class="internal" data-slug="code/Mycelium/IncrementalInference"><code>IncrementalInference</code></a> reuses every message the edit cannot have
+altered and computes the others when they are asked for. Every message equals the one of a fresh solve bit for bit. In a
+chain of 1000 steps one marginal after an edit takes 0 to 5 messages instead of 9000, and 5 to 17 times less time; the rest of
+the time goes into work on the whole graph. All messages take 1.4 to 10 times less time.</p>
+</blockquote>
+<blockquote>
+<p>Sources: original to this repository. code: <a href="/Lenticulum.jl/source/lib/Mycelium.jl/src/incremental.jl" class="internal" data-slug="source/lib/Mycelium.jl/src/incremental.jl"><code>incremental.jl</code></a>, <code>../../../bench/incremental_inference.jl</code>; tests: Lenticulum <code>test/incremental_inference.jl</code></p>
+</blockquote>
+<p>Builds on <a href="/Lenticulum.jl/lib/Mycelium.jl/edits" class="internal" data-slug="lib/Mycelium.jl/edits">edits</a> (the builder, <a href="/Lenticulum.jl/code/Mycelium/transfer" class="internal" data-slug="code/Mycelium/transfer"><code>transfer</code></a>) and on the Gibbs sampler’s updates on demand (<a href="/Lenticulum.jl/lib/Mycelium.jl/sampling" class="internal" data-slug="lib/Mycelium.jl/sampling">sampling</a>, I38).</p>
+<h2 id="which-messages-stay-valid">Which messages stay valid<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#which-messages-stay-valid" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>On a tree a directed message is a function of what lies behind it: the message from factor <span class="katex" data-tex="f"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span></span></span></span> to variable <span class="katex" data-tex="v"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span> of the component that holds <span class="katex" data-tex="f"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span></span></span></span>
+when the edge is removed, the message from <span class="katex" data-tex="v"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span> to <span class="katex" data-tex="f"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span></span></span></span> of the component that holds <span class="katex" data-tex="v"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span>. It does not read the target’s side, which is why loops
+and cavity-reading rules are refused. So:</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>edit</th>
+<th>edited nodes</th>
+<th>messages that can change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>new data, new noise, new parameters, another factor</td>
+<td>the factor (with tied parameters: every factor that reads the key)</td>
+<td>those with the factor behind them</td>
+</tr>
+<tr>
+<td>factor appended or removed</td>
+<td>the factor and its variables</td>
+<td>those with one of them behind them</td>
+</tr>
+<tr>
+<td>variable appended or removed</td>
+<td>the variable and its factors</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>pin set, moved or released</td>
+<td>the variable</td>
+<td>those with the variable behind them</td>
+</tr>
+</tbody>
+</table></div>
+<p>A pinned variable sends its point whatever it receives, so nothing behind it counts beyond it. One edited node changes one of the two
+messages of every edge: <strong>all marginals can need about half of a full solve</strong>, wherever the edit is. One marginal needs only the
+messages on the path from the edit.</p>
+<p>The edit is not declared. The new graph is compared with the held one by name: a node is edited when its factor, rule, parameters, state,
+pin or ordered list of edges differ. The order counts because it decides in which order messages are multiplied, and so the last bit.</p>
+<h2 id="how">How<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#how" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>Clearing.</strong> A walk from the edited nodes clears their outgoing messages and what depends on them. A message in the store is
+current; one that is not is missing, never old. This also keeps old messages out of the cavities that the message rules are given.</li>
+<li><strong>On demand.</strong> A query computes the missing messages towards its variable, behind-first, by <a href="/Lenticulum.jl/code/Mycelium/_step!" class="internal" data-slug="code/Mycelium/_step!"><code>_step!</code></a>, as a tree sweep does.</li>
+<li><strong>Restoring.</strong> The old value of a cleared message is kept outside the store, with the revision at which it was last current and the
+revision at which its value last changed. If no input has changed since, and the node was not edited, it is put back without being computed.
+The comparison is of bits, not within a tolerance, so nothing is approximated. In a chain that forgets, the effect of an edit
+falls below the last bit after some steps and the computing stops there.</li>
+<li><strong>Ownership.</strong> Factors, parameters and pins are copied in. An array changed in place outside is seen when it is given again. The function given to
+<a href="/Lenticulum.jl/code/Mycelium/edit!" class="internal" data-slug="code/Mycelium/edit!"><code>edit!</code></a> gets copies of the factors and of the variables’ spaces: it may change them, and if it throws or the edit is refused the held ones are as before. A factor that cannot be
+compared (one holding a mutable object other than an array) counts as changed in every such edit.</li>
+<li><strong>Pins.</strong> A pin must consist of finite real numbers and have the dimension of its variable, from the variable’s space or from a channel on it. Whether a variable is discrete is declared
+nowhere, so an integer within the dimension, or a label, passes as a state also on a continuous variable of several dimensions. It fails in the first message that reads it, but a report for that
+variable alone says exact. <a href="/Lenticulum.jl/code/Mycelium/pin!" class="internal" data-slug="code/Mycelium/pin!"><code>pin!</code></a> on a store checks nothing.</li>
+<li><strong>Parameters by <code>Dict</code>.</strong> The type of a <code>NamedTuple</code> tree changes with each structure and its readers are compiled anew (<a href="/Lenticulum.jl/lib/Mycelium.jl/passing" class="internal" data-slug="lib/Mycelium.jl/passing">passing</a>,
+“Compilation per structure”). <a href="/Lenticulum.jl/code/Mycelium/marginals" class="internal" data-slug="code/Mycelium/marginals"><code>marginals(inc)</code></a> still builds a <code>NamedTuple</code> of all variables; <a href="/Lenticulum.jl/code/Mycelium/marginal" class="internal" data-slug="code/Mycelium/marginal"><code>marginal(inc, :x)</code></a> does not.</li>
+</ul>
+<h2 id="the-interface">The interface<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-interface" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><a href="/Lenticulum.jl/code/Mycelium/IncrementalInference" class="internal" data-slug="code/Mycelium/IncrementalInference"><code>IncrementalInference(g, ps, st)</code></a>; <a href="/Lenticulum.jl/code/Mycelium/edit!" class="internal" data-slug="code/Mycelium/edit!"><code>edit!</code></a> with a function of the builder, a new graph, or only <code>ps</code>, <code>st</code> and <code>pins</code>; <a href="/Lenticulum.jl/code/Mycelium/propagate!" class="internal" data-slug="code/Mycelium/propagate!"><code>propagate!(inc; targets)</code></a>;
+<a href="/Lenticulum.jl/code/Mycelium/marginal" class="internal" data-slug="code/Mycelium/marginal"><code>marginal(inc, :x)</code></a>; <a href="/Lenticulum.jl/code/Mycelium/marginals" class="internal" data-slug="code/Mycelium/marginals"><code>marginals(inc)</code></a>. An edit that is refused (a loop, plates, a factor without <a href="/Lenticulum.jl/code/Mycelium/exact_messages" class="internal" data-slug="code/Mycelium/exact_messages"><code>exact_messages</code></a> or <a href="/Lenticulum.jl/code/Mycelium/repeatable_messages" class="internal" data-slug="code/Mycelium/repeatable_messages"><code>repeatable_messages</code></a>, state,
+a key that no node reads) leaves the object as it was.</p>
+<p>The report counts messages: <code>total == kept + restored + computed + missing</code>. Its <code>exact</code> means what it means for a tree sweep and uses the
+same rule (<a href="/Lenticulum.jl/code/Mycelium/_inexact_reasons" class="internal" data-slug="code/Mycelium/_inexact_reasons"><code>_inexact_reasons</code></a>): a tree on which a mixture is collapsed gives the full sweep’s answer and says that it is not exact. As for a tree
+sweep, <code>exact</code> is about the algorithm and not about rounding: the loss with nearly noiseless relations (<a href="/Lenticulum.jl/Gaussian-Graphs/Compositional-Benchmark" class="internal alias" data-slug="Gaussian-Graphs/Compositional-Benchmark">Compositional Benchmark</a>, item 1) is the same here.</p>
+<p>A graph with a loop is refused and not warm-started: there a message depends on itself, so each is out of date after any edit. <a href="/Lenticulum.jl/code/Mycelium/transfer" class="internal" data-slug="code/Mycelium/transfer"><code>transfer</code></a> with an
+iterated schedule is the warm start, and it saved few or no sweeps when a sensor was added or removed (<a href="/Lenticulum.jl/Gaussian-Graphs/Compositional-Benchmark" class="internal alias" data-slug="Gaussian-Graphs/Compositional-Benchmark">Compositional Benchmark</a>, item 7).</p>
+<h2 id="measured">Measured<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#measured" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><code>bench/incremental_inference.jl</code>, 2027-01-02, a cloud container (Xeon at 2.1 GHz, one thread, Julia 1.13.4), medians of 5. A chain of 2-dimensional states
+with a measurement at each step. <em>One</em> asks for the marginal at the edit, <em>all</em> for every message. <em>Cleared</em> is what <em>all</em> would compute without
+restoring. The fresh solve is a tree sweep on a new graph, without its schedule and without the building of the graph, which the edit’s times contain.</p>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>edit</th>
+<th>at</th>
+<th>T</th>
+<th>fresh: messages</th>
+<th>one</th>
+<th>all</th>
+<th>cleared</th>
+<th>fresh ms</th>
+<th>one ms</th>
+<th>all ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>data</td>
+<td>root</td>
+<td>100</td>
+<td>898</td>
+<td>3</td>
+<td>289</td>
+<td>400</td>
+<td>14.0</td>
+<td>2.1</td>
+<td>7.2</td>
+</tr>
+<tr>
+<td>data</td>
+<td>root</td>
+<td>1000</td>
+<td>8998</td>
+<td>3</td>
+<td>310</td>
+<td>4000</td>
+<td>194</td>
+<td>19.0</td>
+<td>26.5</td>
+</tr>
+<tr>
+<td>data</td>
+<td>root</td>
+<td>3000</td>
+<td>26998</td>
+<td>3</td>
+<td>305</td>
+<td>12000</td>
+<td>578</td>
+<td>65.5</td>
+<td>69.3</td>
+</tr>
+<tr>
+<td>data</td>
+<td>middle</td>
+<td>100</td>
+<td>898</td>
+<td>3</td>
+<td>400</td>
+<td>400</td>
+<td>15.1</td>
+<td>2.1</td>
+<td>9.8</td>
+</tr>
+<tr>
+<td>data</td>
+<td>middle</td>
+<td>1000</td>
+<td>8998</td>
+<td>3</td>
+<td>621</td>
+<td>4000</td>
+<td>141</td>
+<td>18.7</td>
+<td>31.3</td>
+</tr>
+<tr>
+<td>data</td>
+<td>middle</td>
+<td>3000</td>
+<td>26998</td>
+<td>3</td>
+<td>628</td>
+<td>12000</td>
+<td>595</td>
+<td>58.1</td>
+<td>139</td>
+</tr>
+<tr>
+<td>data</td>
+<td>end</td>
+<td>1000</td>
+<td>8998</td>
+<td>3</td>
+<td>280</td>
+<td>4000</td>
+<td>177</td>
+<td>30.6</td>
+<td>25.6</td>
+</tr>
+<tr>
+<td>noise</td>
+<td>root</td>
+<td>1000</td>
+<td>8998</td>
+<td>1</td>
+<td>3999</td>
+<td>3999</td>
+<td>199</td>
+<td>18.6</td>
+<td>136</td>
+</tr>
+<tr>
+<td>noise</td>
+<td>middle</td>
+<td>1000</td>
+<td>8998</td>
+<td>1</td>
+<td>539</td>
+<td>3999</td>
+<td>147</td>
+<td>18.9</td>
+<td>30.4</td>
+</tr>
+<tr>
+<td>noise</td>
+<td>end</td>
+<td>1000</td>
+<td>8998</td>
+<td>1</td>
+<td>297</td>
+<td>3999</td>
+<td>216</td>
+<td>19.2</td>
+<td>26.4</td>
+</tr>
+<tr>
+<td>remove</td>
+<td>root</td>
+<td>1000</td>
+<td>8993</td>
+<td>0</td>
+<td>3997</td>
+<td>3997</td>
+<td>145</td>
+<td>27.7</td>
+<td>101</td>
+</tr>
+<tr>
+<td>remove</td>
+<td>middle</td>
+<td>1000</td>
+<td>8993</td>
+<td>0</td>
+<td>2253</td>
+<td>3997</td>
+<td>148</td>
+<td>27.6</td>
+<td>72.0</td>
+</tr>
+<tr>
+<td>remove</td>
+<td>end</td>
+<td>1000</td>
+<td>8993</td>
+<td>0</td>
+<td>261</td>
+<td>3997</td>
+<td>145</td>
+<td>27.4</td>
+<td>34.6</td>
+</tr>
+<tr>
+<td>append</td>
+<td>root</td>
+<td>1000</td>
+<td>9003</td>
+<td>3</td>
+<td>4004</td>
+<td>4004</td>
+<td>245</td>
+<td>14.1</td>
+<td>93.3</td>
+</tr>
+<tr>
+<td>append</td>
+<td>middle</td>
+<td>1000</td>
+<td>9003</td>
+<td>3</td>
+<td>557</td>
+<td>4004</td>
+<td>156</td>
+<td>14.9</td>
+<td>32.9</td>
+</tr>
+<tr>
+<td>append</td>
+<td>end</td>
+<td>1000</td>
+<td>9007</td>
+<td>5</td>
+<td>276</td>
+<td>4008</td>
+<td>212</td>
+<td>13.8</td>
+<td>20.7</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The messages for one marginal at the edit do not grow with the chain. The time does: with <code>targets = ()</code>, no message computed, an edit takes
+14 to 28 µs per step of the chain at <span class="katex" data-tex="T=1000"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1000</span></span></span></span>, by its kind. That is work on the whole graph: copying the factors for the function that edits them, rebuilding the graph
+and comparing it, the test for loops, counting the messages and checking the report. An edit of parameters or pins alone needs no new graph, but the rest is linear in the
+graph too (not timed). The copies cost about 3 µs per step: without them it was 11 to 26 µs.</li>
+<li>New data leave the precisions as they are, and the change in the information vectors dies out within about 300 messages on each side.</li>
+<li>A changed precision need not die out. After a new noise, or a sensor added or removed at the root, every cleared message was computed: the
+precisions settle in other last bits than before. Whether the computing stops early is then a matter of rounding. A tolerance would
+stop it, and the result would no longer be the fresh solve’s.</li>
+<li>The times are of one run and differ by up to half between runs of the same fresh solve (141 to 245 ms at <span class="katex" data-tex="T=1000"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1000</span></span></span></span>), and the ratios with them. Short chains gain little when all is asked for.</li>
+</ul>
+<h2 id="tests">Tests<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#tests" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Lenticulum <code>test/incremental_inference.jl</code>, for Float64 and Float32, 20 random trees with 15 random edits each (data, parameters, noise, prior, append, remove, all
+evidence removed, a tree cut in two and joined again, pins, nothing). After half of them only one marginal is asked for, so messages stay missing over several edits.</p>
+<ul>
+<li>All messages equal a fresh tree sweep’s bit for bit.</li>
+<li>The marginals equal the dense joint solve: the largest difference, relative to one plus the largest mean and variance, is <span class="katex" data-tex="2.7\cdot10^{-14}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">14</span></span></span></span></span></span></span></span></span></span></span></span> (Float64) and <span class="katex" data-tex="4\cdot10^{-5}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">5</span></span></span></span></span></span></span></span></span></span></span></span> (Float32).</li>
+<li>The number of messages touched equals a count by search from each message for an edited node behind it. Over the 150 edits after which everything was
+asked for, 1301 of 3632 messages were computed.</li>
+<li>Also: the only evidence removed, with and without a prior; contradictory clamps; arrays changed in place; a variable put back with another dimension; the refusals; an inexact tree.</li>
+<li>With either of the two conditions for restoring a message taken out, 380 to 402 of the 1840 Float64 checks fail (a manual check, not in the suite).</li>
+</ul>
+<h2 id="review-codex-checked-by-claude-2027-01-02-pull-request-311">Review (Codex, checked by Claude, 2027-01-02, pull request #311)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#review-codex-checked-by-claude-2027-01-02-pull-request-311" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<div class="table-container"><table>
+<thead>
+<tr>
+<th>finding</th>
+<th>right?</th>
+<th>what was done</th>
+<th>test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High: the function given to <a href="/Lenticulum.jl/code/Mycelium/edit!" class="internal" data-slug="code/Mycelium/edit!"><code>edit!</code></a> gets the held factors and can change their arrays unseen, also when it throws</td>
+<td>yes, reproduced</td>
+<td>it gets copies</td>
+<td>“a factor changed in place by the edit’s function”</td>
+</tr>
+<tr>
+<td>Medium: a pin of the wrong size is reported as exact</td>
+<td>yes, reproduced</td>
+<td>refused before the edit is committed</td>
+<td>“a pin must fit its variable”</td>
+</tr>
+<tr>
+<td>Low: the remaining time is not only the rebuilding of the graph</td>
+<td>yes, by reading</td>
+<td>the sentences here</td>
+<td></td>
+</tr>
+<tr>
+<td>Second look, medium: a pin of NaN, Inf, strings or complex numbers is reported as exact</td>
+<td>yes, reproduced there</td>
+<td>refused</td>
+<td>the same test</td>
+</tr>
+<tr>
+<td>Second look, low: the function can change a mutable space of a variable unseen</td>
+<td>yes, reproduced there</td>
+<td>variables are copied too; a space that is not <code>isequal</code> to its copy is refused</td>
+<td>the first test above</td>
+</tr>
+</tbody>
+</table></div>
+<p>The review also compared 60 more random cases with the dense solve (largest relative difference <span class="katex" data-tex="2.2\cdot10^{-10}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">10</span></span></span></span></span></span></span></span></span></span></span></span>) and found no stale message.</p>
+<h2 id="what-it-does-not-do">What it does not do<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-it-does-not-do" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li>Loops. iSAM2 (the Bayes tree) keeps a tree of cliques and reorders the part an edit touches; here the cliques would be cluster nodes.</li>
+<li>Plates, factors with state, expectation propagation, mean field, nonlinear factors (their messages read the target’s side).</li>
+<li>Edits that leave the graph object as it is, which the linear cost above asks for. Parameters and pins already do.</li>
+<li>The free energy by parts: after <code>targets = :all</code> the store is complete and <a href="/Lenticulum.jl/code/LenticulumCore/scalar_free_energy" class="internal" data-slug="code/LenticulumCore/scalar_free_energy"><code>scalar_free_energy</code></a> can be called on it, at full cost (not tested).</li>
+<li>Derivatives through an edit, and arrays on a device: a device array counts as changed whenever it is given and no message is restored (not tested).</li>
+</ul></article><hr><div class="giscus" data-repo="MathStruct/Lenticulum.jl" data-repo-id="R_kgDOUPo0Lw" data-category="Announcements" data-category-id="DIC_kwDOUPo0L84DIUJp" data-lang="en" data-themes="https://mathstruct.org/Lenticulum.jl/static/giscus/"></div><script type="module" src="/Lenticulum.jl/static/build/Comments.astro_astro_type_script_index_0_lang.B4eKBU_q.js"></script></main><div class="right sidebar"><button type="button" class="fold-bar" data-action="right" aria-expanded="true" aria-label="Right sidebar" title="Right sidebar"></button><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="right" data-side="right" data-range="14 35"></div><div class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the column" data-name="pane" data-side="right" data-range="25 65"></div><nav class="pane-tabs" aria-label="Beside this page" data-close="Close"><button type="button" data-tab="page">This page</button><button type="button" data-tab="statements">Statements</button><span class="opened"></span><button type="button" class="close" data-close="all" aria-label="Close"></button></nav><section class="pane" tabindex="0" aria-label="Beside this page" data-code data-here="On this page" data-none="No theorem, definition or card on this page or on those it links to." data-hint="Alt and a click on a link opens its page here."></section><template id="open-beside"><button type="button" class="open-beside">Open beside</button></template><script type="module" src="/Lenticulum.jl/static/build/Panes.astro_astro_type_script_index_0_lang.OnXMOLEV.js"></script><div class="graph panel"><details><summary class="panel-title">Graph View</summary></details><script>
+    if (localStorage.graph) document.currentScript.previousElementSibling.open = true
+  </script><div class="graph-view"><button type="button" data-action="graph" aria-label="Graph of the whole site" title="Graph of the whole site"></button></div></div><nav class="toc panel" aria-label="Table of Contents"><details open><summary class="panel-title">Table of Contents</summary></details><ul class="scroll-list"><li><a href="#which-messages-stay-valid">Which messages stay valid</a></li><li><a href="#how">How</a></li><li><a href="#the-interface">The interface</a></li><li><a href="#measured">Measured</a></li><li><a href="#tests">Tests</a></li><li><a href="#review-codex-checked-by-claude-2027-01-02-pull-request-311">Review (Codex, checked by Claude, 2027-01-02, pull request #311)</a></li><li><a href="#what-it-does-not-do">What it does not do</a></li></ul></nav><nav class="backlinks panel" aria-labelledby="backlinks"><h2 class="panel-title" id="backlinks">Backlinks</h2><ul class="scroll-list"><li><a href="/Lenticulum.jl/Project/Feature-Backlog/Backlog-I-Inference-and-Graph-Execution">Backlog I Inference and Graph Execution</a><p>(<b>incremental</b>): on trees and forests the messages of a fresh solve bit for bit, and only those an edit can have altered.</p></li><li><a href="/Lenticulum.jl/lib/Mycelium.jl/edits">edits</a><p>On a tree <b>incremental</b> does choose.</p></li></ul></nav></div><footer><p>Created with <a href="https://github.com/MathStruct/Icosahedrite">icosahedrite</a> © 2027</p><ul><li><a href="https://mathstruct.org/Lenticulum.jl/api/dev/">API documentation</a></li><li><a href="https://github.com/MathStruct/Lenticulum.jl">GitHub</a></li></ul></footer></div><template id="copy-source" data-label="Copy the source"></template><script type="module" src="/Lenticulum.jl/static/build/CopySource.astro_astro_type_script_index_0_lang.D1wNZ7cC.js"></script></body></html>
