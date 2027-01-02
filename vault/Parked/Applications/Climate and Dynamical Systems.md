@@ -5,6 +5,7 @@
 > does — but what a relational, grey-box treatment would add.
 
 > Sources: original to this vault (design and analysis; no single paper).
+> tests: no domain benchmark run. Treat this application as a proposed experiment.
 >
 > Theory (CT-ML wiki): [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -13,24 +14,20 @@
 | relation | says |
 |---|---|
 | the discretised dynamics | consecutive states are related by a PDE solve |
-| conservation laws | mass, energy, momentum are preserved exactly |
+| balance laws | change equals sources minus sinks and net outward flux |
 | observation operators | a satellite radiance is a functional of the state |
 | boundary and forcing | the system is driven by things it does not determine |
 
-The conservation laws are the acausal ones and they are not negotiable: a scheme that violates
-mass balance is wrong regardless of how well it fits. That is precisely a hard constraint
-alongside soft ones — a `LinearConstraintFactor` with small noise beside factors with large
-noise.
+Declare the domain, boundary fluxes, external forcing and discretisation. A closed invariant is a special case. A small positive noise variance allows violations. A hard constraint requires exact support or an enforcing parametrisation.
 
 ## The field already does this, under other names
 
-**4D-Var** minimises a sum of a background term and observation terms over a time window. That
-is minimising $\sum_c E_c$ over a chain — [[Energy-Based Factor Graphs]] §1 exactly, and at
-zero temperature (a MAP estimate, no posterior).
+Strong-constraint 4D-Var optimises a background and observation cost subject to the model trajectory. Weak-constraint formulations add model error. With corresponding probabilistic assumptions this is MAP estimation. A MAP point does not give a posterior covariance.
 
 **The Ensemble Kalman Filter** propagates an ensemble and updates it against observations: a
-sample-based belief with a Gaussian update rule, which is a particular answer to the `combine`
-problem [[messages]] §1 records as open.
+sample-based belief with a Gaussian update rule, sidestepping the sample-cloud pooling problem
+that [[messages]] §1 leaves open for two `SampleBelief`s (and the ESS collapse of importance
+reweighting in high dimension).
 
 So both dominant methods are instances of the framework, and the framework's contribution would
 have to be at the margins the existing methods leave: a genuine posterior rather than a MAP
@@ -54,21 +51,16 @@ are the dominant source of inter-model spread, and they are increasingly being r
 learned emulators.
 
 A learned convection scheme inside a model that must still conserve mass and energy is exactly
-the grey-box case, and the failure mode of naive ML parametrisations is exactly the one a hard
-constraint prevents: they drift, because nothing forces conservation.
+the grey-box case, and one prominent failure mode of naive ML parametrisations is drift because
+nothing forces conservation (though exact conservation alone does not prevent coupled dynamical
+instability or blow-up).
 
 > Learned components that must respect exact conservation laws is not a niche requirement here.
 > It is the central open problem of ML-augmented climate modelling.
 
 ## What a residual means
 
-**Model misfit, localised.** Per-factor energies say *where and when* the model disagrees with
-observation, which is how parametrisation deficiencies are diagnosed. And the free energy is a
-model-comparison score: which of two parametrisation schemes explains the observations better,
-with complexity accounted for rather than penalised by hand.
-
-For a field whose central output is an ensemble of structurally different models, a principled
-comparison score is not a small thing.
+Inspect innovations by time, region and sensor, allowing for correlated observation error. Compare held-out predictive scores. Interpreting approximate free energy as evidence requires consistent normalisation and control of the approximation error.
 
 ## One model, several questions
 
@@ -81,7 +73,7 @@ The third is the socially consequential one and it is a polarity choice.
 
 ## What would be hard
 
-This is the least tractable of the six and it should be said plainly.
+This domain is among the least tractable in the application notes, and that should be said plainly.
 
 - **Scale.** $10^8$–$10^9$ state variables. Nothing in this project is within several orders
   of magnitude ([[Parallelism and Compilation]]), and operational assimilation is already at the

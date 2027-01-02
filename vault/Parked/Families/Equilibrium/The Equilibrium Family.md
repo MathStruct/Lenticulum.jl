@@ -10,6 +10,7 @@
 > how much came back.
 
 > Sources: Bai, Kolter, Koltun, *Deep Equilibrium Models*, NeurIPS 2019; Chen, Rubanova, Bettencourt, Duvenaud, *Neural Ordinary Differential Equations*, NeurIPS 2018; Grathwohl et al., *FFJORD*, ICLR 2019; [DeepEquilibriumNetworks.jl](https://docs.sciml.ai/DeepEquilibriumNetworks/stable/) and [DiffEqFlux.jl](https://docs.sciml.ai/DiffEqFlux/stable/layers/NeuralDELayers/); Broyden, *A class of methods for solving nonlinear simultaneous equations*, 1965
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Bibliography: [[Bibliography#^bai2019deq|Bai et al. 2019]] · [[Bibliography#^chen2018neuralode|Chen et al. 2018]] · [[Bibliography#^grathwohl2019ffjord|Grathwohl et al. 2019]] · [[Bibliography#^broyden1965class|Broyden 1965]]
 >
@@ -46,7 +47,7 @@ than the solved function is the whole intervention.
 |---|---|---|---|
 | `LuxFactor` | the assembled layer | **1** | works on anything; see [[luxfactor]] |
 | `DEQFactor` | the cell $g_\theta$ | **2** if $\dim x = \dim z$, else 1 | [[DEQ as a Relation]] |
-| `NeuralODEFactor` | the dynamics $f_\theta$ | **2**, unconditionally | [[NeuralODE as an Invertible Factor]] |
+| `NeuralODEFactor` | the dynamics $f_\theta$ | **2** declared directions, subject to solve checks | [[NeuralODE as an Invertible Factor]] |
 
 The test suite makes the comparison on a single object: the same cell, wrapped as a
 `LuxFactor`, has one polarity; as a `DEQFactor`, two — same network, same parameter count.
@@ -82,7 +83,7 @@ Euler's round trip is $O(h)$; RK4 has fourth-order forward error and a fourth-or
 round-trip bound, with a sharper fifth-order round trip on the scalar linear oracle.
 `examples/flow_roundtrip.jl` and `test/roundtrip.jl` in `ImplicitLayers` measure and test these:
 Euler doubling ratios tend to 2; linear RK4 round-trip ratios to 32; RK4 forward-error ratios
-to 16. [[neuralode]] §4.3 gives the table and derivation. At $a=-5,N=50,T=1$, Euler's endpoint
+to 16. [[neuralode]] §4.3 gives the table and derivation. At $a=-5,N=50,T=1$, Euler's relative endpoint
 residual is 0.394994 and its inferred start is 20.9% off; these are not harmless roundoff.
 
 What contracts forwards expands backwards. The inverse of $z'=az$, $a<0$, amplifies absolute
@@ -99,12 +100,15 @@ passes.
 **The equilibrium family cannot do that.** Its backward pass *is* the implicit function
 theorem,
 
-$$\frac{\partial z^\ast}{\partial x} = (I - \partial_z g)^{-1}\,\partial_x g$$
+$$
+\frac{\partial z^\ast}{\partial x} = (I - \partial_z g)^{-1}\,\partial_x g
+$$
 
 which is a linear system built from the Jacobian. There is no version of this that skips the
-derivative. `lib/ImplicitLayers.jl` computes it by dense finite differences and labels that a
-test-scale tool — $O(n)$ forward passes where AD would be $O(1)$ — so the package does
-inference at any scale and sensitivity analysis only at small scale. See [[solve]] §4.1.
+derivative. In `lib/ImplicitLayers.jl`, dense finite differences remain only as the default
+`ad = nothing` path of `deq_sensitivity`; first-order solved-state IFT AD rules (ForwardDiff,
+Zygote, Enzyme, Mooncake), matrix-free `KrylovIFT`, DI-backed `deq_sensitivity(...; ad)`, and
+second-order `deq_hvp`/`solve_input_hvp` are implemented. See [[solve]] §4.1 and [[deq]].
 
 That is a real difference between the families and the vault had not previously noticed it:
 **one family's approximation buys it independence from AD; the other's exactness costs it.**
@@ -118,56 +122,15 @@ everywhere and is singular at $0$; [[DEQ as a Relation]] §4). The algebraic fam
 singular locus the discriminant ([[Branches and the Discriminant]]). Two of the three
 [[Implicit Learners]] families therefore fail at the same locus, in different vocabulary.
 
-## 5. `GaussianBelief` was in the wrong package
+## 5. From a point to uncertainty
 
-> [!success] Resolved (October 2026)
-> The recommendation below was carried out: `GaussianBelief` is in `LenticulumCore`, its rules
-> in `Mycelium`. `VariationalDiffusion` now returns Laplace Gaussians
-> ([[implicit_factor]] §5); the two `ImplicitLayers` rows below are still open, now as work
-> rather than as a wall. The section is kept as the record of why.
+In October 2026, `GaussianBelief` moved from the top-level `Lenticulum` package to `LenticulumCore`, making the type available to sibling packages without a circular dependency (see [[gaussian_belief]]). DEQ and NeuralODE point messages still require a rule to transport uncertainty. For a DEQ see [[Regular Branches Under Approximation]]. For a flow, `flow_logdet` integrates the continuous divergence correction. A discretised map has its own Jacobian. See [[NeuralODE as an Invertible Factor]].
 
-Every inversion in `lib/ImplicitLayers.jl` returns a `DiracBelief`, because a root-find and an
-ODE solve both produce a point. To return a *distribution* you would need somewhere to put
-one — and `GaussianBelief` lives in the top-level `Lenticulum` package, which no `lib/`
-package may depend on.
+## 6. Entropy depends on the reference measure
 
-This is now the **third** factor package to hit it:
+Discrete deterministic constraints can have exact Bethe accounting. For a binary equality factor with a uniform input the joint belief assigns mass $1/2$ to each diagonal entry. Its entropy is $\log 2$ and the conditional entropy is zero.
 
-| package | what it can compute | what it must return |
-|---|---|---|
-| `VariationalDiffusion` | RED-Diff's variational $\sigma$ (derived in the paper, dropped) | `DiracBelief` |
-| `ImplicitLayers` (DEQ) | $\partial z^\ast/\partial x$ — a covariance could be pushed through | `DiracBelief` |
-| `ImplicitLayers` (NeuralODE) | `flow_logdet` — the exact change-of-variables correction | `DiracBelief` |
-
-The last row is the sharpest: `flow_logdet` computes precisely the quantity a density
-transport needs, it is tested and correct, and it is **dead code**, because there is no belief
-type in scope to hold the result.
-
-> [!important] The recommendation
-> `GaussianBelief` and its canonical-form arithmetic belong in `LenticulumCore`, next to
-> `DiracBelief`, `SampleBelief` and `TrivialBelief` — which are already there. Nothing about
-> it depends on the top-level package; it ended up there because `Lenticulum` is where the
-> first factor that needed it was written. Moving it would unblock Gaussian message passing
-> in every `lib/` package at once.
->
-> The same argument, from the other direction, is [[Acausal Composition is a Hypergraph Category]]
-> §4: improper `GaussianBelief`s are what make the whole framework a hypergraph category. A
-> load-bearing type should not be stranded at the top of the dependency graph.
-
-## 6. Dirac-valued inversions have no Bethe free energy
-
-Both factors here contribute an energy $\tfrac12\|r\|^2$ and **no entropy term**, because a
-Dirac has none. So the counting correction of [[Bethe Free Energy]] — which adds back
-$(1-d_v)$ copies of each variable's entropy — has nothing to correct, and a graph mixing these
-factors with a `GaussianFactor` produces a total that is not $-\log p(y)$ for any model.
-
-The identity [[The Linear Gaussian Chain]] §4 verifies to machine precision simply stops
-holding. [[The Diffusion Factor]] §4.3 reached the same conclusion by a different route, and
-together they suggest the general statement:
-
-> **A factor whose inversion returns a point cannot participate in a Bethe free energy.** The
-> formula is about entropies, and a point mass has none. Either the inversion returns a
-> distribution (§5) or the factor is excluded from the accounting explicitly.
+A continuous point mass has no density with respect to Lebesgue measure. Returning zero for a point entropy is an implementation convention. Before interpreting the resulting objective as evidence, specify a base measure and include the normalisers for deterministic pushforwards or eliminate the deterministic variables. See [[Residual Measures and Branch Weights]].
 
 ## Sources
 
