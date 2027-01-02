@@ -15,7 +15,7 @@
 # measured limits are the table of `implicit.md`.
 # Self-contained: `include` it after `using` the packages below. Mooncake (not in this environment) and Reactant (its
 # own suite) are not covered.
-using VariationalDiffusion, LuxCore, LinearAlgebra, Random, Test, Logging
+using VariationalDiffusion, LuxCore, LinearAlgebra, Random, Test
 using DifferentiationInterface: DifferentiationInterface
 using ADTypes: AutoZygote, AutoForwardDiff, AutoEnzyme
 import Zygote, ForwardDiff, Enzyme
@@ -146,9 +146,9 @@ function q68_run(inst, ad, ls, ::Type{T}; solve::Bool, kw...) where {T}
     sol = solve ? first(implicit_infer(m, inst.q.z₀, ρ, ps, NamedTuple(); z_init = inst.start, linsolve = ls, kw...)) :
           ImplicitSolution(T.(inst.z★), zero(T), 0, true, true)
     sol.converged || return (Inf, :notconverged)
-    logger = Test.TestLogger(min_level = Logging.Warn)
+    logger = Test.TestLogger(min_level = Base.CoreLogging.Warn)
     g = try
-        with_logger(() -> implicit_pullback(m, sol, inst.q.z₀, ρ, inst.z̄, ps, NamedTuple(); linsolve = ls), logger)
+        Base.CoreLogging.with_logger(() -> implicit_pullback(m, sol, inst.q.z₀, ρ, inst.z̄, ps, NamedTuple(); linsolve = ls), logger)
     catch e
         e isa ArgumentError || rethrow()
         return (Inf, occursin("singular or nearly so", e.msg) ? :singular : occursin("unstable root", e.msg) ? :unstable :
@@ -195,9 +195,9 @@ function q68_clamp_derivative(layer, c; start, linsolve = DenseSolve(), kw...)
                           λ = alpha(s, Q68_T) / sigma(s, Q68_T))
     z₀, ρ = [0.0, 0.0, c], [0.0, 0.0, Inf]
     sol, _ = implicit_infer(m, z₀, ρ, NamedTuple(), NamedTuple(); z_init = [start, 0.1, c], linsolve, kw...)
-    logger = Test.TestLogger(min_level = Logging.Warn)
+    logger = Test.TestLogger(min_level = Base.CoreLogging.Warn)
     try
-        g = with_logger(() -> implicit_pullback(m, sol, z₀, ρ, [1.0, 0.0, 0.0], NamedTuple(), NamedTuple(); linsolve), logger)
+        g = Base.CoreLogging.with_logger(() -> implicit_pullback(m, sol, z₀, ρ, [1.0, 0.0, 0.0], NamedTuple(), NamedTuple(); linsolve), logger)
         return (isempty(logger.logs) ? :ok : :warned, sol.z[1], g.z₀[3])
     catch e
         e isa ArgumentError || rethrow()

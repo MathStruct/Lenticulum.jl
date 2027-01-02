@@ -192,8 +192,16 @@ q68g_tanh_gradient(w, x) = (x - 1) * (1 - x^2) / (1 - w * (1 - x^2)) .* (x, 1)
 
     @testset "singular, unstable and changing branches, :$solver" for solver in (:dense, :gmres)
         # the pitchfork, exactly: w = 1, b = 0, x★ = 0, where 1 - w(1 - x²) = 0
+        # The adjoint system λ = J'λ + r has no solution there. The dense solver says so. GMRES refuses or not, depending on
+        # the rounding of the BLAS kernel: its last pivot is zero or about ε, and a λ with ε|λ| ≳ |r| can hide the residual.
+        # Scale 1 is refused with OpenBLAS's AVX-512 kernels and accepted with the AVX2 ones (OPENBLAS_CORETYPE = Haswell).
+        # Guaranteed is only the size of an accepted number: the four equations of the cycle sum to 0 = a, for r = -a, and each
+        # is evaluated with an error of at most 3/2 ε|λ|, so |db| = |λ| ≥ a/(6ε) up to the tolerance
         refusal = solver === :dense ? :singular : :stalled
-        @test first(q68g_loop(1.0, 0.0, loss; start = 0.0, solver)) === refusal
+        for a in (solver === :dense ? (1.0,) : (1.0, 1e-3, 0.031, 0.1, 3.0, 49.0))
+            outcome, _, db = q68g_loop(1.0, 0.0, x -> a * loss(x); start = 0.0, solver)
+            @test outcome === refusal || (solver === :gmres && outcome === :ok && abs(db) > a / (10 * eps()))
+        end
         # with a loss that is flat at x★ the right-hand side is zero: the dense solver still sees the singular system,
         # GMRES accepts λ = 0 and returns a zero gradient, where x★²/2 has no derivative in b (x★ ≈ (3b)^(1/3))
         flat = first(q68g_loop(1.0, 0.0, x -> x * x / 2; start = 0.0, solver)) === refusal
