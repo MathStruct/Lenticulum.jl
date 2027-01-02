@@ -735,11 +735,12 @@ function _adjoint_solve(ls::DenseSolve, m, z, ρ, b, ps, st, U = nothing; stable
 end
 
 # The matrix-free solves of the check, A x = v. A small residual does not say that x is right: a soft direction can hold a small part of v and nearly all of x.
-# So the solve is repeated on what is left of v, until that is rounding: beside `scale`, the size of the numbers that v was computed from, or because a round no
-# longer halves it. A fixed tolerance, and a rule that looked along the seed only, each missed a fold (reviews of #314). `nothing` where a solve stops short.
+# So the solve is repeated on what is left of v, until that is rounding beside v itself, or a round no longer halves it. A fixed tolerance, a rule that looked along
+# the seed only, and one that compared the change of the system with the seed each missed something (reviews of #314). `nothing` where a solve stops short.
 const _CHECK_RTOL = 1e-4
-function _solve_out(A, v, scale, alg)
+function _solve_out(A, v, alg)
     x, rest, size = zero(v), v, norm(v)
+    scale = size
     for round in 1:12
         size <= 10 * eps(typeof(size)) * scale && return x
         δ, report = ImplicitSolvers.linsolve(A, rest, alg; tol = ImplicitSolvers.Tolerance(; atol = _CHECK_RTOL * size, rtol = 0))
@@ -771,9 +772,8 @@ function _adjoint_solve(ls::KrylovSolve, m, z, ρ, b, ps, st, U = nothing; stabl
         # MINRES has a symmetric block, so the same products serve both ways
         J = alg isa ImplicitSolvers.MINRES ? Jt : U === nothing ? op.J : _lift(op.J, σ, U)
         products = map(A -> (v -> LenticulumCore.stop_gradient(A(v))), (J, Jt))
-        scale = norm(LenticulumCore.stop_gradient(b))
-        _judge_adjoint_change(_adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, r -> _solve_out(products[1], r, norm(r), alg),
-                                              q -> _solve_out(products[2], q, scale, alg)))
+        _judge_adjoint_change(_adjoint_change(m, z, z₀, ρ, b, λ, ps, st, U, r -> _solve_out(products[1], r, alg),
+                                              q -> _solve_out(products[2], q, alg)))
     end
     return λ
 end
@@ -836,8 +836,8 @@ the Jacobians are evaluated at ``z^\\star`` afresh.
 warning. On a curved relation this happens where ``\\operatorname{cond}(J_{FF})^2`` times the accepted residual is not small, and without an AD
 backend also where ``\\operatorname{cond}(J_{FF})`` amplifies the error of the differences. A smaller `tol` of
 [`implicit_infer`](@ref) removes the first cause. The estimate costs a residual, one vector-Jacobian product and two more linear solves:
-little beside the Jacobian that `DenseSolve` forms, but with `KrylovSolve` two more solves to `rtol` = 1e-4,
-which about doubles the products of the pullback. If one of these stops short, a warning says that the check could not decide.
+little beside the Jacobian that `DenseSolve` forms, but with `KrylovSolve` the two solves are repeated until only
+rounding is left, and the pullback takes 4 to 9 times as long. If one of these stops short, a warning says that the check could not decide.
 `check_root = false` skips it. It sees only what differs between the solution and the Newton point, and measures the change of
 ``\\lambda`` as a whole, not of each cotangent (`implicit.md`, "The root behind a gradient").
 

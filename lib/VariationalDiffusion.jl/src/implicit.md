@@ -595,14 +595,14 @@ estimate of at least $10^{-2}$. Counts in the order second adjoint / defect / qu
   tolerance is the cause. At the rounding floor it stays wrong ($6\cdot10^{-2}$ in Float32), and with differences it is no better, so a refined gradient would need the
   check again. It would also hide that the answer itself is off. A smaller `tol` repairs both, so the pullback warns and changes no number.
 - **Cost** (one thread, an energy network of two hidden layers of 64, one node, `tol` default, two runs): the pullback takes 1.2 to 1.3 times as long with `DenseSolve` at 4 and 16
-  coordinates, with no difference beyond the noise at 64, and 3.4 to 3.6 times with `KrylovSolve`. `check_root = false` skips it.
+  coordinates, with no difference beyond the noise at 64, and 4.5 to 6.2 times with `KrylovSolve` (the third review of #314 measured 4 to 9 on random relations of 2 to 40 coordinates). `check_root = false` skips it.
 - **The matrix-free solves** of the check are repeated on what is left of the right-hand side, each to `rtol` $10^{-4}$, until the remainder is rounding: below $10\varepsilon$ of the
-  size of $r$ (for the change of $\lambda$, of $b$), or no longer halved by a round. Nothing less was enough. At $10^{-2}$ GMRES stopped before it reached a single soft direction, and the
+  right-hand side, or no longer halved by a round. Nothing less was enough. At $10^{-2}$ GMRES stopped before it reached a single soft direction, and the
   estimate was $10^4$ times too small. At $10^{-4}$, beside a residual of $5\cdot10^{-10}$ in a stiff coordinate, it does not see the $10^{-14}$ that belongs to a fold (first review of #314). A rule
   that went on only until the seed saw no more of the remainder missed a fold whose part of $b\cdot d$ is 9 % (second review), and the solve for the change had the same gap where the stiff
-  coordinate is curved. A solve that stops short gives a warning that the check could not decide.
+  coordinate is curved. Measuring that solve's rounding against $b$ and not against $q$ itself lost a soft part of $4\cdot10^{-7}$ in Float32, 40 % of the change (third review). A solve that stops short gives a warning that the check could not decide.
   The second part of the rule matters on ordinary gradients. On the sweep's instances at the default tolerance and up to $\kappa = 10^9$ (Float32: $10^4$), with an AD backend, demanding $10\varepsilon$
-  alone, in up to 12 rounds, left 284 of 504 undecided. With it `KrylovSolve()` and `DenseSolve()` gave the same verdict on 501 and could not decide on 3, all linear in Float32 at
+  alone, in up to 12 rounds, left 284 of 504 undecided. With it `KrylovSolve()` and `DenseSolve()` gave the same verdict on 500 and `KrylovSolve` could not decide on 4, all linear in Float32 at
   $\kappa = 10^4$. Without a backend (144 instances) 14 were undecided and one was warned about that the dense check passes (runs by hand).
 - **A Newton step of zero** counts as no change. What is left of $q$ is then the rounding of $\lambda$, which is the singularity test's part.
 - **Precise evidence** (Q58): $\rho$ from 10 to 3000 on all or on two of the four coordinates, in Float32 and Float64, 8 instances each, gave no flag, with the scaled singularity test of Q69 (a run by hand, not a test).
