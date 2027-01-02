@@ -65,7 +65,7 @@ struct UnrolledDerivative <: DerivativePolicy
 end
 
 """
-    ExpectationDerivative()
+    ExpectationDerivative(; unique_tol = 1e-3)
 
 The derivative of ``\\sum_k w_k\\,\\ell(z_k)`` over the answers given, with the Laplace weights ``w_k \\propto e^{-E(z_k)}\\det(\\Sigma_k)^{1/2}`` of
 [`implicit_mixture`](@ref). Both the answers and the weights move:
@@ -75,9 +75,19 @@ The derivative of ``\\sum_k w_k\\,\\ell(z_k)`` over the answers given, with the 
 ```
 
 The second sum is missing in the average of the branch derivatives. `ℓ` is taken at the answers, not averaged over the Gaussian around each. The sum is
-over the answers given ([`implicit_roots`](@ref)): one that is missing changes the value and the gradient, and is not noticed. The relation needs an energy.
+over the answers given ([`implicit_roots`](@ref)): one that is missing changes the value and the gradient, and is not noticed. Two answers that differ by less than `unique_tol` on the free
+coordinates (relative to one plus their norm) are refused, since one answer would count twice. The relation needs an energy.
+
+The slope of the determinant comes from central differences. There is a warning if halving their step changes the gradient by more than 1 %, as where the curvature changes
+over a small part of the answer's standard deviation.
 """
-struct ExpectationDerivative <: DerivativePolicy end
+struct ExpectationDerivative <: DerivativePolicy
+    unique_tol::Float64
+    function ExpectationDerivative(; unique_tol::Real = 1e-3)
+        unique_tol >= 0 && isfinite(unique_tol) || throw(ArgumentError("unique_tol must be finite and not negative, got $unique_tol"))
+        return new(unique_tol)
+    end
+end
 
 """
     ObservableDerivative(generators; wrt = (:z₀, :ρ, :ps), representatives = 3)
@@ -141,7 +151,7 @@ _answers(at) = throw(ArgumentError("implicit_gradient: this policy needs solutio
 function _loss_at(loss, z)
     ℓ, z̄ = loss(z)
     length(z̄) == length(z) || throw(DimensionMismatch("the loss returned a gradient of length $(length(z̄)) for a state of length $(length(z))"))
-    return (ℓ, z̄)
+    return (ℓ, copy(z̄))                                      # the caller may fill one buffer, and the loss is asked for several answers
 end
 
 # --- the branch, and its selection ---
@@ -155,10 +165,10 @@ function implicit_gradient(policy::BranchDerivative, m::AbstractImplicitRelation
     foreach(s -> _require_root(s, policy.allow_unstable), sols)
     losses = [_loss_at(loss, s.z) for s in sols]
     pull(k, check) = implicit_pullback(m, sols[k], z₀, ρ, last(losses[k]), ps, st; linsolve, check_root = check && check_root, policy.allow_unstable)
+    policy.select === :lowest_energy && _require_energy(m, "the answer of lowest energy")
     length(sols) == 1 && return (; value = first(only(losses)), pull(1, true)..., selected = 1, margin = Inf)
     policy.select === :lowest_loss && return _lowest(policy, map(first, losses), losses, pull, (k, g) -> [j == k ? g : pull(j, false) for j in eachindex(sols)],
                                                      m, z₀, ρ, ps)                                  # the other gradients for the margin only
-    _require_energy(m, "the answer of lowest energy")
     return _lowest(policy, _root_energies(m, sols, z₀, ρ, ps, st), losses, pull, (_, _) -> [_energy_slope(m, s.z, z₀, ρ, ps, st) for s in sols], m, z₀, ρ, ps)
 end
 # the answer where `heights` is lowest; `slopes_of(k, g)` are the gradients of the heights, where g is that of the loss at the selected answer k
@@ -190,8 +200,8 @@ function _tie_distance(gap, a, b, z₀, ρ, ps)
     return min(_reach(gap, a.z₀, b.z₀, z₀), _reach(gap, a.ρ, b.ρ, finite), _reach(gap, a.ps, b.ps, ps))
 end
 function _reach(gap, a, b, x)
-    slope = sqrt(_sum_abs2(_axpy(-1, a, b)))
-    return iszero(slope) ? Inf : Float64(gap) / slope / (1 + sqrt(_sum_abs2(x)))
+    slope = _tree_norm(_axpy(-1, a, b))
+    return iszero(slope) ? Inf : Float64(gap) / slope / (1 + _tree_norm(x))
 end
 function _judge_margin(margin, tie, policy)
     said = "implicit_gradient: a relative change of the query or the parameters by about $(round(margin; sigdigits = 2)) changes the selected answer ($(policy.select))"
@@ -209,9 +219,12 @@ function implicit_gradient(policy::UnrolledDerivative, m::AbstractImplicitRelati
     at isa AbstractVector{<:Number} || throw(ArgumentError("implicit_gradient: an UnrolledDerivative needs the start of the iteration, a vector, got a $(typeof(at))"))
     length(at) == length(z₀) || throw(DimensionMismatch("the start has $(length(at)) coordinates, the query $(length(z₀))"))
     free = .!isinf.(ρ)
-    z = float.(copy(at))
+    # the iteration runs in the widest type of the start, the query and the field
+    probe, = implicit_residual(m, float.(at), z₀, ρ, ps, st)
+    T = float(promote_type(eltype(at), eltype(z₀), _precision_eltype(ρ), eltype(probe)))
+    z = Vector{T}(at)
     z[.!free] .= z₀[.!free]
-    s = convert(eltype(z), policy.step)
+    s = convert(T, policy.step)
     path = [z]                                                # the state is needed at every step of the way back
     for _ in 1:policy.steps
         r, = implicit_residual(m, path[end], z₀, ρ, ps, st)
@@ -219,7 +232,7 @@ function implicit_gradient(policy::UnrolledDerivative, m::AbstractImplicitRelati
     end
     all(isfinite, path[end]) || throw(ArgumentError("implicit_gradient: the iteration diverged within $(policy.steps) steps; take a smaller `step`"))
     value, z̄ = _loss_at(loss, path[end])
-    v = float.(copy(z̄))                                       # the cotangent of the current state; its clamped part is that of z₀
+    v = Vector{promote_type(T, eltype(z̄))}(z̄)                                   # the cotangent of the current state; its clamped part is that of z₀
     z̄₀, ρ̄, ps̄ = zero(v), zero(v), _zero(ps)
     for k in policy.steps:-1:1
         zk, λ = path[k], ifelse.(free, .-s .* v, zero(eltype(v)))
@@ -236,32 +249,60 @@ end
 
 # --- the expectation over the answers ---
 
-function implicit_gradient(::ExpectationDerivative, m::AbstractImplicitRelation, loss, at, z₀, ρ, ps, st;
+function implicit_gradient(policy::ExpectationDerivative, m::AbstractImplicitRelation, loss, at, z₀, ρ, ps, st;
                            linsolve::AbstractLinearSolve = DenseSolve(), check_root::Bool = true)
     _require_energy(m, "an expectation over the answers")
     linsolve isa DenseSolve || throw(ArgumentError("implicit_gradient: an ExpectationDerivative needs DenseSolve(): the weights contain determinants"))
     sols = _answers(at)
     foreach(_require_root, sols)
-    for j in eachindex(sols)
-        _near_any(view(sols, 1:(j - 1)), sols[j].z, 1e-3) && throw(ArgumentError(
-            "implicit_gradient: answer $j is there twice, so its weight would count twice; `implicit_roots` removes duplicates"))
-    end
     free = .!isinf.(ρ)
+    for j in eachindex(sols), i in 1:(j - 1)
+        # on the free coordinates: a large clamp says nothing about how far apart two answers are
+        norm(sols[i].z[free] .- sols[j].z[free]) <= policy.unique_tol * (1 + norm(sols[j].z[free])) && throw(ArgumentError(
+            "implicit_gradient: answer $j is there twice up to `unique_tol`, so its weight would count twice; `implicit_roots` removes duplicates"))
+    end
     factors = [_curvature_factor(m, s.z, ρ, free, ps, st) for s in sols]
     logw = -_root_energies(m, sols, z₀, ρ, ps, st) .- [LinearAlgebra.logdet(C) / 2 for C in factors]
     masses = exp.(logw .- maximum(logw))
     w = masses ./ sum(masses)
     losses = [_loss_at(loss, s.z) for s in sols]
-    value = sum(w .* map(first, losses))
+    # Only differences between the answers move the weights. What they share is taken off before it is multiplied: the coefficients below add up to zero with a
+    # rounding error only, which a large common slope of the energies would show. The reference is the heaviest answer.
+    top = argmax(w)
+    above = [first(l) - first(losses[top]) for l in losses]
+    mean_above = sum(w .* above)
+    value = first(losses[top]) + mean_above
+    slopes = [_energy_slope(m, s.z, z₀, ρ, ps, st) for s in sols]
+    bends = [_half_logdet_slope(m, s.z, ρ, C, free, ps, st) for (s, C) in zip(sols, factors)]
     parts = map(eachindex(sols)) do k
-        z, c = sols[k].z, w[k] * (first(losses[k]) - value)          # c = ∂value/∂log w_k
-        slope, bend = _energy_slope(m, z, z₀, ρ, ps, st), _half_logdet_slope(m, z, ρ, factors[k], free, ps, st)
+        c = w[k] * (above[k] - mean_above)                                                      # ∂value/∂log w_k
+        bend, slope = bends[k].slope, _axpy(-1, slopes[top], slopes[k])
         b = implicit_pullback(m, sols[k], z₀, ρ, w[k] .* last(losses[k]) .- c .* bend.z, ps, st; linsolve, check_root)
         # the energy is stationary in the free coordinates, so only its explicit dependence on the inputs is left
-        (z₀ = b.z₀ .- c .* slope.z₀, ρ = b.ρ .- c .* (slope.ρ .+ bend.ρ), ps = _axpy(-c, _axpy(1, slope.ps, bend.ps), b.ps))
+        direct = _axpy(1, slope, _axpy(-1, _inputs(bends[top].slope), _inputs(bend)))
+        _axpy(-c, direct, b)
     end
-    g = reduce((a, b) -> (z₀ = a.z₀ .+ b.z₀, ρ = a.ρ .+ b.ρ, ps = _axpy(1, a.ps, b.ps)), parts)
+    g = reduce((a, b) -> _axpy(1, a, b), parts)
+    errors = map(eachindex(sols)) do k                                                       # the same with the change of the slope in place of the slope
+        c, change = w[k] * (above[k] - mean_above), bends[k].change
+        b = implicit_pullback(m, sols[k], z₀, ρ, -c .* change.z, ps, st; linsolve, check_root = false)
+        _axpy(-c, _axpy(-1, _inputs(bends[top].change), _inputs(change)), b)
+    end
+    _judge_differences(g, reduce((a, b) -> _axpy(1, a, b), errors), parts)
     return (; value, g..., weights = w)
+end
+_inputs(slope) = (z₀ = zero(slope.z), ρ = slope.ρ, ps = slope.ps)
+
+# Is the slope of the determinants good enough? `change` is what halving the step of its differences does to the gradient, about three times the error that is left. Where the
+# answers' parts cancel, what is left is rounding, of size eps^(2/3) of them, and raises no alarm.
+function _judge_differences(g, change, parts)
+    for name in keys(g)
+        size_, moved = _tree_norm(getproperty(g, name)), _tree_norm(getproperty(change, name))
+        rounding = 4 * eps(float(eltype(g.z₀)))^(2 / 3) * sum(p -> _tree_norm(getproperty(p, name)), parts)
+        moved <= max(0.01 * size_, rounding) || @warn "implicit_gradient: the slope of the Laplace weights is not resolved: halving the step of its differences changes the gradient in $name by " *
+            "$(round(100 * moved / size_; sigdigits = 2)) %. The curvature changes within a small part of an answer's width; work in Float64. Laplace's weights may mean little there too"
+    end
+    return nothing
 end
 
 function _curvature_factor(m, z, ρ, free, ps, st)
@@ -283,23 +324,31 @@ end
 
 # The derivative of ½ log det H, H = J_FF, in the state, the precisions and the parameters. With H⁻¹ = Σ_i l_i l_iᵀ it is ½ Σ_i l_iᵀ dJ l_i, and since J is the
 # Hessian of an energy, ∂(lᵀJl)/∂z is the derivative of J(z)l in the direction l, and ∂(lᵀJl)/∂θ that of ∂(l·g(z))/∂θ. Both are central differences along
-# l, whose length is a standard deviation of the answer: the step is a small fraction of it, larger where the rounding of z asks for it.
+# l, whose length is a standard deviation of the answer: the step is a small fraction of it, larger where the rounding of z asks for it. Returned are the slope
+# with half that step and its `change` from the whole one, which says whether the step was small enough.
 function _half_logdet_slope(m, z, ρ, C, free, ps, st)
     L = Matrix(inv(C.U))
     T = eltype(L)
-    z̄, ps̄ = zeros(T, length(z)), _zero(ps)
+    whole, half = (z = zeros(T, length(z)), ps = _zero(ps)), (z = zeros(T, length(z)), ps = _zero(ps))
     for l in eachcol(L)
         u = zeros(T, length(z))
         u[free] .= l
         h = min(cbrt(eps(T) * max(one(T), T(norm(z) / norm(u)))), T(0.1))
-        up, down = z .+ h .* u, z .- h .* u
-        z̄ .+= (prior_vjp(m, up, u, ps, st) .- prior_vjp(m, down, u, ps, st)) ./ 4h
-        ps̄ = _axpy(1 / 4h, _axpy(-1, _params_cotangent(m, down, u, ps, st), _params_cotangent(m, up, u, ps, st)), ps̄)
+        whole = _axpy(1, _curvature_slope(m, z, u, h, ps, st), whole)
+        half = _axpy(1, _curvature_slope(m, z, u, h / 2, ps, st), half)
     end
     ρ̄ = zeros(T, length(z))
-    ρ̄[free] .= ρ[free] .* vec(sum(abs2, L; dims = 2))
-    return (z = z̄, ρ = ρ̄, ps = ps̄)
+    ρ̄[free] .= ρ[free] .* vec(sum(abs2, L; dims = 2))                                        # exact, so it has no change
+    change = _axpy(-1, half, whole)
+    return (slope = (z = half.z, ρ = ρ̄, ps = half.ps), change = (z = change.z, ρ = zero(ρ̄), ps = change.ps))
 end
+# half the derivative of uᵀJu in the state and in the parameters
+function _curvature_slope(m, z, u, h, ps, st)
+    up, down = z .+ h .* u, z .- h .* u
+    return (z = (prior_vjp(m, up, u, ps, st) .- prior_vjp(m, down, u, ps, st)) ./ 4h,
+            ps = _scaled_tree(1 / 4h, _axpy(-1, _params_cotangent(m, down, u, ps, st), _params_cotangent(m, up, u, ps, st))))
+end
+_scaled_tree(a, x) = _axpy(a, x, _zero(x))
 
 # ∂U/∂θ of the relation's energy at fixed z. `prior_vjp` and `_params_cotangent` give derivatives of ∇U only.
 function _energy_cotangent(m::AbstractImplicitRelation, z, ps, st)
@@ -350,13 +399,14 @@ function implicit_gradient(policy::ObservableDerivative, m::AbstractImplicitRela
         turn = exp(sum(A -> (T(π) * randn(rng, T) / max(norm(A), eps(T))) .* Matrix{T}(A), generators))
         other = _turned(m, sol, turn, z₀, ρ, ps, st, tol)
         value′, z̄′ = _loss_at(loss, other.z)
-        abs(value′ - value) <= tol * (1 + abs(value)) || throw(ArgumentError(
+        # relative to the loss and to what it takes to move it: a loss has no scale of its own
+        abs(value′ - value) <= tol * (abs(value) + max(norm(z̄), norm(z̄′)) * norm(sol.z)) || throw(ArgumentError(
             "implicit_gradient: the loss is $value at the answer and $value′ elsewhere on its orbit, so it is no observable of the orbit: its derivative depends on the point chosen"))
         g′ = implicit_pullback(m, other, z₀, ρ, z̄′, ps, st; linsolve, generators, check_root)
         for name in policy.wrt
             a, b = getproperty(g, name), getproperty(g′, name)
-            size_ = sqrt(max(_sum_abs2(a), _sum_abs2(b)))
-            sqrt(_sum_abs2(_axpy(-1, a, b))) <= tol * (size_ + norm(z̄)) || throw(ArgumentError(
+            size_ = max(_tree_norm(a), _tree_norm(b))
+            _tree_norm(_axpy(-1, a, b)) <= tol * (size_ + norm(z̄)) || throw(ArgumentError(
                 "implicit_gradient: the gradient in $name depends on the point of the orbit, so $name breaks the symmetry when it moves and the observable has no derivative in it. " *
                 "Leave it out of `wrt`, or pair the cotangent of `implicit_pullback` with changes that keep the symmetry only"))
         end
@@ -381,6 +431,7 @@ end
 # parameter trees of a product are tuples
 _axpy(a, x::Tuple, y::Tuple) = map((xi, yi) -> _axpy(a, xi, yi), x, y)
 _zero(x::Tuple) = map(_zero, x)
-_sum_abs2(x::Union{NamedTuple,Tuple}) = foldl(+, map(_sum_abs2, Tuple(values(x))); init = 0.0)     # not `sum`, whose recursion does not infer
-_sum_abs2(x::AbstractArray) = Float64(sum(abs2, x; init = zero(eltype(x))))
-_sum_abs2(x::Number) = Float64(abs2(x))
+# The norm of a parameter tree. `norm` scales, so squares of small Float32 numbers do not vanish. Not `sum` over the tree, whose recursion does not infer.
+_tree_norm(x::Union{NamedTuple,Tuple}) = foldl(hypot, map(_tree_norm, Tuple(values(x))); init = 0.0)
+_tree_norm(x::AbstractArray) = Float64(norm(x))
+_tree_norm(x::Number) = Float64(abs(x))
