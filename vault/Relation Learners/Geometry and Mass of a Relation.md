@@ -69,7 +69,7 @@ $$
 $$
 
 A compact regular $M$ is covered by finitely many such charts; far from $M$ the mass vanishes if $f$ is integrable and the **weighted** residual $r^\top\Lambda r$ is bounded below there
-by a positive number (**Lean** for $m=n$, `tendsto_away`, applied to $\Lambda^{1/2}r$). A bound for $\|r\|$ alone is enough only if $\Lambda$ is bounded below too. For $r=x$, $\Lambda=e^{-2x^2}$ and $f=1/(1+x^2)$ the mass
+by a positive number (**Lean** for $m=n$, `tendsto_away`, applied to $\Lambda^{1/2}r$). A bound for $\|r\|$ together with a positive lower bound of $\Lambda$ is one way to get this, not the only one. A bound for $\|r\|$ alone is not enough. For $r=x$, $\Lambda=e^{-2x^2}$ and $f=1/(1+x^2)$ the mass
 beyond $x=1/\sigma$ does not vanish: it stays above $e^{-1/2}\arctan(\sigma)/\sigma$ for small $\sigma$, and this tends to $e^{-1/2}$. On a compact region with continuous $r$ and $\Lambda\succ0$ the bound is automatic.
 
 **Measured**: on an ellipse with $U\ne$ const the shares of four sectors agree
@@ -99,7 +99,7 @@ The last column but one is about the limit of §2, so the assumptions of §2 hav
 | coordinates $x=\psi(y)$, density without it | mapped | a mode is mapped; a ridge in general not, since "across" changes | multiplied by $1/\lvert\det\psi'\rvert$ | by hand; [[Energies on Embeddings]] |
 
 $L(x)$ is invertible at every point; a factor that vanishes on $M$ is another matter (§5). Without continuity the second row is false: for $r=x$, $f=1$, $L(0)=2$ and $L=1$ elsewhere the mass does not change, since one point has no volume, and
-the table would halve it. The weights in the table are not normalised: a factor with the same $|\det L|$ at all branches changes every weight and no share.
+the table would halve it. The weights in the table are not normalised: a factor with the same $|\det L|$ at all branches multiplies every weight by the same number, which can be 1, and changes no share.
 
 - **Scaling and precision are one freedom, not two.** $\Lambda=L^\top L$ is the residual $Lr$ (**Lean**: `energy_precision`). Only $H_N$ is meaningful.
 - **When the shares survive.** The factor $L$ leaves the shares of the branches alone exactly if $|\det L|$ is the same at all of them (**Lean**: `shares_eq_iff`, for positive weights).
@@ -119,7 +119,7 @@ $3\cdot10^{-4}$ and miss $1/(\varphi J)$ by $0.119$ ($\sigma=0.06$). In other co
 - **Otherwise the ridge moves** by $-\sigma^2H_N^{-1}\nabla_NU$ to leading order. For one equation of slope one and a linear $U$ this is exact (**Lean**: `ridge_shift`); in general it is **by hand**. **Measured** at two points of the
   ellipse: the ratio to the formula goes from $0.9988$ and $1.0034$ at $\sigma=0.08$ to $0.9999$ and $1.0002$ at $\sigma=0.02$.
 - **A mode is not invariant under coordinates.** At the image of a mode of $p$ the density $p(\psi(y))\psi'(y)$ has the slope $p(\psi(y))\,\psi''(y)$ (**Lean**: `mode_moves`), so it
-  stops being a mode where $\psi''\ne0$. A linear change such as $\psi(y)=2y$ keeps it. The zero set and the mass in §3 do not have this problem.
+  stops being a mode where $\psi''\ne0$, if $p$ is differentiable and positive there. At a kink it can stay one: $p=e^{-|x|}$ with $\psi(y)=y+\tfrac14\log\cosh y$. A linear change such as $\psi(y)=2y$ keeps it. The zero set and the mass in §3 do not have this problem.
 
 The volume correction of §6 is itself such a $U$: $-\log J$ usually has a slope across $M$, so the corrected energy has its ridge $O(\sigma^2)$ away from the zero set. The zero set of $r$ is still the exact one, so a report of
 geometry should use $r$ and not the ridge.
@@ -160,7 +160,7 @@ $$
 - It also gives the isolated point no mass, since the circles $r=v$ shrink. A root that is only touched, as in $x^2=0$, has two solutions on one side and none on the other and gets the average.
 - For a polarity with $|F|=m$ the shares of the branches on a regular slice are $q\,J/|\det\partial_{x_F}r|$ (**by hand**, §2 on the slice). This is the ratio of the volume of the relation to that of the clamped coordinates, and it depends on the geometry only, not on the factor $L$.
 
-**For F62.** Two assumptions have to be built in, since nothing in a fit enforces them: the weighted residual is bounded below away from the relation (a learned precision needs a positive lower bound, or the mass leaks away from $M$, §2), and the
+**For F62.** Two assumptions have to be built in, since nothing in a fit enforces them: the weighted residual $r^\top\Lambda r$ is bounded below away from the relation, or mass can leak away from $M$ (§2; a positive lower bound of a learned precision, with one of $\|r\|$, is one way to get it), and the
 factors of the residual and the precision are continuous (§3). Geometry: judge $r$ by its zeros, on every branch and without weights. Mass: judge $\rho$, or $q$ if $\log J$ is in the energy; an energy without it learns $U=-\log q-\log J$, whose shape depends on the arbitrary scale of the residual. It is an **expectation**, not tested, that training is easier
 in the form of this section, since $U$ then does not have to follow $J$. $J$ needs the derivative of the residual in the forward pass.
 
