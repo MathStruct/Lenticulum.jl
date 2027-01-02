@@ -3,16 +3,17 @@
 const SEEDS = SMOKE ? 2 : 10
 const SWEEPS = SMOKE ? 200 : 1000
 const TOL = 1e-10
+const TOLERANCE = Ref(TOL)          # of the iterative methods; the Float32 families set 1e-5
 rng_of(i) = Xoshiro(1000 + i)
 claim_of(rep) = rep.exact ? :exact : rep.converged ? :converged : :none
-sd_of(b) = sqrt.(max.(diag(belief_cov(b)), 0.0))
+sd_of(b) = sqrt.(max.(diag(belief_cov(b)), 0))
 
 "Every method on every instance, in one order; each method first runs once on `warmup` so that compilation is not measured."
-function sweep_family(family, instances, methods; warmup = first(instances))
+function sweep_family(family, instances, methods; warmup = first(instances), exact = 1e-6)
     for (_, f) in methods
         try; Logging.with_logger(() -> f(warmup.data), Warnings(String[])); catch; end
     end
-    return [keep(run_row(family, x.case, x.seed, name, () -> f(x.data), x.ref)) for x in instances for (name, f) in methods]
+    return [keep(run_row(family, x.case, x.seed, name, () -> f(x.data), x.ref; exact)) for x in instances for (name, f) in methods]
 end
 
 # ── chain, singular, clamp ───────────────────────────────────────────────────────────────────────────────
@@ -28,13 +29,14 @@ function chain_flooding(d)
     # a message crosses one factor in two sweeps, and has to go through the chain: the cost grows like T^2
     d.m.T >= 100 && d.seed > 2 && throw(Skip("only two seeds: several seconds a run"))
     2 * d.m.T > SWEEPS && throw(Skip("information needs at least $(2 * d.m.T) sweeps, the limit is $SWEEPS"))
-    chain_answer(d; schedule = flooding_schedule, maxsweeps = SWEEPS, tol = TOL)
+    chain_answer(d; schedule = flooding_schedule, maxsweeps = SWEEPS, tol = TOLERANCE[])
 end
-columns_sd(C) = [sqrt(max(C[i, i, k], 0.0)) for i in axes(C, 1), k in axes(C, 3)]
+columns_sd(C) = [sqrt(max(C[i, i, k], 0)) for i in axes(C, 1), k in axes(C, 3)]
 function chain_kalman(d; method)
     (; m, seen) = d
-    H = zeros(1, 2, m.T + 1); foreach(t -> seen[t] && (H[:, :, t+1] = m.H), 1:m.T)
-    y = zeros(1, m.T + 1); foreach(t -> seen[t] && (y[1, t+1] = m.ys[t][1]), 1:m.T)
+    E = eltype(m.A)
+    H = zeros(E, 1, 2, m.T + 1); foreach(t -> seen[t] && (H[:, :, t+1] = m.H), 1:m.T)
+    y = zeros(E, 1, m.T + 1); foreach(t -> seen[t] && (y[1, t+1] = m.ys[t][1]), 1:m.T)
     r = kalman_smoother(; m.A, m.Q, H, m.R, y, m0 = m.μ0, m.P0, method)
     # the steps without a sensor count the density of y = 0 under N(0, R)
     unseen = m.T + 1 - count(seen)
@@ -42,8 +44,9 @@ function chain_kalman(d; method)
 end
 function chain_potential(d)
     (; m, seen) = d
-    p = chain_potentials(m.A, zeros(2), m.Q; m.H, m.R, y = zeros(1, m.T + 1), m0 = m.μ0, m.P0)
-    Λ, η = zeros(2, 2, m.T + 1), zeros(2, m.T + 1)
+    E = eltype(m.A)
+    p = chain_potentials(m.A, zeros(E, 2), m.Q; m.H, m.R, y = zeros(E, 1, m.T + 1), m0 = m.μ0, m.P0)
+    Λ, η = zeros(E, 2, 2, m.T + 1), zeros(E, 2, m.T + 1)
     Λ[:, :, 1] = inv(m.P0); η[:, 1] = m.P0 \ m.μ0
     logc = p.logc + (m.T + 1) * log(2π * m.R[1]) / 2
     for t in findall(seen)
@@ -57,12 +60,13 @@ end
 function chain_dense(d)
     (; m, seen) = d
     N = 2 * (m.T + 1); at(t) = 2t+1:2t+2
-    J, h = zeros(N, N), zeros(N)
+    E = eltype(m.A)
+    J, h = zeros(E, N, N), zeros(E, N)
     Pi, Qi = inv(m.P0), inv(m.Q)
     J[at(0), at(0)] += Pi; h[at(0)] += Pi * m.μ0
     c = dot(m.μ0, Pi, m.μ0) + logdet(2π * m.P0) + m.T * logdet(2π * m.Q)
     for t in 1:m.T
-        G = [-m.A I(2)]; r = [at(t - 1); at(t)]
+        G = [-m.A Matrix{E}(I, 2, 2)]; r = [at(t - 1); at(t)]
         J[r, r] += G' * Qi * G
         seen[t] || continue
         J[at(t), at(t)] += m.H' * m.H / m.R[1]; h[at(t)] += m.H' * m.ys[t] / m.R[1]
@@ -144,7 +148,7 @@ end
 # ── grids: width, wide, edits ────────────────────────────────────────────────────────────────────────────
 
 function graph_answer(g, ps, st, schedule; kw...)
-    marg, rep, _, s = infer!(g, schedule(g), ps, st; maxsweeps = SWEEPS, tol = TOL, kw...)
+    marg, rep, _, s = infer!(g, schedule(g), ps, st; maxsweeps = SWEEPS, tol = TOLERANCE[], kw...)
     return read_graph(g, ps, st, s, rep)
 end
 function read_graph(g, ps, st, s, rep)
@@ -162,11 +166,13 @@ function graph_cluster(g, ps, st)
     return answer(; mean = [belief_mean(x)[1] for x in b], sd = [sd_of(x)[1] for x in b], logz = -first(scalar_free_energy(s, gc, pc, (;))),
                   claim = claim_of(rep), rep.converged, rep.sweeps, detail = rep.exact ? "" : rep.reason)
 end
-graph_dense((g, ps, st)) = answer(; joint_solve(nvariables(g), equations(g, ps), Float64)..., claim = :exact)
+"The element type of the numbers a graph of priors and linear constraints holds."
+graph_eltype(g) = eltype(first(x.factor for x in g.factors if x.factor isa GaussianPrior).μ)
+graph_dense((g, ps, st)) = answer(; joint_solve(nvariables(g), equations(g, ps), graph_eltype(g))..., claim = :exact)
 "Each variable from the equations that contain it alone."
 function graph_local((g, ps, st))
     own = [(a, b, v) for (a, b, v) in equations(g, ps) if length(a) == 1]
-    r = joint_solve(nvariables(g), own, Float64)
+    r = joint_solve(nvariables(g), own, graph_eltype(g))
     return answer(; r.mean, r.sd)
 end
 spanning(g) = spanning_tree_schedule(g)
@@ -221,7 +227,7 @@ function edits_family()
         pv == 1e2 && i > 2 && return nothing         # the start takes more than 5,000 sweeps
         before, after = edited(rng_of(i), kind, n, pv; seed = 1000 + i)
         g, ps, st = before
-        _, rep, _, store = infer!(g, flooding_schedule(g), ps, st; maxsweeps = 10_000, tol = TOL)    # not measured
+        _, rep, _, store = infer!(g, flooding_schedule(g), ps, st; maxsweeps = 10_000, tol = TOLERANCE[])    # not measured
         stale = joint_solve(n^2, equations(g, ps), Float64)
         (; case = "edit=$kind;prior=$(power(pv))", seed = i, data = (; before, after, store, stale, started = rep.converged), ref = joint_solve(n^2, equations(after[1], after[2])))
     end
@@ -229,7 +235,7 @@ function edits_family()
         d.started || throw(Skip("the messages before the edit did not converge in 10,000 sweeps"))
         g, ps, st = d.after
         s = transfer(d.store, d.before[1], g)
-        rep, _ = propagate!(s, g, flooding_schedule(g), ps, st; maxsweeps = SWEEPS, tol = TOL)
+        rep, _ = propagate!(s, g, flooding_schedule(g), ps, st; maxsweeps = SWEEPS, tol = TOLERANCE[])
         return read_graph(g, ps, st, s, rep)
     end
     return sweep_family("edits", filter(!isnothing, vec(instances)), ["fresh" => d -> graph_answer(d.after..., flooding_schedule), "warm" => warm,
@@ -242,21 +248,21 @@ end
 The switching chain `c` as a graph: x_t with its sensor as a prior factor, s_t with tables. The last sensor is a relation to an
 observed variable, so that something other than a belief is left outside when everything is clustered.
 """
-function switching_graph(c)
+function switching_graph(c, ::Type{E} = Float64) where {E}
     n = length(c.y); b = GraphBuilder(); ps = Dict{Symbol,Any}()
     foreach(t -> variable!(b, Symbol(:x, t), 1), 1:n); foreach(t -> variable!(b, Symbol(:s, t), 2), 1:n-1)
     add!(name, f, edges, p = (;)) = (factor!(b, name, f); foreach(((ch, v),) -> connect!(b, name, ch, v), edges); ps[name] = p)
-    add!(:start, GaussianPrior(:x, [c.m], fill(c.v, 1, 1)), [(:x, :x1)])
-    foreach(t -> add!(Symbol(:sensor, t), GaussianPrior(:x, [c.y[t]], fill(c.r, 1, 1)), [(:x, Symbol(:x, t))]), 1:n-1)
-    variable!(b, :y, 1); factor!(b, :data, DataFactor(:v, [c.y[n]])); connect!(b, :data, :v, :y; direction = Emitting()); ps[:data] = (;)
-    add!(Symbol(:sensor, n), LinearConstraintFactor((x = 1, y = 1), 1; noise = fill(c.r, 1, 1)), [(:x, Symbol(:x, n)), (:y, :y)],
-         (A = (x = ones(1, 1), y = -ones(1, 1)), c = [0.0]))
-    add!(:first, TableFactor((k = 2,), log.(c.first)), [(:k, :s1)])
-    foreach(t -> add!(Symbol(:table, t), TableFactor((k = 2, l = 2), log.(c.P)), [(:k, Symbol(:s, t)), (:l, Symbol(:s, t + 1))]), 1:n-2)
+    add!(:start, GaussianPrior(:x, E[c.m], fill(E(c.v), 1, 1)), [(:x, :x1)])
+    foreach(t -> add!(Symbol(:sensor, t), GaussianPrior(:x, E[c.y[t]], fill(E(c.r), 1, 1)), [(:x, Symbol(:x, t))]), 1:n-1)
+    variable!(b, :y, 1); factor!(b, :data, DataFactor(:v, E[c.y[n]])); connect!(b, :data, :v, :y; direction = Emitting()); ps[:data] = (;)
+    add!(Symbol(:sensor, n), LinearConstraintFactor((x = 1, y = 1), 1; noise = fill(E(c.r), 1, 1)), [(:x, Symbol(:x, n)), (:y, :y)],
+         (A = (x = ones(E, 1, 1), y = -ones(E, 1, 1)), c = E[0]))
+    add!(:first, TableFactor((k = 2,), E.(log.(c.first))), [(:k, :s1)])
+    foreach(t -> add!(Symbol(:table, t), TableFactor((k = 2, l = 2), E.(log.(c.P))), [(:k, Symbol(:s, t)), (:l, Symbol(:s, t + 1))]), 1:n-2)
     for t in 1:n-1                                     # x_{t+1} = a_s x_t + b_s + noise of variance q_s
-        f = RegimeFactor((x = 1, y = 1), 2, 1; switch = :s, noise = [fill(q, 1, 1) for q in c.q])
+        f = RegimeFactor((x = 1, y = 1), 2, 1; switch = :s, noise = [fill(E(q), 1, 1) for q in c.q])
         add!(Symbol(:step, t), f, [(:x, Symbol(:x, t)), (:y, Symbol(:x, t + 1)), (:s, Symbol(:s, t))],
-             (A = (x = reshape(-c.a, 1, 1, 2), y = ones(1, 1, 2)), b = reshape(copy(c.b), 1, 2), logw = zeros(2)))
+             (A = (x = reshape(E.(-c.a), 1, 1, 2), y = ones(E, 1, 1, 2)), b = reshape(E.(c.b), 1, 2), logw = zeros(E, 2)))
     end
     g = validate(build(b)); names = Tuple(f.name for f in g.factors)
     return g, NamedTuple{names}(Tuple(ps[k] for k in names)), NamedTuple{names}(map(_ -> (;), names))
@@ -268,8 +274,8 @@ function read_switching(find, n; kw...)
     return answer(; mean = [belief_mean(b)[1] for b in x], sd = [sd_of(b)[1] for b in x], prob, kw...)
 end
 "The groups of factors named in `groups` as cluster nodes; the first form of all is one exact cluster."
-function switching_cluster(c; width = nothing)
-    g, ps, st = switching_graph(c); n = length(c.y)
+function switching_cluster(c; width = nothing, graph = switching_graph(c))
+    g, ps, st = graph; n = length(c.y)
     if width === nothing
         gc = cluster(g, :all, [f.name for f in g.factors if f.name !== :data]); pc = cluster_parameters(gc, ps)
         _, rep, _, s = infer!(gc, tree_schedule(gc), pc, (;))
@@ -280,7 +286,7 @@ function switching_cluster(c; width = nothing)
     groups = [Symbol(:window, k) => [[Symbol(:step, t) for t in ts]; [Symbol(:table, t) for t in ts if t <= n - 2]; [Symbol(:sensor, t + 1) for t in ts]]
               for (k, ts) in enumerate(Iterators.partition(1:n-1, width))]
     gc = cluster(g, groups); pc = cluster_parameters(gc, ps)
-    _, rep, _, s = infer!(gc, flooding_schedule(gc), pc, (;); maxsweeps = SWEEPS, tol = TOL)
+    _, rep, _, s = infer!(gc, flooding_schedule(gc), pc, (;); maxsweeps = SWEEPS, tol = TOLERANCE[])
     function find(v)
         haskey(gc.variable_index, v) && return marginal(s, gc, gc.variable_index[v])
         near = [g.factors[g.edges[e].factor].name for e in g.edges_of_variable[g.variable_index[v]]]
@@ -289,9 +295,9 @@ function switching_cluster(c; width = nothing)
     end
     return read_switching(find, n; claim = claim_of(rep), rep.converged, rep.sweeps, detail = "no log evidence")
 end
-function switching_loopy(c; damping = 0.0)
-    g, ps, st = switching_graph(c)
-    marg, rep, = infer!(g, flooding_schedule(g), ps, st; maxsweeps = SWEEPS, tol = TOL, damping)
+function switching_loopy(c; damping = 0.0, graph = switching_graph(c))
+    g, ps, st = graph
+    marg, rep, = infer!(g, flooding_schedule(g), ps, st; maxsweeps = SWEEPS, tol = TOLERANCE[], damping)
     return read_switching(v -> marg[v], length(c.y); claim = claim_of(rep), rep.converged, rep.sweeps, detail = "no log evidence")
 end
 function switching_elimination(c)
@@ -338,17 +344,24 @@ function fixtures_family()
 end
 
 const FAMILIES = ["chain" => chain_family, "singular" => singular_family, "clamp" => clamp_family, "width" => width_family, "wide" => wide_family,
-                  "edits" => edits_family, "switching" => switching_family, "fixtures" => fixtures_family]
+                  "edits" => edits_family, "switching" => switching_family, "fixtures" => fixtures_family,
+                  # the second part (`families2.jl`), looked up when run
+                  "masks" => () -> masks_family(), "switching_edits" => () -> switching_edits_family(), "sequences" => () -> sequences_family(),
+                  "discrete" => () -> discrete_family(), "f32_chain" => () -> f32_chain_family(), "f32_grid" => () -> f32_grid_family(),
+                  "f32_switching" => () -> f32_switching_family()]
 
 "What has to hold whatever is measured: exact methods are exact on easy cases, and controls fail."
 function check(rows)
     of(family, method, case = "") = [r for r in rows if r.family == family && r.method == method && occursin(case, r.case * "|")]
     for (family, method, case) in (("chain", "tree", "T=10;"), ("chain", "dense", "T=10;"), ("width", "cluster", "n=2;"), ("width", "dense", "n=2;"), ("switching", "cluster", "outlier=0"),
-                                   ("switching", "elimination", "outlier=0"), ("singular", "tree", "motion=1;sensor=1;prior=1|"))
+                                   ("switching", "elimination", "outlier=0"), ("singular", "tree", "motion=1;sensor=1;prior=1|"),
+                                   ("masks", "dense", ""), ("switching_edits", "cluster", ""), ("sequences", "dense", ""), ("discrete", "cluster", "n=3;"))
         bad = [r for r in of(family, method, case) if r.verdict != "exact"]
         isempty(bad) || error("$method is not exact on an easy case of $family: ", first(bad))
     end
-    for (family, method) in (("chain", "local"), ("width", "local"), ("edits", "stale"), ("switching", "prior"))
+    for (family, method) in (("chain", "local"), ("width", "local"), ("edits", "stale"), ("switching", "prior"),
+                             ("masks", "local"), ("switching_edits", "stale"), ("sequences", "stale"), ("discrete", "local"),
+                             ("f32_chain", "local"), ("f32_grid", "local"), ("f32_switching", "prior"))
         c = of(family, method); isempty(c) || count(r -> r.verdict == "wrong", c) >= length(c) / 2 || error("the control $method of $family is too good")
     end
     return nothing

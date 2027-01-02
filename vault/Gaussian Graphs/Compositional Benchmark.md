@@ -3,11 +3,12 @@
 > One protocol for comparing inference methods on graphs whose wiring varies in one property at a time: chain length and masks,
 > treewidth, rare events against outliers, nearly noiseless relations, contradictions, edits. Each answer is compared with an exact
 > reference, and with what the method says about itself. The library is exact on chains, on clustered grids and on clustered switching
-> chains, and refuses contradictory hard constraints. It is bad at four things: `tree_schedule` can be tens of standard deviations
-> off and still report an exact answer when all noises are near $10^{-12}$; loopy schedules converge to wrong variances; a new graph structure of
+> chains, and refuses contradictory hard constraints (a second part adds masks on grids, edited switching graphs, long edit sequences, binary
+> grids and Float32). It was bad at four things when first measured. The first, `tree_schedule` tens of standard deviations off
+> and reporting an exact answer when all noises are near $10^{-12}$, is gone since LP-130 (#312). Left: loopy schedules converge to wrong variances; a new graph structure of
 > 1,000 steps costs about a minute of compilation; and exact clusters are about 2,000 times slower than a dense solve on a $12\times12$ grid.
 
-> Sources: original to this repository. code: `bench/compositional.jl`, `bench/compositional/PROTOCOL.md`; rows: `bench/compositional/results/full.tsv`, `bench/compositional/results/smoke.tsv`.
+> Sources: original to this repository. code: `bench/compositional.jl`, `bench/compositional/PROTOCOL.md`; rows: `bench/compositional/results/full.tsv`, `bench/compositional/results/full-second.tsv`, `bench/compositional/results/full-after312.tsv`, `bench/compositional/results/smoke.tsv`.
 
 ## Setup
 
@@ -15,7 +16,7 @@ The axes, references, competitors, thresholds and the row format are in `bench/c
 what changed since.
 
 ```sh
-julia --project=bench bench/compositional.jl                          # about 12 min on four cores
+julia --project=bench bench/compositional.jl                          # about 20 min on four cores, both parts
 LENTICULUM_SMOKE=true julia --project=bench bench/compositional.jl     # 1 to 1.5 min, two seeds
 ```
 
@@ -40,7 +41,9 @@ in any of the measures the method reports.
 
 ## What it is bad at
 
-**1. `tree_schedule` is wrong and says exact when everything is nearly noiseless.** With noise $10^{-12}$ in motion and sensors and a prior of variance 1, the
+**1. `tree_schedule` was wrong and said exact when everything is nearly noiseless. Fixed by LP-130 (#312).** Run again on 2027-01-02
+(`results/full-after312.tsv`): of the 180 runs of `singular` none is wrong beside a report of exact marginals, and 61 are not reported exact (all of these are right).
+`chain` and `clamp` have the same verdicts as before. The rest of this item is the state of 2026-12-31, which the tables above and `results/full.tsv` describe. With noise $10^{-12}$ in motion and sensors and a prior of variance 1, the
 means are off by 67 standard deviations (interval 0.6 to 200) and the log evidence by 770, in all 10 runs with `exact = true` and without a warning. With the same noise and
 a flat prior the same method is right to $2\cdot10^{-8}$, and `kalman_smoother` is right in both. Milder loss: up to $6\cdot10^{-4}$ standard deviations with a flat prior
 and ordinary noise. The documentation of `smooth_chain` recommends `tree_schedule` for such chains. The cause is probably that the
@@ -83,6 +86,40 @@ which is what the documentation of the soft form describes, but no warning says 
 
 **9. Fixtures.** Of the 23 checks of [[Small Adversarial Cases for Relational Models]] that the library's adapters support, 4 miss: loopy BP on RQ006 (a variance off by 0.053) and the circle's F29, L28 and L30. All four were known.
 
+## Second part: masks, edits, binary grids, Float32
+
+Measured 2027-01-02 in the same kind of container, four processes, after #312 (commit `bfe610f`). Rows: `results/full-second.tsv` (6,500 runs), tables
+`results/full-second.md`. The run also repeated the first part: status, claim and verdict differ from `results/full.tsv` only for `tree_schedule` on `singular`
+(item 1 above). In the Float32 families *exact* means up to $10^{-3}$. A verdict uses means, standard deviations, log evidence and probabilities, **not the log odds**:
+counting them as well would change 566 of the 6,500 verdicts, and `cluster` on `f32_switching` would be *close* in 4 and *wrong* in 4 of its 40 runs.
+
+| family | runs | what held | what did not |
+|---|---|---|---|
+| `masks`: grids with sensors at some variables | 160 per method | `cluster` exact in all | every loopy schedule is *wrong* in 130: means exact at convergence, standard deviations off by up to 3 % (all sensors), 30 % (half) and 62 % (one sensor), the log evidence with them |
+| `switching_edits`: five kinds of edit | 100 per method | `cluster`, fresh or warm, exact in all | `loopy` *wrong* in 63, from scratch and warm alike, with almost the same number of sweeps |
+| `sequences`: up to 50 edits of a $5\times5$ grid | 100 per method | carrying the messages along 50 edits does no harm: same verdicts as from scratch, means to $2\cdot10^{-9}$ | it saves little in the last solve: 82–90 % of the sweeps from scratch (the carried run had also solved after every earlier edit, which is not counted). Both have the loopy standard deviations |
+| `discrete`: binary grids, treewidth 3 to 10 | 240 per method | `cluster` exact for side 3 (60 runs) and side 4 (12 runs, 12 s each) | `cluster` refuses sides 6 and 10 ($2^{16}$ joint states); loopy BP, converged, is *wrong* in 46–64 of 240, with probabilities off by up to 1 at coupling 1.2 |
+| `f32_chain` | 180 per method | `kalman_smoother`, both methods: never *wrong*; means off by at most 0.047 standard deviations | `tree_schedule` *wrong* in 45, of which 10 beside a report of exact marginals (all in the log evidence); `smooth_chain` *wrong* in 124, 84 without a warning |
+| `f32_grid` | 60 per method | `cluster` exact in all, also with a prior variance of $10^4$ | loopy schedules as in Float64 |
+| `f32_switching` | 40 per method | `cluster` exact in all | `loopy` as in Float64 |
+
+**`tree_schedule` in Float32.** *Exact* in its report is a claim about the marginals; the log evidence is not judged (LP-130). Where it says exact, its means
+are within 0.003 standard deviations. In 10 runs ($T=10$, motion noise $10^{-6}$, sensor noise 1, all ten seeds) the log evidence is off by 0.62 beside that report, and the
+user gets no hint. In 99 of the 180 runs it does not report the marginals as exact and warns; their means are off by up to 0.41 standard deviations.
+Before #312 it reported 48 wrong runs as exact, marginals included. Two steps with sensor noise $10^{-6}$ (sensors as relations, data $y_t=t$) still give a log
+evidence of $-2.014$ where Float64 gives $-1.926$, now with a warning. `kalman_smoother` is not *wrong* on any of these chains.
+
+**Other things seen.**
+- `AndersonSchedule` does nothing on discrete messages and on Float32: it mixes Float64 Gaussian messages only, as its documentation says, and says nothing
+  when it is given others. On the discrete grids all 240 runs are identical to `spanning`.
+- The one-cluster-per-column form, which keeps the variables of the shared column separate, is no better than loopy BP (34 of 122 answered runs wrong) and took
+  22 s on the $6\times6$ grid at the weakest coupling, where it was *close*; at stronger couplings up to three minutes (seen in an earlier, stopped run), which is why it was cut there. It is
+  refused on $10\times10$.
+- The evidence of the outside methods in the Float32 families is partly computed in Float64 (`log(2π * …)`), and the check for a widened answer
+  looks at means, standard deviations and probabilities only. No verdict is known to depend on either.
+- The sequences of at most two steps in the second regime, a common shortcut for rare regimes, are *wrong* in 67 of 100 edited chains.
+- Naive mean field is *wrong* in 225 of 240 binary grids and always says *converged*.
+
 ## What the comparison does not say
 
 - The thresholds are a choice. The *wrong* verdict of the loopy methods on grids of $8\times8$ and more with a prior variance of 1 comes from the log evidence alone.
@@ -90,5 +127,5 @@ which is what the documentation of the soft form describes, but no warning says 
 - Times contain what three processes on four cores take from each other, and come from one container.
 - Methods that answer less are graded on less: the forward pass gives no means, the elimination no standard deviations, and the loopy switching runs no evidence.
 - The adapter for RxInfer ends the model at the last sensor and predicts the rest itself, because RxInfer refuses a last state without a sensor.
-- Not covered: learned and nonlinear relations in a graph, discrete graphs of larger treewidth, edits of switching graphs, masks on loopy graphs, sequences of many edits, Float32, GPUs, training.
+- Not covered: learned and nonlinear relations in a graph, discrete variables with more than two states, GPUs, training, peak memory.
 - Not reviewed by a person or another model.
