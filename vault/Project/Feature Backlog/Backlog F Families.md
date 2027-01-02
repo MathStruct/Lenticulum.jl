@@ -43,7 +43,6 @@
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
 | F62 | **Separate support and density.** Fit a residual with transverse precision and a separate energy along the relation. Compare with the existing calibration suite on crossings, empty fibres and rare rings. Measure geometric recall separately from mass calibration. The objects and the volume correction to use are in [[Geometry and Mass of a Relation]] §6. | proposed | V130 (done) | high | [[LP-127 Production readiness and compositional learning]] | A rare branch can be geometrically valid. |
-| F63 | **Adaptive switching quadratics.** Extend F30 and L32 with splitting, merging and pruning under a component budget. Track retained mass, minority answers, curvature and runtime against enumeration through repeated composition. | proposed | V128 | high | [[LP-127 Production readiness and compositional learning]] | Bound component growth and detect lost branches. |
 | F64 | **Compose frozen nonlinear models.** Extend F18 in both directions with independently trained encoders, a fitted bridge, rotated coordinates, prior shift and shuffled pairs. Compare with the known joint, naive multiplication and joint retraining. | proposed | I56 | high | [[LP-127 Production readiness and compositional learning]] | Test whether evidence transfers across models without retraining either one. |
 
 ## Finite-field factors and language
