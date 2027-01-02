@@ -138,7 +138,7 @@ Design notes that cut across the paths.
 - [[Feature Backlog]] — every feature still to implement, with its source, its motivation and a proposed priority
 - [[Small Adversarial Cases for Relational Models]] — analytic checks for RQ-001 through RQ-009, T1 through T13 and editable models
 - [[Training over Queries]] — joint training against training on sampled queries at equal compute, scored on rare evidence
-- [[Observable Error Under Composition]] — the gain of an observable when every factor is slightly wrong, a sparse estimator, and why a coordinate has none at contact
+- [[Observable Error Under Composition]] — the gain of an observable when every factor is slightly wrong, a sparse estimator, and why the coordinate along a contact has none
 - [[Research Questions]] — open mathematical questions (`RQ-nnn`)
 
 ## Implementation notes

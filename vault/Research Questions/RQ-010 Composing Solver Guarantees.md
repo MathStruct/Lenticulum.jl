@@ -49,7 +49,7 @@ Two summaries that compose without the hidden interior ([[Compositional Inferenc
 factor, which gives the rate $1-c$ for any wiring with $L\succ0$; and one weight vector for the gains of the single updates, which certifies every order of
 them. [[Composition Experiments]] §6–§7 measures both, and how often the second stays undecided.
 
-For errors in the relations themselves, not in the solver's steps, [[Observable Error Under Composition]] proves a local gain of an observable for each factor where the relations meet transversally in an isolated answer. At contact a coordinate has none, and an observable as flat as the contact keeps one. The gains add up over the
+For errors in the relations themselves, not in the solver's steps, [[Observable Error Under Composition]] proves a local gain of an observable for each factor where the relations meet transversally in an isolated answer. At contact the coordinate along it has none, and an observable as flat as the contact keeps one. The gains add up over the
 factors of a fixed graph. They change when a factor is added, so they are not yet a summary in the sense of this question.
 
 ## What would count as an answer

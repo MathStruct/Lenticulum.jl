@@ -1,7 +1,7 @@
 #overview #theorem
 
 > How far off is an observable of a composed graph when every factor is slightly wrong? Where the relations meet transversally in an isolated answer, each factor has a gain, and one sparse transposed solve computes it (backlog V126).
-> At contact of order $k\ge2$ no gain exists for a coordinate, though one can for a flatter observable, and at even contact the answer itself can vanish. Between the two the estimator says "unknown". Each statement below is marked as proved in Lean, argued by hand, measured or expected.
+> At contact of order $k\ge2$ no gain exists for the coordinate along the contact, though one can for a flatter observable, and at even contact the answer itself can vanish. Between the two the estimator says "unknown". Each statement below is marked as proved in Lean, argued by hand, measured or expected.
 
 > Sources: original to this vault; the contact bound is [[Relation and Clock Experiments#^prop-contact|F21]], the certificate for linear readouts [[RQ-021 Observable Stability with Latent Variables#^prop-append|RQ-021]]. No literature was searched for this note. Code: `lean/Lenticulum/ObservableGain.lean`, `lean/Lenticulum/ApproximateContact.lean`, `bench/observable_gain.jl`.
 
@@ -89,8 +89,8 @@ At contact the derivatives of $f$ and $g$ agree and $1/|b-a|$ is infinite. The f
 **Proved in Lean** (`no_gain_of_contact`; `no_gain_power` for $y=x^n$ and $y=0$, $n\ge2$). Three things go with it:
 
 - **The other direction.** If $|f-g|\ge m|x-x_0|^k$ and $|h-h(x_0)|\le a|x-x_0|^k$, errors of $\delta$ in both relations move $h$ by at most $(2a/m)\delta$ at every common point that is left (`gain_of_contact`, Lean). So contact
-  removes the gain of the coordinate and not of an observable that is as flat as the contact.
-- **The power law.** For the coordinate the error is at most $(2\delta/m)^{1/k}$, which is F21 (`abs_sub_le_of_common`, Lean).
+  removes the gain of the coordinate along the contact and not of an observable that is as flat as the contact.
+- **The power law.** For that coordinate the error is at most $(2\delta/m)^{1/k}$, which is F21 (`abs_sub_le_of_common`, Lean).
 - **Lost answers.** If $f-g\ge0$ the same shift with the other sign leaves no common point, for every $\delta>0$ (`no_common_point`, Lean). Then no bound on "the answers that are left" helps.
 
 ## 5. A sparse estimator
