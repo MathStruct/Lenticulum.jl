@@ -300,7 +300,7 @@ end
     end
     named = [string(f) for f in (Mycelium._keypositions, Mycelium._indexed, Mycelium._statebuffer, Mycelium._step!, Mycelium._iterate!,
                                  Mycelium._solve, Mycelium._init, propagate!, sweep!, infer!)
-             for m in methods(f), mi in Base.specializations(m) if occursin(string(key), string(mi.specTypes))]
+             for m in methods(f) for mi in Base.specializations(m) if occursin(string(key), string(mi.specTypes))]
     @test isempty(named)
     @test !isempty([1 for m in methods(Mycelium._keypositions) for mi in Base.specializations(m)])      # the query sees what was compiled
 end

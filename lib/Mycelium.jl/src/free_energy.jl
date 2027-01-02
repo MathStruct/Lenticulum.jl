@@ -803,7 +803,7 @@ function _check_tied_state(g, @nospecialize(st))
     inputs = _input_keys(g)                   # data in the state is read, never written
     for k in parameter_keys(g)
         get(nodes, k, 0) > 1 && !(k in inputs) || continue
-        _empty_graph_state(_subtree(sti, k)) || throw(ArgumentError(
+        _empty_graph_state(_subtree(sti, k))::Bool || throw(ArgumentError(
             "the factors tied to parameters :$k have a non-empty state; tied factors must be stateless"))
     end
     return nothing
