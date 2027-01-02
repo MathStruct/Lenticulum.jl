@@ -85,7 +85,8 @@ A smaller radius lowers the first and raises the second.
 
 ^thm-two-worlds
 
-**Lean**: `lower_bound`, and `rate_optimal` with $\delta$ given: the error is at least $\tfrac12L\,(D\delta/CL)^{\beta/(\beta+d)}$ in one of the worlds. So with $c\,r^d\le m(r)\le C\,r^d$ the ball reaches the best exponent, and
+**Lean**: `lower_bound`, and `rate_optimal` with $\delta$ given: for every $\delta$ small enough the error is at least $\tfrac12L\,(D\delta/CL)^{\beta/(\beta+d)}$ in one of the worlds. Small enough means that the radius
+$r=(D\delta/CL)^{1/(\beta+d)}$ satisfies $L\,r^\beta\le D$ and lies in the range where $m(r)\le C\,r^d$ holds. For a larger $\delta$ the expression can exceed $D$, which no error does. So for small $\delta$ and with $c\,r^d\le m(r)\le C\,r^d$ the ball reaches the best exponent, and
 nothing that is computed from the model alone (a kernel smoother, an extrapolation, a trained network) can improve on it without more assumptions. The constants differ by $4\,(C/c)^{\beta/(\beta+d)}$.
 
 ### How sharp it is
@@ -135,15 +136,16 @@ $$
 |\langle f\rangle_{q,w}-\langle f\rangle_{p,w}|\le\frac{\varepsilon\,(1+D/r)}{\int w\,d\mu},\qquad \langle f\rangle_{q,w}=\frac{\int w(x)f(y)\,dq}{\int w(x)\,dq},
 $$
 
-for all $f$ with Lipschitz constant 1. **Lean**: `soft_bias`, `soft_model_error` (any weight in $[0,1]$ with Lipschitz constant $1/r$), and `soft_error`, the sum of both, where coverage bounds the mass below by $\tfrac12c\,(r/2)^d$. In Lean $D$ is the diameter of all of $Y$ here.
+for all $f$ with Lipschitz constant 1, **if the weight has positive mass under both laws**, $\int w\,d\mu>0$ and $\int w(x)\,dq>0$. The second does not follow from the first: if the evidence is uniform on $[0,1]$ and the model moves all of it to 1, the model has no weight
+at $x_0=0$ for $r=1$, and its answer there is not defined. It does follow if $\varepsilon/r<\int w\,d\mu$, since $w$ has Lipschitz constant $1/r$. **Lean**: `soft_bias`, `soft_model_error` (any weight in $[0,1]$ with Lipschitz constant $1/r$), and `soft_error`, the sum of both, where coverage bounds the mass below by $\tfrac12c\,(r/2)^d$ and $\varepsilon$ has to be small enough, $\varepsilon/r<\tfrac12c\,(r/2)^d$. In Lean $D$ is the diameter of all of $Y$ here.
 
-For $r\le D$ the model error is of the order $D\,\varepsilon/(c\,r^{d+1})$, and the best radius gives $\varepsilon^{\beta/(\beta+d+1)}$ (**hand**: balance the two terms of `soft_error`). Continuous data cost one more power of the radius, as if the evidence had one more dimension.
+For $r\le D$ the model error is of the order $D\,\varepsilon/(c\,r^{d+1})$, and the best radius gives $\varepsilon^{\beta/(\beta+d+1)}$ for $\varepsilon$ small enough (**hand**: balance the two terms of `soft_error`; its condition on $\varepsilon$ then holds once $L\,r^\beta$ is small against $D$). Continuous data cost one more power of the radius, as if the evidence had one more dimension.
 
 **This exponent is the best one too** (**hand**, for $d\ge1$ and $m(r)=r^d$ on the line $X=[0,1]$, $x_0=0$, answers $a,b$ at distance $D$). In one world $b$ has the weight ½ everywhere. In the other it has $\tfrac12+h$ with $h=L\,r^\beta/2D$ on $[0,r]$, and $\tfrac12-h/(2^d-1)$ on $(r,2r]$, for
 $2r\le1$ and $L\,r^\beta\le D$. Both are regular at 0 with $L,\beta$: within the first piece nothing changes, on the second the weight differs from that at 0 by at most $2h$, and beyond by $h$. Each branch keeps its mass, so in each the mass $h\,r^d$ is moved by at most $2r$, and
 $W_1\le4h\,r^{d+1}=2L\,r^{\beta+d+1}/D$. At 0 the worlds differ by $hD=L\,r^\beta/2$. The script moves the mass on a grid, for $d=1,2,4$ and $\beta=\tfrac12,1$, checks the regularity, the balance and the cost, and finds the slope $\beta/(\beta+d+1)$ to three digits.
 
-The script also moves the atoms of 400,000 small random tables. The bound of `soft_model_error` holds in all of them, and the largest error is 0.79 of it. Conditioning on the hard ball breaks the same expression, with the mass of the ball, in 12,065 of them.
+The script also moves the atoms of 400,000 small random tables. It leaves out those where one law has no weight near the query or nothing was moved. The bound of `soft_model_error` holds in all 356,924 others, and the largest error is 0.79 of it. Conditioning on the hard ball breaks the same expression, with the mass of the ball, in 12,065 of them.
 
 ## 6. What it means for training
 

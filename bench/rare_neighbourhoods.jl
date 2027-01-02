@@ -105,7 +105,7 @@ function tent_weights()
     trials = SMOKE ? 2000 : 200_000
     rng = Xoshiro(1)
     worst = Dict(:random => 0.0, :hostile => 0.0)
-    hard = 0
+    hard = checked = 0
     for t in 1:trials, kind in (:random, :hostile)
         n, r = rand(rng, 3:12), 0.05 + 0.9rand(rng)
         x, y, w = 2 .* rand(rng, n) .- 1, Float64.(rand(rng, Bool, n)), rand(rng, n)
@@ -116,7 +116,8 @@ function tent_weights()
         ε = sum(w .* abs.(x2 .- x))                          # the cost of this plan, at least W₁
         tent(s) = max(0.0, 1 - abs(s) / r)
         p, q = sum(w .* tent.(x)), sum(w .* tent.(x2))
-        (p > 0 && q > 0 && ε > 0) || continue
+        (p > 0 && q > 0 && ε > 0) || continue            # the theorem needs weight in both laws
+        checked += 1
         gap = abs(sum(w .* tent.(x) .* y) / p - sum(w .* tent.(x2) .* y) / q)
         bound = ε * (1 + 1 / r) / p
         @assert gap <= bound * (1 + 1e-9)
@@ -126,7 +127,7 @@ function tent_weights()
             hard += abs(sum((w .* y)[inside]) / sum(w[inside]) - sum((w .* y)[inside2]) / sum(w[inside2])) > ε * (1 + 1 / r) / sum(w[inside])
         end
     end
-    @printf("4. tent weights, %d tables of each kind: largest error over the bound ε (1 + D/r) / mass: random moves %.2f, hostile moves %.2f\n", trials,
+    @printf("4. tent weights, %d tables of each kind, %d in all with weight in both laws and a cost: largest error over the bound ε (1 + D/r) / mass: random moves %.2f, hostile moves %.2f\n", trials, checked,
         worst[:random], worst[:hostile])
     @printf("   the same expression with the mass of the hard ball is exceeded by the hard ball in %d of them\n", hard)
     @assert hard > 0
