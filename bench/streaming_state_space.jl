@@ -5,7 +5,9 @@
 # Model. The state is (position, velocity) in the plane; x_t = F x_{t-1} + N(0, Q); a position sensor and
 # a velocity sensor (every 7th step). The position sensor drops out in bursts and comes back; some of its
 # readings are delayed and arrive up to 20 steps late. In the switching variant a few transitions have a
-# latent regime k ∈ {1, 2} (2: a kick of the velocity).
+# latent regime k ∈ {1, 2} (2: a kick of the velocity), and one sensor reads the whole state, with the same
+# dropouts and delays: with partial sensors the regime graphs cannot be solved at all (the last table, and
+# the note). That sensor was chosen after the first smoke run showed this.
 #
 # Methods, all on the graph that the step's edit gives (building it is timed in each):
 #   fresh      an empty store, one tree sweep
@@ -47,6 +49,9 @@ const HP = [1.0 0 0 0; 0 1 0 0]
 const HV = [0.0 0 1 0; 0 0 0 1]
 const RP = 0.25 * Matrix(1.0I, 2, 2)
 const RV = 0.1 * Matrix(1.0I, 2, 2)
+const HF = Matrix(1.0I, 4, 4)
+const RF = Matrix(Diagonal([0.25, 0.25, 0.1, 0.1]))
+const SENSORS = (pos = (HP, RP), vel = (HV, RV), full = (HF, RF))
 const P0 = 10.0 * Matrix(1.0I, 4, 4)
 const KICK = [0.0, 0.0, 1.5, -1.0]
 const LOGW = log.([0.85, 0.15])
@@ -54,7 +59,7 @@ const KICKS = [zeros(4) KICK]
 
 # ── the stream ───────────────────────────────────────────────────────────────────────────────────
 struct Reading
-    kind::Symbol        # :pos or :vel
+    kind::Symbol        # :pos, :vel or :full
     step::Int           # the time it was taken at
     y::Vector{Float64}
 end
@@ -65,8 +70,11 @@ struct Step
     event::Symbol       # :plain, :dropout, :return, :late
 end
 
-"The stream of `N` steps: simulated from the model, with the regimes 2 at every second switching step."
-function stream(N, switches; seed = 1)
+"""
+The stream of `N` steps: simulated from the model, with the regimes 2 at every second switching step. With `full`, one
+sensor of the whole state stands for the two.
+"""
+function stream(N, switches; seed = 1, full = false)
     rng = Xoshiro(seed)
     LQ = cholesky(Symmetric(QT)).L
     x = sqrt(10.0) * randn(rng, 4)
@@ -85,10 +93,10 @@ function stream(N, switches; seed = 1)
         out == 0 && t > 8 && rand(rng) < 0.06 && (out = rand(rng, 3:25))
         down = out > 0
         if !down
-            r = Reading(:pos, t, HP * x + 0.5 * randn(rng, 2))
+            r = full ? Reading(:full, t, x + sqrt.(diag(RF)) .* randn(rng, 4)) : Reading(:pos, t, HP * x + 0.5 * randn(rng, 2))
             t > 5 && rand(rng) < 0.08 ? push!(get!(late, t + rand(rng, 1:20), Reading[]), r) : push!(rs, r)
         end
-        t % 7 == 1 && push!(rs, Reading(:vel, t, HV * x + sqrt(0.1) * randn(rng, 2)))
+        !full && t % 7 == 1 && push!(rs, Reading(:vel, t, HV * x + sqrt(0.1) * randn(rng, 2)))
         arrived = pop!(late, t, Reading[])
         append!(rs, arrived)
         event = !isempty(arrived) ? :late : down ? :dropout : wasout ? :return : :plain
@@ -107,27 +115,32 @@ switchvar(t) = Symbol(:s, t)
 # `MixtureReduction` on every relation) or :collapse (regimes, belief propagation).
 rule_of(kind) = kind === :expand ? MixtureReduction(1024) : BeliefPropagation()
 
-const DIMS = (pos = 2, vel = 2)
 function relation(kind, name)
     if kind === :gauss
         name === :move && return GaussianFactor(4 => 4; noise = QT, channels = (:a, :b))
-        return GaussianFactor(4 => 2; noise = name === :pos ? RP : RV, channels = (:a, :b))
+        H, R = SENSORS[name]
+        return GaussianFactor(4 => size(H, 1); noise = R, channels = (:a, :b))
     end
     name === :switch && return SwitchingConstraintFactor((a = 4, b = 4), 2, 4; switch = :k, noise = QT, output = :b)
     name === :move && return LinearConstraintFactor((a = 4, b = 4), 4; noise = QT, output = :b)
-    return LinearConstraintFactor((a = 4, b = 2), 2; noise = name === :pos ? RP : RV, output = :b)
+    H, R = SENSORS[name]
+    return LinearConstraintFactor((a = 4, b = size(H, 1)), size(H, 1); noise = R, output = :b)
 end
 # Parameters are tied by key, so their type does not change as the graph grows.
 function parameters(kind)
-    kind === :gauss && return (move = (A = FT, b = zeros(4)), pos = (A = HP, b = zeros(2)), vel = (A = HV, b = zeros(2)))
-    return (move = (A = (a = -FT,), c = zeros(4)), pos = (A = (a = -HP,), c = zeros(2)), vel = (A = (a = -HV,), c = zeros(2)),
-            switch = (A = (a = -FT,), b = KICKS, logw = LOGW))
+    if kind === :gauss
+        return merge((move = (A = FT, b = zeros(4)),), map(((H, R),) -> (A = H, b = zeros(size(H, 1))), SENSORS))
+    end
+    return merge((move = (A = (a = -FT,), c = zeros(4)), switch = (A = (a = -FT,), b = KICKS, logw = LOGW)),
+                 map(((H, R),) -> (A = (a = -H,), c = zeros(size(H, 1))), SENSORS))
 end
+# The entries that some factor of `g` reads (`edit!` refuses the others).
+read_by(g, ps) = NamedTuple(k => v for (k, v) in pairs(ps) if any(f -> f.params === k, g.factors))
 
 function add_reading!(b, kind, r)
     tag = Symbol(r.kind, r.step)
     v, h, d = Symbol(:y_, tag), Symbol(:h_, tag), Symbol(:d_, tag)
-    variable!(b, v, 2)
+    variable!(b, v, length(r.y))
     factor!(b, h, relation(kind, r.kind); params = r.kind, rule = rule_of(kind))
     connect!(b, h, :a, state(r.step)); connect!(b, h, :b, v)
     factor!(b, d, DataFactor(:v, r.y)); connect!(b, d, :v, v; direction = Emitting())
@@ -167,7 +180,7 @@ function smooth(data, offsets)
         end
         mp[t], Pp[t] = m, P
         for r in data[t]
-            H, R = r.kind === :pos ? (HP, RP) : (HV, RV)
+            H, R = SENSORS[r.kind]
             S = Symmetric(H * P * H' + R)
             v = r.y - H * m
             C = cholesky(S)
@@ -265,6 +278,7 @@ struct Sample
     seconds::Float64
     bytes::Int
     gcseconds::Float64
+    compileseconds::Float64
     messages::Int           # computed by an edit; the sweeps of a warm start
     restored::Int
 end
@@ -309,8 +323,7 @@ function run_stream(kind, steps, rep; check, warm_every, burn = 5, checkpoints =
     b = GraphBuilder()
     for s in steps[1:burn]; apply!(b, kind, s); end
     g = build(b)
-    keys_read = Set(f.params for f in g.factors)
-    start_ps = NamedTuple(k => v for (k, v) in pairs(ps) if k in keys_read)
+    start_ps = read_by(g, ps)
     first_store = MessageStore(g)
     propagate!(first_store, g, tree_schedule(g), ps, NamedTuple())
     inc_all = IncrementalInference(g, start_ps, NamedTuple()); propagate!(inc_all)
@@ -333,8 +346,8 @@ function run_stream(kind, steps, rep; check, warm_every, burn = 5, checkpoints =
         regimes = kind === :gauss ? () : Tuple(switched)
         all_names = vcat([state(u) for u in 1:t], [switchvar(u) for u in regimes])
         one_name = [state(t)]
-        # the keys a node reads so far; `edit!` refuses one that none does
-        read_now = kind !== :gauss && !isempty(switched) ? ps : Base.structdiff(ps, NamedTuple{(:switch,)})
+        # a stream starts with every sensor it has; the switching key joins with the first regime
+        read_now = isempty(switched) ? read_by(g, ps) : merge(read_by(g, ps), kind === :gauss ? (;) : (; ps.switch))
         methods = [:fresh, :edit_all, :edit_one]
         (t - burn - 1) % warm_every == 0 && push!(methods, :warm)
         order = circshift(methods, t + rep)
@@ -352,7 +365,7 @@ function run_stream(kind, steps, rep; check, warm_every, burn = 5, checkpoints =
             end
             v = r.value
             results[m] = v
-            push!(samples, Sample(rep, m, t, s.event, r.time, r.bytes, r.gctime, m === :fresh ? v.n : v.n,
+            push!(samples, Sample(rep, m, t, s.event, r.time, r.bytes, r.gctime, r.compile_time, v.n,
                                   hasproperty(v, :restored) ? v.restored : 0))
         end
         f = results[:fresh]
@@ -408,15 +421,15 @@ end
 
 function latency_table(title, samples, windows)
     println("\n### ", title, ": latency per step in ms, over the stream (all repetitions)\n")
-    println("| steps | method | samples | median | p95 | p99 | max | MB allocated (median) | GC share | messages (median; warm: sweeps) |")
-    println("|---|---|---|---|---|---|---|---|---|---|")
+    println("| steps | method | samples | median | p95 | p99 | max | MB allocated (median) | GC share | samples with compilation | messages (median; warm: sweeps) |")
+    println("|---|---|---|---|---|---|---|---|---|---|---|")
     for w in windows, m in ORDER
         s = filter(x -> x.method === m && x.t in w, samples)
         isempty(s) && continue
         sec = [x.seconds for x in s]
-        @printf("| %d–%d | %s | %d | %.2f | %.2f | %.2f | %.2f | %.1f | %.0f%% | %.0f |\n", first(w), last(w), NAMES[m], length(s),
+        @printf("| %d–%d | %s | %d | %.2f | %.2f | %.2f | %.2f | %.1f | %.0f%% | %d | %.0f |\n", first(w), last(w), NAMES[m], length(s),
                 q(sec, 0.5), q(sec, 0.95), q(sec, 0.99), 1e3 * maximum(sec), median([x.bytes for x in s]) / 1e6,
-                100 * sum(x -> x.gcseconds, s) / sum(sec), median([x.messages for x in s]))
+                100 * sum(x -> x.gcseconds, s) / sum(sec), count(x -> x.compileseconds > 0, s), median([x.messages for x in s]))
     end
 end
 
@@ -455,6 +468,9 @@ function memory_table(title, memory)
     end
 end
 
+canonical(b::GaussianBelief) = b
+canonical(b) = GaussianBelief(b)
+
 # How far the change of an appended reading reaches in the backward messages, and how small it gets.
 function restore_diagnostic(steps, T)
     b = GraphBuilder()
@@ -468,12 +484,41 @@ function restore_diagnostic(steps, T)
     println("| steps back | relative change of the precision | of the information vector | bits equal |")
     println("|---|---|---|---|")
     edge(g, t) = findfirst(e -> g.factors[e.factor].name === Symbol(:f, t) && e.channel === :a, g.edges)
-    for d in (1, 3, 10, 30, 100, 200, T - 10)
+    for d in unique((1, 3, 10, 30, 100, 200, T - 10))
         d < T - 1 || continue
         t = T - d
-        m0, m1 = Mycelium._belief(store.to_variable, edge(g, t)), Mycelium._belief(a.store.to_variable, edge(a.g, t))
+        b0, b1 = Mycelium._belief(store.to_variable, edge(g, t)), Mycelium._belief(a.store.to_variable, edge(a.g, t))
+        m0, m1 = canonical(b0), canonical(b1)
         @printf("| %d | %.1e | %.1e | %s |\n", d, norm(m1.Λ - m0.Λ) / norm(m0.Λ), norm(m1.η - m0.η) / norm(m0.η),
-                Mycelium._same(m0, m1) ? "yes" : "no")
+                Mycelium._same(b0, b1) ? "yes" : "no")
+    end
+end
+
+# The regime graphs with the two partial sensors, solved from scratch by one tree sweep: which steps of the stream can be.
+function partial_sensor_limit(N, switches)
+    steps = stream(N, switches; seed = 2)
+    println("\n### Regimes with the partial sensors: one fresh tree sweep per step\n")
+    println("| variant | steps tried | solved | refused | first refused step | message |")
+    println("|---|---|---|---|---|---|")
+    for (kind, name) in ((:expand, "exact mixtures"), (:collapse, "BP"))
+        ps = parameters(kind)
+        b = GraphBuilder()
+        refused, why, tried = Int[], "", 0
+        for s in steps
+            apply!(b, kind, s)
+            s.t < 9 && continue
+            g = build(b)
+            tried += 1
+            try
+                propagate!(MessageStore(g), g, tree_schedule(g), ps, NamedTuple())
+            catch e
+                e isa ArgumentError || rethrow()
+                isempty(refused) && (why = first(split(e.msg, '\n')))
+                push!(refused, s.t)
+            end
+        end
+        println("| ", name, " | ", tried, " | ", tried - length(refused), " | ", length(refused), " | ",
+                isempty(refused) ? "–" : first(refused), " | ", why, " |")
     end
 end
 
@@ -487,16 +532,16 @@ function main()
     checkpoints = SMOKE_T6 ? (20, 40) : (50, 100, 200, 300, 400, 500, 600)
     swindows = SMOKE_T6 ? [9:20] : [9:20, 21:40, 41:60]
     gauss = stream(N, Int[])
-    regime = stream(Ns, switches; seed = 2)
+    regime = stream(Ns, switches; seed = 2, full = true)
     @printf("stream: %d steps, %d readings, events: %s\n", N, sum(s -> length(s.readings), gauss),
             join(("$e $(count(s -> s.event === e, gauss))" for e in (:plain, :dropout, :return, :late)), ", "))
     @printf("switching stream: %d steps, regimes latent at steps %s\n", Ns, join(switches, ", "))
     flush(stdout)
 
-    # compile every method on a short stream
-    for kind in (:gauss, :expand, :collapse)
-        run_stream(kind, stream(16, kind === :gauss ? Int[] : [10, 13]; seed = 3), 0; check = true, warm_every = 1,
-                   burn, checkpoints = (16,))
+    # compile every method first: on a short stream, and for the regimes on the measured one, whose mixtures have more types
+    run_stream(:gauss, stream(24, Int[]; seed = 3), 0; check = true, warm_every = 1, burn, checkpoints = (24,))
+    for kind in (:expand, :collapse)
+        run_stream(kind, regime, 0; check = true, warm_every = 1, burn, checkpoints = (Ns,))
     end
 
     t0 = time()
@@ -529,6 +574,7 @@ function main()
         memory_table(name, sw[kind][4])
     end
     restore_diagnostic(gauss, N)
+    partial_sensor_limit(Ns, switches)
     @printf("\ntotal %.0f s\n", time() - t0)
 end
 abspath(PROGRAM_FILE) == (@__FILE__) && main()
