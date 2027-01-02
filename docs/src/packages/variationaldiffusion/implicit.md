@@ -140,6 +140,11 @@ checks, nonfinite Jacobians and singular folds are diagnosed before stability; `
 `sol.stable` only); pass `allow_unstable = true` to `implicit_pullback` to explicitly differentiate
 a regular unstable branch.
 
+**Which derivative?** `implicit_pullback` differentiates one branch of answers. `implicit_gradient(policy, m, loss, at, z₀, ρ, ps, st)` makes the meaning explicit:
+`BranchDerivative` (optionally with the answer of lowest energy or loss, and a diagnostic where that selection changes), `UnrolledDerivative` (a truncated descent),
+`ExpectationDerivative` (several answers with the Laplace weights, which move too) and `ObservableDerivative` (a loss that is constant on an orbit). Each returns the
+`value` it differentiated and throws where its derivative does not exist.
+
 ## Products of relations
 
 `ProductRelation(m₁, m₂; weights)` pools relations on the same variables: its field is the
@@ -165,6 +170,13 @@ matches finite differences of the solve, and the smoothing bias adds up along th
 ```@autodocs
 Modules = [VariationalDiffusion]
 Pages = ["implicit.jl"]
+```
+
+### Which derivative
+
+```@autodocs
+Modules = [VariationalDiffusion]
+Pages = ["derivatives.jl"]
 ```
 
 ### Answers on an orbit of a symmetry

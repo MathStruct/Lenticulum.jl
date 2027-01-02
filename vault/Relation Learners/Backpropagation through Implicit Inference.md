@@ -150,7 +150,8 @@ to least principled:
 
 | situation | what to do |
 |---|---|
-| converged, stable | the adjoint (§2) is exact |
+| converged, stable | the adjoint (§2) is exact at a root; the error of the accepted answer is below |
+| converged, stable, but one Newton step would change $\lambda$ by 1 % or more | `implicit_pullback` warns, and refuses from 25 % (within the tolerance of a fold). Solve again with a smaller `tol`; `check_root = false` skips the check (`implicit.md`, Q70) |
 | converged, **unstable** (saddle or maximum of $\mathcal E$) | refused by default (`implicit_pullback` throws); the point is not in the relation. Restart inference, anchor with $\rho_y > 0$, or pass `allow_unstable = true` if you explicitly want the derivative of that regular branch |
 | not converged, residual small | continue iterating from the current state (warm start), then backpropagate |
 | not converged, budget exhausted | backpropagate through the **unrolled** last $k$ steps (exact for the truncated map), or use **Jacobian-free** backpropagation (replace $J_{FF}^{-1}$ by the identity, as in JFB), a descent direction under a condition (§9) |
@@ -211,7 +212,7 @@ amortised guess.
 **With several valid targets per input** a single start is worse than blind to the other branches: it averages them. The adjoint is exact for a
 fixed start within its basin, but the gradient of the loss expected over random starts has a second part, from the motion of the basins' edges,
 which it does not contain. Differentiating the answer nearest to the target is exact for $\min_k \ell(z_k, y)$ if every branch was found, and
-biased otherwise. Measured, with the size of the bias, in [[branch_exploration]].
+biased otherwise. Measured, with the size of the bias, in [[branch_exploration]]. `implicit_gradient` names these derivatives and refuses where the nearest answer changes ([[derivatives]]).
 
 ## 8. Where AD is needed, and where it is not
 

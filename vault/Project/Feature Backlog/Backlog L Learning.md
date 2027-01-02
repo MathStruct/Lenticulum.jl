@@ -27,5 +27,4 @@
 
 | id | feature | status | needs | priority | source | why |
 |---|---|---|---|---|---|---|
-| L36 | **Derivative policies.** Specify branch, unrolled solver, expectation and observable derivatives. Test a finite mixture with moving weights, a gauge direction and a fold. Require an explicit policy or a diagnostic where selection changes. | proposed | L35, V129 | high | [[LP-127 Production readiness and compositional learning]] | Different targets give different gradients. |
 | L38 | **Learn solver choices.** Extend L11 and L12 to initial guesses, preconditioners, schedules and mixture budgets. Compare total cost including policy evaluation, retaining the original residual checks and a fallback on shifted inputs. | proposed | — | medium | [[LP-127 Production readiness and compositional learning]] | Acceleration must preserve the requested answer. |
