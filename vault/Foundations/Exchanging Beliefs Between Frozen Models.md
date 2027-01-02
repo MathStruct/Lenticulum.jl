@@ -242,4 +242,4 @@ By the number of pairs:
 
 **Not covered.** The direction from $y$ to $x$, states of more than two dimensions, the choice of $K$ from data, models that are wrong about their own view, and states of learned nonlinear models.
 
-Related: [[Small Adversarial Cases for Relational Models]], [[Backlog F Families]]
+Related: [[Gluing Models with a Shared Prior]], [[Small Adversarial Cases for Relational Models]], [[Backlog F Families]]

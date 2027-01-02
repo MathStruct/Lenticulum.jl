@@ -43,13 +43,16 @@ and what changes on a loop. Code: `LenticulumCore`, `Mycelium`, `Lenticulum` (`g
 - [[Beliefs]] — what travels on an edge: [[Trivial Belief]], [[Dirac Belief]], [[Gaussian Belief]], [[Sample Belief]], [[Categorical Belief]], [[Mixture Belief]], and how they pool (`combine`)
 - [[Belief Algebra]] — every other operation (addition, mixture, logic, projection, tempering) as a factor whose messages are the operation; what exists, what is missing, what to build first
 - [[Exchanging Beliefs Between Frozen Models]] — learning an interface from paired evidence (F18)
+- [[Gluing Models with a Shared Prior]] — when two models with a shared variable have a joint law, when a posterior supplies a likelihood, and why cycles need more (V125)
 - [[Messages are Inversions]] — a factor → variable message is $c'_\pi$; both exclusion principles
 - [[Polarity Resolution]] — target + available messages → a `Polarity`; the two legality checks
 - [[Schedules]] — the schedule zoo; tree exactness; pruning by edge direction
 - [[The Linear Gaussian Chain]] — the worked example: GTSAM's `OdometryExample`, exact marginals against the joint information matrix, and what this library is *not*
 - [[Bethe Free Energy]] — Theorem 23 generalised to graphs; energies add, entropies get a counting correction
 - [[Loopy Message Passing]] — what breaks off a tree, and the monodromy problem
+- [[Errors of Approximate Elimination]] — separate bounds for cutting loops and for merging messages, and converged beliefs that are wrong
 - [[Implicit Differentiation Modulo Latent Symmetries]] — solve in normal directions and test when the observable gradient is unique
+- [[Observable Derivatives at Constant Rank]] — which derivatives of an observable survive a hidden state that is not unique, and how they fail where the rank changes (V129)
 - [[Latent Variables and Identifiable Answers]] — when singular hidden states still give unique answers and gradients
 - [[Square-Root Factors and Gaussian Branches]] — training coordinates, conditional Gaussian solves and branch evidence
 - [[Curvature of Soft Switches]] — when a small matrix certifies negative and zero curvature
@@ -98,6 +101,7 @@ what the learner can represent, and what does not work yet. Code: `VariationalDi
 - [[ProxDM and Proximal Alternatives]] — [[ImplicitREDDiff]] ends: *"Alternatively use [ProxDM](https://arxiv.org/pdf/2507.08956) to achieve a prox."* This note is what that alternative is, and how the whole family of diffusion-based inverse
 - [[RED-Diff as a Statistical Game]] — Implemented in `lib/VariationalDiffusion.jl/src/reddiff.jl`; see [[reddiff]].
 - [[Energies on Embeddings]] — when an energy on an embedding is a density on the data: the determinant of the encoder, or a reference law
+- [[Geometry and Mass of a Relation]] — zero set, ridge and mass along a relation: what a change of the residual or of the energy leaves alone, the volume correction, and where crossings break it
 - [[Training Energy-Based Models]] — Song & Kingma, Du & Mordatch. Two of the three standard EBM training methods are already implemented here under other names: score matching is `VariationalDiffusion`, NCE is `AdversarialFactors.RatioFactor` — and NCE with a known noise distribution is the `belief_logdensity` [[messages]] §1 has always wanted
 - [[Why Learned Relations Do Not Collapse]] — how each learnable factor family avoids (or does not avoid) learning a relation that holds everywhere: normalisation in the data channels, the `output` option, log partitions, comparison; what is guarded and what is not (the DEQ)
 
@@ -141,6 +145,8 @@ Design notes that cut across the paths.
 - [[Feature Backlog]] — every feature still to implement, with its source, its motivation and a proposed priority
 - [[Small Adversarial Cases for Relational Models]] — analytic checks for RQ-001 through RQ-009, T1 through T13 and editable models
 - [[Training over Queries]] — joint training against training on sampled queries at equal compute, scored on rare evidence
+- [[Observable Error Under Composition]] — the gain of an observable when every factor is slightly wrong, a sparse estimator, and why the coordinate along a contact has none
+- [[Rare Evidence and Shrinking Neighbourhoods]] — conditioning a joint fit on a small ball: smoothing bias, model error, the best rate, and counterexamples
 - [[Research Questions]] — open mathematical questions (`RQ-nnn`)
 
 ## Implementation notes

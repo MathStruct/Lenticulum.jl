@@ -12,7 +12,7 @@ The family notes keep their own ledgers of open points; the ones that are self-c
 questions are lifted here and linked back:
 [[Open Problems in Implicit Diffusion Learning]], [[Open Problems in Algebraic Implicit Learning]].
 
-For small inputs with expected answers see [[Small Adversarial Cases for Relational Models]]. What the first experiments on composition found is in [[Composition Experiments]], and on errors of relations and of combined diffusion experts in [[Relation and Clock Experiments]]. Joint training against training on queries is compared in [[Training over Queries]].
+For small inputs with expected answers see [[Small Adversarial Cases for Relational Models]]. What the first experiments on composition found is in [[Composition Experiments]], and on errors of relations and of combined diffusion experts in [[Relation and Clock Experiments]]. Joint training against training on queries is compared in [[Training over Queries]]. What a joint fit says about a query at a point of continuous evidence is in [[Rare Evidence and Shrinking Neighbourhoods]].
 
 A question gets an answer by a proof, a counterexample, or a measurement, recorded in its note
 with its source; then its status changes and it stays listed.
