@@ -28,15 +28,18 @@
 #   bound+    B δ, the term of the bound of V128, with the cheap B below
 #   ahead+    the change weighted with the exact likelihood of the later evidence, by enumeration: no usable method, it shows what knowing the evidence would give
 #
+# CURVATURE is the second derivative of the energy -log p at the modes that are not lost, divided by the exact one. EVIDENCE KEPT is Ẑ / Z: below 1 if mass was dropped.
+#
 # REPORTS. `local`: the sum of δ / mass of the message, known at once. `bound`: Σ B_t δ_t / Ẑ. Here B_t is the product over the later observations of
 # Σ_s p_s (2π(q_s + r))^(-1/2): given the switches and the earlier data an observation is Gaussian with a variance of at least q_s + r. No enumeration is needed.
 #
-#   julia -t auto bench/adaptive_switching.jl     (standard libraries only; LENTICULUM_SMOKE=true: a few small cases)
+#   julia -t auto bench/adaptive_switching.jl [seed]     (about 3.5 min with 4 threads; standard libraries only; LENTICULUM_SMOKE=true: a few small cases)
 using Printf: @printf
 using Random: Xoshiro
 using Statistics: median, quantile
 
 const SMOKE = get(ENV, "LENTICULUM_SMOKE", "false") == "true"
+const SEED = isempty(ARGS) ? 63_000 : parse(Int, ARGS[1])
 const TOL = 1e-3                        # allowance for the quadrature of the error and of δ
 
 struct Comp
@@ -272,7 +275,7 @@ function judge(ref, out, B)
     blurred = count(a -> missing_(a) <= a.mass / 2 && !any(i -> p[i] > p[i-1] && p[i] >= p[i+1], max(2, first(a.r)):min(length(p) - 1, last(a.r))), small)
     ratio = [curvature(out.M, a.mode) / a.curvature for a in small if missing_(a) <= a.mass / 2]
     return (; tv, bound, loc = out.loc, answers = length(small), minority = count(minority, small), lost = length(lost), lostminor = count(minority, lost), lostmass = sum(missing_, lost; init = 0.0), blurred, ratio,
-        unseenlocal = count(a -> out.loc < missing_(a), lost), unseenbound = count(a -> bound < missing_(a), lost), logZ = abs(log(Z / ref.Z)), total = sum(out.kept), most = maximum(out.kept))
+        unseenlocal = count(a -> out.loc < missing_(a), lost), unseenbound = count(a -> bound < missing_(a), lost), evidence = Z / ref.Z, total = sum(out.kept), most = maximum(out.kept))
 end
 
 # --- the cases ---------------------------------------------------------------------------------------------
@@ -347,13 +350,13 @@ function table(family, T, budgets, instances; seed)
     end
     sample = results["merge", budgets[1]]
     println("\n", family, family == "tree" ? ", $(2^T) leaves" : ", $T links", ", ", instances, " cases of ", tried[], " drawn, ", sum(o -> o.answers, sample), " answers, ", sum(o -> o.minority, sample), " of them minority")
-    println("K  rule      lost  minority  cases  blurred | error: median  90%     largest | unseen: local  bound | median local  bound   | curvature 10%, median | largest message")
+    println("K  rule      lost  minority  cases  blurred | error: median  90%     largest | unseen: local  bound | median local  bound   | curvature 10%, median | evidence kept 10%, median | largest message")
     for K in budgets, name in RULES
         rs = sort(results[name, K]; by = o -> o.i); isempty(rs) && continue
         tv = [o.tv for o in rs]; q = reduce(vcat, [o.ratio for o in rs]; init = Float64[])
-        @printf("%-2d %-9s %4d  %4d      %4d   %4d    | %-8s %-8s %-8s       | %4d  %4d            | %-8s %-8s       | %-6s %-6s          | %d\n", K, name, sum(o -> o.lost, rs), sum(o -> o.lostminor, rs), count(o -> o.lost > 0, rs), sum(o -> o.blurred, rs),
+        @printf("%-2d %-9s %4d  %4d      %4d   %4d    | %-8s %-8s %-8s       | %4d  %4d            | %-8s %-8s       | %-6s %-6s          | %-6s %-6s             | %d\n", K, name, sum(o -> o.lost, rs), sum(o -> o.lostminor, rs), count(o -> o.lost > 0, rs), sum(o -> o.blurred, rs),
             fmt(median(tv)), fmt(quantile(tv, 0.9)), fmt(maximum(tv)), sum(o -> o.unseenlocal, rs), sum(o -> o.unseenbound, rs), fmt(median(o.loc for o in rs)), fmt(median(o.bound for o in rs)),
-            isempty(q) ? "-" : fmt(quantile(q, 0.1)), isempty(q) ? "-" : fmt(median(q)), maximum(o -> o.most, rs))
+            isempty(q) ? "-" : fmt(quantile(q, 0.1)), isempty(q) ? "-" : fmt(median(q)), fmt(quantile([o.evidence for o in rs], 0.1)), fmt(median(o.evidence for o in rs)), maximum(o -> o.most, rs))
     end
     return results
 end
@@ -394,12 +397,12 @@ function main()
     selftest()
     n = SMOKE ? 4 : 200; budgets = (2, 4, 8); deep = SMOKE ? 6 : 12; leaves = SMOKE ? 2 : 3; tables = Dict{String,Any}()
     for family in ("free", "observed", "late", "tree")
-        t = @elapsed(tables[family] = table(family, family == "tree" ? leaves : deep, budgets, n; seed = 63_000)); @printf("(%.0f s)\n", t)
+        t = @elapsed(tables[family] = table(family, family == "tree" ? leaves : deep, budgets, n; seed = SEED)); @printf("(%.0f s)\n", t)
     end
     verdict(tables, budgets)
     println("\nThe same with fewer compositions.")
     for T in (SMOKE ? (4,) : (4, 8)), family in ("free", "observed", "late")
-        table(family, T, (4,), n; seed = 63_000)
+        table(family, T, (4,), n; seed = SEED)
     end
     timings()
     return nothing
