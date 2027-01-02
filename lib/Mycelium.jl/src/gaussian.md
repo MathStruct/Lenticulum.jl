@@ -146,6 +146,12 @@ first against the hard constraints of the other side: a clamp that violates one 
 `ArgumentError`, like two unequal clamps. The result of a product with an extended Gaussian is an
 extended Gaussian, also when both inputs were representable in canonical form.
 
+**With one exception (LP-130, 2027-01-02).** A proper Gaussian times a belief without hard directions is flat nowhere. The product came out flat all the same where
+one precision was below the rank tolerance of the other, $16n\epsilon$: a sensor of noise $10^{-6}$ beside a prior of precision 1 in `Float32`. The marginal then had no mean, or the evidence was wrong.
+`_graded_conjoin` returns such a product in canonical form, the sum of the precisions, if that holds every direction beyond rounding (`_resolved`: scaled to a unit diagonal it is positive definite by the rank tolerance, which is
+what a Cholesky factorisation needs). That is so when the sharp direction lies along coordinates. Across them the weak direction is only rounding, and the product stays flat there, as before.
+Taking the canonical form for every badly conditioned product was tried: in `Float32` chains with motion and sensor noise $10^{-6}$ it put all of 200 beliefs more than 0.01 standard deviations off, where none was before.
+
 **The store takes them (2026-11-11).** `belief_distance` compares $\mu$, $\Sigma$ and the projector onto
 the flat directions (independent of their basis); against a `GaussianBelief`, `DiracBelief` or
 `TrivialBelief` it compares the other's extended form, so a message that changes kind converges.

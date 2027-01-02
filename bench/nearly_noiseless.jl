@@ -37,6 +37,21 @@ for (T, vs) in ((Float64, (1.0, 1e-4, 1e-8, 1e-12)), (Float32, (1.0, 1e-3, 1e-5)
     table("$T exact relations, noise $v", rng -> hard_tree(T, rng, 6, v))
 end
 
+println("\nThe log evidence of trees without exact relations")
+function evidence_table(name, make)
+    o = [evidence_outcome(make(Xoshiro(seed))) for seed in FIRST:FIRST+TREES-1]
+    ran = filter(!isnothing, o); claimed = filter(first, ran)
+    println(rpad(name, 34), " exact ", length(claimed), "/", length(ran), ", of these off by more than 0.01: ", count(((_, e, s),) -> e > 0.01s, claimed),
+            ", worst ", round(maximum(((_, e, s),) -> e / s, claimed; init = 0.0); sigdigits = 2), ", refused ", count(isnothing, o))
+end
+for (T, los) in ((Float64, (-6, -12, -14)), (Float32, (-1, -3, -5, -6, -7))), lo in los
+    evidence_table("$T few sensors, noise 1e$lo", rng -> random_tree(T, rng, 6, 10.0^lo; sensors = 0.5))
+    evidence_table("$T mixed scales, noise from 1e$lo", rng -> mixed_tree(T, rng, 6, lo))
+end
+for (T, small) in ((Float64, 1e-12), (Float32, 1e-6)), (q, r) in ((1, 1), (small, 1), (1, small), (small, small))
+    evidence_table("$T chain, motion $q, sensor $r", rng -> sensor_chain(T, rng, 10, q, r))
+end
+
 println("\nTime of a sweep, and of the estimate in it (minimum of $RUNS)")
 function star(N)                                          # 40 relations and sensors around one variable
     t = noiseless_tree(Float64, [3; fill(2, N)]); rng = Xoshiro(1)

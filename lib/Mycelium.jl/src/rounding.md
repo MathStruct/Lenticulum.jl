@@ -71,6 +71,7 @@ on seeds used nowhere in the development (30001–30501, 2027-01-02, 501 trees p
 - **What a message has already lost is not in it.** A variance below the rank tolerance of an `ExtendedGaussian` ($16n\epsilon$ of its largest) is stored as zero, a precision below it as flat. And the check takes two null spaces at an angle below $16n\epsilon$ for one, though the messages may still tell them apart.
   Such a belief is still called exact. `lp130.jl` has two cases as `@test_broken`; "Measured" has how often random trees hit one.
 - It does not look into factors or cluster nodes. A coefficient matrix that cancels inside a relation is seen only through the message it makes.
+- It judges the marginals, not the log evidence. On random trees called exact the evidence was off by more than 0.01 in 1 of 3,727 ([[LP-130 Nearly noiseless Gaussian chains]], "The log evidence").
 - Only one-sweep schedules are judged. An iterated run never claims exact marginals.
 
 ## Difficulties

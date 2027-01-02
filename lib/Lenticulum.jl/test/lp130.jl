@@ -2,7 +2,7 @@
 # Float64 and Float32, over a range of noise; what the report claims against what is true; and the free
 # energy of a prior that hears a mixture.
 using Test, Lenticulum, LenticulumCore, Mycelium, LinearAlgebra, Random
-import ForwardDiff
+import ForwardDiff, Zygote
 using LenticulumCore: ExtendedGaussian, MixtureBelief
 using Mycelium: _ROUNDING_TOL, _rounding_parts, PriorFactor
 
@@ -129,6 +129,14 @@ include(joinpath(@__DIR__, "support", "noiseless_trees.jl"))
             v == 1e-5 ? (@test any(o -> !o[1] && o[2] > 0.01, os)) : (@test count(first, os) >= 24)
         end
     end
+    # Sparse coefficients leave coordinates uncoupled, which a covariance is split by (Q71): what rounding leaves there must
+    # not become a variance, and a small variance there must not become an exact direction.
+    @testset "exact directions with sparse coefficients, $T" for (T, los) in ((Float64, (-2, -12)), (Float32, (-1, -3)))
+        found = [(size(b isa ExtendedGaussian ? hard_directions(b) : zeros(0, 0), 2), size(exact_directions(C)[1], 2))
+                 for lo in los for seed in 1:25 for t in (sparse_tree(T, Xoshiro(seed), 6, lo),)
+                 for (b, (_, C)) in zip(values(Base.CoreLogging.with_logger(() -> tree_run(finish(t)...)[1], Base.CoreLogging.NullLogger())), reference(t))]
+        @test all(((h, H),) -> h == H, found) && any(((h, H),) -> H > 0, found)
+    end
     @testset "a known limit: a variance cut to zero inside a message" begin
         # 1.3e-6 of the largest variance, below the rank tolerance of Float32: the exact relation sends it on as zero
         @test_broken !outcome(hard_tree(Float32, Xoshiro(166), 6, 1e-5))[1]
@@ -232,4 +240,77 @@ end
         @test_throws ArgumentError Mycelium.local_free_energy(f, (x = m, y = DiracBelief([0.2])), (A = ones(1, 1), b = [0.0]), (;))
     end
     @test isfinite(sum(values(Mycelium.local_free_energy(GaussianPrior(:x, [0.0], fill(1.0, 1, 1)), (x = mix.components[1],), (;), (;))[1].parts)))
+end
+
+@testset "LP-130: the log evidence with small noise" begin
+    # Found by the benchmark of pull request 325. Sensor noise 1e-6 in Float32: the evidence was 0.09 off, one step was refused.
+    # Motion noise 1e-6: the evidence was 0.06 off per step while the beliefs were right and called exact.
+    @testset "chains in $T, motion noise $q, sensor noise $r" for (T, small, tol) in ((Float32, 1e-6, 2e-3), (Float64, 1e-12, 2e-3)), (q, r) in ((1, 1), (small, 1), (1, small)), N in (2, 10)
+        for seed in 1:3
+            t = sensor_chain(T, Xoshiro(seed), N, q, r)
+            exact, e, scale = evidence_outcome(t)
+            @test e < tol * scale
+            r == 1 && @test exact                                              # the control: right, and said so
+            m = Base.CoreLogging.with_logger(() -> tree_run(finish(t)...)[1], Base.CoreLogging.NullLogger())
+            @test maximum(errors([m[Symbol(:x, k)] for k in 1:N], reference(t))) < 0.02
+        end
+    end
+
+    # What is called exact has the right evidence too. 12 of 1,300 such trees had not.
+    @testset "random trees, $T" for (T, los) in ((Float32, (-1, -3, -6)), (Float64, (-6, -12)))
+        for make in (mixed_tree, (T, rng, n, lo) -> random_tree(T, rng, n, 10.0^lo; sensors = 0.5))
+            o = [evidence_outcome(make(T, Xoshiro(seed), 6, lo)) for lo in los for seed in 501:540]
+            claimed = filter(x -> x !== nothing && x[1], o)
+            @test length(claimed) > length(o) ÷ 4
+            @test all(((_, e, scale),) -> e < 0.01scale, claimed)
+        end
+    end
+
+    # The two forms of a factor belief's statistics against the joint precision in BigFloat, and their derivatives.
+    joint(G, c, parts, Q) = (Λ = G' * inv(Q) * G + cat(map(last, parts)...; dims = (1, 2)); η = G' * inv(Q) * c + reduce(vcat, map(first, parts));
+                             (G * (Λ \ η) - c, G * inv(Λ) * G', (length(η) * (1 + log(2big(π))) - logdet(Λ)) / 2))
+    @testset "the eliminated channel, $T, noise $q" for T in (Float64, Float32), q in (1.0, 1e-3, 1e-6), sign in (1, -1), at in 1:3
+        rng = Xoshiro(7); blocks = [randn(rng, 2, 2), randn(rng, 2, 3), randn(rng, 2, 1)]; insert!(blocks, at, sign * Matrix(1.0I, 2, 2))
+        parts = Any[(T.(randn(rng, size(B, 2))), (M = randn(rng, size(B, 2), size(B, 2)); T.(M * M' + 0.1I))) for B in blocks]
+        G, c, Q = T.(reduce(hcat, blocks)), T.(randn(rng, 2)), Matrix(T(q) * I, 2, 2)
+        @test Lenticulum._unit_block(G, parts)[3] == sign
+        got = Lenticulum._reduced_residual_statistics(G, c, parts, Q)
+        ref = joint(big.(G), big.(c), [map(x -> big.(x), p) for p in parts], big.(Q))
+        @test all(norm(a .- b) <= 1e3 * eps(T) * norm(b) for (a, b) in zip(got, ref))
+        q == 1 && T === Float64 || continue
+        f(v) = (r = Lenticulum._reduced_residual_statistics(reshape(v, 2, :), c, parts, Q); sum(abs2, r[1]) + sum(abs2, r[2]) + r[3])
+        F(v) = (r = joint(reshape(v, 2, :), c, parts, Q); sum(abs2, r[1]) + sum(abs2, r[2]) + r[3])
+        v = vec(G); h = big"1e-20"; unit(k) = h * (eachindex(v) .== k)
+        d = [Float64((F(big.(v) + unit(k)) - F(big.(v) - unit(k))) / 2h) for k in eachindex(v)]     # the unit block carries a derivative too
+        @test ForwardDiff.gradient(f, v) ≈ d rtol = 1e-10
+        @test Zygote.gradient(f, v)[1] ≈ d rtol = 1e-10
+        u = randn(rng, length(v)); h2 = big"1e-15"
+        second = ForwardDiff.derivative(a -> ForwardDiff.derivative(b -> f(v + b * u), a), 0.0)
+        @test second ≈ Float64((F(big.(v) + h2 * u) - 2F(big.(v)) + F(big.(v) - h2 * u)) / h2^2) rtol = 1e-8
+    end
+
+    @testset "a proper Gaussian times a partly flat one is flat nowhere, $T" for T in (Float32, Float64)
+        big_ = T === Float32 ? 1e7 : 1e16
+        prior = GaussianBelief(T[1, 2], T[1 0.3; 0.3 1]); sensor = LenticulumCore.extended(GaussianBelief(T[big_, 0], T[big_ 0; 0 0], true))
+        for b in (Mycelium.combine(prior, sensor), Mycelium.combine(sensor, prior))
+            @test b isa GaussianBelief && isproper(b)
+            Λ = big.(prior.Λ) + big.(T[big_ 0; 0 0]); m = Λ \ big.(T[1 + big_, 2])
+            @test belief_mean(b) ≈ m rtol = 10eps(T)
+            @test belief_cov(b)[2, 2] ≈ inv(Λ)[2, 2] rtol = 10eps(T)
+            # a plate gives the messages of its replicas one by one, also for such an input, into a small and a large noise
+            for q in (1.0, 1e-6)
+                f = LinearConstraintFactor((x = 2, y = 2), 2; noise = T(q)); ps = (A = (x = -T[1 1; 0 1], y = Matrix{T}(I, 2, 2)), c = zeros(T, 2))
+                one, _ = Mycelium.factor_message(f, :y, nothing, (x = b,), nothing, ps, (;))
+                many, _ = Mycelium.factor_messages([f, f], :y, nothing, [(x = b,), (x = b,)], [nothing, nothing], ps, (;))
+                @test all(x -> typeof(x) === typeof(one) && Mycelium.belief_distance(x, one) == 0, many)
+                for Λs in (b.Λ, [b.Λ, b.Λ])
+                    block, _ = Mycelium.factor_messages([f, f], :y, nothing, (x = Mycelium.GaussianBlock(hcat(b.η, b.η), Λs, falses(2)),), [nothing, nothing], ps, (;))
+                    @test all(i -> Mycelium.belief_distance(Mycelium.replica(block, i), one) == 0, 1:2)
+                end
+            end
+        end
+        # the control: a weak direction across the coordinates is rounding, and stays flat
+        u = T[3, 4] / 5; across = LenticulumCore.extended(GaussianBelief(T(big_) * u, T(big_) * u * u', true))
+        @test Mycelium.combine(prior, across) isa ExtendedGaussian
+    end
 end

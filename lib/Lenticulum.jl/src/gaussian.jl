@@ -286,6 +286,8 @@ function _message(f::GaussianFactor, target::Symbol, inputs, ps, st)
         m === nothing && return _no_input_forward(f, src, ps, st)
         m, S = _on_device(device, (m, S))
         Σ = A * S * A' + _gaussian_covariance(f, ps, src)
+        _graded(src) && _unresolved(Σ) &&
+            return _flat_message(f, target, f.in_channel, f.nin, LenticulumCore.extended(src), ps, st)
         Λ = _spd_inv(Σ, "ASAᵀ + Q")
         return (GaussianBelief(Λ * (A * m .+ b), Λ), st)
     elseif target === f.in_channel
@@ -372,6 +374,18 @@ _partly_flat(b::GaussianBelief) = !all(iszero, b.Λ) && !isproper(b)
 # "Extended Gaussian inputs"). Inputs with no information of other forms reach the same path
 # through `_no_input_forward` (P3).
 _partly_flat(b::LenticulumCore.ExtendedGaussian) = size(b.D, 2) > 0
+
+# A proper input whose precisions are further apart than the rank tolerance (a sensor of noise 1e-6 beside a prior, in Float32;
+# `Mycelium._graded_conjoin`). Where the relation adds little noise, the covariance of the message holds the large variance
+# beside the small one in the same entries and loses the small one. The weak direction is then taken for flat, its extended form.
+_graded(b) = false
+_graded(b::GaussianBelief) = eltype(b.Λ) <: AbstractFloat && eltype(b.η) <: AbstractFloat && _graded_precision(b.Λ)
+function _graded_precision(Λ)
+    d = LinearAlgebra.diag(Λ)
+    isempty(d) && return false
+    return minimum(d) < 16 * length(d) * eps(float(eltype(d))) * maximum(d)
+end
+_unresolved(R) = (λ = _eigvals(Symmetric(LenticulumCore.stop_gradient((R + R') / 2))); minimum(λ) <= LenticulumCore._eig_tol(λ))
 
 # The message for a partly flat input, through the relation −A x + y = b + ε and the
 # flat-direction limit of the constraint factors (`constraint.md` §4.1): the flat directions are
@@ -572,13 +586,26 @@ function residual_statistics(f::GaussianFactor, msgs, ps)
     else
         ηx, Λx = _on_device(device, _canon(mx, f.nin, float(promote_type(eltype(A), eltype(b), eltype(Q)))))
         ηy, Λy = _on_device(device, _canon(my, f.nout, float(promote_type(eltype(A), eltype(b), eltype(Q)))))
-        G = hcat(-A, _eye(A, _compute_eltype(eltype(Q), A), f.nout))
-        Qi = _symmetric_inv(Q)
-        Λ = G' * Qi * G + _joint_precision(f.noise_learning, Λx, Λy)
-        η = G' * (Qi * b) + vcat(ηx, ηy)
-        m, Σ, H = _posterior_statistics(f.noise_learning, η, Λ)
-        return (G * m .- b), G * Σ * G', H
+        return _eliminated_statistics(f.noise_learning, -A, I, I, b, _symmetric_inv(Q), ηx, Λx, ηy, Λy)
     end
+end
+
+# Mean and covariance of the residual r = Gx + My − c, and the entropy of the belief ∝ N(r; 0, Q) exp(ηxᵀx − xᵀΛx x/2 + ηyᵀy −
+# yᵀΛy y/2), with y eliminated first; `Mi` is M⁻¹. The joint precision holds 1/q beside Λx, which is then rounded at the size
+# of eps/q: with q = 1e-6 in Float32 by 0.06, and the evidence of a chain was off by as much per step. Here 1/q is never
+# added to Λx (`gaussian.md`, "The free energy with small noise"):
+#     P = MᵀQ⁻¹M + Λy,   K = P⁻¹ΛyM⁻¹,   R = Q⁻¹MK = (Q + MΛy⁻¹Mᵀ)⁻¹,   S = Λx + GᵀRG,   det Λ = det P · det S.
+# R is a product, not the difference Q⁻¹ − Q⁻¹MP⁻¹MᵀQ⁻¹.
+function _eliminated_statistics(learning, G, M, Mi, c, Qi, ηx, Λx, ηy, Λy; check = nothing)
+    _, Pi, Hy = _posterior_statistics(learning, ηy, M' * Qi * M + Λy)
+    K = Pi * (Λy * Mi)
+    R = Qi * (M * K)
+    Rs = (R + R') / 2
+    S = Λx + G' * Rs * G
+    check === nothing || check(S)
+    m, Σ, Hx = _posterior_statistics(learning, ηx + G' * (Rs * c - Qi * (M * (Pi * ηy))), S)
+    J = M * (K * G)
+    return M * (Pi * (ηy - Λy * (Mi * (c - G * m)))), M * Pi * M' + J * Σ * J', Hx + Hy
 end
 
 # Negating a Bool produces an Int; keep the exact zero used for a point entropy.
@@ -614,10 +641,6 @@ function _posterior_statistics(::NoiseLearning, η, Λ)
     Σ = _dense_inv(_matrix(Λ))
     return C \ η, Σ, (length(η) * (1 + LenticulumCore._log2π(eltype(Λ))) - _symmetric_logdet(_matrix(Λ))) / 2
 end
-_joint_precision(::Nothing, A, B) = _blockdiag(A, B)
-_joint_precision(::NoiseLearning, A, B) =
-    vcat(hcat(A, _zeros_like(A, eltype(A), size(A, 1), size(B, 2))),
-         hcat(_zeros_like(B, eltype(B), size(B, 1), size(A, 2)), B))
 
 Mycelium.uses_cavity(::GaussianFactor) = true
 

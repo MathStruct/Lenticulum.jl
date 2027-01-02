@@ -599,6 +599,30 @@ threw a `MethodError` from `_canon`. It is now an `ArgumentError` that names the
 with the switching factors, and the cluster's free energy enumerates the outcomes. The relations that collapse a mixture to its
 moments do that before `_canon`, as before. Test: `test/lp130.jl`.
 
+## The free energy with small noise (LP-130, 2027-01-02)
+
+The factor belief over input and output has the precision $\Lambda = G^\top Q^{-1}G + \mathrm{diag}(\Lambda_x,\Lambda_y)$, with $G=(-A\;\;I)$. Formed like that, $1/q$ stands beside $\Lambda_x$ in one sum,
+which then rounds at $\epsilon/q$: by $0.06$ for $q=10^{-6}$ in `Float32`. A chain of ten steps with that motion noise had a log evidence $0.6$ off, while its marginals were right and the report called them exact.
+`_eliminated_statistics` eliminates the output first, for the relation $r = Gx + My - c$ with an invertible $M$:
+
+$$P = M^\top Q^{-1}M + \Lambda_y,\quad K = P^{-1}\Lambda_y M^{-1},\quad R = Q^{-1}MK = (Q + M\Lambda_y^{-1}M^\top)^{-1},\quad S = \Lambda_x + G^\top R\,G,\qquad \det\Lambda = \det P\,\det S,$$
+
+$$\bar x = S^{-1}\bigl(\eta_x + G^\top(Rc - Q^{-1}MP^{-1}\eta_y)\bigr),\quad \bar r = MP^{-1}\bigl(\eta_y - \Lambda_y M^{-1}(c - G\bar x)\bigr),\quad \mathrm{Cov}(r) = MP^{-1}M^\top + (MKG)\,S^{-1}(MKG)^\top .$$
+
+- $R$ is a product. The same matrix as the difference $Q^{-1}-Q^{-1}MP^{-1}M^\top Q^{-1}$ would bring the loss back.
+- `GaussianFactor` uses it with $M=I$ where neither side is a point. A relation with any number of channels (`_reduced_residual_statistics`: `LinearConstraintFactor`, and the others with hard inputs) uses it where the coefficient of a channel is
+  the identity or its negative (`_unit_block`, decided on values). Such a coefficient may still carry a derivative; $M^{-1}$ is then two Newton steps from $\pm I$, right to the third order.
+- Whether the belief is flat is now asked of $S$, not of $\Lambda$, where $1/q$ beside $\Lambda_x$ looked flat and the free energy was refused.
+- Not covered: relations without such a channel, and the frozen factor belief of the gradient (`_affine_gaussian_belief`), which still forms $\Lambda$.
+
+Tests: `test/lp130.jl`, "the log evidence with small noise": the statistics against a joint solve in `BigFloat`, their first derivatives under ForwardDiff and Zygote and a second one; the evidence of chains and random trees.
+
+## Small precisions beside large ones (LP-130, 2027-01-02)
+
+A sensor of noise $10^{-6}$ beside a prior gives a belief with precisions $10^6$ and $1$, which `combine` keeps in canonical form (`lib/Mycelium.jl/src/gaussian.md`, "Extended Gaussians"). A message goes through its covariance.
+Where the relation adds noise of the size of the large variance, that is good. Where it adds little, $ASA^\top+Q$ holds the large variance beside the small one and loses the small one. If that covariance has an eigenvalue below
+the rank tolerance (`_unresolved`), the weak direction of the input is taken for flat (`_graded`, `extended`). That drops what the belief knew along it, which the estimate of `rounding.md` reports: such an answer is not called exact.
+
 ## Free energy with hard inputs (2026-11-11)
 
 A message from a `HardConstraintFactor` can have hard directions: the relation fixes the variable
@@ -610,8 +634,8 @@ belief's entropy is then taken in $s$, relative to Lebesgue measure on its suppo
 variables (`lib/LenticulumCore.jl/src/extended_gaussian.md`, "Entropy").
 
 `LinearConstraintFactor.residual_statistics` is this computation for every input
-(`_reduced_residual_statistics`). It is the old arithmetic term for term: a point is substituted,
-and anything else enters with $U = I$. `GaussianFactor` and `GaussianPrior` keep their own code and
+(`_reduced_residual_statistics`): a point is substituted, and anything else enters with $U = I$. Since 2027-01-02 a channel
+with coefficient $\pm I$ is eliminated first ("The free energy with small noise"). `GaussianFactor` and `GaussianPrior` keep their own code and
 call it only when a message is hard (`_is_hard`). With a learned noise or covariance they refuse a
 hard message in the free energy. Checked by the tree oracle of `test/hard_free_energy.jl`, where
 hard messages reach both (`hard_constraint.md`, "Measured").

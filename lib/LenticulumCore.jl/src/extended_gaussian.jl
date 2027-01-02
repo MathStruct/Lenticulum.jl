@@ -103,11 +103,40 @@ end
 # The decompositions, of values only (not differentiated: LenticulumCoreChainRulesCoreExt). The
 # eigendecomposition of a symmetric matrix split at `_eig_tol` (range V with eigenvalues λ, null
 # space N, all eigenvalues), and the full SVD with its rank.
-_value_eigen(S) = _host_spectral(_host_value_eigen, _values(S))
+_value_eigen(S; units::Bool = false) = _host_spectral(units ? _host_block_eigen : _host_value_eigen, _values(S))
 function _host_value_eigen(S)
     E = eigen(_symmetric_part(S))
     keep = E.values .> _eig_tol(E.values)
     return E.vectors[:, keep], E.values[keep], E.vectors[:, .!keep], E.values
+end
+# The same for a covariance (`units`): coordinates with no coupling at all, exact zeros, are split on their own, an eigenvalue
+# measured against the largest of its block. Independent pieces may have any units: variances 1 and 10⁶ in Float32 are both
+# variances, where one tolerance for both took the 1 for a hard direction (Q71). Not for a precision: those are often
+# differences, and what rounding leaves in an uncoupled coordinate would come back as a huge variance.
+function _host_block_eigen(S)
+    A = _symmetric_part(S)
+    blocks = _uncoupled(A)
+    length(blocks) <= 1 && return _host_value_eigen(S)
+    n = size(A, 1); λ = zeros(eltype(A), n); Q = zeros(eltype(A), n, n); keep = falses(n); j = 0
+    for b in blocks
+        E = eigen(Symmetric(A[b, b])); at = j+1:j+length(b); j += length(b)
+        λ[at] = E.values; Q[b, at] = E.vectors; keep[at] = E.values .> _eig_tol(E.values)
+    end
+    p = sortperm(λ); λ = λ[p]; Q = Q[:, p]; keep = keep[p]
+    return Q[:, keep], λ[keep], Q[:, .!keep], λ
+end
+# The groups of indices that are coupled, directly or through others, by nonzero entries of the symmetric A.
+function _uncoupled(A)
+    n = size(A, 1); seen = falses(n); blocks = Vector{Int}[]
+    for i in 1:n
+        seen[i] && continue
+        b = [i]; seen[i] = true
+        for k in b, l in 1:n                              # `b` grows while it is read
+            seen[l] || iszero(A[k, l]) || (seen[l] = true; push!(b, l))
+        end
+        push!(blocks, sort!(b))
+    end
+    return blocks
 end
 _value_svd(M) = _host_spectral(_host_value_svd, _values(M))
 function _host_value_svd(M)
@@ -136,8 +165,8 @@ _logsum(λ) = sum(log, λ; init = zero(float(eltype(λ))))
 #     V = V₀ + N₀N₀ᵀΔV₀λ⁻¹,   N = N₀ − V₀λ⁻¹V₀ᵀΔN₀,
 # and K = V₀ᵀSV₀, positive definite, whose first-order change V₀ᵀΔV₀ is that of the nonzero
 # eigenvalues. Returns (V, K, N).
-function _psd_split(S, what)
-    V0, λ0, N0, _ = _value_eigen(S)
+function _psd_split(S, what; units::Bool = false)
+    V0, λ0, N0, _ = _value_eigen(S; units)
     Δ = _tangent(S)
     _check_constant_rank(N0' * Δ * N0, Δ, _scale(λ0), what)
     # S = 0 (no nonzero eigenvalue): at constant rank it stays 0, N₀ spans everything and does
@@ -225,7 +254,7 @@ function _support_split(b::ExtendedGaussian{T}, what) where {T}
     U = _complement(b.D)                       # D⊥
     size(U, 2) == 0 && return _zeros_like(U, T, n, 0), _zeros_like(U, T, n, 0), _zeros_like(U, T, 0, 0)
     S = U' * b.Σ * U
-    V, K, N = _psd_split((S + S') / 2, what)
+    V, K, N = _psd_split((S + S') / 2, what; units = true)
     return U * N, U * V, K
 end
 
@@ -250,7 +279,7 @@ function support_entropy(b::ExtendedGaussian{T}) where {T}
     size(b.D, 2) == 0 || throw(ArgumentError(
         "an extended Gaussian with flat directions is improper and has no entropy"))
     isempty(b.Σ) && return zero(T)
-    _, K, _ = _psd_split(b.Σ, "the support of an extended Gaussian")
+    _, K, _ = _psd_split(b.Σ, "the support of an extended Gaussian"; units = true)
     r = size(K, 1)
     r == 0 && return zero(T)
     # log det K = Σ log λᵢ: K is diagonal at the value, up to rounding

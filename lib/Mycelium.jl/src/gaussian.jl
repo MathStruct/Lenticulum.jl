@@ -35,11 +35,30 @@ combine(::GaussianBelief, b::LenticulumCore.DiracBelief) = b
 const _EG = LenticulumCore.ExtendedGaussian
 combine(a::_EG, b::_EG) = LenticulumCore._conjoin(a, b)
 combine(a::_EG, b::GaussianBelief) = _extendable(b) || !_soft(a) ?
-    (_indefinite(b) ? _potential_conjoin(b, a) : LenticulumCore._conjoin(a, b)) :
+    (_indefinite(b) ? _potential_conjoin(b, a) : _graded_conjoin(a, b)) :
     combine(GaussianBelief(a), b)
 combine(a::GaussianBelief, b::_EG) = _extendable(a) || !_soft(b) ?
-    (_indefinite(a) ? _potential_conjoin(a, b) : LenticulumCore._conjoin(b, a)) :
+    (_indefinite(a) ? _potential_conjoin(a, b) : _graded_conjoin(b, a)) :
     combine(a, GaussianBelief(b))
+
+# A proper Gaussian times a belief without hard directions is a proper Gaussian: it is flat nowhere. An extended result came out
+# flat all the same where one precision was below the rank tolerance of the other (16 n eps of the largest, 3.8e-6 in Float32
+# for n = 2): a sensor with noise 1e-6 beside a prior of precision 1. Such a product is taken in canonical form, the sum of the
+# precisions, where that holds the weak direction beyond rounding (`gaussian.md`, "Extended Gaussians").
+function _graded_conjoin(a::_EG, b::GaussianBelief)
+    r = LenticulumCore._conjoin(a, b)
+    (size(r.D, 2) > 0 && isproper(b) && _soft(a)) || return r
+    s = combine(GaussianBelief(a), b)
+    return _resolved(Matrix(LenticulumCore.stop_gradient(s.Λ))) ? s : r
+end
+# Whether every direction of a precision is known beyond rounding although their sizes differ: it is, scaled to a unit diagonal,
+# positive definite by the rank tolerance. A Cholesky factorisation keeps that accuracy whatever the scales are.
+function _resolved(Λ)
+    d = LinearAlgebra.diag(Λ)
+    all(x -> x > 0, d) || return false
+    λ = LinearAlgebra.eigvals(LinearAlgebra.Symmetric(Λ ./ sqrt.(d) ./ sqrt.(d)'))
+    return minimum(λ) > LenticulumCore._eig_tol(λ)
+end
 
 # A Gaussian with a negative direction (an expectation-propagation site, P27) has no extended form,
 # but its product with an extended Gaussian can still be one: the potential [Hᵀx = Hᵀμ_b] ·

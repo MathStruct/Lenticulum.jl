@@ -561,3 +561,8 @@ working covariance before the residual calculation. Block beliefs provide the
 device before coefficients, and host flat placeholders move with the other parts.
 
 LP-114 LT-L7 merges the stored and fixed output coefficients once per residual.
+
+## Small noise (LP-130, 2027-01-02)
+
+The free energy eliminates a channel whose coefficient is $\pm I$ before it takes a determinant, and a message whose covariance cannot hold a weak direction of its input takes that direction for flat:
+`gaussian.md`, "The free energy with small noise" and "Small precisions beside large ones". Replicas with such an input get the single message one by one.

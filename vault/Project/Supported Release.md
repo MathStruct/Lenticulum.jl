@@ -167,7 +167,7 @@ The slow tier of `Lenticulum` runs on `1` only, and so do [f32] and [f32b].
 | draws too narrow where a strong separator outweighs the relations: since F61 (2027-01-02) refused, or with fewer than 30 draws a warning that nothing was decided | limits `@test_broken` [f60] |
 | weak evidence on an orbit whose generator is not given | the test asserts the wrong answer without a warning [f50] |
 | a weakly coupled pair of circles: the variance is off (Float64) | `@test_broken` [lp124] |
-| Float32 extended Gaussian with variances $10^6$ apart: a direction is taken for hard, the free energy is wrong | `@test_broken` [split]; no backlog row found |
+| Float32 extended Gaussian with variances $10^6$ apart in *coupled* coordinates: a direction is taken for hard. Uncoupled ones are right since Q71 | `@test_broken` in `lib/Lenticulum.jl/test/lp130.jl` ([[LP-130 Nearly noiseless Gaussian chains]]) |
 | mixtures collapsed to moments, and loopy variances: approximate. Only the report says so (`exact_marginals`) | [exact] [report] |
 | `energy_level`: a mode that neither points nor reference reach | L14; `@test_broken` [elevel] |
 | energy discrepancy: no slope in the weight of modes that lie apart | L13; `@test_broken` [ediscr] |
