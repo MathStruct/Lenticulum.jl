@@ -6,7 +6,7 @@
 >
 > Bibliography: [[Bibliography#^nguyen2020mixtures|Nguyen et al. 2020]] · [[Bibliography#^amos2017input|Amos et al. 2017]]
 >
-> code: `lib/Lenticulum.jl/src/switching.jl`, `lib/Mycelium.jl/src/overlay.jl`, `bench/switching_quadratics.jl` (§6–§7)
+> code: `lib/Lenticulum.jl/src/switching.jl`, `lib/Mycelium.jl/src/overlay.jl`, `bench/switching_quadratics.jl` (§6–§7), `bench/switching_curvatures.jl` (§8), `bench/adaptive_switching.jl` (§9)
 >
 > Theory (CT-ML wiki): [Statistical Game](https://mathstruct.org/CategoryTheory-ML-Wiki/Statistical-Game) · [Variational Free Energy](https://mathstruct.org/CategoryTheory-ML-Wiki/Variational-Free-Energy)
 
@@ -226,3 +226,48 @@ The explicit switches above are built for the disk of radius $\frac32$, not for 
 - The fits on the disk are not better than those on the square with 144 branches, although the domain is smaller. Both depend on the starts.
 
 **Not covered.** Soft switches, dimensions above two, other targets, better fits, and a computed bound on the uniform error of the fits.
+
+## 9. Composed again and again, under a budget (F63)
+
+Composing $T$ links with two quadratics each gives $2^T$ quadratics. Which rule keeps the answers if only $K$ of them may stay after each step? Here the switch is soft and the inner state is integrated out, so the quadratics are the components of a Gaussian mixture.
+
+**Result: no rule met the criterion, so the library was not changed.** Reductions chosen by the bound of [[Errors of Approximate Elimination]] §3 lose far more answers than merging by Runnalls' cost, which `reduce_mixture` already does.
+
+**Setting.** `bench/adaptive_switching.jl`, 2027-01-02, Julia 1.13.4, 200 cases per family, scalar states, seeds 63000 and 263000 (the argument of the script). Four families: one link composed with itself 12 times (*free*), the same with an observation after every third link (*observed*), a rare branch of 1–5 % that the only observation, after the last link, speaks for (*late*), and a binary tree with 8 leaves (*tree*).
+Most laws after 12 links have a single mode. So cases were drawn until the exact law, by enumeration, had a minority answer; the numbers hold for such cases only. This and a larger spread of the offsets were decided from the exact laws; until then the rules had run at full depth only to be timed, on 4 cases per family.
+
+- An **answer** is a mode of the exact law of the last state, with its basin and a mass of at least 0.001. It is a *minority* answer up to 0.2.
+- It is **lost** if the reduced law gives its basin less than half of its mass, and **blurred** if it has the mass but no mode there.
+- A loss is **unseen** if the run reports less than the mass that went missing. The report is the sum over the steps of the change $\delta_t$ on events, relative to the mass of the message; for pruning that is the dropped mass.
+
+**Rules.** *Prune* drops the lightest component. *Merge* takes the pair with the least Runnalls cost. *Change* takes the merge or the drop with the smallest $\delta$. *Nearest* merges the pair with the smallest $\delta$ relative to the lighter weight.
+The adaptive rules (+) use one threshold for the whole run and keep at most as many components in total as the fixed rules really keep in the same graph, so some messages are split finer and others less. *Bound+* applies it to $B_t\delta_t$ with the cheap $B_t$ of [[Errors of Approximate Elimination]] §5. *Ahead+* weights the change with the likelihood of the later evidence. It is tabulated by an enumeration on a grid, exact up to interpolation inside the grid and wrong outside it. This rule is there for comparison only.
+
+Sums over the four families and $K=2,4,8$, for two seeds. Each rule had 5619 and 5529 chances to lose an answer (*ahead+*, without the tree: 4347 and 4239). "Median error" counts the 12 cells of a family and a $K$ in which the median total variation is at most 1.1 times that of *merge*.
+
+| rule | lost | blurred | unseen | median error |
+|---|---|---|---|---|
+| prune | 1255, 1148 | 4, 19 | 163, 179 | 0, 0 |
+| merge | 133, 120 | 858, 833 | 4, 1 | – |
+| change | 804, 779 | 51, 56 | 28, 40 | 9, 9 |
+| nearest | 150, 158 | 1578, 1507 | 1, 1 | 1, 1 |
+| merge+ | 174, 172 | 790, 777 | 0, 0 | 10, 9 |
+| nearest+ | 158, 163 | 1381, 1330 | 0, 0 | 2, 2 |
+| bound+ | 894, 891 | 126, 117 | 50, 61 | 9, 9 |
+| ahead+ (9 cells) | 831, 832 | 109, 97 | 1, 1 | 7, 7 |
+
+The criterion, written before the runs: in every cell no more answers lost than *merge* and a median error of at most 1.1 times its, fewer lost in half of the cells where *merge* loses any, and no unseen loss.
+
+- **A small error is not a guard of minorities.** Dropping an answer of mass $m$ changes events by $m$ only. Merging it with a distant one changes them by more: 5.2 times $m$ for unit variances, distance 10 and $m=0.1$. So a rule that minimises the change drops light answers when the budget is short. *Ahead+* shows that knowing the later evidence does not cure this: it has small errors and loses as many.
+- **Merging keeps the mass and blurs the answer.** With *free* and $K=2$ *merge* loses 27 of 607 answers, but 304 more have no mode of their own, and the median curvature of the energy at the modes that are not lost is 0.024 of the exact one. The criterion counts only lost mass, so it favours broad Gaussians. Counted together, lost and blurred, pruning is no worse in that cell (250 against 331).
+- **The dropped mass does not show the losses.** With *late* and $K=2$ pruning loses 112 answers and reports less than the missing mass for 80 of them: the branch was light when it was dropped, and the evidence came later. The bound of V128 missed no loss, as the theorem says. But for pruning its median is above 1 in all 12 cells, and for *merge* in 7, where it says nothing.
+- **Evidence kept.** The ratio $\hat Z/Z$ of pruning is 0.026 in the median for *free* and $K=2$, and below 0.0045 in a tenth of the cases. With merging and no later evidence it is 1 and says nothing about the blurring.
+- **Spending the budget unevenly often lowers the error.** *Merge+* has a smaller median error than *merge* in 8 and 7 of 12 cells for the two seeds, for *observed* and $K=8$ 0.00054 against 0.0022. For *free* there is no gain with both seeds. It loses more answers in 4 and 3 cells, 3 of them *free*. Its largest message has up to 27 components instead of 8, and it needs the whole run several times, so it cannot run online.
+- **Depth.** For *free* and $K=4$ *merge* has a median error of 0.029, 0.083 and 0.066 after 4, 8 and 12 links.
+- **Run time.** Here enumeration is hard to beat: 0.18 ms for 12 links against 0.15 ms (*merge*, $K=4$) and 0.63 ms ($K=8$). At 16 links it takes 2.8 ms against 0.17 and 0.77, at 20 links 70 ms against 0.27 and 1.1. *Bound+* takes 55 ms and 340 ms at 20 links, and the time to compute its factors $B_t$ is not included. Nor are the reports of the merges. One thread, one case, scalar states.
+
+**What follows.** Choose the reduction by Runnalls' cost, and do not read a small reported change as "no answer lost". If minority answers matter, a budget has to be at least as large as the number of answers that should survive, and nothing tested here tells that number in advance.
+
+**The reference** is an enumeration with the same message operations as the rules (a link, an observation, a product), so an error in one of these would not show in the comparison.
+
+**Not covered.** States of more than one dimension, switches with memory, more than two branches, hard minimisation over the inner state, loops, and the library's own nodes: the script has its own scalar version of `reduce_mixture`, without the threshold `prune`. Splitting a single Gaussian was not tried, since links of this kind map a Gaussian exactly. The quadrature of $\delta$ is not bounded (an allowance of $10^{-3}$ in the comparison of error and bound).

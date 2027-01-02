@@ -5,6 +5,7 @@
 > **rank at most one**.
 
 > Sources: original derivation; code: `lib/AlgebraicFactors.jl/src/polynomial.jl`, `lib/AlgebraicFactors.jl/test/polynomial.jl` (exact message Jacobians and scalar least-squares mixed-Hessian check; IFT solve derivatives are not implemented).
+> tests: `tools/check_parked.py` (selected mathematical examples only)
 >
 > Theory (CT-ML wiki): [Lens](https://mathstruct.org/CategoryTheory-ML-Wiki/Lens)
 
@@ -65,7 +66,8 @@ $$
 \dot x_u \;=\; -J_u^{-1}\bigl(J_o\,\dot x_o + \dot\Theta\, v\bigr)
 $$
 
-One solve. Cost $O(k^3)$ for the factorisation, $O(k^2)$ per additional tangent — so a
+One solve. Cost $O(k^3)$ for the factorisation, $O(k^2)$ for the triangular solve per
+additional tangent (plus $O(kp + km)$ to form the right-hand side when $\dot\Theta \ne 0$) — so a
 factorisation of $J_u$ is reused across the whole batch of tangents.
 
 ## Reverse mode (vjp) — the adjoint
@@ -106,13 +108,15 @@ $$
 
 ### 1. The parameter cotangent has rank at most one
 
-$\bar\Theta = \lambda\,v^\top$ is an outer product. **Every data point contributes a parameter cotangent of rank at most one**
-(it can be zero), and their unprojected minibatch sum has rank at most B. The
+$\bar\Theta = \lambda\,v^\top$ is an outer product. **Each regular square solve with no direct parameter term contributes a parameter cotangent of rank at most one**
+(it can be zero), and their unprojected minibatch sum has rank at most $\min(B, k)$. The
 Grassmann projection/retraction is a separate operation.
 
 Consequences:
-- The Grassmannian update of [[The Parameter is a Grassmannian]] is a rank-$B$ perturbation
-  of a $k$-plane — a subspace-tracking problem, costing $O(Bkm)$ rather than $O(km^2)$.
+- In [[The Parameter is a Grassmannian]], the Grassmannian update is a perturbation of rank at
+  most $\min(B, k)$ of a $k$-plane: factored horizontal projection costs $O(Bkm)$ versus
+  $O(k^2 m)$ dense (never $O(km^2)$), while the implemented dense QR retraction still costs
+  $O(k^2 m)$ unless a specialised low-rank retraction is used.
 - Storage of the accumulated gradient can be $O(B(k+m))$ rather than $O(km)$.
 - This cotangent statement alone does not imply rank B for a Gauss–Newton
   matrix: that matrix uses the full residual parameter Jacobian.
