@@ -1,7 +1,7 @@
 #implementation
 
-> 闭式噪声预测器：Gaussian 混合的最优 $\varepsilon^\ast$，带其精确输入
-> Jacobian 与参数 VJP。一个窄分量的环是**带精确得分**的圆关系，这使隐式推断及其反向传播可以用算术核对。
+> 闭式噪声预测器：Gaussian 混合的最优 $\varepsilon^\ast$，并带精确的输入
+> Jacobian 和参数 VJP。一个由窄分量组成的环是**带精确得分**的圆关系，这使隐式推断及其反向传播能够用算术结果核对。
 
 > 来源：代码：`analytic.jl`
 >
@@ -9,7 +9,7 @@
 
 ## 1. 公式
 
-对 VP-SDE 下的 $p_0 = \frac1J\sum_j\mathcal N(\mu_j, s^2I)$，$p_t$ 是均值为
+在 VP-SDE 下，设 $p_0 = \frac1J\sum_j\mathcal N(\mu_j, s^2I)$，则 $p_t$ 是均值为
 $\alpha_t\mu_j$、方差为 $v_t = \alpha_t^2s^2+\sigma_t^2$ 的混合。记
 $u_j = (x-\alpha_t\mu_j)/v_t$、响应度
 $\gamma_j \propto \exp(-\lVert x-\alpha_t\mu_j\rVert^2/2v_t)$、
@@ -21,46 +21,46 @@ $$
 (\partial_{\mu_j}\varepsilon^\ast)^\top w = \sigma_t\alpha_t\gamma_j\bigl[-\tfrac{w}{v_t} + u_j\,(u_j-\bar u)^\top w\bigr].
 $$
 
-输入 Jacobian 是 $\sigma_t$ 乘（$1/v_t$ 减 $u_j$ 的一个协方差），所以它是
-**对称的**，恰如 $-\sigma_t\nabla^2\log p_t$ 必须的那样。
+输入 Jacobian 是 $\sigma_t$ 乘以（$1/v_t$ 减去 $u_j$ 的一个协方差），因此它是
+**对称的**，与 $-\sigma_t\nabla^2\log p_t$ 必须满足的性质一致。
 
 ## 2. 实现困难
 
-- **协方差项的符号。**第一个原型是 $+\operatorname{Cov}$；有限差分抓住了它（误差 0.58）。响应度的梯度是 $\gamma_j(\bar u - u_j)$，不是
+- **协方差项的符号。**第一个原型使用 $+\operatorname{Cov}$；有限差分发现了这一错误（误差 0.58）。响应度的梯度是 $\gamma_j(\bar u - u_j)$，不是
   $\gamma_j(u_j - \bar u)$。
-- **Log-sum-exp。**响应度从平移过的对数权计算，因为小 $t$ 时指数的量级是
+- **Log-sum-exp。**响应度从平移后的对数权重计算，因为小 $t$ 时指数的量级为
   $1/v_t\sim10^4$。
-- **等权、各向同性分量。**对沿曲线的关系足够；一般的权与协方差加参数但不加新想法。
+- **等权和各向同性分量。**对于沿曲线的关系已经足够；一般权重和协方差会增加参数，但不会带来新想法。
 
 ## 3. 为什么它在 `src/` 而不在 `test/`
 
-它是一个 *oracle*，与父包里 `GaussianFactor` 的角色相同。它也是可用的模型：一个均值由 [[implicit]] 的伴随训练的混合是带精确得分的隐式学习器，
-[[Backpropagation through Implicit Inference]] §7 用它从圆学出抛物线。
+它是一个 *oracle*，与父包中 `GaussianFactor` 的角色相同。它也是可用的模型：一个均值由 [[implicit]] 的伴随训练的混合模型是带精确得分的隐式学习器，
+[[Backpropagation through Implicit Inference]] §7 用它从圆学习抛物线。
 
 ## 4. 它实现的导数接口
 
-`epsilon_jacobian`、`epsilon_jacobian_block`（自由坐标上的块，对一个噪声水平的节点求和）、`epsilon_vjp_input` 与 `epsilon_vjp_params` 在本文件中对每个预测器定义。闭式预测器如上精确实现它们。围绕 Lux 网络的 `NoisePredictor`
-经包扩展从其 `ad` 字段的 AD 后端获得它们；没有后端时 Jacobian 回退到有限差分、VJP 抛出指名修复方法的错误（[[backends]]）。$\log p_t$ 的混合梯度与
-Hessian 被 `MixtureProx`（精确的近端算子，[[proxdm]]）复用。
+`epsilon_jacobian`、`epsilon_jacobian_block`（自由坐标上的块，对一个噪声水平的节点求和）、`epsilon_vjp_input` 与 `epsilon_vjp_params` 在本文件中为每个预测器定义。闭式预测器如上精确实现这些接口。包裹 Lux 网络的 `NoisePredictor`
+通过包扩展从其 `ad` 字段指定的 AD 后端获得这些接口；没有后端时，Jacobian 回退到有限差分，VJP 抛出指明修复方法的错误（[[backends]]）。`MixtureProx`（精确的近端算子，[[proxdm]]）复用 $\log p_t$ 的混合梯度与
+Hessian。
 
 相关：[[implicit]]、[[predictor]]、[[backends]]、[[proxdm]]、[[Implicit Diffusion Learners]]
 
 ## LP-018 列时间与有限权重（2026-10-29）
 
-一般的批输入 VJP 用对应的状态列选时间列，包括在噪声块上展开的标量时间。把整个时间矩阵传进每个单点 Jacobian 曾导致形状错误。混合构造器的权重在求和前按其最大值缩放，非有限的权重被拒绝。证据：`test/lp018.jl`，
+一般批输入 VJP 按对应的状态列选择时间列，包括在噪声块上展开的标量时间。将整个时间矩阵传入每个单点 Jacobian 曾导致形状错误。混合构造器的权重在求和前按其最大值缩放，非有限权重会被拒绝。证据：`test/lp018.jl`，
 "LP-018.4 generic batched VJP column times"（`epsilon = X .* T`，矩阵与标量时间）与 "LP-018.9 mixture weights avoid finite overflow"。混合特有的
-Jacobian 块、VJP 与 JVP 本就选逐列坐标时间。
+Jacobian 块、VJP 和 JVP 本来就按列选择坐标时间。
 
 ## LP-113 评审修复
 
-混合前向曾把整个批当作一个点那样把观测对分量均值广播。现在它在自己的噪声水平处求值每列并加上相应的参数 VJP。`LP-113 VD-H1` 把批预测器、先验场与去噪梯度与分开的逐列求值比较。
+混合前向曾将观测对分量均值广播，就像整个批只是一个点。现在它在各自的噪声水平下逐列求值，并加上相应的参数 VJP。`LP-113 VD-H1` 将批预测器、先验场和去噪梯度与分开的逐列求值比较。
 
-对该修复的评审（Gemini Hydrogen）发现两个缺口，都由 `LP-113 Q32 review` 展示：宽度既非 1 也非批大小的时间矩阵被静默切到批（或抛 `BoundsError`）；现在抛 `DimensionMismatch`。空批返回输入的元素类型，而满批返回与均值和时间提升后的类型；现在两者一致。
+对该修复的评审（Gemini Hydrogen）发现两个缺口，都由 `LP-113 Q32 review` 展示：宽度既不是 1 也不是批大小的时间矩阵会被静默截断到批大小（或抛出 `BoundsError`）；现在会抛出 `DimensionMismatch`。修复前，空批返回输入的元素类型，满批则返回与均值和时间提升后的类型；现在两者一致。
 
 ## LP-114 默认尺度
 
-默认的 Gaussian 混合宽度取均值的浮点元素类型。显式宽度保留其类型并参与通常的提升。
+默认的 Gaussian 混合宽度使用均值的浮点元素类型。显式宽度保留其类型并参与通常的提升。
 
-输入有限差分按一加点的大小缩放步长并用工作原始类型。Float64 保留历史上的相对步 `1e-6`。其他浮点类型用机器 epsilon 的立方根。
+输入有限差分的步长按该点大小加 1 的系数缩放，并使用工作原始类型。Float64 保留历史相对步长 `1e-6`。其他浮点类型使用机器 epsilon 的立方根。
 
-有限差分 Jacobian 从输入类型选增量、从第一个差分选矩阵元素类型。产生更宽或对偶值输出的参数在 Jacobian 中保留该算术。混合对数密度从对数混合权重取其 Gaussian 归一化器的类型，当全部输入用 Float32 时，密度求值也保持在 Float32。
+有限差分 Jacobian 从输入类型选择增量，从第一个差分选择矩阵元素类型。产生更宽或对偶值输出的参数会在 Jacobian 中保留该算术。混合对数密度的 Gaussian 归一化器从对数混合权重取得其类型，当所有输入都使用 Float32 时，密度求值也保持在 Float32。

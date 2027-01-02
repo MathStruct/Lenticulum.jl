@@ -1,100 +1,98 @@
 #implementation
 
-> Gaussian 信念池化、密度、熵、阻尼与公共对数重叠住在 Mycelium 中、类别与混合规则旁。
+> Mycelium 在类别与混合规则旁提供 Gaussian 信念池化、密度、熵、阻尼和公开的对数重叠。
 
 > 来源：代码：`gaussian.jl`、`../test/overlap.jl`
 >
 > 理论：[[Gaussian Belief]] · [[Belief Algebra]] · [[Bethe Free Energy]]
 
-实现：`LenticulumCore.GaussianBelief` 的 Mycelium 信念接口。
+这里实现 `LenticulumCore.GaussianBelief` 的 Mycelium 信念接口。
 
 ## 1. 规则
 
-| function | for Gaussians |
+| 函数 | Gaussian 情形 |
 |---|---|
-| `combine` | 典范参数的加法：精确、结合、全；只在零精度旁保留 `improper` 标志（`gaussian_belief.md`、"Declared improper"） |
-| `combine` 与 `DiracBelief` | Dirac 赢（$\Lambda \to \infty$ 极限） |
-| `belief_logdensity` | 闭式；仅正常信念 |
-| `variable_entropy` | $\tfrac n2(1 + \log 2\pi) - \tfrac12\log\det\Lambda$、可为负 |
-| `belief_distance` | $(\eta, \Lambda)$ 上的最大范数、对非正常信念也有定义 |
+| `combine` | 典范参数相加：精确且满足结合律，对所有输入都有定义；仅在零精度旁保留 `improper` 标志（`gaussian_belief.md`，“Declared improper”） |
+| `combine` 与 `DiracBelief` | Dirac 占主导（$\Lambda \to \infty$ 极限） |
+| `belief_logdensity` | 闭式表达；仅适用于正常信念 |
+| `variable_entropy` | $\tfrac n2(1 + \log 2\pi) - \tfrac12\log\det\Lambda$，可为负 |
+| `belief_distance` | $(\eta, \Lambda)$ 上的最大范数，对非正常信念也有定义 |
 | `can_damp`、`_damp` | 典范参数的凸组合 |
-| `combine_with_overlap` | 池化 Gaussian 及其对数重叠；第一参数正常、第二个可非正常 |
+| `combine_with_overlap` | 池化后的 Gaussian 及其对数重叠；第一个参数必须正常，第二个可以非正常 |
 
 ## 2. 历史
 
-这些方法曾与类型一起在顶层 `Lenticulum` 包中、作为 Mycelium 函数的扩展。类型移到 `LenticulumCore` 时它们移到这里（[[gaussian_belief]] §2）、使规则坐在 [[messages]] 的类别与混合规则旁。数值规则不变；重叠规则现在公共。
+这些方法过去与类型一起位于顶层 `Lenticulum` 包中，作为 Mycelium 函数的扩展。类型移到 `LenticulumCore` 时，它们也移到这里（[[gaussian_belief]] §2），使规则与 [[messages]] 中的类别和混合规则放在一起。数值规则不变；重叠规则现在公开。
 
 相关：[[messages]]、[[free_energy]]、[[gaussian_belief]]
 
-正常的 c、d、logZ 是 log N(μ_c;μ_d,Σ_c+Σ_d)。非正常的 d 时它是
-A(c⊙d)−A(c)、略去其未定义的归一化常数。该常数只依赖 d、且在混合分量间相消。`test/overlap.jl` 检查正常公式与秩一非正常似然的两个正常第一参数上的差。
+c、d 正常时，logZ 是 log N(μ_c;μ_d,Σ_c+Σ_d)。d 非正常时，它是
+A(c⊙d)−A(c)，略去其中未定义的归一化常数。该常数只依赖 d，并在混合分量间相消。`test/overlap.jl` 检查正常公式，以及秩一非正常似然在两个正常第一参数下的差值。
 
 
 ## 设备对角消息（2026-10-27）
 
-Gaussian 熵/密度用 Core 的精度 logdet 辅助器。CPU 路径仍用其 Cholesky
-因子的 `logdet`；设备 Diagonal 用 `sum(log, diag)`。Julia 的通用对角
-logabsdet 约简对对偶对没有 GPU 中性元素、即使计数系数为零也破坏
-ForwardDiff 重放。逐元素正对角代数避免该约简。带 JLArrays 的精确/逐点与终端分数测试在 `lib/ImplicitLayers.jl/test/device_arrays.jl` 中对
-CPU 与闭式导数比较。Q7 加上 [[gaussian_belief]] 中描述的稠密精度路径。对角重放规则见 [[gradient_couplings]]。
+Gaussian 熵和密度使用 Core 的精度 logdet 辅助器。CPU 路径仍对 Cholesky
+因子调用 `logdet`；设备上的 Diagonal 则使用 `sum(log, diag)`。Julia 通用的对角
+logabsdet 约简没有适用于对偶对的 GPU 中性元素，即使计数系数为零也会破坏
+ForwardDiff 重放。逐元素的正对角代数可避免这次约简。`lib/ImplicitLayers.jl/test/device_arrays.jl` 中的 JLArrays 精确与路径导数测试、终端分数测试，将结果与 CPU 和闭式导数比较。Q7 添加了 [[gaussian_belief]] 中描述的稠密精度路径；对角重放规则见 [[gradient_couplings]]。
 
-设备密度/熵特化只用对角字段与类型化标量常数。原生对角矩阵乘积拉回与直接 `diag` 字段读的混合产生不兼容的 Zygote 余切；逐元素二次型避免该混合。通用 `inv(Diagonal(device))` 在这个栈上也标量索引：Core 的设备矩构造器/协方差访问器改为广播倒数。它们的导数与分数估计被显式测试。
+设备上的密度/熵特化只使用对角字段和类型化标量常数。原生对角矩阵乘积的拉回与直接读取 `diag` 字段混用，会产生不兼容的 Zygote 余切；逐元素二次型避免了这种混用。通用 `inv(Diagonal(device))` 在这个栈上也会进行标量索引，因此 Core 的设备矩构造器和协方差访问器改为广播计算倒数。这些操作的导数和分数估计都有显式测试。
 
 
 ## 批 C 阻尼精度（2026-10-28）
 
-GPUArraysCore 扩展在广播前把阻尼权转换到对角 Gaussian 或 Dirac 载荷精度。否则 Float64 关键字权加宽 Float32 设备消息。CPU 阻尼算术不变。新的实现 flooding/残差重放测试在禁用标量索引下对 CPU 参考比较 Float32/Float64
-对角 Gaussian 树/环消息与导数。见
+GPUArraysCore 扩展在广播前，将阻尼权转换为对角 Gaussian 或 Dirac 载荷的精度。否则，Float64 关键字权会把 Float32 设备消息加宽。CPU 阻尼算术不变。新增并实际执行的洪泛与残差重放测试在禁用标量索引的情况下，将 Float32/Float64
+对角 Gaussian 树/环上的消息和导数与 CPU 参考比较。见
 `test/graph_adjoint_devices.jl` 与 [[gradient_couplings]]。
 
 ## 无相消的重叠（2026-10-29、LP-019 项 2 与 6）
 
-`combine_with_overlap` 曾返回 $A(c \odot d) - A(c) - A(d)$。每个对数划分持有项 $\mu^\top\Lambda\mu/2$、$|\mu| \sim 10^8$ 处差丢掉每个数字：两个相同的 $\mathcal N(10^8, 1)$ 给 $-4$ 而非 $-\tfrac12\log 4\pi$、混合的乘积权移 $10^8$ 后成为 `[0.5, 0.5]` 而非 `[0.5312, 0.4688]`。正常对现在用卷积
-$\log\mathcal N(\mu_c - \mu_d;\, 0,\, \Sigma_c + \Sigma_d)$、它只依赖均值之差。非正常 $d$ 时值仍是
+`combine_with_overlap` 曾返回 $A(c \odot d) - A(c) - A(d)$。每个对数划分都含一项 $\mu^\top\Lambda\mu/2$；在 $|\mu| \sim 10^8$ 时，两者相减会丢失所有有效数字：两个相同的 $\mathcal N(10^8, 1)$ 得到 $-4$，而不是 $-\tfrac12\log 4\pi$；混合的乘积权在平移 $10^8$ 后变成 `[0.5, 0.5]`，而不是 `[0.5312, 0.4688]`。正常对现在使用卷积
+$\log\mathcal N(\mu_c - \mu_d;\, 0,\, \Sigma_c + \Sigma_d)$，它只依赖均值之差。$d$ 非正常时，值仍为
 $\log\int p_c(x)\exp(\eta^\top x - x^\top\Lambda x/2)\,dx$
-（`overlap.jl` 测试的约定）、关于 $\mu_c$ 展开。该值确实是
-$\eta^\top\mu_c$ 大小的、混合权归一时无害。
+（`overlap.jl` 测试的约定），并围绕 $\mu_c$ 展开。该值的量级确实是
+$\eta^\top\mu_c$，但在混合权归一化时无害。
 
-平移不变性保持到典范形式本身失败：$|\mu| \sim 10^{12}$ 之外、
-$\mu = \Lambda^{-1}\eta$ 只恢复到 $\sim 10^{-16}|\mu|$、没有重叠公式修得了。
+平移不变性一直成立，直到典范形式本身失效：超过 $|\mu| \sim 10^{12}$ 后，
+$\mu = \Lambda^{-1}\eta$ 只能恢复到 $\sim 10^{-16}|\mu|$ 的精度，任何重叠公式都无法修复。
 
-规则需要正常的第一参数。`_mixture_product` 现在把正常 Gaussian 放前、无论它来自乘积哪侧、所以混合与非正常位置的池化不再依赖因子插入次序。在 `test/lp019.jl` 测试。
+规则要求第一个参数正常。`_mixture_product` 现在总是把正常 Gaussian 放在前面，无论它来自乘积的哪一侧，因此混合与非正常位置的池化不再依赖因子的插入次序。已在 `test/lp019.jl` 中测试。
 
 ### 评审后（2026-10-30）
 
-Codex 对该修复的评审找到四个缺口、现已关闭：正常情形曾对 Cholesky 因子调 `inv`（无 Zygote 规则）且标量索引对角设备数组、所以现在经
-`belief_cov` 与 LenticulumCore 的
-`_precision_factor`/`_solve`/`_logdet`；相加时接近 floatmax 的有限协方差溢出、所以 $\Sigma_c + \Sigma_d$ 按其最大对角项缩放；远离原点的非正常位置留下 $10^{16}$ 大小的对数质量、所以混合乘积把每个非正常位置重定心到一个参考点（另一侧第一个正常分量的均值；`_overlap(c, d, ref)`）并先减最大值归一。`combine_with_overlap(c, d)` 自己保持 `overlap.jl` 测试的未移位约定。
+Codex 对该修复的评审发现了四个缺口，现已关闭：正常情形曾对 Cholesky 因子调用 `inv`（没有 Zygote 规则），并标量索引对角设备数组，因此现在经
+`belief_cov` 和 LenticulumCore 的
+`_precision_factor`/`_solve`/`_logdet` 处理；有限协方差在相加时若接近 floatmax 会溢出，因此 $\Sigma_c + \Sigma_d$ 按其最大对角项缩放；远离原点的非正常位置会留下量级为 $10^{16}$ 的对数质量，因此混合乘积把每个非正常位置重定心到一个参考点（另一侧第一个正常分量的均值；`_overlap(c, d, ref)`），并先减去最大值再归一。`combine_with_overlap(c, d)` 本身保持 `overlap.jl` 测试的未移位约定。
 
-第二次评审（2026-10-30）：正常情形按坐标缩放、
-$D^{-1}(\Sigma_c + \Sigma_d)D^{-1}$、
+第二次评审（2026-10-30）：正常情形按坐标缩放，即
+$D^{-1}(\Sigma_c + \Sigma_d)D^{-1}$，其中
 $D = \operatorname{diag}(\sqrt{\max(\Sigma_{c,ii}, \Sigma_{d,ii})})$
-（`_scaled_sum`、保持对角、所以巨大与微小方差共存、设备/Zygote 路径广播）；混合乘积只在另一侧恰有一个非正常位置时重定心、因为丢掉的常数在位置间不同。
+（`_scaled_sum` 保持对角形式，因此巨大和微小方差可以共存，设备/Zygote 路径也使用广播）；混合乘积只在另一侧恰好有一个非正常位置时重定心，因为丢掉的常数在不同位置间不同。
 
 ## 期望传播（2026-11-03）
 
-`ExpectationPropagationRule()` 的 Gaussian 部分（`passing.md`）：
+`ExpectationPropagationRule()` 的 Gaussian 部分如下（`passing.md`）：
 
-- `ep_project(m::MixtureBelief{<:GaussianBelief})`：总均值
-  $\mu = \sum_k w_k \mu_k$ 与协方差
-  $\sum_k w_k(\Sigma_k + (\mu_k - \mu)(\mu_k - \mu)^\top)$、如
-  Lenticulum 的 `moment_match`、但分量非正常或协方差不正定时返回
-  `nothing` 而非抛出：规则然后跳过更新。
-- `ep_divide(p, c)`：$(\eta_p - \eta_c, \Lambda_p - \Lambda_c)$、差非正定时声明非正常。EP 位置常非正常：clutter 问题上腔已解释的离群点的位置精度是负的。
-- `_indefinite(b)`：特征值低于
-  $-16\, d\, \varepsilon\, \max|\lambda|$ 的精度；EP 节点跳过其因子会收到这种腔的更新、因为因子只取正半定输入。
+- `ep_project(m::MixtureBelief{<:GaussianBelief})`：计算总均值
+  $\mu = \sum_k w_k \mu_k$ 和协方差
+  $\sum_k w_k(\Sigma_k + (\mu_k - \mu)(\mu_k - \mu)^\top)$，与 Lenticulum 的 `moment_match` 相同；但若分量非正常或协方差不正定，则返回
+  `nothing` 而不抛出异常，规则随后跳过更新。
+- `ep_divide(p, c)`：$(\eta_p - \eta_c, \Lambda_p - \Lambda_c)$；除非差值正定，否则声明为非正常。EP 位置经常不正定：在杂波问题中，对于腔已经解释的离群点，位置的精度为负。
+- `_indefinite(b)`：精度的特征值低于
+  $-16\, d\, \varepsilon\, \max|\lambda|$；若因子会收到这种腔，EP 节点会跳过更新，因为因子只接受正半定输入。
 
 
 ## 非正常分量的乘积（2026-11-03）
 
-`combine_with_overlap(c, d)` 曾要求正常的 `c`。两者都非正常——似然混合携带的非归一指数
-$\exp(\eta^\top x - \tfrac12 x^\top \Lambda x)$——时、乘积精确：指数相乘、$(\eta_c + \eta_d, \Lambda_c + \Lambda_d)$、没有要取的重叠积分。和正常时它被归一、其质量
+`combine_with_overlap(c, d)` 曾要求 `c` 正常。当两者都非正常时，似然混合携带的非归一指数为
+$\exp(\eta^\top x - \tfrac12 x^\top \Lambda x)$，此时乘积精确：指数相乘，得到 $(\eta_c + \eta_d, \Lambda_c + \Lambda_d)$，无需计算重叠积分。若和正常，则将其归一，质量
 $\tfrac12 \eta^\top \Lambda^{-1} \eta + \tfrac d2 \log 2\pi - \tfrac12 \log\det \Lambda$
-进 $\log Z$；否则它是 $\log Z = 0$ 的非归一指数。带重定心点 `ref`
-（LP-019）时、`d` 的同一常数如正常情形一样被丢、$d$ 在 `ref` 处求值。两个似然的混合——两个数据点到同一变量的消息——现在可以池化；clutter 问题上的精确信念传播需要它（`test/mixture_rules.jl`、它还在一维对与非正常情形上检查公式）。
+进入 $\log Z$；否则它仍是 $\log Z = 0$ 的非归一指数。带重定心点 `ref`
+（LP-019）时，`d` 的同一常数如正常情形一样被丢弃，$d$ 在 `ref` 处求值。两个似然混合——即两个数据点到同一变量的消息——现在可以池化；杂波问题的精确信念传播需要它（`test/mixture_rules.jl` 还在一维对和非正常情形上检查公式）。
 
-归一化不从彼此减对数划分、但它确实直接算
-$\tfrac12 \eta^\top \Lambda^{-1} \eta$、乘积远离原点时大；LP-019 对正常对的照顾（卷积形式）在这里没有对应。
+归一化不会把对数划分相互相减，但确实会直接计算
+$\tfrac12 \eta^\top \Lambda^{-1} \eta$，乘积远离原点时该值很大；LP-019 对正常对采用的处理（卷积形式）这里没有对应方法。
 
 ## 扩展 Gaussians（2026-11-10）
 

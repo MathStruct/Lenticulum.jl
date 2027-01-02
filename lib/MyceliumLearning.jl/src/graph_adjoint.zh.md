@@ -1,6 +1,6 @@
 #implementation
 
-> 选择开启的一阶参数伴随，作用于收敛的 BP 消息不动点。稠密参考求解与免矩阵 GMRES 共享同一消息方程、切断与不动点检查。
+> 可选启用的一阶参数伴随，作用于收敛的 BP 消息不动点。稠密参考求解与免矩阵 GMRES 使用相同的消息方程、切断和不动点检查。
 
 > 来源：从消息不动点方程做的原创推导；代码：
 > `graph_adjoint.jl`、`gradient_couplings.jl`、
@@ -18,9 +18,9 @@ free_energy_gradient(store, g, ps, st; ad=AutoZygote(),
     linear_solver=:dense, linear_tol=1e-10, linear_maxiter=1000)
 ```
 
-`parameter_step` 转发同样的关键字并保留其确定性的三元组返回。输入存储不被触碰。参考推断在前瞻参数处从空消息开始；`nsweeps` 只控制未展开的驱动器。默认仍是 `adjoint=:unrolled`，不选择开启的全对角调用用局部固定信念导数（LP-020 之前是固定腔）。
+`parameter_step` 转发同样的关键字并保留其确定性的三元组返回值。输入存储保持不变。参考推断在前瞻参数下从空消息开始；`nsweeps` 只控制展开驱动器。默认仍是 `adjoint=:unrolled`，未选择启用隐式伴随的全对角调用使用局部固定信念导数（LP-020 之前是固定腔）。
 
-设 $m$ 拼接每条合法的有向消息、$\theta$ 为活动参数、$L(m,\theta)$ 为标量化的局部自由能加 Bethe 变量修正。映射 $T$ 从同一输入存储计算**全部**候选消息。它用普通的因子与变量排斥，且只在存在旧消息且信念族支持阻尼时对发出的因子消息做阻尼。所选的参考调度找一个根；它不选择别的不动点方程。顺序、树、前向/后向、flooding 与残差参考调度都被接受。静态列表必须覆盖每条合法消息。
+设 $m$ 将每条合法的有向消息拼接起来、$\theta$ 为活跃参数、$L(m,\theta)$ 为标量化后的局部自由能与 Bethe 变量修正之和。映射 $T$ 从同一输入存储计算**全部**候选消息。它使用通常的因子和变量排除，且只在存在旧消息且信念族支持阻尼时对输出的因子消息进行阻尼。所选的参考调度用于求一个根；它不会选择另一个不动点方程。顺序、树、前向/后向、flooding 与残差参考调度均受支持。静态列表必须覆盖每条合法消息。
 
 在可微的根 $m^*=T(m^*,\theta)$ 处，
 
@@ -29,41 +29,40 @@ $$
 \nabla_\theta L_{\mathrm{total}}=\partial_\theta L+(D_\theta T)^\top\lambda.
 $$
 
-实现微分 $L(m^*,\theta)+\lambda^\top T(m^*,\theta)$，$m^*$ 与 $\lambda$ 保持常数。它从不对收敛检验或参考迭代求微分。这是所选根分支的局部导数。要求 $I-D_mT$ 可微且可逆。压缩映射对局部可逆与迭代收敛足够；收敛本身不证明可微或可逆。不计算谱半径界或唯一性保证。
+实现对 $L(m^*,\theta)+\lambda^\top T(m^*,\theta)$ 求微分，$m^*$ 与 $\lambda$ 保持常数。它绝不对收敛检查或参考迭代求微分。这是所选根分支的局部导数。要求 $I-D_mT$ 可微且可逆。压缩映射足以保证局部可逆和迭代收敛；仅收敛本身不能证明可微性或可逆性。不计算谱半径界，也不提供唯一性保证。
 
 ## 边界与表示
 
-支持 Exact 与 Pathwise 耦合；Pathwise 仍要求高斯、Dirac 或无信息消息。对角/被 detach 的附件把其每个合法有向更新行替换为它们的常量参考坐标。于是 $\delta m_{\mathrm{cut}}=0$：穿过这些行的路径从线性方程组中消失。下游的列仍能读固定的边界值。冻结或内在不可学习的参数坐标被钉住，穿过其因子的输入消息导数保留。混合方程组是切断重放的不动点对应物。被微分的重放收敛时它与它的极限梯度一致；仅可逆性不保证该极限。它不必是无切断时收敛原始目标的普通导数。
+支持 Exact 与 Pathwise 耦合；Pathwise 仍要求高斯、Dirac 或无信息消息。对角或被 detach 的附件将其每条合法有向更新行替换为常量参考坐标。于是 $\delta m_{\mathrm{cut}}=0$：穿过这些行的路径从线性方程组中消失。下游列仍可读取固定的边界值。冻结或本质上不可学习的参数坐标会被钉住，但穿过其因子的输入消息导数仍保留。混合方程组对应于切断重放的不动点。当被微分的重放收敛时，混合方程组与其极限梯度一致；仅可逆性不足以保证该极限。它不一定是未切断时收敛原始目标的通常导数。
 
-坐标适配器支持 CPU 实浮点的高斯典范参数（`Vector` 信息向量、稠密 `Matrix` 或向量支撑的 `Diagonal` 精度）、数值标量/CPU 数组的 Dirac，以及无坐标的 Trivial 消息。稠密精度用全部矩阵条目；对角精度只用其对角。消息族、形状、极性选择与支集必须局部稳定。没有设备坐标适配器、隐式得分估计器、状态导数、高阶规则、任意外层 AD 规则，或对图结构的微分。
+坐标适配器支持 CPU 实浮点数的 Gaussian 典范参数（`Vector` 信息向量、稠密 `Matrix` 或向量支撑的 `Diagonal` 精度）、数值标量或 CPU 数组的 Dirac，以及无坐标的 Trivial 消息。稠密精度使用全部矩阵条目；对角精度只使用其对角。消息族、形状、极性选择与支集必须局部稳定。不提供设备坐标适配器、隐式得分估计器、状态导数、高阶规则或任意外层 AD 规则，也不对图结构求微分。
 
-传入状态与消息更新返回的每个状态都必须递归为空。有状态的因子要么需要含状态的更大不动点方程、要么需要指定的固定状态映射；静默丢弃状态不是这样的规定。参考差分（`ad=nothing`）、DI 的 ForwardDiff 与 Zygote 是测试过的后端选择。不受支持的后端、消息、状态与求解器选择抛出
+传入状态与消息更新返回的每个状态都必须递归为空。有状态的因子要么需要含状态的更大不动点方程，要么需要指定的固定状态映射；静默丢弃状态不构成这样的规定。参考差分（`ad=nothing`）、DI 的 ForwardDiff 与 Zygote 是已测试的后端选择。不支持的后端、消息、状态与求解器选择会抛出
 `ArgumentError`。
 
 ## 验证、代价与困难
 
-参考循环验证收敛，然后在施加导数切断之前检查每个普通的同步 BP 行。这避免了对带阻尼或手工组装的调度信任普通的一次扫掠 TreeSchedule 报告。
+参考循环验证收敛，然后在施加导数切断之前检查每个普通的同步 BP 行。这样就不必信任带阻尼或手工组装调度的普通单次扫掠 TreeSchedule 报告。
 
-- `:dense`（默认）构建一个消息 Jacobian，把矩阵 $I-(D_mT)^\top$ 交给 ImplicitSolvers 的稠密 LU 求解器。图级别的诊断把奇异方程组或非有限值报告为 `ArgumentError`。
-- `:gmres` 调用 ImplicitSolvers 的免矩阵 `fixed_point_adjoint`，配转置的消息 Jacobian 作用。它用重启长度 `min(N, 30)`（$N$ 为消息坐标数）与至多 `linear_maxiter` 步 Arnoldi。失败的求解把共享求解器的原因报告在 `ArgumentError` 中。
+- `:dense`（默认）构建一个消息 Jacobian，把矩阵 $I-(D_mT)^\top$ 交给 ImplicitSolvers 的稠密 LU 求解器。图级诊断会将奇异方程组或非有限值报告为 `ArgumentError`。
+- `:gmres` 调用 ImplicitSolvers 的免矩阵 `fixed_point_adjoint`，配转置的消息 Jacobian 作用。它使用重启长度 `min(N, 30)`（$N$ 为消息坐标数），并执行至多 `linear_maxiter` 步 Arnoldi。求解失败时，会在 `ArgumentError` 中报告共享求解器的原因。
 - `:krylov` 是为既有调用者保留的 `:gmres` 别名。`test/graph_adjoint.jl` 检查两种拼写的梯度逐位相等。
 
-共享求解器收到 `Tolerance(atol=linear_tol/2, rtol=linear_tol/2)`。对 $s = \lVert\mathrm{rhs}\rVert$ 与 $\tau = \texttt{linear\_tol}$，共享界 $\tau(1+s)/2$ 至多为 $\tau\max(1,s)$。每个返回的解仍要经过图的原残差检查 `norm(A*λ - rhs) <= linear_tol * max(1,norm(rhs))`，用转置的 Jacobian 作用。该检查也管分解成功后有限稠密解的接受。过紧的有限差分线性容差可能因相消而失败。
+共享求解器收到 `Tolerance(atol=linear_tol/2, rtol=linear_tol/2)`。对 $s = \lVert\mathrm{rhs}\rVert$ 与 $\tau = \texttt{linear\_tol}$，共享界 $\tau(1+s)/2$ 至多为 $\tau\max(1,s)$。每个返回的解仍要经过图的原始残差检查 `norm(A*λ - rhs) <= linear_tol * max(1,norm(rhs))`，使用转置的 Jacobian 作用。该检查也决定分解成功后有限稠密解是否接受。过紧的有限差分线性求解容差可能因相消而失败。
 
-对 $N$ 个消息坐标，稠密组装存 $O(N^2)$ 个条目、稠密 LU 花费 $O(N^3)$。GMRES 存 $O(\min(N,30)N)$ 个 Krylov 向量并以后端梯度施加 $v\mapsto v-(D_mT)^\top v$；ForwardDiff 用前向种子得到该梯度，所以选它并不给出反向模式的代价。参考推断与 AD 工作区另计。一次映射求值与一次穿过它的反向传播（一次 GMRES 乘积、右端项）自 I17 起对图是线性的：`_coordinate_store` 一趟构建存储，其 `rrule` 把每条消息的余切打进其坐标（`Diagonal` 精度按其对角），`_graph_update` 每任务一次读该存储作为局部存储（`_task_reads`）并一次读参数（`_subtrees`）。之前它每任务拷贝边大小的向量，且 Zygote 的读取余切与存储和 `ps` 一样宽：O(任务 × 边)。测量见 [[gradient_couplings]] 的 "Reverse mode by message versions (I17)"。其微分内存不随参考扫掠数增长。
+对 $N$ 个消息坐标，稠密组装存储 $O(N^2)$ 个条目，稠密 LU 的花费为 $O(N^3)$。GMRES 存储 $O(\min(N,30)N)$ 个 Krylov 向量，并通过后端梯度施加 $v\mapsto v-(D_mT)^\top v$；ForwardDiff 用前向种子得到该梯度，因此选择它并不会获得反向模式的代价。参考推断和 AD 工作区的开销另计。自 I17 起，一次映射求值和一次穿过它的反向传播（一次 GMRES 乘积和右端项）对图的规模是线性的：`_coordinate_store` 一次构建存储，其 `rrule` 将每条消息的余切打包进相应坐标（`Diagonal` 精度按其对角线），`_graph_update` 每个任务将该存储读取一次作为局部存储（`_task_reads`），并读取一次参数（`_subtrees`）。此前它每个任务拷贝边大小的向量，且 Zygote 的读取余切与存储及 `ps` 一样宽：O(任务 × 边)。测量见 [[gradient_couplings]] 的 "Reverse mode by message versions (I17)"。其微分内存不随参考扫掠数增长。
 
-最终的图残差用免矩阵的算子作用施加在返回的伴随向量上。GMRES 向量跟随伴随 RHS 的类型，含 CPU 标量目标常数的提升。
+最终图残差通过免矩阵算子作用在返回的伴随向量上计算。GMRES 向量采用伴随 RHS 的类型，包括由 CPU 标量目标常数引起的类型提升。
 
-高斯夹具是独立的非归一化一元/二元势，含一个相关的二维稠密精度树 oracle。树上，Bethe 值与梯度对稠密的全局高斯 $-\log Z$ 与收敛的精确重放一致。环上，参考在每个参数扰动处重新收敛 BP；测试测量未展开梯度向该伴随的收敛。测试还覆盖切断、冻结、阻尼、参数步、Dirac 与失败路径。设备重放用对角高斯夹具、禁用标量索引。设备套件对全部三个隐式求解器检查 CPU 坐标要求，并在设备重放旁练习其 CPU 路径。运行测量与验证结果见 LP-002 的批次 C 一节。
+Gaussian 夹具是相互独立的非归一化一元/二元势，包括一个具有相关二维稠密精度的树 oracle。在树上，Bethe 值和梯度与稠密全局 Gaussian 的 $-\log Z$ 以及收敛的精确重放一致。在环上，参考在每个参数扰动下重新收敛 BP；测试测量展开梯度向该伴随的收敛情况。测试还覆盖切断、冻结、阻尼、参数步、Dirac 与失败路径。设备重放使用对角 Gaussian 夹具并禁用标量索引。设备套件检查全部三个隐式求解器的 CPU 坐标要求，并同时练习其 CPU 路径。运行测量与验证结果见 LP-002 的批次 C 一节。
 
 ## 固定信念处被完全切断的因子（LP-021，2026-11-02）
 
-耦合驱动器的目标（`_graph_scalar`，为未展开重放与隐式伴随的损失所用）曾在每个因子的消息处求值其局部自由能。一个全部边为对角或被
-detach 的因子有常数消息，所以其参数导数是固定消息的那个，而 LP-020 表明那不是自由能梯度：默认耦合下三变量树上 `adjoint = :implicit` 偏 0.58，且任何地方的一条 `ExactCoupling` 边会把每个被完全切断的因子从默认驱动器的固定信念梯度切换到这个。`_frozen_beliefs` 现在在 AD 之外于参考消息处为那些因子求值 `factor_belief`，`_graph_scalar` 在该信念处微分 `belief_free_energy`。有导数路径的因子、没有 `factor_belief` 的因子不变。`test/lp021.jl` 对中心差分检查全对角、单精确边与全精确情形。
+耦合驱动器的目标（`_graph_scalar`，为展开重放与隐式伴随的损失所用）曾在每个因子的消息处计算其局部自由能。所有边都为对角或 detach 的因子有常数消息，因此其参数导数是固定消息下的导数，而 LP-020 表明那不是自由能梯度：默认耦合下三变量树上 `adjoint = :implicit` 的误差为 0.58，且任意位置的一条 `ExactCoupling` 边都会使每个完全切断的因子从默认驱动器的固定信念梯度切换为该梯度。`_frozen_beliefs` 现在在 AD 之外、参考消息处为这些因子计算 `factor_belief`，`_graph_scalar` 在该信念处微分 `belief_free_energy`。有导数路径的因子和没有 `factor_belief` 的因子保持不变。`test/lp021.jl` 用中心差分检查全对角、单精确边与全精确情形。
 
 ## 混合切断：耦合只在重放中（LP-021 选项 3，2026-11-04）
 
-不动点处自由能梯度就是包络的那个，无论耦合如何；耦合只能改变不在其不动点处的计算或另一个损失的导数。所以不带 `schedule` 的 `free_energy_gradient` 对带对角、精确或路径耦合的图用包络驱动器（`_deterministic_couplings`；之前非对角边要求重放），且图是**混合的**时（`_mixed_cuts`：一条切断的边与一条被微分的边，两者都承载依赖参数的消息；数据因子的边与被观测变量的边不算数）`adjoint = :implicit` 在其收敛不动点处返回包络梯度。非混合的图保留隐式伴随；那里它与包络梯度相等（`test/lp021.jl`、`test/graph_adjoint.jl`）。带 `schedule` 的重放仍微分被重放的扫掠，并在混合图上警告：在被微分的消息旁边保持一条依赖参数的消息固定，在收敛处对自由能梯度给出 0.18–0.73 的误差（LP-021 笔记有表）。Score-function 耦合与 `StraightThroughFactor` 保持重放语义。
+不动点处自由能梯度就是包络梯度，无论耦合如何；耦合只能改变不在其不动点处的计算或另一损失的导数。因此，不带 `schedule` 的 `free_energy_gradient` 对具有对角、精确或路径耦合的图使用包络驱动器（`_deterministic_couplings`；之前非对角边要求重放）。当图是**混合的**（`_mixed_cuts`：一条切断的边与一条被微分的边，两者都承载依赖参数的消息；数据因子的边与被观测变量的边不算数）时，`adjoint = :implicit` 在其收敛不动点处返回包络梯度。非混合图保留隐式伴随，且其结果与包络梯度相等（`test/lp021.jl`、`test/graph_adjoint.jl`）。带 `schedule` 的重放仍对重放的扫掠求微分，并在混合图上发出警告：将一条依赖参数的消息固定在被微分的消息旁边，在收敛处会使自由能梯度产生 0.18–0.73 的误差（LP-021 笔记有表）。得分函数耦合与 `StraightThroughFactor` 保持重放语义。
 
 ## AD 后端矩阵（Q5）
 
@@ -76,12 +75,12 @@ detach 的因子有常数消息，所以其参数导数是固定消息的那个�
 | `free_energy after infer!` | pass | pass | broken: mutation/unsupported construct | broken: mutation/unsupported construct |
 | `moment_statistics` | broken: mutation/unsupported construct | pass | broken: mutation/unsupported construct | broken: mutation/unsupported construct |
 
-两个图伴随都以 `ad=nothing` 为参考。对推断后接自由能的直接微分用调度的参考梯度。EM 行在固定存储处变动隐正态的均值。
+两个图伴随都以 `ad=nothing` 为参考。对推断后接自由能的直接微分使用调度的参考梯度。EM 行在固定存储处改变隐正态分布的均值。
 
-拆分前独立矩阵用时 6m50s。EM 统计行以 `LENTICULUM_SLOW_TESTS=true` 或 `only` 运行。
+拆分前独立运行的矩阵用时 6m50s。EM 统计行以 `LENTICULUM_SLOW_TESTS=true` 或 `only` 运行。
 
 ## LP-113 修复（Q30b）
 
-`_restore_message(x, b::GaussianBelief)` 调用双参数的 `GaussianBelief` 构造器，把 `b.improper = true` 丢成 `false`。现在它把 `b.improper` 作为第三参数传入并保留坐标向量的元素类型。测试：`test/lp113.jl` 的 `LP-113 ML-H5`。
+`_restore_message(x, b::GaussianBelief)` 调用双参数 `GaussianBelief` 构造器，将 `b.improper = true` 丢失并变成 `false`。现在它将 `b.improper` 作为第三个参数传入，并保留坐标向量的元素类型。测试：`test/lp113.jl` 的 `LP-113 ML-H5`。
 
-对每个耦合模式在参考存储上检查完整的 BP 残差。混合切断随后直接用包络导数，包括分类信念。
+在参考存储上针对每种耦合模式检查完整的 BP 残差。混合切断随后直接使用包络导数，包括分类信念。

@@ -1,28 +1,28 @@
 # 两条交叉的直线各带一个噪声水平，作为一张体制因子图
 
-运行 `julia -t auto --project=docs lib/Lenticulum.jl/examples/regime_lines.jl`（约一分钟；docs
-环境带 ForwardDiff）。它属于 `src/regime.md` 与
+运行 `julia -t auto --project=docs lib/Lenticulum.jl/examples/regime_lines.jl`（约一分钟；相应的
+项目环境带 ForwardDiff）。它对应 `src/regime.md` 与
 [L-SPEC-009](../vault/Project/Specifications/L-SPEC-009%20Cluster%20Nodes.md) §9。
 
 ## 问题
 
-实验 E1（分支 `experiment-qm`）拟合过两条交叉的直线，即回归的混合。每条直线是通道 $y$ 与 $x$ 上的一个因子 $0 = y - a_k x - c_k + \varepsilon_k$：系数依赖直线，这里噪声也依赖直线（$\sigma_1 \neq \sigma_2$）。`SwitchingConstraintFactor` 说不出这个（`switching.md`
-§5）。`RegimeFactor` 能否在 Mycelium 图上通过自由能梯度把它拟合到闭式 EM 所达到的极大似然？
+实验 E1（分支 `experiment-qm`）拟合了两条交叉的直线，即回归混合。每条直线是通道 $y$ 与 $x$ 上的一个因子 $0 = y - a_k x - c_k + \varepsilon_k$：系数依赖直线，这里噪声也依赖直线（$\sigma_1 \neq \sigma_2$）。`SwitchingConstraintFactor` 无法表示这一点（`switching.md`
+§5）。`RegimeFactor` 能否在 Mycelium 图上通过自由能梯度拟合该模型，并达到闭式 EM 所得到的极大似然？
 
 ## 设置
 
 - **数据。**300 个点，$x \sim U(-3, 3)$，直线 $k$ 的权重 $(0.5, 0.5)$，$y = a_k x + c_k + \sigma_k \varepsilon$，
   $a = (1, -1)$，$c = (0, 0.5)$，$\sigma = (0.2, 0.5)$，`Xoshiro(11)`。
-- **图。**点 $i$：$x_i$ 与 $y_i$ 上的数据、其结果 $k_i$、一个在点上绑定的 `RegimeFactor((y = 1, x = 1), 2, 1; learn_noise = true, output = :y)`。图是森林且 $k_i$ 的度为一，所以
+- **图。**点 $i$：$x_i$ 与 $y_i$ 上的数据、其所属体制 $k_i$、一个跨各点共享的 `RegimeFactor((y = 1, x = 1), 2, 1; learn_noise = true, output = :y)`。图是森林且 $k_i$ 的度为一，所以
   Bethe 自由能恰为 $-\sum_i \log p(y_i \mid x_i)$；不需要聚类节点。两次顺序扫掠即可求解。
-- **拟合。**对 $a$、$c$、$\log w$ 与 $\log \sigma$（参数 `L`）做 400 步 Adam（$\eta = 0.05$）的自由能梯度（ForwardDiff）。
-  $y$ 是因子的输出，所以其系数固定为 1 而不是参数。若让它可学习，同时缩放它与 $\sigma$ 会使 $F$ 无界下降（[[LP-022 Constraint factors are normalised in their residual, not their channels]]）。第一版在单通道 $z = (x, y)$ 上手工把该系数保持为 1。
-- **参考。**线性回归混合的 EM（每条直线的加权最小二乘、每条直线的加权残差方差），同一初值 $a = (0.5, -0.5)$、$c = 0$、$\sigma = 1$、$w = (0.5, 0.5)$，直到 $-\log p$ 的变化小于 $10^{-12}$。另做两个 $\sigma$ 合一的 EM，即
+- **拟合。**对 $a$、$c$、$\log w$ 与 $\log \sigma$（参数 `L`）使用 ForwardDiff 计算自由能梯度，并执行 400 步 Adam（$\eta = 0.05$）。
+  $y$ 是因子的输出，所以其系数固定为 1 而不是参数。若把该系数设为可学习，同时缩放它和 $\sigma$ 会使 $F$ 无下界（[[LP-022 Constraint factors are normalised in their residual, not their channels]]）。第一版在单通道 $z = (x, y)$ 上手工把该系数保持为 1。
+- **参考。**线性回归混合的 EM（每条直线的加权最小二乘、每条直线的加权残差方差），同一初值 $a = (0.5, -0.5)$、$c = 0$、$\sigma = 1$、$w = (0.5, 0.5)$，直到 $-\log p$ 的变化小于 $10^{-12}$。另做将两个 $\sigma$ 合一的 EM，即
   `SwitchingConstraintFactor` 所能表述的模型。
 
 ## 实测（2026-11-04）
 
-起点处图的自由能等于闭式值 555.7111638001，到打印出的位数。
+起点处，图的自由能与闭式值 555.7111638001 在打印出的位数上完全一致。
 
 | 拟合 | $a$ | $c$ | $\sigma$ | $w$ | $-\log p$ | 时间 |
 |---|---|---|---|---|---|---|
@@ -39,12 +39,12 @@
 1. **逐直线的系数与噪声在图上可以拟合。**穿过体制因子的自由能梯度达到 EM 的极大似然，到参数的第六位。
 2. **逐直线的噪声在此处要紧。**单 $\sigma$（位置平移情形）下的最优
    $-\log p$ 是 306.90，差 53.5；两种情况下直线都能找到，噪声水平不能。
-3. **相对闭式它很慢**，50.5 s 对 0.54 s：400 步梯度，每步穿过
-   300 个单因子聚类逐副本进行（逐结果的形式没有在盘子上做批处理）。
+3. **与闭式 EM 相比，图拟合很慢**，50.5 s 对 0.54 s：共 400 步梯度，每步都要逐副本穿过
+   300 个单因子聚类（按结果区分的形式尚未按盘子批处理）。
 
 ## 注意
 
-- 一个数据集、一个初值、分得开的直线；EM 的标签顺序是初值的顺序，图也是。
-- 计时：第一次 21.7 s（单通道 $z$，发给 $z$ 的消息不在调度中），加上那条消息 29.4 s，分开的通道 $x$、$y$ 与每点两个数据因子（2026-11-04）50.5 s。三种情况下数值相同。
+- 一个数据集、一个初值、分得开的直线；EM 的标签顺序由初值决定，图也是。
+- 计时：第一次运行为 21.7 s（单通道 $z$，发给 $z$ 的消息不在调度中）；加入该消息后为 29.4 s；采用分离的通道 $x$、$y$ 和每点两个数据因子时为 50.5 s（2026-11-04）。三种情况下数值相同。
 
 `LENTICULUM_SMOKE=true`（`bench/smoke.jl`）以 8 个点与 2 步 Adam 运行本示例（闭式 EM 仍收敛）。

@@ -11,7 +11,7 @@
 `DeepEquilibriumNetwork`、`NeuralODE`、`NeuralDSDE`、`Chain`、Boltz 主干——都是
 `AbstractLuxLayer`，所以全都满足这个包装器用的唯一接口。包装一个 SciML 模型不需要 SciML 依赖，因为 `LuxCore` 就是它们都已满足的契约。
 
-`postprocess` 处理唯一的皱褶：其中一些层返回的是解对象而非数组。
+`postprocess` 处理唯一的特殊情况：其中一些层返回的是解对象而非数组。
 
 ```julia
 LuxFactor(NeuralODE(net, (0.0,1.0), Tsit5()), :x => :y;
@@ -25,11 +25,11 @@ LuxFactor(DeepEquilibriumNetwork(cell, NewtonRaphson()), :x => :z)
 
 > Lux 层*就是*透镜，而因子只有在选定方向之后才*成为*透镜。
 
-层已经选过了。所以 `assemble` 返回带 `TrivialInversion` 的透镜——与 `lens.md`
+层已经选定了方向。所以 `assemble` 返回带 `TrivialInversion` 的透镜——与 `lens.md`
 给先验的是同一种求逆，理由也一样，*没有东西可推断*——而输入通道上的
 `factor_message` 抛出，消息里指名 `DEQFactor` 与 `NeuralODEFactor` 作为替代。
 
-包装*确实*买到的东西：图的成员资格、经 `LuxCore` 接口的参数与状态管理、参与自由能记账、以及在 `FactorGraph` 中一个按通道命名的位置。这不是没有价值。只是不是双向性。
+包装*确实*提供了以下能力：图的成员资格、经 `LuxCore` 接口的参数与状态管理、参与自由能记账，以及在 `FactorGraph` 中一个按通道命名的位置。这并非没有价值，只是不提供双向性。
 
 测试套件在同一个对象上做比较——同一个 `LinearCell` 两种方式包装：
 
@@ -38,7 +38,7 @@ length(supported_polarities(LuxFactor(CELL, :in => :out))) == 1
 length(supported_polarities(DEQFactor(CELL, (x = 2, z = 2)))) == 2
 ```
 
-同一个网络、同一个参数量、两倍的方向。这对数字就是本包目的的最短陈述。
+同一个网络、同一个参数量，方向数量却翻倍。这两个数字最简洁地说明了本包的用途。
 
 ## 3. 实现困难
 
@@ -47,10 +47,10 @@ length(supported_polarities(DEQFactor(CELL, (x = 2, z = 2)))) == 2
 默认包装器把损失委托给其他因子并报告零能量。
 `LuxFactor(layer, :x=>:y; dims=(nin,nout), residual=true)` 则给出逐点向量能量
 $y-\mathrm{layer}_\theta(x)$，以其范数平方之半标量化。其自由能用同一标量能量给进入的终点点计分，点信念熵为零。要求显式的输出维度。这样的图节点需要
-absorbing/双向边来读取终点信念。
+吸收式或双向边来读取终点信念。
 
-这个选入保留既有的下游损失图，同时允许固定消息的参数学习。零能量下图的参数偏导数为零：经推断调度训练下游损失是另一个未实现的操作。用户可以在
-`parameter_gradient` 内直接对 `apply_layer` 求导。被包装求解器的后端兼容性是被包装层的责任。`test/parameter_ad.jl` 在一个标量 Lux 参数上检查了 ForwardDiff
+这一可选功能保留现有的下游损失图，同时允许固定消息的参数学习。零能量下图的参数偏导数为零：通过推断调度训练下游损失则是另一项尚未实现的操作。用户可以在
+`parameter_gradient` 内直接对 `apply_layer` 求导。被包装求解器的后端兼容性由被包装层负责。`test/parameter_ad.jl` 在一个标量 Lux 参数上检查了 ForwardDiff
 与 Zygote。
 
 ### 3.2 `dims` 可选且不检查
@@ -67,10 +67,10 @@ absorbing/双向边来读取终点信念。
 ## 博弈量与公共检查器（2026-10-26）
 
 默认下，条件点博弈在 `ScalarEnergySpace` 中有 `free_energy = 0` 与
-`entropy = 0`，恰如 `energy` 与 `local_free_energy`：包装器把损失记账委托给其他因子。`test/conformance.jl` 以其唯一极性跑共享的默认透镜路径，用独立映射
-`y = 2x`，并检查选项 1 的博弈/图一致性。标量参数测试层提供自己的 LuxCore 参数计数；LuxCore 的默认参数计数期望数组参数。
+`entropy = 0`，恰如 `energy` 与 `local_free_energy`：包装器把损失记账委托给其他因子。`test/conformance.jl` 以其唯一极性执行共享的默认透镜路径，使用独立映射
+`y = 2x`，并检查选项 1 的博弈/图一致性。标量参数测试层自行提供 LuxCore 参数计数；LuxCore 的默认参数计数则要求参数为数组。
 
-博弈观测 `y` 必须是 Dirac 输入信念；其他观测抛出 `ArgumentError`。不从层 API
-推断任何分布式求逆熵。
+博弈观测 `y` 必须是 Dirac 输入信念；其他观测抛出 `ArgumentError`。也不会从层 API
+推断分布逆变换的熵。
 
-计分博弈的两个端点是命名的：前向计分博弈中 `π` 提供输入、`y` 提供输出，每个错误指名失败的那个参数——带有效 Dirac `y` 的非 Dirac `π` 是关于 `π` 的错误，非 Dirac `y` 是关于 `y` 的错误（IL-L1-lux-message；此前这两个错误用两个不同的词描述同一个 Dirac 要求而不说哪一侧失败）。
+计分博弈会点名两个端点：前向计分博弈中 `π` 提供输入，`y` 提供输出，每个错误都会指明失败的参数——带有效 Dirac `y` 的非 Dirac `π` 是关于 `π` 的错误，而非 Dirac `y` 是关于 `y` 的错误（IL-L1-lux-message；此前这两个错误用不同的措辞描述同一个 Dirac 要求，却没有说明哪一侧失败）。

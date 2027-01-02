@@ -10,7 +10,7 @@
 
 ## 哪个关系用哪个因子
 
-| relation | factor |
+| 关系 | 因子 |
 |---|---|
 | $y = \sum_i w_i x_i$：和、差、平均（`weights = :mean`） | `SumFactor` |
 | 给定函数的 $y = g(x)$ | `FunctionFactor`；带噪声用 [[nonlinear\|`NonlinearFactor`]] |
@@ -25,21 +25,21 @@
 `SumFactor` 是关系 $y - \sum_i w_i x_i = 0$。其消息与 Bethe 项是
 `HardConstraintFactor` 的，对点、Gaussian 与扩展 Gaussian 精确。
 
-`FunctionFactor` 在点 $\bar x$ 附近把 $g$ 换成 $Ax + b$、用关系 $y - Ax = b$。到 $y$ 的消息与自由能取进入的 $x$ 信念的均值，到 $x$ 的消息取腔的均值（没有则取 `x0`）。于是 $x\sim\mathcal N(m,S)$ 下 $y$ 密度的归一化因子是
-$\mathcal N(g(m), ASA^\top)$ 的，其 Jacobian $A$ 取在 $m$ 处、而非
+`FunctionFactor` 在点 $\bar x$ 附近把 $g$ 换成 $Ax + b$，并使用关系 $y - Ax = b$。线性化点取进入的 $x$ 信念的均值（用于到 $y$ 的消息和自由能）；到 $x$ 的消息则取腔的均值，没有腔时取 `x0`。因此，在 $x\sim\mathcal N(m,S)$ 下，$y$ 密度的归一化因子与
+$\mathcal N(g(m), ASA^\top)$ 的相同，其 Jacobian $A$ 取在 $m$ 处，而不是
 $g(x) = y$ 的解处。
 
-`Linearization(iterations = k)` 时到 $x$ 的消息被线性化 $k$ 次，每次在之前的后验均值处。对点 $y$ 与可逆的 $g$ 这是对 $g(x) = y$ 的 Newton 法。方程少于未知量时它是对腔下 $\{x : g(x) = y\}$ 最可能点的 Gauss–Newton。无腔时下一个点是线性化解集上离上一个最近的。
+使用 `Linearization(iterations = k)` 时，到 $x$ 的消息被线性化 $k$ 次，每次都在前一次的后验均值处。对于点 $y$ 和可逆的 $g$，这就是求解 $g(x) = y$ 的 Newton 法。方程少于未知量时，它是在腔下求集合 $\{x : g(x) = y\}$ 中最可能点的 Gauss–Newton 法。没有腔时，下一个点取线性化解集中离上一个点最近的点。
 
 ## 限制
 
-- 迭代不必收敛。半径 2 的圆（一个方程、两个未知量）上，六个随机起点中三个在 60 步后仍未收敛；从圆的 0.4 内出发，六个全收敛。
-- $g$ 的线性模型像之外的 $y$ 是精确关系的矛盾，抛出。
-- 拒绝 `Unscented()`：其线性模型有误差协方差，那会是噪声。
+- 迭代不必收敛。半径 2 的圆（一个方程、两个未知量）上，六个随机起点中三个在 60 步后仍未收敛；起点到圆的距离小于 0.4 时，六个全部收敛。
+- 落在 $g$ 的线性模型像之外的 $y$ 会导致精确关系矛盾，因此抛出异常。
+- 拒绝 `Unscented()`：其线性模型带误差协方差，这相当于噪声。
 - 无批式盘子核：盘子的每个副本单独计算。
 - 无平均场消息。
 
 ## 检查
 
-`test/glue.jl`：十二棵带一到三项的随机树对照稠密联合 Gaussian、边际与证据；十二个仿射 $g$ 同样；极坐标反推到 $10^{-9}$；`NonlinearFactor` 在噪声
-$10^{-9}$ 的极限、消息与自由能；$e^x = y$ 的 Newton 步写开。抓到四个突变体。元素类型与 JLArrays 由其他因子的夹具覆盖。
+`test/glue.jl`：十二棵含一到三项的随机树与稠密联合 Gaussian、边际和证据对照；十二个仿射 $g$ 也同样对照；极坐标反向计算到 $10^{-9}$；以及 `NonlinearFactor` 在噪声
+$10^{-9}$ 时的极限、消息与自由能；$e^x = y$ 的 Newton 步骤逐项写出。可检测出四个突变体。元素类型与 JLArrays 由其他因子的夹具覆盖。

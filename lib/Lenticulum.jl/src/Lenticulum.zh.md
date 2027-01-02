@@ -14,8 +14,8 @@ ForwardDiff 或 ChainRulesCore 存在时加载。其理论与限制记录在
 ## 精确组合（2026-10-27，LP-009）
 
 该模块现在在高斯实现之后加载 `composition.jl`。它为高斯对扩展了
-core 的 ComposedFactor，包括精确的塌缩、消息、博弈与推前，并声明受支持的精确张量博弈分量。见 [[composition]]
-与 `test/game_composition.jl`。其他组合律被显式声明为不受支持。
+核心的 ComposedFactor，包括精确的塌缩、消息、博弈与推前，并声明受支持的精确张量博弈分量。见 [[composition]]
+与 `test/game_composition.jl`。其他组合律则明确声明不受支持。
 
 ## AD 后端矩阵（Q5）
 
@@ -56,13 +56,13 @@ core 的 ComposedFactor，包括精确的塌缩、消息、博弈与推前，并
 | `energy/ScaleShiftFactor` | skip | skip | skip | skip |
 | `energy/RegimeFactor` | skip | skip | skip | skip |
 
-NonlinearFactor 与 LikelihoodFactor 使用连续输入，SplitFactor 使用传入信念，因为这些夹具的参数树为空。HardConstraintFactor、SplitFactor、ScaleShiftFactor 与 RegimeFactor 有图能量方法而没有逐点的 `energy` 方法。ScaleShiftFactor 消息的 Enzyme 反向隔离探针达到了它 185 秒的时限。
+NonlinearFactor 与 LikelihoodFactor 使用连续输入，SplitFactor 使用传入信念，因为这些测试用例的参数树为空。HardConstraintFactor、SplitFactor、ScaleShiftFactor 与 RegimeFactor 有图能量方法而没有逐点的 `energy` 方法。针对 ScaleShiftFactor 消息的 Enzyme 独立反向探针达到了 185 秒的时限。
 
-第一版默认矩阵用时 4m52s。默认层级现在覆盖逐点能量与高斯转移消息。修订后的慢速矩阵（包括两个图情形）用时 14m27s。
+第一版默认矩阵用时 4m52s。默认测试层级现在覆盖逐点能量与高斯转移消息。修订后的慢速矩阵（包括两个图用例）用时 14m27s。
 
 ## 元素类型（Q4）
 
-高斯、关系与似然实现使用 LenticulumCore 的数值类型与零缓冲辅助器。这些辅助器检查数值输入存储，并让离散标签、极性与结构标志与计算分离。
+高斯、关系与似然实现使用 LenticulumCore 的数值类型与零缓冲辅助器。这些辅助器检查数值输入存储，并使离散标签、极性与结构标志独立于计算。
 
 ## 设备数组（Q7）
 
