@@ -524,6 +524,23 @@ random_array(rng, T, dims) = T === Bool ? collect(rand(rng, Bool, dims...)) : ra
         @test size(load_node(path).ps.A) == ntuple(_ -> 1, 32)
     end
 
+    # a full disk: `write` stops early and does not throw, so the size is compared before the old file is replaced
+    @testset "a file cut short does not replace the old one" begin
+        mktempdir() do dir
+            old, part = joinpath(dir, "node"), joinpath(dir, "part")
+            save_node(old, Holder(1), (; A = [1.0, 2.0]))
+            good = read(old)
+            for n in (0, 8, length(good) - 1)
+                write(part, good[1:n])
+                @test refused(() -> LC._replace_file(old, part, length(good)), "only $n of $(length(good)) bytes")
+                @test read(old) == good
+            end
+            write(part, good)
+            LC._replace_file(old, part, length(good))
+            @test read(old) == good && readdir(dir) == ["node"]
+        end
+    end
+
     # Damaged at random: a PortableError or a node, and nothing else.
     @testset "damaged files" begin
         rng = Xoshiro(2)

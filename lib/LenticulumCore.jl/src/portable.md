@@ -106,6 +106,8 @@ A release that raises a version keeps a file of the old one in its tests.
 
 **The writer asks the reader.** `save_node` runs the reader on the finished header and the arrays in memory before it makes the file, so what could not be read back (``1/0`` as a fraction, more than 32 dimensions) is refused when saving.
 
+**A full disk.** Julia's `write` to a file does not throw when only a part fits. `save_node` therefore compares the size of the new file with what it should be before it replaces the old one; if it is short, it throws a `PortableError` and the old file stays.
+
 ## Loading data that is not trusted
 
 Everything is checked before it is used, and a failure is a `PortableError` that names the place in the file: unknown tag, kind or version, a missing or additional argument, an argument of the wrong type, a tensor whose bytes do not match its shape and element type, a

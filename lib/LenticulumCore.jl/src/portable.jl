@@ -694,11 +694,19 @@ function _write_portable(path::AbstractString, head::String, order)
             write(io, htol(UInt64(ncodeunits(head))), head)
             foreach(p -> write(io, p.second), order)
         end
-        Base.rename(part, path)
+        _replace_file(path, part, 8 + ncodeunits(head) + sum(p -> sizeof(p.second), order; init = 0))
     catch
         rm(part; force = true)
         rethrow()
     end
+    return nothing
+end
+
+# `part` in the place of `path`, if it is complete: on a full disk `write` returns a smaller number and does not throw
+function _replace_file(path, part, bytes::Int)
+    size = filesize(part)
+    size == bytes || _refuse("only ", size, " of ", bytes, " bytes could be written for ", repr(path), " (is the disk full?); the file was not replaced")
+    Base.rename(part, path)
     return nothing
 end
 
