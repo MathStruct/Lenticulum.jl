@@ -15,7 +15,7 @@
    is 160× slower on the device at dimension 2, 46× at 16, 9.5× at 64 and 2.9× at 256 (Float64; Float32
    1.08× at 256). Each message is a handful of small kernels and a few synchronisations, about 20 µs
    each, against a CPU message of a few µs. A GPU pays only when many factors' messages are batched into
-   one kernel, which no code does yet (plates batch on the CPU), or when single factors are hundreds wide.
+   one kernel, as plates do (timed on 2026-12-31, "Plates" below), or when single factors are hundreds wide.
    The device path is for keeping data where a neural factor or a diffusion model already has it, not
    for speed. The device means agree with the CPU's to 6e-16.
 2. **cuSOLVER is the right factorisation on CUDA.** The generic kernel (one kernel and one pivot read
@@ -133,9 +133,119 @@ user the case alone counts, and there Q28 costs nothing. Fewer dispatches at run
 `regime/mstep` gave 1.17× and 0.68× in the full suite and 0.98× alone, so its value there
 is not reliable.
 
+## Plates (I32, 2026-12-31)
+
+> `gpu/plates.jl`, the machine of the first run, CUDA runtime 13.5, one Julia thread, 4 BLAS threads, nothing else running. Medians of 5 to 200
+> samples, each ending in a synchronisation; the quartiles and all sizes are in `~/.cache/lenticulum/gpu/plates-2026-12-31-1908.md` on that machine.
+> Two full runs: the GPU's medians differ by at most 14 %, the CPU's by up to a factor of 2 (few samples at large n, garbage collection).
+
+**Does the time of a block message grow with the number of replicas n?** It depends on what the replicas share.
+
+- **One precision for all replicas, data in one matrix (`InputFactor`): no more kernels, and nearly flat in time.** The number of kernels, reads and copies per message is the same for
+  10, 100 and 1000 replicas, up to one kernel. From n = 10 to 1000 a message takes 0.96 to 1.11 times as long, to 10⁴ 1.1 to 1.5 times, to 10⁵ (factor analysis only) 1.8 to 3.0 times.
+- **A precision per replica: yes, in proportion to n.** The GPU is then slower than one CPU thread at every size measured, by a factor of 9 to 670.
+- **A `DataFactor` per replica: yes**, one kernel per replica to gather the points, about 1.8 µs each. At 10⁴ replicas and d = 8 this is most of the sweep, 18.6 ms against 0.73 ms with `InputFactor`.
+
+### Shared precision
+
+One sweep, CPU / CUDA, ms. `fa` is factor analysis (x of dimension d, z of dimension d ÷ 2, 6 messages), `chains` are Kalman chains of 4 steps (30 messages).
+
+Factor analysis:
+
+| T | d | n = 10 | n = 1000 | n = 10⁴ | n = 10⁵ |
+|---|---|---|---|---|---|
+| Float32 | 2 | 0.00904 / 0.585 | 0.0292 / 0.582 | 0.199 / 0.673 | 1.85 / 1.08 |
+| Float32 | 8 | 0.0108 / 0.595 | 0.0711 / 0.606 | 0.284 / 0.692 | 2.63 / 1.17 |
+| Float32 | 32 | 0.0288 / 0.623 | 0.106 / 0.677 | 0.684 / 0.725 | 7.07 / 1.23 |
+| Float32 | 64 | 0.0968 / 0.712 | 0.221 / 0.762 | 1.37 / 0.87 | 14.1 / 1.81 |
+| Float64 | 2 | 0.0101 / 0.624 | 0.0308 / 0.625 | 0.199 / 0.715 | 1.87 / 1.29 |
+| Float64 | 8 | 0.0111 / 0.654 | 0.0428 / 0.693 | 0.274 / 0.76 | 2.76 / 1.52 |
+| Float64 | 32 | 0.0511 / 0.841 | 0.13 / 0.879 | 0.852 / 1.02 | 9.51 / 2.6 |
+| Float64 | 64 | 0.126 / 1.33 | 0.285 / 1.37 | 1.77 / 1.64 | 32.5 / 4.51 |
+
+Chains:
+
+| T | d | n = 10 | n = 1000 | n = 10⁴ |
+|---|---|---|---|---|
+| Float32 | 2 | 0.0553 / 4.88 | 0.256 / 4.77 | 1.86 / 5.41 |
+| Float32 | 8 | 0.0733 / 4.74 | 0.352 / 5.22 | 2.57 / 5.58 |
+| Float32 | 32 | 0.393 / 5.06 | 1.4 / 5.31 | 10.5 / 5.75 |
+| Float32 | 64 | 1.38 / 5.94 | 3.39 / 6.2 | 24.6 / 7.2 |
+| Float64 | 2 | 0.0592 / 5.37 | 0.279 / 5.21 | 2 / 5.9 |
+| Float64 | 8 | 0.0784 / 5.36 | 0.458 / 5.6 | 3.51 / 6.67 |
+| Float64 | 32 | 0.484 / 7.6 | 1.87 / 8.11 | 15.2 / 14.9 |
+| Float64 | 64 | 1.75 / 13 | 4.85 / 13.6 | 95.1 / 29.5 |
+
+The GPU overtakes one CPU thread between 10⁴ and 10⁵ replicas for d ≤ 8, near 10⁴ for d = 32 and for factor analysis with d = 64, and between 10³ and 10⁴ for chains with d = 64. Below that its fixed cost decides, 0.6 ms or more for a sweep of 6
+messages and about 5 ms for one of 30. One message alone, CUDA, ms:
+
+| message | T | d | n = 10 | 1000 | 10⁴ | 10⁵ |
+|---|---|---|---|---|---|---|
+| fa, `lik → z` | Float32 | 8 | 0.337 | 0.324 | 0.361 | 0.608 |
+| fa, `lik → z` | Float32 | 64 | 0.421 | 0.436 | 0.468 | 0.954 |
+| fa, `lik → z` | Float64 | 8 | 0.352 | 0.369 | 0.413 | 0.978 |
+| fa, `lik → z` | Float64 | 64 | 0.915 | 0.934 | 1.12 | 2.72 |
+| chains, `lik → x` | Float32 | 8 | 0.324 | 0.36 | 0.475 | – |
+| chains, `lik → x` | Float32 | 64 | 0.396 | 0.434 | 0.545 | – |
+| chains, `lik → x` | Float64 | 8 | 0.363 | 0.391 | 0.536 | – |
+| chains, `lik → x` | Float64 | 64 | 0.889 | 0.917 | 1.33 | – |
+
+### What a replica has of its own
+
+One sweep, d = 8, Float32, CPU / CUDA, ms. In "precision" the prior covariance differs per replica:
+
+| | n = 10 | 100 | 1000 | 10⁴ |
+|---|---|---|---|---|
+| fa, shared | 0.0116 / 0.634 | 0.0144 / 0.624 | 0.0423 / 0.636 | 0.279 / 0.731 |
+| fa, data | 0.0118 / 0.643 | 0.0153 / 0.818 | 0.0489 / 2.46 | 0.365 / 18.6 |
+| fa, precision | 0.0142 / 2.32 | 0.0371 / 18.4 | 0.27 / 180 | 3.15 / 1840 |
+| chains, precision | 0.127 / 28.4 | 0.641 / 222 | 6.82 / 2310 | – |
+
+Equal priors given as separate arrays cost the same as one prior, since the builder keeps identical factors as one object (Q56).
+
+### Kernels and copies
+
+Kernels / copies to the host / copies to the device of one message, d = 8, Float32, from the device's trace (`CUDA.@profile`). A copy to the host waits for the device.
+Copies within the device and `memset`s are not counted.
+
+| message | n = 10 | n = 100 | n = 1000 |
+|---|---|---|---|
+| shared precision, `lik → z` | 39 / 5 / 25 | 39 / 5 / 25 | 39 / 5 / 25 |
+| shared precision, `dyn → x` | 61 / 9 / 33 | 61 / 9 / 33 | 62 / 9 / 33 |
+| shared precision, whole sweep of `fa` | 79 / 8 / 33 | 79 / 8 / 33 | 79 / 8 / 33 |
+| `DataFactor`, `data → x` | 14 / 1 / 1 | 104 / 1 / 1 | 1004 / 1 / 1 |
+| own precision, `prior → z` | 224 / 43 / 81 | 2204 / 403 / 801 | 22005 / 4003 / 8001 |
+| own precision, `z → lik` | 22 / 11 / 1 | 202 / 101 / 1 | 2003 / 1001 / 1 |
+| own precision, `dyn → z` of the chain | 814 / 162 / 321 | 8104 / 1602 / 3201 | 81005 / 16002 / 32001 |
+
+**Round trips once per replica.** With a shared precision there are none. With a precision per replica, found by a hook on `copyto!` (part 5 of the script), which sees most of the
+copies that the trace counts, not all:
+
+| where | what it reads | how often |
+|---|---|---|
+| `LenticulumCore/ext/LenticulumCoreGPUArraysCoreExt.jl`, `_nearly_symmetric` | whether the matrix is symmetric | per factorisation |
+| `LenticulumCore/ext/LenticulumCoreCUDAExt.jl`, `_symmetric_cholesky` | whether the pivots are positive | per factorisation |
+| `Mycelium/src/blocks.jl`, `_maxabsdiff` in `block_distance` | the residual of each precision | per replica and message; a shared precision is read once per sweep (Q26) |
+| `LenticulumCore/src/device_arrays.jl`, `_host_values` | small vectors for decisions on the host | 3 per chain, none in `fa` |
+
+A chain with its own precisions is factorised 13 times per sweep, one matrix at a time.
+
+### What follows
+
+- **I33 (batched factorisations): needed**, but only for blocks with a precision per replica, and a batched Cholesky alone is not enough. These blocks hold their precisions as a vector of n matrices. The sums in `combine_blocks`, the residuals and the symmetry checks
+  also go through them one by one (`z → lik` starts 2 kernels per replica without any factorisation). So the precisions have to be one d × d × n array first. What this would gain was not measured. Until then such plates belong on the CPU.
+- **I35 (groups outside plates):** for plates the kernel count is already independent of n. What keeps small groups on the CPU is the fixed cost of a message, 0.3 ms with 39 kernels and 25 small copies to the device. Lowering it moves the
+  crossing point. `atleast` for untied groups cannot be read off here: their precisions differ, so the third row of the table above is the nearer comparison.
+- **Data on a device:** use `InputFactor`. A `DataFactor` block could gather its points once.
+
+**Left out:** chains with 10⁵ replicas (about 20 GB of memory and not done after 9 minutes; the reason was not looked for), more than one Julia thread on the CPU, gradients and free energies of plates on the device, `graph_batch`. The CPU's messages are the reference: over all blocks and all 148 cases the
+device's differ from them by at most 6.5e-7 (Float32) and 1.1e-15 (Float64), relative to the largest entry of each array.
+
+**Found on the way.** `plate!` took quadratic time in the replicas: `reduce(vcat, …; init)` copies the whole array each time. 40 000 replicas of `fa` took 4.6 s and take 0.41 s now.
+
 ## Not measured
 
-Kernel counts per message (by profiler), memory use, AD through device paths (forward and reverse
+Kernel counts per message outside plates, memory use, AD through device paths (forward and reverse
 cost), VariationalDiffusion's device paths (its device tests are inline in its `runtests.jl` and run
 on JLArrays only; `examples/gpu_energy.jl` measures one energy network), batched factors, a second
 GPU. Two runs give only a rough idea of the noise.
