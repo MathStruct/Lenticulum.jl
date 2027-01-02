@@ -138,7 +138,8 @@ end
     @testset "convergence is no certificate" begin
         g, p = graph(triangle), enumerated(triangle)
         elim = method(inference_methods(g, :v1, nt, nt), :elimination)
-        a = budgeted_infer(g, :v1, nt, nt; methods = :messages)
+        # about 330 sweeps to a residual of 1e-8
+        a = budgeted_infer(g, :v1, nt, nt; methods = :messages, sweeps = 1000)
         @test a isa InferenceAnswer && tv(a.marginals.v1, p[1]) > 0.4
         @test property_status(a, :error_bound) === :unknown && !all_verified(a) && a.error == Inf
         for m in (:messages, :sampling)
@@ -147,11 +148,12 @@ end
         end
         # the cut ran, and its bound says that it may be as wrong as it is
         r = budgeted_infer(g, :v1, nt, nt, certified(0.5; cost = elim.cost - 1))
-        @test isrefused(r)
+        @test isrefused(r) && first(r.sufficient).cost == elim.cost && only(r.possible).method === :cut_messages
         r = budgeted_infer(g, :v1, nt, nt, certified(0.5); methods = :cut_messages)
         @test isrefused(r) && property_check(r, :cut_messages).method === :run
-        a = budgeted_infer(g, :v1, nt, nt; methods = :cut_messages)
-        @test 0.4 < tv(a.marginals.v1, p[1]) <= a.error < 1
+        a = budgeted_infer(g, :v1, nt, nt; methods = :cut_messages, sweeps = 1000)
+        # constants in place of the messages have the smaller range here: tanh(log(100) / 4) against 0.94 at the fixed point
+        @test tv(a.marginals.v1, p[1]) <= a.error && a.error ≈ tanh(log(100) / 4)
     end
 
     @testset "a refusal names the smallest budget that would do" begin
@@ -220,14 +222,12 @@ end
     end
 
     # Gaussian loops, and a switch in one: against the joint in BigFloat.
-    function gaussian(rng, ::Type{T}; scale = 1.0, switched = false, prior = true) where {T}
+    function gaussian(rng, ::Type{T}; scale = 1.0, switched = false) where {T}
         b = GraphBuilder()
         r = copy(rng)
         foreach(v -> variable!(b, v, 2), (:x, :y, :z)); switched && variable!(b, :k, 2)
-        if prior
-            m, P = randn(r, 2), Matrix(1.0I, 2, 2) ./ scale
-            factor!(b, :p, PriorFactor(:x, GaussianBelief(T.(P) * T.(m), T.(P)), identity)); connect!(b, :p, :x, :x)
-        end
+        m, P = randn(r, 2), Matrix(1.0I, 2, 2) ./ scale
+        factor!(b, :p, PriorFactor(:x, GaussianBelief(T.(P) * T.(m), T.(P)), identity)); connect!(b, :p, :x, :x)
         for (i, (u, v)) in enumerate(((:x, :y), (:y, :z), (:x, :z)))
             sw = switched && i == 1
             K = sw ? 2 : 1
@@ -273,7 +273,6 @@ end
         m = only(r.possible)
         @test all_verified(budgeted_infer(g, :x, nt, nt, certified(1e-9; cost = m.cost, memory = m.memory)))
         # a direction that nothing determines has no bound
-        flat = gaussian(Xoshiro(1), Float64; prior = false)
         b = GraphBuilder(); variable!(b, :x, 2); variable!(b, :y, 2)
         factor!(b, :f, Linear{Float64}([1.0 0; 0 1], zeros(2, 1), Matrix(1.0I, 2, 2), false)); connect!(b, :f, :x, :x); connect!(b, :f, :y, :y)
         r = budgeted_infer(build(b), :x, nt, nt, certified(1.0))

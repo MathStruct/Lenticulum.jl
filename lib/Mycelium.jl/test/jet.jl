@@ -176,6 +176,24 @@ end
         @test first(bethe_free_energy(store, g, nt, nt)) isa GradedEnergy
         @test isfinite(first(scalar_free_energy(store, g, nt, nt)))
     end
+    @testset "Budgeted inference (I55)" begin
+        card, scopes = [2, 2, 2], [[1, 2], [2, 3], [3, 1]]
+        logs = [randn(Xoshiro(f), 4) for f in 1:3]
+        t = Mycelium._LogTables(card, scopes, logs)
+        @test_opt target_modules = OWN Mycelium._elimination_order(card, scopes, 1)
+        @test_opt target_modules = OWN Mycelium._eliminate(card, scopes, logs, 1)
+        @test_opt target_modules = OWN Mycelium._cut(t, Mycelium._table_ranges(t))
+        @test_opt target_modules = OWN InferenceBudget(cost = 1, error = 1f-3)
+        b = GraphBuilder()
+        foreach(v -> variable!(b, v, 2), (:x, :y))
+        for f in (:f, :g)
+            factor!(b, f, TableFactor((x = 2, y = 2), [0.0 1.0; 1.0 0.0])); connect!(b, f, :x, :x); connect!(b, f, :y, :y)
+        end
+        g = build(b)
+        @test_call target_modules = OWN inference_methods(g, :x, nt, nt)
+        # `getfield` of an empty parameter tree in `_subtree` (passing.jl), as for the free energies above
+        @test length(JET.get_reports((@report_call target_modules = OWN budgeted_infer(g, :x, nt, nt)))) <= 1
+    end
     @testset "Graph store, construction and edits" begin
         g = chain([2.0])
         gd = chain([2.0]; directed=true)

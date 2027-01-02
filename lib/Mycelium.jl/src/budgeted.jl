@@ -226,7 +226,7 @@ function _budget_problem(g::FactorGraph, query, @nospecialize(ps), @nospecialize
     !isempty(ids) && allunique(ids) || throw(ArgumentError("budgeted inference: give each queried variable once, and at least one"))
     observed = _observed(g, st)
     no(why) = _BudgetProblem(ids, observed, nothing, Int[], why, eps(Float64) / 2, _sweep_cost(g))
-    all(v -> v.space isa Integer && v.space >= 1, g.variables) || return no("a variable has no Int dimension")
+    all(v -> v.space isa Integer && (v.space >= 1)::Bool, g.variables) || return no("a variable has no Int dimension")
     isempty(g.plates) || return no("the graph has plates")
     card = Int[v.space for v in g.variables]
     states = zeros(Int, length(card))
@@ -247,9 +247,12 @@ end
 
 # --- Predicted costs ------------------------------------------------------------------
 
-# The fixed cost of one message, in table entries: a message of a few numbers costs its allocations and
-# its dispatch. Measured by `bench/budgeted_inference.jl`.
-const _MESSAGE_OVERHEAD = 200.0
+# One operation is an entry of a large table read by `:elimination`, about 8 ns on the machine of
+# `bench/budgeted_inference.jl`. The fixed costs in this unit, fitted to that script: of a message (its
+# dispatch and allocations), of summing out one variable, and of one joint state in a cluster, per variable and factor.
+const _MESSAGE_OVERHEAD = 500.0
+const _STEP_OVERHEAD = 60.0
+const _STATE_OVERHEAD = 18.0
 
 # The discrete variables of the graph: those that some factor switches on.
 function _discrete_variables(g::FactorGraph)
@@ -291,32 +294,41 @@ _message_bytes(g::FactorGraph, discrete::Bool) =
 # time. The graph without the kept variable eliminates it last, so `width` covers it.
 function _elimination_order(card::Vector{Int}, scopes0::Vector{Vector{Int}}, keep::Int)
     scopes = copy(scopes0)
-    left = [v for v in unique(reduce(vcat, scopes; init = Int[])) if v != keep]
-    sort!(left)
+    at = [Int[] for _ in card]                       # per variable, its tables
+    for (i, s) in enumerate(scopes), v in s
+        push!(at[v], i)
+    end
+    left = [v for v in eachindex(card) if v != keep && !isempty(at[v])]
+    joined(v) = union!([v], (scopes[i] for i in at[v])...)
+    size = zeros(length(card))                       # of the table that summing out `v` needs
+    for v in left
+        size[v] = _entries(card, joined(v))
+    end
     order = Int[]
-    cost, width = 0.0, 0
+    cost, width, ntables = 0.0, 0, length(scopes)
     held = sum(s -> _entries(card, s), scopes; init = 0.0)
     peak = held
     while !isempty(left)
-        best, bestv, bestS = Inf, 0, Int[]
-        for v in left
-            S = [v]
-            for s in scopes
-                v in s && union!(S, s)
-            end
-            n = _entries(card, S)
-            (bestv == 0 || n < best) && ((best, bestv, bestS) = (n, v, S))
+        v = left[argmin(view(size, left))]
+        S = joined(v)
+        rest = S[2:end]
+        cost += size[v] * (length(at[v]) + 1) + _STEP_OVERHEAD
+        peak = max(peak, held + size[v] + _entries(card, rest))
+        held += _entries(card, rest) - sum(i -> _entries(card, scopes[i]), at[v])
+        width = max(width, length(rest))
+        used = copy(at[v])
+        ntables += 1 - length(used)
+        push!(scopes, rest)
+        for w in S
+            filter!(i -> !(i in used), at[w])
+            w == v || push!(at[w], length(scopes))
         end
-        used = count(s -> bestv in s, scopes)
-        rest = bestS[2:end]
-        cost += best * (used + 1)
-        peak = max(peak, held + best + _entries(card, rest))
-        held += _entries(card, rest) - sum(s -> bestv in s ? _entries(card, s) : 0.0, scopes)
-        width = max(width, length(bestS) - 1)
-        filter!(s -> !(bestv in s), scopes); push!(scopes, rest)
-        filter!(!=(bestv), left); push!(order, bestv)
+        for w in rest
+            w == keep || (size[w] = _entries(card, joined(w)))
+        end
+        filter!(!=(v), left); push!(order, v)
     end
-    cost += card[keep] * (length(scopes) + 1.0)
+    cost += card[keep] * (ntables + 1.0) + _STEP_OVERHEAD
     return order, cost, max(peak, held + card[keep]), width
 end
 
@@ -452,7 +464,7 @@ function _plan_cluster(g::FactorGraph, p::_BudgetProblem, c, why, @nospecialize(
     rows = Float64(sum(F -> size(F.C, 1), forms; init = 0))
     classes = any(_varies, forms) ? A : 1.0
     nd, nf = length(c.discrete), length(forms)
-    cost = A * (2nd + 2nf + length(p.query)) + classes * (2n^3 + rows * n^2) + A * (4n^2 + 2rows * n)
+    cost = _STATE_OVERHEAD * A * (nd + nf + length(p.query)) + classes * (2n^3 + rows * n^2) + A * (4n^2 + 2rows * n)
     memory = 8 * (classes * 4n^2 + A * (3n + nf + 4)) + A * (16nd + 96)
     ok = _applicable("every factor has a cluster form")
     if n == 0 && p.tables !== nothing
@@ -561,7 +573,7 @@ end
 # The logarithms of the unnormalised marginal of `keep`, and the entries read.
 function _eliminate(card::Vector{Int}, scopes0::Vector{Vector{Int}}, logs0::Vector{Vector{Float64}}, keep::Int)
     scopes, logs = copy(scopes0), copy(logs0)
-    ops = 0
+    ops = 0.0
     for v in first(_elimination_order(card, scopes0, keep))
         used = findall(s -> v in s, scopes)
         S = [v]
@@ -574,15 +586,15 @@ function _eliminate(card::Vector{Int}, scopes0::Vector{Vector{Int}}, logs0::Vect
         end
         K = card[v]
         out = [_lse(view(w, (i - 1) * K + 1:i * K)) for i in 1:length(w) ÷ K]
-        ops += length(w)
+        ops += length(w) + _STEP_OVERHEAD
         deleteat!(scopes, used); deleteat!(logs, used)
         push!(scopes, S[2:end]); push!(logs, out)
     end
-    w = zeros(card[keep])
+    last = zeros(card[keep])
     for (s, l) in zip(scopes, logs)
-        ops += _add_table!(w, card, [keep], s, l)
+        ops += _add_table!(last, card, [keep], s, l)
     end
-    return w, ops + length(w)
+    return last, ops + length(last) + _STEP_OVERHEAD
 end
 function _normalised(w)
     z = _lse(w)
@@ -593,8 +605,9 @@ end
 # Per query the marginal and the operations; an observed variable is its point.
 function _by_elimination(p::_BudgetProblem, scopes, logs)
     out, ops = Any[], 0.0
+    card = (p.tables::_LogTables).card
     for q in p.query
-        w, n = _eliminate(p.tables.card, scopes, logs, q)
+        w, n = _eliminate(card, scopes, logs, q)
         b = _normalised(w)
         push!(out, haskey(p.observed, q) ? LenticulumCore.DiracBelief(p.observed[q]) : b); ops += n
     end
@@ -604,7 +617,8 @@ end
 # Each runner returns the marginals, a bound on their error (`Inf` without one), the operations and the
 # check of the bound.
 function _run_elimination(p, plan)
-    out, ops = _by_elimination(p, p.tables.scopes, p.tables.logs)
+    t = p.tables::_LogTables
+    out, ops = _by_elimination(p, t.scopes, t.logs)
     return out, plan.error, ops, property_check(plan, :error_bound)
 end
 
@@ -635,7 +649,7 @@ function _cut_messages(g::FactorGraph, s::MessageStore, p::_BudgetProblem, i::In
 end
 
 function _run_cut(g, p, plan, @nospecialize(ps), @nospecialize(st), sweeps)
-    t = p.tables
+    t = p.tables::_LogTables
     _, report, _, s = infer!(g, flooding_schedule(g), ps, st; maxsweeps = sweeps)
     D0 = _table_ranges(t)
     D = copy(D0)
@@ -791,7 +805,7 @@ function budgeted_infer(g::FactorGraph, query, ps, st, budget::InferenceBudget =
     function run(m::InferenceMethod)
         m.method === :elimination && return _run_elimination(p, m)
         m.method === :tree_messages && return _run_tree(g, p, m, ps, st)
-        m.method === :cluster && return _run_cluster(g, p, c, m, ps)
+        m.method === :cluster && c !== nothing && return _run_cluster(g, p, c, m, ps)
         m.method === :cut_messages && return _run_cut(g, p, m, ps, st, sweeps)
         m.method === :messages && return _run_messages(g, p, ps, st, sweeps)
         return _run_sampling(g, p, m, ps, st, samples, rng)
