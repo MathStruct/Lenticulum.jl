@@ -214,7 +214,9 @@ Vector-return Enzyme split-reverse Jacobians are unsupported (`energy_jacobian`
 throws; use the other backends for Jacobians). Enzyme forward fails in OrdinaryDiffEq callback initialization on the tested
 stack and gets a configuration error at factor/graph entry points.
 `examples/lp002_enzyme_limits.jl` reproduces this and the outer-closure annotation
-boundary. No Enzyme support is claimed for other solver/sensealg combinations.
+boundary (an outer closure over arrays may raise `EnzymeMutabilityException`, depending on
+the closure and the Enzyme version; `function_annotation=Enzyme.Const` or DI constant
+contexts work). No Enzyme support is claimed for other solver/sensealg combinations.
 Arbitrary outer DI calls must enforce these restrictions themselves.
 
 Sensitivity selection leaves inversion labels and reversal semantics unchanged.

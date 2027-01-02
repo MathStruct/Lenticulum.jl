@@ -30,7 +30,7 @@ function errors(a, ref)
     odds = a.prob === nothing ? nothing : worst((p, q) -> abs(logit(clamp(p, 0, 1)) - logit(q)), a.prob, ref.prob)
     return (; mean, sd, logz, prob, odds)
 end
-grade(e) = e <= 1e-6 ? "exact" : e <= 0.1 ? "close" : "wrong"
+grade(e, exact = 1e-6) = e <= exact ? "exact" : e <= 0.1 ? "close" : "wrong"
 oneline(s) = first(replace(s, r"\s+" => " "), 160)
 
 finite(a) = all(x -> x === nothing || all(isfinite, x), (a.mean, a.sd)) && !isinf(a.logz) &&
@@ -39,7 +39,7 @@ finite(a) = all(x -> x === nothing || all(isfinite, x), (a.mean, a.sd)) && !isin
 """
 Run `method()` once and make its row. `ref === nothing` means that the instance has no answer, and a refusal is right.
 """
-function run_row(family, case, seed, method, f, ref)
+function run_row(family, case, seed, method, f, ref; exact = 1e-6)
     base = (; family, case, seed, method, expected = ref === nothing ? "refusal" : "answer")
     log = Warnings(String[])
     local out
@@ -61,7 +61,7 @@ function run_row(family, case, seed, method, f, ref)
     status = a.converged ? "ok" : "not_converged"
     ref === nothing && return (; base..., status, claim, verdict = "wrong", detail = oneline("answered although no answer exists; " * detail))
     e = errors(a, ref)
-    verdict = grade(maximum(x -> x === nothing ? 0.0 : x, (e.mean, e.sd, e.logz, e.prob)))
+    verdict = grade(maximum(x -> x === nothing ? 0.0 : x, (e.mean, e.sd, e.logz, e.prob)), exact)
     return (; base..., status, claim, verdict, err_mean = e.mean, err_sd = e.sd, err_logz = e.logz, err_prob = e.prob, err_logodds = e.odds, detail)
 end
 

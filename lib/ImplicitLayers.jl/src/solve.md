@@ -217,9 +217,10 @@ extensions also raise an error before the solve; load DI, the backend and Forwar
 Pass the backend to `solve_state` as well as the outer derivative.
 
 For Enzyme outer functions that capture arrays, use DI constant contexts (as the tests
-do), or explicitly set `AutoEnzyme(function_annotation=Enzyme.Const)`. Automatic
-closure activity can raise `EnzymeMutabilityException` on this stack; it is outside
-the solve rule. This reproduces with the linear-cell fixture from `test/runtests.jl`:
+do), or explicitly set `AutoEnzyme(function_annotation=Enzyme.Const)`. Without an annotation,
+Enzyme may raise `EnzymeMutabilityException`; which closures it refuses depends on its version
+(see *Outer Enzyme closure boundary* below). It is outside the solve rule. With the linear-cell
+fixture from `test/runtests.jl`:
 
 ```julia
 using Enzyme, ADTypes, DifferentiationInterface, ForwardDiff
@@ -228,7 +229,7 @@ function closure_probe(f, x, ps, st)
     ad = AutoEnzyme()
     loss = θ -> first(solve_state(f, x,
         LenticulumCore._unflatten(θ, off, ps), st; ad))
-    DifferentiationInterface.jacobian(loss, ad, θ) # EnzymeMutabilityException
+    DifferentiationInterface.jacobian(loss, ad, θ) # Enzyme ≤ 0.13.242: EnzymeMutabilityException
 end
 # f = DEQFactor(CELL, (x=2,z=2)); ps, st = LuxCore.setup(Xoshiro(3), f)
 # closure_probe(f, [0.7, -0.3], ps, st)
@@ -428,17 +429,31 @@ forward root work and Jacobi setup; they do not establish a wall-time speedup.
 
 ### Outer Enzyme closure boundary
 
-`examples/lp002_enzyme_limits.jl` reproduces `EnzymeMutabilityException` for a
-DI outer closure capturing arrays, then succeeds with
-`AutoEnzyme(function_annotation=Enzyme.Const)`. The implicit rule runs only after
-Enzyme has selected the outer function's activity. It cannot retroactively
-annotate that closure. Automatically changing arbitrary DI calls would require
-intercepting methods owned by DI/Enzyme, and treating every captured array as
-constant could discard intentionally active closure data. No such global rule
-is installed. Library-owned derivatives already put their callable/context in
-`DI.Constant`; callers of arbitrary outer DI functions must choose annotation
-or explicit constant contexts themselves. This remains an upstream/API boundary,
-with the working explicit annotation tested in `test/lp002_batch_a.jl`.
+Enzyme decides the activity of the outer function before the implicit rule runs, so an outer
+closure over arrays may be refused with `EnzymeMutabilityException`. The rule cannot annotate
+that closure. Changing arbitrary DI calls would mean intercepting methods owned by DI and
+Enzyme, and treating every captured array as constant could discard closure data that is active
+on purpose, so no global rule is installed. Library-owned derivatives put their callable and
+context in `DI.Constant`.
+
+Which closures are refused depends on the Enzyme version (measured 2027-01-02, Julia 1.13.4,
+CPU, DI 0.7.22, ForwardDiff 1.5.1; random `tanh` and linear cells of dimension 1 to 5, 12 seeds,
+plain, Reverse, Forward and runtime-activity `AutoEnzyme()`, each value compared with
+ForwardDiff, the linear cells also with the gradient by hand):
+
+| the closure captures the arrays and differentiates | 0.13.242 | 0.13.244, 0.13.247 |
+|---|---|---|
+| the parameters through `solve_state` (gradient, Jacobian) | refused | right |
+| the observed input through `solve_state` | refused | refused |
+| the parameters through `solve_input` | refused | refused |
+| through a captured buffer that the closure writes first | refused | refused |
+
+No call returned a wrong value on any of the three versions, and
+`function_annotation=Enzyme.Duplicated` was right in every case. A refusal is therefore still
+possible, and `AutoEnzyme(function_annotation=Enzyme.Const)` or DI constant contexts remain the
+way to write an outer closure that works on all versions (only for captured data that carries
+no derivative). `test/lp002_batch_a.jl` accepts a refusal or the right value;
+`examples/lp002_enzyme_limits.jl` prints which of the two the installed version gives.
 
 
 ## Device arrays: LP-002 batch B (2026-10-27)

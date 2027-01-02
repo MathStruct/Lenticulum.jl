@@ -82,6 +82,6 @@ So `all_verified(report)` is `false` in every composition that brings two pieces
 ## 5. First version
 
 Finite tables and Gaussians with a precision matrix. Extended Gaussians, mixtures and learned priors are compared by identity only. Two models that share several variables form a cycle and get `unknown`; one joint interface has to be made one variable by hand.
-Not included: a repair (the report names what to divide out, and does not do it), and a use of the declarations during inference. F64 builds on this.
+Not included: a repair (the report names what to divide out, and does not do it), and a use of the declarations during inference. F64 uses the check on two learned models ([[Exchanging Beliefs Between Frozen Models]] §8).
 
 Related: [[Exchanging Beliefs Between Frozen Models]], [[Messages are Inversions]], [[Everything is a Factor]], [[LP-127 Production readiness and compositional learning]]
