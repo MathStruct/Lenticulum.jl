@@ -127,7 +127,7 @@ It need not go wrong. For $\frac14(\|h\|^2-1-t)^2+t^2h_2^2$ every $t\ne0$ breaks
 What may be used without a further argument is the pairing of the cotangents with perturbations that keep the symmetry: the sum of $\bar\rho$ over coordinates that are rotated into each other, not its entries, and the parameters of a network that is invariant by construction for all their values. A training step on a network that is
 invariant only at its present parameters uses entries that may mean nothing.
 
-**For L36.** An observable derivative needs from the caller (i) the generators, (ii) that the readout is invariant on the whole orbit, (iii) which parameters keep the symmetry. (i) can be refuted at one point. A second representative can refute the result: solve the adjoint at $gz$ as well and compare. If the two differ, there is no derivative that holds on the whole orbit. Agreement is no proof. At a change of
+**For L36** (done as `ObservableDerivative`, [[derivatives]]). An observable derivative needs from the caller (i) the generators, (ii) that the readout is invariant on the whole orbit, (iii) which parameters keep the symmetry. (i) can be refuted at one point. A second representative can refute the result: solve the adjoint at $gz$ as well and compare. If the two differ, there is no derivative that holds on the whole orbit. Agreement is no proof. At a change of
 rank the policy has to be a refusal or a one-sided report.
 
 Related: [[Implicit Differentiation Modulo Latent Symmetries]], [[Latent Variables and Identifiable Answers]], [[Morse-Bott Critical Manifolds]], [[Backpropagation through Implicit Inference]],

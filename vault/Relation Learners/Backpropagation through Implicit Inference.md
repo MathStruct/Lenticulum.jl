@@ -212,7 +212,7 @@ amortised guess.
 **With several valid targets per input** a single start is worse than blind to the other branches: it averages them. The adjoint is exact for a
 fixed start within its basin, but the gradient of the loss expected over random starts has a second part, from the motion of the basins' edges,
 which it does not contain. Differentiating the answer nearest to the target is exact for $\min_k \ell(z_k, y)$ if every branch was found, and
-biased otherwise. Measured, with the size of the bias, in [[branch_exploration]].
+biased otherwise. Measured, with the size of the bias, in [[branch_exploration]]. `implicit_gradient` names these derivatives and refuses where the nearest answer changes ([[derivatives]]).
 
 ## 8. Where AD is needed, and where it is not
 

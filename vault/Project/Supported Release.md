@@ -99,6 +99,7 @@ schedule that each say "supported" need not have been run together.
 | implicit graph adjoint and replay through sweeps | experimental [adjoint] | |
 | DEQ implicit solve, Euler and RK4 flows | experimental [lpar] | |
 | `implicit_pullback` of a diffusion relation | experimental [vd] [l35]; refuses unstable and singular roots [l35] [sing] | |
+| `implicit_gradient`: a branch, an unrolled descent, an expectation over answers or an observable, by name | experimental [l36]; refuses ties of the selection, broken symmetries and folds | |
 | reverse mode through `infer!` with plate, hybrid or grouped schedules | refused [lp114ml] | |
 
 By backend, one fixture per row against finite differences. "passes" is experimental evidence, not support.
@@ -193,7 +194,7 @@ Zygote; a user's environment is not protected).
 **Not run.** Every "untested" cell above: nothing is known about what happens there.
 
 Production items that are still open: model format (O2, Q66), installed-package tests (Q65), implicit gradient
-validation (Q68), derivative policies (L36).
+validation (Q68).
 
 ## Public symbols
 
@@ -307,6 +308,7 @@ version tells Pkg that every release breaks every other one.
 - [semantics] `lib/MyceliumLearning.jl/test/gradient_semantics.jl`
 - [adjoint] `lib/MyceliumLearning.jl/test/graph_adjoint.jl`
 - [l35] `lib/VariationalDiffusion.jl/test/l35_unstable_pullback.jl`
+- [l36] `lib/VariationalDiffusion.jl/test/l36_derivative_policies.jl`
 - [sing] `lib/VariationalDiffusion.jl/test/review_singular.jl`
 - [lp114ml] `lib/MyceliumLearning.jl/test/lp114.jl`
 - [ci] `.github/workflows/CI.yml`
