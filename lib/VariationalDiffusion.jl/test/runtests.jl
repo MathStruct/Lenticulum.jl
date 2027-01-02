@@ -2332,6 +2332,7 @@ include("f56_twisted_products.jl")
 include("f60_likelihood.jl")
 include("q63_report_checks.jl")
 include("l35_unstable_pullback.jl")
+include("q68_implicit_gradients.jl")   # its sweep is in the slow tier (LENTICULUM_SLOW_TESTS)
 
 include("p35_mixture_prox.jl")
 include("q25_state_type.jl")
