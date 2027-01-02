@@ -12,7 +12,7 @@
 > **State on 2026-11-29.** The complexity bug is fixed (I5; §2, re-measured). The untyped store is
 > kept on purpose and costs about 3 % of a sweep on the CPU (Q2). Plates now batch their replicas as
 > message blocks, and every factor runs on device arrays (Q7, Q8, Q20, Q21). On a GPU, though, one
-> message at a time is slower than the CPU (§4). Still open: typed execution plans (I2), threads
+> message at a time is slower than the CPU (§4). Typed execution plans were measured and not adopted (I2, 2027-01-02). Still open: threads
 > (Q10), the chain's parallel scan, grouped kernels outside plates, and batches of graphs. §8 maps
 > each step to its backlog row.
 
@@ -325,7 +325,7 @@ Where each step stands (2026-11-29; rows in the [[Feature Backlog]]):
 | step | state | row |
 |---|---|---|
 | 1. integer-indexed lookup | done | I5 |
-| 2. typed message store | partial: plates hold blocks, each factor's emit plan is typed (Q2); the store and the factor list stay erased by decision, at 3 % of a sweep | I2 |
+| 2. typed message store | partial: plates hold blocks, each factor's emit plan is typed (Q2); the store and the factor list stay erased by decision, at 3 % of a sweep; typed kernels per message were measured and not adopted (`lib/Mycelium.jl/src/passing.md`) | I2 |
 | 3. threaded flooding sweep | open, after the thread-safety audit | Q9, Q10 |
 | 4. associative scan of the chain | done 2026-12-25 ([[chain]]); not timed on a GPU or on several threads | I34 |
 | 5. index-array topology, batched kernels | inside plates, and for linear-Gaussian relations outside them ([[grouped]]); not timed on a GPU | I32, I33, I35, I36 |

@@ -567,6 +567,66 @@ trees out of Zygote's signatures (I30)"; at 121 factors Zygote 13.75 → 1.61 s,
 first call. Zygote of `scalar_free_energy` itself (`bench/zygote_scaling.jl`) is unchanged: 2.5,
 7.4, 25.8 s at 121, 241, 481 factors.
 
+## Typed execution plans, measured and not adopted (I2, 2027-01-02)
+
+I2 asked for plans that group the factors by type and rule and compile one kernel per group. `_EmitPlan` (I18) already types the factor, the rule, the polarity
+and the input names of a message; what was left open are the types of the beliefs. `bench/execution_plan.jl` measures what they are worth, with a prototype
+(`bench/typed_plan/plan.jl`): a kernel per message whose type also holds the belief types it last saw, consecutive kernels of one type behind one function barrier,
+in the schedule's order (a flooding sweep groups all of them). Its messages and residuals equal the library's bit for bit. "Arithmetic alone" computes the same
+messages in typed loops with no store, planning or dispatch. It estimates what is left for a plan to save; it is not a bound, since on the tree of d = 1 to 3 it took longer than the sweep.
+
+Microseconds per message, `julia -t 1 --project=bench bench/execution_plan.jl`, Julia 1.13.4, Xeon at 2.1 GHz in a cloud container, the shortest of 15 sweeps. `master` is `b406c69`:
+
+| graph | messages | `master` | now | typed plan | arithmetic alone | the plan saves | compiling its kernels | sweeps to pay that back |
+|---|---|---|---|---|---|---|---|---|
+| chain, d = 1 | 2396 | 1.86 | 1.20 | 1.19 | 0.39 | 1 % | 1.0 s | 55984 |
+| chain, d = 4 | 2396 | 2.44 | 1.99 | 1.80 | 0.89 | 10 % | the kernels above | |
+| tree, d = 1 to 3 | 2396 | 17.96 | 17.28 | 20.43 | 19.12 | −18 % | 1.1 s | never |
+| grid, d = 2, flooding | 3840 | 2.64 | 2.15 | 1.47 | 0.93 | 32 % | 0.7 s | 267 |
+| tree of three factor types, d = 2 | 2662 | 7.84 | 7.71 | 7.37 | 6.07 | 4 % | 4.2 s | 4669 |
+
+**These times are one run on a shared machine, and they vary far more than first written here (10 %).** Three more runs of the benchmark, the first beside other programs, gave as the
+plan's saving: chain d = 1 11, 8 and −9 %; chain d = 4 6, 9 and −7 %; the tree 6, 32 and 16 %; the flooding grid 49, 31 and 29 %; three factor types 19, 6 and 2 %. Only the
+grid's saving is clear in every run. The sign of the tree's is not settled.
+
+- **The plan was not added.** On a chain or a tree the order of the messages leaves groups of one or two, so each message keeps a dynamic call, and its result is stored
+  untyped as before. Only the flooding sweep has large groups, and there 29 to 49 % goes. The kernels are compiled once per signature and process, 34 for three factor types, and a tree needs one sweep.
+  A plan for flooding sweeps alone could still be worth it where one process runs hundreds of them; the prototype is the start of it.
+- **What needed no plan.** `_emit` and `_step!` returned their results as tuples of untyped values, whose type had to be looked up, with a box per entry. They now write into a
+  `_StepResult`, one per sweep. That saves about 5 allocations and 160 to 190 bytes per message, the same in every run: 28.9 → 24.3 on the chain with d = 1, 40.8 → 35.2 on the grid,
+  157 → 152 with three factor types. In time, `master` (`3f18096`) against this, seven alternating pairs of processes, the shortest: chain d = 1 1.21 → 0.83 µs, chain d = 4 1.68 → 1.42,
+  tree 9.66 → 8.87, grid 1.67 → 1.29, three factor types 5.62 → 6.04. Single pairs went either way, so the gain on small messages is likely, its size uncertain, and there is none to see with three factor types.
+  The messages did not change. The benchmark cannot show that, since both of its stores run the code of its checkout. It was compared separately, in two processes on one machine:
+  the residuals and all messages of the first five sweeps on the five graphs, printed in full, were the same 623510 lines with `master` at `3f18096` and with that commit and this change merged.
+
+**The first call (what was left of I1 here).** The same benchmark timed the first use of a graph with a new structure. `_keypositions`, called by every sweep, was specialised
+on the tree's type and looped over its keys; `propagate!`, `_iterate!`, `infer!` and the constructor of `InferenceProblem` were specialised on it too. `InferenceProblem{G}` no longer has the types of `ps` and `st` as parameters. They are now compiled
+once. Milliseconds of the first call, compilation in brackets; the factor and belief types had been used before:
+
+| graph | factors | `infer!`, `master` | now | warm | free energy, `master` | now | gradient without AD, `master` | now | warm |
+|---|---|---|---|---|---|---|---|---|---|
+| tree | 49 | 200 (199) | 21 (20) | 0.2 | 30 | 1 | 179 (176) | 42 (37) | 3 |
+| tree | 199 | 434 (431) | 21 (19) | 0.7 | 30 | 1 | 464 (453) | 180 (169) | 10 |
+| tree | 449 | 1409 (1401) | 26 (19) | 2.0 | 36 | 3 | 1238 (1219) | 696 (673) | 23 |
+| grid | 280 | 916 (906) | 29 (19) | 5.0 | 36 | 2 | 893 (873) | 699 (680) | 19 |
+| grid | 645 | 3094 (3068) | 45 (20) | 12.8 | 38 | 5 | 3032 (2987) | 2020 (1977) | 43 |
+
+Three alternating pairs against `master` at `3f18096`, grid of 645 factors: `infer!` 3852 to 3979 → 39 to 55 ms, free energy 39 to 55 → 6 to 9 ms, the gradient 4104 to 4388 → 1791 to 2810 ms.
+
+What is left of the gradient's first call is nearly all the constructor of its result, a `NamedTuple` with a key per factor (`--trace-compile`: 1.0 s of 1.1 s at 599 factors).
+
+**What makes a plan stale.** The plans the graph keeps (`g.emit_plans`) hold the factor, the rule, the polarity, the edge numbers and which inputs were informative.
+They hold no parameters, no state and no beliefs, so new numbers need no new plan, and another set of informative inputs is another key. An edit (`edits.md`) builds a new
+`FactorGraph`, which starts without plans.
+
+Tests (`test/emit_plan.jl`): on 12 random graphs, in place in a random order and flooding, three sweeps equal the messages computed from their definition without `step!`,
+bit for bit, with a factor whose message depends on its parameter, inputs, cavity and a counting state; then the same after a factor was replaced under its old name and channels and another
+removed, and with other parameters. And after sequential, flooding and residual runs no compiled signature of any method of the package, the bodies of keyword functions included, names a key of the graph;
+`infer!` reaches a schedule's own `solve` and `init`. The cell is tested where it could be shared by mistake: flooding on several tasks, factors that run an inference inside their message,
+duals, and a sweep that throws in the middle followed by normal ones. With one cell shared by all calls these tests fail.
+
+Not measured: the time with several threads, devices, plates, Julia 1.12.
+
 ## The state tree (2026-11-11)
 
 LP-024 measured the free energy of a Kalman chain at 7.7, 25.8, 102 ms for 601, 1 201, 2 401

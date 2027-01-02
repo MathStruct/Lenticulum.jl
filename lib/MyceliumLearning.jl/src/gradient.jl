@@ -105,7 +105,7 @@ as their iteration budget. Reference
 differences, ForwardDiff and Zygote are supported. [`gradient_semantics`](@ref) says which of these derivatives a call returns. See `graph_adjoint.md` and
 `gradient_couplings.md` for equations, estimator domains, costs and mixed rules.
 """
-function LenticulumCore.free_energy_gradient(s::MessageStore, g::FactorGraph, ps, st;
+function LenticulumCore.free_energy_gradient(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st);
                                             ad = nothing, ε = 1e-6,
                                             schedule = nothing, nsweeps = 1,
                                             rng = nothing, nsamples = nothing, damping = 0.0,
@@ -134,7 +134,7 @@ end
 # forward pass of the free energy. The coupled drivers check what they differentiate instead: the
 # replay its loss, the implicit adjoint the free energy at its converged fixed point (neither reads
 # the beliefs of the store passed in).
-function _check_finite_free_energy(s, g, ps, st)
+function _check_finite_free_energy(s, g, @nospecialize(ps), @nospecialize(st))
     _check_finite(first(LenticulumCore.scalar_free_energy(s, g, ps, st)))
 end
 _check_finite(F) = isfinite(F) ? nothing : throw(ArgumentError(
@@ -150,7 +150,7 @@ end
 
 # The free-energy gradient at the store's beliefs (LP-020): each factor's term differentiated at
 # its fixed belief, tied nodes summed, each times the weight of its plate (L20).
-function _envelope_gradient(s, g, ps, st; ad = nothing, ε = 1e-6)
+function _envelope_gradient(s, g, @nospecialize(ps), @nospecialize(st); ad = nothing, ε = 1e-6)
     keys_ = parameter_keys(g)
     # The groups, the rows and the trees' key positions once, not per key (I5).
     groups, rows, psi, sti = _key_groups(g), _energy_rows(s, g), _indexed(ps), _indexed(st)

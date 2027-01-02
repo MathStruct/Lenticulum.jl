@@ -267,6 +267,23 @@ step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(ps), @nospe
 # still specialise on its own subtree.
 function _step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(ps), @nospecialize(st);
                damping::Real = 0.0, commit::Bool = true)
+    r = _StepResult(st)
+    _step!(r, s, g, t, ps, damping, commit)
+    return r.belief, r.residual, r.state, r.skipped
+end
+
+# Where a step writes its results. None of their types is known to the caller, and a tuple of them would be a new
+# tuple type to look up and a box per entry, on every message (I2; `passing.md`). `state` is the state tree going in and out.
+mutable struct _StepResult
+    belief::Any
+    residual::Any
+    state::Any
+    skipped::Bool
+end
+_StepResult(@nospecialize(st)) = _StepResult(nothing, 0.0, st, false)
+
+function _step!(r::_StepResult, s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(ps), damping::Real, commit::Bool)
+    st = r.state
     0 <= damping < 1 || throw(ArgumentError("damping must be in [0, 1); got $damping"))
     e = g.edges[t.edge]
     if t.kind === :to_factor
@@ -279,7 +296,8 @@ function _step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(p
         if commit
             _put!(s.to_factor, t.edge, belief, s.iteration)
         end
-        return belief, res, st, false
+        r.belief = belief; r.residual = res; r.skipped = false
+        return nothing
     else
         can_emit(g, t.edge) || throw(PolarityError(
             factornode(g, e.factor).name, e.channel,
@@ -305,7 +323,8 @@ function _step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(p
                 @warn "factor :$(fn.name) has no informative inputs when emitting on :$(e.channel); sending TrivialBelief()" maxlog = 1
                 belief = LenticulumCore.TrivialBelief()
             else
-                belief, stf = _emit(plan, s, g, t.edge, psf, stf)
+                _emit!(r, plan, s, g, t.edge, psf, stf)
+                belief, stf = r.belief, r.state
             end
         end
         old = _belief(s.to_variable, t.edge)
@@ -314,8 +333,10 @@ function _step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(p
             # its message (none yet: an uninformative one, not stored).
             @warn "factor :$(fn.name) skipped an expectation-propagation update on :$(e.channel): the cavity \
                    or the tilted belief is not a proper Gaussian; the edge keeps its previous message" maxlog = 1
-            return (old === nothing ? LenticulumCore.TrivialBelief() : old), (old === nothing ? Inf : 0.0),
-                   _writeback(st, fn.params, stf0, stf), true
+            r.belief = old === nothing ? LenticulumCore.TrivialBelief() : old
+            r.residual = old === nothing ? Inf : 0.0
+            r.state = _writeback(st, fn.params, stf0, stf); r.skipped = true
+            return nothing
         end
         if old !== nothing && damping > 0
             belief = damp(belief, old, 1 - damping)
@@ -325,7 +346,8 @@ function _step!(s::MessageStore, g::FactorGraph, t::MessageTask, @nospecialize(p
         if commit
             _put!(s.to_variable, t.edge, belief, s.iteration)
         end
-        return belief, res, _writeback(st, fn.params, stf0, stf), false
+        r.belief = belief; r.residual = res; r.state = _writeback(st, fn.params, stf0, stf); r.skipped = false
+        return nothing
     end
 end
 
@@ -334,7 +356,7 @@ end
 # A belief-propagation message's polarity, its legality (`check_legal`) and the edges its inputs
 # come from depend only on the graph, the edge and the set of informative inputs. The graph and its
 # factors are immutable, so `_EmitPlan` holds them, checked, with the factor, the rule, the
-# polarity and the input names in its type; `_emit` then calls the rule without a dynamic dispatch
+# polarity and the input names in its type; `_emit!` then calls the rule without a dynamic dispatch
 # on any of these. The plans are kept in the graph by (edge, bit mask of the factor's edges with an
 # informative input); a factor with more than 64 edges plans each message afresh. A plan of
 # `nothing` is a message with no informative inputs that the factor does not support
@@ -386,10 +408,12 @@ function _make_plan(g::FactorGraph, fid::Int, ei::Int, chans::Tuple{Vararg{Symbo
     return _EmitPlan{chans}(fn.factor, fn.rule, pol, e.channel, e.variable, edges)
 end
 
-function _emit(plan::_EmitPlan{C}, s::AbstractMessageStore, g::FactorGraph, ei::Int, psf, stf) where {C}
+# The message and the factor's state go into `r`: here their types are known, at the (dynamic) call they are not.
+function _emit!(r::_StepResult, plan::_EmitPlan{C}, s::AbstractMessageStore, g::FactorGraph, ei::Int, psf, stf) where {C}
     inputs = NamedTuple{C}(map(i -> _belief(s.to_factor, i), plan.edges))
     prior = excluded_marginal(s, g, plan.variable, ei)
-    return _rule_message(plan.rule, plan.factor, plan.target, plan.polarity, inputs, prior, psf, stf)
+    r.belief, r.state = _rule_message(plan.rule, plan.factor, plan.target, plan.polarity, inputs, prior, psf, stf)
+    return nothing
 end
 
 _subtree(nt::NamedTuple, name::Symbol) = haskey(nt, name) ? getfield(nt, name) : NamedTuple()
@@ -414,14 +438,23 @@ _writeback(st, name::Symbol, old, new) = new === old ? st : _setsubtree(st, name
 # builds a `Dict` of the tree's key positions once (O(keys)) and reads `getfield(tree, i)` by
 # position. Users still pass and receive `NamedTuple`s; these types never leave the package.
 
-_keypositions(tree::NamedTuple) = (d = Dict{Symbol,Int}(); for (i, k) in enumerate(keys(tree)); d[k] = i; end; d)
+# Compiled once, not per tree: the keys are in the tree's type, so a specialised loop over them was compiled again for every new
+# structure, for longer than any other part of its first sweep (I2; `passing.md`, "Typed execution plans, measured and not adopted").
+function _keypositions(@nospecialize(tree::NamedTuple))
+    names = (typeof(tree)::DataType).parameters[1]::Tuple
+    d = Dict{Symbol,Int}()
+    for i in 1:nfields(names)
+        d[getfield(names, i)::Symbol] = i
+    end
+    return d
+end
 
 # Indexed parameters or state. A functional write returns a new tree.
 struct _IndexedTree
     tree::NamedTuple
     pos::Dict{Symbol,Int}
 end
-_indexed(tree::NamedTuple) = _IndexedTree(tree, _keypositions(tree))
+_indexed(@nospecialize(tree::NamedTuple)) = _IndexedTree(tree, _keypositions(tree))
 _indexed(x) = x                       # `nothing`, or a tree already indexed or buffered
 _stored(d::AbstractDict, name::Symbol) = get(d, name, nothing)   # an optimiser state given as a `Dict` (Mistral's I5 review)
 _slot(t::_IndexedTree, name::Symbol) = get(t.pos, name, 0)
@@ -464,7 +497,7 @@ mutable struct _StateBuffer
     keys::Vector{Symbol}
     vals::Union{Nothing,Vector{Any}}
 end
-_statebuffer(st::NamedTuple) = _StateBuffer(st, _keypositions(st), Symbol[], nothing)
+_statebuffer(@nospecialize(st::NamedTuple)) = _StateBuffer(st, _keypositions(st), Symbol[], nothing)
 _statebuffer(x) = x
 function _stored(b::_StateBuffer, name::Symbol)
     i = get(b.pos, name, 0)
@@ -517,11 +550,12 @@ function sweep!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, @nospe
     s.iteration += 1
     maxres = 0.0
     ps, st = _indexed(ps), _statebuffer(st)
+    r = _StepResult(st)
     for t in tasks(sched)
-        _, res, st = step!(s, g, t, ps, st; damping)
-        maxres = max(maxres, res)
+        _step!(r, s, g, t, ps, damping, true)
+        maxres = max(maxres, r.residual)
     end
-    return maxres, _tree(st)
+    return maxres, _tree(r.state)
 end
 
 # Capture factor state writes from a sweep-start snapshot without changing the state tree.
@@ -535,11 +569,13 @@ _empty_flooding_state(st) = st === nothing ? NamedTuple() : st
 
 function _flooding_serial!(results, skipped, s, g, ts, @nospecialize(ps), @nospecialize(st), damping)
     maxres = 0.0
+    r = _StepResult(st)
     for (i, t) in enumerate(ts)
-        results[i], res, st, skipped[i] = _step!(s, g, t, ps, st; damping, commit = false)
-        maxres = max(maxres, res)
+        _step!(r, s, g, t, ps, damping, false)
+        results[i], skipped[i] = r.belief, r.skipped
+        maxres = max(maxres, r.residual)
     end
-    return maxres, st
+    return maxres, r.state
 end
 
 function _flooding_threaded!(results, skipped, s, g, ts, @nospecialize(ps), @nospecialize(st), damping, scheduler)
@@ -1293,7 +1329,7 @@ function _all_messages_finite(s::MessageStore, g::FactorGraph)
     return true
 end
 
-function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, ps, st;
+function propagate!(s::MessageStore, g::FactorGraph, sched::AbstractSchedule, @nospecialize(ps), @nospecialize(st);
                     maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
                     record = nothing, criterion::Symbol = _default_criterion(sched))
     _check_propagate(tol, rtol, damping, criterion)
@@ -1353,7 +1389,7 @@ end
 
 # The sweeps of `propagate!` until the residual meets the bound: `tol` (absolute), or 1 when `rel`
 # is `(tol, rtol)` and the sweeps report residuals in units of their bounds (`_RELATIVE_TOL`).
-function _iterate!(s, g, sched, ps, st, maxsweeps, tol, rel, damping, record, criterion)
+function _iterate!(s, g, sched, @nospecialize(ps), @nospecialize(st), maxsweeps, tol, rel, damping, record, criterion)
     res = Inf
     margs = criterion === :marginals ? _all_marginals(s, g) : nothing
     quiet = 0           # consecutive sweeps whose residual met the bound (I22)
@@ -1495,7 +1531,7 @@ function _max_pending(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospe
     return _max_pending(s, g, ps, st, damping)
 end
 
-function _max_pending(s::MessageStore, g::FactorGraph, ps, st, damping)
+function _max_pending(s::MessageStore, g::FactorGraph, @nospecialize(ps), @nospecialize(st), damping)
     m = 0.0
     ps, st = _indexed(ps), _statebuffer(st)
     for t in all_tasks(g)
@@ -1515,7 +1551,7 @@ same return value. Reverse-mode replay supports sequential, tree, forward-backwa
 and residual schedules. A plate, hybrid or grouped schedule raises `ArgumentError`. For an envelope
 gradient at converged beliefs use `free_energy_gradient` without a schedule.
 """
-infer!(g::FactorGraph, sched::AbstractSchedule, ps, st; kwargs...) =
+infer!(g::FactorGraph, sched::AbstractSchedule, @nospecialize(ps), @nospecialize(st); kwargs...) =
     solve(InferenceProblem(g, ps, st), sched; kwargs...)
 
 # --- The problem/cache form of inference (Q11c, C8) -------------------------
@@ -1537,12 +1573,16 @@ _forget!(sched::ResidualSchedule, store) = (delete!(sched.memory, store); nothin
 
 Message passing on `g` with parameters `ps` and states `st`, run to a fixed point by a
 schedule: the problem [`init`](@ref) and [`solve!`](@ref) take, with the schedule as the
-algorithm. `solve(InferenceProblem(g, ps, st), sched; kw...)` is [`infer!`](@ref).
+algorithm. `solve(InferenceProblem(g, ps, st), sched; kw...)` is [`infer!`](@ref), which
+therefore reaches a schedule's own method of `solve` or `init`.
 """
-struct InferenceProblem{G,P,S}
+struct InferenceProblem{G}
     g::G
-    ps::P
-    st::S
+    # The trees' types hold the factors' names. As type parameters they made this constructor, `init` and `solve` compile again
+    # for every new structure: a third of a second for the constructor alone at 600 factors (I2).
+    ps
+    st
+    InferenceProblem(g::G, @nospecialize(ps), @nospecialize(st)) where {G} = new{G}(g, ps, st)
 end
 
 """
