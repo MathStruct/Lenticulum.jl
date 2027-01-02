@@ -10,6 +10,7 @@
 # 2. Two relations y = x² and y = c that come to contact as c → 0, behind a chain: where the verdict turns to "unknown", and what the answers do.
 # 3. Exact contact of order k. The observables x and x^k.
 # 4. Time and fill for large graphs.
+# 5. Control: 35 factors whose derivative in a shared state vanishes at the returned state, but not their curvature (from the review of PR 298).
 #   julia bench/observable_gain.jl            (standard library only; LENTICULUM_SMOKE=true: fewer and smaller graphs)
 using LinearAlgebra
 using Printf: @printf
@@ -31,13 +32,16 @@ jacobian(M::Model, w) = M.A + Diagonal(M.β .* cos.(M.B * w)) * M.B
 "|r_i(w + v) - r_i(w) - J_i v| ≤ curvature[i] |v on the states of factor i|²"
 curvature(M::Model) = abs.(M.β) .* vec(sum(abs2, M.B; dims = 2)) ./ 2
 
+"Which states a factor holds, by the model. A derivative can vanish where the curvature does not, so the pattern of the Jacobian at one state is not enough."
+states(M::Model) = (map(!iszero, M.A) + map(!iszero, M.B)) .> 0
+
 """
-    gain(J, c, l)
+    gain(J, c, l, held)
 
 What the returned state says about the observable `c`: the gains `λ`, the defect `η = |c - J'λ|`, a bound `K` of the inverse, and the curvature constants
-`Λ` (of the stacked residual) and `L` (weighted by the gains) from the local ones `l`. `nothing` and a reason if the sparse tests do not decide.
+`Λ` (of the stacked residual) and `L` (weighted by the gains) from the local ones `l`; `held[i, j]` says that factor `i` holds state `j`. `nothing` and a reason if the sparse tests do not decide.
 """
-function gain(J, c, l; steps = 40)
+function gain(J, c, l, held; steps = 40)
     F = lu(J; check = false)
     issuccess(F) || return nothing, :singular
     λ = F' \ c
@@ -56,16 +60,16 @@ function gain(J, c, l; steps = 40)
         τ² = (q * σ)^2
         τ² > 2round || return nothing, :rounding
         issuccess(cholesky(Symmetric(H - τ² * I); check = false)) || continue
-        pattern = map(!iszero, J)
-        Λ = sqrt(maximum(pattern' * (l .^ 2))); L = maximum(pattern' * (abs.(λ) .* l))
+        Λ = sqrt(maximum(held' * (l .^ 2))); L = maximum(held' * (abs.(λ) .* l))
         return (; λ, η = norm(c - J'λ), K = 1 / sqrt(τ² - round), Λ, L, fill = nnz(F)), :ok
     end
     return nothing, :spectrum
 end
 
-"The bound of `certified_bound` for a linear observable, or a reason why there is none. `ρ` is the radius in which answers are covered."
-function certify(J, c, l, δ)
-    g, why = gain(J, c, l)
+"The bound of `certified_bound` for a linear observable, or a reason why there is none. `δ` bounds the three errors of each factor, the model error on the whole
+ball of radius `r` if the existence of an answer is wanted too. `ρ` is the radius in which answers are covered."
+function certify(J, c, l, held, δ)
+    g, why = gain(J, c, l, held)
     g === nothing && return nothing, why
     n = norm(δ); r = 2g.K * n
     4 * g.K^2 * g.Λ * n <= 1 || return nothing, :errors
@@ -125,13 +129,17 @@ function random_graphs()
             s = abs.(residual(M, w) .+ wave(a, φ)(w)[1])
             δ = m .+ a .+ s; J = jacobian(M, w)
             @assert norm(J * ones(n) - (residual(M, w .+ 1e-6) - residual(M, w .- 1e-6)) ./ 2e-6, Inf) < 1e-6
-            cert, reason = certify(J, c, l, δ)
+            cert, reason = certify(J, c, l, states(M), δ)
             push!(why, reason)
             if cert === nothing            # was the refusal needed? The first-order estimate against the worst signs, without a guarantee
                 λ = J' \ c; est = dot(abs.(λ), δ)
                 found = [newton(shifted(M, w, σ .* δ .* sign.(λ)), w) for σ in (1, -1)]
                 fine += all(ws -> ws !== nothing && abs(dot(c, ws - w)) <= 2est, found)
                 continue
+            end
+            for size in (0.01, 1.0)                                      # the constants Λ and L themselves, for random directions
+                v = size * randn(rng, n); ρ = abs.(residual(M, w + v) - residual(M, w) - J * v)
+                norm(ρ) <= cert.Λ * norm(v)^2 + 1e-10 && dot(abs.(cert.λ), ρ) <= cert.L * norm(v)^2 + 1e-10 || (violated += 1)
             end
             D = inv(Matrix(J)); push!(K, cert.K * minimum(svdvals(Matrix(J)))); push!(dλ, norm(D'c - cert.λ) / norm(D'c))
             # true relations: smooth random ones, and constant shifts with the worst signs, both allowed by m
@@ -184,13 +192,14 @@ end
 function towards_contact()
     δ₀ = 1e-4; n = 20
     println("\n2. y = x² and y = c behind a chain of $n factors, each of the two known up to δ = $δ₀, observable x. The answers are ±√c")
-    println("   c        slope at the answer  gain of x   K       4K²Λδ     verdict   bound      true worst error  answers left by the worst shift")
+    println("   c        slope at the answer  gain of x   K       4K²Λδ     verdict   bound      true worst error  answers left by the full shift down")
     for c₀ in (1e-1, 1e-2, 3e-3, 1e-3, 3e-4, 2e-4, 1e-4, 0.0)
-        x = sqrt(c₀); J = contact_jacobian(x, 2, n); c = zeros(n + 2); c[1] = 1
+        x = sqrt(c₀); J = contact_jacobian(x, 2, n); c = zeros(n + 2); c[1] = 1; held = map(!iszero, contact_jacobian(1.0, 2, n))
         l = zeros(n + 2); l[1] = 1.0; δ = zeros(n + 2); δ[1:2] .= δ₀
-        g, why = gain(J, c, l); cert, verdict = certify(J, c, l, δ)
-        up = sqrt(c₀ + 2δ₀) - x; down = c₀ >= 2δ₀ ? x - sqrt(c₀ - 2δ₀) : NaN; left = c₀ > 2δ₀ ? 2 : c₀ == 2δ₀ ? 1 : 0
-        worst = max(up, isnan(down) ? up : down)
+        g, why = gain(J, c, l, held); cert, verdict = certify(J, c, l, held, δ)
+        # the shifts s in [-2δ, 2δ] of c that leave an answer; the error is that of the answer √(c + s), which ends at 0 where the two merge
+        up = sqrt(c₀ + 2δ₀) - x; down = x - sqrt(max(c₀ - 2δ₀, 0.0)); left = c₀ > 2δ₀ ? 2 : c₀ == 2δ₀ ? 1 : 0
+        worst = max(up, down)
         if g === nothing
             @printf("   %.0e  %8.4f             %-8s   %-6s  %-8s  %-8s  %-9s  %.4f            %d\n", c₀, 2x, "-", "-", "-", "unknown", "-", worst, left)
         else
@@ -207,7 +216,7 @@ function at_contact()
     println("   k   verdict    observable x: δ = 1e-2     1e-4       1e-6       1e-8    observable x^k: the same four")
     for k in 1:4
         x = 0.0; J = contact_jacobian(x, k, 5); c = zeros(7); c[1] = 1
-        _, why = gain(J, c, zeros(7)); δs = (1e-2, 1e-4, 1e-6, 1e-8); xs = [δ^(1 / k) for δ in δs]
+        _, why = gain(J, c, zeros(7), map(!iszero, contact_jacobian(1.0, k, 5))); δs = (1e-2, 1e-4, 1e-6, 1e-8); xs = [δ^(1 / k) for δ in δs]
         @printf("   %d   %-8s                %8.1f  %9.1f  %9.1f  %9.1f                 %.2f  %.2f  %.2f  %.2f\n", k, why == :ok ? "known" : "unknown",
                 (xs ./ δs)..., (xs .^ k ./ δs)...)
         @assert (why == :ok) == (k == 1)
@@ -219,10 +228,28 @@ function large()
     println("   kind       n   entries of J  entries of LU   Newton's LU   gain with K   verdict")
     for (kind, sizes) in ((:chain, (10^3, 10^4, 10^5)), (:grid, (32^2, 100^2, 200^2))), n in (SMOKE ? sizes[1:1] : sizes)
         M, w = graph(Xoshiro(n), n, kind; coupling = 0.5); J = jacobian(M, w); c = zeros(n); c[n ÷ 2] = 1; l = curvature(M)
-        lu(J); gain(J, c, l)
-        t1 = @elapsed lu(J); t2 = @elapsed (g, why) = gain(J, c, l)
+        held = states(M); lu(J); gain(J, c, l, held)
+        t1 = @elapsed lu(J); t2 = @elapsed (g, why) = gain(J, c, l, held)
         @printf("   %-6s %7d   %9d   %11s   %.1e       %.1e       %s\n", kind, n, nnz(J), g === nothing ? "-" : string(g.fill), t1, t2, why)
     end
 end
 
-random_graphs(); towards_contact(); at_contact(); large()
+function vanishing_derivatives()
+    n = 36
+    println("\n5. x_i + sin y - 1 = 0 for $(n - 1) factors and y = π/2, at the answer: no derivative in y. Error e in the last factor, observable Σ x_i")
+    println("   e       verdict   bound     true error  bound if the states are read off the Jacobian")
+    A = sparse([1:n; 1:n-1], [1:n; fill(n, n - 1)], [ones(n); fill(-cos(π / 2), n - 1)], n, n)      # cancels the rounding of cos(π/2): exact zeros
+    M = Model(A, sparse(1:n-1, fill(n, n - 1), ones(n - 1), n, n), [ones(n - 1); 0.0], zeros(n))
+    w = [zeros(n - 1); π / 2]; M = Model(M.A, M.B, M.β, residual(M, w)); J = jacobian(M, w); l = curvature(M)
+    @assert all(iszero, J[1:n-1, n]) && all(states(M)[1:n-1, n])
+    c = [ones(n - 1); 0.0]
+    for e in (0.1, 0.05, 0.01)
+        δ = [zeros(n - 1); e]; cert, _ = certify(J, c, l, states(M), δ); wrong, _ = certify(J, c, l, map(!iszero, J), δ)
+        err = maximum(abs(dot(c, newton(shifted(M, w, s .* δ), w) - w)) for s in (1, -1))
+        @printf("   %.2f    %-8s  %-8s  %.4f      %.4f\n", e, cert === nothing ? "unknown" : "known", cert === nothing ? "-" : string(round(cert.bound; digits = 4)), err, wrong.bound)
+        @assert wrong.bound < err && (cert === nothing || err <= cert.bound)
+        @assert (cert === nothing) == (e == 0.1)
+    end
+end
+
+random_graphs(); towards_contact(); at_contact(); large(); vanishing_derivatives()

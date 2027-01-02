@@ -1,7 +1,7 @@
 #overview #theorem
 
-> How far off is an observable of a composed graph when every factor is slightly wrong? Where the relations meet transversally, each factor has a gain, and one sparse transposed solve computes it (backlog V126).
-> At contact of order $k\ge2$ no gain exists for a coordinate, and at even contact the answer itself can vanish. Between the two the estimator says "unknown". Each statement below is marked as proved in Lean, argued by hand, measured or expected.
+> How far off is an observable of a composed graph when every factor is slightly wrong? Where the relations meet transversally in an isolated answer, each factor has a gain, and one sparse transposed solve computes it (backlog V126).
+> At contact of order $k\ge2$ no gain exists for a coordinate, though one can for a flatter observable, and at even contact the answer itself can vanish. Between the two the estimator says "unknown". Each statement below is marked as proved in Lean, argued by hand, measured or expected.
 
 > Sources: original to this vault; the contact bound is [[Relation and Clock Experiments#^prop-contact|F21]], the certificate for linear readouts [[RQ-021 Observable Stability with Latent Variables#^prop-append|RQ-021]]. No literature was searched for this note. Code: `lean/Lenticulum/ObservableGain.lean`, `lean/Lenticulum/ApproximateContact.lean`, `bench/observable_gain.jl`.
 
@@ -40,11 +40,11 @@ Let $A_i$ be the derivative of $M_i$ at $w$ and $C$ that of the observable $h$. 
 
 **Proved in Lean** (`certified_bound`; with separate sums for the three errors `observable_error`, and with signs `observable_signed`). It bounds the answers within $\rho$. It does not say that there is one.
 
-**Two relations.** Let $r_1,r_2$ be residuals on a shared state with the derivatives $A_1,A_2$ at a common point $w_0$, each onto. The relations are *transversal* there if $\ker A_1+\ker A_2$ is the whole space, and the answer is
+**Two relations.** Let $r_1,r_2$ be residuals on a shared state, continuously differentiable near a common point $w_0$, with the derivatives $A_1,A_2$ there, each onto. (Lean asks for a little less, a *strict* derivative at $w_0$. A derivative at $w_0$ alone is not enough: $x+x^2\sin(1/x^2)$ has the derivative 1 at 0 and no gain near it.) The relations are *transversal* there if $\ker A_1+\ker A_2$ is the whole space, and the answer is
 *isolated to first order* if $\ker A_1\cap\ker A_2=0$. **Proved in Lean**, in finite dimensions:
 
 - Transversality means that $(A_1,A_2)$ is onto (`transversal_iff`), isolation that it is injective (`isolated_iff`). With as many equations as unknowns they agree (`isolated_iff_transversal`).
-- If the answer is isolated to first order, there are $W_1,W_2$ such that for every $\varepsilon>0$ all $w,w'$ close to $w_0$ satisfy (`composition_gain`)
+- If the answer is isolated to first order and $h$ is continuously differentiable near $w_0$, there are $W_1,W_2$ such that for every $\varepsilon>0$ all $w,w'$ close to $w_0$ satisfy (`composition_gain`)
 
 $$
 \|h(w)-h(w')\|\le(\|W_1\|+\varepsilon)\|r_1(w)-r_1(w')\|+(\|W_2\|+\varepsilon)\|r_2(w)-r_2(w')\| .
@@ -52,6 +52,7 @@ $$
 
 - For the stacked residual with an invertible derivative $A$ the constant is right: the gain is $\|CA^{-1}\|$, and no smaller number will do (`local_gain_le`, `le_local_gain`).
 - A linear observable has a certificate exactly if it is constant along $\ker A_1\cap\ker A_2$ (`exists_certificate_iff`). So an observable can have a first-order gain where the state is not determined. The nonlinear bounds above do need the state.
+- Transversality alone does not give every observable a gain: $r_1=x$ and $r_2=y$ in three dimensions are transversal and say nothing about $h=z$.
 - If the relations are transversal, small constant shifts of both residuals leave an answer nearby (`answers_persist`).
 
 **Two readings of the gain.** Both **proved in Lean**:
@@ -65,9 +66,11 @@ $$
 **Proved in Lean** (`exists_answer`): if the *true* relations differ from an invertible linearisation $A$ by a map with the Lipschitz constant $c$ on the ball of radius $\rho$ around $w$, $K$ bounds $A^{-1}$, $Kc<1$ and
 $K\|F(w)\|\le(1-Kc)\rho$, there is exactly one true answer in the ball. This asks for closeness of derivatives, which an error bound on values does not give.
 
-**Hand argument**, with values only: let the state space have finite dimension, $A$ be square, and the true relations be continuous, with model errors of at most $m_i$ on the whole ball of radius $r=2K\delta$ about $w$ and the bound $\Lambda$ there. If
+**Hand argument**, with values only: let the state space have finite dimension, $A$ be square, and the true relations be continuous, on the whole ball of radius $r=2K\delta$ about $w$. Here $\delta_i$ has to be more than in
+§2: a bound of the model error $\|M_i(x)-F_i(x)\|$ at *every* $x$ of that ball, plus the inference and the solver error. $\Lambda$ has to hold on the ball too. If
 $4K^2\Lambda\delta\le1$, the ball contains a true answer. For the map $T(x)=w-A^{-1}(F(x)-A(x-w))$ has its fixed points at the answers. The bracket is the sum of the model error at $x$, of $M(w)$ and of the
-linearisation error, so its norm is at most $\delta+\Lambda r^2$, and $\|T(x)-w\|\le K(\delta+\Lambda r^2)\le2K\delta=r$. $T$ maps the ball into itself and Brouwer's theorem gives a fixed point. It need not be the only one. Mathlib,
+linearisation error, so its norm is at most $\delta+\Lambda r^2$, and $\|T(x)-w\|\le K(\delta+\Lambda r^2)\le2K\delta=r$. $T$ maps the ball into itself and Brouwer's theorem gives a fixed point. It need not be the only one. With the model error
+known at one point only the conclusion is false: $M=N=x$ near 0, bent to $M(1)=0$, and $F=1-x$ agree at the answer $x=1$, and with $w=0$, $\delta=0.1$ the ball of radius $0.2$ has no answer. Mathlib,
 in the version used here, has no Brouwer theorem that a search for the name finds.
 
 ## 4. Contact of order $k$
@@ -96,7 +99,7 @@ For scalar factors, a linear observable $c^\top w$ and the sparse Jacobian $J$ o
 
 1. Factorise $J$. One transposed solve $J^\top\lambda=c$ gives all gains $|\lambda_i|$ at once, and $\eta=\|c-J^\top\lambda\|$ is computed, not assumed.
 2. Estimate $\sigma_{\min}(J)$ by inverse iteration. This is always too large. Therefore take a smaller $\tau$ and test whether $J^\top J-\tau^2I$ has a Cholesky factorisation. If so, $K=1/\tau$ is a bound (`sq_mul_le_of_gram`, Lean).
-3. If factor $i$ has $|\rho_i|\le l_i\|v_i\|^2$ on its own states $v_i$, then with the maximum over the states $j$ and the sums over the factors that hold $j$ (**hand argument**: $\|v_i\|\le\|v\|$, and exchange the sums)
+3. If factor $i$ has $|\rho_i|\le l_i\|v_i\|^2$ on its own states $v_i$, then with the maximum over the states $j$ and the sums over the factors that hold $j$, that is, whose *model* contains $j$, also where the derivative in $j$ vanishes at $w$ (**hand argument**: $\|v_i\|\le\|v\|$, and exchange the sums)
 
 $$
 \Lambda=\max_j\Big(\sum_{i\ni j}l_i^2\Big)^{1/2},\qquad L=\max_j\sum_{i\ni j}|\lambda_i|\,l_i .
@@ -133,16 +136,29 @@ row; one of the grids with $n=400$ and $\epsilon=10^{-2}$ was skipped, since New
 
 **Towards contact.** $y=x^2$ and $y=c$, each known up to $\delta=10^{-4}$, behind a chain of 20 factors; the observable is $x$.
 
-| $c$ | gain | $4K^2\Lambda\delta$ | bound | worst error | answers left by the worst shift |
+The worst error is taken over all shifts that leave an answer, for the answer $+\sqrt c$.
+
+| $c$ | gain | $4K^2\Lambda\delta$ | bound | worst error | answers left by the full shift down |
 |---|---|---|---|---|---|
 | $10^{-2}$ | 5.0 | 0.08 | 1.06e-3 | 1.0e-3 | 2 |
 | $10^{-3}$ | 15.8 | 0.76 | 4.9e-3 | 3.3e-3 | 2 |
 | $3\cdot10^{-4}$ | 28.9 | 2.5 | unknown | 7.3e-3 | 2 |
 | $2\cdot10^{-4}$ | 35.4 | 3.7 | unknown | 1.4e-2 | 1 |
-| $10^{-4}$ | 50.0 | 7.4 | unknown | 7.3e-3, upwards only | 0 |
+| $10^{-4}$ | 50.0 | 7.4 | unknown | 1.0e-2, at half the shift down | 0 |
 | 0 | none | – | unknown | 1.4e-2, upwards only | 0 |
 
 The verdict changes before answers are lost. At exact contact of order 2, 3 and 4 the Jacobian is singular and the verdict is "unknown" for both $x$ and $x^k$, although $x^k$ keeps the gain 1: the estimator sees first derivatives only.
+
+**A vanishing derivative** (found by the review of PR 298). 35 factors $x_i+\sin y-1$ and $y-\pi/2$, at the answer, where no factor $x_i$ has a derivative in $y$; the observable is $\sum_ix_i$, and the last factor is wrong by $e$. The first version
+of the script read the states of a factor off the Jacobian and lost the curvature in $y$.
+
+| $e$ | true error | bound, states from the model | bound, states from the Jacobian |
+|---|---|---|---|
+| 0.1 | 0.1749 | unknown | 0.0222, wrong |
+| 0.05 | 0.0437 | 0.1939 | 0.0055, wrong |
+| 0.01 | 0.0017 | 0.0078 | 0.0002, wrong |
+
+The script keeps this as a control, and tests $\Lambda$ and $L$ on the random graphs against the linearisation errors of random steps. The graphs of the first table have no vanishing derivative, and their numbers did not change.
 
 **Cost.** The gain with $K$ takes about as long as one to four factorisations of $J$: 0.2 s for a chain with $10^5$ states and 0.3 s for a grid with $4\cdot10^4$, a few runs on a shared machine.
 
