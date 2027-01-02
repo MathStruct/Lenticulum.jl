@@ -349,7 +349,7 @@ end
 # event (`budgeted.md`, "Rounding"; the theorem for merged messages with factors close to 1).
 _log_range(t::_LogTables) = sum(l -> maximum(x -> isfinite(x) ? abs(x) : 0.0, l; init = 0.0), t.logs; init = 0.0) +
     sum(k -> log(float(k)), t.card; init = 0.0)
-_rounding(unit, range, terms) = 2unit * (1 + range) * terms
+_log_rounding(unit, range, terms) = 2unit * (1 + range) * terms
 _elimination_terms(t::_LogTables) = length(t.scopes) + 8.0length(t.card) + sum(t.card; init = 0)
 _message_terms(g::FactorGraph, t::_LogTables) =
     sum(s -> (length(s) + 1) * (_entries(t.card, s) + length(s) + 8), t.scopes; init = 0.0) +
@@ -402,18 +402,18 @@ _inapplicable(m::Symbol, why) = InferenceMethod(m, Inf, Inf, Inf, -1, PropertyCh
 _applicable(why) = _check(:applicable, :verified, :graph_audit, why; evidence = :graph_structure)
 
 const _NEEDS_RUN = "the bound is computed by running the method"
-const _ROUNDING = "first-order bound on the accumulated rounding of the logarithms (budgeted.md, \"Rounding\")"
+const _LOG_ROUNDING = "first-order bound on the accumulated rounding of the logarithms (budgeted.md, \"Rounding\")"
 
 _exact_bound(err, why) = PropertyCheck[
     _check(:exact, :verified, :exact_computation, why; evidence = :graph_structure),
-    _check(:error_bound, :verified, :rounding, "exact up to rounding"; tolerance = err, evidence = :tables, assumptions = _ROUNDING)]
+    _check(:error_bound, :verified, :rounding, "exact up to rounding"; tolerance = err, evidence = :tables, assumptions = _LOG_ROUNDING)]
 
 function _plan_elimination(p::_BudgetProblem)
     t = p.tables
     t === nothing && return _inapplicable(:elimination, p.why)
     cost, memory, width = _elimination_cost(t, t.scopes, p.query)
     memory < 2.0^62 || return _inapplicable(:elimination, "the largest table has more entries than can be addressed")
-    err = _rounding(p.unit, _log_range(t), _elimination_terms(t))
+    err = _log_rounding(p.unit, _log_range(t), _elimination_terms(t))
     return InferenceMethod(:elimination, cost, memory, err, width,
         [_applicable("every factor is a table over discrete variables"); _exact_bound(err, "variables are summed out of the product of the tables")])
 end
@@ -428,11 +428,11 @@ function _plan_tree(g::FactorGraph, p::_BudgetProblem)
     if p.tables === nothing
         memory = isfinite(p.messages) ? _message_bytes(g, false) : Inf
         return InferenceMethod(:tree_messages, p.messages, memory, Inf, -1, PropertyCheck[ok,
-            _check(:exact, :unknown, :exact_messages_audit, "decided by the run: a mixture that a factor collapses is not exact"),
-            _check(:error_bound, :unknown, :none, "no bound on the rounding of these messages is known")])
+            _check(:exact, :unknown, :exact_messages_audit, "decided by the run: a collapsed mixture, or digits lost to rounding, are not exact"),
+            _check(:error_bound, :unknown, :none, "the rounding of these messages is estimated by the run, not bounded")])
     end
     t = p.tables
-    err = _rounding(p.unit, 2_log_range(t), _message_terms(g, t))
+    err = _log_rounding(p.unit, 2_log_range(t), _message_terms(g, t))
     memory = _message_bytes(g, true) + 8 * sum(length, t.logs; init = 0)
     return InferenceMethod(:tree_messages, p.messages, memory, err, -1, [ok; _exact_bound(err, "two sweeps over a tree of tables")])
 end
@@ -468,7 +468,7 @@ function _plan_cluster(g::FactorGraph, p::_BudgetProblem, c, why, @nospecialize(
     memory = 8 * (classes * 4n^2 + A * (3n + nf + 4)) + A * (16nd + 96)
     ok = _applicable("every factor has a cluster form")
     if n == 0 && p.tables !== nothing
-        err = _rounding(p.unit, _log_range(p.tables), nf + 8.0 + 3A)
+        err = _log_rounding(p.unit, _log_range(p.tables), nf + 8.0 + 3A)
         return InferenceMethod(:cluster, cost, memory, err, -1, [ok; _exact_bound(err, "the joint states are enumerated")])
     end
     return InferenceMethod(:cluster, cost, memory, Inf, -1, PropertyCheck[ok,
@@ -484,12 +484,12 @@ function _plan_cut(g::FactorGraph, p::_BudgetProblem, sweeps::Int)
     isempty(cut) && return _inapplicable(:cut_messages, "without the observed variables the graph has no loop")
     isfinite(ΣD) || return _inapplicable(:cut_messages, "a factor that has to be cut has an entry of probability zero")
     cost, memory, _ = _elimination_cost(t, _cut_scopes(t, cut), p.query)
-    err = tanh(ΣD / 4) + _rounding(p.unit, 3_log_range(t), _elimination_terms(t) + sum(length, t.scopes; init = 0))
+    err = tanh(ΣD / 4) + _log_rounding(p.unit, 3_log_range(t), _elimination_terms(t) + sum(length, t.scopes; init = 0))
     return InferenceMethod(:cut_messages, cost + sweeps * p.messages + 2sum(length, t.logs; init = 0), memory + _message_bytes(g, true), err, -1, PropertyCheck[
         _applicable("$(length(cut)) positive factors are cut, and the others form a forest"),
         _check(:exact, :violated, :cut_loops, "the cut factors are replaced by messages"; evidence = :graph_structure),
         _check(:error_bound, :verified, :cut_bound, "from the ranges of the cut factors; the messages can only lower it";
-               tolerance = err, evidence = :tables, assumptions = "Errors of Approximate Elimination, theorem for cut loops, part 1; $_ROUNDING")])
+               tolerance = err, evidence = :tables, assumptions = "Errors of Approximate Elimination, theorem for cut loops, part 1; $_LOG_ROUNDING")])
 end
 
 const _NO_CERTIFICATE = "that a schedule converges says nothing about the error of its marginals"
@@ -625,7 +625,10 @@ end
 function _run_tree(g, p, plan, @nospecialize(ps), @nospecialize(st))
     m, report, _, _ = infer!(g, tree_schedule(g), ps, st)
     out = Any[m[g.variables[q].name] for q in p.query]
-    report.exact && return out, plan.error, p.messages, property_check(plan, :error_bound)
+    # On tables the plan has checked that the tree is exact, and has a bound on the rounding; what the run adds
+    # is that the sweep was the fixed point. `report.exact` is an estimate of the rounding, which does not read observed states.
+    ok = p.tables === nothing ? report.exact : property_status(report, :fixed_point) === :verified
+    ok && return out, plan.error, p.messages, property_check(plan, :error_bound)
     return out, Inf, p.messages, _check(:error_bound, :unknown, :none, report.reason)
 end
 
@@ -670,7 +673,7 @@ function _run_cut(g, p, plan, @nospecialize(ps), @nospecialize(st), sweeps)
     for f in cut
         append!(logs, us[f])
     end
-    rounding = _rounding(p.unit, 3_log_range(t), _elimination_terms(t) + sum(length, t.scopes; init = 0))
+    rounding = _log_rounding(p.unit, 3_log_range(t), _elimination_terms(t) + sum(length, t.scopes; init = 0))
     err = tanh(total(cut) / 4) + rounding
     out, ops = _by_elimination(p, _cut_scopes(t, cut), logs)
     check = _check(:error_bound, :verified, :cut_bound, "$(length(cut)) factors cut with the messages of $(report.sweeps) sweeps";
@@ -776,6 +779,12 @@ function _refusal_check(m::InferenceMethod, b::InferenceBudget, ran::Dict{Symbol
     return _check(m.method, :unknown, bound.method, bound.reason; evidence = bound.evidence)
 end
 
+# A method that ran and failed is not named again.
+function _refuse(budget, ms, sufficient, possible, ran::Dict{Symbol,Float64}, all_)
+    would = InferenceMethod[m for m in sufficient if !haskey(ran, m.method)]
+    return InferenceRefusal(budget, [_refusal_check(m, budget, ran) for m in ms], _smallest_budgets(would), possible, all_)
+end
+
 """
     budgeted_infer(g, query, ps, st, budget::InferenceBudget = InferenceBudget();
                    methods = nothing, sweeps = 50, samples = 1000, rng) -> InferenceAnswer or InferenceRefusal
@@ -819,8 +828,13 @@ function budgeted_infer(g::FactorGraph, query, ps, st, budget::InferenceBudget =
     end
     good = InferenceMethod[m for m in ms if _usable(m) && m.error <= budget.error && isfinite(m.cost)]
     fitting = _smallest_budgets(InferenceMethod[m for m in good if _fits(m, budget)])
-    isempty(fitting) || return answer(first(fitting), run(first(fitting)))
     ran = Dict{Symbol,Float64}()
+    if !isempty(fitting)
+        m = first(fitting)
+        r = run(m)
+        r[2] <= budget.error || !budget.certified || return _refuse(budget, ms, good, InferenceMethod[], Dict(m.method => r[2]), all_)
+        return answer(m, r)
+    end
     later = InferenceMethod[m for m in ms if _usable(m) && !(m in good) && _bound_by_run(m, p.tables !== nothing)]
     if budget.certified
         for m in later
@@ -836,5 +850,5 @@ function budgeted_infer(g::FactorGraph, query, ps, st, budget::InferenceBudget =
     end
     possible = budget.certified ? InferenceMethod[m for m in later if !haskey(ran, m.method)] : InferenceMethod[]
     sufficient = budget.certified ? good : InferenceMethod[m for m in ms if _usable(m) && isfinite(m.cost)]
-    return InferenceRefusal(budget, [_refusal_check(m, budget, ran) for m in ms], _smallest_budgets(sufficient), possible, all_)
+    return _refuse(budget, ms, sufficient, possible, ran, all_)
 end

@@ -103,7 +103,7 @@ So messages make the bound much better than the tables alone, and it stays far a
 
 ## What it does not do
 
-- **A tree with continuous variables is not certified.** Its messages are exact in exact arithmetic, but no bound on their rounding is known here. Only `:cluster` certifies, at a cost of $n^3$.
+- **A tree with continuous variables is not certified.** Its messages are exact in exact arithmetic, but [[rounding]] only estimates what they lose to rounding, and an estimate is no certificate. Only `:cluster` certifies, at a cost of $n^3$.
 - **Clusters of parts of the graph**, which leave a tree, are not tried; neither are loop corrections, other elimination orders, or an elimination that shares work between queries.
 - Graphs with both discrete and continuous variables have no cost for messages (`Inf`), because mixtures can grow. Only a budget without a limit admits them.
 - Sampling runs on tables without zeros only.
