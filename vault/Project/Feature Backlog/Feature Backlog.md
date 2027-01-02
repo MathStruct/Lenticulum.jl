@@ -28,7 +28,7 @@ moves to the done note with its id, and a new row takes the next free number of 
 | Correctness | Q71 `Float32` splitting, Q70 silent gradient errors (#314), Q68 human review | F60 sampled messages after the affected regimes are safe |
 | CPU release | Q64 supported combinations (proposed, waits for Daniel), O2 portable nodes (#302) | Q65 installed-package tests, Q66 restart and migration (#323) |
 | Execution | I1 and I2 (LO-31), I33 batched factorisations (Lenticulum Arch). | I53 plans, I35 grouped kernels and Q6 adjoints. The rest of I10. |
-| Compositional learning | L36 derivatives (#318), I55 method selection (LO-38), the rest of T4 (LO-27). | F64 frozen models (#322), F63 switching (#317), F76 conditional mass, F77–F80 symmetry of answers |
+| Compositional learning | L36 derivatives (#318), I55 method selection (LO-38), the rest of T4. | F64 frozen models (#322), F76 conditional mass, F77–F80 symmetry of answers |
 | External validation | T6 streaming estimation (#319), then T5 physical inverse problems | Q67 hardware checks before claiming device support. L38 tests acceleration against fixed solvers. |
 
 Keep O2 for persistence. Defer the out-of-core engine, Q16 Sophia compilation, new games, broad structure search, sandpiles and the F9 baseline. Prioritize proofs tied to an inference claim and benchmark existing learners before adding more variants.

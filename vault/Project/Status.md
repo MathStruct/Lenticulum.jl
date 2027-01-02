@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], [[Refactor 2026-11]], `AGENTS.md`
 
-**2027-01-02.** The cloud leads and goes on with new tasks until the weekly allowance is used up (Daniel). Merged today: F61, F62, I32, I56, the first step of I10, Q59, the tests of Q68, and V125 to V130 ([[Backlog Done 2027-01]]). Open as pull requests: LP-130 (nearly noiseless trees called exact), Q69 and Q70 (silent gradient errors), O2 and Q66 (models in files), L36, F63, F64, T6 and a correction of `ResidualSchedule`, which reported a convergence that did not happen.
+**2027-01-02.** The cloud leads and goes on with new tasks until the weekly allowance is used up (Daniel). Merged today: F61, F62, I32, I56, the first step of I10, Q59, the tests of Q68, and V125 to V130 ([[Backlog Done 2027-01]]). Also LP-130 (nearly noiseless trees called exact), Q62 and F63. Open as pull requests: Q69 and Q70 (silent gradient errors), O2 and Q66 (models in files), L36, F64, T6 and a correction of `ResidualSchedule`, which reported a convergence that did not happen.
 What each needs, and what is next: [[Status Orchestrator]], "Running now".
 
 **Proposed on 2026-12-29.** [[Backlog F Families]] F65–F69 place finite-field factors in an optional Mycelium package, `FiniteFieldFactors.jl`. FiniteFields R67–R68 supply reference cases and rule learners. Implementation awaits approval.

@@ -93,25 +93,24 @@ Merged: [[Backlog Done 2027-01]]. Open:
 
 | pull request | class | what is missing |
 |---|---|---|
-| #312, LP-130 (LO-15) | A | green checks |
-| #309, Q62 (Codex) | C | green checks; four sentences of `L-023-309.md` afterwards |
-| #321, the Enzyme test (LO-37); then #302, O2 (LO-19) | B, A | green checks; #302 fails only on that test |
+| #321, the Enzyme test (LO-37); then #302, O2 (LO-19) | B, A | #302: a full disk must not replace a good file (`L-025-323.md`, 1) |
 | #314, Q70, with #313, Q69, inside (LO-28) | A | one line (`L-022-314-third.md`), then green checks. Do not merge #313 by itself |
 | #318, L36, contains #314 (LO-32) | A | the corrections of `L-023-318.md`, a short second look |
 | #320, a skipped update in `ResidualSchedule` (LO-26) | A | `:fixed_point` unknown while an update is skipped (Daniel, 2027-01-02; the thorough part is I60), then a review (L-025) |
-| #323, Q66, contains #302 (LO-34) | A | a review (L-025) |
-| #317, F63 (LO-33); #319, T6 (LO-36) | B | the corrections of `L-023-317.md` and `-319.md` |
+| #323, Q66, contains #302 (LO-34) | A | the corrections of `L-025-323.md`, a failing test |
+| #319, T6 (LO-36) | B | the corrections of `L-023-319.md` |
+| #325, T4, second part (LO-27) | B | green checks |
 | #322, F64 (LO-35) | B | green checks |
 | #308, the Chinese pages (vibe) | C | the last pages and the sample by Lenticulum Arch |
 
-Sessions have the tag `lenticulum-lo`; archive each when its pull request is merged. At work beside those of the table: LO-31 (I2 with I1), LO-37 (Q72), LO-38 (I55), LO-27 (T4, second part), LO-39 (corrections of the experiments read by vibe), LO-18 (corrections to #304).
+Sessions have the tag `lenticulum-lo`; archive each when its pull request is merged. At work beside those of the table: LO-31 (I2 with I1), LO-15 (Q71 and `Float32` trees), LO-37 (Q72), LO-38 (I55), LO-39 (corrections of the experiments read by vibe), LO-18 (corrections to #304).
 
 The done lines are in the texts of the pull requests; move them to the month's done note after the merge, and take the rows out of the order and the graph in the index.
 A 5-hour limit stops all sessions at once: afterwards send each stopped one a message to go on.
 
 About nine cloud sessions can run at once. A session created beyond that, or a message to a further one, is kept: when another has ended, send one short message to start; do not create it again.
 
-Next: Q71 (LO-15, after #312), the findings `L-001.md` and `L-023-297.md`, I53 (after LO-31), T5, L38, F76, F77 and F80 (after #309), Q73, Q65 (after Daniel's decisions on Q64).
+Next: the findings `L-001.md` and `L-023-297.md`, I53 (after LO-31), T5, L38, F76, F77 and F80, Q73, Q65 (after Daniel's decisions on Q64).
 
 What worked before: open the pull request as soon as the changed packages pass; a second short review of the corrections; one merge into `master` at a time. The batch of 2026-12-27 is in [[Backlog Done 2026-12]].
 A cloud session can push to the registry, but not a tag or a GitHub release (403): Daniel publishes those.
