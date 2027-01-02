@@ -32,6 +32,8 @@
 "PlateSchedule.plans" = "per group `nothing` or a `_GroupPlan{F}` typed by the group's factor type; one dynamic call per group per sweep"
 "PlateBuilder.signature" = "construction: the template record a replica is checked against"
 "SampleBuffer.entries" = "a sampler's record of named tuples whose types come from the first sample's energies; read by the queries, not by a sweep"
+"InferenceProblem.ps" = "its type holds the factors' names, so a type parameter compiled `init` and `solve` again per structure; read once per solve (I2)"
+"InferenceProblem.st" = "as `ps`"
 "InferenceCache.ps" = "`reinit!` replaces the parameters with any tree; `solve!` passes them to `propagate!`, one dynamic call per solve"
 "InferenceCache.st" = "as `ps`"
 "InferenceCache.record" = "a user callback or `nothing`; passed to `propagate!`, as `ps`"

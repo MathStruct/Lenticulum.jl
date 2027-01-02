@@ -2,7 +2,8 @@
 #  - the library's sweep;
 #  - the prototype plan of `typed_plan/plan.jl`, whose messages and residuals must equal the sweep's bit for bit;
 #  - the arithmetic alone: what every message is computed from is recorded, grouped by its concrete type, and computed in typed loops: the
-#    cavities, the factors' messages and the residuals, with no store, planning or dispatch. No plan with the kernels as they are can be faster.
+#    cavities, the factors' messages and the residuals, with no store, planning or dispatch. An estimate of what is left
+#    for a plan to save, not a bound: on the tree of d = 1 to 3 it has taken longer than the sweep.
 # And what the plan costs: the time Julia compiles in its first sweeps, after the library's sweep of the same graph has compiled.
 # The second table is the first use of a graph whose structure is new, part by part, with the share that Julia spent compiling.
 #

@@ -1552,7 +1552,7 @@ and residual schedules. A plate, hybrid or grouped schedule raises `ArgumentErro
 gradient at converged beliefs use `free_energy_gradient` without a schedule.
 """
 infer!(g::FactorGraph, sched::AbstractSchedule, @nospecialize(ps), @nospecialize(st); kwargs...) =
-    _solve(g, ps, st, sched; kwargs...)
+    solve(InferenceProblem(g, ps, st), sched; kwargs...)
 
 # --- The problem/cache form of inference (Q11c, C8) -------------------------
 
@@ -1573,12 +1573,16 @@ _forget!(sched::ResidualSchedule, store) = (delete!(sched.memory, store); nothin
 
 Message passing on `g` with parameters `ps` and states `st`, run to a fixed point by a
 schedule: the problem [`init`](@ref) and [`solve!`](@ref) take, with the schedule as the
-algorithm. `solve(InferenceProblem(g, ps, st), sched; kw...)` is [`infer!`](@ref).
+algorithm. `solve(InferenceProblem(g, ps, st), sched; kw...)` is [`infer!`](@ref), which
+therefore reaches a schedule's own method of `solve` or `init`.
 """
-struct InferenceProblem{G,P,S}
+struct InferenceProblem{G}
     g::G
-    ps::P
-    st::S
+    # The trees' types hold the factors' names. As type parameters they made this constructor, `init` and `solve` compile again
+    # for every new structure: a third of a second for the constructor alone at 600 factors (I2).
+    ps
+    st
+    InferenceProblem(g::G, @nospecialize(ps), @nospecialize(st)) where {G} = new{G}(g, ps, st)
 end
 
 """
@@ -1614,14 +1618,11 @@ end
 Build the cache for `problem` run by `sched`: a fresh `MessageStore(g)` and the keywords, with
 the same defaults as [`propagate!`](@ref), checked here as `propagate!` checks them.
 """
-init(prob::InferenceProblem, sched::AbstractSchedule; kwargs...) = _init(prob.g, prob.ps, prob.st, sched; kwargs...)
-# Without an `InferenceProblem`, whose type holds the trees': its constructor alone took a third of a second to compile for a new
-# structure of 600 factors (I2).
-function _init(g, @nospecialize(ps), @nospecialize(st), sched::AbstractSchedule;
-               maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
-               record = nothing, criterion::Symbol = _default_criterion(sched))
+function init(prob::InferenceProblem, sched::AbstractSchedule;
+              maxsweeps::Int = 100, tol::Real = 1e-8, rtol::Real = 0.0, damping::Real = 0.0,
+              record = nothing, criterion::Symbol = _default_criterion(sched))
     _check_propagate(tol, rtol, damping, criterion)
-    return InferenceCache(g, sched, MessageStore(g), ps, st,
+    return InferenceCache(prob.g, sched, MessageStore(prob.g), prob.ps, prob.st,
         maxsweeps, tol, rtol, damping, criterion, record)
 end
 
@@ -1676,9 +1677,8 @@ end
 `init` a fresh cache, `solve!` it and read the marginals: the problem/cache form of
 [`infer!`](@ref), with the same return value.
 """
-solve(prob::InferenceProblem, sched::AbstractSchedule; kwargs...) = _solve(prob.g, prob.ps, prob.st, sched; kwargs...)
-function _solve(g, @nospecialize(ps), @nospecialize(st), sched::AbstractSchedule; kwargs...)
-    cache = _init(g, ps, st, sched; kwargs...)
+function solve(prob::InferenceProblem, sched::AbstractSchedule; kwargs...)
+    cache = init(prob, sched; kwargs...)
     report, st = solve!(cache)
     return marginals(cache), report, st, cache.store
 end

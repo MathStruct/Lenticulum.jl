@@ -4,6 +4,8 @@
 # rule), on random wirings, edge directions and store contents, for a factor with a few channels
 # (planned, cached) and one with more than 64 (planned afresh on every message).
 using Random
+using ForwardDiff: Dual, value, partials
+using OhMyThreads: DynamicScheduler
 
 # A factor on `n` channels that records each call: what it was asked, and with which inputs.
 struct EchoFactor <: AbstractLenticulumFactor
@@ -290,6 +292,24 @@ end
 
 # I2: the key of a node is in the type of `ps` and `st`, so a function specialised on a tree is compiled again for every new structure
 # (`infer!` on 599 factors: 1.7 s). Nothing that runs once per call or per sweep may be: no compiled signature may name a key.
+# Whether the symbol occurs anywhere in a type. (Printing the types, or specialising this on them, took a minute.)
+function mentions!(seen, @nospecialize(x), key)
+    x === key && return true
+    x isa Core.TypeofVararg && return isdefined(x, :T) && mentions!(seen, x.T, key)
+    x isa Union && return mentions!(seen, x.a, key) || mentions!(seen, x.b, key)
+    x isa UnionAll && return mentions!(seen, x.body, key)
+    x isa Union{Tuple,DataType} || return false
+    return get!(seen, x) do
+        seen[x] = false                   # a type that holds itself
+        parts = x isa Tuple ? x : x.parameters
+        for i in 1:(x isa Tuple ? nfields(x) : length(parts))
+            mentions!(seen, x isa Tuple ? getfield(x, i) : parts[i], key) && return true
+        end
+        return false
+    end
+end
+collect_methods!(ms, @nospecialize(f)) = (foreach(m -> m.module === Mycelium && push!(ms, m), methods(f)); ms)
+
 @testset "inference is compiled once, not per structure (I2)" begin
     key = :only_in_this_graph
     b = weigh_builder(Xoshiro(3), 4, 5)
@@ -298,9 +318,108 @@ end
     for sch in (SequentialSchedule(all_tasks(g)), FloodingSchedule(all_tasks(g)), ResidualSchedule(; maxtasks = 4))
         infer!(g, sch, ps, (; st...); maxsweeps = 3)
     end
-    named = [string(f) for f in (Mycelium._keypositions, Mycelium._indexed, Mycelium._statebuffer, Mycelium._step!, Mycelium._iterate!,
-                                 Mycelium._solve, Mycelium._init, propagate!, sweep!, infer!)
-             for m in methods(f) for mi in Base.specializations(m) if occursin(string(key), string(mi.specTypes))]
-    @test isempty(named)
-    @test !isempty([1 for m in methods(Mycelium._keypositions) for mi in Base.specializations(m)])      # the query sees what was compiled
+    # Every method of the package, the bodies of keyword functions included: they are bound under names of their own (`#init#…`), and a
+    # call with keywords goes through `Core.kwcall`.
+    methods_here = IdSet{Method}()
+    for n in names(Mycelium; all = true, imported = true)
+        f = isdefined(Mycelium, n) ? getfield(Mycelium, n) : nothing
+        f isa Union{Function,Type} && collect_methods!(methods_here, f)
+    end
+    collect_methods!(methods_here, Core.kwcall)
+    signatures(ms) = (mi.specTypes for m in ms for mi in Base.specializations(m))
+    compiled = [m for m in methods_here if !isempty(signatures((m,)))]
+    seen = IdDict{Any,Bool}()
+    @test mentions!(seen, Tuple{typeof(infer!),Vector{typeof(ps)}}, key) && !mentions!(seen, Tuple{typeof(infer!),Vector{Int}}, key)
+    @test any(m -> startswith(string(m.name), "#init#"), compiled) && any(m -> m.name === :_keypositions, compiled)       # the query sees them
+    @test isempty([(m.name, T) for m in compiled for T in signatures((m,)) if mentions!(seen, T, key)])
+end
+
+# `infer!` is `solve` on an `InferenceProblem`, so a schedule's own `solve` or `init` is the place to replace the whole run or its cache
+# (the review of #328 by Codex: for a while `infer!` passed over both).
+struct OwnSolve <: Mycelium.AbstractSchedule end
+Mycelium.solve(p::InferenceProblem, ::OwnSolve; note = :none) = (:own_solve, p.g, p.ps, p.st, note)
+struct OwnInit{T} <: Mycelium.AbstractSchedule; tasks::T; end
+Mycelium.tasks(s::OwnInit) = s.tasks
+Mycelium.init(p::InferenceProblem, s::OwnInit; kwargs...) =
+    Mycelium.init(InferenceProblem(p.g, map(x -> (a = 2x.a,), p.ps), p.st), SequentialSchedule(s.tasks); kwargs...)
+
+@testset "infer! reaches a schedule's own solve and init (I2)" begin
+    g = build(weigh_builder(Xoshiro(5), 4, 5)); ps, st = trees(g, Xoshiro(6))
+    @test infer!(g, OwnSolve(), ps, st; note = :given) === (:own_solve, g, ps, st, :given)
+    own = infer!(g, OwnInit(all_tasks(g)), ps, st; maxsweeps = 2)
+    doubled = infer!(g, SequentialSchedule(all_tasks(g)), map(x -> (a = 2x.a,), ps), st; maxsweeps = 2)
+    plain = infer!(g, SequentialSchedule(all_tasks(g)), ps, st; maxsweeps = 2)
+    means(r) = map(b -> b isa TrivialBelief ? nothing : bits(b), values(r[1]))
+    @test means(own) === means(doubled) !== means(plain)
+end
+
+# The cell a step writes into, where it could be shared by mistake: several tasks, an inference inside a factor's message, duals, and a step
+# that throws (the review of #328: read, not run). `CellFactor` has no state, so that flooding really uses its threads.
+struct CellFactor{F} <: AbstractLenticulumFactor; names::Tuple{Vararg{Symbol}}; w::Float64; inner::F; end
+LenticulumCore.channels(f::CellFactor) = map(c -> LenticulumCore.Channel(c, nothing), f.names)
+LenticulumCore.hasnopolarity(::CellFactor) = false
+LenticulumCore.islearnable(::CellFactor) = true
+LenticulumCore.supports_polarity(::CellFactor, ::Polarity) = true
+Mycelium.repeatable_messages(::CellFactor) = true
+function Mycelium.factor_message(f::CellFactor, target::Symbol, pol, inputs, prior, ps, st)
+    η = f.w + ps.a * sum(weigh, values(inputs); init = 0.0) + weigh(prior) / 3 + 0.1findfirst(==(target), f.names) + f.inner(f, ps)
+    return GaussianBelief([η], fill(one(η) + length(inputs), 1, 1)), st
+end
+no_inner(f, ps) = 0.0
+function cell_graph(rng, inner; nv = 6, nf = 9)
+    b = GraphBuilder(); foreach(i -> variable!(b, Symbol(:v, i), 1), 1:nv)
+    for k in 1:nf
+        vs = randperm(rng, nv)[1:rand(rng, 1:3)]; names = Tuple(Symbol(:c, i) for i in eachindex(vs))
+        factor!(b, Symbol(:f, k), CellFactor(names, randn(rng), inner))
+        foreach((c, v) -> connect!(b, Symbol(:f, k), c, Symbol(:v, v)), names, vs)
+    end
+    return build(b)
+end
+cell_trees(g, rng) = (ks = Tuple(f.name for f in g.factors); (NamedTuple{ks}(Tuple((a = randn(rng),) for _ in ks)), NamedTuple{ks}(map(_ -> (;), ks))))
+const THREADED = DynamicScheduler(; ntasks = 8)
+cell_schedules(g, rng) = (SequentialSchedule(shuffle(rng, all_tasks(g))), FloodingSchedule(all_tasks(g)), FloodingSchedule(all_tasks(g); scheduler = THREADED))
+
+@testset "the step's cell: threads, nested inference, duals, a step that throws (I2)" begin
+    @testset "seed $seed" for seed in 1:6
+        rng = Xoshiro(seed)
+        g = cell_graph(rng, no_inner); ps, st = cell_trees(g, rng)
+        @test all(sch -> same_as_defined(g, sch, ps, st), cell_schedules(g, rng))
+
+        # Each message runs an inference of its own, on another graph and by each kind of schedule; `defined_message` calls it outside any sweep.
+        h = cell_graph(rng, no_inner; nv = 3, nf = 4); ph, sh = cell_trees(h, rng)
+        @test all(cell_schedules(h, rng)) do sch
+            nested = (f, ps) -> weigh(first(infer!(h, sch, map(x -> (a = x.a + ps.a,), ph), sh; maxsweeps = 2)[1]))
+            gn = cell_graph(Xoshiro(seed), nested)
+            all(s -> same_as_defined(gn, s, ps, st), cell_schedules(gn, rng))
+        end
+
+        # Duals: the values are those without, and the derivative is the difference quotient's.
+        dual(x, dx) = Dual{:cell}(x, dx)
+        pd = map(x -> (a = dual(x.a, 1.0),), ps)
+        @test all(sch -> same_as_defined(g, sch, pd, st), cell_schedules(g, rng))
+        for sch in cell_schedules(g, rng)
+            sums(p) = (s = MessageStore(g); foreach(_ -> sweep!(s, g, sch, p, st), 1:3); sum(only(m.belief.η) for m in s.to_variable if m !== nothing))
+            moved(ε) = sums(map(x -> (a = x.a + ε,), ps))
+            d = sums(pd)
+            @test value(d) === sums(ps)
+            @test only(partials(d)) ≈ (moved(1e-5) - moved(-1e-5)) / 2e-5 rtol = 1e-6 atol = 1e-7
+        end
+
+        # A step that throws, in the middle of a sweep; then normal sweeps of the same graph, with the same schedule.
+        fault = Ref(false)
+        gt = cell_graph(Xoshiro(seed), (f, ps) -> fault[] && length(f.names) == 3 ? error("refused") : 0.0)
+        @test any(f -> length(f.factor.names) == 3, gt.factors)
+        for sch in cell_schedules(gt, rng)
+            s = MessageStore(gt)
+            sweep!(s, gt, sch, ps, st); before = copy(s.to_variable)
+            fault[] = true
+            @test_throws "refused" sweep!(s, gt, sch, ps, st)
+            sch isa FloodingSchedule && @test all(s.to_variable .=== before)       # a flooding sweep commits at its end
+            fault[] = false
+            @test same_as_defined(gt, sch, ps, st)
+            clean = MessageStore(gt); reset!(s)
+            foreach(_ -> (sweep!(s, gt, sch, ps, st); sweep!(clean, gt, sch, ps, st)), 1:3)
+            @test all(bits(a.belief) === bits(b.belief) for (a, b) in zip(s.to_variable, clean.to_variable))
+        end
+    end
 end
