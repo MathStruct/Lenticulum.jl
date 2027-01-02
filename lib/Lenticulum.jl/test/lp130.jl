@@ -98,7 +98,7 @@ include(joinpath(@__DIR__, "support", "noiseless_trees.jl"))
     # The review of pull request 312, finding 1: two relations nearly blind to the same direction. The product
     # keeps a precision of θ² there, loses it below θ ≈ √eps and comes out flat; that was reported as exact.
     @testset "relations nearly blind to the same direction, $T" for (T, fine, lost) in
-            ((Float64, (1e-4, 1e-6), (1e-7, 1e-8, 1e-12)), (Float32, (1e-2,), (1e-3, 1e-4)))
+            ((Float64, (1e-4, 1e-6), (1e-7, 1e-8, 1e-12, 40eps())), (Float32, (1e-2,), (1e-3, 1e-4, 40eps(Float32))))
         function nearly_blind(c)
             t = noiseless_tree(T, [2, 1]; prior = nothing)
             sense!(t, 1, T[1 0], T[0], 1.0); move!(t, 1, 2, T[1 c], T[0], 0.5); sense!(t, 2, ones(T, 1, 1), T[1], 0.5)
@@ -162,6 +162,18 @@ include(joinpath(@__DIR__, "support", "noiseless_trees.jl"))
         # 2^-60 of a precision is left after elimination: nothing in Float64, plenty in BigFloat
         near(T) = GaussianBelief(T[1, 1], T[1 1; 1 1] + T[0 0; 0 1] * T(2)^-60)
         @test priors(2, near(BigFloat)).exact
+        # beside an observed point, where the estimate has no SVD to call: it must not stop the run
+        for T in (Float64, BigFloat), at in ([1.0, 2.0], BigFloat[1, 2])
+            b = GraphBuilder(); variable!(b, :v, 2)
+            factor!(b, :p, GaussianPrior(:v, T[1, 2], Matrix{T}(I, 2, 2))); connect!(b, :p, :v, :v)
+            factor!(b, :d, DataFactor(:v, at)); connect!(b, :d, :v, :v)
+            @test tree_run(build(b), (p = (;), d = (;)))[2].exact
+        end
+        # nor may any other failure inside it
+        # (an improper Gaussian is split by an eigendecomposition, which BigFloat does not have)
+        store = (g = finish(noiseless_tree(Float64, [2]))[1]; s = Mycelium.MessageStore(g);
+                 s.to_variable.beliefs[1] = GaussianBelief(BigFloat[1, 0], BigFloat[1 0; 0 0], true); (s, g))
+        @test Mycelium._rounding(store...)[4] == 1
         @test _rounding_parts(SampleBelief([[0.0], [1.0]]), Float64) === missing
         @test _rounding_parts(CategoricalBelief([0.3, 0.7]), Float64) === nothing
     end

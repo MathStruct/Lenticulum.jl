@@ -942,7 +942,7 @@ tree schedule's single sweep on a tree claims it, and only when nothing on the w
 (P13, [`exact_messages`](@ref)); `reason` then says "one sweep is exact", and otherwise names what
 approximated. An iterated schedule never claims it. It allows for rounding by an estimate, not a bound:
 a variance or precision that a message itself has lost, below about `16n·eps` of its largest one, goes
-unnoticed (`rounding.md`, "What it does not do").
+unnoticed, and so do two relations blind to directions that close (`rounding.md`, "What it does not do").
 
 `checks` (`Vector{PropertyCheck}`, Q63) records what was checked and with which method, tolerance,
 evidence source, assumptions and reason, for `:fixed_point` and `:exact_marginals`. Read them

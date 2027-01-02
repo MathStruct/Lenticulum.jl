@@ -1,7 +1,7 @@
 #implementation
 
 > Whether rounding forbids calling one tree sweep exact. After the sweep an estimate is read off the stored Gaussian messages: how many of its
-> standard deviations a mean can have moved, and by which fraction a covariance. Above 0.01 the report takes back `exact` and warns once per graph.
+> standard deviations a mean can have moved, and by which fraction a covariance. Above 0.01 the report takes back `exact` and warns once per graph. This catches most wrong answers, not all ("Measured").
 > Found by the benchmark of pull request 291: a chain with noise $10^{-12}$ was 4 standard deviations off and reported as exact ([[LP-130 Nearly noiseless Gaussian chains]]).
 
 > Sources: none; standard backward error analysis of the Cholesky solve, constants set by measurement. code: `rounding.jl`, `passing.jl` (`propagate!`), `chain.jl` (`_chain_warn`); tests: `lib/Lenticulum.jl/test/lp130.jl`.
@@ -24,7 +24,7 @@ $\kappa$ does not depend on the units of the coordinates. A product with an `Ext
 
 **Flat directions.** Two relations whose null spaces differ by a small angle $\theta$ leave the product a precision of order $\theta^2$ along them. Below $\theta\approx\sqrt\epsilon$ the split takes that for zero and the
 product comes out flat, although it is proper. $\kappa$ of the rest looks good. So the angle itself is read: the stacked projectors off the flat directions of the factors have singular values of order
-$\theta$, and one between $16n\epsilon$ and $\sqrt{16n\epsilon}$ is a lost direction. Zero to rounding is flat by structure.
+$\theta$ ($\theta/\sqrt2$ for two factors). An angle above $16n\epsilon$ that the product does not see is a lost direction. A smaller one is taken for the rounding of the bases, so for flat by structure.
 
 **Hard directions** are eliminated first: $x=x_0+Uz$ with $x_0$ the point they fix. The estimate is that of $z$, with the terms of $\Lambda x_0$ in $q$, divided by the smallest singular value of the stacked constraints.
 
@@ -40,6 +40,7 @@ This is an estimate of first order with a guessed constant, **not a bound**.
   (With $\kappa$ in place of $\lambda_{\min}$ the third is false: $\Lambda=\begin{pmatrix}1&1/2\\1/2&1\end{pmatrix}$, $x=(1,-1)$ gives $q^2=2$, $\kappa=3/4$ and a bound of $4/3$. The code always used $\lambda_{\min}$.)
 - A parallel chain (`chain_schedule`) computes the messages along the chain its own way, so only the marginals are read there, and `_chain_warn` reports through the scoped value `_SWEEP_LOST`.
 - Under ForwardDiff the values are read. An improper `GaussianBelief`, the form its messages have, is split into its flat directions first.
+- An estimate that cannot be computed, for want of a singular value decomposition in the number type, say, never stops a run: exactness is then unknown.
 - Of a mixture every component is read, and every product of components up to 512 per variable; the weight of a component adds $n\epsilon\,\eta^\top\Lambda^{-1}\eta$, since it is the exponential of that form.
 - Categorical messages are sums of products of nonnegative numbers and lose nothing. **Any other message is not read, and then the marginals are not reported as exact**, without a warning.
 - The estimate is computed in `Float64`, or in the type of the messages if that is wider.
@@ -67,7 +68,7 @@ on seeds used nowhere in the development (30001–30501, 2027-01-02, 501 trees p
 ## What it does not do
 
 - It is an estimate. A graph built to defeat it may exist.
-- **What a message has already lost is not in it.** A variance below the rank tolerance of an `ExtendedGaussian` ($16n\epsilon$ of its largest) is stored as zero, a precision below it as flat, and two null spaces closer than that as one.
+- **What a message has already lost is not in it.** A variance below the rank tolerance of an `ExtendedGaussian` ($16n\epsilon$ of its largest) is stored as zero, a precision below it as flat. And the check takes two null spaces at an angle below $16n\epsilon$ for one, though the messages may still tell them apart.
   Such a belief is still called exact. `lp130.jl` has two cases as `@test_broken`; "Measured" has how often random trees hit one.
 - It does not look into factors or cluster nodes. A coefficient matrix that cancels inside a relation is seen only through the message it makes.
 - Only one-sweep schedules are judged. An iterated run never claims exact marginals.

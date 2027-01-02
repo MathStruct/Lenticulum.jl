@@ -46,9 +46,14 @@ end
 # not read, so its rounding is unknown. Categorical messages are sums of products of nonnegative numbers, which lose nothing.
 _rounding_parts(b, W) = missing
 _rounding_parts(::Union{Nothing,LenticulumCore.TrivialBelief,LenticulumCore.CategoricalBelief}, W) = nothing
-_rounding_parts(b::LenticulumCore.DiracBelief, W) =
-    b.value isa Union{AbstractFloat,AbstractVector{<:AbstractFloat}} ? _rounding_parts(LenticulumCore.extended(b), W) :
-    b.value isa Union{Real,AbstractArray{<:Real}} ? missing : nothing               # a label is not a number
+function _rounding_parts(b::LenticulumCore.DiracBelief, W)
+    b.value isa Union{Real,AbstractArray{<:Real}} || return nothing                 # a label is not a number
+    x = b.value isa Real ? [_primal(b.value)] : _primal_array(b.value)
+    ε = _rounding_eps(eltype(x))
+    x isa AbstractVector && ε !== nothing || return missing
+    n = length(x)
+    return [_RoundingPart{W}(zeros(W, n), zeros(W, n, n), nothing, Matrix{W}(LinearAlgebra.I, n, n), _vector(W, x), true, ε, (0.0, 0.0))]
+end
 function _rounding_parts(b::GaussianBelief, W)
     Λ, η = _primal_array(b.Λ), _primal_array(b.η)
     ε = _rounding_eps(eltype(Λ), eltype(η))
@@ -147,10 +152,12 @@ _rounding_pair(nε, q², κ) = (Float64(nε * sqrt(q² / κ)), Float64(nε / κ)
 #
 # A direction stays flat only if every factor is flat along it. The product decides that by the eigenvalues of Λ, where two
 # null spaces at the angle θ leave a precision of θ² only; below θ ≈ √ε it takes them for one. So the angle itself is
-# looked at here: the stacked projectors have singular values of the size of θ. One above rounding but lost in Λ is a lost direction.
+# looked at here: of two factors, the stacked projectors have the singular value θ/√2. An angle above 16nε but lost in Λ is a
+# lost direction; a smaller one is taken for the rounding of the bases themselves.
 function _rounding_split(η::Vector{W}, Λ::Matrix{W}, hards, flats, ε) where {W}
     n = length(η); nε = n * ε
     x0, out, σ = zeros(W, n), nothing, 1.0                # out: directions that are not Gaussian in the product
+    any(p -> size(p.H, 2) == n, hards) && return (0.0, 0.0)      # a point, and the product is that point
     if !isempty(hards)
         C, c = mapreduce(p -> Matrix(p.H'), vcat, hards), mapreduce(p -> p.H' * p.x, vcat, hards)
         E = LinearAlgebra.svd(C)
@@ -160,7 +167,7 @@ function _rounding_split(η::Vector{W}, Λ::Matrix{W}, hards, flats, ε) where {
     end
     if !isempty(flats) && !_clearly_regular(length(flats) * LinearAlgebra.I - sum(F -> F * F', flats), 1600nε)
         E = LinearAlgebra.svd(mapreduce(F -> LinearAlgebra.I - F * F', vcat, flats))
-        small = count(<=(sqrt(16nε) * E.S[1]), E.S); flat = count(<=(16nε * E.S[1]), E.S)
+        small = count(<=(sqrt(16nε) * E.S[1]), E.S); flat = count(<=(16nε / sqrt(2)), E.S)
         small == flat || return (Inf, Inf)
         flat > 0 && (out = out === nothing ? E.V[:, end-flat+1:end] : hcat(out, E.V[:, end-flat+1:end]))
     end
@@ -281,8 +288,14 @@ function _rounding(s::MessageStore, g::FactorGraph, chain = BitSet())
         _pin(s, v) === nothing || continue
         es = g.edges_of_variable[v]
         _rounding_clear(s, es) && continue
-        W = mapreduce(ei -> _rounding_width(_belief(s.to_variable, ei)), promote_type, es; init = Float64)
-        e = _rounding_at(s, g, es, chain, W)
+        # An estimate does not stop a run: what it cannot compute, such as an SVD in a number type without one, is unread.
+        e = try
+            W = mapreduce(ei -> _rounding_width(_belief(s.to_variable, ei)), promote_type, es; init = Float64)
+            _rounding_at(s, g, es, chain, W)
+        catch err
+            err isa InterruptException && rethrow()
+            missing
+        end::Union{Missing,NTuple{2,Float64}}
         e === missing ? (unread = v) : (worst = _worse(worst, e, v))
     end
     return (worst..., unread)

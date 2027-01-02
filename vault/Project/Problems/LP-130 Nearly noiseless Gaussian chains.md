@@ -2,7 +2,7 @@
 
 > **Status: fixed (2026-12-31); reviewed by Codex (2027-01-02), whose findings are corrected below. The corrections are not reviewed.** `tree_schedule` on Gaussian trees with nearly noiseless relations gave means that
 > were many posterior standard deviations off and reported them as exact. Three computations with extended Gaussians lost the digits; they are corrected.
-> What rounding can still move is estimated after the sweep, and above 0.01 the report is no longer `exact` and a warning is given.
+> What rounding can still move is estimated after the sweep, and above 0.01 the report is no longer `exact` and a warning is given. That catches most wrong answers, not all: 19 of 3,079 on trees with exact relations stay ("Measured").
 > The free energy of a prior that hears a mixture is refused with a reason.
 > Related: [[rounding]], [[extended_gaussian]], [[passing]], [[chain]], [[LP-128 Findings of the reviews of Q63]], [[Compositional Benchmark]].
 
@@ -33,6 +33,13 @@ Both high findings give the same wrong answers on `master`: gaps in the new chec
 | 10 | High: $x\to y$ through $[1\;10^{-8}]$ without a prior: the proper marginal comes out flat and is called exact | yes, for coefficients of $10^{-7}$ and less, in `Float32` $10^{-3}$ | The angle between the null spaces is read itself, not its square. The answer is still flat, but no longer called exact | "relations nearly blind to the same direction" |
 | 11 | High: under ForwardDiff the check is skipped and the answer called exact | yes | Improper messages, hard directions, mixtures and wider number types are read; a message of any other kind leaves exactness unknown | "ForwardDiff gives the verdict …", "trees with exact relations", "mixtures, wide number types, …" |
 | 12 | Low: the inequality for the quick test in [[rounding]] is false for the $\kappa$ defined there | yes; the code uses $\lambda_{\min}$, for which it holds | the text | — |
+
+The second look (Codex, 2027-01-02, `L-022-312`) found these corrected, and two more:
+
+| # | finding | right? | what was done | test |
+|---|---|---|---|---|
+| 13 | High: `infer!` throws for `BigFloat` beside an observed point: there is no SVD | yes, new with the correction of 11 | A point needs no decomposition. An estimate that fails for any reason leaves exactness unknown and never stops the run | "mixtures, wide number types, …" |
+| 14 | Medium: null spaces up to 64 eps apart in two dimensions are taken for one, not 32 | yes | the threshold, which compared half the angle | "relations nearly blind to the same direction" |
 
 ## How the step was found
 
