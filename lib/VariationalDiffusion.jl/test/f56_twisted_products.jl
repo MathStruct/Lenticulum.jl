@@ -19,6 +19,10 @@ end
 @testset "F56: the grid and the resampling at their edges" begin
     s = VPSDE(βmin = 0.1f0, βmax = 20.0f0)
     @test_throws "repeat a time" VariationalDiffusion._logsnr_grid(s, nextfloat(s.tmin), s.tmin, 2)
+    # two times whose noise level is the same in Float32
+    start = nextfloat(s.tmin, 2)
+    @test start > s.tmin && log(alpha(s, start) / sigma(s, start)) == log(alpha(s, s.tmin) / sigma(s, s.tmin))
+    @test_throws "a noise level" VariationalDiffusion._logsnr_grid(s, start, s.tmin, 1)
     # a uniform draw of 0 must not pick a particle of weight zero, and 1 must not pick one at the end
     rng = Xoshiro(1)
     for logw in ([-Inf, 0.0], [0.0, -Inf], [-Inf, 0.0, 0.0, -Inf]), _ in 1:200
@@ -99,6 +103,9 @@ end
         # one draw scatters by 10 %, so the mean over seeds; it is 0.11 with 400 steps (0.104 with 1600)
         @test mean(std(vec(draw(one_, seed; n = 4000)))^2 for seed in 1:8) ≈ 0.1 rtol = 0.3
         @test_throws "steps, got 100" implicit_sample(ten[1], T[0], T[0], ten[2], ten[3]; n = 4, steps = 100, twisted = true)
+        # also where the number of steps that it names is too large for an Int
+        huge = product([factor([0.0;;], 1.0, 1:1, 1e30)], 1)
+        @test_throws "steps, got 100" implicit_sample(huge[1], T[0], T[0], huge[2], huge[3]; n = 4, steps = 100, twisted = true)
     end
     @testset "refused: a start that is not noise, a law narrower than tmin, a negative start precision" begin
         two(s, μ, width) = (r = relation(fill(μ, 1, 1), width, [1.0], s); (ProductRelation(r[1], r[1]), (r[2], r[2]), (r[3], r[3])))
@@ -111,6 +118,9 @@ end
         @test std(sample(two(s, 0.0, 1.0); ρ = 1000)) ≈ 1e-3 rtol = 0.1
         @test std(sample(two(VPSDE(βmin = T(0.1), βmax = T(20), tmin = T(1e-6)), 0.0, 0.001))) ≈ 1e-3 / sqrt(2) rtol = 0.1
         @test all(==(T(0.3)), first(implicit_sample(two(s, 0.0, 1.0)[1], T[0.3], T[Inf], two(s, 0.0, 1.0)[2:3]...; n = 3, twisted = true)))
+        # with every coordinate clamped nothing is sampled, so a start that is not noise does not matter
+        far = two(VPSDE(βmin = T(0.1), βmax = T(0.1)), 3.0, 1.0)
+        @test first(implicit_sample(far[1], T[0.3], T[Inf], far[2:3]...; n = 3, twisted = true)) == fill(T(0.3), 1, 3)
         p, q = relation([0.0;;], 0.5, [1.0]), relation([0.0;;], 1.0, [1.0])
         nested = ProductRelation(ProductRelation(p[1], p[1]; weights = [0.25, 0.25]), q[1]; weights = [1, -0.75])
         @test_throws "must be positive" sample((nested, ((p[2], p[2]), q[2]), ((p[3], p[3]), q[3])))

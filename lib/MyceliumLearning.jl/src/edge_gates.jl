@@ -66,25 +66,34 @@ function edge_gates(m::AbstractVector, S::AbstractMatrix, μ::AbstractVector, P:
     π = probability isa Number ? fill(T(probability), E) : collect(T, probability)
     length(π) == E && all(p -> 0 < p < 1, π) || throw(ArgumentError("edge_gates: give one prior probability in (0, 1), or one per edge"))
     W, bits = _gate_precision(T, m, S, μ, P, reduce(vcat, B))
-    compute() = _edge_gates(W, m, S, μ, P, B, π, maxexact, sweeps, rng, T)
+    tolerance = sqrt(eps(T))                                    # in the caller's precision, which `bits` can exceed
+    compute() = _edge_gates(W, m, S, μ, P, B, π, maxexact, sweeps, rng, tolerance)
     e = W === BigFloat && bits > precision(BigFloat) ? setprecision(compute, BigFloat, bits) : compute()
-    return EdgeGates{T}(e.probability, e.patterns, e.weights, e.mean, e.cov, e.shift, e.exact)
+    return EdgeGates{T}(_as(T, e.probability), e.patterns, _as(T, e.weights), _as(T, e.mean), _as(T, e.cov), only(_as(T, [e.shift])), e.exact)
 end
 
-# The precision of the computation: Float64 at least, and BigFloat where the quadratic forms mᵀS⁻¹m and μᵀP⁻¹μ are so large that rounding them would move the log odds
-# by more than 1e-9. They may cancel, so that no order of the operations helps (LP-124, 70).
-# The bits are those of the forms and 200 more; the forms of Float64 inputs can be too large for Float64 themselves, and then have at most some 2200 bits for P and S of size one.
+# in the caller's type, and for BigFloat in the caller's precision
+_as(::Type{T}, x) where {T} = T.(x)
+_as(::Type{BigFloat}, x) = BigFloat.(x; precision = precision(BigFloat))
+
+# The precision of the computation: Float64 at least, and BigFloat where the quadratic forms mᵀS⁻¹m, μᵀP⁻¹μ and μᵀS⁻¹μ (`_log_at_zero`) are so large that rounding them would move the
+# log odds by more than 1e-9. They may cancel, so that no order of the operations helps (LP-124, 70). The bits are those of the forms and 200 more, or 64 more than the caller's BigFloat has. The forms can be too large for Float64
+# themselves, so there they are computed in BigFloat, whose exponents have no such limit (LP-134, 6 and 7).
 _gate_precision(::Type{T}, m, S, μ, P, O) where {T} = T, 0
-function _gate_precision(::Type{<:Union{Float16,Float32,Float64}}, m, S, μ, P, O)
-    form(x, M) = (C = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(Float64.(M[O, O])); check = false); LinearAlgebra.issuccess(C) ? sum(abs2, C.L \ Float64.(x[O])) : Inf)
-    size = form(m, S) + form(μ, P)
-    return eps(Float64) * size < 1e-9 ? (Float64, 0) : (BigFloat, isfinite(size) ? 200 + exponent(size) : 2400)
+function _gate_precision(::Type{T}, m, S, μ, P, O) where {T<:Union{Float16,Float32,Float64,BigFloat}}
+    T === BigFloat || eps(Float64) * _form_size(Float64, m, S, μ, P, O) < 1e-9 && return Float64, 0
+    size = _form_size(BigFloat, m, S, μ, P, O)
+    bits = T === BigFloat ? precision(BigFloat) + 64 : 200
+    return BigFloat, isfinite(size) && size > 1 ? bits + exponent(size) : bits      # a matrix that is not positive definite is refused later
+end
+function _form_size(::Type{W}, m, S, μ, P, O) where {W}
+    form(x, M) = (C = LinearAlgebra.cholesky(LinearAlgebra.Symmetric(W.(M[O, O])); check = false); LinearAlgebra.issuccess(C) ? sum(abs2, C.L \ W.(x[O])) : W(Inf))
+    return form(m, S) + form(μ, P) + form(μ, S)
 end
 
-function _edge_gates(::Type{T}, m, S, μ, P, B, π, maxexact, sweeps, rng, given) where {T}
+function _edge_gates(::Type{T}, m, S, μ, P, B, π, maxexact, sweeps, rng, tolerance) where {T}
     m, S, μ, P, π = T.(m), Matrix{T}(S), T.(μ), Matrix{T}(P), T.(π); n, E = length(m), length(B)
     sd = sqrt.(LinearAlgebra.diag(P))                           # correlations: the coordinates may have different units
-    tolerance = sqrt(eps(given))
     for b in B
         rest = setdiff(1:n, b)
         all(abs(P[i, j]) <= tolerance * sd[i] * sd[j] for i in b, j in rest) || throw(ArgumentError(

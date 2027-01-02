@@ -21,7 +21,9 @@ how far `ps` is from the minimum, and so the order of the error. Above `tol` it 
 
 Directions that `F` does not depend on (the logits of weights are determined up to a constant) are left out: eigenvalues below `rtol` (at least `10n` rounding units; by differences at least `1e-6`) of the largest, or below ten times the measured error of the Hessian (which by differences must then be below `1e-5` of the largest), after the Hessian is scaled to a diagonal of ones, so that parameters
 of different size do not hide each other. A parameter whose own curvature is below that part of the largest (in `Float32` 4 rounding units, `5e-7`) is not scaled and so left out. If `outer` or `F` has a slope along such a
-direction, or the Hessian has an eigenvalue further below zero than that, there is no such derivative, and an `ArgumentError` says so. Refused are also graphs with a [`StraightThroughFactor`](@ref), whose derivative is not that of its value, and factors whose term is taken at fixed messages (`held` in
+direction, or the Hessian has an eigenvalue further below zero than that, there is no such derivative, and an `ArgumentError` says so. The slope of `F` is
+compared with `tol` itself, in units of `F` per unit of the parameter, so a slope below it passes: pass a smaller `tol` for a free energy on a small scale. How `λ` tilts `F` along such a direction is compared with all that this entry of `λ` does to the slope, and passes below
+about `1e-8` of it (by differences `1e-4`). Refused are also graphs with a [`StraightThroughFactor`](@ref), whose derivative is not that of its value, and factors whose term is taken at fixed messages (`held` in
 [`gradient_semantics`](@ref)). Detached edges and frozen parameters stop no derivative here. The Hessian over the parameters is formed, with one inference and
 free-energy gradient for every few parameters: this is for tens to hundreds of them.
 """
@@ -33,6 +35,9 @@ function hypergradient(build, ps, λ::AbstractVector; outer, schedule, st = Name
     n > 0 || throw(ArgumentError("hypergradient: the graph has no learned parameters"))
     T = argmax(eps, (float(eltype(θ0)), float(eltype(λ))))                          # the coarser of the two
     ad === nothing && eps(T) > 1e-12 && throw(ArgumentError("hypergradient: second derivatives by differences need Float64, not $T; pass ad = AutoForwardDiff()"))
+    S = float(promote_type(eltype(θ0), eltype(λ)))
+    S <: AbstractFloat && !(S <: LinearAlgebra.BlasFloat) && !hasmethod(LinearAlgebra.eigen!, Tuple{LinearAlgebra.Symmetric{S,Matrix{S}}}) &&
+        throw(ArgumentError("hypergradient: the Hessian needs an eigendecomposition, which $S does not have; use Float64 for ps and λ, or load GenericLinearAlgebra.jl"))
     any(f -> f.factor isa StraightThroughFactor, g.factors) &&
         throw(ArgumentError("hypergradient: the derivative of a StraightThroughFactor is not that of its value, so the response of the fit would be wrong"))
     Mycelium._check_energy_edges(g; what = "hypergradient")
@@ -76,7 +81,8 @@ function hypergradient(build, ps, λ::AbstractVector; outer, schedule, st = Name
     err <= (ad === nothing && !isempty(N) ? 1e-5 : 1e-3) * top || throw(ArgumentError("hypergradient: the second derivatives are too inaccurate (relative error about $(round(err / top; sigdigits = 2)))\
         $(isempty(N) ? "" : " to tell a direction that the free energy does not determine from a saddle or a small curvature"); pass ad = AutoForwardDiff()$(ad === nothing ? " or another step ε" : "")"))
     loose(oθ, "outer depends on a direction of the parameters that the free energy does not determine")
-    noise = LinearAlgebra.norm(D ./ d) / 1000; foreach(b -> loose(b, "the minimum moves without bound along a direction that the free energy does not determine", noise), eachcol(B))
+    # By differences an entry has the rounding of the largest ones. With ForwardDiff only that of sums in which they cancel, and a weak λ is judged by its own column (LP-134, 8).
+    noise = LinearAlgebra.norm(D ./ d) * (ad === nothing ? one(T) / 1000 : 100n * eps(T) / small); foreach(b -> loose(b, "the minimum moves without bound along a direction that the free energy does not determine", noise), eachcol(B))
     solve_(M) = (R = (V * ((V' * (M ./ d)) ./ e.values[keep])) ./ d; R - free * (free' * R))        # the shortest solution
     step = maximum(abs.(solve_(slope)) ./ (1 .+ abs.(θ0[active])))
     step <= tol || throw(ArgumentError("hypergradient: ps is not at the minimum: the Newton step to it is $(round(step; sigdigits = 2)) of 1 + |θ| in one of the parameters. Fit to a smaller tolerance (tol = $tol)"))

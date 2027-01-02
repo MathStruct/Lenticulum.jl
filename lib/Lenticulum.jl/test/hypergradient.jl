@@ -369,3 +369,26 @@ Mycelium.local_free_energy(f::HyFree, beliefs, ps, st) = (f.fn(ps.t, only(Myceli
     for t in ([0.0], [0.0, 0.0]); @test_throws "too inaccurate" go((t, x) -> 1e12 + sum(abs2, t .- x) / 2, t); end
     @test go((t, x) -> 1e12 + sum(abs2, t .- x) / 2, [0.0], fd).gradient ≈ [1]
 end
+
+@testset "LP-134, 8 to 10: a weak tilt, BigFloat, the limit on a slope" begin
+    graph(F) = λ -> (b = GraphBuilder(); foreach(i -> variable!(b, Symbol(:x, i), 1), 1:2); foreach(i -> (factor!(b, Symbol(:d, i), DataFactor(:x, [λ[i]])); connect!(b, Symbol(:d, i), :x, Symbol(:x, i); direction = Emitting())), 1:2);
+        foreach(i -> (factor!(b, Symbol(:q, i), HyFree(F[i]); params = :q); connect!(b, Symbol(:q, i), :x, Symbol(:x, i); direction = Absorbing())), 1:2); build(b))
+    fd = AutoForwardDiff()
+    go(F1, F2; λ = [0.0, 0.0], t = [0.0, 0.0], ad = fd, kw...) = (g = graph((F1, F2))(λ); hypergradient(graph((F1, F2)), hy_only((; q = (; t)), g), λ; outer = (ps, λ) -> ps.q.t[1], schedule = hy_schedule(g), ad, kw...))
+    none(t, x) = 0 * t[1] * x; strong(t, x) = 1e6 * (t[1] - x)^2 / 2; tilt(t, x) = 1e-6 * x * t[2]
+    # 8: the second λ does nothing but tilt F along t₂, for which F has no minimum. Beside the large curvature of t₁ this passed
+    @test_throws "without bound" go(strong, tilt)
+    @test go(strong, none).response ≈ [1 0; 0 0]
+    # a limit: one λ that also moves t₁, twelve orders of magnitude stronger
+    @test_broken try go((t, x) -> strong(t, x) + tilt(t, x), none); false catch e; e isa ArgumentError && occursin("without bound", e.msg) end
+    # 9
+    big_ = (strong, none); for (λ, t) in ((big.([0.0, 0.0]), big.([0.0, 0.0])), ([0.0, 0.0], big.([0.0, 0.0])), (big.([0.0, 0.0]), [0.0, 0.0]))
+        if hasmethod(eigen!, Tuple{Symmetric{BigFloat,Matrix{BigFloat}}}); @test go(big_...; λ, t).response ≈ [1 0; 0 0]           # another file of the suite loads GenericLinearAlgebra
+        else; @test_throws "GenericLinearAlgebra" go(big_...; λ, t); end
+    end
+    # 10: a slope of F itself along t₂ is compared with `tol`, in units of F
+    slope(c) = (t, x) -> c * t[2] + 0 * x; unit(t, x) = (t[1] - x)^2 / 2
+    @test go(unit, slope(1e-7)).response ≈ [1 0; 0 0]
+    @test_throws "without curvature" go(unit, slope(1e-5))
+    @test_throws "without curvature" go(unit, slope(1e-7); tol = 1e-8)
+end
