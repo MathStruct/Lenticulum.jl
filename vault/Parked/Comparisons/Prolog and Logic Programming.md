@@ -151,7 +151,7 @@ first-order structure without grounding it out.
 
 ## 7. Also missing, and worth being clear about
 
-**Enumeration.** Prolog returns *all* solutions by backtracking. Message passing returns one
+**Enumeration.** Prolog returns *all* solutions by backtracking, if the search ends. Message passing returns one
 belief or one argmin — sum-product gives marginals, min-sum gives the best configuration,
 neither enumerates. Even though `Mycelium` now supports `MixtureBelief` pooling ([[messages]] §1),
 message passing does not enumerate all branches by backtracking, and [[Branches and the Discriminant]]

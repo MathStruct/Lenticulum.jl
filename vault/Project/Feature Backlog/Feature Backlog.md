@@ -19,17 +19,17 @@ only goes better after another says so in its text, not there. Ids are stable: a
 moves to the done note with its id, and a new row takes the next free number of its section. A row with
 `—` in *needs* can start now.
 
-## Current order (2026-12-29)
+## Current order (2027-01-02)
 
 [[LP-127 Production readiness and compositional learning]] gives the reasons and the checks for each release decision. This order supersedes the older proposals below. Priority applies within a track. The *needs* column still determines what can start.
 
 | Track | Start here | Follow through |
 |---|---|---|
-| Correctness | F61 variance, Q70 silent gradient errors, Q68 gradient review | F60 sampled messages after the affected regimes are safe |
-| CPU release | Q64 supported combinations (proposed, waits for Daniel), O2 portable nodes | Q65 installed-package tests, Q66 restart and migration |
-| Execution | I1, I2, I32, Q59 and I54. Give P40 high priority alongside I54. | I53 plans, I35 grouped kernels and Q6 adjoints. I10 and T6 test repeated edits. |
-| Compositional learning | V125–V130 theory and the rest of T4 (first part done). | I56 then F64 frozen models, F62 geometry, F63 switching, L36 derivatives and I55 method selection |
-| External validation | T5 physical inverse problems and T6 streaming estimation | Q67 hardware checks before claiming device support. L38 tests acceleration against fixed solvers. |
+| Correctness | Q71 `Float32` splitting, Q70 silent gradient errors (#314), Q68 human review | F60 sampled messages after the affected regimes are safe |
+| CPU release | Q64 supported combinations (proposed, waits for Daniel), O2 portable nodes (#302) | Q65 installed-package tests, Q66 restart and migration (#323) |
+| Execution | I1 and I2 (LO-31), I33 batched factorisations (Lenticulum Arch). | I53 plans, I35 grouped kernels and Q6 adjoints. The rest of I10. |
+| Compositional learning | L36 derivatives (#318), I55 method selection (LO-38), the rest of T4. | F64 frozen models (#322), F76 conditional mass, F77–F80 symmetry of answers |
+| External validation | T6 streaming estimation (#319), then T5 physical inverse problems | Q67 hardware checks before claiming device support. L38 tests acceleration against fixed solvers. |
 
 Keep O2 for persistence. Defer the out-of-core engine, Q16 Sophia compilation, new games, broad structure search, sandpiles and the F9 baseline. Prioritize proofs tied to an inference claim and benchmark existing learners before adding more variants.
 
@@ -49,7 +49,7 @@ Keep O2 for persistence. Defer the out-of-core engine, Q16 Sophia compilation, n
 | Q | [[Backlog Q Quality and Engineering]] | the SciML/JuliaHub standard across the repository: types for dispatch, any AD backend, any array type, parallel execution, benchmarks and profiles as gates, and the factor graph compiled ahead of time with Sophia (asked for 2026-11-24) |
 | V | [[Backlog V Formal Verification]] | the vault's theorems in Lean, and the theory they still need: the diffusion learner, games, the Bethe free energy, switching factors (asked for 2026-12-22); latent energies (V61) |
 
-Done rows: [[Backlog Done 2026-12]], [[Backlog Done 2026-11]] (newest first, one note per month).
+Done rows: [[Backlog Done 2027-01]], [[Backlog Done 2026-12]], [[Backlog Done 2026-11]] (newest first, one note per month).
 
 **Keeping it current.** A new row goes into its section's note with the next free number of that
 section. A row that is done is removed from its section's note and written, with its id, at the top
@@ -90,19 +90,11 @@ The *needs* columns are authoritative. For the production work the open prerequi
 
 ```mermaid
 graph TD
-  F61 --> F60
   Q64 --> Q65
   O2 --> Q66
-  V129 --> L36
   I2 --> I53
   I2 --> I37
   I2 --> I35
-  I32 --> I35
-  I10 --> T6
-  V125 --> I56 --> F64
-  V128 --> F63
-  V128 --> I55
-  V130 --> F62
 ```
 
 Earlier dependencies, including completed prerequisites:
