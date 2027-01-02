@@ -22,6 +22,7 @@ What a factor is, independent of any family: channels, polarity, energies, inver
 - [[Objectives and Owners in Statistical Games]] — how control of parameter blocks changes the solution concept and solver
 - [[Universal Approximation by Switching Quadratics]] — what convex overlays preserve and why common-curvature switches suffice on compact sets
 - [[Morse-Bott Critical Manifolds]] — a local normal form and residual bounds when a whole manifold is stationary
+- [[Invariant Relations and Equivariant Queries]] — why transforming the evidence transforms the solution set, and when no point selector works
 - [[Regular Branches Under Approximation]] — root and derivative stability on a regular tube
 - [[Residual Measures and Branch Weights]] — when equivalent constraints induce different laws
 - [[Scalar and Multivariate Energy]] — the design decision that is ours, not the paper's: two energies, and the chain rule adapted to the multivariate one

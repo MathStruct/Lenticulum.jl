@@ -161,10 +161,11 @@ So the honest position is not "relations beat symmetry" but:
 > alone is a physical model, and the case for factor graphs of learned relations is precisely
 > that they are the natural place to hold both.
 
-Making that concrete — an equivariant Lux model as a `DEQFactor` cell or a `DiffusionFactor`
-prior, beside a `LinearConstraintFactor` for the law — needs no new machinery on the graph
-side. What it needs on the factor side, an equivariance-aware `Channel` and a group action
-on beliefs, is entirely absent and is a real gap.
+An equivariant Lux cell beside a constraint factor is one possible implementation.
+[[Invariant Relations and Equivariant Queries]] proves the graph equivalence and
+the closure result for arbitrary query directions. The missing general interface
+would specify actions on channels and beliefs and test each numerical message path.
+The tutorial below already gives a specific invariant construction.
 
 ## 7½. Measured: the tutorial
 
@@ -208,8 +209,8 @@ network's Jacobian is 2.6% asymmetric.
   for both (§6).
 - When the physics breaks a symmetry, imposing it anyway does not just cost accuracy: the
   misfit turns into a law violation (§7½, measured).
-- And this project has no equivariance at all, so the right architecture is equivariant
-  factors on a relational graph, and only half of it exists here.
+- A symmetric energy constrains the solution set. F77–F81 in [[Backlog F Families]]
+  ask how to check the answers returned by a finite computation.
 
 ## Sources
 
